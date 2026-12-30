@@ -1534,12 +1534,25 @@ export async function runRecordsBundle(
       detail: `no hosts in data/sources.yaml: ${publishers.missing.slice(0, 20).join(', ')}`,
     });
   }
+  const SAFE_REFUSAL_DETAIL_GATES = new Set([
+    GATE_12,
+    GATE_14,
+    'unknown_people',
+    'rubric_phrases',
+    'parts',
+    'document_publishers',
+  ]);
   const failed = [...preliminary, ...checks].filter((check) => !check.passed);
   if (failed.length > 0) {
+    const safeDetails = Object.fromEntries(
+      failed
+        .filter((check) => SAFE_REFUSAL_DETAIL_GATES.has(check.name))
+        .map((check) => [check.name, check.detail]),
+    );
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
-      details: Object.fromEntries(failed.map((check) => [check.name, check.detail])),
+      ...(Object.keys(safeDetails).length > 0 ? { details: safeDetails } : {}),
     });
     return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
   }

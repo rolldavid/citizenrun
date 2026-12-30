@@ -211,6 +211,10 @@ import {
   readCaHumboldtDisclosureBoards,
   readCaSolanoDisclosureBoards,
 } from '../../../sources/state-local-rosters/ca-disclosure-docs.ts';
+import {
+  CA_COE_SCHOOL_BOARDS,
+  readCaCoeSchoolBoards,
+} from '../../../sources/state-local-rosters/ca-coe-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -304,6 +308,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   [CA_ALAMEDA_YOLO_ROSTERS.key, (ctx) => readCaAlamedaYoloRosters(ctx)],
+  [CA_COE_SCHOOL_BOARDS.key, (ctx) => readCaCoeSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),
   civicPatchVerifiedReader('CA'),
 ];

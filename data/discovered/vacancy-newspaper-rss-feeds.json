@@ -1,0 +1,1260 @@
+{
+  "schema_version": 1,
+  "feeds": [
+    {
+      "host": "1450wlaf.com",
+      "states": ["OK"],
+      "feed_url": "https://1450wlaf.com/feed/"
+    },
+    {
+      "host": "3bmedianews.com",
+      "states": [],
+      "feed_url": "https://3bmedianews.com/feed/"
+    },
+    {
+      "host": "965wtou.com",
+      "states": ["MI"],
+      "feed_url": "https://965wtou.com/feed/"
+    },
+    {
+      "host": "abc30.com",
+      "states": ["CA"],
+      "feed_url": "https://abc30.com/feed/"
+    },
+    {
+      "host": "alachuachronicle.com",
+      "states": [],
+      "feed_url": "https://alachuachronicle.com/feed/"
+    },
+    {
+      "host": "alamancenews.com",
+      "states": ["NC"],
+      "feed_url": "https://alamancenews.com/feed/"
+    },
+    {
+      "host": "alaska.news",
+      "states": ["AK"],
+      "feed_url": "https://alaska.news/feed.xml"
+    },
+    {
+      "host": "alaska.unitedherald.org",
+      "states": ["CA"],
+      "feed_url": "https://alaska.unitedherald.org/en/rss.xml"
+    },
+    {
+      "host": "alaskanews.com",
+      "states": ["AK"],
+      "feed_url": "https://alaska.news/feed.xml"
+    },
+    {
+      "host": "alaskapublic.org",
+      "states": ["AK"],
+      "feed_url": "https://alaskapublic.org/index.rss"
+    },
+    {
+      "host": "alaskawatchman.com",
+      "states": ["AK"],
+      "feed_url": "https://alaskawatchman.com/feed/"
+    },
+    {
+      "host": "alleghenycountyherald.com",
+      "states": ["PA"],
+      "feed_url": "https://alleghenycountyherald.com/rss.xml"
+    },
+    {
+      "host": "alpinehighlandtribune.com",
+      "states": ["UT"],
+      "feed_url": "https://alpinehighlandtribune.com/rss.xml"
+    },
+    {
+      "host": "anchoragegazette.com",
+      "states": ["OK"],
+      "feed_url": "https://anchoragegazette.com/rss.xml"
+    },
+    {
+      "host": "annarborrecord.com",
+      "states": ["MI"],
+      "feed_url": "https://annarborrecord.com/rss.xml"
+    },
+    {
+      "host": "ashevillelive.com",
+      "states": ["NC"],
+      "feed_url": "https://ashevillelive.com/feed.xml"
+    },
+    {
+      "host": "ashlandsource.com",
+      "states": [],
+      "feed_url": "https://www.ashlandsource.com/feed/"
+    },
+    {
+      "host": "azpm.org",
+      "states": ["AZ"],
+      "feed_url": "https://www.azpm.org/index.rss"
+    },
+    {
+      "host": "b1047.com",
+      "states": ["KS"],
+      "feed_url": "https://b1047.com/feed/"
+    },
+    {
+      "host": "bcdemocrat.com",
+      "states": ["IN"],
+      "feed_url": "https://bcdemocrat.com/feed/"
+    },
+    {
+      "host": "bernalilloherald.com",
+      "states": ["NM"],
+      "feed_url": "https://bernalilloherald.com/rss.xml"
+    },
+    {
+      "host": "bexar.report",
+      "states": ["TX"],
+      "feed_url": "https://bexar.report/rss.xml"
+    },
+    {
+      "host": "bigislandvideonews.com",
+      "states": [],
+      "feed_url": "https://www.bigislandvideonews.com/feed/"
+    },
+    {
+      "host": "birminghamtimes.com",
+      "states": [],
+      "feed_url": "https://www.birminghamtimes.com/feed/"
+    },
+    {
+      "host": "bocmacomb.org",
+      "states": ["MI"],
+      "feed_url": "https://bocmacomb.org/feed/"
+    },
+    {
+      "host": "brainerddispatch.com",
+      "states": ["MN"],
+      "feed_url": "https://www.brainerddispatch.com/index.rss"
+    },
+    {
+      "host": "brentwoodjournal.com",
+      "states": ["NC"],
+      "feed_url": "https://brentwoodjournal.com/feed.xml"
+    },
+    {
+      "host": "brightgram.com",
+      "states": ["MI"],
+      "feed_url": "https://brightgram.com/feed/"
+    },
+    {
+      "host": "brookingsregister.com",
+      "states": ["SD"],
+      "feed_url": "https://www.brookingsregister.com/feed/"
+    },
+    {
+      "host": "buckscountybeacon.com",
+      "states": ["PA"],
+      "feed_url": "https://buckscountybeacon.com/feed/"
+    },
+    {
+      "host": "candgnews.com",
+      "states": ["OK"],
+      "feed_url": "https://www.candgnews.com/feed/"
+    },
+    {
+      "host": "capewidenews.com",
+      "states": ["MA"],
+      "feed_url": "https://capewidenews.com/feed/"
+    },
+    {
+      "host": "carrollobserver.com",
+      "states": ["TN"],
+      "feed_url": "https://carrollobserver.com/feed/"
+    },
+    {
+      "host": "cbsnews.com",
+      "states": ["MI", "OK"],
+      "feed_url": "https://www.cbsnews.com/latest/rss/main"
+    },
+    {
+      "host": "cedarnews.net",
+      "states": [],
+      "feed_url": "https://cedarnews.net/feed/"
+    },
+    {
+      "host": "centralmaine.com",
+      "states": ["ME"],
+      "feed_url": "https://www.centralmaine.com/feed/"
+    },
+    {
+      "host": "centralnebraskatoday.com",
+      "states": ["MO", "NE"],
+      "feed_url": "https://www.centralnebraskatoday.com/feed/"
+    },
+    {
+      "host": "chelseapost.com",
+      "states": [],
+      "feed_url": "https://chelseapost.com/feed/"
+    },
+    {
+      "host": "cibolacitizen.com",
+      "states": ["NM"],
+      "feed_url": "https://www.cibolacitizen.com/rss.xml"
+    },
+    {
+      "host": "citizenjournal.us",
+      "states": ["KS"],
+      "feed_url": "https://www.citizenjournal.us/rss/"
+    },
+    {
+      "host": "claremore.com",
+      "states": ["OK"],
+      "feed_url": "https://claremore.com/feed/"
+    },
+    {
+      "host": "claremorelocalnews.com",
+      "states": ["OK"],
+      "feed_url": "https://claremorelocalnews.com/feed/"
+    },
+    {
+      "host": "clarkcountytoday.com",
+      "states": ["WA"],
+      "feed_url": "https://archive.clarkcountytoday.com/feed/"
+    },
+    {
+      "host": "classifieds.mcall.com",
+      "states": ["PA"],
+      "feed_url": "https://classifieds.mcall.com/rss.xml"
+    },
+    {
+      "host": "coastalcourier.com",
+      "states": [],
+      "feed_url": "https://coastalcourier.com/rss/"
+    },
+    {
+      "host": "cobbcountyherald.com",
+      "states": ["GA"],
+      "feed_url": "https://cobbcountyherald.com/rss.xml"
+    },
+    {
+      "host": "columbiacountytribune.com",
+      "states": ["OR"],
+      "feed_url": "https://columbiacountytribune.com/feed/"
+    },
+    {
+      "host": "columbiapa-17512.blogspot.com",
+      "states": ["PA"],
+      "feed_url": "https://columbiapa-17512.blogspot.com/rss.xml"
+    },
+    {
+      "host": "communityimpact.com",
+      "states": ["TX"],
+      "feed_url": "https://communityimpact.com/rss/"
+    },
+    {
+      "host": "communitynewspapers.com",
+      "states": ["FL"],
+      "feed_url": "https://communitynewspapers.com/feed/"
+    },
+    {
+      "host": "coronadotimes.com",
+      "states": [],
+      "feed_url": "https://coronadotimes.com/feed/"
+    },
+    {
+      "host": "county10.com",
+      "states": ["WY"],
+      "feed_url": "https://county10.com/feed/"
+    },
+    {
+      "host": "criticalreport.substack.com",
+      "states": ["DE"],
+      "feed_url": "https://criticalreport.substack.com/feed"
+    },
+    {
+      "host": "dailyastorian.com",
+      "states": ["OR"],
+      "feed_url": "https://dailyastorian.com/feed/"
+    },
+    {
+      "host": "dakotanewsnetwork.com",
+      "states": ["ND"],
+      "feed_url": "https://www.dakotanewsnetwork.com/feed/"
+    },
+    {
+      "host": "daytonschool.net",
+      "states": ["MT"],
+      "feed_url": "https://daytonschool.net/feed/"
+    },
+    {
+      "host": "delaware-express.com",
+      "states": ["DE"],
+      "feed_url": "https://delaware-express.com/feed"
+    },
+    {
+      "host": "downersgrovewire.com",
+      "states": ["IL"],
+      "feed_url": "https://downersgrovewire.com/rss.xml"
+    },
+    {
+      "host": "duluthnewstribune.com",
+      "states": ["MN"],
+      "feed_url": "https://www.duluthnewstribune.com/index.rss"
+    },
+    {
+      "host": "eastcountytimes.com",
+      "states": ["MD"],
+      "feed_url": "https://www.eastcountytimes.com/feed/"
+    },
+    {
+      "host": "esrati.com",
+      "states": ["OH"],
+      "feed_url": "https://esrati.com/feed"
+    },
+    {
+      "host": "fairgazette.com",
+      "states": ["IA"],
+      "feed_url": "https://fairgazette.com/feed.xml"
+    },
+    {
+      "host": "fcjournal.net",
+      "states": ["NE"],
+      "feed_url": "https://www.fcjournal.net/rss/articles"
+    },
+    {
+      "host": "fingerlakesdailynews.com",
+      "states": ["NY"],
+      "feed_url": "https://www.fingerlakesdailynews.com/feed/"
+    },
+    {
+      "host": "fox44news.com",
+      "states": ["TX"],
+      "feed_url": "https://www.fox44news.com/feed/"
+    },
+    {
+      "host": "foxnews.com",
+      "states": ["CA"],
+      "feed_url": "https://www.foxnews.com/rss.xml"
+    },
+    {
+      "host": "germantownjournal.com",
+      "states": ["TN"],
+      "feed_url": "https://germantownjournal.com/feed.xml"
+    },
+    {
+      "host": "griceconnect.com",
+      "states": ["GA"],
+      "feed_url": "https://www.griceconnect.com/rss/"
+    },
+    {
+      "host": "gsmglobalnews.com",
+      "states": ["DE", "WY"],
+      "feed_url": "https://gsmglobalnews.com/rss.xml"
+    },
+    {
+      "host": "habershamnews.com",
+      "states": ["GA"],
+      "feed_url": "https://habershamnews.com/feed/"
+    },
+    {
+      "host": "hamiltonbrief.com",
+      "states": ["TX"],
+      "feed_url": "https://hamiltonbrief.com/feed/"
+    },
+    {
+      "host": "hawaiiexpres.com",
+      "states": ["HI"],
+      "feed_url": "https://hawaiiexpres.com/feed"
+    },
+    {
+      "host": "hdgbeacon.com",
+      "states": ["MD"],
+      "feed_url": "https://www.hdgbeacon.com/rss.xml"
+    },
+    {
+      "host": "henrycountywatchdog.com",
+      "states": ["MO"],
+      "feed_url": "https://henrycountywatchdog.com/feed/"
+    },
+    {
+      "host": "henryettafree-lance.com",
+      "states": ["OK"],
+      "feed_url": "https://www.henryettafree-lance.com/rss/articles"
+    },
+    {
+      "host": "heraldstandard.com",
+      "states": ["PA"],
+      "feed_url": "https://www.heraldstandard.com/feed/"
+    },
+    {
+      "host": "heysocal.com",
+      "states": ["CA"],
+      "feed_url": "https://heysocal.com/feed/"
+    },
+    {
+      "host": "hillsboronewstimes.com",
+      "states": ["WA"],
+      "feed_url": "https://hillsboronewstimes.com/feed/"
+    },
+    {
+      "host": "hillsdalian.substack.com",
+      "states": [],
+      "feed_url": "https://hillsdalian.substack.com/feed"
+    },
+    {
+      "host": "hoodline.com",
+      "states": ["PA"],
+      "feed_url": "https://hoodline.com/rss.xml"
+    },
+    {
+      "host": "hyperlocalloop.com",
+      "states": ["AR", "IN", "LA"],
+      "feed_url": "https://hyperlocalloop.com/feed/"
+    },
+    {
+      "host": "independent.com",
+      "states": ["CA"],
+      "feed_url": "https://www.independent.com/rss.xml"
+    },
+    {
+      "host": "independentpoliticalreport.com",
+      "states": ["DE"],
+      "feed_url": "https://independentpoliticalreport.com/feed/"
+    },
+    {
+      "host": "indianapublicradio.org",
+      "states": ["IN"],
+      "feed_url": "https://indianapublicradio.org/feed/"
+    },
+    {
+      "host": "inforum.com",
+      "states": [],
+      "feed_url": "https://www.inforum.com/index.rss"
+    },
+    {
+      "host": "inkfreenews.com",
+      "states": ["IN"],
+      "feed_url": "https://www.inkfreenews.com/feed/"
+    },
+    {
+      "host": "joplinglobe.com",
+      "states": ["MO"],
+      "feed_url": "https://www.joplinglobe.com/search/?f=rss&t=article&c=news&l=25&s=start_time&sd=desc"
+    },
+    {
+      "host": "journal-topics.com",
+      "states": ["PA"],
+      "feed_url": "https://www.journal-topics.com/feed/"
+    },
+    {
+      "host": "kark.com",
+      "states": ["AR"],
+      "feed_url": "https://www.kark.com/feed/"
+    },
+    {
+      "host": "kassmtvusa.com",
+      "states": ["MN"],
+      "feed_url": "https://kassmtvusa.com/feed/"
+    },
+    {
+      "host": "kaufmancountytoday.com",
+      "states": ["TX"],
+      "feed_url": "https://kaufmancountytoday.com/feed"
+    },
+    {
+      "host": "kbsi23.com",
+      "states": ["MO"],
+      "feed_url": "https://www.kbsi23.com/feed/"
+    },
+    {
+      "host": "kcentv.com",
+      "states": ["TX"],
+      "feed_url": "https://www.kcentv.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "kenoshacountyeye.com",
+      "states": ["WI"],
+      "feed_url": "https://kenoshacountyeye.com/feed/"
+    },
+    {
+      "host": "kget.com",
+      "states": [],
+      "feed_url": "https://www.kget.com/feed/"
+    },
+    {
+      "host": "kniakrls.com",
+      "states": ["IA"],
+      "feed_url": "https://www.kniakrls.com/feed/"
+    },
+    {
+      "host": "knsiradio.com",
+      "states": ["MN"],
+      "feed_url": "https://knsiradio.com/feed/"
+    },
+    {
+      "host": "kotaradio.com",
+      "states": ["OK"],
+      "feed_url": "https://www.kotaradio.com/feed/"
+    },
+    {
+      "host": "ktalnews.com",
+      "states": ["LA"],
+      "feed_url": "https://www.ktalnews.com/feed/"
+    },
+    {
+      "host": "lakeerieinquiry.org",
+      "states": ["MI"],
+      "feed_url": "https://lakeerieinquiry.org/feed.xml"
+    },
+    {
+      "host": "lakeforestjournal.com",
+      "states": ["IL"],
+      "feed_url": "https://lakeforestjournal.com/rss.xml"
+    },
+    {
+      "host": "larkpointnews.com",
+      "states": ["CA"],
+      "feed_url": "https://larkpointnews.com/feed.xml"
+    },
+    {
+      "host": "lbcc.edu",
+      "states": ["CA"],
+      "feed_url": "https://lbcc.edu/rss.xml"
+    },
+    {
+      "host": "leesburg-news.com",
+      "states": [],
+      "feed_url": "https://www.leesburg-news.com/feed/"
+    },
+    {
+      "host": "lehighvalleyramblings.blogspot.com",
+      "states": [],
+      "feed_url": "http://feeds.feedburner.com/blogspot/XtdF"
+    },
+    {
+      "host": "littlerockherald.com",
+      "states": ["AR"],
+      "feed_url": "https://littlerockherald.com/rss.xml"
+    },
+    {
+      "host": "lookout.co",
+      "states": ["CA"],
+      "feed_url": "https://lookout.co/feed"
+    },
+    {
+      "host": "losgatan.com",
+      "states": ["CA"],
+      "feed_url": "https://losgatan.com/feed/"
+    },
+    {
+      "host": "mainescanner.com",
+      "states": ["ME"],
+      "feed_url": "https://mainescanner.com/feed.xml"
+    },
+    {
+      "host": "mainstreetmediatn.com",
+      "states": ["TN"],
+      "feed_url": "https://mainstreetmediatn.com/feed/"
+    },
+    {
+      "host": "mariettatimes.com",
+      "states": ["WA"],
+      "feed_url": "https://www.mariettatimes.com/feed/"
+    },
+    {
+      "host": "matsusentinel.com",
+      "states": ["AK"],
+      "feed_url": "https://www.matsusentinel.com/rss/"
+    },
+    {
+      "host": "mdrn.news",
+      "states": [],
+      "feed_url": "https://mdrn.news/feed/"
+    },
+    {
+      "host": "messengernews.net",
+      "states": ["IA"],
+      "feed_url": "https://www.messengernews.net/feed/"
+    },
+    {
+      "host": "middlegeorgialive.com",
+      "states": ["AL", "GA"],
+      "feed_url": "https://middlegeorgialive.com/feed/"
+    },
+    {
+      "host": "missourinetwork.tv",
+      "states": ["MO"],
+      "feed_url": "https://missourinetwork.tv/feed/"
+    },
+    {
+      "host": "morningjournalnews.com",
+      "states": ["OH"],
+      "feed_url": "https://www.morningjournalnews.com/feed/"
+    },
+    {
+      "host": "morningsentinel.com",
+      "states": [],
+      "feed_url": "https://www.morningsentinel.com/rss.xml"
+    },
+    {
+      "host": "myfoxzone.com",
+      "states": ["TX"],
+      "feed_url": "https://www.myfoxzone.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "ncnewspress.com",
+      "states": ["NE"],
+      "feed_url": "https://www.ncnewspress.com/feed/"
+    },
+    {
+      "host": "nctv17.org",
+      "states": ["IL"],
+      "feed_url": "https://www.nctv17.org/feed/"
+    },
+    {
+      "host": "nek.news",
+      "states": ["VT"],
+      "feed_url": "https://nek.news/rss.xml"
+    },
+    {
+      "host": "newenglandsignal.com",
+      "states": ["CT"],
+      "feed_url": "https://newenglandsignal.com/rss.xml"
+    },
+    {
+      "host": "newmedia-wi.com",
+      "states": ["WI"],
+      "feed_url": "https://newmedia-wi.com/rss.xml"
+    },
+    {
+      "host": "newmexico-express.com",
+      "states": ["NM"],
+      "feed_url": "https://newmexico-express.com/feed"
+    },
+    {
+      "host": "news-ep.com",
+      "states": ["OK", "TX"],
+      "feed_url": "https://news-ep.com/feeds/dmv.xml"
+    },
+    {
+      "host": "newsandsentinel.com",
+      "states": ["WA"],
+      "feed_url": "https://www.newsandsentinel.com/feed/"
+    },
+    {
+      "host": "newscenter1.tv",
+      "states": ["SD"],
+      "feed_url": "https://www.newscenter1.tv/index.rss"
+    },
+    {
+      "host": "newscentermaine.com",
+      "states": ["ME"],
+      "feed_url": "https://www.newscentermaine.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "newsinlasvegas.com",
+      "states": ["NV"],
+      "feed_url": "https://newsinlasvegas.com/feed.xml"
+    },
+    {
+      "host": "newson6.com",
+      "states": [],
+      "feed_url": "https://www.newson6.com/index.rss"
+    },
+    {
+      "host": "newstalkkzrg.com",
+      "states": ["MO"],
+      "feed_url": "https://www.newstalkkzrg.com/feed/"
+    },
+    {
+      "host": "newswest9.com",
+      "states": [],
+      "feed_url": "https://www.newswest9.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "nocoherald.com",
+      "states": ["CO"],
+      "feed_url": "https://nocoherald.com/rss.xml"
+    },
+    {
+      "host": "noozhawk.com",
+      "states": ["CA"],
+      "feed_url": "https://www.noozhawk.com/feed/"
+    },
+    {
+      "host": "nul.org",
+      "states": ["KY", "MA"],
+      "feed_url": "https://nul.org/rss.xml"
+    },
+    {
+      "host": "oaklandcounty115.com",
+      "states": ["MI"],
+      "feed_url": "https://oaklandcounty115.com/feed/"
+    },
+    {
+      "host": "okenergytoday.com",
+      "states": ["OK"],
+      "feed_url": "https://okenergytoday.com/feed/"
+    },
+    {
+      "host": "orangeobserver.com",
+      "states": [],
+      "feed_url": "https://www.orangeobserver.com/rss/headlines/all/"
+    },
+    {
+      "host": "oshkoshtoday.us",
+      "states": ["WI"],
+      "feed_url": "https://www.oshkoshtoday.us/rss/"
+    },
+    {
+      "host": "otrecord.news",
+      "states": ["IA", "ND"],
+      "feed_url": "https://otrecord.news/news/feed.xml"
+    },
+    {
+      "host": "overlandparkchronicle.com",
+      "states": ["KS"],
+      "feed_url": "https://overlandparkchronicle.com/rss.xml"
+    },
+    {
+      "host": "philomathnews.com",
+      "states": ["OR"],
+      "feed_url": "https://philomathnews.com/feed/"
+    },
+    {
+      "host": "pineandlakes.com",
+      "states": ["MN"],
+      "feed_url": "https://www.pineandlakes.com/index.rss"
+    },
+    {
+      "host": "pinebarrenstribune.com",
+      "states": ["NJ"],
+      "feed_url": "https://www.pinebarrenstribune.com/feed/"
+    },
+    {
+      "host": "pleasantonca.city",
+      "states": [],
+      "feed_url": "https://pleasantonca.city/feed.xml"
+    },
+    {
+      "host": "plymouthindependent.org",
+      "states": [],
+      "feed_url": "https://www.plymouthindependent.org/feed/"
+    },
+    {
+      "host": "portal.audiohmedia.com",
+      "states": ["OH"],
+      "feed_url": "https://portal.audiohmedia.com/feed/"
+    },
+    {
+      "host": "postbulletin.com",
+      "states": ["MN"],
+      "feed_url": "https://www.postbulletin.com/index.rss"
+    },
+    {
+      "host": "publicmedianet.org",
+      "states": ["MI"],
+      "feed_url": "https://publicmedianet.org/feed/"
+    },
+    {
+      "host": "purcellvillenews.com",
+      "states": ["VA"],
+      "feed_url": "https://purcellvillenews.com/feed/"
+    },
+    {
+      "host": "raccoonvalleyradio.com",
+      "states": ["IA"],
+      "feed_url": "https://www.raccoonvalleyradio.com/feed/"
+    },
+    {
+      "host": "ransonwv.gov",
+      "states": ["WV"],
+      "feed_url": "https://ransonwv.gov/feed/"
+    },
+    {
+      "host": "rhodeislandcurrent.com",
+      "states": ["RI"],
+      "feed_url": "https://rhodeislandcurrent.com/feed/"
+    },
+    {
+      "host": "rifreepress.net",
+      "states": ["RI"],
+      "feed_url": "https://www.rifreepress.net/feed/"
+    },
+    {
+      "host": "riversiderecord.org",
+      "states": ["CA"],
+      "feed_url": "https://riversiderecord.org/feed/"
+    },
+    {
+      "host": "rocktownnow.com",
+      "states": ["VA"],
+      "feed_url": "https://rocktownnow.com/feed/"
+    },
+    {
+      "host": "ruralradio.com",
+      "states": ["NE"],
+      "feed_url": "https://ruralradio.com/feed/"
+    },
+    {
+      "host": "sandpointreader.com",
+      "states": ["ID"],
+      "feed_url": "https://sandpointreader.com/feed/"
+    },
+    {
+      "host": "santa-ana.gov",
+      "states": ["CA"],
+      "feed_url": "https://santa-ana.gov/feed/"
+    },
+    {
+      "host": "sbpaper.com",
+      "states": [],
+      "feed_url": "https://www.sbpaper.com/rss.xml"
+    },
+    {
+      "host": "scdailypress.com",
+      "states": ["NM"],
+      "feed_url": "https://www.scdailypress.com/feed/"
+    },
+    {
+      "host": "sent-trib.com",
+      "states": [],
+      "feed_url": "https://www.sent-trib.com/feed/"
+    },
+    {
+      "host": "signalsaz.com",
+      "states": ["AZ"],
+      "feed_url": "https://www.signalsaz.com/feed/"
+    },
+    {
+      "host": "sincity.press",
+      "states": ["NV"],
+      "feed_url": "https://sincity.press/rss.xml"
+    },
+    {
+      "host": "siouxfallslive.com",
+      "states": ["SD"],
+      "feed_url": "https://www.siouxfallslive.com/index.rss"
+    },
+    {
+      "host": "southernmarylandchronicle.com",
+      "states": ["MD"],
+      "feed_url": "https://southernmarylandchronicle.com/feed/"
+    },
+    {
+      "host": "spotonidaho.com",
+      "states": ["ID", "WA"],
+      "feed_url": "https://spotonidaho.com/index.xml"
+    },
+    {
+      "host": "spotonlouisiana.com",
+      "states": ["LA"],
+      "feed_url": "https://spotonlouisiana.com/index.xml"
+    },
+    {
+      "host": "spotonminnesota.com",
+      "states": ["WI"],
+      "feed_url": "https://spotonminnesota.com/index.xml"
+    },
+    {
+      "host": "spotonmontana.com",
+      "states": ["MT"],
+      "feed_url": "https://spotonmontana.com/index.xml"
+    },
+    {
+      "host": "spotonnebraska.com",
+      "states": ["NE"],
+      "feed_url": "https://spotonnebraska.com/index.xml"
+    },
+    {
+      "host": "spotonsouthcarolina.com",
+      "states": ["SC"],
+      "feed_url": "https://spotonsouthcarolina.com/index.xml"
+    },
+    {
+      "host": "springfield-or.gov",
+      "states": ["OR"],
+      "feed_url": "https://springfield-or.gov/feed/"
+    },
+    {
+      "host": "springfieldga.org",
+      "states": ["GA"],
+      "feed_url": "https://springfieldga.org/feed/"
+    },
+    {
+      "host": "statecollege.com",
+      "states": ["PA"],
+      "feed_url": "http://www.statecollege.com/feed/"
+    },
+    {
+      "host": "statesboroherald.com",
+      "states": ["GA"],
+      "feed_url": "https://www.statesboroherald.com/rss/"
+    },
+    {
+      "host": "stcloudlive.com",
+      "states": ["MN"],
+      "feed_url": "https://www.stcloudlive.com/index.rss"
+    },
+    {
+      "host": "stormlakeradio.com",
+      "states": ["IA"],
+      "feed_url": "https://stormlakeradio.com/feed/"
+    },
+    {
+      "host": "sulphurtimes.com",
+      "states": ["OK"],
+      "feed_url": "https://www.sulphurtimes.com/rss/articles"
+    },
+    {
+      "host": "summitdaily.com",
+      "states": ["CO"],
+      "feed_url": "https://www.summitdaily.com/feed/"
+    },
+    {
+      "host": "sunstatenews.com",
+      "states": ["FL"],
+      "feed_url": "https://sunstatenews.com/feed/"
+    },
+    {
+      "host": "sweetwaternow.com",
+      "states": ["WY"],
+      "feed_url": "https://www.sweetwaternow.com/feed/"
+    },
+    {
+      "host": "taylorpress.net",
+      "states": ["TX"],
+      "feed_url": "https://www.taylorpress.net/rss/articles"
+    },
+    {
+      "host": "texasborderbusiness.com",
+      "states": ["TX"],
+      "feed_url": "https://texasborderbusiness.com/feed/"
+    },
+    {
+      "host": "thealaskastory.com",
+      "states": ["AK"],
+      "feed_url": "https://thealaskastory.com/feed/"
+    },
+    {
+      "host": "thealpenanews.com",
+      "states": [],
+      "feed_url": "https://www.thealpenanews.com/feed/"
+    },
+    {
+      "host": "thebridgevt.org",
+      "states": ["VT"],
+      "feed_url": "https://thebridgevt.org/feed/"
+    },
+    {
+      "host": "thecentersquare.com",
+      "states": ["LA"],
+      "feed_url": "https://www.thecentersquare.com/search/?f=rss&t=article&c=news&l=25&s=start_time&sd=desc"
+    },
+    {
+      "host": "thecitymenus.com",
+      "states": ["GA"],
+      "feed_url": "https://thecitymenus.com/feed/"
+    },
+    {
+      "host": "thefacts.com",
+      "states": ["TX"],
+      "feed_url": "https://thefacts.com/search/?f=rss&t=article&c=news&l=25&s=start_time&sd=desc"
+    },
+    {
+      "host": "thefloridapress.com",
+      "states": ["FL"],
+      "feed_url": "https://www.thefloridapress.com/rss.xml"
+    },
+    {
+      "host": "thegardenisland.com",
+      "states": ["HI"],
+      "feed_url": "https://www.thegardenisland.com/feed/"
+    },
+    {
+      "host": "thehancocknews.com",
+      "states": ["MD"],
+      "feed_url": "https://www.thehancocknews.com/feed/"
+    },
+    {
+      "host": "thelivingstonpost.com",
+      "states": ["MI"],
+      "feed_url": "https://thelivingstonpost.com/feed/"
+    },
+    {
+      "host": "thelongislandbeacon.com",
+      "states": [],
+      "feed_url": "https://www.thelongislandbeacon.com/rss.xml"
+    },
+    {
+      "host": "themainemonitor.org",
+      "states": ["ME"],
+      "feed_url": "https://themainemonitor.org/feed/"
+    },
+    {
+      "host": "themonroesun.com",
+      "states": ["CT"],
+      "feed_url": "https://themonroesun.com/feed/"
+    },
+    {
+      "host": "thenews-gazette.com",
+      "states": ["VA"],
+      "feed_url": "https://www.thenews-gazette.com/rss/articles"
+    },
+    {
+      "host": "theoutlookonline.com",
+      "states": ["OR"],
+      "feed_url": "https://theoutlookonline.com/feed/"
+    },
+    {
+      "host": "theriver953.com",
+      "states": ["VA"],
+      "feed_url": "https://theriver953.com/feed/"
+    },
+    {
+      "host": "theseattletoday.com",
+      "states": ["WA"],
+      "feed_url": "https://theseattletoday.com/feed/"
+    },
+    {
+      "host": "thevermiliontimes.com",
+      "states": [],
+      "feed_url": "https://thevermiliontimes.com/feed.xml"
+    },
+    {
+      "host": "tiffinohio.net",
+      "states": ["OH"],
+      "feed_url": "https://tiffinohio.net/rss.xml"
+    },
+    {
+      "host": "timesleaderonline.com",
+      "states": ["OH"],
+      "feed_url": "https://www.timesleaderonline.com/feed/"
+    },
+    {
+      "host": "tldrdailynews.com",
+      "states": ["CA"],
+      "feed_url": "https://tldrdailynews.com/feed/"
+    },
+    {
+      "host": "tooeleonline.com",
+      "states": ["UT"],
+      "feed_url": "https://www.tooeleonline.com/feed/"
+    },
+    {
+      "host": "tribunenewsnow.com",
+      "states": ["AZ"],
+      "feed_url": "https://www.tribunenewsnow.com/feed/"
+    },
+    {
+      "host": "trussvilletribune.com",
+      "states": ["AL"],
+      "feed_url": "https://www.trussvilletribune.com/feed/"
+    },
+    {
+      "host": "tucsonspotlight.org",
+      "states": ["AZ"],
+      "feed_url": "https://www.tucsonspotlight.org/rss/"
+    },
+    {
+      "host": "tuscaloosa.com",
+      "states": ["AL"],
+      "feed_url": "https://www.tuscaloosa.com/feed/"
+    },
+    {
+      "host": "tvmocommunitynews.substack.com",
+      "states": ["MS"],
+      "feed_url": "https://tvmocommunitynews.substack.com/feed"
+    },
+    {
+      "host": "tyroneboropa.com",
+      "states": ["PA"],
+      "feed_url": "https://tyroneboropa.com/feed/"
+    },
+    {
+      "host": "unitednewslive.com",
+      "states": ["SD"],
+      "feed_url": "https://unitednewslive.com/rss.xml"
+    },
+    {
+      "host": "upriseri.com",
+      "states": ["RI"],
+      "feed_url": "https://upriseri.com/rss.xml"
+    },
+    {
+      "host": "urbanmilwaukee.com",
+      "states": ["PA", "WI"],
+      "feed_url": "https://urbanmilwaukee.com/feed/"
+    },
+    {
+      "host": "us.eventmonitor.net",
+      "states": ["MI"],
+      "feed_url": "https://us.eventmonitor.net/rss.xml"
+    },
+    {
+      "host": "valdostasource.com",
+      "states": ["GA"],
+      "feed_url": "https://valdostasource.com/api/rss"
+    },
+    {
+      "host": "valleycentral.com",
+      "states": ["TX"],
+      "feed_url": "https://www.valleycentral.com/feed/"
+    },
+    {
+      "host": "valleytimes.news",
+      "states": ["OR"],
+      "feed_url": "https://valleytimes.news/feed/"
+    },
+    {
+      "host": "vermont-express.com",
+      "states": ["VT"],
+      "feed_url": "https://vermont-express.com/feed"
+    },
+    {
+      "host": "veronews.com",
+      "states": ["FL"],
+      "feed_url": "https://veronews.com/feed/"
+    },
+    {
+      "host": "wajr.com",
+      "states": ["WV"],
+      "feed_url": "https://wajr.com/feed/"
+    },
+    {
+      "host": "waka.com",
+      "states": ["AL"],
+      "feed_url": "https://www.waka.com/feed/"
+    },
+    {
+      "host": "wamc.org",
+      "states": ["NY"],
+      "feed_url": "https://www.wamc.org/news.rss"
+    },
+    {
+      "host": "washco-md.net",
+      "states": ["MD"],
+      "feed_url": "https://www.washco-md.net/feed/"
+    },
+    {
+      "host": "wbiw.com",
+      "states": ["IN"],
+      "feed_url": "https://www.wbiw.com/feed/"
+    },
+    {
+      "host": "wbrz.com",
+      "states": ["LA"],
+      "feed_url": "https://feeds.feedburner.com/wbrz/news"
+    },
+    {
+      "host": "wdio.com",
+      "states": [],
+      "feed_url": "https://www.wdio.com/feed/"
+    },
+    {
+      "host": "we-ha.com",
+      "states": ["CT"],
+      "feed_url": "https://we-ha.com/feed/"
+    },
+    {
+      "host": "weareiowa.com",
+      "states": ["IA"],
+      "feed_url": "https://www.weareiowa.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "weirtondailytimes.com",
+      "states": ["WV"],
+      "feed_url": "https://www.weirtondailytimes.com/feed/"
+    },
+    {
+      "host": "wesanews.org",
+      "states": ["PA"],
+      "feed_url": "https://www.wesanews.org/index.rss"
+    },
+    {
+      "host": "westerniowatoday.com",
+      "states": ["IA"],
+      "feed_url": "https://westerniowatoday.com/feed/"
+    },
+    {
+      "host": "westhawaiitoday.com",
+      "states": ["HI"],
+      "feed_url": "https://www.westhawaiitoday.com/feed/"
+    },
+    {
+      "host": "weststpaulreader.com",
+      "states": ["MN"],
+      "feed_url": "https://weststpaulreader.com/feed/"
+    },
+    {
+      "host": "whas11.com",
+      "states": ["KY"],
+      "feed_url": "https://www.whas11.com/feeds/syndication/rss/news"
+    },
+    {
+      "host": "whosonthemove.com",
+      "states": ["SC"],
+      "feed_url": "https://whosonthemove.com/feed/"
+    },
+    {
+      "host": "winchendoncourier.com",
+      "states": [],
+      "feed_url": "https://winchendoncourier.com/feed.xml"
+    },
+    {
+      "host": "wkbn.com",
+      "states": ["OH"],
+      "feed_url": "https://www.wkbn.com/feed/"
+    },
+    {
+      "host": "wkvi.com",
+      "states": ["IN"],
+      "feed_url": "https://wkvi.com/feed/"
+    },
+    {
+      "host": "wkzo.com",
+      "states": ["MI"],
+      "feed_url": "https://wkzo.com/feed/"
+    },
+    {
+      "host": "wmar2news.com",
+      "states": [],
+      "feed_url": "https://www.wmar2news.com/index.rss"
+    },
+    {
+      "host": "wordroundtown.com",
+      "states": ["IL"],
+      "feed_url": "https://wordroundtown.com/rss.xml"
+    },
+    {
+      "host": "wpkyonline.com",
+      "states": ["KY"],
+      "feed_url": "http://www.wpkyonline.com/feed/"
+    },
+    {
+      "host": "wtrf.com",
+      "states": ["WV"],
+      "feed_url": "https://www.wtrf.com/feed/"
+    },
+    {
+      "host": "wvnews.com",
+      "states": ["MD"],
+      "feed_url": "https://www.wvnews.com/feed.xml"
+    },
+    {
+      "host": "wwaytv3.com",
+      "states": ["NC"],
+      "feed_url": "https://www.wwaytv3.com/feed/"
+    },
+    {
+      "host": "wyo4news.com",
+      "states": ["WY"],
+      "feed_url": "https://wyo4news.com/feed/"
+    },
+    {
+      "host": "yourerie.com",
+      "states": ["PA"],
+      "feed_url": "https://www.yourerie.com/feed/"
+    },
+    {
+      "host": "yourokmulgee.com",
+      "states": ["OK"],
+      "feed_url": "https://www.yourokmulgee.com/rss/articles"
+    }
+  ]
+}

@@ -241,6 +241,36 @@ function ballotName(candidate: Record<string, unknown>): string | null {
   return first === null || last === null ? null : `${first} ${last}`;
 }
 
+/** Allow-listed fields extracted from a raw Civix candidate object, dropping all contact data. */
+export type AllowListedCivixCandidate = {
+  readonly county: string | null;
+  readonly office: string | null;
+  readonly name: string | null;
+  readonly party: string | null;
+  readonly filingStatus: string | null;
+  readonly declarationStatus: string | null;
+  readonly activeFlag: boolean | null;
+};
+
+/**
+ * Extracts only the allow-listed public ballot fields from a Civix candidate object, immediately
+ * discarding addresses, phone numbers, email addresses, and other private contact fields.
+ */
+export function extractAllowListedCivixCandidate(
+  candidate: Record<string, unknown>,
+): AllowListedCivixCandidate {
+  const flActive = candidate['flActive'];
+  return {
+    county: text(candidate['txCountyName']),
+    office: text(candidate['txOfficeName']),
+    name: ballotName(candidate),
+    party: text(candidate['cdParty']),
+    filingStatus: text(candidate['cdFilingStatus']) ?? text(candidate['cdStatus']),
+    declarationStatus: text(candidate['cdDeclarationStatus']),
+    activeFlag: typeof flActive === 'boolean' ? flActive : null,
+  };
+}
+
 /** One line's allow-listed fields, or null when a required field is missing, a code is unmapped or the election's kind cannot be read. */
 function readLine(
   election: Record<string, unknown>,

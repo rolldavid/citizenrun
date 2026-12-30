@@ -743,7 +743,20 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
       ['city', 'Onaway', 'Crystal Veal'],
     ]);
 
-    const musk = entryFor('mi-muskegon-local-directory');
+    const musk = {
+      ...entryFor('mi-presque-isle-local-directory'),
+      directory: 'mi-muskegon-local-directory',
+      county: 'Muskegon',
+      county_geoid: '26121',
+      publisher: 'Muskegon County',
+      landing_url: 'https://co.muskegon.mi.us/directory.aspx',
+      edition_link: {
+        href_pattern: null,
+        text_pattern: null,
+        direct_url: 'https://co.muskegon.mi.us/directory.aspx',
+        pick: 'direct' as const,
+      },
+    };
     const links = parseMiMuskegonDirectoryHtml(
       `<a href="/m/directory/department?did=92">Blue Lake Township</a><a href="/m/directory/department?did=88">Local Units</a>`,
       'https://co.muskegon.mi.us/m/directory',
@@ -922,7 +935,20 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
   });
 
   it('preserves names starting with Ph or containing Hall and handles Muskegon Clerk/Treasurer', () => {
-    const musk = entryFor('mi-muskegon-local-directory');
+    const musk = {
+      ...entryFor('mi-presque-isle-local-directory'),
+      directory: 'mi-muskegon-local-directory',
+      county: 'Muskegon',
+      county_geoid: '26121',
+      publisher: 'Muskegon County',
+      landing_url: 'https://co.muskegon.mi.us/directory.aspx',
+      edition_link: {
+        href_pattern: null,
+        text_pattern: null,
+        direct_url: 'https://co.muskegon.mi.us/directory.aspx',
+        pick: 'direct' as const,
+      },
+    };
     const fruitportDept = `<main><div>Treasurer</div><div>Local Units</div><div>AL</div><div>Ann Lacroix</div><div>Clerk/Treasurer</div></main>`;
     expect(
       parseMiMuskegonDepartmentHtml(

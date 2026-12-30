@@ -750,8 +750,20 @@ export const SOURCE: StateResultsSource = {
   parserVersion: 1,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
-    const books = await discoverCanvassBooks(ctx);
-    return [...books.keys()].sort();
+    // Live index lookup; a refused or unavailable fetch leaves the state's own dates to serve this run.
+    try {
+      const books = await discoverCanvassBooks(ctx);
+      return [...books.keys()].sort();
+    } catch (error) {
+      if (error instanceof FetcherUnavailableError) return null;
+      if (!(error instanceof ResultsFetchError)) throw error;
+      ctx.log.warn('results_export.listing_failed', {
+        state: 'NE',
+        source: NE_CANVASS_SOURCE_ID,
+        error: error.name,
+      });
+      return null;
+    }
   },
 
   async fetchDate(

@@ -340,6 +340,7 @@ describe('the command line', () => {
         'money-categories',
         'promote',
         'weekly-sweep',
+        'engine-dispatch',
         'exa-pilot',
         'coverage',
         'coverage-diff',
@@ -3521,6 +3522,10 @@ describe('the records commands', { timeout: 30_000 }, () => {
       'MN',
       'CT',
       'NJ',
+      'OH',
+      'PA',
+      'MA',
+      'VA',
     ]);
     expect(printed.at(-1)).toBe('changed=false');
   });
@@ -5062,5 +5067,75 @@ describe('daily-plan and adapter-health commands', () => {
     printed.length = 0;
     expect(await main(['filings', 'special-watch', '--dry-run'], deps)).toBe(0);
     expect(printed.some((line) => line.includes('filings special-watch: 16 watches'))).toBe(true);
+  });
+
+  it('engine-dispatch plans daily engine dispatches and fallback promotions from a watches file', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'openseats-engine-dispatch-'));
+    const watchesPath = join(dir, 'watches.json');
+    await writeFile(
+      watchesPath,
+      JSON.stringify([
+        {
+          office_key: 'oh:census-390001:city-council',
+          office_slug: 'oh-sample-city-council',
+          state: 'OH',
+          unit_key: 'census:390001',
+          office_kind: 'municipal_board',
+          term_start: null,
+          field_routes: [
+            {
+              field: 'holder_name',
+              primary_route: {
+                source_id: 'oh-city-site',
+                publisher: 'Sample City',
+                url: 'https://sample-city.example.gov/council',
+                health: 'broken',
+                consecutive_failures: 3,
+                last_checked_at: '2026-08-14T00:00:00.000Z',
+                last_succeeded_at: '2026-08-10T00:00:00.000Z',
+                cadence_days: 7,
+              },
+              fallback_route: {
+                source_id: 'oh-auditor-hinkle',
+                publisher: 'Ohio Auditor of State',
+                url: 'https://ohioauditor.gov/financialreporting/hinkle.html',
+                health: 'healthy',
+                consecutive_failures: 0,
+                last_checked_at: '2026-08-01T00:00:00.000Z',
+                last_succeeded_at: '2026-08-01T00:00:00.000Z',
+                cadence_days: 30,
+              },
+              active_route: 'primary',
+              gap_latch: {
+                latched: true,
+                latched_at: '2026-08-10T00:00:00.000Z',
+                latched_source: 'oh-city-site',
+                latched_value_digest: 'a'.repeat(64),
+                latched_summary: '5 council members',
+                reopened_alarm_active: false,
+                last_alarm_at: null,
+              },
+            },
+          ],
+        },
+      ]),
+      'utf8',
+    );
+    const { deps } = fixtureDeps();
+    printed.length = 0;
+    expect(
+      await main(
+        ['engine-dispatch', '--watches', watchesPath, '--day', '2026-08-15', '--summary'],
+        deps,
+      ),
+    ).toBe(0);
+    expect(
+      printed.some(
+        (line) =>
+          line.includes('engine-dispatch day=2026-08-15') &&
+          line.includes('offices=1') &&
+          line.includes('fallbacks=1'),
+      ),
+    ).toBe(true);
   });
 });

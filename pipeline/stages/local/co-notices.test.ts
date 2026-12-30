@@ -13,12 +13,14 @@ import {
 } from '../../sources/state-local-rosters/co-notices.ts';
 import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
 import {
+  CO_DIRECT_NOTICE_SEEDS,
   CO_NOTICE_BATCH,
   CO_NOTICE_NAME_ALIASES,
   coNoticeBodySha256,
   collidingCoNoticeHashes,
   coloradoNotices,
   coloradoTargets,
+  matchDirectNoticeTargets,
 } from './co-notices.ts';
 import { rosterSnapshotKey, rosterStateKey } from './state.ts';
 
@@ -793,5 +795,162 @@ describe('Colorado transparency notices', () => {
     ]);
     expect(collisions.has(shared)).toBe(true);
     expect(collisions.has(unique)).toBe(false);
+  });
+
+  it('strips leading "County of ", supports 7-seat and 1-seat forms, preserves printed vacancies, and loads 29 direct notice seeds', async () => {
+    // 1. "Town of Bennett, County of Adams" passes county verification.
+    const countyOfNotice = notice.replace(
+      'Adams and Weld Counties',
+      'Town of Bennett, County of Adams',
+    );
+    const countyOfParsed = parseCoNotice(countyOfNotice, link, 'Adams', today);
+    expect(countyOfParsed.kind).toBe('ok');
+    if (countyOfParsed.kind === 'ok') {
+      expect(countyOfParsed.data.vacancies).toBe(1);
+    }
+
+    // 2. Printed vacant chairs are retained as explicit VacancyRow records, while missing/unreadable
+    // names (skippedSeats) are NEVER equated with vacancies.
+    const { ctx } = harness({}, new Date(at));
+    const twoVacantOneBlank =
+      '<h1 class="SDACO-Notice_title">' +
+      name +
+      '</h1>' +
+      card("District's Physical Location", row('Counties', 'Town of Bennett, County of Adams')) +
+      card('Notice Completed By', row('Dated', '01/14/2026') + row('Name', 'Staff Example')) +
+      card('Date of Next Regular Election', row('Date', '05/04/2027')) +
+      card(
+        'Names of District Board Members',
+        ['Avery Example', 'Drew Sample', 'Vacant', 'Vacant', ''].map(seat).join(''),
+      );
+    const vacRun = await coloradoNotices(ctx, input, true, page(twoVacantOneBlank));
+    expect(vacRun.counts).toMatchObject({
+      ok: 1,
+      offices: 1,
+      holders: 2,
+      vacancies: 2,
+      skippedSeats: 1,
+    });
+    expect(vacRun.vacancies).toHaveLength(2);
+    for (const v of vacRun.vacancies) {
+      expect(v).toMatchObject({
+        office_key: board.slug,
+        seat_label: null,
+        start: '2026-01-14',
+        end: null,
+        source_url: noticeUrl(link.id),
+        checked_at: at,
+      });
+      expect(v.quote).toContain('2 vacant seats printed');
+    }
+
+    // 3. 7-seat transparency notice form is accepted (with 5 named + 2 printed vacant chairs).
+    const sevenSeatNotice =
+      '<h1 class="SDACO-Notice_title">' +
+      name +
+      '</h1>' +
+      card("District's Physical Location", row('Counties', 'Adams County')) +
+      card('Notice Completed By', row('Dated', '01/14/2026')) +
+      card('Date of Next Regular Election', row('Date', '05/04/2027')) +
+      card(
+        'Names of District Board Members',
+        [
+          'Avery Example',
+          'Drew Sample',
+          'Jamie Baker',
+          'Riley Wilson',
+          'Taylor Morgan',
+          'Casey Brooks',
+          'Vacant',
+        ]
+          .map(seat)
+          .join(''),
+      );
+    const sevenParsed = parseCoNotice(sevenSeatNotice, link, 'Adams', today);
+    expect(sevenParsed.kind).toBe('ok');
+    if (sevenParsed.kind === 'ok') {
+      expect(sevenParsed.data.boardSize).toBe(7);
+      expect(sevenParsed.data.members).toHaveLength(6);
+      expect(sevenParsed.data.vacancies).toBe(1);
+    }
+    const sevenInput = {
+      ...input,
+      refs: [{ ...ref, seats: 7, body_size: 7, template_seats: 7 }],
+      offices: [{ ...board, seats: 7, body_size: 7 }],
+    };
+    const sevenRun = await coloradoNotices(ctx, sevenInput, true, page(sevenSeatNotice));
+    expect(sevenRun.counts).toMatchObject({ ok: 1, offices: 1, holders: 6, vacancies: 1 });
+
+    // 4. 1-seat transparency notice form is accepted.
+    const oneSeatNotice =
+      '<h1 class="SDACO-Notice_title">' +
+      name +
+      '</h1>' +
+      card("District's Physical Location", row('Counties', 'County of Adams')) +
+      card('Notice Completed By', row('Dated', '01/14/2026')) +
+      card('Date of Next Regular Election', row('Date', '05/04/2027')) +
+      card('Names of District Board Members', ['Avery Example'].map(seat).join(''));
+    const oneParsed = parseCoNotice(oneSeatNotice, link, 'Adams', today);
+    expect(oneParsed.kind).toBe('ok');
+    if (oneParsed.kind === 'ok') {
+      expect(oneParsed.data.boardSize).toBe(1);
+      expect(oneParsed.data.members).toHaveLength(1);
+      expect(oneParsed.data.vacancies).toBe(0);
+    }
+
+    // 5. All 29 no-route Colorado district notice URLs load automatically and match missing targets.
+    expect(CO_DIRECT_NOTICE_SEEDS).toHaveLength(29);
+    const lanternsUnit = jurisdiction('census:215982', {
+      kind: 'special_district',
+      state: 'CO',
+      name: 'Lanterns Metropolitan District',
+      census_active: true,
+      parent_key: 'tiger:county:08035',
+    });
+    const lanternsBoard = office('co-lanterns-board', {
+      jurisdiction_key: lanternsUnit.source_key,
+      district_key: 'county_approx:' + lanternsUnit.source_key,
+      title: lanternsUnit.name + ' Board of Directors',
+      seats: 5,
+      body_size: 5,
+      office_type_id: 'special-district-other',
+    });
+    const lanternsRef = officeRef(lanternsBoard.slug, {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: lanternsUnit.source_key,
+      county_geoid: '08035',
+      district_key: lanternsBoard.district_key,
+      office_type_id: lanternsBoard.office_type_id,
+      template_key: 'metropolitan-district-board',
+      schedule: 'co_district_regular',
+      seats: 5,
+      body_size: 5,
+      template_seats: 5,
+      elected_in_part: true,
+    });
+    const lanternsTargets = coloradoTargets({
+      units: [lanternsUnit],
+      refs: [lanternsRef],
+      offices: [lanternsBoard],
+      blocked: new Set(),
+    });
+    const directMatches = matchDirectNoticeTargets(lanternsTargets, new Set());
+    expect(directMatches).toHaveLength(1);
+    expect(directMatches[0]?.seed.unit_key).toBe('census:215982');
+    expect(directMatches[0]?.seed.url).toContain('lanternsmetrodistrict.org');
+
+    const directRun = await coloradoNotices(
+      ctx,
+      {
+        units: [lanternsUnit],
+        refs: [lanternsRef],
+        offices: [lanternsBoard],
+        blocked: new Set(),
+      },
+      true,
+      page(notice),
+    );
+    expect(directRun.counts.directSeedMatched).toBe(1);
+    expect(directRun.directNoticeTargets).toHaveLength(1);
   });
 });

@@ -14,7 +14,6 @@ import { ResultsFetchError } from '../sources/state-results/types.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import type { StateResultsSource } from '../sources/state-results/types.ts';
 import { SOURCE as neCanvassBookSource } from '../sources/state-results/ne-canvass-book.ts';
-import { FetcherUnavailableError } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -548,6 +547,17 @@ describe('planElectionNightWave (no runner sleep, staggered by publisher & zone)
     expect(queued[0]?.next_due_at).toBe('2027-11-03T04:37:00.000Z');
   });
 
+  it('resultsPlanStates skips live-listing sources gracefully under NO_FETCHER (e.g. NE)', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({
+      bucket,
+      now: new Date('2027-01-04T12:10:00.000Z'),
+    });
+    const [ne] = await resultsPlanStates(ctx, ['NE']);
+    expect(ne?.state).toBe('NE');
+    expect(Array.isArray(ne?.electionDates)).toBe(true);
+  });
+
   it('emits results_state.vote_day from the store per vote day so a spring election never hides an empty November', async () => {
     const bucket = createMemoryBucket();
     const now = new Date('2026-12-29T14:00:00.000Z');
@@ -859,10 +869,8 @@ describe('planElectionNightWave (no runner sleep, staggered by publisher & zone)
       now: new Date('2026-12-30T12:00:00.000Z'),
       log: captured.log,
     });
-    // Direct ne-canvass-book listDates rethrows FetcherUnavailableError unchanged so registered() catches it.
-    await expect(neCanvassBookSource.listDates(noFetchCtx)).rejects.toThrow(
-      FetcherUnavailableError,
-    );
+    // Direct ne-canvass-book listDates returns null cleanly when outside requests are disabled.
+    await expect(neCanvassBookSource.listDates(noFetchCtx)).resolves.toBeNull();
 
     // Every registered source in STATE_RESULTS_SOURCES must succeed or return null without throwing.
     const failures: string[] = [];

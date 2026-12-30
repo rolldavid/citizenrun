@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "unit_key": "census:123770",
+      "district": "Aurora Highlands Metropolitan District 6",
+      "county": "Adams",
+      "url": "https://theaurorahighlands.specialdistrict.net/files/97d3b1d1a/TAH+MD+6+2026+Transparency+Notice+Pursuant+to+32-1-809+C.R.S.++as+filed+with+DLG.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:143395",
+      "district": "Hazeltine Heights Water and Sanitation District",
+      "county": "Adams",
+      "url": "https://hazeltineheightswaterdistrict.colorado.gov/sites/g/files/lrnvjt2191/files/documents/HHWSD%202026%20Transparency.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:143529",
+      "district": "Allenspark Water and Sanitation District",
+      "county": "Boulder",
+      "url": "https://allensparkwater.org/BoardDocuments%20(2026)/AWSD%20Transparency%20Notice%20(2026).pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:143771",
+      "district": "South Sheridan Water-sanitary Sewer-storm Drainage District",
+      "county": "Jefferson",
+      "url": "https://www.sswssd.com/files/6710492b7/2026+Transparency+Ntc+-+South+Sheridan+WSSD+-+Final+.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:196184",
+      "district": "Hidden Point Metropolitan District",
+      "county": "Douglas",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/1-14-2026-Hidden-Pointe-Metropolitan-District-Transparency-Notice.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:215937",
+      "district": "Horse Creek Metropolitan District",
+      "county": "Adams",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/1-13-2026-Horse-Creek-Metropolitan-District-Transparency-Notice.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:215982",
+      "district": "Lanterns Metropolitan District",
+      "county": "Douglas",
+      "url": "https://lanternsmetrodistrict.org/wp-content/uploads/2026/01/Lanterns-MD-2026-Disclosure-Notice-Pursuant-to-32-1-809-C.R.S-No.-1.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:217990",
+      "district": "Mountain Shadows Metropolitan District",
+      "county": "Jefferson",
+      "url": "https://mountainshadowsmd.specialdistrict.org/files/7c3f19f9d/MSMD+-+2026+Notice+to+Electors+%28transparency%29+01.07.26.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222514",
+      "district": "Highlands Metropolitan District 2",
+      "county": "Broomfield",
+      "url": "https://highlandsmd2.colorado.gov/sites/g/files/lrnvjt2051/files/documents/2026%20Disclosure%20Notice%20Pursuant%20to%2032-1-809%2C%20C.R.S%20%28Highlands%20MD%20No.%202%29.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222921",
+      "district": "Mead Place Metropolitan District 2",
+      "county": "Weld",
+      "url": "https://meadplacemetropolitandistrict.org/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s.-mead-place-md-no.-2.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222922",
+      "district": "Mead Place Metropolitan District 3",
+      "county": "Weld",
+      "url": "https://meadplacemetropolitandistrict.org/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s.-mead-place-md-no.-3.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222923",
+      "district": "Mead Place Metropolitan District 4",
+      "county": "Weld",
+      "url": "https://meadplacemetropolitandistrict.org/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s.-mead-place-md-no.-4.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222932",
+      "district": "Miller Ranch Metropolitan District",
+      "county": "Elbert",
+      "url": "https://millerranchdistricts.com/wp-content/uploads/2026/01/2026-Disclosure-Notice-Pursuant-to-32-1-809-C.R.S.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:222933",
+      "district": "Miller Ranch Water and Sanitation District",
+      "county": "Elbert",
+      "url": "https://millerranchdistricts.com/wp-content/uploads/2026/01/WSD-2026-Disclosure-Notice-Pursuant-to-32-1-809-C.R.S.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:236641",
+      "district": "Thundervillage Metropolitan District",
+      "county": "Pueblo",
+      "url": "http://thundervillagemetrodistrict.com/wp-content/uploads/2026/01/2026-Disclosure-Notice-Pursuant-to-32-1-809-C.R.S-1.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:247864",
+      "district": "East Fossil Creek Ranch Metro. Dist. #2",
+      "county": "Larimer",
+      "url": "https://www.fossilcreekmd.org/files/da0ecaecc/EFC2+-+2026+Transparency+Notice+-+Final.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:247889",
+      "district": "Gunnison Rising Metro. District #1",
+      "county": "Gunnison",
+      "url": "https://gunnisonmetrodistrict.com/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s-gunnison-rising-md-no.-1.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:247890",
+      "district": "Gunnison Rising Metro. District #2",
+      "county": "Gunnison",
+      "url": "https://gunnisonmetrodistrict.com/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s-gunnison-rising-md-no.-2.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:247891",
+      "district": "Gunnison Rising Metro. District #3",
+      "county": "Gunnison",
+      "url": "https://gunnisonmetrodistrict.com/uploads/2026-disclosure-notice-pursuant-to-32-1-809-c.r.s-gunnison-rising-md-no.-3.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:248946",
+      "district": "Denver Connection West Metropolitan District",
+      "county": "Denver",
+      "url": "https://avionmetropolitandistrict.specialdistrict.net/files/7c6e2cb5e/2026+Transparency+Notice+-+Avion+MD+4903-9882-8423+1+.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:249785",
+      "district": "Hunters Overlook Metropolitan District 4",
+      "county": "Weld",
+      "url": "https://homd.specialdistrict.org/files/fdb22db84/HOMD+1%2C+3%2C+4+%26+8+2026+Notice+to+Electors+%28transparency%29+01.15.26.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:249788",
+      "district": "Hunters Overlook Metropolitan District 8",
+      "county": "Weld",
+      "url": "https://homd.specialdistrict.org/files/fdb22db84/HOMD+1%2C+3%2C+4+%26+8+2026+Notice+to+Electors+%28transparency%29+01.15.26.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:250073",
+      "district": "Highlands Metropolitan District 3",
+      "county": "Broomfield",
+      "url": "https://highlandsmd3.com/wp-content/uploads/2026/01/2026-Transparency-Notice-HLMD3.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:250176",
+      "district": "Skyview Meadows Metropolitan District",
+      "county": "Weld",
+      "url": "https://skyviewmeadowsmetro.com/wp-content/uploads/2026/01/2026-Disclosure-Notice-Pursuant-to-32-1-809-C.R.S.-Skyview-Meadows-MD.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:251458",
+      "district": "Muegge Farms Metropolitan District 5",
+      "county": "Adams",
+      "url": "https://www.mueggefarmsmd.org/files/601dc1df9/2026-09-03+MFMD5-8+Agenda.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:253437",
+      "district": "Liberty Draw Metropolitan District 8",
+      "county": "Weld",
+      "url": "https://www.libertydrawsmds.com/files/35b9bb86d/LBDR+D8+-+2026+Transparency+Notice+-Final.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:253438",
+      "district": "Liberty Draw Metropolitan District 9",
+      "county": "Weld",
+      "url": "https://www.libertydrawsmds.com/files/8af5db288/LBDR+D9+-+2026+Transparency+Notice+-+Final.pdf",
+      "notice_year": 2026
+    },
+    {
+      "unit_key": "census:253455",
+      "district": "Pine Canyon Commercial Metropolitan District",
+      "county": "Douglas",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/200B6B1.pdf",
+      "notice_year": 2027
+    },
+    {
+      "unit_key": "census:253457",
+      "district": "Pine Canyon Metropolitan District 2",
+      "county": "Douglas",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/2027TR4.pdf",
+      "notice_year": 2027
+    }
+  ]
+}

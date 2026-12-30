@@ -884,6 +884,10 @@ export async function resultsPlanStates(
     if (state === 'NC') {
       for (const date of (await readListing(ctx, state))?.dates ?? []) dates.add(date);
     } else {
+      // Every source but North Carolina's lists its dates without a request (the Clarity sites
+      // of data/clarity-elections.yaml) or not at all. If a live-listing source still tries to
+      // fetch under the no-outside-requests planner stub, skip its dates rather than aborting
+      // the 50-state plan.
       for (const source of sources) {
         try {
           for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
