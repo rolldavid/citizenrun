@@ -1018,17 +1018,13 @@ describe('the first page and the public pages', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     const appName = displayName();
-    expect(html).toContain(
-      `<title>${escapeHtml(`${appName}: find an office you could run for`)}</title>`,
-    );
+    expect(html).toContain(`<title>${escapeHtml(`${appName}: explore public offices`)}</title>`);
     expect(html).toContain('<link rel="canonical" href="https://app.example.test/explore">');
     expect(html).toContain('<meta name="robots" content="index">');
     expect(html).toMatch(
       /<meta property="og:image" content="https:\/\/app\.example\.test\/og\/default\/site\.png\?v=[0-9a-f]{16}">/,
     );
-    expect(html).toContain(
-      '<meta property="og:image:alt" content="See the offices you could run for.">',
-    );
+    expect(html).toContain('<meta property="og:image:alt" content="See who represents you.">');
     expect(html).not.toContain('test_marker_handle');
   });
 

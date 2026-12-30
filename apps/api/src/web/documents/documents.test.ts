@@ -1117,7 +1117,7 @@ describe('the page', () => {
     ],
     previewImage: {
       url: 'https://app.example.test/og/default/site.png?v=0123456789abcdef',
-      alt: 'See the offices you could run for.',
+      alt: 'See who represents you.',
     },
   };
 
@@ -1213,12 +1213,8 @@ describe('the default preview image', () => {
       ).toEqual(positions);
       expect(metaContent(html, 'property="og:image"')).toBe(url);
       expect(metaContent(html, 'name="twitter:image"')).toBe(url);
-      expect(metaContent(html, 'property="og:image:alt"')).toBe(
-        'See the offices you could run for.',
-      );
-      expect(metaContent(html, 'name="twitter:image:alt"')).toBe(
-        'See the offices you could run for.',
-      );
+      expect(metaContent(html, 'property="og:image:alt"')).toBe('See who represents you.');
+      expect(metaContent(html, 'name="twitter:image:alt"')).toBe('See who represents you.');
       expect(metaContent(html, 'property="og:image:width"')).toBe('1200');
       expect(metaContent(html, 'property="og:image:height"')).toBe('630');
       expect(metaContent(html, 'property="og:image:type"')).toBe('image/png');

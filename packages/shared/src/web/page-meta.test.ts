@@ -553,19 +553,17 @@ describe('the public page heads', () => {
   });
 
   it('explore meta: the words of the site, and one address whatever the query', () => {
-    const meta = explorePageMeta(
-      ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),
-    );
-    expect(meta.title).toBe('Fixture App: find an office you could run for');
+    const meta = explorePageMeta(ctx({ image: { hash: HASH, alt: 'See who represents you.' } }));
+    expect(meta.title).toBe('Fixture App: explore public offices');
     expect(meta.description).toBe(
-      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
+      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
     );
     expect(meta.canonicalUrl).toBe('https://app.example.test/explore');
     expect(meta.image).toEqual({
       url: `https://app.example.test/og/default/site.png?v=${HASH}`,
       width: 1200,
       height: 630,
-      alt: 'See the offices you could run for.',
+      alt: 'See who represents you.',
     });
     expect(meta.robots).toBe('index');
     expect(meta.ogType).toBe('website');

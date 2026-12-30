@@ -85,10 +85,10 @@ export const common = {
     lost: 'Lost',
   },
   notFound: { title: 'Page not found | {{appName}}' },
-  landingPage: {
-    title: '{{appName}}: find an office you could run for',
+  explorePage: {
+    title: '{{appName}}: explore public offices',
     description:
-      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
+      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
   },
   states: {
     errorTitle: "This didn't load.",

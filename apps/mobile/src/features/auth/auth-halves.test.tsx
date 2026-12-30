@@ -229,7 +229,7 @@ describe('AuthHalves', () => {
     stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
     draw();
     const half = screen.getByTestId('auth.hero-half');
-    expect(half.textContent).toContain('See the offices you could run for.');
+    expect(half.textContent).toContain('See who represents you.');
     await waitFor(() => {
       expect(
         within(half).queryAllByRole('img', { name: (name) => name.includes(OFFICE.title) }),

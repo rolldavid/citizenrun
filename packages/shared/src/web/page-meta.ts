@@ -335,8 +335,8 @@ export function landingPageMeta(ctx: PageMetaContext): PublicPageMeta {
 export function explorePageMeta(ctx: PageMetaContext): PublicPageMeta {
   return publicHead(
     {
-      title: ctx.t('common:landingPage.title'),
-      description: ctx.t('common:landingPage.description'),
+      title: ctx.t('common:explorePage.title'),
+      description: ctx.t('common:explorePage.description'),
       canonicalUrl: `${ctx.origin}${START_PATH}`,
       robots: 'index',
       ogType: 'website',
