@@ -103,6 +103,7 @@ export function classifyOhUnitKind(unitName: string, rawType?: string | null): D
   if (/\bvillage\b/u.test(combined)) return 'village';
   if (/\bcity\b/u.test(combined)) return 'city';
   if (/\bcounty\b/u.test((rawType ?? '').toLowerCase())) return 'county';
+  if (/\bmunicipal(?:ity)?\b/u.test(combined)) return 'municipality';
   return 'special_district';
 }
 
@@ -142,11 +143,31 @@ export function classifyOhHinkleTitle(
       return { officeTitle: 'Trustee', bodyName: 'Board of Trustees', role: null };
     }
   }
-  if (/\bmayor\b/iu.test(title) && (unitKind === 'city' || unitKind === 'village')) {
+  if (
+    /\b(?:vice\s+mayor|mayor\s+pro\s*tem(?:pore)?)\b/iu.test(title) &&
+    (unitKind === 'city' || unitKind === 'village' || unitKind === 'municipality')
+  ) {
+    return {
+      officeTitle: 'Council Member',
+      bodyName: unitKind === 'village' ? 'Village Council' : 'City Council',
+      role: /\bvice\b/iu.test(title) ? 'Vice Mayor' : 'Mayor Pro Tem',
+    };
+  }
+  if (
+    /\bmayor\b/iu.test(title) &&
+    (unitKind === 'city' || unitKind === 'village' || unitKind === 'municipality')
+  ) {
     return {
       officeTitle: 'Mayor',
       bodyName: unitKind === 'village' ? 'Village Council' : 'City Council',
       role: 'Mayor',
+    };
+  }
+  if (/\bpresident\s+pro\s*tem(?:pore)?\b/iu.test(title)) {
+    return {
+      officeTitle: 'Council Member',
+      bodyName: unitKind === 'village' ? 'Village Council' : 'City Council',
+      role: 'President Pro Tem',
     };
   }
   if (/\bcouncil\s+president\b|\bpresident\s+of\s+council\b/iu.test(title)) {
@@ -156,7 +177,11 @@ export function classifyOhHinkleTitle(
       role: 'President',
     };
   }
-  if (/\b(?:city\s+|village\s+)?council\s*(?:member|man|woman|person)?\b/iu.test(title)) {
+  if (
+    /\b(?:(?:city\s+|village\s+)?council\s*(?:member|man|woman|person)?|councilmember|council(?:l)?or)\b/iu.test(
+      title,
+    )
+  ) {
     return {
       officeTitle: 'Council Member',
       bodyName: unitKind === 'village' ? 'Village Council' : 'City Council',
