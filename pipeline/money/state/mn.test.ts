@@ -19,6 +19,7 @@ import {
   MN_CONTRIBUTION_COLUMNS,
   MN_DATASET_ID,
   MN_DOWNLOADS_PAGE,
+  MN_HEADERS_TIMEOUT_MS,
   MN_STATEWIDE_OFFICES,
   MnCfbError,
   MnFieldsChanged,
@@ -168,6 +169,7 @@ function rowOf(predicate: (row: Row) => boolean, what: string): Row {
 
 type FakeFetcher = Fetcher & {
   readonly urls: string[];
+  readonly headersTimeouts: (number | undefined)[];
   readonly fetchCalls: number;
   readonly downloadCalls: number;
 };
@@ -186,6 +188,7 @@ function fakeFetcher(
   } = {},
 ): FakeFetcher {
   const urls: string[] = [];
+  const headersTimeouts: (number | undefined)[] = [];
   let fetchCalls = 0;
   let downloadCalls = 0;
   const listOf = (answer: Answer | readonly Answer[]): Answer[] =>
@@ -203,6 +206,7 @@ function fakeFetcher(
   };
   return {
     urls,
+    headersTimeouts,
     get fetchCalls() {
       return fetchCalls;
     },
@@ -219,6 +223,7 @@ function fakeFetcher(
     },
     async stream(req, consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>) {
       urls.push(req.url);
+      headersTimeouts.push(req.headersTimeoutMs);
       const answer = served.get(req.url) ?? {
         kind: 'error',
         status: 404,
@@ -1437,5 +1442,12 @@ describe('the mn-cfb expenditures', () => {
     await expect(
       spend({ expenditures: encodeCsv({ header, rows: EXPENDITURES.rows }) }),
     ).rejects.toMatchObject({ name: 'MnFieldsChanged', column: 'Amount' });
+  });
+
+  it('passes a 60s headers timeout for cfb.mn.gov stream requests', async () => {
+    expect(MN_HEADERS_TIMEOUT_MS).toBe(60_000);
+    const { fetcher } = await spend();
+    expect(fetcher.urls).toEqual([MN_DOWNLOADS_PAGE, LINK, EXP_LINK]);
+    expect(fetcher.headersTimeouts).toEqual([60_000, 60_000, 60_000]);
   });
 });

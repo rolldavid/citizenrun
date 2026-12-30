@@ -1074,6 +1074,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         state,
         elections,
         offices,
+        officeRefs,
         termStarts,
         results: heldWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
@@ -1378,6 +1379,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, mergedChanges.aliases),
         await opts.out.writeRows(S10_DERIVE_FILES.officeholders, mergedChanges.officeholders),
         await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),
+        await opts.out.writeRows(S10_DERIVE_FILES.resultStarts, holders.resultStarts),
         await opts.out.writeRows(S10_DERIVE_FILES.facts, facts),
         await opts.out.writeRows(
           S10_DERIVE_FILES.supersededSourced,

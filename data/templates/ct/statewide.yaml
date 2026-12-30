@@ -96,6 +96,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'On and after July 1, 2022, (A) the Chief Justice of the Supreme Court, two hundred twenty-six thousand seven hundred eleven dollars;'
       citation: 'Conn. Gen. Stat. § 3-2(a); § 51-47(a)(1)(A) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 24893600
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'On and after July 1, 2025, (A) the Chief Justice of the Supreme Court, two hundred forty-eight thousand nine hundred thirty-six dollars;'
+      citation: 'Conn. Gen. Stat. § 3-2(a); § 51-47(a)(3)(A) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility:
@@ -177,6 +184,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
       citation: 'Conn. Gen. Stat. § 3-2(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 20805900
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, two hundred eight thousand fifty-nine dollars.'
+      citation: 'Conn. Gen. Stat. § 3-2(b); § 51-47(a)(3)(G) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility:
@@ -258,6 +272,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
       citation: 'Conn. Gen. Stat. § 3-77(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 20805900
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, two hundred eight thousand fifty-nine dollars.'
+      citation: 'Conn. Gen. Stat. § 3-77(a); § 51-47(a)(3)(G) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -339,6 +360,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
       citation: 'Conn. Gen. Stat. § 3-11(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 20805900
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, two hundred eight thousand fifty-nine dollars.'
+      citation: 'Conn. Gen. Stat. § 3-11(a); § 51-47(a)(3)(G) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -410,6 +438,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
       citation: 'Conn. Gen. Stat. § 3-111; § 51-47(a)(1)(G) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 20805900
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, two hundred eight thousand fifty-nine dollars.'
+      citation: 'Conn. Gen. Stat. § 3-111; § 51-47(a)(3)(G) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -481,6 +516,13 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
       quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
       citation: 'Conn. Gen. Stat. § 3-124(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 20805900
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/2026/sup/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, two hundred eight thousand fifty-nine dollars.'
+      citation: 'Conn. Gen. Stat. § 3-124(b); § 51-47(a)(3)(G) (term commencing January 6, 2027)'
     pay_range: null
     benefits: null
     eligibility:
