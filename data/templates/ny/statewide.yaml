@@ -408,7 +408,12 @@ statewide:
       citation: 'N.Y. Education Law § 505(9)'
     schedule: 'ny_pension_board'
     track_set: 'ny_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN504/'
+      quote: null
+      citation: 'N.Y. Education Law § 504'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -465,7 +470,12 @@ statewide:
       citation: 'N.Y. Education Law § 505-a(1)'
     schedule: 'ny_pension_board'
     track_set: 'ny_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN504/'
+      quote: null
+      citation: 'N.Y. Education Law § 504'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

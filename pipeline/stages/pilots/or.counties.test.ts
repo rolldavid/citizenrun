@@ -270,8 +270,8 @@ describe('Oregon counties fragment', () => {
       true,
       true,
       false,
-      null,
-      null,
+      false,
+      false,
       null,
       true,
       false,
@@ -283,7 +283,7 @@ describe('Oregon counties fragment', () => {
       false,
       false,
       false,
-      null,
+      false,
     ]);
     const [board, deschutesBoard, , , , local, court] = offices;
     expect([

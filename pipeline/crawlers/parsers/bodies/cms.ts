@@ -10,6 +10,8 @@ export const CMS_FAMILIES = [
   'WordPress',
   'TownWeb',
   'Finalsite',
+  'ParentSquare',
+  'RuralWaterImpact',
   'Other',
 ] as const;
 
@@ -24,6 +26,8 @@ const TOKEN_BY_FAMILY: Readonly<Record<CmsFamily, string>> = Object.freeze({
   WordPress: 'wordpress',
   TownWeb: 'townweb',
   Finalsite: 'finalsite',
+  ParentSquare: 'parentsquare',
+  RuralWaterImpact: 'ruralwaterimpact',
   Other: 'other',
 });
 
@@ -60,6 +64,12 @@ const TOWNWEB_URL = /(?:^|\.)townweb\.com$/i;
 const TOWNWEB_HTML = /powered\s+by\s+town\s?web|website\s+by\s+town\s?web|townweb\.com|\btownweb-/i;
 const FINALSITE_URL = /(?:^|\.)finalsite\.com$/i;
 const FINALSITE_HTML = /fsconstituent|fspagelayout|finalsite\.com/i;
+const PARENTSQUARE_URL = /(?:^|\.)(?:parentsquare|smartsiteshost)\.com$/i;
+const PARENTSQUARE_HTML =
+  /parentsquare\.com|smartsiteshost\.com|\bdata-ps-[a-z0-9_-]+|\bps-(?:staff-card|user-card|board-member)\b/i;
+const RURALWATERIMPACT_URL = /(?:^|\.)ruralwaterimpact\.com$/i;
+const RURALWATERIMPACT_HTML =
+  /ruralwaterimpact\.com|(?:powered|website)\s+by\s+rural\s+water\s+impact|\brwi-(?:board|director|member|content|container|table)\b/i;
 const WORDPRESS_URL = /\/wp-(?:content|includes|json)\//i;
 const WORDPRESS_HTML =
   /\/wp-(?:content|includes)\/|<meta[^>]+name=["']generator["'][^>]+wordpress|\bwp-block-|\belementor-widget|\bet_pb_|\bfusion-builder|\bbrxe-/i;
@@ -99,6 +109,8 @@ export function detectCmsFamily(input: {
   if (REVIZE_URL.test(host) || REVIZE_URL.test(path)) return 'Revize';
   if (TOWNWEB_URL.test(host)) return 'TownWeb';
   if (FINALSITE_URL.test(host)) return 'Finalsite';
+  if (PARENTSQUARE_URL.test(host)) return 'ParentSquare';
+  if (RURALWATERIMPACT_URL.test(host)) return 'RuralWaterImpact';
   if (CIVICPLUS_URL.test(path)) return 'CivicPlus';
   if (WORDPRESS_URL.test(path)) return 'WordPress';
 
@@ -107,6 +119,8 @@ export function detectCmsFamily(input: {
     if (REVIZE_HTML.test(html)) return 'Revize';
     if (TOWNWEB_HTML.test(html)) return 'TownWeb';
     if (FINALSITE_HTML.test(html)) return 'Finalsite';
+    if (PARENTSQUARE_HTML.test(html)) return 'ParentSquare';
+    if (RURALWATERIMPACT_HTML.test(html)) return 'RuralWaterImpact';
     if (SIMBLI_HTML.test(html)) return 'Simbli';
     if (GRANICUS_HTML.test(html)) return 'Granicus';
     if (WORDPRESS_HTML.test(html)) return 'WordPress';

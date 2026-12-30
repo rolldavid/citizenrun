@@ -21,7 +21,19 @@ describe('FINANCE_ADAPTERS', () => {
   });
 
   it('the state cash adapters with a bulk file of ending balances are registered', () => {
-    expect(ids).toEqual(expect.arrayContaining(['ca-calaccess', 'tx-tec', 'wa-pdc']));
+    expect(ids).toEqual([
+      'az-sos-cf',
+      'ca-calaccess',
+      'ga-ethics-cf',
+      'id-sos-cf',
+      'ma-ocpf',
+      'md-sbe-cf',
+      'me-ethics-cf',
+      'tx-tec',
+      'vt-sos-cf',
+      'wa-pdc',
+      'wv-sos-cf',
+    ]);
     // Nebraska and South Dakota summary adapters stay unregistered until their live readers work.
     expect(financeAdaptersOf('NE')).toEqual([]);
     expect(financeAdaptersOf('SD')).toEqual([]);

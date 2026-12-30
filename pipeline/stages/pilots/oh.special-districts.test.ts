@@ -133,6 +133,7 @@ function withoutPassFields(block: { key: string } | undefined): unknown {
       delete kept['pay'];
       delete kept['term_start'];
       delete kept['eligibility'];
+      delete kept['partisan'];
       return kept;
     }),
   };

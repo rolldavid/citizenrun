@@ -207,7 +207,7 @@ describe('ME school and education boards', () => {
     expect(augusta).toBeDefined();
     expect(augusta?.body_size).toBeNull();
     expect(augusta?.term_years).toBeNull();
-    expect(augusta?.partisan).toBeNull();
+    expect(augusta?.partisan).toBe(false);
     expect(augusta?.pay_annual_cents).toBeNull();
   });
 

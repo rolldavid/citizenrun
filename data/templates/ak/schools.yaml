@@ -73,7 +73,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -161,7 +166,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -249,7 +259,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -337,7 +352,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -425,7 +445,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -513,7 +538,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -601,7 +631,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -689,7 +724,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -777,7 +817,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -865,7 +910,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -953,7 +1003,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1041,7 +1096,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1129,7 +1189,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1217,7 +1282,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1305,7 +1375,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1393,7 +1468,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1481,7 +1561,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1569,7 +1654,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1657,7 +1747,12 @@ government_types:
           citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: null
+          citation: 'AS 14.08.071; AS 14.08.061'
+          note: 'Regional educational attendance area school board elections are conducted as nonpartisan local elections under AS 14.08.071.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1737,7 +1832,11 @@ government_types:
         term_start: null
         schedule: 'ak_school_municipal'
         track_set: 'ak_school_municipal'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1812,7 +1911,11 @@ government_types:
         term_start: null
         schedule: 'ak_school_municipal'
         track_set: 'ak_school_municipal'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1889,7 +1992,11 @@ government_types:
         term_start: null
         schedule: 'ak_school_municipal'
         track_set: 'ak_school_municipal'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
         powers:
           - power: 'school-governance'
             relevance: 3

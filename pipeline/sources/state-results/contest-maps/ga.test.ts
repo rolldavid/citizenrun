@@ -714,4 +714,154 @@ describe('GA results contest map', () => {
       ),
     ).toBe('ga-fulton-clerk');
   });
+
+  it('resolves GA Nov 2025 municipal Ward, Seat, Post, District, City of X, and stand-in city contests', () => {
+    const muniJurisdictions: readonly ContestJurisdiction[] = [
+      ...JURISDICTIONS,
+      { key: 'census:130601', kind: 'city', name: 'Alpharetta city', parentKey: null },
+      { key: 'census:130602', kind: 'city', name: 'Marietta city', parentKey: null },
+      { key: 'census:130603', kind: 'city', name: 'Roswell city', parentKey: null },
+      { key: 'census:130604', kind: 'city', name: 'College Park city', parentKey: null },
+    ];
+    const muniOffices: readonly ContestOffice[] = [
+      ...OFFICES,
+      {
+        slug: 'ga-atlanta-post1',
+        title: 'Atlanta city City Council Member, Post 1 At Large',
+        jurisdictionKey: 'census:130100',
+        districtKey: 'tiger:place:1304000',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-atlanta-post3',
+        title: 'Atlanta city City Council Member, Post 3 At Large',
+        jurisdictionKey: 'census:130100',
+        districtKey: 'tiger:place:1304000',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-atlanta-dist3',
+        title: 'Atlanta city City Council Member, District 3',
+        jurisdictionKey: 'census:130100',
+        districtKey: 'parent_fallback:census:130100:district-3',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-atlanta-dist12',
+        title: 'Atlanta city City Council Member, District 12',
+        jurisdictionKey: 'census:130100',
+        districtKey: 'parent_fallback:census:130100:district-12',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-alpharetta-mayor',
+        title: 'Alpharetta city Mayor',
+        jurisdictionKey: 'census:130601',
+        districtKey: 'tiger:place:1301696',
+        officeTypeId: 'mayor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-alpharetta-council',
+        title: 'Alpharetta city City Council',
+        jurisdictionKey: 'census:130601',
+        districtKey: 'tiger:place:1301696',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-marietta-council',
+        title: 'Marietta city City Council',
+        jurisdictionKey: 'census:130602',
+        districtKey: 'tiger:place:1349756',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-roswell-mayor',
+        title: 'Roswell city Mayor',
+        jurisdictionKey: 'census:130603',
+        districtKey: 'tiger:place:1367284',
+        officeTypeId: 'mayor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-roswell-council',
+        title: 'Roswell city City Council',
+        jurisdictionKey: 'census:130603',
+        districtKey: 'tiger:place:1367284',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ga-collegepark-council',
+        title: 'College Park city City Council',
+        jurisdictionKey: 'census:130604',
+        districtKey: 'tiger:place:1317776',
+        officeTypeId: 'city-council',
+        seats: 1,
+        placeholder: false,
+      },
+    ];
+    const muniParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: muniJurisdictions,
+      offices: muniOffices,
+    };
+
+    // Leading and trailing City of <X> for Mayor and Atlanta's 17-seat charter model.
+    expect(resolveOffice(row('City of Atlanta - Mayor'), muniParse)).toBe('ga-atlanta-mayor');
+    expect(resolveOffice(row('Mayor - City of Alpharetta'), muniParse)).toBe('ga-alpharetta-mayor');
+    expect(resolveOffice(row('Mayor (City of Roswell)'), muniParse)).toBe('ga-roswell-mayor');
+    expect(resolveOffice(row('City of Atlanta-Council President'), muniParse)).toBe(
+      'ga-atlanta-pres',
+    );
+    expect(resolveOffice(row('City of Atlanta - Council Post 1 At Large'), muniParse)).toBe(
+      'ga-atlanta-post1',
+    );
+    expect(resolveOffice(row('City of Atlanta - Council Post 3'), muniParse)).toBe(
+      'ga-atlanta-post3',
+    );
+    expect(resolveOffice(row('City of Atlanta - Council District 3'), muniParse)).toBe(
+      'ga-atlanta-dist3',
+    );
+    expect(resolveOffice(row('City Council Member District 12 - City of Atlanta'), muniParse)).toBe(
+      'ga-atlanta-dist12',
+    );
+    // Unmatched district on a multi-seat chartered city must NOT land on another seat.
+    expect(resolveOffice(row('City of Atlanta - Council District 9'), muniParse)).toBeNull();
+
+    // Generic stand-in city councils accept Ward <n>, Seat <n>, Post <n>, District <n>, and multi-seat at-large.
+    expect(resolveOffice(row('City of Marietta - City Council Ward 2'), muniParse)).toBe(
+      'ga-marietta-council',
+    );
+    expect(
+      resolveOffice(row('City Council Member, Ward 1 - City of College Park'), muniParse),
+    ).toBe('ga-collegepark-council');
+    expect(resolveOffice(row('City of Alpharetta City Council Post 3'), muniParse)).toBe(
+      'ga-alpharetta-council',
+    );
+    expect(resolveOffice(row('City Council Seat 2 (City of Roswell)'), muniParse)).toBe(
+      'ga-roswell-council',
+    );
+    expect(resolveOffice(row('City of Roswell - Council At Large (Vote for 2)'), muniParse)).toBe(
+      'ga-roswell-council',
+    );
+    expect(resolveOffice(row('City of Marietta - Council Ward B'), muniParse)).toBe(
+      'ga-marietta-council',
+    );
+  });
 });

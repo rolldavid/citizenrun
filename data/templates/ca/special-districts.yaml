@@ -2824,7 +2824,12 @@ special_districts:
         term_limit_terms: null
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II'
+          quote: null
+          citation: 'Cal. Const. art. II, § 6(a)'
+          note: '(a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.'
         powers: []
         pay: null
         pay_range: null
@@ -2997,7 +3002,12 @@ special_districts:
         term_limit_terms: null
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II'
+          quote: null
+          citation: 'Cal. Const. art. II, § 6(a)'
+          note: '(a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.'
         powers: []
         pay: null
         pay_range: null
@@ -3133,7 +3143,12 @@ special_districts:
         term_limit_terms: null
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II'
+          quote: null
+          citation: 'Cal. Const. art. II, § 6(a)'
+          note: '(a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.'
         powers: []
         pay: null
         pay_range: null
@@ -3227,7 +3242,12 @@ special_districts:
         term_limit_terms: null
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II'
+          quote: null
+          citation: 'Cal. Const. art. II, § 6(a)'
+          note: '(a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.'
         powers: []
         pay: null
         pay_range: null
