@@ -9,6 +9,7 @@ import {
 } from '@citizenrun/messaging/protected/client';
 import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
 import { ApiError, apiFetch, newId } from '@citizenrun/shared';
+import type { ConversationView } from '@citizenrun/shared';
 import {
   acceptConversation,
   blockUser,
@@ -24,7 +25,9 @@ import { showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { liveRooms } from '@/lib/realtime/live-rooms';
-import { refreshConversationLists } from '@/lib/realtime/refresh';
+import { liveThread } from '@/lib/realtime/live-thread';
+import { liveKeys } from '@/lib/realtime/query-keys';
+import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
 import type { Keep, PrivateParts } from '@/platform/private-core';
@@ -106,6 +109,15 @@ async function hasOwnDevices(): Promise<boolean> {
   }
 }
 
+/** The server says with the same frame that a request was accepted: the one on screen is asked for again. */
+function refreshRequestOnScreen(): void {
+  const id = liveThread.get();
+  if (id === null) return;
+  const client = queryClient.get();
+  const held = client.getQueryData<ConversationView>(liveKeys.conversation(id));
+  if (held !== undefined && held.state !== 'active') refreshConversation(client, id);
+}
+
 /** A frame about private chats. It is a hint: what counts is what the engine then reads. */
 function take(raw: unknown, chats: ProtectedChats): void {
   if (typeof raw !== 'object' || raw === null) return;
@@ -119,6 +131,7 @@ function take(raw: unknown, chats: ProtectedChats): void {
       if (!isId(chat) || !isCount(head, Number.MAX_SAFE_INTEGER)) return;
       tell(chats.heard({ chat, head }));
       refreshConversationLists(queryClient.get(), null);
+      refreshRequestOnScreen();
       return;
     case 'chat_devices':
       tell(chats.heardDevices(null));

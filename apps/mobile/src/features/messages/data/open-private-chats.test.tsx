@@ -6,6 +6,8 @@ import { writeMeToCache } from '@/features/system';
 import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
 import { liveRooms } from '@/lib/realtime/live-rooms';
+import { liveThread } from '@/lib/realtime/live-thread';
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -27,6 +29,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const OTHER_ID = '01890000-0000-7000-8000-0000000066a2';
+const CONVERSATION_ID = '01890000-0000-7000-8000-0000000066a3';
 let stub: ApiStub;
 
 /** What the server knows of the own devices; it takes whatever this one hands in. */
@@ -187,6 +190,28 @@ describe('opening the private chats', () => {
     });
     expect(liveRooms.reader()).toBeNull();
     expect(privateChatsNow().status).toBe('closed');
+  });
+
+  it('asks again for the request on screen when a frame comes, and not for a chat that is open', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    answer(devices([]));
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const client = queryClient.get();
+    const key = liveKeys.conversation(CONVERSATION_ID);
+    const frame = (state: string): boolean | undefined => {
+      client.setQueryData(key, { state });
+      liveRooms.reader()?.frame({ type: 'chat_queue', chat: newId(), head: 3 });
+      return client.getQueryState(key)?.isInvalidated;
+    };
+    expect(frame('request_outgoing')).toBe(false);
+    liveThread.set(CONVERSATION_ID);
+    try {
+      expect(frame('request_outgoing')).toBe(true);
+      expect(frame('active')).toBe(false);
+    } finally {
+      liveThread.set(null);
+    }
   });
 
   it('opens nothing for somebody who has left meanwhile', () => {
