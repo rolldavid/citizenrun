@@ -418,15 +418,15 @@ export const notifications = {
     },
     keyLogUnset: {
       subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
-      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET and KEY_LOG_SIGNING_KEY, the API the same KEY_LOG_NAME_SECRET. Chats go on: phones say that the list of devices could not be checked. Set the secrets, or turn the switch off.',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET and KEY_LOG_SIGNING_KEY, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
     },
     keyLogStopped: {
       subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
-      body: 'The key log stopped and gives out nothing until a person has looked at it ({{why}}). Chats go on: phones say that the list of devices could not be checked. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the restore, section on the key log, first.',
+      body: 'The key log stopped and gives out nothing until a person has looked at it ({{why}}). Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
     },
     keyLogLate: {
       subject: '[{{appName}} {{env}}] The key log is behind',
-      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After a day phones no longer take that state as new. Look at the job keylog.run in the logs of the worker.',
+      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After six hours phones no longer take that state as new, and then nobody can begin a private chat with somebody new. Look at the job keylog.run in the logs of the worker.',
     },
     keyLogRefused: {
       subject: '[{{appName}} {{env}}] The key log knows more than the database',
