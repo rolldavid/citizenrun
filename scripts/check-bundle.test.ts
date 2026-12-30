@@ -28,6 +28,7 @@ import {
   settledNotes,
   sizeGroups,
   sourcesOf,
+  standInProblems,
   writeBaseline,
   writeReport,
 } from './check-bundle.ts';
@@ -510,6 +511,19 @@ describe('check-bundle', () => {
     // The brackets are literal characters: they match no other segment, as a glob's would.
     expect(groupChunks('office/[sl]/index', chunks, ['entry.js'], LAZY).routeFile).toBe(null);
     expect(groupChunks('index', chunks, ['entry.js'], LAZY).routeFile).toBe(null);
+  });
+
+  it('a stand-in of the tests fails in any chunk, also in one that loads late', () => {
+    const real = 'node_modules/@citizenrun/messaging/dist/protected/client/index.js';
+    const standIn = 'node_modules/@citizenrun/messaging/dist/protected/testing/index.js';
+    const fake = 'apps/mobile/src/test/platform/private-core.ts';
+    expect(standInProblems([{ name: 'late.js', modules: [real, 'apps/mobile/src/a.ts'] }])).toEqual(
+      [],
+    );
+    expect(standInProblems([{ name: 'late.js', modules: [real, standIn, fake] }])).toEqual([
+      `chunk late.js: holds ${standIn}, which is for tests alone`,
+      `chunk late.js: holds ${fake}, which is for tests alone`,
+    ]);
   });
 
   it('a lazy module in the entry chunk fails', () => {

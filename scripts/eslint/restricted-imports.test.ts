@@ -41,6 +41,24 @@ const GLOBALS = 'no-restricted-globals';
 
 /** One failing and one passing case per row; `row` names the row whose report is expected. */
 const CASES: Case[] = [
+  {
+    row: 'private-chats-stand-in',
+    file: 'apps/mobile/src/platform/private-core/index.web.ts',
+    code: "import { coresThatProtectNothing } from '@citizenrun/messaging/protected/testing';",
+    fails: true,
+  },
+  {
+    row: 'private-chats-stand-in',
+    file: 'apps/mobile/src/platform/private-core/index.web.ts',
+    code: "import { openProtected } from '@citizenrun/messaging/protected';",
+    fails: false,
+  },
+  {
+    row: 'private-chats-stand-in',
+    file: 'apps/mobile/src/test/platform/private-core.ts',
+    code: "import { coresThatProtectNothing } from '@citizenrun/messaging/protected/testing';",
+    fails: false,
+  },
   { row: 'shared', file: 'packages/shared/src/ids.ts', code: "import 'hono';", fails: true },
   {
     row: 'shared',

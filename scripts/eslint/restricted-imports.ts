@@ -680,6 +680,18 @@ export const ROWS: readonly RestrictedRow[] = [
     ],
   },
   {
+    id: 'private-chats-stand-in',
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    ignores: TEST_CODE,
+    patterns: [
+      {
+        regex: '^@citizenrun/messaging/(?:.*/)?testing(?:/|$)',
+        message:
+          'This stands in for the encryption and protects nothing: only test code imports it.',
+      },
+    ],
+  },
+  {
     id: 'testing',
     files: ['**/*'],
     ignores: TEST_CODE,
