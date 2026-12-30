@@ -341,8 +341,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.21.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@citizenrun/messaging-checks':
         specifier: file:../../vendor/citizenrun-messaging-checks-0.2.0.tgz
         version: file:vendor/citizenrun-messaging-checks-0.2.0.tgz
@@ -420,8 +420,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/cards
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.21.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -631,8 +631,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.21.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@citizenrun/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -742,8 +742,8 @@ importers:
   packages/db:
     dependencies:
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.21.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../shared
@@ -810,8 +810,8 @@ importers:
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
       '@citizenrun/messaging':
-        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.21.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -1416,9 +1416,9 @@ packages:
     resolution: {integrity: sha512-8RKHYZZblVrRQzYUsBF46aRMzXQIkzwGJAmCl0pNTWevIjxtcZ4mwEJC9H9Le+sQ17Nzq1uftUAl2V5ctp9BZQ==, tarball: file:vendor/citizenrun-messaging-checks-0.2.0.tgz}
     version: 0.2.0
 
-  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz':
-    resolution: {integrity: sha512-FbUgRgjZz1aI008VNVt9q3mi9XMutCTMIW48fYqvXvYG6ZCYk7RlC33jdA0Fn2PmJy6lShbS4cu6Pn3eWiWCkA==, tarball: file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz}
-    version: 0.2.0-preview.21
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz':
+    resolution: {integrity: sha512-BtjTT+JEDHGWHKa15/CSudnz3w5buQSeAg+GmwEsXaDmQ17Wp4mzNBPFQVWgtlf/uZDtWKcNSG1Eqv14svZ2Ug==, tarball: file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz}
+    version: 0.2.0-preview.3
     peerDependencies:
       '@tanstack/react-query': ^5.107.1
       drizzle-orm: 1.0.0-rc.5
@@ -9281,7 +9281,7 @@ snapshots:
 
   '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.0.tgz': {}
 
-  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.21.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)':
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.3.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
     optionalDependencies:
