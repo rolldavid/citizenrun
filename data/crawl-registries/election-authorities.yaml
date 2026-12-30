@@ -9448,7 +9448,7 @@
     - url: 'https://www.desotocountyms.gov/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9464,7 +9464,7 @@
     - url: 'https://www.rankincounty.org/egov/apps/document/center.egov?eGov_searchDepartment=12'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9480,7 +9480,7 @@
     - url: 'https://www.lauderdalecounty.org/wp-json/wp/v2/media?search=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9496,7 +9496,7 @@
     - url: 'https://lamarcountyms.gov/ms/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9512,7 +9512,7 @@
     - url: 'https://www.lafayettems.com/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9528,7 +9528,7 @@
     - url: 'https://pearlrivercounty.net/200/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -9544,7 +9544,7 @@
     - url: 'https://www.lakecountyin.gov/departments/voters/election-candidates/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9560,7 +9560,7 @@
     - url: 'https://www.in.gov/counties/grant/Elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9576,7 +9576,7 @@
     - url: 'https://www.co.hendricks.in.us/egov/apps/document/center.egov?eGov_searchTitle=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9592,7 +9592,7 @@
     - url: 'https://johnsoncounty.in.gov/egov/apps/document/center.egov?eGov_searchDepartment=77'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9608,7 +9608,7 @@
     - url: 'https://www.hancockin.gov/203/Election-Office'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9624,7 +9624,7 @@
     - url: 'https://www.in.gov/counties/randolph/departments/clerk/candidates-upcoming-elections'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9640,7 +9640,7 @@
     - url: 'https://delawarecounty.in.gov/wp-json/wp/v2/media?search=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9656,7 +9656,7 @@
     - url: 'https://www.co.dekalb.in.us/egov/apps/document/center.egov?eGov_searchTitle=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9672,7 +9672,7 @@
     - url: 'https://www.in.gov/counties/harrison/departments/voter-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9688,7 +9688,7 @@
     - url: 'https://www.in.gov/counties/white/departments/voter-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9704,7 +9704,7 @@
     - url: 'https://www.dearborncounty.org/egov/apps/document/center.egov?eGov_searchTitle=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9720,7 +9720,7 @@
     - url: 'https://www.huntington.in.us/county/government/elections/2027_election_information.php'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9736,7 +9736,7 @@
     - url: 'https://www.co.adams.in.us/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9752,7 +9752,7 @@
     - url: 'https://www.in.gov/counties/cass/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9768,7 +9768,7 @@
     - url: 'https://www.vigocounty.in.gov/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9784,7 +9784,7 @@
     - url: 'https://www.in.gov/counties/crawford/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9800,7 +9800,7 @@
     - url: 'https://www.in.gov/counties/howard/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -9976,7 +9976,7 @@
     - url: 'https://www.jfcountyks.com/955/Candidate-Filing'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -9992,7 +9992,7 @@
     - url: 'https://www.mgcountyks.org/326/2026-Candidate-Filings'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10008,7 +10008,7 @@
     - url: 'https://www.cowleycountyks.gov/202/Election-Services'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10024,7 +10024,7 @@
     - url: 'https://www.labettecounty.com/election-notices'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10040,7 +10040,7 @@
     - url: 'https://www.lyoncountyks.gov/Archive.aspx?AMID=42'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10056,7 +10056,7 @@
     - url: 'https://www.hvcoksvote.gov/'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10072,7 +10072,7 @@
     - url: 'https://www.greenwoodcounty.org/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10088,7 +10088,7 @@
     - url: 'https://www.snco.gov/election/candidate_filing_information.php'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10104,7 +10104,7 @@
     - url: 'https://coffeycountyks.org/'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10120,7 +10120,7 @@
     - url: 'https://www.bourboncountyks.org/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -10136,7 +10136,7 @@
     - url: 'https://www.fultoncountyga.gov/Inside-Fulton-County/Fulton-County-Departments/Registration-and-Elections/Candidate-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10152,7 +10152,7 @@
     - url: 'https://dekalbcountyga.gov/departments/voter-registration-and-elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10168,7 +10168,7 @@
     - url: 'https://www.jacksoncountygov.com/645/Qualified-Candidates-for-County-Election'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10184,7 +10184,7 @@
     - url: 'https://www.habershamga.com/qualifying.cfm'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10200,7 +10200,7 @@
     - url: 'https://www.wilkinsoncounty.net/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10216,7 +10216,7 @@
     - url: 'https://carrollcountyga.gov/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10232,7 +10232,7 @@
     - url: 'https://bullochcounty.net/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10248,7 +10248,7 @@
     - url: 'https://pickensgaelections.com/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10264,7 +10264,7 @@
     - url: 'https://berriencountygeorgia.com/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10280,7 +10280,7 @@
     - url: 'https://jaspercountyga.org/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10296,7 +10296,7 @@
     - url: 'https://tax.columbiacountyga.gov/724/2027-Election-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -10312,7 +10312,7 @@
     - url: 'https://elections.woodburycountyiowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10328,7 +10328,7 @@
     - url: 'https://elections.claytoncountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10344,7 +10344,7 @@
     - url: 'https://www.dallascountyiowa.gov/491/Candidate-Filing'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10360,7 +10360,7 @@
     - url: 'https://www.warrencountyia.gov/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10376,7 +10376,7 @@
     - url: 'https://elections.marshallcountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10392,7 +10392,7 @@
     - url: 'https://tamacounty.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10408,7 +10408,7 @@
     - url: 'https://bremercountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10424,7 +10424,7 @@
     - url: 'https://blackhawkcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10440,7 +10440,7 @@
     - url: 'https://elections.cedarcounty.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10456,7 +10456,7 @@
     - url: 'https://ringgoldcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10472,7 +10472,7 @@
     - url: 'https://winneshiekcounty.iowa.gov/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10488,7 +10488,7 @@
     - url: 'https://wapellocounty.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10504,7 +10504,7 @@
     - url: 'https://elections.hancockcountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10520,7 +10520,7 @@
     - url: 'https://waynecountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10536,7 +10536,7 @@
     - url: 'https://elections.worthcountyiowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10552,7 +10552,7 @@
     - url: 'https://allamakeecountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10568,7 +10568,7 @@
     - url: 'https://adaircounty.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10584,7 +10584,7 @@
     - url: 'https://www.daviscountyiowa.gov/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10600,7 +10600,7 @@
     - url: 'https://clarkecounty.iowa.gov/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -10616,7 +10616,7 @@
     - url: 'https://www.golincolnms.com/election-commission'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10632,7 +10632,7 @@
     - url: 'https://co.bolivar.ms.us/elections.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10648,7 +10648,7 @@
     - url: 'https://www.georgecountyms.com/election_commission.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10664,7 +10664,7 @@
     - url: 'https://www.marioncountyms.com/election-commission'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10680,7 +10680,7 @@
     - url: 'https://www.newtoncountyms.net/election-commission/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10696,7 +10696,7 @@
     - url: 'https://www.waynecounty.ms/election-commission/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10712,7 +10712,7 @@
     - url: 'https://www.stonecountyms.gov/election-commission/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10728,7 +10728,7 @@
     - url: 'https://co.tishomingo.ms.us/election-commission/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10744,7 +10744,7 @@
     - url: 'https://www.covingtoncountyms.gov/government/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10760,7 +10760,7 @@
     - url: 'https://www.winstoncountyms.org/election-commisioners.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10776,7 +10776,7 @@
     - url: 'https://chickasawcountyms.gov/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10792,7 +10792,7 @@
     - url: 'https://co.jasper.ms.us/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10808,7 +10808,7 @@
     - url: 'https://holmescountyms.org/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10824,7 +10824,7 @@
     - url: 'https://www.clarkecountyms.gov/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10840,7 +10840,7 @@
     - url: 'https://www.greenecountyms.gov/about-5-1'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10856,7 +10856,7 @@
     - url: 'https://amitecounty.ms/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10872,7 +10872,7 @@
     - url: 'https://perrycountyms.gov/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10888,7 +10888,7 @@
     - url: 'https://www.jeffersondaviscountyms.com/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10904,7 +10904,7 @@
     - url: 'https://montgomerycountyms.com/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10920,7 +10920,7 @@
     - url: 'https://kempercountyms.gov/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10936,7 +10936,7 @@
     - url: 'https://www.wilkinson.co.ms.gov/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10952,7 +10952,7 @@
     - url: 'https://www.bentoncountyms.gov/support-consulting'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10968,7 +10968,7 @@
     - url: 'https://www.franklincountyms.gov/circuit-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -10984,7 +10984,7 @@
     - url: 'https://www.jeffersoncountyms.com/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -11000,7 +11000,7 @@
     - url: 'https://www.sharkeycounty.net/circuit-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ms-state-election-office
+    source: ms-sos-site
     page: 'https://www.sos.ms.gov/elections-voting'
   read_on: '2026-12-30'
   terms:
@@ -11016,7 +11016,7 @@
     - url: 'https://www.in.gov/counties/spencer/government/agendas-and-minutes/election-board'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11032,7 +11032,7 @@
     - url: 'https://co.greene.in.us/departments/clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11048,7 +11048,7 @@
     - url: 'https://www.clintoncountyin.gov/Clerk/election'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11064,7 +11064,7 @@
     - url: 'https://www.sullivancounty.in.gov/council-administration/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11080,7 +11080,7 @@
     - url: 'https://jaycounty.net/plugins/content/content.php?content.24'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11096,7 +11096,7 @@
     - url: 'https://co.putnam.in.us/clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11112,7 +11112,7 @@
     - url: 'https://www.in.gov/counties/wabash/departments/clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11128,7 +11128,7 @@
     - url: 'https://daviess.org/1505/Candidate-Filing-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11144,7 +11144,7 @@
     - url: 'https://decaturcounty.in.gov/election/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11160,7 +11160,7 @@
     - url: 'https://www.poseycountyin.gov/our-county/election-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11176,7 +11176,7 @@
     - url: 'https://wellscounty.org/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11192,7 +11192,7 @@
     - url: 'https://www.in.gov/counties/clay/county-offices/county-clerk/election-office/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11208,7 +11208,7 @@
     - url: 'https://lawrencecounty.in.gov/208/County-Clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11224,7 +11224,7 @@
     - url: 'https://www.floydcountyclerk.org/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11240,7 +11240,7 @@
     - url: 'https://jeffersoncounty.in.gov/376/Voter-Registration-Office'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11256,7 +11256,7 @@
     - url: 'https://ripleycounty.in.gov/election/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11272,7 +11272,7 @@
     - url: 'https://www.scottcounty.in.gov/200/Candidate-Filing-Summary'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11288,7 +11288,7 @@
     - url: 'https://www.vermilliongov.us/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11304,7 +11304,7 @@
     - url: 'https://www.warrickcounty.gov/election'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11320,7 +11320,7 @@
     - url: 'https://bartholomew.in.gov/index.php/government/voting-elections/voter-registration-office'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11336,7 +11336,7 @@
     - url: 'https://www.lagrangecounty.org/egov/apps/document/center.egov?eGov_searchTitle=candidate'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11352,7 +11352,7 @@
     - url: 'https://jenningscounty-in.gov/clerk-home'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11368,7 +11368,7 @@
     - url: 'https://co.fulton.in.us/207/Voting-Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11384,7 +11384,7 @@
     - url: 'https://www.owencounty.in.gov/departments/clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11400,7 +11400,7 @@
     - url: 'https://www.in.gov/counties/parke/election-board'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11416,7 +11416,7 @@
     - url: 'https://www.in.gov/counties/switzerland/departments-a-e/circuit-court-clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11432,7 +11432,7 @@
     - url: 'https://www.browncounty-in.gov/268/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11448,7 +11448,7 @@
     - url: 'https://warrencounty.in.gov/government/offices/clerk.php'
       page_kind: candidate_list_page
   listed_by:
-    source: in-state-election-office
+    source: in-election-division
     page: 'https://indianavoters.in.gov/'
   read_on: '2026-12-30'
   terms:
@@ -11464,7 +11464,7 @@
     - url: 'https://dpcountyks.com/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11480,7 +11480,7 @@
     - url: 'https://republic-county.cichosting.com/main/elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11496,7 +11496,7 @@
     - url: 'https://rushcountykansas.org/'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11512,7 +11512,7 @@
     - url: 'https://cherokee-county.cichosting.com/main/elected-offices/county-clerk/voting-elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11528,7 +11528,7 @@
     - url: 'https://neoshocountyks.org/166/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11544,7 +11544,7 @@
     - url: 'https://russellcountykansas.com/314/Current-Candidates'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11560,7 +11560,7 @@
     - url: 'https://www.phillipscountyks.org/elections-candidatelist'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11576,7 +11576,7 @@
     - url: 'https://wilson-county.cichosting.com/main/county-offices/county-clerk/election-info'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11592,7 +11592,7 @@
     - url: 'https://barber.ks.gov/elections.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11608,7 +11608,7 @@
     - url: 'https://www.thomascountyks.gov/1279/Election-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11624,7 +11624,7 @@
     - url: 'https://www.mitchellcountykansas.com/election-notices.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11640,7 +11640,7 @@
     - url: 'https://www.claycountykansas.org/197/Upcoming-Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11656,7 +11656,7 @@
     - url: 'https://smith-county.cichosting.com/main/elected-officials/county-clerk/election-notices'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11672,7 +11672,7 @@
     - url: 'https://andersoncountyks.org/elections.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11688,7 +11688,7 @@
     - url: 'https://www.harpercountyks.gov/s-projects-basic'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11704,7 +11704,7 @@
     - url: 'https://morriscountyks.org/1220/Candidate-Filings'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11720,7 +11720,7 @@
     - url: 'https://ottawa-county.cichosting.com/main/elected-officials/county-clerk/election-info'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11736,7 +11736,7 @@
     - url: 'https://www.atchisoncountyks.org/43/Election'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11752,7 +11752,7 @@
     - url: 'https://ellisco.net/626/Candidate-Filings'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11768,7 +11768,7 @@
     - url: 'https://lincoln-county.cichosting.com/main/elected-officials/county-clerk/elections/election-publications'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11784,7 +11784,7 @@
     - url: 'https://www.edwardscountyks.org/election-department'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11800,7 +11800,7 @@
     - url: 'https://elkcountyks.org/index.php/elected-officials/election-information'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11816,7 +11816,7 @@
     - url: 'https://chasecountyks.com/index.php/elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11832,7 +11832,7 @@
     - url: 'https://miamicountyks.gov/1114/Candidate-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11848,7 +11848,7 @@
     - url: 'https://www.dgcoks.gov/county-clerk/voting-and-elections/current-candidates'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11864,7 +11864,7 @@
     - url: 'https://www.meadeco.org/315/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11880,7 +11880,7 @@
     - url: 'https://mtcoks.com/279/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11896,7 +11896,7 @@
     - url: 'https://www.sewardcountyks.org/72/Election-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11912,7 +11912,7 @@
     - url: 'https://cncoks.us/county-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11928,7 +11928,7 @@
     - url: 'https://wallacecountyks.gov/218/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11944,7 +11944,7 @@
     - url: 'https://woodson-county.cichosting.com/main/departments/clerk/election-page'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11960,7 +11960,7 @@
     - url: 'https://www.comanchecoks.org/election-information.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11976,7 +11976,7 @@
     - url: 'https://www.stevenscoks.org/departments/clerk/elections/important_election_notices.php'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -11992,7 +11992,7 @@
     - url: 'https://www.lanecountyks.org/elections.htm'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12008,7 +12008,7 @@
     - url: 'https://www.gearycounty.gov/1488/Geary-County-Candidate-List'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12024,7 +12024,7 @@
     - url: 'https://www.greeleycountyks.gov/departments/clerk/elections.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12040,7 +12040,7 @@
     - url: 'https://www.wichitacounty.org/208/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12056,7 +12056,7 @@
     - url: 'https://www.grantcoks.org/60/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12072,7 +12072,7 @@
     - url: 'https://scottcountyks.com/departments/election-office.html'
       page_kind: candidate_list_page
   listed_by:
-    source: ks-state-election-office
+    source: ks-sos-county-clerks
     page: 'https://sos.ks.gov/elections/elections.html'
   read_on: '2026-12-30'
   terms:
@@ -12088,7 +12088,7 @@
     - url: 'https://www.pottcounty-ia.gov/auditor/upcoming_elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12104,7 +12104,7 @@
     - url: 'https://jaspercountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12120,7 +12120,7 @@
     - url: 'https://bvcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12136,7 +12136,7 @@
     - url: 'https://delawarecountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12152,7 +12152,7 @@
     - url: 'https://butlercounty.iowa.gov/departments/elections/ballots'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12168,7 +12168,7 @@
     - url: 'https://boonecounty.iowa.gov/auditor/upcoming_elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12184,7 +12184,7 @@
     - url: 'https://elections.louisacountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12200,7 +12200,7 @@
     - url: 'https://cerrogordo.gov/auditor/upcoming_elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12216,7 +12216,7 @@
     - url: 'https://shelbycounty.iowa.gov/auditor/upcoming_elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12232,7 +12232,7 @@
     - url: 'https://elections.mahaskacountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12248,7 +12248,7 @@
     - url: 'https://www.muscatinecountyiowa.gov/auditor/upcoming_elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12264,7 +12264,7 @@
     - url: 'https://poweshiekcounty.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12280,7 +12280,7 @@
     - url: 'https://elections.franklincountyia.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12296,7 +12296,7 @@
     - url: 'https://www.fremontcountyia.gov/vnews/display.v/SEC/County%7CAuditor%3E%3EAuditor%20Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12312,7 +12312,7 @@
     - url: 'https://chickasawcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12328,7 +12328,7 @@
     - url: 'https://mitchellcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12344,7 +12344,7 @@
     - url: 'https://www.floydco.iowa.gov/159/Auditor-Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12360,7 +12360,7 @@
     - url: 'https://www.millscountyiowa.gov/383/Upcoming-Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12376,7 +12376,7 @@
     - url: 'https://dmcountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12392,7 +12392,7 @@
     - url: 'https://lucascountyelections.iowa.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12408,7 +12408,7 @@
     - url: 'https://idacounty.iowa.gov/wp-json/wp/v2/media?search=cand'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12424,7 +12424,7 @@
     - url: 'https://adamscounty.iowa.gov/auditor/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ia-state-election-office
+    source: ia-sos-site
     page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
   read_on: '2026-12-30'
   terms:
@@ -12440,7 +12440,7 @@
     - url: 'https://www.cityofsouthfultonga.gov/2231/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12456,7 +12456,7 @@
     - url: 'https://www.stonecrestga.gov/211/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12472,7 +12472,7 @@
     - url: 'https://www.valdostacity.com/election-information'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12488,7 +12488,7 @@
     - url: 'https://www.newnanga.gov/170/City-Clerk'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12504,7 +12504,7 @@
     - url: 'https://www.peachtreecornersga.gov/390/Candidates'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12520,7 +12520,7 @@
     - url: 'https://www.romega.gov/161/City-Clerks-Office'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12536,7 +12536,7 @@
     - url: 'https://eastpointga.gov/wp-json/wp/v2/media?search=qualif'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12552,7 +12552,7 @@
     - url: 'https://www.tuckerga.gov/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12568,7 +12568,7 @@
     - url: 'https://www.statesboroga.gov/departments/city_clerk/elections.php'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12584,7 +12584,7 @@
     - url: 'https://www.daltonga.gov/CivicAlerts.aspx'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12600,7 +12600,7 @@
     - url: 'https://www.lawrencevillega.org/448/Election-Notices-Avisos-Electorales'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12616,7 +12616,7 @@
     - url: 'https://www.pooler-ga.gov/government/elections/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12632,7 +12632,7 @@
     - url: 'https://cityofsugarhill.com/government/city-clerk/elections-elecciones/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12648,7 +12648,7 @@
     - url: 'https://www.cartersvillega.gov/270/Municipal-Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12664,7 +12664,7 @@
     - url: 'https://www.snellville.gov/electionselecciones/election-notices-avisos-electorales'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12680,7 +12680,7 @@
     - url: 'https://www.kingslandgeorgia.com/478/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12696,7 +12696,7 @@
     - url: 'https://www.cityofwinder.com/government/elected_officials_elections/elections.php'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12712,7 +12712,7 @@
     - url: 'https://www.richmondhill-ga.gov/195/Elections'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12728,7 +12728,7 @@
     - url: 'https://www.powderspringsga.gov/77/Election-Information'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12744,7 +12744,7 @@
     - url: 'https://www.tiftonga.gov/267/Voting'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12760,7 +12760,7 @@
     - url: 'https://www.milledgevillega.us/index.php/city-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12776,7 +12776,7 @@
     - url: 'https://www.cityofdublin.org/government/voting-and-elections-information'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12792,7 +12792,7 @@
     - url: 'https://www.moultriega.com/government/city-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12808,7 +12808,7 @@
     - url: 'https://www.clarkstonga.gov/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12824,7 +12824,7 @@
     - url: 'https://fortogov.com/city-clerk/'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12840,7 +12840,7 @@
     - url: 'https://www.austellga.gov/CityClerk.aspx'
       page_kind: candidate_list_page
   listed_by:
-    source: ga-state-election-office
+    source: ga-sos-ga-gov-georgia-secretary-states-office
     page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
   read_on: '2026-12-30'
   terms:
@@ -12856,7 +12856,7 @@
     - url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
       page_kind: candidate_list_page
   listed_by:
-    source: mt-state-election-office
+    source: mt-sos-forms
     page: 'https://sosmt.gov/elections/'
   read_on: '2026-12-30'
   terms:
@@ -12872,7 +12872,7 @@
     - url: 'https://flatheadcounty.gov/department-directory/election/candidate-filling'
       page_kind: candidate_list_page
   listed_by:
-    source: mt-state-election-office
+    source: mt-sos-forms
     page: 'https://sosmt.gov/elections/'
   read_on: '2026-12-30'
   terms:
@@ -12888,7 +12888,7 @@
     - url: 'https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available'
       page_kind: notice
   listed_by:
-    source: me-state-election-office
+    source: me-maine-gov-sos-cec-elec-index
     page: 'https://www.maine.gov/sos/cec/elec/'
   read_on: '2026-12-30'
   terms:
@@ -12904,7 +12904,7 @@
     - url: 'https://limingtonmaine.gov/news/info-for-limington-residents'
       page_kind: notice
   listed_by:
-    source: me-state-election-office
+    source: me-maine-gov-sos-cec-elec-index
     page: 'https://www.maine.gov/sos/cec/elec/'
   read_on: '2026-12-30'
   terms:
@@ -12922,7 +12922,7 @@
     - url: 'https://natickma.gov/DocumentCenter/View/17967/Political-Calendar-2027'
       page_kind: notice
   listed_by:
-    source: ma-state-election-office
+    source: ma-mass-gov-offices
     page: 'https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm'
   read_on: '2026-12-30'
   terms:

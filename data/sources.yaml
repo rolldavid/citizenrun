@@ -83061,7 +83061,7 @@
   fetch_class: adapter
   notes: 'Reads verified official 2023 and 2025 Pennsylvania county summary PDFs with county disambiguation, short-form school district matching, municipal-label winner rejection, and 2-year unexpired term ambiguity holds.'
   cadence: monthly
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '39 * * * *' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: pa-erie-school-directors
   kind: crawl_host
@@ -83080,7 +83080,7 @@
   fetch_class: adapter
   notes: 'Streams Erie County ElectionGeography FeatureServer/2 with explicit outFields (name and electyr1..9 only) and returnGeometry=false.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl.yml, job: local, cron: '17 3 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: pa-liquid-fuels-audits
   kind: crawl_host
@@ -83099,7 +83099,7 @@
   fetch_class: adapter
   notes: 'Reads the PA Auditor General sitemap index, selects the newest Liquid Fuels audit per township/borough/city while preserving distinct borough vs. township identities, excludes appointed Secretary/Treasurer/Manager/Solicitor lines, and records audit dates for November 2025 election corroboration.'
   cadence: monthly
-  schedule: { workflow: pipeline-crawl.yml, job: local, cron: '17 3 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-comptroller-afr
   kind: crawl_host
