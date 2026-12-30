@@ -1,6 +1,7 @@
 import { conversationMembers, conversations, selectMessagesByIds } from '@citizenrun/db';
 import {
   captureOsEvents,
+  insertChatQueue,
   insertConversation,
   insertFollow,
   insertHelpOffer,
@@ -233,6 +234,22 @@ describe('openHelpThread', () => {
     expect(await open(offererId, candidateId)).toEqual({ conversationId: null });
     expect((await pairRow(offererId, candidateId))?.status).toBe('declined');
     expect(await messagesBy(conversation.id, offererId)).toHaveLength(0);
+  });
+
+  it('no thread while protected chats are on, nor after they have been', async () => {
+    const { db } = testApp.deps;
+    const { offererId, candidateId } = await pairWithOffer();
+    const turn = (enabled: boolean) =>
+      db.execute(sql`update app_flags set enabled = ${enabled} where key = 'protected_chats'`);
+    await turn(true);
+    expect(await open(offererId, candidateId)).toEqual({ conversationId: null });
+    // Two others have a protected chat by now, and the switch goes off again.
+    const others = [await user(), await user()] as const;
+    const { id } = await insertConversation(db, { users: others });
+    await insertChatQueue(db, { of: { conversationId: id }, devices: [], texts: 0, now: now() });
+    await turn(false);
+    expect(await open(offererId, candidateId)).toEqual({ conversationId: null });
+    expect(await pairRow(offererId, candidateId)).toBeNull();
   });
 
   it('dms_open off: no thread', async () => {

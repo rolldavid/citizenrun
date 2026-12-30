@@ -7785,6 +7785,9 @@
           },
           "protectedChats": {
             "$ref": "#/components/schemas/FlagState"
+          },
+          "protectedOnly": {
+            "$ref": "#/components/schemas/FlagState"
           }
         },
         "required": [
@@ -7794,7 +7797,8 @@
           "webVideoOpen",
           "dmsOpen",
           "sharesOpen",
-          "protectedChats"
+          "protectedChats",
+          "protectedOnly"
         ]
       },
       "LabelMethod": {
@@ -35946,6 +35950,7 @@
           "account_suspended",
           "dms_paused",
           "chat_protected",
+          "protected_paused",
           "messages_not_allowed",
           "not_found",
           "id_conflict",
@@ -36072,6 +36077,16 @@
           },
           "429": {
             "description": "The daily new-conversation limit is reached, or too many messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Encrypted private messages are paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36929,6 +36944,7 @@
           "account_suspended",
           "dms_paused",
           "chat_protected",
+          "protected_paused",
           "messages_not_allowed",
           "not_found",
           "id_conflict",
@@ -37064,6 +37080,16 @@
           },
           "429": {
             "description": "Too many messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Encrypted private messages are paused.",
             "content": {
               "application/json": {
                 "schema": {

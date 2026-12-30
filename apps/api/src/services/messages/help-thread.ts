@@ -5,6 +5,7 @@ import { eq, sql } from 'drizzle-orm';
 import { countInTurn } from '../limits/daily-limits.ts';
 import { canStartConversation } from './lookup.ts';
 import { startCounts } from './queries.ts';
+import { readableState } from './readable.ts';
 import { insertPair, lockPair } from './start.ts';
 import type { PairRow } from './start.ts';
 
@@ -115,12 +116,15 @@ export async function openHelpThread(
 ): Promise<{ conversationId: string | null }> {
   const { offererId, candidateId, now } = input;
   // 1. The kill switch.
-  // An offer writes a readable message, and there is none once private messages are encrypted ones.
-  if (!(await ctx.flags.isOn('dms_open')) || (await ctx.flags.isOn('protected_chats'))) {
+  if (!(await ctx.flags.isOn('dms_open'))) {
     return { conversationId: null };
   }
   // 2. The pair row, locked, and the offer's last notice, read before the caller changes it.
   let pair = await lockPair(tx, offererId, candidateId);
+  // An offer writes a readable message, and there is none once private messages are encrypted ones.
+  if ((await readableState(tx)) !== 'taken') {
+    return { conversationId: null };
+  }
   // index: help_offers_pkey
   const [offer] = await tx.execute<{ notifiedAt: string | null }>(
     sql`select to_char(notified_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')

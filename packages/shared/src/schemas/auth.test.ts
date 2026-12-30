@@ -301,6 +301,7 @@ describe('SessionInfo', () => {
         dmsOpen: { enabled: true, message: null },
         sharesOpen: { enabled: false, message: null },
         protectedChats: { enabled: false, message: null },
+        protectedOnly: { enabled: false, message: null },
       },
       personalize: true,
       dmPolicy: 'everyone',

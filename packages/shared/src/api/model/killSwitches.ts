@@ -11,4 +11,5 @@ export interface KillSwitches {
   dmsOpen: FlagState;
   sharesOpen: FlagState;
   protectedChats: FlagState;
+  protectedOnly: FlagState;
 }

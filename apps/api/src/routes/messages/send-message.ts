@@ -60,6 +60,7 @@ export const sendMessageRoute = defineRoute({
     },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many messages.', content: ERROR_RESPONSE },
+    503: { description: 'Encrypted private messages are paused.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'onboarded', rateLimit: 'messages.send' },
   errors: [
@@ -71,6 +72,7 @@ export const sendMessageRoute = defineRoute({
     'account_suspended',
     'dms_paused',
     'chat_protected',
+    'protected_paused',
     'messages_not_allowed',
     'not_found',
     'id_conflict',
