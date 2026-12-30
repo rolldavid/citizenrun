@@ -361,7 +361,8 @@ async function largestPaints(page: Page): Promise<void> {
       for (const entry of list.getEntries()) {
         const element: unknown = Reflect.get(entry, 'element');
         const inView = element instanceof Element && element.closest('#os-hero') !== null;
-        drawn.push(inView ? 'view' : 'app');
+        const drawnByApp = Reflect.get(entry, 'url') === '' ? 'app' : 'app picture';
+        drawn.push(inView ? 'view' : drawnByApp);
       }
     }).observe({ type: 'largest-contentful-paint', buffered: true });
     document.addEventListener('readystatechange', () => {
@@ -495,6 +496,8 @@ test.describe('the public pages are taken over from the server', () => {
   });
 
   test('the app paints nothing larger than the server did', async ({ browser }, testInfo) => {
+    // Five pages at two sizes.
+    test.setTimeout(120_000);
     const facts = seedFacts();
     const paths = [
       '/',
@@ -521,7 +524,10 @@ test.describe('the public pages are taken over from the server', () => {
           app.release();
           await expect(page.locator('#os-hero')).toHaveCount(0);
           await page.waitForLoadState('networkidle');
-          expect(await paintedBy(page), `${path} at ${String(width)}`).not.toContain('app');
+          const painted = await paintedBy(page);
+          expect(painted, `${path} at ${String(width)}`).not.toContain('app');
+          // The server leaves out the photo a claimed page may have from its owner, so it is new there.
+          if (!path.startsWith('/c/')) expect(painted, path).not.toContain('app picture');
           await page.close();
         }
       }
