@@ -319,6 +319,7 @@ describe('Wyoming discovery and conditional requests', () => {
     for (const [input, reason] of [
       [fake({ kind: 'disallowed', reason: 'blocked_host' }).input, 'disallowed'],
       [fake(undefined, { kind: 'challenge', status: 403 }).input, 'challenge'],
+      [fake(undefined, { kind: 'error', status: 403, reason: 'http_status' }).input, 'disallowed'],
       [fake(undefined, { kind: 'error', status: null, reason: 'network' }).input, 'fetch_failed'],
       [fake(undefined, undefined, '<a href="http://sos.wyo.gov/">bad</a>').input, 'fetch_failed'],
     ] as const) {
@@ -326,5 +327,39 @@ describe('Wyoming discovery and conditional requests', () => {
       expect(error).toBeInstanceOf(FilingFetchError);
       expect(error).toMatchObject({ reason });
     }
+  });
+
+  it('fast-fails sibling WY primary adapter after a 503 on sos.wyo.gov without extra requests', async () => {
+    let pageCalls = 0;
+    const fetcher: Fetcher = {
+      fetch() {
+        pageCalls += 1;
+        return Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' });
+      },
+      download() {
+        return Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' });
+      },
+      stream() {
+        return Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' });
+      },
+    };
+    const run = {
+      ...filingsRunContext({
+        bucket: memoryBucket(),
+        now: '2026-12-29T09:29:00.000Z',
+      }),
+      fetcher,
+    };
+    await expect(wySos.fetch({ run, parse: ctx, previous: null })).rejects.toMatchObject({
+      name: 'FilingFetchError',
+      reason: 'fetch_failed',
+    });
+    await expect(
+      wySosPrimaryElection.fetch({ run, parse: ctx, previous: null }),
+    ).rejects.toMatchObject({
+      name: 'FilingFetchError',
+      reason: 'fetch_failed',
+    });
+    expect(pageCalls).toBe(1);
   });
 });

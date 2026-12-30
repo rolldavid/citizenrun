@@ -48,6 +48,8 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/registers/or-voting-districts.ts':
     'Oregon voting districts register loader awaiting base-stage hook',
   // State local roster helpers and non-seating lookup tables
+  'sources/state-local-rosters/ca-alameda-yolo.ts':
+    'CA Alameda and Yolo registrar roster parser awaiting live runner hook',
   'sources/state-local-rosters/fl-cdd-sites.ts':
     'FL CDD site parser awaiting verified district URL catalog',
   'sources/state-local-rosters/fl-soil-reviews.ts':
@@ -67,14 +69,22 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
   'sources/state-local-rosters/pa-election-board-acceptance.ts':
     'PA election board acceptance parser awaiting live runner hook',
+  'sources/state-local-rosters/pr-municipal-legislatures.ts':
+    'PR municipal legislature roster parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
+  'sources/state-local-rosters/tx-esd-gcd-rosters.ts':
+    'TX ESD and GCD special district roster parser awaiting live runner hook',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
     'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/mp-cec.ts':
     'MP CEC results HTML parser awaiting StateResultsSource wrapper',
+  'sources/state-results/pa-writein-acceptance.ts':
+    'PA write-in acceptance status join parser awaiting live runner hook',
   'sources/state-results/pr-cee.ts': 'PR CEE results parser awaiting StateResultsSource wrapper',
+  'sources/state-results/tn-county-canvass.ts':
+    'TN county canvass PDF parser awaiting live runner hook',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',

@@ -77,10 +77,10 @@ import { publishRun } from './filings/publish.ts';
 import { runReplay } from './filings/replay.ts';
 import {
   mergeRunRecord,
-  planFilings,
+  openWindowsByState,
+  planAndPersistFilings,
   readRunPlan,
   runFilings,
-  writeRunPlan,
 } from './filings/run.ts';
 import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
@@ -384,6 +384,7 @@ import {
   selectWeeklySweepShard,
 } from './ops/collection/weekly-sweep.ts';
 import { publishPriorities } from './ops/office-scan.ts';
+import { runProtectedPriorityPlan } from './ops/ops-recovery.ts';
 import {
   DEFAULT_LOOKAHEAD_DAYS,
   formatLawWatchGroups,
@@ -398,6 +399,12 @@ import {
   parseAdapterHealthInput,
   renderAdapterHealthMarkdown,
 } from './ops/adapter-health.ts';
+import {
+  NightlyDirectoryHistorySchema,
+  buildDailyExceptionReport,
+  parseDailyExceptionReportInput,
+  renderDailyExceptionReportMarkdown,
+} from './ops/collection/daily-exception-report.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
   EditionIncompatible,
@@ -580,6 +587,8 @@ export type CliDeps = {
   readonly dailyPlan?: (opts: DailyPlanOptions) => Promise<DailyGapPlan>;
   /** `adapter-health`: default local metrics path when `--input` is omitted. */
   readonly adapterHealthDefaultPath?: () => string;
+  /** `daily-exception-report`: default local input path when `--input` is omitted. */
+  readonly dailyExceptionReportDefaultPath?: () => string;
   /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
   /** `mn-filing-notices`: Minnesota township Census unit table unless loaded from the Census listing. */
@@ -2049,6 +2058,114 @@ function adapterHealthCommand(deps: CliDeps): Command {
   };
 }
 
+const DAILY_EXCEPTION_REPORT_USAGE =
+  'daily-exception-report [--input <path>] [--history <path>] [--history-out <path>] [--summary]';
+const DAILY_EXCEPTION_REPORT_FLAGS = new Set([SUMMARY_SWITCH, 'input', 'history', 'history-out']);
+
+/**
+ * `daily-exception-report`: evaluates nightly directory funnel history (including zero-count
+ * nights) for two-night shared-cause work orders, triggers immediate 0-night safety stops,
+ * builds the edition transition bridge, and prints one zero-PII daily exception report.
+ */
+function dailyExceptionReportCommand(deps: CliDeps): Command {
+  return {
+    name: 'daily-exception-report',
+    usage: DAILY_EXCEPTION_REPORT_USAGE,
+    description:
+      'Evaluate nightly directory work orders, immediate safety stops, and edition transition bridge.',
+    needsFetcher: () => false,
+    run() {
+      return Promise.reject(new Error('daily-exception-report runs without the environment'));
+    },
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !DAILY_EXCEPTION_REPORT_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${DAILY_EXCEPTION_REPORT_USAGE}`);
+        return Promise.resolve(2);
+      }
+
+      const explicitInput = args.flags.get('input');
+      const defaultPath =
+        deps.dailyExceptionReportDefaultPath?.() ??
+        join(repoRoot(), 'pipeline-state', 'daily-exception-input.json');
+      const targetPath = explicitInput ?? (existsSync(defaultPath) ? defaultPath : null);
+
+      const today = new Date().toISOString().slice(0, 10);
+      let inputPayload: ReturnType<typeof parseDailyExceptionReportInput> =
+        parseDailyExceptionReportInput({
+          day: today,
+          baselineEditionId: 'baseline-none',
+          candidateEditionId: 'candidate-none',
+        });
+
+      if (targetPath !== null) {
+        if (!existsSync(targetPath)) {
+          console.error(`daily-exception-report: input file not found: ${targetPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          const parsedJson: unknown = JSON.parse(readFileSync(targetPath, 'utf8'));
+          inputPayload = parseDailyExceptionReportInput(parsedJson);
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`daily-exception-report: invalid input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+
+      const historyPath = args.flags.get('history');
+      if (historyPath !== undefined) {
+        if (!existsSync(historyPath)) {
+          console.error(`daily-exception-report: history file not found: ${historyPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          const parsedHistory = NightlyDirectoryHistorySchema.parse(
+            JSON.parse(readFileSync(historyPath, 'utf8')),
+          );
+          inputPayload = { ...inputPayload, history: parsedHistory };
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`daily-exception-report: invalid history (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+
+      let built: ReturnType<typeof buildDailyExceptionReport>;
+      try {
+        built = buildDailyExceptionReport(inputPayload);
+      } catch (error) {
+        const errorCode = error instanceof Error ? error.name : 'Error';
+        console.error(`daily-exception-report: build failed (${errorCode})`);
+        return Promise.resolve(2);
+      }
+
+      const historyOut = args.flags.get('history-out');
+      if (historyOut !== undefined) {
+        const resolvedOut = isAbsolute(historyOut) ? historyOut : resolve(repoRoot(), historyOut);
+        mkdirSync(dirname(resolvedOut), { recursive: true });
+        writeFileSync(
+          resolvedOut,
+          `${JSON.stringify(built.evaluation.updatedHistory, null, 2)}\n`,
+          'utf8',
+        );
+      }
+
+      if (summaryFlag !== undefined) {
+        console.log(renderDailyExceptionReportMarkdown(built.report).join('\n'));
+      } else {
+        console.log(JSON.stringify(built.report, null, 2));
+      }
+      return Promise.resolve(0);
+    },
+  };
+}
+
 /** `waves`: the waves of data/wave-dates.yaml (PIPE-wave-plan); no request, bucket or environment. */
 const wavesCommand: Command = {
   name: 'waves',
@@ -2369,18 +2486,26 @@ function filingsCommand(deps: CliDeps): Command {
       const registry = await filingRegistry(deps);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
-        const plan = planFilings({
+        const windows = await openWindowsByState(ctx, ctx.now);
+        const localOnly = localOnlySources(
+          registry.adapters,
+          await loadSources(),
+          await readRecordedHostModes(ctx.bucket),
+        );
+        const { plan } = await planAndPersistFilings(ctx.bucket, {
           runId: ctx.runId,
           now: ctx.now,
           today: ctx.today,
           adapters: registry.adapters,
           jurisdictions: registry.jurisdictions,
           snapshots: await loadSnapshotSources(),
-          open: await openWindows(ctx, ctx.now),
+          open: windows.open,
+          openStates: windows.openStates,
+          parallelTracks: windows.parallelTracks,
+          localOnly,
           states: filingsStates(args),
           due: args.flags.has(DUE),
         });
-        await writeRunPlan(ctx.bucket, plan);
         writeFileSync(planOut, `${JSON.stringify({ states: plan.states })}\n`);
         console.log(`states=${JSON.stringify(plan.states)}`);
         return 0;
@@ -4294,22 +4419,37 @@ const opsSnapshotCommand: Command = {
         console.log('::warning title=Data delivery::' + warning);
       // This runs in the scheduled operations job and on an explicit operations refresh.
       const coverage = result.snapshot.coverage;
-      if (coverage) {
-        try {
-          const priorities = await publishPriorities(ctx, coverage.version, ctx.today);
-          appendFileSync(summaryPath, '\n' + priorities.markdown);
-          if (priorities.missing.length)
-            console.log('::warning title=Office inventory::Missing state inventory');
-        } catch {
-          console.error(
-            '::error title=Office inventory::Could not verify the publication or save the next crawl priorities',
+      const planOutcome = await runProtectedPriorityPlan(ctx, {
+        snapshotCoverageVersion: coverage?.version ?? null,
+        publish: publishPriorities,
+      });
+      if (planOutcome.ok) {
+        if (planOutcome.monitoredMode === 'fallback_active') {
+          console.log(
+            `::warning title=Office inventory::Monitoring last active edition ${planOutcome.monitoredVersion} while waiting on loading edition ${planOutcome.waitingOnVersion ?? 'pending'}`,
           );
-          return 1;
         }
-      } else {
+        appendFileSync(summaryPath, '\n' + planOutcome.priorities.markdown);
+        if (planOutcome.priorities.missing.length) {
+          console.log('::warning title=Office inventory::Missing state inventory');
+        }
+        if (
+          !planOutcome.alarmClearance.cleared &&
+          planOutcome.alarmClearance.errorCode === 'missing_receipt'
+        ) {
+          console.log(
+            `::warning title=Office inventory::[${planOutcome.alarmClearance.errorCode}] Zero-work report retained prior alarm (${planOutcome.alarmClearance.reason})`,
+          );
+        }
+      } else if (planOutcome.monitoredMode === 'none') {
         console.log(
           '::warning title=Office inventory::No publication available for crawl priorities',
         );
+      } else {
+        console.error(
+          `::error title=Office inventory::[${planOutcome.errorCode}] Could not verify edition ${planOutcome.monitoredVersion ?? 'unknown'} (pending checks preserved)`,
+        );
+        return 1;
       }
     }
     for (const line of snapshotLines(result)) {
@@ -6969,6 +7109,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     dailyPlanCommand(deps),
     adapterHealthCommand(deps),
+    dailyExceptionReportCommand(deps),
     {
       // One time: the shared results sources' stored exports move under their states' keys.
       name: 'results-rekey',

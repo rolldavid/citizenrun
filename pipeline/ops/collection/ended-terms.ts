@@ -88,6 +88,21 @@ export const EndedTermsStateSummarySchema = z.strictObject({
 });
 export type EndedTermsStateSummary = z.infer<typeof EndedTermsStateSummarySchema>;
 
+export const VerifyStartActionSchema = z.strictObject({
+  action: z.literal('verify_start'),
+  officeKey: z.string().min(1),
+  state: z.string().regex(/^[A-Z]{2}$/u),
+  officeType: z.string().min(1),
+  population: z.int().nonnegative(),
+  lastTermEnd: IsoDateSchema,
+  lastVote: IsoDateSchema.nullable(),
+  holderSince: IsoDateSchema.nullable(),
+  holderListDay: z.string().min(4).max(10).nullable(),
+  /** Explicitly never evicts a still-present holder by inference. */
+  evict: z.literal(false),
+});
+export type VerifyStartAction = z.infer<typeof VerifyStartActionSchema>;
+
 export const EndedTermsReportSchema = z.strictObject({
   day: IsoDateSchema,
   version: z.string().min(1).optional(),
@@ -96,10 +111,12 @@ export const EndedTermsReportSchema = z.strictObject({
     empty: z.int().nonnegative(),
     old_name: z.int().nonnegative(),
     soon: z.int().nonnegative(),
+    verify_start: z.int().nonnegative().optional(),
     byCause: CauseCountsSchema,
   }),
   byState: z.array(EndedTermsStateSummarySchema),
   rows: z.array(EndedTermRowSchema),
+  verifyStartActions: z.array(VerifyStartActionSchema).optional(),
 });
 export type EndedTermsReport = z.infer<typeof EndedTermsReportSchema>;
 
@@ -250,11 +267,53 @@ export function endedTerms(
   );
 }
 
+/**
+ * Produces a separate `verify_start` action for a single-seat office whose term has ended (or ends
+ * within `SOON_DAYS`) while a holder is still present and the new term's first day is unknown.
+ * Never evicts that holder by inference (`endedTerm` still returns null for this case).
+ */
+export function verifyStartAction(o: EndedTermInput, today: string): VerifyStartAction | null {
+  if (o.seats !== 1 || o.vacantSince !== null) return null;
+  if (o.holder === null || o.firstDay !== null || o.lastTermEnd === null) return null;
+  if (o.lastTermEnd > addDaysIso(today, SOON_DAYS)) return null;
+  return {
+    action: 'verify_start',
+    officeKey: o.officeKey,
+    state: o.state,
+    officeType: o.officeType,
+    population: o.population,
+    lastTermEnd: o.lastTermEnd,
+    lastVote: o.lastVote,
+    holderSince: o.holder.since,
+    holderListDay: o.holder.listDay,
+    evict: false,
+  };
+}
+
+/** Collects deterministic `verify_start` actions sorted by population desc, then officeKey asc. */
+export function verifyStartActions(
+  offices: Iterable<EndedTermInput>,
+  today: string,
+): readonly VerifyStartAction[] {
+  IsoDateSchema.parse(today);
+  const out: VerifyStartAction[] = [];
+  for (const o of offices) {
+    const action = verifyStartAction(o, today);
+    if (action !== null) out.push(action);
+  }
+  return out.sort(
+    (a, b) =>
+      b.population - a.population ||
+      (a.officeKey < b.officeKey ? -1 : a.officeKey > b.officeKey ? 1 : 0),
+  );
+}
+
 /** Builds a schema-validated aggregate report by state and cause (office keys and counts only). */
 export function summarizeEndedTerms(
   rows: readonly EndedTermRow[],
   today: string,
   version?: string,
+  verifyStart: readonly VerifyStartAction[] = [],
 ): EndedTermsReport {
   IsoDateSchema.parse(today);
   const totals = {
@@ -305,23 +364,31 @@ export function summarizeEndedTerms(
   return EndedTermsReportSchema.parse({
     day: today,
     ...(version !== undefined ? { version } : {}),
-    totals,
+    totals: {
+      ...totals,
+      ...(verifyStart.length > 0 ? { verify_start: verifyStart.length } : {}),
+    },
     byState,
     rows: [...rows],
+    ...(verifyStart.length > 0 ? { verifyStartActions: [...verifyStart] } : {}),
   });
 }
 
 /** Formats ended-term counts by state and cause for the nightly operations report. Never prints names. */
 export function endedTermsMarkdown(report: EndedTermsReport, maxStates = 15): string[] {
   const { totals } = report;
-  if (totals.total === 0) return [];
+  const verifyStartCount = totals.verify_start ?? report.verifyStartActions?.length ?? 0;
+  if (totals.total === 0 && verifyStartCount === 0) return [];
   const fmt = (n: number) => n.toLocaleString('en-US');
   const lines = [
     '',
     `### Ended terms without a new holder (as of ${report.day})`,
     '',
     `Flagged single-seat offices: **${fmt(totals.total)}** (empty: ${fmt(totals.empty)}, old name: ${fmt(totals.old_name)}, within ${String(SOON_DAYS)} days: ${fmt(totals.soon)}). ` +
-      `Causes: vote not read ${fmt(totals.byCause.vote_not_read)}, second vote not read ${fmt(totals.byCause.second_vote_not_read)}, result not final ${fmt(totals.byCause.result_not_final)}, winner not seated ${fmt(totals.byCause.winner_not_seated)}, old holder kept ${fmt(totals.byCause.old_holder_kept)}, no vote known ${fmt(totals.byCause.no_vote_known)}.`,
+      `Causes: vote not read ${fmt(totals.byCause.vote_not_read)}, second vote not read ${fmt(totals.byCause.second_vote_not_read)}, result not final ${fmt(totals.byCause.result_not_final)}, winner not seated ${fmt(totals.byCause.winner_not_seated)}, old holder kept ${fmt(totals.byCause.old_holder_kept)}, no vote known ${fmt(totals.byCause.no_vote_known)}.` +
+      (verifyStartCount > 0
+        ? ` Separate verify-start checks (still-present holders with unknown first day; never evicted by inference): ${fmt(verifyStartCount)}.`
+        : ''),
   ];
   const top = report.byState.slice(0, maxStates);
   if (top.length > 0) {

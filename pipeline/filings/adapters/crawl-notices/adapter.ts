@@ -141,6 +141,24 @@ export function decodeNoticeBody(raw: Uint8Array): NoticeBodyLine[] {
 }
 
 /**
+ * Decodes intact notice lines from a previously stored body, counting malformed lines instead of
+ * discarding every other intact county notice. Throws FilingFormatError only when the entire body
+ * is invalid (zero intact lines out of a non-empty body).
+ */
+export function decodePreviousNoticeBody(raw: Uint8Array): {
+  readonly lines: NoticeBodyLine[];
+  readonly skippedLines: number;
+} {
+  const decoded = decodeLines(raw);
+  const valid = decoded.filter((line): line is NoticeBodyLine => line !== null);
+  const skippedLines = decoded.length - valid.length;
+  if (decoded.length > 0 && valid.length === 0) {
+    throw new FilingFormatError('not a notice body');
+  }
+  return { lines: valid, skippedLines };
+}
+
+/**
  * Pure: the body (8.8 `fetch`), the union of (a) one line per current candidate row and (b) every
  * line of the previous body whose election is on or after today and whose (office, name) is not
  * in (a); sorted by office slug, then name, then page URL. `pageDates` holds each page's grounded
@@ -344,7 +362,16 @@ export function noticeAdapterOf(state: string, deps: NoticeAdapterDeps = {}): Fi
           throw new FilingFetchError('fetch_failed', 'the last notice body is not stored');
         }
         try {
-          previous = decodeNoticeBody(raw);
+          const decoded = decodePreviousNoticeBody(raw);
+          previous = decoded.lines;
+          if (decoded.skippedLines > 0) {
+            ctx.run.log.warn('filings.notice_previous_lines_skipped', {
+              source: id,
+              state,
+              skippedLines: decoded.skippedLines,
+              retainedLines: decoded.lines.length,
+            });
+          }
         } catch {
           throw new FilingFetchError('fetch_failed', 'the last notice body does not read');
         }
