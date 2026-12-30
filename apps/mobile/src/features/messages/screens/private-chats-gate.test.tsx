@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { cloneElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -15,7 +15,7 @@ import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
@@ -121,6 +121,25 @@ it('asks in a chat before it opens, and closing the question leads back to the c
   fireEvent.click(screen.getByTestId('sealed.keep-sheet-cancel'));
   expect(state.onClose).toHaveBeenCalledTimes(1);
   expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+});
+
+it('closes nothing and leads nowhere when another page opens over the question', async () => {
+  const state = asking();
+  const chat = `/chats/${ID}`;
+  setRoute(chat);
+  await draw(<ThreadScreen routeId={ID} />);
+  act(() => {
+    setRoute('/people/somebody');
+  });
+  await waitFor(() => {
+    expect(screen.queryByTestId('sealed.keep-sheet')).toBeNull();
+  });
+  expect(state.onClose).not.toHaveBeenCalled();
+  expect(routerCalls).toEqual([]);
+  act(() => {
+    setRoute(chat);
+  });
+  expect(await screen.findByTestId('sealed.keep-sheet')).toBeTruthy();
 });
 
 it('stands in front of nobody at the list, as one card that stays away once it is closed', async () => {

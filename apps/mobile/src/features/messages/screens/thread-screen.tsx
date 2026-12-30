@@ -1,6 +1,9 @@
+import { usePathname } from 'expo-router';
+import { useState } from 'react';
 import type { JSX } from 'react';
 
 import { KeepLayer } from '@/features/sealed';
+import type { KeepQuestionProps } from '@/features/sealed';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack, replaceWith } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
@@ -63,6 +66,29 @@ function OpenThread({ routeId, open }: { routeId: string; open: OpenChats }): JS
   );
 }
 
+/**
+ * The question of a private chat, closed once: it leads to the list then. Another page in front of the
+ * chat takes the question away and closes nothing; it stands again when the person comes back.
+ */
+function AskHere({ onKeep, onClose }: Omit<KeepQuestionProps, 'open'>): JSX.Element {
+  const path = usePathname();
+  const [own] = useState(path);
+  const [isClosed, setIsClosed] = useState(false);
+  const isHere = path === own;
+  if (!isHere && isClosed) setIsClosed(false);
+  return (
+    <KeepLayer
+      open={isHere && !isClosed}
+      onKeep={onKeep}
+      onClose={() => {
+        setIsClosed(true);
+        onClose();
+        replaceWith(INBOX);
+      }}
+    />
+  );
+}
+
 /** SCR-messages-id: the route's screen. Another thread is another screen, with nothing kept. */
 export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
   const state = usePrivateChatsHere();
@@ -79,14 +105,7 @@ export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
       return (
         <>
           <ThreadScreenView vm={LOADING} />
-          <KeepLayer
-            open={true}
-            onKeep={state.onKeep}
-            onClose={() => {
-              state.onClose();
-              replaceWith(INBOX);
-            }}
-          />
+          <AskHere onKeep={state.onKeep} onClose={state.onClose} />
         </>
       );
     case 'open':

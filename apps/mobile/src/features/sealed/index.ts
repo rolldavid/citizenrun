@@ -2,6 +2,7 @@
 export { ChatsCardRow, ChatsSealLayer } from './components/chats-card';
 export { ExportBlock } from './components/export-block';
 export { DetailsLayer, DevicesPart, KeepLayer, loadSealedParts } from './components/layers';
+export type { KeepQuestionProps } from './components/keep-question';
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';
 export { asksBeforeSaving, shownFileName } from './files';
