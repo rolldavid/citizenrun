@@ -14,6 +14,11 @@ const FRESH_MS = 5 * 60_000;
  */
 export const JOINS_WAIT_MS = 400;
 
+/** The answer that is here already, or null: a page then says at once what it knows. */
+export function joinsOpenKnown(): boolean | null {
+  return queryClient.get().getQueryData<LandingHighlights>(LANDING_KEY)?.open.rooms ?? null;
+}
+
 /**
  * Whether anybody can join a discussion today, for a visitor, whom no chat's own answer tells. Null
  * where the answer does not come in time.
