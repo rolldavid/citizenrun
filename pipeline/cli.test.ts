@@ -339,6 +339,7 @@ describe('the command line', () => {
         'money-categories',
         'promote',
         'weekly-sweep',
+        'exa-pilot',
         'coverage',
         'coverage-diff',
         'office-coverage',
@@ -4979,6 +4980,70 @@ describe('daily-plan and adapter-health commands', () => {
       justicesOfThePeace: 11,
       heldCounties: ['Cleburne County'],
     });
+  });
+
+  it('exa-pilot runs --dry-run without EXA_API_KEY, writes GITHUB_STEP_SUMMARY, and rejects bad flags', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'exa-pilot-cli-'));
+    const summaryPath = join(dir, 'summary.md');
+    const printed: string[] = [];
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      printed.push(args.map(String).join(' '));
+    });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      bucketCalls.memory = true;
+      const base = defaultCliDeps();
+      const { log } = captureLogger();
+      const deps: CliDeps = {
+        ...base,
+        validateDataFiles: () => Promise.resolve(),
+        makeLogger: () => log,
+        loadEnv: () =>
+          loadEnv(
+            {
+              DATA_BUCKET: 'fixture-bucket',
+              DATA_ENDPOINT: 'http://localhost:8333',
+              DATA_REGION: 'us-east-1',
+              DATA_ACCESS_KEY_ID: 'fixture-access',
+              DATA_SECRET_ACCESS_KEY: 'fixture-secret',
+              GITHUB_STEP_SUMMARY: summaryPath,
+            },
+            log,
+          ),
+      };
+
+      expect(
+        await main(
+          [
+            'exa-pilot',
+            '--dry-run',
+            '--state',
+            'CA',
+            '--gap-classes',
+            'off_ballot_notice,vacancy_writ',
+            '--max-requests',
+            '10',
+            '--max-dollars',
+            '0.50',
+            '--verify',
+          ],
+          deps,
+        ),
+      ).toBe(0);
+      expect(printed.join('\n')).toContain('## Exa Discovery Pilot');
+      expect(printed.join('\n')).toContain('`dry-run`');
+      expect(await readFile(summaryPath, 'utf8')).toContain('`off_ballot_notice`');
+
+      // Invalid gap class and over-ceiling caps exit 2 before env.
+      expect(await main(['exa-pilot', '--dry-run', '--gap-classes', 'bogus_class'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-requests', '251'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-dollars', '2.01'], deps)).toBe(2);
+    } finally {
+      bucketCalls.memory = false;
+      logSpy.mockRestore();
+      errSpy.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {

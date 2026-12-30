@@ -98,6 +98,8 @@ import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './f
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import {
   CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+  EXA_MAX_DOLLARS_PER_RUN_MAX,
+  EXA_MAX_REQUESTS_PER_RUN_MAX,
   EnvError,
   loadEnv,
   nycLegistarToken,
@@ -435,6 +437,7 @@ import {
   scanTemplatesDirectory,
 } from './ops/law-watch.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { parseGapClasses, runExaPilot } from './ops/exa-pilot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
 import {
@@ -7515,6 +7518,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     moneyLobbyingCommand(deps),
     promoteCommand(),
     weeklySweepCommand(),
+    exaPilotCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
@@ -7934,6 +7938,8 @@ const OWN_SPENDING_ONLY = 'own-spending-only';
 const NOTICES = 'notices';
 /** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
 const FORCE = 'force';
+/** `exa-pilot --verify`: live CitizenRunBot verification of candidate URLs; no value (or =true|false). */
+const VERIFY = 'verify';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
@@ -8733,6 +8739,110 @@ function weeklySweepCommand(): Command {
   };
 }
 
+const EXA_PILOT_USAGE =
+  'exa-pilot [--dry-run] [--state <ST,ST|all>] [--gap-classes <list|all>] [--max-requests <n>] [--max-dollars <usd>] [--verify]';
+const EXA_PILOT_FLAGS: ReadonlySet<string> = new Set([
+  'gap-classes',
+  'max-requests',
+  'max-dollars',
+  VERIFY,
+]);
+
+function parseExaPilotArgs(args: ParsedArgs):
+  | {
+      readonly ok: true;
+      readonly states: readonly string[] | 'all';
+      readonly gapClasses: ReturnType<typeof parseGapClasses>;
+      readonly maxRequests: number | undefined;
+      readonly maxDollars: number | undefined;
+      readonly verifyLive: boolean;
+    }
+  | { readonly ok: false } {
+  for (const key of args.flags.keys()) {
+    if (!EXA_PILOT_FLAGS.has(key)) return { ok: false };
+  }
+  const gapClasses = parseGapClasses(args.flags.get('gap-classes'));
+  if (gapClasses === null) return { ok: false };
+
+  let maxRequests: number | undefined;
+  const maxReqRaw = args.flags.get('max-requests');
+  if (maxReqRaw !== undefined) {
+    if (!/^\d{1,3}$/.test(maxReqRaw)) return { ok: false };
+    maxRequests = Number(maxReqRaw);
+    if (maxRequests > EXA_MAX_REQUESTS_PER_RUN_MAX) return { ok: false };
+  }
+
+  let maxDollars: number | undefined;
+  const maxUsdRaw = args.flags.get('max-dollars');
+  if (maxUsdRaw !== undefined) {
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(maxUsdRaw)) return { ok: false };
+    maxDollars = Number(maxUsdRaw);
+    if (maxDollars > EXA_MAX_DOLLARS_PER_RUN_MAX) return { ok: false };
+  }
+
+  const verifyRaw = args.flags.get(VERIFY);
+  let verifyLive = false;
+  if (verifyRaw === SWITCH_ON || verifyRaw === 'true') {
+    verifyLive = true;
+  } else if (verifyRaw === undefined || verifyRaw === 'false') {
+    verifyLive = false;
+  } else {
+    return { ok: false };
+  }
+
+  return {
+    ok: true,
+    states: args.states ?? 'all',
+    gapClasses,
+    maxRequests,
+    maxDollars,
+    verifyLive,
+  };
+}
+
+function exaPilotCommand(): Command {
+  return {
+    name: 'exa-pilot',
+    usage: EXA_PILOT_USAGE,
+    needsFetcher(args) {
+      const parsed = parseExaPilotArgs(args);
+      return !args.dryRun && parsed.ok && parsed.verifyLive;
+    },
+    beforeEnv(args) {
+      if (!parseExaPilotArgs(args).ok) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = parseExaPilotArgs(args);
+      if (!parsed.ok || parsed.gapClasses === null) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return 2;
+      }
+      const outcome = await runExaPilot(ctx, {
+        states: parsed.states,
+        gapClasses: parsed.gapClasses,
+        ...(parsed.maxRequests !== undefined ? { maxRequests: parsed.maxRequests } : {}),
+        ...(parsed.maxDollars !== undefined ? { maxDollars: parsed.maxDollars } : {}),
+        verifyLive: parsed.verifyLive,
+        dryRun: args.dryRun,
+        fetcher,
+      });
+      console.log(outcome.markdown.trimEnd());
+      if (ctx.env.GITHUB_STEP_SUMMARY) {
+        try {
+          appendFileSync(ctx.env.GITHUB_STEP_SUMMARY, `${outcome.markdown}\n`);
+        } catch {
+          // Summary write failure never replaces the command's own result.
+        }
+      }
+      return 0;
+    },
+  };
+}
+
 const TEMPLATES_CHECK_USAGE = 'templates --check';
 /** The paths a failed `templates.check` line names. */
 const CHECK_PATHS = 5;
@@ -9009,7 +9119,8 @@ export async function main(
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
   const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
-  const reconcileSwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, RECONCILE);
+  const verifySwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, VERIFY);
+  const reconcileSwitch = verifySwitch === null ? null : takeSwitch(verifySwitch.argv, RECONCILE);
   const unfinishedOnlySwitch =
     reconcileSwitch === null ? null : takeSwitch(reconcileSwitch.argv, UNFINISHED_ONLY);
   const replayState =
@@ -9051,6 +9162,7 @@ export async function main(
     artifactAll === null ||
     packAll === null ||
     forceSwitch === null ||
+    verifySwitch === null ||
     reconcileSwitch === null ||
     unfinishedOnlySwitch === null ||
     replayState === null
@@ -9122,6 +9234,7 @@ export async function main(
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
       [forceSwitch.on, FORCE],
+      [verifySwitch.on, VERIFY],
       [reconcileSwitch.on, RECONCILE],
       [unfinishedOnlySwitch.on, UNFINISHED_ONLY],
     ] as const) {
