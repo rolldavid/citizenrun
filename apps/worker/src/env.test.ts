@@ -248,6 +248,36 @@ describe('loadEnv', () => {
     ]);
   });
 
+  it('has a key log with both of its secrets, none without them, and refuses a half or a bad one', () => {
+    const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+    const [names, signing] = [secret(1), secret(2)];
+    for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'staging')]) {
+      expect(loadEnv(make()).keyLog).toBeNull();
+      const { keyLog } = loadEnv(
+        make({ KEY_LOG_NAME_SECRET: names, KEY_LOG_SIGNING_KEY: signing }),
+      );
+      // A database of its own, on the server of the application and with the same account.
+      expect(keyLog).toEqual({
+        databaseUrl: 'postgresql://fixture:fixture@localhost:5432/keylog',
+        ...{ nameSecret: names, signingKey: signing },
+      });
+      for (const [left, right, wrong] of [
+        [names, undefined, ['KEY_LOG_SIGNING_KEY']],
+        [undefined, signing, ['KEY_LOG_NAME_SECRET']],
+        [names, names, ['KEY_LOG_SIGNING_KEY']],
+        [`${names}\n`, signing, ['KEY_LOG_NAME_SECRET']],
+        [names, Buffer.alloc(31).toString('base64'), ['KEY_LOG_SIGNING_KEY']],
+        ['0'.repeat(64), 'x', ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY']],
+        // The last sign holds two bits that no byte has: another text for the same secret.
+        [names.replace(/.=$/, 'B='), signing, ['KEY_LOG_NAME_SECRET']],
+      ] as const) {
+        const error = refusal(make({ KEY_LOG_NAME_SECRET: left, KEY_LOG_SIGNING_KEY: right }));
+        expect(error.variables).toEqual(wrong);
+        expect(error.message).not.toContain(names.slice(0, 20));
+      }
+    }
+  });
+
   it('stops without APP_SECRET', () => {
     for (const source of [
       infra('local', { APP_SECRET: undefined }),

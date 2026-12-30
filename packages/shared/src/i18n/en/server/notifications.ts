@@ -410,5 +410,21 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] An answer of protected chats left something out',
       body: 'An answer about protected chats could not say {{count}} stored rows and left them out ({{what}}). Nobody else is hurt, but a value got into the database that should have been refused. Look for protected.left_out in the logs of the API: it names the chat.',
     },
+    keyLogUnset: {
+      subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
+      body: 'The switch protected_key_log is on, but the worker has neither KEY_LOG_NAME_SECRET nor KEY_LOG_SIGNING_KEY, so nothing is logged. Chats go on: phones say that the list of devices could not be checked. Set the two secrets, or turn the switch off.',
+    },
+    keyLogStopped: {
+      subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
+      body: 'The key log stopped and gives out nothing until a person has looked at it ({{why}}). Chats go on: phones say that the list of devices could not be checked. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the restore, section on the key log, first.',
+    },
+    keyLogLate: {
+      subject: '[{{appName}} {{env}}] The key log is behind',
+      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After a day phones no longer take that state as new. Look at the job keylog.run in the logs of the worker.',
+    },
+    keyLogRefused: {
+      subject: '[{{appName}} {{env}}] The key log knows more than the database',
+      body: 'For {{count}} names the key log did not take what the database says, because it has something newer or other. After a restore from a backup that is expected, and it ends when the devices of these people have handed their lists back. Without a restore it means that somebody changed the tables of devices by hand. Look at chat_log_names where refused is set.',
+    },
   },
 } as const;

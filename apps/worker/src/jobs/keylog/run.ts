@@ -1,0 +1,110 @@
+import type { Db } from '@citizenrun/db';
+import { KeyLog, LogError, runLog } from '@citizenrun/key-log';
+import type { LogRun } from '@citizenrun/key-log';
+import type { OpsAlertKind } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { JobContext } from '../../context.ts';
+import { openKeyLog } from '../../lib/key-log.ts';
+import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import type { JobDefinition } from '../types.ts';
+
+/** The newest state is signed again every hour; a device takes none that is older than a day. */
+export const STATE_LATE_SECONDS = 2 * 3600;
+/** How long a changed name may wait before somebody is told. */
+export const NAME_LATE_SECONDS = 3600;
+const MINUTE = 60;
+// The first two repeat while the fault stands, the others once a day.
+const THROTTLE_SECONDS = {
+  key_log_stopped: 6 * 3600,
+  key_log_late: 6 * 3600,
+  key_log_unset: 86_400,
+  key_log_refused: 86_400,
+} as const satisfies Partial<Record<OpsAlertKind, number>>;
+
+type Kind = keyof typeof THROTTLE_SECONDS;
+
+const alert = (ctx: JobContext, kind: Kind, values: Record<string, string | number>) =>
+  ctx.enqueue(
+    'ops.alert',
+    { kind, values },
+    { throttle: { seconds: THROTTLE_SECONDS[kind], key: kind } },
+  );
+
+/** How many names wait and since when, and how many the log did not take. */
+async function readNames(
+  db: Db,
+): Promise<{ waiting: number; waitedSeconds: number; refused: number }> {
+  // index: chat_log_names_wanted, chat_log_names_refused
+  const [row] = await db.execute<{ waiting: number; waitedSeconds: number; refused: number }>(
+    sql`select w.waiting, w.seconds as "waitedSeconds", r.refused
+        from (select count(*)::int as waiting,
+                     coalesce(extract(epoch from now() - min(wanted_at)), 0)::float8 as seconds
+              from chat_log_names where wanted is not null) w,
+             (select count(*)::int as refused from chat_log_names where refused is not null) r`,
+    'objects',
+  );
+  if (row === undefined) {
+    throw new TypeError('The names gave no count.');
+  }
+  return row;
+}
+
+/**
+ * J-keylog.run, every minute: puts what changed in the lists of devices and in handles into the key log
+ * (contracts/04). It keeps no state of its own: what is not logged yet stands in `chat_log_names`.
+ */
+export const keyLogRun: JobDefinition<'keylog.run'> = {
+  name: 'keylog.run',
+  queue: QUEUE_OPTIONS['keylog.run'].queue,
+  work: QUEUE_OPTIONS['keylog.run'].work,
+  async handle(_payload, ctx) {
+    if (!(await ctx.flags.isOn('protected_key_log'))) {
+      return;
+    }
+    if (ctx.keyLog === null) {
+      await alert(ctx, 'key_log_unset', {});
+      return;
+    }
+    const { pool, names } = ctx.keyLog;
+    let run: LogRun;
+    try {
+      const writer = await openKeyLog(ctx.keyLog, {
+        ...{ db: ctx.db, backups: ctx.storage.backups },
+        now: () => ctx.now(),
+      });
+      run = await runLog(writer);
+    } catch (error) {
+      // Another secret than the one the log was begun with, or a damaged one: no retry mends it.
+      if (error instanceof LogError) {
+        await alert(ctx, 'key_log_stopped', { why: error.code });
+        ctx.log.error('keylog.stopped', { why: error.code });
+        return;
+      }
+      throw error;
+    }
+    if (run.end === 'split' || run.end === 'journal_gap') {
+      await alert(ctx, 'key_log_stopped', { why: run.end });
+      ctx.log.error('keylog.stopped', { why: run.end });
+      return;
+    }
+
+    const { waiting, waitedSeconds, refused } = await readNames(ctx.db);
+    const log = new KeyLog({ pool, names });
+    const [newest, first] = [await log.state(), await log.state(0)];
+    const now = Math.floor(ctx.now().getTime() / 1000);
+    // Before the log was begun nothing could wait for it.
+    const waited = Math.min(waitedSeconds, now - (first?.time ?? now));
+    const age = now - (newest?.time ?? 0);
+    if (age > STATE_LATE_SECONDS || waited > NAME_LATE_SECONDS) {
+      await alert(ctx, 'key_log_late', {
+        ...{ waiting, minutes: Math.floor(waited / MINUTE) },
+        signedMinutes: Math.floor(age / MINUTE),
+      });
+    }
+    if (refused > 0) {
+      await alert(ctx, 'key_log_refused', { count: refused });
+    }
+    const { end, epochs, entries, caughtUp } = run;
+    ctx.log.info('keylog.done', { end, epochs, entries, caughtUp, waiting, refused });
+  },
+};

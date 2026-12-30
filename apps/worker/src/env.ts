@@ -54,6 +54,12 @@ export type WorkerEnv = Readonly<{
   LEGAL_ACCESS_KEY_ID: string;
   LEGAL_SECRET_ACCESS_KEY: string;
   S3_FORCE_PATH_STYLE: boolean;
+  /**
+   * The key log of protected chats: the URL of its own database, beside the application's on the same
+   * server, the secret that hides its names, and the key that signs its states. Null while neither of
+   * the two is set (KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY).
+   */
+  keyLog: Readonly<{ databaseUrl: string; nameSecret: string; signingKey: string }> | null;
   /** 64 lower-case hex characters, the same value as the API's (D-244). */
   APP_SECRET: string;
   /** The secret in force before the last rotation, or null (no rotation). */
@@ -259,6 +265,38 @@ function geoCap(fallback: number) {
     .transform(Number)
     .pipe(z.number().int().min(1).max(GEO_CAP_MAX))
     .default(fallback);
+}
+
+// The two secrets of the key log, each 32 bytes in base64: a pair, or neither.
+const KEY_LOG_SECRETS = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY'] as const;
+const KEY_LOG_SECRET = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+/** The name of the key log's database. */
+const KEY_LOG_DATABASE = 'keylog';
+
+// A half or a malformed value is refused everywhere: a log under a wrong key would be another log.
+function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog'] {
+  const [nameSecret, signingKey] = KEY_LOG_SECRETS.map((name) => source[name]);
+  if (nameSecret === undefined && signingKey === undefined) {
+    return null;
+  }
+  for (const name of KEY_LOG_SECRETS) {
+    if (!KEY_LOG_SECRET.test(source[name] ?? '')) {
+      problems.add(name);
+    }
+  }
+  if (nameSecret !== undefined && nameSecret === signingKey) {
+    problems.add('KEY_LOG_SIGNING_KEY');
+  }
+  if (nameSecret === undefined || signingKey === undefined || source.DATABASE_URL === undefined) {
+    return null;
+  }
+  try {
+    const url = new URL(source.DATABASE_URL);
+    url.pathname = `/${KEY_LOG_DATABASE}`;
+    return Object.freeze({ databaseUrl: url.href, nameSecret, signingKey });
+  } catch {
+    return null; // DATABASE_URL itself is refused by the schema
+  }
 }
 
 const WorkerEnvSchema = z.object({
@@ -528,6 +566,7 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
 
   const infra = collect(problems, () => parseEnv(WorkerEnvSchema, values));
   const owner = parseOwnerInputs(appEnv, values, problems);
+  const keyLog = parseKeyLog(values, problems);
   if (infra !== null && !isHttpsOnDeployed(appEnv, infra.PUBLIC_URL)) {
     problems.add('PUBLIC_URL');
   }
@@ -552,6 +591,7 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
 
   return Object.freeze({
     ...infra,
+    keyLog,
     APP_ENV: appEnv,
     RESEND_API_KEY: owner.RESEND_API_KEY,
     EMAIL_FROM: owner.EMAIL_FROM,

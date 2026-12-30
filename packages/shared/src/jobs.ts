@@ -83,6 +83,7 @@ export const JOB_NAMES = [
   'notify.walk',
   // The files of the chats
   'media.process.file',
+  'keylog.run',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -158,6 +159,7 @@ export const JOB_POLICIES = {
   'rooms.refresh-author': 'standard',
   'rooms.fill': 'stately',
   'media.process.file': 'standard',
+  'keylog.run': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -191,6 +193,10 @@ export const OpsAlertKindSchema = z.enum([
   'data_digest',
   'protected_chats_growing',
   'protected_answer_left_out',
+  'key_log_unset',
+  'key_log_stopped',
+  'key_log_late',
+  'key_log_refused',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -787,6 +793,7 @@ export const JOB_PAYLOADS = {
   'rooms.refresh-author': z.object({ userId: Id }).strict(),
   'rooms.fill': Empty,
   'media.process.file': ChatMediaSchema,
+  'keylog.run': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;
