@@ -3,6 +3,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache } from '@/features/system';
+import { advanceSession } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
@@ -37,6 +38,19 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a view-model test loads no asset');
   },
 }));
+
+/** What happens on the device by the time the account's answer has been read. */
+const meanwhile = vi.hoisted(() => ({ run: null as (() => void) | null }));
+
+vi.mock('@/features/system/data/me-answer', async (importOriginal) => {
+  const actual = await importOriginal<{ meOf: (value: unknown) => unknown }>();
+  return {
+    meOf: (value: unknown) => {
+      meanwhile.run?.();
+      return actual.meOf(value);
+    },
+  };
+});
 
 const ME = fixtureMe({ onboardingStep: 'done' });
 const MATCHED: LocationResult = {
@@ -141,6 +155,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  meanwhile.run = null;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -619,6 +634,24 @@ describe('useLocationFlow age signal', () => {
     expect(ageAssuranceFake.calls).toEqual([{ op: 'requestStoreSignal' }]);
     expect(readMeFromCache(hook.client)).toEqual(ME);
     expect(hook.result.current.submit.errorCode).toBeNull();
+  });
+
+  it('keeps nothing and sends nothing for a person who left while the answer was read', async () => {
+    answer({ setLocation: apiError(422, 'age_signal_required') });
+    ageAssuranceFake.scriptSignal({ kind: 'adult', tier: 'confirmed' });
+    const hook = mount();
+    meanwhile.run = () => {
+      advanceSession();
+    };
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.submit.errorCode).toBe('age_signal_required');
+    });
+    expect(requestsTo('POST', '/v1/me/age')).toHaveLength(1);
+    expect(requestsTo('PUT', '/v1/me/location')).toHaveLength(1);
+    expect(readMeFromCache(hook.client)).toBeNull();
   });
 
   it('stops after a second refusal', async () => {

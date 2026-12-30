@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import {
   getGetMeQueryKey,
   getGetMyDistrictsQueryKey,
@@ -20,6 +19,27 @@ import {
   useSetLocation,
   useSuggestAddresses,
 } from './location-requests';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The system feature's index also exports its screens. react-native-safe-area-context 5.11.1 and
+// react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the module
+// builds are the ones that run on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides on the web; no
+// hook of these tests draws.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
 
 const MARKER_STREET = 'Marker Street 4242';
 const MARKER_LAT = 12.3456;
@@ -140,6 +160,16 @@ describe('location requests', () => {
     expect(stub.requests).toHaveLength(1);
     expect(stub.requests[0]?.path).toBe('/v1/me/age');
     expect(stub.requests[0]?.body).toEqual({ result: 'adult', sourceTier: 'confirmed' });
+  });
+
+  it('takes no answer to an adult signal that is not an account', async () => {
+    stub.use([{ method: 'POST', path: '/v1/me/age', reply: json(200, { unexpected: true }) }]);
+    const hook = mount();
+    let outcome: Awaited<ReturnType<typeof hook.result.current.recordAdultSignal>> | undefined;
+    await act(async () => {
+      outcome = await hook.result.current.recordAdultSignal('confirmed');
+    });
+    expect(outcome).toEqual({ ok: false, failure: { kind: 'network' } });
   });
 
   it('leaves nothing in the caches', async () => {

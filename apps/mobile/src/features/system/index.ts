@@ -7,6 +7,7 @@ export {
   useMe,
   meQueryKey,
   adoptMe,
+  meFromAnswer,
   writeMeToCache,
   writeConsentsToCache,
   readMeFromCache,
