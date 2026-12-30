@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "4ce0a1f2-0c93-442e-9cd7-2218be2e6147",
+  "id": "e13324cc-f84b-4769-bec4-3be8c6f04668",
   "prevIds": [
-    "77a84fea-6ea3-4f17-8905-20d5db8d093b"
+    "d61490a6-9241-4a11-821f-1c053153320e"
   ],
   "footprints": [
     {
@@ -82,7 +82,7 @@
         "n|col|public.app_flags.key",
         "e|col|public.app_flags.key"
       ],
-      "sqlHash": "75952edf599c65b6"
+      "sqlHash": "ff9b0248a76ae39c"
     }
   ],
   "deltas": [
@@ -303,7 +303,7 @@
       "op": "alter",
       "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
       "set": {
-        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'protected_chats', 'protected_files', 'protected_key_log')"
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'data_engine_on', 'protected_chats', 'protected_files', 'protected_key_log')"
       }
     }
   ]

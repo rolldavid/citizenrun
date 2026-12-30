@@ -1,0 +1,49 @@
+# Statute pay file for New Hampshire. County commissioner and row-officer salaries are carried via
+# the NHAC annual survey register; statewide governor and register of probate rates are set by RSA.
+schema_version: 1
+state: NH
+entries:
+  - key: nh-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16502700
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/VI/94/94-1-a.htm
+      quote: LL 0 0 0 0 0 0 159,630 MM 0 0 0 0 0 0 165,027
+      citation: RSA 94:1-a, I(a) (grade MM, the grade of the governor under I(b))
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: nh-register-of-probate
+    office_types:
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^(?:(?:rockingham|coos)-)?register-of-probate$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10000
+      period: year
+      source_url: https://gc.nh.gov/rsa/html/LVI/548/548-mrg.htm
+      quote: The annual salary of the registers of probate shall be $100 per year.
+      citation: RSA 548:17
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory $100 annual salary for elected county registers of probate under RSA 548:17.

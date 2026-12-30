@@ -1,3 +1,4 @@
+import { BRAND } from '@citizenrun/shared';
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -35,7 +36,8 @@ const VM: LandingViewModel = {
   signInHref: '/sign-in',
   signUpHref: '/welcome',
   startsAt: null,
-  onExplore: () => undefined,
+  explore: { href: '/explore', onPress: () => undefined },
+  map: { href: '/explore?view=map', onPress: () => undefined },
   onNearExplore: () => undefined,
   onZip: () => true,
 };
@@ -55,7 +57,7 @@ describe('the landing in words', () => {
       'Follow it in Campaigns.',
       'Talk it over in Chats.',
       'Know when something changes.',
-      'Find your offices.',
+      'Find your campaigns.',
     ]);
   });
 
@@ -65,13 +67,43 @@ describe('the landing in words', () => {
     expect(screen.getByText('Message a neighbor.')).toBeTruthy();
   });
 
-  it('opens Explore from the bar, the hero and the end', () => {
-    const onExplore = vi.fn();
-    renderWithProviders(<LandingScreenView vm={{ ...VM, onExplore }} />);
-    for (const id of ['landing.nav-explore', 'landing.explore', 'landing.close-explore']) {
-      fireEvent.click(screen.getByTestId(id));
+  it.each([
+    ['landing.nav-explore', 'explore'],
+    ['landing.explore', 'map'],
+    ['landing.close-explore', 'map'],
+  ] as const)(
+    'leads from %s to Explore by a link, and with a plain press its own way',
+    (id, way) => {
+      const onPress = vi.fn();
+      renderWithProviders(<LandingScreenView vm={{ ...VM, [way]: { ...VM[way], onPress } }} />);
+      const link = screen.getByTestId(id);
+      expect(link.tagName).toBe('A');
+      expect(link.getAttribute('href')).toBe(VM[way].href);
+      // A press with a key held is the browser's: a new tab or a new window.
+      for (const key of ['metaKey', 'ctrlKey', 'shiftKey']) {
+        fireEvent.click(link, { [key]: true });
+      }
+      expect(onPress).not.toHaveBeenCalled();
+      // The page goes there itself, so the browser does not.
+      expect(fireEvent.click(link)).toBe(false);
+      expect(onPress).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([360, 430, 820, 1440])('has all three ways on in its bar at %i', (width) => {
+    setViewport(width, 900);
+    renderWithProviders(<LandingScreenView vm={VM} />);
+    for (const [id, name, href] of [
+      ['landing.sign-in', 'Sign in', '/sign-in'],
+      ['landing.sign-up', 'Sign up', '/welcome'],
+      ['landing.nav-explore', 'Explore', '/explore'],
+    ] as const) {
+      const link = screen.getByRole('link', { name });
+      expect(link.getAttribute('data-testid')).toBe(id);
+      expect(link.getAttribute('href')).toBe(href);
     }
-    expect(onExplore).toHaveBeenCalledTimes(3);
+    // The name is said where the mark stands alone, too.
+    expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
   });
 
   it('gets Explore ready when a press on one of them is near', () => {

@@ -1,9 +1,9 @@
 import { formatDate, formatShare, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import type { MoneyMethod, MoneyPlace, TFunction as PlainT } from '@citizenrun/shared';
 import { cycleLabel } from '@citizenrun/shared/funding';
+import { formatList } from '@citizenrun/shared/pages/words';
 import type { TFunction } from 'i18next';
 
-import { formatList } from './list';
 import type { PresentCtx } from './present-funding';
 
 /** The translate function these presenters read the catalogs with; the app's own `t` is one. */

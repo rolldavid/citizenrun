@@ -253,6 +253,7 @@ describe('the queue registry', () => {
       'data-ops.ingest': ['stately', 60, 900, 900, 60],
       'data-ops.save-copy': ['standard', 60, 900, 3600, 60],
       'data-ops.digest': ['stately', 300, 3600, 300, null],
+      'data-engine.sync': ['stately', 15, 120, 120, null],
       'records.poll': ['singleton', 60, 900, 300, null],
       'records.load': ['singleton', 300, 3600, 14400, 60],
       'record-notices.send': ['singleton', 300, 3600, 3600, 60],
@@ -840,6 +841,7 @@ describe('the queue registry', () => {
         ['S-record-overrides.export', '45 5 * * *', 'once'],
         ['S-record-reports.sla', '15 * * * *', 'skip'],
         ['S-data-ops.ingest', '35 * * * *', 'skip'],
+        ['S-data-engine.sync', '*/5 * * * *', 'skip'],
         ['S-data-ops.digest', '5 13 * * 1', 'once'],
         ['S-records.poll', '*/10 * * * *', 'skip'],
       ]);
@@ -1146,6 +1148,7 @@ describe('the account job queues and schedules', () => {
         'backup.check',
         'bundle.poll',
         'cost.check',
+        'data-engine.sync',
         'data-ops.digest',
         'data-ops.ingest',
         'db.connections-check',

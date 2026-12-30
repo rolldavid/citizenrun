@@ -19,6 +19,16 @@ export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
 /** The pipeline's share of the month's Corpus Law calls when CORPUS_LAW_MONTHLY_CAP is unset. */
 export const CORPUS_LAW_MONTHLY_CAP_DEFAULT = 900;
 
+/** Default and hard-ceiling caps for the pipeline's Exa discovery budget. */
+export const EXA_MAX_REQUESTS_PER_RUN_DEFAULT = 50;
+export const EXA_MAX_REQUESTS_PER_RUN_MAX = 250;
+export const EXA_MAX_DOLLARS_PER_RUN_DEFAULT = 0.75;
+export const EXA_MAX_DOLLARS_PER_RUN_MAX = 2;
+export const EXA_DAILY_BUDGET_USD_DEFAULT = 1;
+export const EXA_DAILY_BUDGET_USD_MAX = 5;
+export const EXA_MONTHLY_BUDGET_USD_DEFAULT = 5;
+export const EXA_MONTHLY_BUDGET_USD_MAX = 40;
+
 /** api.data.gov's shared demonstration key, refused: it allowed about 10 calls an hour. */
 const DEMO_KEY = 'DEMO_KEY';
 
@@ -136,6 +146,9 @@ const PipelineEnvFields = z.object({
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_REPOSITORY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_REF_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // When the job last ran, on a run that catches up; see pipeline/engine/missed.ts.
+  MISSED_SINCE: z.iso.datetime().optional(),
   GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -145,6 +158,8 @@ const PipelineEnvFields = z.object({
     .optional(),
   // PIPE-owner-saves: the owner's folder of files saved by hand; absent on GitHub Actions.
   OWNER_SAVES_DIR: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed.
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH: z.string().max(MAX_VALUE_LENGTH).optional(),
   // D-996: requests to one host in one UTC day; 0 means no cap, unset keeps the fetcher's default.
   PIPELINE_HOST_DAILY_CAP: z
     .string()
@@ -167,6 +182,28 @@ const PipelineEnvFields = z.object({
     .optional(),
   // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
   OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional Exa discovery API key, sent only in its x-api-key header and never logged.
+  EXA_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  EXA_MAX_REQUESTS_PER_RUN: z
+    .string()
+    .regex(/^\d{1,3}$/)
+    .refine((value) => Number(value) <= EXA_MAX_REQUESTS_PER_RUN_MAX)
+    .optional(),
+  EXA_MAX_DOLLARS_PER_RUN: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_MAX_DOLLARS_PER_RUN_MAX)
+    .optional(),
+  EXA_DAILY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_DAILY_BUDGET_USD_MAX)
+    .optional(),
+  EXA_MONTHLY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_MONTHLY_BUDGET_USD_MAX)
+    .optional(),
   // The GitHub Actions job token (read-only), sent only to GitHub's hosts and never logged;
   // GH_TOKEN is read when GITHUB_TOKEN is unset.
   GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -277,6 +314,10 @@ export type PipelineEnv = Readonly<{
   /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
+  /** The branch of the run. */
+  GITHUB_REF_NAME?: string | undefined;
+  /** When the job last ran, on a run that catches up. */
+  MISSED_SINCE?: string | undefined;
   GITHUB_JOB?: string | undefined;
   GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
@@ -285,6 +326,8 @@ export type PipelineEnv = Readonly<{
   GITHUB_RUN_ATTEMPT?: number | undefined;
   /** An absolute path outside the repository: the folder `owner-saves load --from dir` reads (PIPE-owner-saves). */
   OWNER_SAVES_DIR?: string | undefined;
+  /** Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed. */
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH?: string | undefined;
   /** Requests to one host in one UTC day (D-996): 0 means no cap; unset keeps DAILY_CAP. */
   PIPELINE_HOST_DAILY_CAP?: number | undefined;
   /** True in a job that has a browser (PIPELINE_BROWSER=1, D-1005). */
@@ -297,6 +340,16 @@ export type PipelineEnv = Readonly<{
   CORPUS_LAW_MONTHLY_CAP?: number | undefined;
   /** The Open States API v3 key (OI-openstates-key); unset reads no state from the API. */
   OPENSTATES_API_KEY?: string | undefined;
+  /** Optional Exa discovery API key; unset skips live Exa calls (dry-run still works). */
+  EXA_API_KEY?: string | undefined;
+  /** Maximum live Exa API requests per run (default 50, max 250). */
+  EXA_MAX_REQUESTS_PER_RUN?: number | undefined;
+  /** Maximum Exa spend per run in USD (default 0.75, max 2.00). */
+  EXA_MAX_DOLLARS_PER_RUN?: number | undefined;
+  /** Maximum Exa spend per UTC day in USD (default 1.00, max 5.00). */
+  EXA_DAILY_BUDGET_USD?: number | undefined;
+  /** Maximum Exa spend per UTC month in USD (default 5.00, max 40.00). */
+  EXA_MONTHLY_BUDGET_USD?: number | undefined;
   /**
    * The job's GitHub token, GITHUB_TOKEN else GH_TOKEN: a bearer token on requests to
    * api.github.com and raw.githubusercontent.com only; unset sends none.
@@ -365,12 +418,15 @@ export function loadEnv(
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_REPOSITORY: parsed.GITHUB_REPOSITORY,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
+    GITHUB_REF_NAME: parsed.GITHUB_REF_NAME,
+    MISSED_SINCE: parsed.MISSED_SINCE,
     GITHUB_JOB: parsed.GITHUB_JOB,
     GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
     OWNER_SAVES_DIR: parsed.OWNER_SAVES_DIR,
+    TX_SOS_UNOPPOSED_SNAPSHOT_PATH: parsed.TX_SOS_UNOPPOSED_SNAPSHOT_PATH,
     PIPELINE_HOST_DAILY_CAP:
       parsed.PIPELINE_HOST_DAILY_CAP === undefined
         ? undefined
@@ -386,6 +442,23 @@ export function loadEnv(
         ? CORPUS_LAW_MONTHLY_CAP_DEFAULT
         : Number(parsed.CORPUS_LAW_MONTHLY_CAP),
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
+    EXA_API_KEY: parsed.EXA_API_KEY,
+    EXA_MAX_REQUESTS_PER_RUN:
+      parsed.EXA_MAX_REQUESTS_PER_RUN === undefined
+        ? EXA_MAX_REQUESTS_PER_RUN_DEFAULT
+        : Number(parsed.EXA_MAX_REQUESTS_PER_RUN),
+    EXA_MAX_DOLLARS_PER_RUN:
+      parsed.EXA_MAX_DOLLARS_PER_RUN === undefined
+        ? EXA_MAX_DOLLARS_PER_RUN_DEFAULT
+        : Number(parsed.EXA_MAX_DOLLARS_PER_RUN),
+    EXA_DAILY_BUDGET_USD:
+      parsed.EXA_DAILY_BUDGET_USD === undefined
+        ? EXA_DAILY_BUDGET_USD_DEFAULT
+        : Number(parsed.EXA_DAILY_BUDGET_USD),
+    EXA_MONTHLY_BUDGET_USD:
+      parsed.EXA_MONTHLY_BUDGET_USD === undefined
+        ? EXA_MONTHLY_BUDGET_USD_DEFAULT
+        : Number(parsed.EXA_MONTHLY_BUDGET_USD),
     GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
   for (const [name, store] of [
@@ -438,4 +511,12 @@ export function publicSitePolicy(
     source['PIPELINE_HOST_DAILY_CAP'] || undefined,
   );
   return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
+}
+
+/** When the job last ran, on a run that catches up; null on a regular one. Throws when it is no time. */
+export function missedSince(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): Date | null {
+  const value = PipelineEnvFields.shape.MISSED_SINCE.parse(source['MISSED_SINCE'] || undefined);
+  return value === undefined ? null : new Date(value);
 }

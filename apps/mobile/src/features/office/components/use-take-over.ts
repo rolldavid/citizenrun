@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import type { PublicPageChrome } from '@/features/nudges';
+import { useWindowReady } from '@/lib/server-view';
 
 /**
  * Tells a public page's chrome that the screen has drawn its office in place of the server's
@@ -9,13 +10,19 @@ import type { PublicPageChrome } from '@/features/nudges';
  * animation frame would let the page be painted under the hero first. With no chrome (a signed-in
  * visitor, the phone apps) it does nothing.
  */
-export function useTakeOver(chrome: PublicPageChrome | null, drawn: boolean): void {
+export function useTakeOver(
+  chrome: PublicPageChrome | null,
+  drawn: boolean,
+  screen?: string,
+): void {
   const told = useRef(false);
+  // What stands round the page on a wide window comes with it, as the server's view drew both.
+  const isWindowReady = useWindowReady();
   useLayoutEffect(() => {
-    if (!drawn || told.current) {
+    if (!drawn || !isWindowReady || told.current) {
       return;
     }
     told.current = true;
-    chrome?.onReady();
-  }, [drawn, chrome]);
+    chrome?.onReady(screen);
+  }, [drawn, isWindowReady, chrome, screen]);
 }

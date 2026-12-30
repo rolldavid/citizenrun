@@ -19,6 +19,8 @@ import {
   ExploreItemPageSchema,
   IssuePageSchema,
   DOCUMENT_PAGE_CSS,
+  OFFICE_HERO_CSS,
+  PAGE_HERO_CSS,
   PROTECTED_CORE_FILES,
   PROTECTED_CORE_URL_BASE,
   PUBLIC_HERO_CSS,
@@ -619,6 +621,8 @@ describe('logged-out redirects and route classes', () => {
       ['/explore/', {}],
       ['/explore', cookieHeader(auth.token)],
       ['/explore', cookieHeader('A'.repeat(43))],
+      // An address from when the list still held posts.
+      ['/explore?show=post', {}],
     ];
     for (const [path, headers] of requests) {
       const response = await send(testApp, 'GET', path, headers);
@@ -632,11 +636,12 @@ describe('logged-out redirects and route classes', () => {
     }
     // One word tells two answers apart: whether the request came with a session (`withViewer`).
     const said = bodies.map((body) => /<meta id="os-viewer"[^>]* content="(\w+)">/.exec(body)?.[1]);
-    expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor']);
+    expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor', 'visitor']);
     // An address that opens the map has no first view, so nothing is drawn that the app takes away.
-    const [visitor, map, slash, account, unknown] = bodies;
+    const [visitor, map, slash, account, unknown, old] = bodies;
     expect(slash).toBe(visitor);
     expect(unknown).toBe(visitor);
+    expect(old).toBe(visitor);
     expect(map).not.toContain('id="os-hero"');
     expect(visitor).toContain('<meta name="robots" content="index">');
     // Two accounts get the same page: nothing in it is anybody's.
@@ -804,7 +809,7 @@ describe('logged-out redirects and route classes', () => {
     for (const path of ['/welcome', '/welcome?x=1', '/sign-in']) {
       const body = await page(path);
       expect(body).toContain('data-os-control="auth.email-field"');
-      expect(body).not.toContain('class="os-sign-in__back"');
+      expect(body).toContain('class="os-sign-in__back" hidden');
     }
     const sent = await page('/sign-in?next=%2Fchats%2Fdiscussion%2Fprivate-room');
     expect(sent).toContain('<h1>Sign in to chat</h1>');
@@ -1153,7 +1158,12 @@ describe('the first page and the public pages', () => {
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html, path).toContain('id="os-hero"');
-      expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+      const css = path.startsWith('/c/')
+        ? PAGE_HERO_CSS
+        : path.startsWith('/office/')
+          ? OFFICE_HERO_CSS
+          : PUBLIC_HERO_CSS;
+      expect(html, path).toContain(`<style>${css}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
     expectRedirect(await send(testApp, 'GET', '/activity'), '/sign-in?next=%2Factivity');
@@ -1162,12 +1172,14 @@ describe('the first page and the public pages', () => {
   it('the app starts after the image of a hero, and at once without one', async () => {
     const testApp = await createTestApp();
     const { db } = testApp.deps;
+    const user = await insertUser(db, { avatarKey: 'avatars/fixture-avatar/320.jpg' });
+    const path = `/u/${user.handle ?? ''}`;
     const office = await scoredOffice(testApp, 'ZZ', '10');
     const person = await insertPerson(db);
     const running = `<script src="${CHUNK}" defer></script>`;
     const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
 
-    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const withImage = await send(testApp, 'GET', path);
     const image = await withImage.text();
     expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(image).toContain(held);
@@ -1180,14 +1192,16 @@ describe('the first page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
+    // The first screen of an office's page stands before any image of its summary.
+    const first = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    for (const html of [text, first, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
 
     // With the summary switched off no hero is written, so nothing is waited for.
     summary.on = false;
-    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    const off = await (await send(testApp, 'GET', path)).text();
     summary.on = null;
     expect(off).toContain(running);
     expect(off).not.toContain('data-os-app');
@@ -1196,12 +1210,14 @@ describe('the first page and the public pages', () => {
   it('the app starts after the image of a hero, and at once without one', async () => {
     const testApp = await createTestApp();
     const { db } = testApp.deps;
+    const user = await insertUser(db, { avatarKey: 'avatars/fixture-avatar/320.jpg' });
+    const path = `/u/${user.handle ?? ''}`;
     const office = await scoredOffice(testApp, 'ZZ', '10');
     const person = await insertPerson(db);
     const running = `<script src="${CHUNK}" defer></script>`;
     const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
 
-    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const withImage = await send(testApp, 'GET', path);
     const image = await withImage.text();
     expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(image).toContain(held);
@@ -1214,17 +1230,41 @@ describe('the first page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
+    // The first screen of an office's page stands before any image of its summary.
+    const first = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    for (const html of [text, first, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
 
     // With the summary switched off no hero is written, so nothing is waited for.
     summary.on = false;
-    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    const off = await (await send(testApp, 'GET', path)).text();
     summary.on = null;
     expect(off).toContain(running);
     expect(off).not.toContain('data-os-app');
+  });
+
+  it("the app starts after the photo of a person's page, and the first picture there is that photo", async () => {
+    const testApp = await createTestApp();
+    const person = await insertPerson(testApp.deps.db, {
+      photoKey: 'people/fixture-photo.jpg',
+      photoWidth: 320,
+      photoHeight: 480,
+      photoCredit: 'Fixture Office',
+      photoLicense: 'CC-BY-4.0',
+    });
+    const html = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    const photo = '/m/people/fixture-photo.jpg';
+    expect(html).toContain(`<link rel="preload" as="image" href="${photo}" fetchpriority="high">`);
+    // The start waits for the first picture of the hero: the one on the first screen.
+    expect(/<img [^>]*src="([^"]+)"/.exec(html)?.[1]).toBe(photo);
+    expect(html).toMatch(new RegExp(`class="os-page__plate"[^>]*><img src="${photo}"`));
+    expect(html).toContain(
+      `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`,
+    );
+    expect(html).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(html).not.toContain(`<script src="${CHUNK}" defer></script>`);
   });
 
   it('the hero stylesheet is allowed by the policy', async () => {
@@ -1313,7 +1353,7 @@ describe('the enforced content security policy', () => {
     const cases: { name: string; path: string; headers: Record<string, string>; holds: string }[] =
       [
         { name: 'shell', path: '/explore', headers: pages.cookie, holds: 'body{margin:0}' },
-        { name: 'public page', path: pages.officePath, headers: {}, holds: PUBLIC_HERO_CSS },
+        { name: 'public page', path: pages.officePath, headers: {}, holds: OFFICE_HERO_CSS },
         { name: 'document page', path: '/privacy', headers: {}, holds: DOCUMENT_PAGE_CSS },
         {
           name: 'unsubscribe page',

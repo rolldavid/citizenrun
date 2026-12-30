@@ -5,6 +5,8 @@ import {
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  OFFICE_HERO_CSS,
+  PAGE_HERO_CSS,
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
@@ -12,6 +14,7 @@ import {
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { px } from './css-values.ts';
 import { issue } from './issues.ts';
 import { landingNight } from './landing.ts';
 import { level } from './levels.ts';
@@ -37,9 +40,9 @@ const FONT_FACE_LINES = [
   '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}',
   '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-ExtraBold.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}',
   '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial");font-weight:400;size-adjust:105%;ascent-override:98.8%;descent-override:21.1%}',
-  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial");font-weight:600;size-adjust:99%;ascent-override:104.8%;descent-override:22.4%}',
-  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:700;size-adjust:100%;ascent-override:103.8%;descent-override:22.2%}',
-  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:800;size-adjust:100.9%;ascent-override:102.9%;descent-override:22%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:600;size-adjust:102.2%;ascent-override:101.6%;descent-override:21.7%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:700;size-adjust:103.3%;ascent-override:100.5%;descent-override:21.5%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:800;size-adjust:102.4%;ascent-override:101.4%;descent-override:21.7%}',
   '@font-face{font-family:"PlusJakartaSans-Regular";src:url(/fonts/3/PlusJakartaSans-Regular.woff2) format("woff2"),local("Helvetica Neue"),local("Arial");font-display:block}',
   '@font-face{font-family:"PlusJakartaSans-SemiBold";src:url(/fonts/3/PlusJakartaSans-SemiBold.woff2) format("woff2"),local("Helvetica Neue Medium"),local("Arial");font-display:block}',
   '@font-face{font-family:"PlusJakartaSans-Bold";src:url(/fonts/3/PlusJakartaSans-Bold.woff2) format("woff2"),local("Helvetica Neue Bold"),local("Arial Bold"),local("Arial");font-display:block}',
@@ -388,6 +391,8 @@ describe('server CSS from tokens', () => {
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
       SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
+      PAGE_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;
@@ -718,6 +723,48 @@ describe('server CSS from tokens', () => {
     expect(tokensCss()).toContain('--accent:');
     expect(documentPageRules()).not.toContain('--accent');
     expect(publicHeroRules()).not.toContain('--accent');
+  });
+
+  it('the views the app draws again keep the space at the end of a line, as its texts do', () => {
+    for (const css of [
+      EXPLORE_HERO_CSS,
+      LANDING_HERO_CSS,
+      SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
+      PAGE_HERO_CSS,
+    ]) {
+      const view = css.split('\n').find((line) => line.startsWith('#os-hero{box-sizing'));
+      expect(declarationValue(view ?? '', 'white-space')).toBe('pre-wrap');
+    }
+  });
+
+  it('the buttons of the landing keep room over and under larger words, as the app has it', () => {
+    const rules = LANDING_HERO_CSS.replace(/\}/gu, '}\n').split('\n');
+    for (const [start, sides] of [
+      ['.os-landing__nav a{', space.x3],
+      ['.os-landing__go{', space.x6],
+    ] as const) {
+      const button = rules.find((line) => line.startsWith(start));
+      expect(declarationValue(button ?? '', 'padding')).toBe(`${px(space.x2)} ${px(sides)}`);
+    }
+  });
+
+  it('the ways in at the top of the landing have three ranks at every width', () => {
+    const rules = LANDING_HERO_CSS.split('\n');
+    // Before any rule for a wider window: the phone has them too.
+    const narrow = rules.slice(
+      0,
+      rules.findIndex((line) => line.startsWith('@media (min-width')),
+    );
+    const ranks = narrow.find((line) => line.includes('.os-landing__nav a:first-child{')) ?? '';
+    const [words, edge, filled] = ranks.replace(/\}/gu, '}\n').split('\n');
+    expect(declarationValue(words ?? '', 'border')).toBe('0');
+    expect(declarationValue(edge ?? '', 'border-color')).toBe('currentColor');
+    expect(declarationValue(filled ?? '', 'background')).toBe('var(--on-hero)');
+    const all = narrow.find((line) => line.includes('.os-landing__nav a{')) ?? '';
+    expect(all).not.toContain('background');
+    // What is drawn is lower than a target, which reaches over and under it.
+    expect(all).toContain(`inset:${px((size.buttonSmall - size.target) / 2)} 0`);
   });
 
   it('the hero reserves the app bar', () => {

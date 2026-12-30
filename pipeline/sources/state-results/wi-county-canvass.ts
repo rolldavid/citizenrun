@@ -262,7 +262,8 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
     fips: '55035',
     county: 'Eau Claire County',
     censusKey: 'census:136503',
-    directCanvassUrl: null,
+    directCanvassUrl:
+      'https://cms2.revize.com/revize/eauclairecountywi/Documents/Departments/Elected%20Offices/County%20Clerk/Elections/Election%20Results/EauClaireFinalCanvasCertifcation04012025.pdf',
     indexPageUrl:
       'https://www.eauclairecounty.gov/departments/county_clerk/elections/election_results',
     formatHint: 'pdf',

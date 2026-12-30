@@ -18,6 +18,26 @@ const JOURNEY_TIMEOUT_MS = 90_000;
 /** Explore stands this soon after a press on a machine that runs other work. */
 const OPENS_MS = 2_000;
 const ZIP = '27514';
+/** Every form of the bar, from the narrowest phone. */
+const BAR_SIZES = [
+  [360, 740],
+  [390, 844],
+  [412, 915],
+  [430, 932],
+  [599, 900],
+  [820, 1180],
+  [1440, 900],
+] as const;
+/** The bar's name in the server's view, and in the app's. */
+const NAMES = ['#os-hero .os-landing__name', '#root [role="img"]'] as const;
+/** The least room a finger needs, in points. */
+const FINGER = 44;
+/** A script on a slow line comes this much later. */
+const LATE_MS = 600;
+/** The card may move this far between two frames, in points: its own slow lean, and no jump. */
+const CARD_STEP = 6;
+/** How long the card is watched: past the last thing that takes its place. */
+const CARD_WATCH_MS = 4_000;
 const titleOf = (step: LandingStepId): string => t(`landing:steps.${step}.title`);
 const TITLES = landingSteps({ dms: true, rooms: true, activity: true }).map((step) =>
   t(`landing:steps.${step}.title`),
@@ -62,6 +82,107 @@ async function scrollTo(page: Page, windows: number): Promise<void> {
   await page.getByTestId(landing.screen).evaluate((view, at) => {
     view.scrollTop = at * view.clientHeight;
   }, windows);
+}
+
+/** Where each link stands, and where it leads. */
+function placesOf(links: Element[]): { href: string | null; box: number[] }[] {
+  return links.map((link) => {
+    const { x, y, width, height } = link.getBoundingClientRect();
+    return { href: link.getAttribute('href'), box: [x, y, width, height] };
+  });
+}
+
+/** The name beside the mark: all of it in its line, or out of sight, or else a part of it. */
+function nameShown(box: Element): 'whole' | 'none' | 'cut' {
+  const line = box.getBoundingClientRect();
+  const name = [...box.querySelectorAll('svg')].at(-1)?.getBoundingClientRect();
+  if (name === undefined || name.top >= line.bottom) return 'none';
+  const isIn =
+    name.left >= line.left &&
+    name.right <= line.right + 0.5 &&
+    name.top >= line.top &&
+    name.bottom <= line.bottom;
+  return isIn ? 'whole' : 'cut';
+}
+
+/** How high the part around a link's middle is that a press on opens the link. */
+function pressHeight(link: Element): number {
+  const { left, top, width, height } = link.getBoundingClientRect();
+  const isLinks = (y: number): boolean =>
+    link.contains(document.elementFromPoint(left + width / 2, y));
+  let [from, to] = [top + height / 2, top + height / 2];
+  while (isLinks(from - 1)) from -= 1;
+  while (isLinks(to + 1)) to += 1;
+  return to - from + 1;
+}
+
+type CardFrame = {
+  at: number;
+  opacity: number;
+  box: [number, number, number] | null;
+  /** How many shapes the drawing has: another number is another picture. */
+  shapes: number;
+};
+
+/**
+ * Notes in every frame whether the hero's card is on the screen, and where: the server's, the copy of
+ * it that the app keeps, or the app's own.
+ */
+async function watchCard(page: Page): Promise<() => Promise<CardFrame[]>> {
+  await page.addInitScript(() => {
+    const frames: CardFrame[] = [];
+    Reflect.set(globalThis, 'cardFrames', frames);
+    const seen = (element: Element): number => {
+      if (getComputedStyle(element).visibility === 'hidden') return 0;
+      let share = 1;
+      for (let at: Element | null = element; at !== null; at = at.parentElement) {
+        share *= Number(getComputedStyle(at).opacity);
+      }
+      return share;
+    };
+    const note = (): void => {
+      let opacity = 0;
+      let box: CardFrame['box'] = null;
+      let shapes = 0;
+      for (const card of document.querySelectorAll(
+        '.os-landing__card svg[viewBox="0 0 1080 1350"], #root svg[viewBox="0 0 1080 1350"]',
+      )) {
+        const { x, y, width, bottom } = card.getBoundingClientRect();
+        const share = width > 0 && bottom > 0 && y < window.innerHeight ? seen(card) : 0;
+        if (share > opacity) {
+          opacity = share;
+          box = [x, y, width];
+          shapes = card.querySelectorAll('path, rect, circle').length;
+        }
+      }
+      frames.push({ at: performance.now(), opacity, box, shapes });
+      requestAnimationFrame(note);
+    };
+    requestAnimationFrame(note);
+  });
+  return () => page.evaluate(() => Reflect.get(globalThis, 'cardFrames') as CardFrame[]);
+}
+
+/** Holds back every script that the page itself does not name: the pictures of the scene are such. */
+async function holdLateScripts(page: Page): Promise<void> {
+  const named = new Set<string>();
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (request.resourceType() === 'document') {
+      const answer = await route.fetch();
+      const html = await answer.text();
+      for (const [, src] of html.matchAll(/<script[^>]* src="([^"]+)"/gu)) {
+        named.add(new URL(src ?? '', request.url()).pathname);
+      }
+      await route.fulfill({ response: answer });
+      return;
+    }
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith('.js') && !named.has(pathname)) {
+      await new Promise((resolve) => setTimeout(resolve, LATE_MS));
+    }
+    await route.continue();
+  });
 }
 
 /** Counts the questions for the visitor's place, and never answers one. */
@@ -109,6 +230,59 @@ test('the server writes the words and the ways on', async ({ request }) => {
   expect(html).toContain('href="/sign-in"');
 });
 
+test('the ways on stand in the same place in the view of the server and in the app', async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  for (const [width, height] of BAR_SIZES) {
+    await page.setViewportSize({ width, height });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.evaluate(() => document.fonts.ready);
+    const at = `${String(width)}x${String(height)}`;
+    const links = page.locator(
+      '#os-hero .os-landing__first :is(.os-landing__nav a, .os-landing__go)',
+    );
+    await expect(links, at).toHaveCount(4);
+    const written = await links.evaluateAll(placesOf);
+    const name = await page.locator(NAMES[0]).evaluate(nameShown);
+    // Whole where there is room, away where there is none, never cut.
+    expect(name, at).not.toBe('cut');
+    if (width <= 360) expect(name, at).toBe('none');
+    if (width >= 430) expect(name, at).toBe('whole');
+    release();
+    await expect(page.locator('#os-hero')).toHaveCount(0);
+    await page.unroute('**/*.js');
+    const drawn = page.locator(
+      [landing.signIn, landing.signUp, landing.navExplore, landing.explore]
+        .map((id) => `[data-testid="${id}"]`)
+        .join(','),
+    );
+    const now = await drawn.evaluateAll(placesOf);
+    expect(await page.locator(NAMES[1]).first().evaluate(nameShown), at).toBe(name);
+    for (const id of [landing.signIn, landing.signUp, landing.navExplore]) {
+      const high = await page.getByTestId(id).evaluate(pressHeight);
+      expect(high, `${at} ${id}`).toBeGreaterThanOrEqual(FINGER - 1);
+    }
+    expect(now.map(({ href }) => href)).toEqual(written.map(({ href }) => href));
+    now.forEach(({ href, box }, index) => {
+      box.forEach((value, side) => {
+        const was = written[index]?.box[side] ?? Number.NaN;
+        expect(Math.abs(value - was), `${at} ${String(href)} ${String(side)}`).toBeLessThan(1.5);
+      });
+      // Whole inside the window, on one line.
+      expect((box[0] ?? 0) + (box[2] ?? 0), at).toBeLessThanOrEqual(width);
+    });
+    expect(new Set(now.slice(0, 3).map(({ box }) => Math.round(box[1] ?? 0))).size, at).toBe(1);
+  }
+});
+
 test('a step a visitor has scrolled to stays when the app comes', async ({ page }) => {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
@@ -139,13 +313,33 @@ test('a press opens Explore at once and asks where, and Back leads to the same p
   const before = await placeOf(page);
   expect(before).toBeGreaterThan(1);
   await page.getByTestId(landing.closeExplore).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/explore', { timeout: OPENS_MS });
-  await expect(page.getByTestId(explore.gridList)).toBeVisible();
+  // "Explore the map" says the map, so that is what opens, on every width.
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '?view=map', {
+    timeout: OPENS_MS,
+  });
+  await expect(page.getByTestId(explore.map)).toBeVisible();
   await expect.poll(questions).toBe(1);
   await page.goBack();
   await expect(page).toHaveURL((url) => url.pathname === '/');
   await expect(page.getByTestId(landing.closeExplore)).toBeVisible();
   expect(await placeOf(page)).toBeCloseTo(before, 1);
+});
+
+test('Explore is a link: a press with a key held opens it in a new tab', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByTestId(landing.navExplore).click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await tab.waitForURL('**/explore');
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.getByTestId(landing.navExplore).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
+  await expect(page.getByTestId(explore.gridList)).toBeVisible();
 });
 
 test('a ZIP code opens Explore and stays out of every address', async ({ page }) => {
@@ -163,8 +357,46 @@ test('a ZIP code opens Explore and stays out of every address', async ({ page })
   expect(await questions()).toBe(0);
 });
 
+/** The card of the first screen stands from its first frame on, whole and in its place. */
+async function expectOneCard(page: Page, slower: number): Promise<void> {
+  const frames = await watchCard(page);
+  await holdLateScripts(page);
+  if (slower > 1) {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: slower });
+  }
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  await page.waitForTimeout(CARD_WATCH_MS);
+  const all = await frames();
+  const stood = all.slice(all.findIndex(({ opacity }) => opacity > 0));
+  expect(stood.length).toBeGreaterThan(10);
+  const without = stood.filter(({ opacity }) => opacity < 0.99).map(({ at }) => Math.round(at));
+  expect(without).toEqual([]);
+  expect([...new Set(stood.map(({ shapes }) => shapes))]).toHaveLength(1);
+  const jumps = stood.flatMap(({ at, box }, index) => {
+    const before = stood[index - 1]?.box ?? box;
+    if (box === null || before === null) return [];
+    const far = Math.max(...box.map((value, side) => Math.abs(value - (before[side] ?? value))));
+    return far > CARD_STEP ? [{ at, before, box }] : [];
+  });
+  expect(jumps).toEqual([]);
+}
+
+test('the card of the first screen stands from the first frame on', async ({ page }) => {
+  await expectOneCard(page, 1);
+});
+
 test.describe('with its moving scene', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' }, reducedMotion: 'no-preference' });
+
+  for (const slower of [1, 4]) {
+    test(`the card stands from the first frame on, ${String(slower)} times slower`, async ({
+      page,
+    }) => {
+      await expectOneCard(page, slower);
+    });
+  }
 
   test('keeps the step when a window is pulled or a phone is turned', async ({ page }) => {
     await page.goto('/');

@@ -395,6 +395,8 @@ describe('POST /v1/me/campaigns/query', () => {
       ['won long ago and is on no roster', 'general', 'won', -200, 'ran'],
       ['lost', 'general', 'lost', -20, 'ran'],
       ['withdrew', 'general', 'withdrawn', 60, 'ran'],
+      // A committee is no candidacy: the row names the office and says nothing of a race.
+      ['registered a committee', 'general', 'committee_registered', 60, null],
     ] as const)('%s', async (_name, kind, status, days, expected) => {
       const { db } = testApp.deps;
       const mayor = await officeIn('Cedar Bend', 'Mayor');
@@ -406,6 +408,23 @@ describe('POST /v1/me/campaigns/query', () => {
       });
       await insertCandidacy(db, { personId: lee.id, electionId: race.id, status });
       expect(await rowOf(lee.id)).toMatchObject({ status: expected, office: { title: 'Mayor' } });
+    });
+
+    it('ran once and registered a committee since: the race they ran', async () => {
+      const { db } = testApp.deps;
+      const lee = await personNamed('Lee', 'Park');
+      for (const [title, days, status] of [
+        ['Mayor', -400, 'lost'],
+        ['Senator', 300, 'committee_registered'],
+      ] as const) {
+        const office = await officeIn('Cedar Bend', title);
+        const race = await insertElection(db, {
+          officeId: office.id,
+          electionDate: dayFromNow(days),
+        });
+        await insertCandidacy(db, { personId: lee.id, electionId: race.id, status });
+      }
+      expect(await rowOf(lee.id)).toMatchObject({ status: 'ran', office: { title: 'Mayor' } });
     });
 
     it('left the office: held, never holds', async () => {

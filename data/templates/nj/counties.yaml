@@ -1779,7 +1779,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: nj_county_annual
         track_set: nj_county_partisan
@@ -1875,7 +1890,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: nj_county_term
         track_set: nj_county_partisan

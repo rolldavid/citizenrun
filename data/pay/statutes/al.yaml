@@ -1,0 +1,87 @@
+# Statute pay and service rules for Alabama. Each entry is read on its official page and
+# its quotes are grounded by the pay stage.
+schema_version: 1
+state: AL
+entries:
+  - key: al-appellate-judges-full-time
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^(?:supreme-court-(?:chief|associate)-justice|court-of-(?:criminal|civil)-appeals-judge)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+      quote: No judge of any court of this state shall, during his continuance in office, engage in the practice of law or receive any remuneration for his judicial service except the salary and allowances authorized by law. (b) No judge, except a judge of a probate court, shall seek or accept any nonjudicial elective office, or hold any other office of public trust, excepting service in the military forces of the state or federal governments.
+      citation: Ala. Const. § 147(a), (b)
+    hours_per_week: null
+    note: Appellate judges may not engage in the practice of law while in office under Ala. Const. § 147(a).
+  - key: al-circuit-judges-full-time
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-judge-circuit-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+      quote: No judge of any court of this state shall, during his continuance in office, engage in the practice of law or receive any remuneration for his judicial service except the salary and allowances authorized by law. (b) No judge, except a judge of a probate court, shall seek or accept any nonjudicial elective office, or hold any other office of public trust, excepting service in the military forces of the state or federal governments.
+      citation: Ala. Const. § 147(a), (b)
+    hours_per_week: null
+    note: Circuit judges may not engage in the practice of law while in office under Ala. Const. § 147(a).
+  - key: al-district-probate-judges-full-time
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^(?:district-judge(?:-[a-z-]+)?|probate-judge)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf
+      quote: No judge of any court of this state shall, during his continuance in office, engage in the practice of law or receive any remuneration for his judicial service except the salary and allowances authorized by law. (b) No judge, except a judge of a probate court, shall seek or accept any nonjudicial elective office, or hold any other office of public trust, excepting service in the military forces of the state or federal governments.
+      citation: Ala. Const. § 147(a), (b)
+    hours_per_week: null
+    note: District and probate judges may not engage in the practice of law while in office under Ala. Const. § 147(a).
+  - key: al-cullman-county-school-board-per-meeting
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: ^cullman-county-board-of-education-district-[1-7]$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: per_meeting
+      amount_cents: 750
+      period: meeting
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.03
+      quote: The members of the Cullman County Commission on Education shall receive from the public school funds of the county seven dollars fifty cents ($7.50) a day for attending commission meetings, and actual traveling and hotel expenses incurred.
+      citation: Code of Ala. 1975, § 45-22-100.03
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory meeting per diem for the Cullman County Commission on Education under Code of Ala. 1975, § 45-22-100.03.

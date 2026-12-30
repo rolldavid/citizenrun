@@ -53,7 +53,7 @@ import { CA_NONPARTISAN_COUNTY_OFFICE_TYPES } from './ca-county.ts';
 import { caCountyFilesSource } from './ca-county-files.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
-import { civeraArchivesSource } from './civera-archives.ts';
+import { civeraArchivesSource, njGloucesterCiveraResults } from './civera-archives.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
@@ -275,7 +275,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults, neCanvassBookResults, neCountyResults],
   NH: [nhSosResults],
-  NJ: [njDosResults, njCountyPdfResults],
+  NJ: [njDosResults, njCountyPdfResults, njGloucesterCiveraResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [

@@ -231,7 +231,7 @@ describe('Kansas party family', () => {
           [
             `${county} ${label} Party Precinct Committeeman or Committeewoman`,
             'party-precinct-committee',
-            2,
+            1,
             null,
             'primary_ballot',
             `county_approx:${jurisdiction}`,

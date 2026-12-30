@@ -17,6 +17,7 @@ import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import {
+  APP_FLAG_KEYS,
   CLIENT_ERRORS_RETENTION_DAYS,
   contactPoints,
   feedEvents,
@@ -2352,7 +2353,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(23);
+    expect(flags).toHaveLength(24);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
@@ -2377,6 +2378,7 @@ describe('the migrations', () => {
       disclosures_on: false,
       lobbying_on: false,
       shares_open: false,
+      data_engine_on: true,
     });
   });
 
@@ -2833,6 +2835,7 @@ describe('the social and moderation tables', () => {
     // The other rows are switches that came later, each with the value its own migration gives it.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'activity_reader_on', enabled: false, message: null, updated_by: null },
+      { key: 'data_engine_on', enabled: true, message: null, updated_by: null },
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
@@ -6732,4 +6735,71 @@ describe('the shares migration', () => {
       }
     },
   );
+});
+
+describe('the switches of private chats', () => {
+  // Another branch may bring a switch of its own, before or after these.
+  const OTHERS: Readonly<Record<string, string>> = {
+    'on a new database': '',
+    'on one that has the release before them': '20261230101928_add_data_engine_switch',
+  };
+  const PRIVATE_CHATS = '20261230062619_add_protected_chats';
+
+  async function keysOf(url: string): Promise<{ allowed: string[]; there: string[] }> {
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const check = await client.query<{ text: string }>(
+        `select pg_get_constraintdef(oid) as text from pg_constraint where conname = 'app_flags_key_check'`,
+      );
+      const flags = await client.query<{ key: string }>('select key from app_flags');
+      const allowed = [...(check.rows[0]?.text ?? '').matchAll(/'([a-z_]+)'/g)];
+      return {
+        allowed: allowed.map(([, key = '']) => key).sort(),
+        there: flags.rows.map((row) => row.key).sort(),
+      };
+    } finally {
+      await client.end();
+    }
+  }
+
+  for (const [where, released] of Object.entries(OTHERS)) {
+    it(`leave every key in the list ${where}`, { timeout: 90_000 }, async () => {
+      const source = harnessSettings().migrationsDir;
+      const url = await createScratchDatabase();
+      if (released !== '') {
+        const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+        scratchFolders.push(folder);
+        for (const name of readdirSync(source)) {
+          if (name < PRIVATE_CHATS || name === released) {
+            cpSync(join(source, name), join(folder, name), { recursive: true });
+          }
+        }
+        await runMigrations(url, { migrationsFolder: folder });
+        expect((await keysOf(url)).there).toContain('data_engine_on');
+      }
+      await runMigrations(url, { migrationsFolder: source });
+      const all = [...APP_FLAG_KEYS].sort();
+      expect(await keysOf(url)).toEqual({ allowed: all, there: all });
+    });
+  }
+
+  it('that of the key log keeps a key it does not know', { timeout: 90_000 }, async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(harnessSettings().migrationsDir, folder, { recursive: true });
+    // As if another branch had come in just before it.
+    const probe = join(folder, '20261230163344_add_another_switch');
+    mkdirSync(probe);
+    const list = [...APP_FLAG_KEYS.filter((key) => key !== 'protected_key_log'), 'another_on'];
+    writeFileSync(
+      join(probe, 'migration.sql'),
+      `alter table app_flags drop constraint app_flags_key_check, add constraint app_flags_key_check
+         check (key in (${list.map((key) => `'${key}'`).join(', ')}));--> statement-breakpoint
+       insert into app_flags (key, enabled) values ('another_on', true);`,
+    );
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const all = [...APP_FLAG_KEYS, 'another_on'].sort();
+    expect(await keysOf(url)).toEqual({ allowed: all, there: all });
+  });
 });

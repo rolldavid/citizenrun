@@ -1180,7 +1180,9 @@ describe('nightly.yml', () => {
   };
   const PARTS = ['verify-static', 'verify-unit', 'verify-integration', 'verify-web'];
   const SHARDS = { 'verify-unit': 'unit', 'verify-integration': 'integration' } as const;
-  const wanted = "github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'";
+  // Started by its schedule, or by hand to catch up on a run that was held.
+  const whole = "(github.event_name != 'workflow_dispatch' || inputs.catch_up)";
+  const wanted = `${whole} || inputs.only != 'maestro-android'`;
   const runs = (name: string): string[] =>
     (jobs[name]?.steps ?? []).flatMap((step) => (step.run === undefined ? [] : [step.run]));
 
@@ -1253,13 +1255,9 @@ describe('nightly.yml', () => {
   });
 
   it('a dispatch for verify or for maestro-android runs nothing else', () => {
-    expect(jobs['maestro-android']?.if).toBe(
-      "github.event_name != 'workflow_dispatch' || inputs.only != 'verify'",
-    );
+    expect(jobs['maestro-android']?.if).toBe(`${whole} || inputs.only != 'verify'`);
     for (const name of ['migration-compat', 'bucket-smoke', 'pipeline-tests', 'map-glyphs']) {
-      expect(jobs[name]?.if, name).toContain(
-        "github.event_name != 'workflow_dispatch' || inputs.only == 'all'",
-      );
+      expect(jobs[name]?.if, name).toContain(`${whole} || inputs.only == 'all'`);
     }
   });
 });

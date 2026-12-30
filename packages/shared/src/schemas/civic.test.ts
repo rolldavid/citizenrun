@@ -712,7 +712,7 @@ describe('FieldReportInput', () => {
   });
 
   it('user content keys', () => {
-    expect(OFFICE_USER_CONTENT_KEYS).toEqual(['declaredRunners', 'declaredRunnersCount']);
+    expect(OFFICE_USER_CONTENT_KEYS).toEqual(['declaredRunners']);
     expect(PERSON_USER_CONTENT_KEYS).toEqual(['claimedBy']);
     for (const key of OFFICE_USER_CONTENT_KEYS) {
       expect(Object.keys(OfficeDetailSchema.shape)).toContain(key);
@@ -857,7 +857,7 @@ describe('run shapes', () => {
     const runners = OfficeDetailSchema.shape.declaredRunners;
     expect(runners.element).toBe(PublicDeclarationViewSchema);
     expect(runners.parse([publicDeclarationViewFixture])).toEqual([publicDeclarationViewFixture]);
-    expect(OFFICE_USER_CONTENT_KEYS).toEqual(['declaredRunners', 'declaredRunnersCount']);
+    expect(OFFICE_USER_CONTENT_KEYS).toEqual(['declaredRunners']);
   });
 
   it('page schemas', () => {

@@ -1,0 +1,173 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "df7be691-a554-40a2-9deb-6ad10db7faf6",
+  "prevIds": [
+    "3fa0e83a-ba08-446a-b5bb-de04b5aaefb8",
+    "361786d6-4cee-45c9-9e80-a87048623049",
+    "a98ceb4f-4b54-4611-bc59-f14d12c78ef6",
+    "c945682e-5102-4634-a388-bff79c967dfc",
+    "d3b3556b-6fd3-487b-b52d-06a1241ecdaf"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "data_engine_state"
+      ],
+      "writes": [
+        "s|tbl|public.data_engine_state",
+        "n|tbl|public.data_engine_state",
+        "e|tbl|public.data_engine_state",
+        "n|rel|public.data_engine_state",
+        "n|type|public.data_engine_state",
+        "n|rel|public.data_engine_state_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "90caf0c66ddd0235"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "data_engine_state",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "id",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "written_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "looked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "problem",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "report",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "data_engine_state_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_engine_state",
+        "name": "data_engine_state_id_check",
+        "value": "id = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'data_engine_on')"
+      }
+    }
+  ]
+}

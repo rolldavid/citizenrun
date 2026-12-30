@@ -268,7 +268,7 @@ describe('the governing_body category', () => {
 
   it('knows the hosts of the platforms that are never crawled', () => {
     expect(forbiddenPlatformOf('go.boarddocs.com')).toBe('boarddocs');
-    expect(forbiddenPlatformOf('fixture.portal.civicclerk.com')).toBe('civicclerk');
+    expect(forbiddenPlatformOf('fixture.portal.civicclerk.com')).toBeNull();
     expect(forbiddenPlatformOf('fixture.civicweb.net')).toBeNull();
     expect(forbiddenPlatformOf('fixture.municodemeetings.com')).toBeNull();
     expect(forbiddenPlatformOf('MEETINGS.municode.com.')).toBeNull();
@@ -282,6 +282,9 @@ describe('the governing_body category', () => {
 describe('GoverningBodyRowSchema', () => {
   it('parses a body row', () => {
     expect(GoverningBodyRowSchema.parse(body())).toMatchObject({ unit_key: 'census:000101' });
+    expect(GoverningBodyRowSchema.parse(body({ found_via: 'exa_search' }))).toMatchObject({
+      found_via: 'exa_search',
+    });
   });
 
   it('refuses a person in the row: a name with no body word, an email, a phone or an address', () => {
@@ -304,15 +307,19 @@ describe('GoverningBodyRowSchema', () => {
     ).toBe(false);
   });
 
-  it('accepts unblocked CivicWeb and Municode meeting links in governing body rows', () => {
+  it('accepts unblocked CivicClerk, CivicWeb and Municode meeting links in governing body rows', () => {
     const clean = GoverningBodyRowSchema.parse(body());
     const meetings = { role: 'meetings', page_kind: 'site' };
     const allowed = [
       { ...meetings, url: 'https://fixture.municodemeetings.com/agenda' },
       { ...meetings, url: 'https://meetings.municode.com/fixture' },
       { ...meetings, url: 'https://fixture.civicweb.net/Portal' },
+      { ...meetings, url: 'https://fixture.portal.civicclerk.com/event/1/files' },
     ];
-    const saved = { ...clean, pages: [allowed[0], ...clean.pages, allowed[1], allowed[2]] };
+    const saved = {
+      ...clean,
+      pages: [allowed[0], ...clean.pages, allowed[1], allowed[2], allowed[3]],
+    };
     expect(StoredGoverningBodySchema.parse(saved)).toEqual(saved);
     expect(GoverningBodyRowSchema.safeParse(saved).success).toBe(true);
     expect(GoverningBodyEntrySchema.safeParse({ ...saved, state: 'CA' }).success).toBe(true);
@@ -345,7 +352,7 @@ describe('GoverningBodyRowSchema', () => {
     };
     expect(GoverningBodyRowSchema.safeParse(body({ pages: [boarddocs] })).success).toBe(false);
     expect(
-      GoverningBodyRowSchema.safeParse(body({ site: 'https://fixture.portal.civicclerk.com/' }))
+      GoverningBodyRowSchema.safeParse(body({ site: 'https://go.boarddocs.com/zz/fixture/' }))
         .success,
     ).toBe(false);
     const http = {

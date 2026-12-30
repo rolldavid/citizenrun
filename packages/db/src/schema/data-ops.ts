@@ -1,4 +1,4 @@
-import type { Blocker, OpsSnapshot } from '@citizenrun/shared';
+import type { Blocker, EngineLookFile, EngineReport, OpsSnapshot } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -64,6 +65,23 @@ export const dataOpsSnapshots = pgTable('data_ops_snapshots', {
   body: jsonb('body').$type<OpsSnapshot>().notNull(),
   ingestedAt: timestamp('ingested_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
 });
+
+/**
+ * What the valve of the data engine last said, copied from the `data` bucket; one row. The switch
+ * itself is the `data_engine_on` row of app_flags. A null was never known.
+ */
+export const dataEngineState = pgTable(
+  'data_engine_state',
+  {
+    id: smallint('id').primaryKey().default(1),
+    /** When the switch last reached the bucket. */
+    writtenAt: timestamp('written_at', { withTimezone: true, mode: 'date' }),
+    lookedAt: timestamp('looked_at', { withTimezone: true, mode: 'date' }),
+    problem: text('problem').$type<EngineLookFile['problem']>(),
+    report: jsonb('report').$type<EngineReport>(),
+  },
+  () => [check('data_engine_state_id_check', sql`id = 1`)],
+);
 
 /** One thing the pipeline cannot collect on its own, keyed so its status survives every snapshot. */
 export const dataBlockers = pgTable(
@@ -163,3 +181,4 @@ export type DataOpsRunRow = typeof dataOpsRuns.$inferSelect;
 export type DataOpsSnapshotRow = typeof dataOpsSnapshots.$inferSelect;
 export type DataBlockerRow = typeof dataBlockers.$inferSelect;
 export type DataOwnerUploadRow = typeof dataOwnerUploads.$inferSelect;
+export type DataEngineStateRow = typeof dataEngineState.$inferSelect;

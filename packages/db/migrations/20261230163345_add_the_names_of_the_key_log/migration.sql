@@ -14,12 +14,24 @@ CREATE TABLE "chat_log_names" (
 --> statement-breakpoint
 CREATE UNIQUE INDEX "chat_log_names_wanted" ON "chat_log_names" ("wanted") WHERE "wanted" is not null;--> statement-breakpoint
 CREATE INDEX "chat_log_names_refused" ON "chat_log_names" ("refused_at") WHERE "refused" is not null;--> statement-breakpoint
-ALTER TABLE "app_flags" DROP CONSTRAINT "app_flags_key_check", ADD CONSTRAINT "app_flags_key_check" CHECK ("key" in (
-    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',
-    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',
-    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',
-    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',
-    'protected_chats', 'protected_files', 'protected_key_log'));--> statement-breakpoint
+
+-- One key more in the list that is there, whichever keys that has: another branch may have added one.
+do $$
+declare
+  v_check text;
+begin
+  select pg_get_constraintdef(oid) into strict v_check from pg_constraint
+    where conrelid = 'app_flags'::regclass and conname = 'app_flags_key_check';
+  if strpos(v_check, '''protected_key_log''') > 0 then
+    return;
+  end if;
+  if strpos(v_check, 'ARRAY[') = 0 then
+    raise exception 'app_flags_key_check is no list of keys';
+  end if;
+  execute 'alter table app_flags drop constraint app_flags_key_check, add constraint app_flags_key_check '
+    || replace(v_check, 'ARRAY[', 'ARRAY[''protected_key_log''::text, ');
+end
+$$;--> statement-breakpoint
 
 -- Nothing is logged until somebody turns this on. The previous version neither knows nor writes the key.
 insert into app_flags (key, enabled) values ('protected_key_log', false)

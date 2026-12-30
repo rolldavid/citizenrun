@@ -16,6 +16,7 @@ import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
 import { cleanupRetention } from './jobs/cleanup/retention.ts';
 import { dataOpsDigest } from './jobs/data-ops/digest.ts';
+import { dataEngineSync } from './jobs/data-ops/engine-sync.ts';
 import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
 import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
@@ -142,6 +143,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   dataOpsIngest,
   dataOpsSaveCopy,
   dataOpsDigest,
+  dataEngineSync,
   recordsPoll,
   recordsLoad,
   recordNoticesSend,
@@ -445,6 +447,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-data-ops.ingest',
     queue: 'data-ops.ingest',
     cron: '35 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // Besides the send of every change in the admin: the engine's switch, and what its valve says.
+  {
+    id: 'S-data-engine.sync',
+    queue: 'data-engine.sync',
+    cron: '*/5 * * * *',
     data: {},
     key: '',
     missed: 'skip',

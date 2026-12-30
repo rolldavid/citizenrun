@@ -56,10 +56,19 @@ export {
   EXPLORE_TOPIC_CONTROLS,
   FIRST_VIEW,
   LANDING_CONTROLS,
+  KEPT_PRESS_KEY,
+  OFFICE_CONTROLS,
+  PERSON_CONTROLS,
   SIGN_IN_CONTROLS,
 } from './first-view.ts';
 export { landingSteps } from './landing-steps.ts';
 export type { LandingStepId } from './landing-steps.ts';
-export { LANDING_PATH, movedPath, RETIRED_CREATE_PATH, START_PATH } from './moved-paths.ts';
+export {
+  EXPLORE_MAP_PATH,
+  LANDING_PATH,
+  movedPath,
+  RETIRED_CREATE_PATH,
+  START_PATH,
+} from './moved-paths.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';
 export type { ContactPlace } from './contact-place.ts';

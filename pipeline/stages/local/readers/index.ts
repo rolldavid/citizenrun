@@ -39,6 +39,7 @@ import * as ohReaders from './oh.ts';
 import * as okReaders from './ok.ts';
 import * as orReaders from './or.ts';
 import * as paReaders from './pa.ts';
+import * as prReaders from './pr.ts';
 import * as riReaders from './ri.ts';
 import * as scReaders from './sc.ts';
 import * as sdReaders from './sd.ts';
@@ -99,6 +100,7 @@ export const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ...okReaders.GATED_READERS,
   ...orReaders.GATED_READERS,
   ...paReaders.GATED_READERS,
+  ...prReaders.GATED_READERS,
   ...riReaders.GATED_READERS,
   ...scReaders.GATED_READERS,
   ...sdReaders.GATED_READERS,
@@ -163,6 +165,7 @@ const BASE_DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]
   OK: okReaders.READERS,
   OR: orReaders.READERS,
   PA: paReaders.READERS,
+  PR: prReaders.READERS,
   RI: riReaders.READERS,
   SC: scReaders.READERS,
   SD: sdReaders.READERS,

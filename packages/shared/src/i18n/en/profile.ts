@@ -1,7 +1,7 @@
 export const profile = {
   own: {
     avatarPending: 'Your new photo is being checked.',
-    bioHeld: 'Your bio is being reviewed. Only you can see it for now.',
+    bioHeld: "Your bio is being reviewed. Others can't see it yet.",
     title: 'Profile',
     edit: 'Edit profile',
     settings: 'Settings',
@@ -90,6 +90,7 @@ export const profile = {
     electedTo: 'Elected to {{office}}',
     electionDay: 'Election',
     nextElectionDay: 'Next election',
+    officeVoteDay: 'Next vote for this office',
     day: '{{date}}',
     electedOn: 'Elected {{date}}',
     reelectedOn: 'Re-elected {{date}}',

@@ -280,8 +280,8 @@ describe('Minnesota municipal family', () => {
     ] as const) {
       expect(office(key, title).partisan, title).toBe(false);
     }
-    // Minneapolis and Saint Paul: their charters' ballot rules were not read.
-    expect(office(MINNEAPOLIS, 'Minneapolis city Mayor').partisan).toBeNull();
+    // Minneapolis and Saint Paul are also covered by Minn. Stat. § 200.02 subd. 28.
+    expect(office(MINNEAPOLIS, 'Minneapolis city Mayor').partisan).toBe(false);
   });
 
   it('no unit of the family is left without an office', () => {

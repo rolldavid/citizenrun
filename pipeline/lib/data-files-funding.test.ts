@@ -611,18 +611,20 @@ describe('data/sources.yaml', () => {
     }
   });
 
-  it('OpenSecrets and FollowTheMoney are link_only and lda.gov is forbidden', async () => {
+  it('OpenSecrets and FollowTheMoney are link_only while lda.gov and lda.senate.gov are unblocked', async () => {
     const sources = await loadSources();
     const byId = new Map(sources.map((entry) => [entry.id, entry]));
     expect(byId.get('opensecrets')?.link_only).toBe(true);
     expect(byId.get('followthemoney')?.link_only).toBe(true);
-    expect(byId.get('lda-gov')?.forbidden).toBe(true);
-    expect(byId.get('lda-senate')?.forbidden).toBe(true);
+    expect(byId.get('lda-gov')?.forbidden).toBe(false);
+    expect(byId.get('lda-senate')?.forbidden).toBe(false);
     const rules = sourceHostRules(sources);
-    for (const host of ['www.opensecrets.org', 'followthemoney.org', 'lda.gov', 'lda.senate.gov']) {
+    for (const host of ['www.opensecrets.org', 'followthemoney.org']) {
       expect([host, isForbiddenHost(host, rules)]).toEqual([host, true]);
     }
-    expect(isForbiddenHost('www.fec.gov', rules)).toBe(false);
+    for (const host of ['www.fec.gov', 'lda.gov', 'lda.senate.gov']) {
+      expect([host, isForbiddenHost(host, rules)]).toEqual([host, false]);
+    }
   });
 
   it('the FEC entries carry the verified field counts', async () => {

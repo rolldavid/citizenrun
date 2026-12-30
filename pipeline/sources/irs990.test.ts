@@ -18,6 +18,7 @@ import {
   batchUrl,
   fetchReturns,
   indexUrl,
+  irs990IndexYears,
   latestReturns,
   loadIndex,
   parseCoopReturn,
@@ -403,5 +404,11 @@ describe('Deflate64 batches', () => {
     expect(fetched.batchUnavailable).toEqual([BATCH]);
     expect(fetched.returns.size).toBe(0);
     expect(await bucket.getStream(returnKey(2026, SAVED_ID))).toBeNull();
+  });
+
+  it('derives IRS 990 index years dynamically from the current date', () => {
+    expect(irs990IndexYears('2026-11-26')).toEqual([2026, 2025, 2024]);
+    expect(irs990IndexYears('2027-02-01')).toEqual([2027, 2026, 2025]);
+    expect(irs990IndexYears('2028-01-01')).toEqual([2028, 2027, 2026]);
   });
 });

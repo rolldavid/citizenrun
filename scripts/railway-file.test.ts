@@ -358,6 +358,7 @@ describe('.railway/railway.ts', () => {
         'ANTHROPIC_API_KEY_2',
         'AI_KEY_ORDER',
         'AI_BUDGET_USD',
+        'EXA_API_KEY',
         ...LEGAL,
       ]);
     }
@@ -472,6 +473,7 @@ describe('.railway/railway.ts', () => {
       expect(worker.AI_KEY_ORDER, env).toEqual(PRESERVE);
       // Railway holds the budget, so a value changed there stays.
       expect(worker.AI_BUDGET_USD, env).toEqual(PRESERVE);
+      expect(worker.EXA_API_KEY, env).toEqual(PRESERVE);
       // Not set on Railway: the binaries take their defaults.
       expect(worker, env).not.toHaveProperty('FFMPEG_PATH');
       expect(worker, env).not.toHaveProperty('FFPROBE_PATH');
@@ -491,6 +493,7 @@ describe('.railway/railway.ts', () => {
         expect(keys, `${env} ${name}`).not.toContain('ANTHROPIC_API_KEY_2');
         expect(keys, `${env} ${name}`).not.toContain('AI_KEY_ORDER');
         expect(keys, `${env} ${name}`).not.toContain('AI_BUDGET_USD');
+        expect(keys, `${env} ${name}`).not.toContain('EXA_API_KEY');
         // No other service references the legal bucket under any name (D-025).
         const legalRefs = Object.entries(serviceNode(list, name).variables ?? {}).filter(
           ([, variable]) => variable.type === 'reference' && variable.resource === 'bucket.legal',
@@ -787,6 +790,7 @@ describe('.railway/railway.ts', () => {
         'EXPO_ACCESS_TOKEN',
         'ANTHROPIC_API_KEY',
         'ANTHROPIC_API_KEY_2',
+        'EXA_API_KEY',
       ],
       admin: ['APP_SECRET', 'RESEND_API_KEY', 'APP_SECRET_PREVIOUS'],
     };
@@ -980,6 +984,7 @@ describe('.railway/railway.ts', () => {
       'ANTHROPIC_API_KEY_2',
       'AI_KEY_ORDER',
       'AI_BUDGET_USD',
+      'EXA_API_KEY',
       'LEGAL_BUCKET',
       'LEGAL_ENDPOINT',
       'LEGAL_REGION',

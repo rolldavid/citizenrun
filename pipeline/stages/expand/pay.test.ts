@@ -695,11 +695,11 @@ describe('statuteApplies', () => {
  * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 127, '6b6970850bd8f2eea82800a8cdb6760e4429ab1bb5308f453abc60942a097871'],
-  va: [vaRules, 45, '97948a761195e0ecd67fbdd675400fccebadc99db1f19b6b7ca948792f66189a'],
+  la: [laRules, 127, '41d52b4c4068b83e1b4e1a65ef707a5a10e06f81bd0b9b509f6691e88425961a'],
+  va: [vaRules, 45, 'c8c456a8d3797b1049c2a6e1faf8660cf9653404b99188b6d6b4ebbb65e339c1'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
-  tx: [txRules, 333, '48d34b85233ab3b9ff6379a784ac9ca9ffd5a5303ae72a7f0bf32f52e14aa25d'],
-  wa: [waRules, 153, 'a9003581cc318f65b186ce8636d106576872c7b71748ff59039500901b815a5b'],
+  tx: [txRules, 333, '4792ce5cffacb5eb215b414edde227edac624aca6ad09865bfddd734fd6ab190'],
+  wa: [waRules, 153, '5e2b5398ad6859cd936f3a8f0c0c7bcbbe69cfd85c9e9e696681e4eb4e573b6d'],
 };
 
 describe('the pilots', () => {

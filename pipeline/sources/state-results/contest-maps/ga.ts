@@ -35,6 +35,10 @@ const SPECIAL_PREFIX = /^special(?:\s+election)?(?:\s*[-:]\s*|\s+)/u;
 
 const BILINGUAL_TAIL = /\s*\/\s*para\s+juez.*$/iu;
 const SEAT_TAG_TAIL = /\s*\([^)]*\)\s*$/u;
+const VOTE_FOR_TAIL = /(?:\s*\(?(?:vote\s+for\s+\d+|vf\d+|lrg|sp)\)?|\s+(?:vf\d+|lrg|sp))+$/iu;
+const LEADING_FOR = /^for\s+/u;
+const TIGHT_OFFICE_DASH =
+  /(?<=[a-z0-9])-(?=(?:mayor|city\b|town\b|council|commission|ward\b|post\b|district\b|dist\b|seat\b|alderm|at[- ]large))/gu;
 
 function cleanHeading(raw: string): string {
   const withoutSpanish = raw.replace(BILINGUAL_TAIL, '').trim();
@@ -50,12 +54,16 @@ function cleanHeading(raw: string): string {
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
+    .replace(LEADING_FOR, '')
     .replace(SPECIAL_PREFIX, '')
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
     .replace(SPECIAL_TAIL, '')
+    .replace(VOTE_FOR_TAIL, '')
     .replace(PARTY_TAIL, '')
+    .replace(TIGHT_OFFICE_DASH, ' ')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s+/gu, ' ')
     .trim();
 }
 
@@ -89,7 +97,7 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
   if (row.district_text === null) return null;
   const norm = normaliseOfficeText(row.district_text);
   const parsed =
-    /^(?:(?:congressional |senate |house |psc |commission |school |council )?(?:district|dist|post|ward) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
+    /^(?:(?:congressional |senate |house |psc |commission |school |council )?(?:district|dist|post|ward|seat) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
       norm,
     )?.[1];
   if (parsed === undefined) return null;
@@ -252,6 +260,19 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
     normTitle.endsWith(` ${label} ${String(num)}`)
   );
 }
+
+function singleStandInCouncil(seats: readonly ContestOffice[]): ContestOffice | null {
+  const real = seats.filter((office) => !office.placeholder);
+  if (real.length !== 1) return null;
+  const [only] = real;
+  if (only === undefined) return null;
+  const norm = normaliseOfficeText(only.title);
+  return /\b(?:city|town)\s+council$/u.test(norm) ? only : null;
+}
+
+const MUNICIPAL_COUNCIL_BODY = String.raw`(?:(?:city|town) )?(?:council(?: ?members?|men|women|persons?|ors?)?|commission(?:ers?)?|alder(?:men|women|persons?|man|woman|person))`;
+
+const MUNICIPAL_SEAT_SPEC = String.raw`(?: (?<pres>president)|(?: (?<atlarge1>at[- ]large))?(?: (?:(?<kind>post|ward|seat|district|dist) #?(?<n>\d{1,2})(?:[a-z])?(?: (?:post|seat) #?\d{1,2}[a-z]?)?|(?<letterKind>ward|post|seat|district|dist) (?<letter>[a-z]))(?: (?<atlarge2>at[- ]large))?|\s*(?<atlarge3>at[- ]large))?)`;
 
 const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
@@ -601,10 +622,14 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?mayor(?: (?:city|town) of (?<city2>[a-z .'-]+))?`,
+      String.raw`(?:(?<city1>(?:(?:city|town) of )?[a-z .'-]+?) )?mayor(?: (?:(?:of )?(?:(?:city|town) of )?(?<city2>[a-z .'-]+)|\((?:(?:city|town) of )?(?<city3>[a-z .'-]+)\)))?`,
     ),
     resolve: (m, row, parse) => {
-      const city = gaCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      const city =
+        (m.groups?.['city2'] ? gaCity(m.groups['city2'], row, parse) : null) ??
+        (m.groups?.['city3'] ? gaCity(m.groups['city3'], row, parse) : null) ??
+        (m.groups?.['city1'] ? gaCity(m.groups['city1'], row, parse) : null) ??
+        gaCity('', row, parse);
       if (city === null) return null;
       return pickOne(
         parse.offices.filter(
@@ -621,10 +646,14 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:city )?(?:council|commission)(?: (?<pres>president)|(?: member|er)?(?: (?:post|district|dist) (?<post>\d{1,2}) at[- ]large| (?:district|dist) (?<n>\d{1,2}))?)`,
+      String.raw`(?:(?<city1>(?:(?:city|town) of )?[a-z .'-]+?) )?${MUNICIPAL_COUNCIL_BODY}${MUNICIPAL_SEAT_SPEC}(?: (?:(?:of )?(?:(?:city|town) of )(?<city2>[a-z .'-]+)|\((?:(?:city|town) of )?(?<city3>[a-z .'-]+)\)))?`,
     ),
     resolve: (m, row, parse) => {
-      const city = gaCity(m.groups?.['city'] ?? '', row, parse);
+      const city =
+        (m.groups?.['city2'] ? gaCity(m.groups['city2'], row, parse) : null) ??
+        (m.groups?.['city3'] ? gaCity(m.groups['city3'], row, parse) : null) ??
+        (m.groups?.['city1'] ? gaCity(m.groups['city1'], row, parse) : null) ??
+        gaCity('', row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -632,6 +661,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
+      if (seats.length === 0) return null;
       if (m.groups?.['pres']) {
         return pickOne(
           seats.filter((office) => /council president$/iu.test(normaliseOfficeText(office.title))),
@@ -639,26 +669,88 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
           parse,
         );
       }
-      if (m.groups?.['post']) {
-        const post = m.groups['post'];
-        return pickOne(
+      const kindRaw = (m.groups?.['kind'] ?? '').toLowerCase();
+      const atLarge = Boolean(
+        m.groups?.['atlarge1'] || m.groups?.['atlarge2'] || m.groups?.['atlarge3'],
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        if (kindRaw === 'post' || (atLarge && (kindRaw === 'district' || kindRaw === 'dist'))) {
+          const exactPost = pickOne(
+            seats.filter((office) => {
+              const norm = normaliseOfficeText(office.title);
+              return (
+                norm.endsWith(`post ${String(n)} at large`) ||
+                norm.endsWith(`district ${String(n)} at large`) ||
+                seatMatches(office, city.key, 'post', n)
+              );
+            }),
+            row,
+            parse,
+          );
+          if (exactPost !== null) return exactPost;
+          if (!atLarge) {
+            const fallbackDistrict = pickOne(
+              seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+              row,
+              parse,
+            );
+            if (fallbackDistrict !== null) return fallbackDistrict;
+          }
+        }
+        if (
+          kindRaw === 'ward' ||
+          kindRaw === 'seat' ||
+          kindRaw === 'district' ||
+          kindRaw === 'dist' ||
+          kindRaw === ''
+        ) {
+          const labelCandidates =
+            kindRaw === 'ward'
+              ? (['ward', 'district'] as const)
+              : kindRaw === 'seat'
+                ? (['seat', 'district', 'post'] as const)
+                : (['district', 'ward', 'seat', 'post'] as const);
+          for (const label of labelCandidates) {
+            const matched = pickOne(
+              seats.filter((office) => seatMatches(office, city.key, label, n)),
+              row,
+              parse,
+            );
+            if (matched !== null) return matched;
+          }
+        }
+        const standIn = singleStandInCouncil(seats);
+        if (standIn !== null) return standIn.slug;
+        return null;
+      }
+      if (m.groups?.['letter']) {
+        const letter = m.groups['letter'].toLowerCase();
+        const letterKind = (m.groups['letterKind'] ?? 'ward').toLowerCase();
+        const matched = pickOne(
           seats.filter((office) => {
             const norm = normaliseOfficeText(office.title);
             return (
-              norm.endsWith(`post ${post} at large`) || norm.endsWith(`district ${post} at large`)
+              norm.endsWith(` ${letterKind} ${letter}`) ||
+              norm.endsWith(`, ${letterKind} ${letter}`) ||
+              office.districtKey.endsWith(`:${letterKind}-${letter}`)
             );
           }),
           row,
           parse,
         );
+        if (matched !== null) return matched;
+        const standIn = singleStandInCouncil(seats);
+        if (standIn !== null) return standIn.slug;
+        return null;
       }
-      const n = readNumber(m, row);
-      if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+      if (atLarge) {
+        const atLargeOnly = pickOne(
+          seats.filter((office) => /\bat[- ]large\b/iu.test(normaliseOfficeText(office.title))),
           row,
           parse,
         );
+        if (atLargeOnly !== null) return atLargeOnly;
       }
       return pickOne(seats, row, parse);
     },

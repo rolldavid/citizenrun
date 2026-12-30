@@ -5,10 +5,12 @@ import {
   NY_LOCALITY_WEBSITES,
   NY_LOCALITY_WEBSITES_SOURCE_PAGE,
   NY_LOCALITY_WEBSITES_URL,
+  canMergeNyLocalitiesByGnis,
   nyLocalityWebsitesUrl,
   officialNyLocalityUrl,
   parseNyLocalityWebsites,
   readNewYorkLocalityWebsites,
+  resolveNyCountyFips,
 } from './ny-websites.ts';
 
 const NOW = new Date('2026-12-21T16:00:00.000Z');
@@ -244,5 +246,103 @@ describe('readNewYorkLocalityWebsites', () => {
       directory: NY_LOCALITY_WEBSITES.key,
       url: NY_LOCALITY_WEBSITES_URL,
     });
+  });
+
+  it('repairs St. Lawrence FIPS 36099 to 36089 only when county, typed name, SWIS, and geography agree while preserving Seneca 36099 and blocking GNIS city/town merges', () => {
+    const payload = [
+      // St. Lawrence County & town erroneously supplied with Seneca FIPS 36099 on SWIS 40xxxx.
+      {
+        swis_code: '400000',
+        type: 'County',
+        county: 'St. Lawrence',
+        website: 'https://www.stlawco.gov/',
+        gnis_id: '974143',
+        county_fips: '36099',
+      },
+      {
+        swis_code: '402200',
+        type: 'Town',
+        county: 'St. Lawrence',
+        town_name: 'Canton',
+        municipality: 'Canton',
+        website: 'https://cantonny.gov/',
+        gnis_id: '978788',
+        county_fips: '36099',
+      },
+      // True Seneca County town on SWIS 45xxxx must retain 36099 untouched.
+      {
+        swis_code: '452200',
+        type: 'Town',
+        county: 'Seneca',
+        town_name: 'Fayette',
+        municipality: 'Fayette',
+        website: 'https://townoffayetteny.gov/',
+        gnis_id: '978955',
+        county_fips: '36099',
+      },
+      // Tonawanda City (SWIS 141600) and Tonawanda Town (SWIS 146400) share name, county, and GNIS.
+      {
+        swis_code: '141600',
+        type: 'City',
+        county: 'Erie',
+        city_name: 'Tonawanda',
+        municipality: 'Tonawanda',
+        website: 'https://www.tonawandacity.com/',
+        gnis_id: '979549',
+        county_fips: '36029',
+      },
+      {
+        swis_code: '146400',
+        type: 'Town',
+        county: 'Erie',
+        town_name: 'Tonawanda',
+        municipality: 'Tonawanda',
+        website: 'https://www.tonawanda.ny.us/',
+        gnis_id: '979549',
+        county_fips: '36029',
+      },
+    ];
+
+    const parsed = parseNyLocalityWebsites(payload, {
+      sourceUrl: NY_LOCALITY_WEBSITES_SOURCE_PAGE,
+      readOn: TODAY,
+    });
+    expect(parsed).not.toBeNull();
+    if (parsed === null) return;
+
+    const stLawCounty = parsed.localities.find((l) => l.swisCode === '400000');
+    expect(stLawCounty?.countyFips).toBe('36089');
+    expect(stLawCounty?.suppliedCountyFips).toBe('36099');
+
+    const canton = parsed.localities.find((l) => l.swisCode === '402200');
+    expect(canton?.countyFips).toBe('36089');
+    expect(canton?.suppliedCountyFips).toBe('36099');
+
+    const fayette = parsed.localities.find((l) => l.swisCode === '452200');
+    expect(fayette?.countyFips).toBe('36099');
+    expect(fayette?.suppliedCountyFips).toBe('36099');
+
+    // Mismatched SWIS prefix never repairs 36099 even if county name says St. Lawrence.
+    expect(
+      resolveNyCountyFips({
+        swisCode: '452400',
+        kind: 'town',
+        name: 'Ovid',
+        countyName: 'St. Lawrence',
+        suppliedCountyFips: '36099',
+      }),
+    ).toEqual({ countyFips: '36099', suppliedCountyFips: '36099' });
+
+    // Tonawanda City and Town both survive keyed by SWIS, flagged as GNIS collision, and never merge.
+    const tonCity = parsed.localities.find((l) => l.swisCode === '141600');
+    const tonTown = parsed.localities.find((l) => l.swisCode === '146400');
+    expect(tonCity).toBeDefined();
+    expect(tonTown).toBeDefined();
+    expect(tonCity?.gnisCollision).toBe(true);
+    expect(tonTown?.gnisCollision).toBe(true);
+    if (tonCity && tonTown) {
+      expect(canMergeNyLocalitiesByGnis(tonCity, tonTown)).toBe(false);
+      expect(canMergeNyLocalitiesByGnis(tonCity, tonCity)).toBe(true);
+    }
   });
 });

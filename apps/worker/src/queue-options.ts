@@ -844,6 +844,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-data-ops.ingest
     },
   },
+  'data-engine.sync': {
+    queue: {
+      policy: JOB_POLICIES['data-engine.sync'], // J-data-engine.sync
+      retryLimit: 2, // D-238
+      retryDelay: 15, // J-data-engine.sync
+      retryBackoff: true, // D-238
+      retryDelayMax: 120, // J-data-engine.sync
+      expireInSeconds: 120, // J-data-engine.sync
+      heartbeatSeconds: null, // J-data-engine.sync
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-data-engine.sync
+      pollingIntervalSeconds: 2, // J-data-engine.sync
+    },
+  },
   'data-ops.save-copy': {
     queue: {
       policy: JOB_POLICIES['data-ops.save-copy'], // J-data-ops.save-copy

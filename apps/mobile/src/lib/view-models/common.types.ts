@@ -7,6 +7,7 @@ import type {
   ReportInput,
   UserSummary,
 } from '@citizenrun/shared';
+import type { RunUnavailableReason } from '@citizenrun/shared/pages/office-run';
 
 import type { ShareMenuExtraId } from '@/lib/share-menu';
 
@@ -14,8 +15,7 @@ import type { ShareMenuExtraId } from '@/lib/share-menu';
 export type Href = string;
 
 /** Why Run cannot be taken. Decided by the view-model, never by a component (C-ActionRow). */
-export type RunUnavailableReason =
-  'placeholder' | 'ended' | 'retired' | 'caucus' | 'partyMeeting' | 'noElection' | 'closed';
+export type { RunUnavailableReason };
 
 export type OfficeActions = {
   runState: 'idle' | 'running' | 'unavailable';

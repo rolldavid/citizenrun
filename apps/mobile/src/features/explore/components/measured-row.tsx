@@ -3,19 +3,8 @@ import type { JSX, ReactNode } from 'react';
 import type { HostInstance, LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { heightOfHost } from '@/ui/host-height';
 import type { AnimatedStyle } from '@/ui/motion';
-
-/** A view that can say its height at once, before it is painted. */
-type SizedHost = { getBoundingClientRect: () => { height: number } };
-
-function isSized(host: unknown): host is SizedHost {
-  return (
-    typeof host === 'object' &&
-    host !== null &&
-    'getBoundingClientRect' in host &&
-    typeof host.getBoundingClientRect === 'function'
-  );
-}
 
 /**
  * A row that says how high it is: before its first paint where the platform can tell, so what is laid
@@ -43,9 +32,8 @@ export function MeasuredRow({
     say.current = onHeight;
   }, [onHeight]);
   useLayoutEffect(() => {
-    const host: unknown = row.current;
-    const height = isSized(host) ? host.getBoundingClientRect().height : 0;
-    if (height > 0) say.current(height);
+    const height = heightOfHost(row.current);
+    if (height !== null) say.current(height);
   }, []);
   return (
     <Animated.View

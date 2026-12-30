@@ -63,6 +63,8 @@ const UNSEEN: ViewStyle = { opacity: 0 };
 const LONGEST = 0.05;
 /** Seconds without a change after which the clock stops until the next scroll. */
 const QUIET = 0.4;
+/** Frames after which the first picture of the scene is on the screen. */
+const PAINTED = 3;
 const INNER = 0;
 const OUTER = 1;
 const EYE = 1400;
@@ -173,7 +175,7 @@ function Ground({
   }, [frame, which, height]);
   return (
     <Animated.View style={[COVER, drawn]}>
-      <LandingGround isWide width={stage.width} isEnd={which === 'endUp'}>
+      <LandingGround isWide width={stage.width} height={height} isEnd={which === 'endUp'}>
         <View style={{ height }} />
       </LandingGround>
     </Animated.View>
@@ -214,6 +216,8 @@ export type WideSceneProps = {
   rest: Wake;
   pointerRef: RefObject<Pointer>;
   office: HeroOfficeProps['office'];
+  /** Told once the scene is painted, and when it goes: until then something else stands over it. */
+  onShown: (isShown: boolean) => void;
   /** Told when this browser cannot draw the map of light, or stops being able to. */
   onLost: () => void;
 };
@@ -229,6 +233,7 @@ export function WideScene({
   pointerRef,
   office,
   onLost,
+  onShown,
 }: WideSceneProps): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
@@ -277,12 +282,38 @@ export function WideScene({
     show();
   }, [plan, stage, offset, show]);
 
+  // Its own time begins when it is seen, so the card leans from where it stood.
+  const isSeen = useRef(false);
+  useEffect(() => {
+    let frames = 0;
+    let asked = 0;
+    const wait = (): void => {
+      frames += 1;
+      if (frames < PAINTED) {
+        asked = requestAnimationFrame(wait);
+        return;
+      }
+      isSeen.current = true;
+      onShown(true);
+    };
+    asked = requestAnimationFrame(wait);
+    return () => {
+      cancelAnimationFrame(asked);
+      isSeen.current = false;
+      onShown(false);
+    };
+  }, [onShown]);
+
   useEffect(() => {
     let isGone = false;
     let before: number | null = null;
     let quiet = 0;
     const step = (now: number): void => {
       if (isGone) return;
+      if (!isSeen.current) {
+        requestAnimationFrame(step);
+        return;
+      }
       const dt = Math.min(Math.max(0, now - (before ?? now)) / 1000, LONGEST);
       before = now;
       const at = Math.max(0, offset.get() / stage.height);

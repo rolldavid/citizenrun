@@ -278,7 +278,7 @@ describe('SettingsProfileScreenView', () => {
   });
 
   it('a held bio says so under the bio field', () => {
-    const HELD = 'Your bio is being reviewed. Only you can see it for now.';
+    const HELD = "Your bio is being reviewed. Others can't see it yet.";
     const held = draw(fixtures.profileEditBioHeld);
     const line = within(held).getByText(HELD);
     const bio = screen.getByTestId('settings.profile-bio');

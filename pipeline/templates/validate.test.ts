@@ -590,17 +590,17 @@ describe('validateTemplateText', () => {
     expect(paths(text, zzContext())).toEqual([]);
   });
 
-  it('per_district: a by-district office may elect two to ten members per district', () => {
+  it('per_district: a by-district office may elect one to sixty members per district', () => {
     const withPerDistrict = (value: unknown) =>
       brokenZz((t) => {
         at(t, 'government_types', 1, 'offices', 0, 'seats').per_district = value;
       });
     expect(paths(withPerDistrict(1), zzContext())).toEqual([]);
     expect(paths(withPerDistrict(2), zzContext())).toEqual([]);
-    expect(paths(withPerDistrict(10), zzContext())).toEqual([]);
+    expect(paths(withPerDistrict(60), zzContext())).toEqual([]);
     const at0 = 'government_types.1.offices.0.seats.per_district';
     expect(paths(withPerDistrict(0), zzContext())).toEqual([at0]);
-    expect(paths(withPerDistrict(11), zzContext())).toEqual([at0]);
+    expect(paths(withPerDistrict(61), zzContext())).toEqual([at0]);
     expect(paths(withPerDistrict(1.5), zzContext())).toEqual([at0]);
   });
 
@@ -1136,5 +1136,28 @@ describe('validateTemplateText', () => {
       };
     });
     expect(paths(bad, zzContext())).toEqual(['government_types.1.offices.0.partisan.default']);
+  });
+
+  it('allows quote: null on partisan only when note is present', () => {
+    const ok = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        value: false,
+        source_url: 'https://example.gov/statutes/100',
+        quote: null,
+        citation: 'ZZ Stat. § 100',
+        note: 'Nonpartisan statutory default summarized from chapter 100.',
+      };
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const missingNote = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        value: false,
+        source_url: 'https://example.gov/statutes/100',
+        quote: null,
+        citation: 'ZZ Stat. § 100',
+      };
+    });
+    expect(paths(missingNote, zzContext())).toEqual(['government_types.1.offices.0.partisan.note']);
   });
 });

@@ -19,6 +19,10 @@ import {
   DE_SUSSEX_COUNCIL,
   readSussexCouncil,
 } from '../../../sources/state-local-rosters/de-sussex-council.ts';
+import {
+  DE_UDEL_MUNICIPAL,
+  readDeUdelMunicipal,
+} from '../../../sources/state-local-rosters/de-udel-municipal.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)],
@@ -29,6 +33,7 @@ export const READERS: readonly DirectoryReader[] = [
     DE_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
     (ctx) => readDeDemocraticStateExecutiveCommittee(ctx),
   ],
+  [DE_UDEL_MUNICIPAL.key, (ctx) => readDeUdelMunicipal(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

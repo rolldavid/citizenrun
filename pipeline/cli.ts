@@ -25,6 +25,8 @@ import {
 import type { BResult, LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
+import { toBoundaryCheckResult, verifyOfficeWatchBoundary } from './bundle/office-watch-check.ts';
+import type { VerifyOfficeWatchBoundaryInput } from './bundle/office-watch-check.ts';
 import {
   buildInventory,
   emptyCategoryCounts,
@@ -69,6 +71,12 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
+import {
+  failedYearEndEntries,
+  loadYearEndSaves,
+  lostYearEndEntries,
+  runYearEndSaves,
+} from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -93,10 +101,13 @@ import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './f
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import {
   CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+  EXA_MAX_DOLLARS_PER_RUN_MAX,
+  EXA_MAX_REQUESTS_PER_RUN_MAX,
   EnvError,
   loadEnv,
   nycLegistarToken,
   nyOpenLegKey,
+  missedSince,
 } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
@@ -118,6 +129,7 @@ import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
+import { weekOfGap } from './engine/missed.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
 import {
@@ -346,6 +358,14 @@ import {
   runMnTownshipFilingNotices,
 } from './sources/notice-portals.ts';
 import type { MnTownshipCensusUnit } from './sources/statutory-notices.ts';
+import {
+  AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS,
+  runArCountiesLocal,
+} from './sources/state-local-rosters/ar-counties-local.ts';
+import type {
+  ArCountiesLocalOptions,
+  ArCountiesLocalResult,
+} from './sources/state-local-rosters/ar-counties-local.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
@@ -409,10 +429,15 @@ import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import {
   WEEKLY_SWEEP_SHARD_COUNT,
+  executeWeeklySweepFanOut,
   parseKnownSweepAddressesCsv,
   parseNewSweepAddressesCsv,
-  selectWeeklySweepShard,
-} from './ops/collection/weekly-sweep.ts';
+  planWeeklySweepShard,
+} from './ops/weekly-sweep-fanout.ts';
+import type { SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
+import { planWeeklySweepEngineDispatch } from './ops/collection/weekly-sweep.ts';
+import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
+import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runProtectedPriorityPlan } from './ops/ops-recovery.ts';
 import {
@@ -422,6 +447,7 @@ import {
   scanTemplatesDirectory,
 } from './ops/law-watch.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { parseGapClasses, runExaPilot } from './ops/exa-pilot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
 import {
@@ -623,6 +649,8 @@ export type CliDeps = {
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
   /** `mn-filing-notices`: Minnesota township Census unit table unless loaded from the Census listing. */
   readonly mnTownshipCensusUnits?: (ctx: RunContext) => Promise<readonly MnTownshipCensusUnit[]>;
+  /** `ar-counties-local`: local runner for the 76 Arkansas county pages unless a test injects another. */
+  readonly arCountiesLocal?: (opts: ArCountiesLocalOptions) => Promise<ArCountiesLocalResult>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -1651,6 +1679,21 @@ const UNFINISHED_ONLY = 'unfinished-only';
 /** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
 const SWITCH_ON = '';
 
+/** The states due today, and on each day the crawl was missed. */
+async function dueCrawlStates(
+  ctx: RunContext,
+  chosen: readonly string[],
+): Promise<readonly string[]> {
+  const open = await openWindowStates(ctx);
+  const retry = await retryCrawlStates(ctx, chosen);
+  const due = new Set(
+    weekOfGap(missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }), ctx.now).flatMap((day) =>
+      dueStates(chosen, open, day, retry),
+    ),
+  );
+  return chosen.filter((state) => due.has(state));
+}
+
 /**
  * `crawl` (PIPE-crawl-extract): the selected states, or with `--due` the day's due states; with
  * `--plan-out` it writes them and crawls nothing, because `states(ctx)` cannot express the due rule.
@@ -1682,15 +1725,7 @@ function crawlCommand(): Command {
       const all = sortedStateCodes();
       const chosen =
         states === null || states === 'all' ? all : all.filter((c) => states.includes(c));
-      const selection =
-        due === undefined
-          ? chosen
-          : dueStates(
-              chosen,
-              await openWindowStates(ctx),
-              ctx.now,
-              await retryCrawlStates(ctx, chosen),
-            );
+      const selection = due === undefined ? chosen : await dueCrawlStates(ctx, chosen);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
         const ordered =
@@ -3796,6 +3831,81 @@ function mnFilingNoticesCommand(deps: CliDeps): Command {
   };
 }
 
+const AR_COUNTIES_LOCAL_USAGE =
+  'ar-counties-local [--county <slug,slug>] [--delay-ms <ms>] [--as-of <YYYY-MM-DD>] [--winners <path>] [--out <path>] [--dry-run] [--json]';
+
+/**
+ * `ar-counties-local`: one-command local runner for the 76 Arkansas county directory pages
+ * (`www.arcounties.org/county-search/` and all 75 county pages). Checks `robots.txt`, rate-limits
+ * requests, scrubs all contact data, and applies the end-date / turnover gate. Runs without cloud
+ * bucket environment variables so it can be executed directly from a local machine.
+ */
+function arCountiesLocalCommand(deps: CliDeps): Command {
+  return {
+    name: 'ar-counties-local',
+    usage: AR_COUNTIES_LOCAL_USAGE,
+    description:
+      'Fetch and parse the 76 Arkansas county row-officer and quorum court pages locally',
+    needsFetcher: () => false,
+    run() {
+      return Promise.resolve(0);
+    },
+    async runWithoutEnv(args) {
+      const allowed = new Set(['county', 'delay-ms', 'as-of', 'winners', 'out', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const asOf = args.flags.get('as-of') ?? new Date().toISOString().slice(0, 10);
+      if (!isDay(asOf)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const delayRaw = args.flags.get('delay-ms');
+      let delayMs = AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS;
+      if (delayRaw !== undefined) {
+        if (!/^\d+$/u.test(delayRaw)) {
+          console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+          return 2;
+        }
+        delayMs = Number(delayRaw);
+      }
+      const countyRaw = args.flags.get('county');
+      const countySlugs =
+        countyRaw !== undefined
+          ? countyRaw
+              .split(',')
+              .map((s) => s.trim().toLowerCase())
+              .filter((s) => s !== '')
+          : undefined;
+      if (countyRaw !== undefined && (countySlugs === undefined || countySlugs.length === 0)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const winnersPath = args.flags.get('winners') ?? null;
+      const outPath = args.flags.get('out') ?? null;
+      const runner = deps.arCountiesLocal ?? runArCountiesLocal;
+      const result = await runner({
+        today: asOf,
+        ...(countySlugs !== undefined ? { countySlugs } : {}),
+        delayMs,
+        dryRun: args.dryRun,
+        outPath,
+        winnersPath,
+      });
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `ar-counties-local as_of=${result.today} ok=${String(result.ok)} robots=${String(result.robotsAllowed)} pages=${String(result.pagesAttempted)} counties=${String(result.countiesParsed)} row_officers=${String(result.rowOfficers)} justices=${String(result.justicesOfThePeace)} renewed=${String(result.renewedCounties.length)} held_old=${String(result.heldCounties.length)} refused=${String(result.refused.length)} failed=${String(result.failed.length)} dropped_contact=${String(result.droppedContact)}`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
+
 const LOCAL_CYCLES = 'local-cycles';
 const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
 
@@ -4053,7 +4163,7 @@ const fieldReportsCommand: Command = {
   },
 };
 
-const FIELD_REPORTS_PULL_USAGE = 'field-reports pull --since-days <1..7> --out <dir> [--dry-run]';
+const FIELD_REPORTS_PULL_USAGE = 'field-reports pull --since-days <1..31> --out <dir> [--dry-run]';
 
 /**
  * `field-reports pull` (PIPE-promote): the valid rows of a deployed environment's field-report
@@ -4076,8 +4186,8 @@ const fieldReportsPullCommand: Command = {
     if (args.states !== null || [...args.flags.keys()].some((flag) => !known.includes(flag))) {
       return usageError('field-reports pull takes --since-days, --out and --dry-run only');
     }
-    if (!/^[1-7]$/.test(args.flags.get('since-days') ?? '')) {
-      return usageError('field-reports pull needs --since-days with a number from 1 to 7');
+    if (!/^([1-9]|[12]\d|3[01])$/.test(args.flags.get('since-days') ?? '')) {
+      return usageError('field-reports pull needs --since-days with a number from 1 to 31');
     }
     if (typeof folderFlag(args, 'out') !== 'string') {
       return usageError('field-reports pull needs --out <dir>');
@@ -7425,6 +7535,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     moneyLobbyingCommand(deps),
     promoteCommand(),
     weeklySweepCommand(),
+    engineDispatchCommand(),
+    exaPilotCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
@@ -7471,6 +7583,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     dailyPlanCommand(deps),
     adapterHealthCommand(deps),
     dailyExceptionReportCommand(deps),
+    officeWatchCheckCommand(),
     {
       // One time: the shared results sources' stored exports move under their states' keys.
       name: 'results-rekey',
@@ -7661,6 +7774,63 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     {
+      name: 'year-end-snapshots',
+      usage: 'year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        const entryRaw = args.flags.get('entry');
+        const forceFlag = args.flags.get('force');
+        const allowed = new Set(['entry', 'force']);
+        if (
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (forceFlag !== undefined && forceFlag !== SWITCH_ON)
+        ) {
+          console.error(
+            'usage: pnpm run pipeline year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+          );
+          return 2;
+        }
+        const onlyEntries =
+          entryRaw !== undefined && entryRaw !== ''
+            ? entryRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s !== '')
+            : null;
+        const entries = await loadYearEndSaves();
+        const outcomes = await runYearEndSaves(ctx, entries, {
+          states: args.states ?? 'all',
+          onlyEntries,
+          force: forceFlag === SWITCH_ON,
+          missedSince: missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }),
+        });
+        const saved = outcomes.filter((o) => o.result === 'saved').length;
+        const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
+        const refused = outcomes.filter(
+          (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
+        ).length;
+        const errors = outcomes.filter((o) => o.result === 'error').length;
+        const failedEntries = failedYearEndEntries(outcomes);
+        ctx.log.info('year_end_snapshots.done', {
+          parts: outcomes.length,
+          saved,
+          unchanged,
+          refused,
+          errors,
+          failedEntries,
+        });
+        const lostEntries = lostYearEndEntries(outcomes);
+        if (lostEntries.length > 0) {
+          console.error(`year-end-snapshots could not make up: ${lostEntries.join(', ')}`);
+        }
+        if (failedEntries.length > 0) {
+          console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
+          return 1;
+        }
+        return 0;
+      },
+    },
+    {
       name: 'reachability',
       usage: 'reachability --states <ST,ST|all> [--out <path>]',
       needsFetcher: () => true,
@@ -7766,6 +7936,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     lawWatchCommand,
     moFilingNoticesCommand(deps),
     mnFilingNoticesCommand(deps),
+    arCountiesLocalCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,
@@ -7791,6 +7962,8 @@ const OWN_SPENDING_ONLY = 'own-spending-only';
 const NOTICES = 'notices';
 /** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
 const FORCE = 'force';
+/** `exa-pilot --verify`: live CitizenRunBot verification of candidate URLs; no value (or =true|false). */
+const VERIFY = 'verify';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
@@ -8548,7 +8721,48 @@ function spikeFecSelftestCommand(): Command {
 }
 
 const WEEKLY_SWEEP_USAGE =
-  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>]';
+  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
+
+async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, 15_000);
+  try {
+    const res = await nodeTransport.send({
+      url,
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'user-agent': userAgent('0.1'),
+        accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+      },
+    });
+    let html = '';
+    if (res.status >= 200 && res.status < 300 && res.body !== null) {
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      const maxBytes = 2 * 1024 * 1024;
+      for await (const chunk of res.body) {
+        total += chunk.byteLength;
+        if (total > maxBytes) break;
+        chunks.push(chunk);
+      }
+      html = Buffer.concat(chunks).toString('utf8');
+    }
+    const contentType = res.headers.get('content-type');
+    return {
+      status: res.status,
+      html,
+      ...(contentType !== null ? { contentType } : {}),
+      accessRefused: res.status === 403 || res.status === 429,
+    };
+  } catch {
+    return { status: 0, html: '' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function weeklySweepCommand(): Command {
   return {
@@ -8556,11 +8770,14 @@ function weeklySweepCommand(): Command {
     usage: WEEKLY_SWEEP_USAGE,
     needsFetcher: () => false,
     run: () => Promise.resolve(0),
-    runWithoutEnv(args) {
+    async runWithoutEnv(args) {
       const inputPath = args.flags.get('input');
       const newInputPath = args.flags.get('new-input');
       const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
       const shardRaw = args.flags.get('shard');
+      const execute = args.flags.get('execute') === SWITCH_ON;
+      const limitRaw = args.flags.get('limit');
+      const limit = limitRaw === undefined ? 25 : Number.parseInt(limitRaw, 10);
       const shard =
         shardRaw === undefined
           ? new Date(`${day}T00:00:00.000Z`).getUTCDay()
@@ -8570,22 +8787,274 @@ function weeklySweepCommand(): Command {
         !existsSync(inputPath) ||
         !Number.isInteger(shard) ||
         shard < 0 ||
-        shard >= WEEKLY_SWEEP_SHARD_COUNT
+        shard >= WEEKLY_SWEEP_SHARD_COUNT ||
+        !Number.isInteger(limit) ||
+        limit < 1
       ) {
         console.error(`usage: pnpm run pipeline ${WEEKLY_SWEEP_USAGE}`);
+        return 2;
+      }
+      const knownIngest = parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8'), { day });
+      const newIngest =
+        newInputPath !== undefined && existsSync(newInputPath)
+          ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'), { day })
+          : null;
+      const allScopes = [...knownIngest.scopeLinks, ...(newIngest?.scopeLinks ?? [])].filter(
+        (scope) => args.states === null || args.states.includes(scope.state),
+      );
+      const needsStateId =
+        knownIngest.needsStateIdentification.length +
+        (newIngest?.needsStateIdentification.length ?? 0);
+      const splitMultiState =
+        knownIngest.splitMultiStateInputCount + (newIngest?.splitMultiStateInputCount ?? 0);
+      const excluded = knownIngest.excluded.length + (newIngest?.excluded.length ?? 0);
+
+      const plan = planWeeklySweepShard({ day, shard, scopeLinks: allScopes });
+      if (execute) {
+        const boundedJobs = plan.jobs.slice(0, limit);
+        const execResult = await executeWeeklySweepFanOut({
+          jobs: boundedJobs,
+          fetcher: boundedLiveSweepFetch,
+          checkedAt: new Date().toISOString(),
+        });
+        const verified = execResult.outcomes.filter((o) => o.matched).length;
+        console.log(
+          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(verified)} skipped_refused=${String(execResult.skippedRefusedHosts)}`,
+        );
+        return 0;
+      }
+      console.log(
+        `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)}`,
+      );
+      return 0;
+    },
+  };
+}
+
+const OFFICE_WATCH_CHECK_USAGE =
+  'office-watch-check --input <json> [--today <YYYY-MM-DD>] [--out <json>]';
+
+function officeWatchCheckCommand(): Command {
+  return {
+    name: 'office-watch-check',
+    usage: OFFICE_WATCH_CHECK_USAGE,
+    description:
+      'Verify office watch serving boundaries across evidence, placement, accepted edition, and page receipts.',
+    needsFetcher: () => false,
+    run: () => Promise.resolve(0),
+    runWithoutEnv(args) {
+      const inputPath = args.flags.get('input');
+      const outPath = args.flags.get('out');
+      if (inputPath === undefined || !existsSync(inputPath)) {
+        console.error(`usage: pnpm run pipeline ${OFFICE_WATCH_CHECK_USAGE}`);
         return Promise.resolve(2);
       }
-      const targets = [
-        ...parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8')),
-        ...(newInputPath !== undefined && existsSync(newInputPath)
-          ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'))
-          : []),
-      ].filter((t) => args.states === null || args.states.includes(t.state));
-      const plan = selectWeeklySweepShard({ day, shard, targets });
-      console.log(
-        `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} selected=${String(plan.selected.length)} total=${String(plan.totalInput)} excluded_static=${String(plan.excludedStatic)} deferred_turnover=${String(plan.deferredTurnover)}`,
-      );
+      let payload: VerifyOfficeWatchBoundaryInput;
+      try {
+        const raw = JSON.parse(
+          readFileSync(inputPath, 'utf8'),
+        ) as Partial<VerifyOfficeWatchBoundaryInput>;
+        const now = raw.now ?? new Date().toISOString();
+        const today = args.flags.get('today') ?? raw.today ?? now.slice(0, 10);
+        payload = {
+          ...raw,
+          now,
+          today,
+          records: raw.records ?? [],
+        };
+      } catch (error) {
+        const name = error instanceof Error ? error.name : 'Error';
+        console.error(`office-watch-check: invalid input (${name})`);
+        return Promise.resolve(2);
+      }
+      const report = verifyOfficeWatchBoundary(payload);
+      const check = toBoundaryCheckResult(report);
+      if (outPath !== undefined) {
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      }
+      console.log(`office-watch-check passed=${String(check.passed)} ${check.detail}`);
+      return Promise.resolve(check.passed ? 0 : 1);
+    },
+  };
+}
+
+const ENGINE_DISPATCH_USAGE =
+  'engine-dispatch [--watches <json>] [--site-health <json>] [--day <YYYY-MM-DD>] [--state <ST>] [--summary]';
+const ENGINE_DISPATCH_FLAGS = new Set([SUMMARY_SWITCH, 'watches', 'site-health', 'day']);
+
+function engineDispatchCommand(): Command {
+  return {
+    name: 'engine-dispatch',
+    usage: ENGINE_DISPATCH_USAGE,
+    description:
+      'Plan daily self-updating engine dispatches, fallback promotions, and post-turnover checks.',
+    needsFetcher: () => false,
+    run: () => Promise.resolve(0),
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !ENGINE_DISPATCH_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const watchesPath =
+        args.flags.get('watches') ?? join(repoRoot(), 'pipeline-state', 'engine-watches.json');
+      let watches: ReturnType<typeof OfficeSpineWatchSchema.parse>[] = [];
+      if (existsSync(watchesPath)) {
+        try {
+          const parsed: unknown = JSON.parse(readFileSync(watchesPath, 'utf8'));
+          watches = z.array(OfficeSpineWatchSchema).parse(parsed);
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid watches input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      } else if (args.flags.has('watches')) {
+        console.error(`engine-dispatch: watches file not found: ${watchesPath}`);
+        return Promise.resolve(2);
+      }
+      if (args.states !== null) {
+        const stateSet = new Set(args.states);
+        watches = watches.filter((w) => stateSet.has(w.state));
+      }
+      const siteHealthPath = args.flags.get('site-health');
+      let siteHealth: SiteHealthSnapshot | null = null;
+      if (siteHealthPath !== undefined) {
+        if (!existsSync(siteHealthPath)) {
+          console.error(`engine-dispatch: site-health file not found: ${siteHealthPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          siteHealth = JSON.parse(readFileSync(siteHealthPath, 'utf8')) as SiteHealthSnapshot;
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid site-health input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+      const plan = planWeeklySweepEngineDispatch({ watches, siteHealth, today: day });
+      if (summaryFlag !== undefined) {
+        const s = plan.summary;
+        console.log(
+          `engine-dispatch day=${plan.day} offices=${String(s.total_offices)} dispatches=${String(s.total_dispatches)} fallbacks=${String(s.promoted_fallbacks)} recovery=${String(s.site_health_recoveries)} turnover_due=${String(s.post_turnover_checks_due_today)} latch_recoveries=${String(s.gap_latch_recoveries)}`,
+        );
+      } else {
+        console.log(JSON.stringify(plan, null, 2));
+      }
       return Promise.resolve(0);
+    },
+  };
+}
+
+const EXA_PILOT_USAGE =
+  'exa-pilot [--dry-run] [--state <ST,ST|all>] [--gap-classes <list|all>] [--max-requests <n>] [--max-dollars <usd>] [--verify]';
+const EXA_PILOT_FLAGS: ReadonlySet<string> = new Set([
+  'gap-classes',
+  'max-requests',
+  'max-dollars',
+  VERIFY,
+]);
+
+function parseExaPilotArgs(args: ParsedArgs):
+  | {
+      readonly ok: true;
+      readonly states: readonly string[] | 'all';
+      readonly gapClasses: ReturnType<typeof parseGapClasses>;
+      readonly maxRequests: number | undefined;
+      readonly maxDollars: number | undefined;
+      readonly verifyLive: boolean;
+    }
+  | { readonly ok: false } {
+  for (const key of args.flags.keys()) {
+    if (!EXA_PILOT_FLAGS.has(key)) return { ok: false };
+  }
+  const gapClasses = parseGapClasses(args.flags.get('gap-classes'));
+  if (gapClasses === null) return { ok: false };
+
+  let maxRequests: number | undefined;
+  const maxReqRaw = args.flags.get('max-requests');
+  if (maxReqRaw !== undefined) {
+    if (!/^\d{1,3}$/.test(maxReqRaw)) return { ok: false };
+    maxRequests = Number(maxReqRaw);
+    if (maxRequests > EXA_MAX_REQUESTS_PER_RUN_MAX) return { ok: false };
+  }
+
+  let maxDollars: number | undefined;
+  const maxUsdRaw = args.flags.get('max-dollars');
+  if (maxUsdRaw !== undefined) {
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(maxUsdRaw)) return { ok: false };
+    maxDollars = Number(maxUsdRaw);
+    if (maxDollars > EXA_MAX_DOLLARS_PER_RUN_MAX) return { ok: false };
+  }
+
+  const verifyRaw = args.flags.get(VERIFY);
+  let verifyLive = false;
+  if (verifyRaw === SWITCH_ON || verifyRaw === 'true') {
+    verifyLive = true;
+  } else if (verifyRaw === undefined || verifyRaw === 'false') {
+    verifyLive = false;
+  } else {
+    return { ok: false };
+  }
+
+  return {
+    ok: true,
+    states: args.states ?? 'all',
+    gapClasses,
+    maxRequests,
+    maxDollars,
+    verifyLive,
+  };
+}
+
+function exaPilotCommand(): Command {
+  return {
+    name: 'exa-pilot',
+    usage: EXA_PILOT_USAGE,
+    needsFetcher(args) {
+      const parsed = parseExaPilotArgs(args);
+      return !args.dryRun && parsed.ok && parsed.verifyLive;
+    },
+    beforeEnv(args) {
+      if (!parseExaPilotArgs(args).ok) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = parseExaPilotArgs(args);
+      if (!parsed.ok || parsed.gapClasses === null) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return 2;
+      }
+      const outcome = await runExaPilot(ctx, {
+        states: parsed.states,
+        gapClasses: parsed.gapClasses,
+        ...(parsed.maxRequests !== undefined ? { maxRequests: parsed.maxRequests } : {}),
+        ...(parsed.maxDollars !== undefined ? { maxDollars: parsed.maxDollars } : {}),
+        verifyLive: parsed.verifyLive,
+        dryRun: args.dryRun,
+        fetcher,
+      });
+      console.log(outcome.markdown.trimEnd());
+      if (ctx.env.GITHUB_STEP_SUMMARY) {
+        try {
+          appendFileSync(ctx.env.GITHUB_STEP_SUMMARY, `${outcome.markdown}\n`);
+        } catch {
+          // Summary write failure never replaces the command's own result.
+        }
+      }
+      return 0;
     },
   };
 }
@@ -8866,7 +9335,8 @@ export async function main(
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
   const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
-  const reconcileSwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, RECONCILE);
+  const verifySwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, VERIFY);
+  const reconcileSwitch = verifySwitch === null ? null : takeSwitch(verifySwitch.argv, RECONCILE);
   const unfinishedOnlySwitch =
     reconcileSwitch === null ? null : takeSwitch(reconcileSwitch.argv, UNFINISHED_ONLY);
   const replayState =
@@ -8908,6 +9378,7 @@ export async function main(
     artifactAll === null ||
     packAll === null ||
     forceSwitch === null ||
+    verifySwitch === null ||
     reconcileSwitch === null ||
     unfinishedOnlySwitch === null ||
     replayState === null
@@ -8979,6 +9450,7 @@ export async function main(
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
       [forceSwitch.on, FORCE],
+      [verifySwitch.on, VERIFY],
       [reconcileSwitch.on, RECONCILE],
       [unfinishedOnlySwitch.on, UNFINISHED_ONLY],
     ] as const) {

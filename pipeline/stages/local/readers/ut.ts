@@ -17,9 +17,17 @@ import {
   readUtUsaSheriffs,
 } from '../../../sources/state-local-rosters/ut-usa-sheriffs.ts';
 import {
+  UT_UAC_COUNTY_DIRECTORY,
+  readUtUacCountyDirectory,
+} from '../../../sources/state-local-rosters/ut-uac-county-directory.ts';
+import {
   UT_DEMOCRATIC_COUNTY_OFFICERS,
   readUtDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/ut-party-batch1.ts';
+import {
+  UT_UAC_COUNTIES,
+  readUtUacCounties,
+} from '../../../sources/state-local-rosters/ut-uac-counties.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -28,6 +36,8 @@ export const READERS: readonly DirectoryReader[] = [
   [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
   [UT_DEMOCRATIC_COUNTY_OFFICERS.key, readUtDemocraticCountyOfficers],
   [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
+  [UT_UAC_COUNTIES.key, (ctx) => readUtUacCounties(ctx)],
+  [UT_UAC_COUNTY_DIRECTORY.key, readUtUacCountyDirectory],
 ];
 
 export const GATED_READERS: readonly string[] = [];

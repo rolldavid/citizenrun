@@ -5,3 +5,8 @@ export interface FirstView {
    */
   partRead(): string | null;
 }
+
+export interface ShownCardProps {
+  /** The width of the window now: the card is kept only in the window it was drawn in. */
+  windowWidth: number;
+}

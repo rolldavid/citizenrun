@@ -288,7 +288,6 @@ const LOCAL_VOTE_SOURCES = [
 
 const FORBIDDEN_PLATFORM_SOURCES = [
   { id: 'boarddocs', hosts: ['go.boarddocs.com', 'boarddocs.com'] },
-  { id: 'civicclerk-portal', hosts: ['www.civicclerk.com', 'portal.civicclerk.com'] },
 ] as const;
 
 /** The meeting platforms beyond Legistar whose terms allow reading, with a client host each serves. */
@@ -343,7 +342,7 @@ describe('the local vote sources', () => {
     expect(minutes?.hosts).toBeUndefined();
   });
 
-  it('BoardDocs and the CivicClerk portals stay forbidden while CivicWeb and Municode Meetings are unblocked', async () => {
+  it('BoardDocs stays forbidden while CivicClerk portals, CivicWeb and Municode Meetings are unblocked', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const want of FORBIDDEN_PLATFORM_SOURCES) {
@@ -359,7 +358,7 @@ describe('the local vote sources', () => {
         expect(rules.forbiddenHosts, host).toContain(host);
       }
     }
-    for (const unblockedId of ['civicweb', 'municode-meetings']) {
+    for (const unblockedId of ['civicclerk-portal', 'civicweb', 'municode-meetings']) {
       const entry = sources.find((candidate) => candidate.id === unblockedId);
       expect(entry?.forbidden, unblockedId).toBe(false);
     }
@@ -462,19 +461,20 @@ describe('the donor category sources', () => {
     expect(cadence('fec-rss')).toBe('daily');
   });
 
-  it('keeps Georgia GMA and Nebraska LONM switched off and forbidden at the host level', async () => {
+  it('keeps Georgia GMA, Nebraska LONM, and CivicClerk portals unblocked and readable', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const [id, hosts] of [
-      ['ga-gma-cities', ['www.gacities.com', 'gacities.com', 'gmanet.com', 'www.gmanet.com']],
-      ['ne-lonm-municipal-websites', ['www.lonm.org', 'lonm.org']],
+      ['ga-gma-cities', ['www.gacities.com']],
+      ['ne-lonm-municipal-websites', ['www.lonm.org']],
+      ['civicclerk-portal', ['www.civicclerk.com', 'fixture.portal.civicclerk.com']],
     ] as const) {
       const entry = sources.find((candidate) => candidate.id === id);
       expect(entry, id).toBeDefined();
-      expect(entry?.forbidden, id).toBe(true);
-      expect(entry !== undefined && isReadSource(entry), id).toBe(false);
+      expect(entry?.forbidden, id).toBe(false);
+      expect(entry !== undefined && isReadSource(entry), id).toBe(true);
       for (const host of hosts) {
-        expect(isForbiddenHost(host, rules), `${id} ${host}`).toBe(true);
+        expect(isForbiddenHost(host, rules), `${id} ${host}`).toBe(false);
       }
     }
 

@@ -80,6 +80,7 @@ import {
   IRS990_DATASET,
   IrsIndexHeaderError,
   fetchReturns,
+  irs990IndexYears,
   latestReturns,
   loadIndex,
   parseCoopReturn,
@@ -932,7 +933,7 @@ type National = {
 };
 
 type Returns = {
-  /** Per EIN the newest index row and its year, from the 2026 index and then the 2025 one. */
+  /** Per EIN the newest index row and its year, scanning this year and the two prior years. */
   readonly rows: ReadonlyMap<string, { row: IndexRow; year: IndexYear }>;
   readonly files: ReadonlyMap<
     string,
@@ -966,6 +967,98 @@ function failed(name: string, detail: string): StageResult {
 
 function unavailableCheck(error: DatasetUnavailableError): { name: string; detail: string } {
   return { name: `dataset_unavailable:${error.dataset}`, detail: error.reason };
+}
+
+/**
+ * Loads IRS Form 990 index rows and XML returns for `eins` across `irs990IndexYears(ctx.today)`
+ * (current year and two prior years). Tolerates a missing newest year's index (e.g. on Jan 1
+ * before the IRS publishes that year's index) with a warning and continues to older years.
+ */
+export async function loadCoopIrs990Returns(
+  ctx: RunContext,
+  eins: ReadonlySet<string>,
+): Promise<Returns> {
+  const rows = new Map<string, { row: IndexRow; year: IndexYear }>();
+  const files = new Map<
+    string,
+    { year: IndexYear; xml: string; retrievedAt: string; batch: string }
+  >();
+  const unavailable = new Set<string>();
+  const years = new Set<IndexYear>();
+  if (eins.size === 0) {
+    return { rows, files, unavailableBatches: unavailable, years, failure: null };
+  }
+  try {
+    let remaining = new Set(eins);
+    const requestedYears = irs990IndexYears(ctx.today);
+    ctx.log.info('s02_coops.irs_index_years', { years: requestedYears });
+    let lastUnavailable: DatasetUnavailableError | null = null;
+    let loadedAnyIndex = false;
+    for (const [idx, year] of requestedYears.entries()) {
+      if (remaining.size === 0) break;
+      let index: Awaited<ReturnType<typeof loadIndex>>;
+      try {
+        index = await loadIndex(ctx, year);
+      } catch (error) {
+        if (error instanceof DatasetUnavailableError) {
+          lastUnavailable = error;
+          if (idx === 0) {
+            ctx.log.warn('s02_coops.irs_index_missing', {
+              year,
+              reason: error.reason,
+            });
+            continue;
+          }
+        }
+        throw error;
+      }
+      loadedAnyIndex = true;
+      years.add(year);
+      const latest = latestReturns(await index.rows(remaining));
+      for (const [ein, row] of latest) rows.set(ein, { row, year });
+      const fetched = await fetchReturns(ctx, year, [...latest.values()]);
+      for (const [objectId, file] of fetched.returns) {
+        files.set(objectId, {
+          year,
+          xml: file.xml,
+          retrievedAt: file.retrievedAt,
+          batch: file.batch,
+        });
+      }
+      for (const batch of fetched.batchUnavailable) unavailable.add(`${String(year)}/${batch}`);
+      remaining = new Set([...remaining].filter((ein) => !latest.has(ein)));
+    }
+    if (!loadedAnyIndex && lastUnavailable !== null) {
+      return {
+        rows,
+        files,
+        unavailableBatches: unavailable,
+        years,
+        failure: unavailableCheck(lastUnavailable),
+      };
+    }
+  } catch (error) {
+    if (error instanceof IrsIndexHeaderError) {
+      return {
+        rows,
+        files,
+        unavailableBatches: unavailable,
+        years,
+        failure: { name: 'irs_index_header', detail: 'header' },
+      };
+    }
+    if (error instanceof DatasetUnavailableError) {
+      return {
+        rows,
+        files,
+        unavailableBatches: unavailable,
+        years,
+        failure: unavailableCheck(error),
+      };
+    }
+    throw error;
+  }
+  return { rows, files, unavailableBatches: unavailable, years, failure: null };
 }
 
 /** Stage 2's co-op module over the given county attribute reader (the national TIGER county layer by default). */
@@ -1086,58 +1179,7 @@ export function makeS02Coops(deps: S02CoopsDeps): StageModule {
         }
       }
     }
-    const rows = new Map<string, { row: IndexRow; year: IndexYear }>();
-    const files = new Map<
-      string,
-      { year: IndexYear; xml: string; retrievedAt: string; batch: string }
-    >();
-    const unavailable = new Set<string>();
-    const years = new Set<IndexYear>();
-    if (eins.size === 0) {
-      return { rows, files, unavailableBatches: unavailable, years, failure: null };
-    }
-    try {
-      let remaining = new Set(eins);
-      for (const year of [2026, 2025] as const) {
-        if (remaining.size === 0) break;
-        const index = await loadIndex(ctx, year);
-        years.add(year);
-        const latest = latestReturns(await index.rows(remaining));
-        for (const [ein, row] of latest) rows.set(ein, { row, year });
-        const fetched = await fetchReturns(ctx, year, [...latest.values()]);
-        for (const [objectId, file] of fetched.returns) {
-          files.set(objectId, {
-            year,
-            xml: file.xml,
-            retrievedAt: file.retrievedAt,
-            batch: file.batch,
-          });
-        }
-        for (const batch of fetched.batchUnavailable) unavailable.add(`${String(year)}/${batch}`);
-        remaining = new Set([...remaining].filter((ein) => !latest.has(ein)));
-      }
-    } catch (error) {
-      if (error instanceof IrsIndexHeaderError) {
-        return {
-          rows,
-          files,
-          unavailableBatches: unavailable,
-          years,
-          failure: { name: 'irs_index_header', detail: 'header' },
-        };
-      }
-      if (error instanceof DatasetUnavailableError) {
-        return {
-          rows,
-          files,
-          unavailableBatches: unavailable,
-          years,
-          failure: unavailableCheck(error),
-        };
-      }
-      throw error;
-    }
-    return { rows, files, unavailableBatches: unavailable, years, failure: null };
+    return loadCoopIrs990Returns(ctx, eins);
   };
 
   /** Every stage 1 county of the state: its district key, population, zone and geometry (without lookup WKB). */

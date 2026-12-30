@@ -13,6 +13,7 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
 import { dataDir } from '../../lib/paths.ts';
+import { PIPELINE_STATES } from '../../lib/states.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
@@ -1143,10 +1144,11 @@ describe('mergeCycles', () => {
     ).toEqual([['2028-04-04', 'general']]);
   });
 
-  it('validates all committed data/local-cycles/*.yaml files with zero duplicate seats, zero communityimpact.com, and key city dates verified', async () => {
+  it('validates all 51 committed data/local-cycles/*.yaml files with zero duplicate seats, zero communityimpact.com, and key city dates verified', async () => {
     const dir = join(dataDir(), 'local-cycles');
     const files = (await readdir(dir)).filter((f) => f.endsWith('.yaml')).sort();
-    expect(files.length).toBeGreaterThanOrEqual(31);
+    const expectedFiles = PIPELINE_STATES.map((s) => `${s.code.toLowerCase()}.yaml`).sort();
+    expect(files).toEqual(expectedFiles);
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -1171,7 +1173,39 @@ describe('mergeCycles', () => {
         ).toBe(false);
       }
     }
-    expect(total).toBe(954);
+    expect(total).toBe(1064);
+
+    // Spot-check all 20 newly covered jurisdictions (51/51 nationwide local-cycles coverage).
+    const newStates = [
+      ['AK', '2027-10-05'],
+      ['AL', '2029-08-28'],
+      ['CT', '2027-11-02'],
+      ['DC', '2028-11-07'],
+      ['GA', '2027-11-02'],
+      ['HI', '2028-11-07'],
+      ['IA', '2027-11-02'],
+      ['IN', '2027-11-02'],
+      ['LA', '2029-06-02'],
+      ['MI', '2027-11-02'],
+      ['MN', '2027-03-09'],
+      ['MS', '2029-06-05'],
+      ['MT', '2027-05-04'],
+      ['NC', '2027-11-02'],
+      ['ND', '2028-06-13'],
+      ['NH', '2027-03-09'],
+      ['NJ', '2027-11-02'],
+      ['PA', '2027-11-02'],
+      ['RI', '2028-11-07'],
+      ['VT', '2027-03-02'],
+    ] as const;
+    for (const [st, expectedDate] of newStates) {
+      const rows = byState.get(st) ?? [];
+      expect(rows.length, st).toBeGreaterThanOrEqual(4);
+      expect(
+        rows.some((r) => r.election_date === expectedDate),
+        `${st} missing ${expectedDate}`,
+      ).toBe(true);
+    }
 
     // Jacksonville FL (2027-03-09 + 2027-05-18 runoff) and Tampa FL (2027-03-02 + 2027-04-27 runoff).
     const fl = byState.get('FL') ?? [];

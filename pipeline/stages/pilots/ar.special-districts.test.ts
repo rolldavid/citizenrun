@@ -236,10 +236,14 @@ describe('Arkansas special districts', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The conservation directors' schedule returns no contest, and placeholders have no schedule:
-    // no unit of the family gets an election.
+    // Carroll County Conservation District votes on Tuesday, March 2, 2027 under Act 690 of 2023.
+    expect(
+      officesOf(main, CARROLL_CONSERVATION)
+        .flatMap((o) => electionsOf(main, o.slug))
+        .map((e) => [e.election_date, e.kind, e.party]),
+    ).toEqual([['2027-03-02', 'general', null]]);
+    // Regional water districts, appointed districts, and unclassified placeholders have no election.
     const keys = [
-      CARROLL_CONSERVATION,
       CONWAY_REGIONAL_WATER,
       CONWAY_LEVEE,
       NORTH_PULASKI_FIRE,

@@ -67,6 +67,7 @@ export const JOB_NAMES = [
   'data-ops.ingest',
   'data-ops.save-copy',
   'data-ops.digest',
+  'data-engine.sync',
   // m15
   'records.poll',
   'records.load',
@@ -148,6 +149,7 @@ export const JOB_POLICIES = {
   'data-ops.ingest': 'stately',
   'data-ops.save-copy': 'standard',
   'data-ops.digest': 'stately',
+  'data-engine.sync': 'stately',
   'records.poll': 'singleton',
   'records.load': 'singleton',
   'record-notices.send': 'singleton',
@@ -772,6 +774,7 @@ export const JOB_PAYLOADS = {
   // An owner upload that E-ADM-67 completed, by its id.
   'data-ops.save-copy': z.object({ uploadId: Id }).strict(),
   'data-ops.digest': Empty,
+  'data-engine.sync': Empty,
   'records.poll': Empty,
   'records.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   // A notice run E-RADM-12 started: the private list's run id, and the body of a go-live run.

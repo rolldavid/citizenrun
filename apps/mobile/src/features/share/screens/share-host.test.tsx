@@ -2,7 +2,7 @@ import type { SharePreview } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setSessionPresence } from '@/lib/session-state';
+import { setSessionCheckFailed, setSessionPresence } from '@/lib/session-state';
 import { hideShareWindow, openShare, sharesOpen, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -21,8 +21,8 @@ vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/i
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
-const account = vi.hoisted(() => ({ me: null as object | null }));
-vi.mock('@/features/system', () => ({ useMe: () => ({ me: account.me }) }));
+const account = vi.hoisted(() => ({ me: null as object | null, unanswered: false }));
+vi.mock('@/features/system', () => ({ useMe: () => ({ ...account }) }));
 
 const PREVIEW: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };
 
@@ -92,5 +92,47 @@ describe('whether sharing is open', () => {
       </WithTestClient>,
     );
     expect(sharesOpen()).toBe(false);
+  });
+});
+
+describe('a press while the page still asks who is here', () => {
+  it("goes a visitor's way once that question gets no answer", () => {
+    act(() => {
+      showSharesOpen(null);
+      setSessionPresence('unknown');
+    });
+    const otherwise = vi.fn();
+    openShare({ type: 'office', key: sharedOffice.key }, otherwise);
+    expect(otherwise).not.toHaveBeenCalled();
+    act(() => {
+      setSessionCheckFailed(true);
+    });
+    expect(otherwise).toHaveBeenCalledTimes(1);
+    act(() => {
+      setSessionCheckFailed(false);
+    });
+  });
+
+  it("goes a visitor's way on a phone that is signed in, once its account does not answer", () => {
+    act(() => {
+      showSharesOpen(null);
+    });
+    cleanup();
+    const drawn = renderWithProviders(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    const otherwise = vi.fn();
+    openShare({ type: 'office', key: sharedOffice.key }, otherwise);
+    expect(otherwise).not.toHaveBeenCalled();
+    account.unanswered = true;
+    drawn.rerender(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    account.unanswered = false;
+    expect(otherwise).toHaveBeenCalledTimes(1);
   });
 });

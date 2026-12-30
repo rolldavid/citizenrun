@@ -32,6 +32,8 @@ export type WidePlan = {
   places: readonly WidePlace[];
   /** The number of the last step in `places`. */
   last: number;
+  /** Where each place begins in the scroll. */
+  starts: readonly number[];
   /** Where the end stands. */
   end: number;
   /** The place in the story that each place in the scroll leads to. */
@@ -39,11 +41,24 @@ export type WidePlan = {
   cameras: readonly { at: number; view: Camera }[];
 };
 
-const STEP = 1.5;
-/** Where the step of this number begins. */
-export function startOf(index: number): number {
-  return 1 + STEP * (index - 1);
-}
+/**
+ * How long each step stands in the scroll: the longer, the more it does by itself, so each goes on
+ * after about the same small rest (story.test.ts).
+ */
+const LENGTH: Readonly<Record<WidePlace, number>> = {
+  0: 1,
+  1: 1.3,
+  2: 0.9,
+  3: 0.7,
+  4: 1.05,
+  5: 0.93,
+  6: 0,
+};
+/** The way to the end: its ground comes up with the scroll. */
+const TO_END = 0.52;
+/** The way into a step begins this much before it, and has ended this much after. */
+const LEAD = 0.6;
+const PAST = 0.1;
 
 const FAR: Camera = {
   x: 985,
@@ -190,20 +205,26 @@ export function widePlanOf(open: LandingOpen): WidePlan {
   if (steps.includes('activity')) places.push(5);
   places.push(6);
   const last = places.length - 2;
-  const end = startOf(last + 1);
+  const starts = [0];
+  let start = 0;
+  places.slice(0, -1).forEach((place, index) => {
+    start += LENGTH[place] + (index === last ? TO_END : 0);
+    starts.push(start);
+  });
+  const end = start;
   const marks: Mark[] = [
     [0, 0],
     [0.95, 0.5],
     [1.35, 1],
   ];
-  for (let index = 2; index <= last; index += 1) {
-    marks.push([startOf(index) - 0.72, index - 1], [startOf(index) + 0.12, index]);
-  }
+  starts.slice(2, -1).forEach((at, index) => {
+    marks.push([at - LEAD, index + 1], [at + PAST, index + 2]);
+  });
   marks.push([end - 0.98, last], [end - 0.06, last + 1]);
   const cameras = places.flatMap((place, index) =>
     INTO[place].map(({ share, view }) => ({ at: Math.max(0, index - 1 + share), view })),
   );
-  return { places, last, end, marks, cameras };
+  return { places, last, starts, end, marks, cameras };
 }
 
 /** The same places as the upright scene names them, so a window that changes its form keeps the step. */
@@ -211,10 +232,10 @@ export function wideRouteOf(plan: WidePlan): Route {
   const names = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 7 } as const;
   return {
     places: plan.places.map((place) => names[place]),
-    stops: plan.places.map((_, index) =>
-      index === 0 ? 0 : index === 1 ? 1.35 : index > plan.last ? plan.end : startOf(index) + 0.05,
+    stops: plan.starts.map((start, index) =>
+      index === 0 ? 0 : index === 1 ? 1.35 : index > plan.last ? plan.end : start + 0.05,
     ),
-    edges: plan.places.slice(1).map((_, index) => startOf(index + 1) - 0.3),
+    edges: plan.starts.slice(1).map((start) => start - 0.3),
     length: plan.end,
   };
 }

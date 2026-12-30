@@ -217,7 +217,12 @@ special_districts:
         retention: null
         schedule: ri_district_western_coventry
         track_set: ri_district_western_coventry
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.wcfd.net/'
+          quote: null
+          citation: 'Western Coventry Fire District, Official District Notice (Nov. 15, 2026)'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true
@@ -280,7 +285,12 @@ special_districts:
         retention: null
         schedule: ri_district_richmond_carolina
         track_set: ri_district_richmond_carolina
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.rcfd.org/content/board/'
+          quote: null
+          citation: 'Richmond-Carolina Fire District Board of Directors (three-year staggered terms)'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true
@@ -408,7 +418,12 @@ special_districts:
         retention: null
         schedule: ri_district_charlestown_fire
         track_set: ri_district_charlestown_fire
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.charlestownfd.org/board-of-engineers'
+          quote: null
+          citation: 'Charlestown Fire District Charter, § 4'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true

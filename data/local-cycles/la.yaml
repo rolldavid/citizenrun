@@ -1,0 +1,49 @@
+# Verified statutory local election cycles for LA (La. R.S. 18:402(B)(1)(b), (C)(2)(b)).
+- state: LA
+  unit_key: census:166038
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-06-02
+  status: held
+  citation: R.S. 18:402(D)(1)(b)
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81545
+  quote: There shall be a spring election held on the sixth Saturday after the third Saturday in April which shall be a general election for municipal and ward officers elected in the spring of a nongubernatorial election year.
+  read_on: 2026-12-30
+- state: LA
+  unit_key: census:127813
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-06-02
+  status: held
+  citation: R.S. 18:402(D)(1)(b)
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81545
+  quote: There shall be a spring election held on the sixth Saturday after the third Saturday in April which shall be a general election for municipal and ward officers elected in the spring of a nongubernatorial election year.
+  read_on: 2026-12-30
+- state: LA
+  unit_key: census:193422
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-06-01
+  status: held
+  citation: R.S. 18:402(C)(1)(b)
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81545
+  quote: In the spring of a nonpresidential congressional election year, there shall be an election held on the sixth Saturday after the third Saturday in April which shall be a general election for municipal and ward officers and, if necessary, a second party primary for candidates in a party primary election for a party primary office to be elected that year.
+  read_on: 2026-12-30
+- state: LA
+  unit_key: census:204581
+  office_type_id: county-commission
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-12-14
+  status: held
+  citation: R.S. 18:402(C)(2)(b)
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81545
+  quote: There shall be a fall general election held on the sixth Saturday after the first Tuesday after the first Monday in November of a congressional election year.
+  read_on: 2026-12-30

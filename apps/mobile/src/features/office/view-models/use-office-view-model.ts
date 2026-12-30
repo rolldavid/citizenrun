@@ -1,5 +1,6 @@
 import { useMapStyle } from '../data/use-map-style';
 import type { OfficeDetail, PublicDeclarationView, TFunction } from '@citizenrun/shared';
+import { officeAt } from '@citizenrun/shared/pages/office-run';
 import { useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
@@ -17,7 +18,8 @@ import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
-import { officeSignUpSubject } from '../components/office-page-loader';
+import { officeSignUpSubject, useOfficePage } from '../components/office-page-loader';
+import { OFFICE_TEST_IDS } from '../components/office-test-ids';
 import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
@@ -30,7 +32,6 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { officeAt } from './office-answer';
 import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
 /** The page's own menu: Share alone. */
@@ -180,29 +181,22 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       }
       // The office's image with its page link (D-541).
       const share = (): void => {
-        if (
-          openShare({
-            type: 'office',
-            key: detail.id,
-            path: `/office/${detail.slug}`,
-          })
-        ) {
-          return;
-        }
-        openShareMenu(
-          {
-            kind: 'office',
-            officeId: detail.id,
-            url: publicPageUrl(`/office/${detail.slug}`),
-            title: detail.title,
-            locale: getI18n().language,
-          },
-          {
-            extras: {
-              sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+        openShare({ type: 'office', key: detail.id, path: `/office/${detail.slug}` }, () => {
+          openShareMenu(
+            {
+              kind: 'office',
+              officeId: detail.id,
+              url: publicPageUrl(`/office/${detail.slug}`),
+              title: detail.title,
+              locale: getI18n().language,
             },
-          },
-        );
+            {
+              extras: {
+                sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+              },
+            },
+          );
+        });
       };
       return {
         office: detail,
@@ -235,10 +229,13 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     // The page's placeholder is shown while its request runs.
     vm = { ...view, data: view.data, refreshing: view.refreshing || office.isPlaceholderData };
   }
+  // The server's view stands until what draws the page is here: loading blocks never replace it.
+  const page = useOfficePage();
   usePublicHeroRemoval({
     tookPageData: answer !== null,
     chromeShown: publicPage !== null,
-    ready: vm.status === 'ready',
+    ...(page.parts === null ? {} : { list: OFFICE_TEST_IDS.screen }),
+    ready: vm.status === 'ready' && (page.parts !== null || page.failed),
   });
   return vm;
 }

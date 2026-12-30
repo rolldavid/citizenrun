@@ -20,7 +20,7 @@ vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 describe('AudienceStrip', () => {
   it.each([
     ['any_member_signed_in', 'Anyone signed in can join.'],
-    ['invited_members', 'Only the people in this group can read it.'],
+    ['invited_members', 'Everyone in this group can read it.'],
   ] as const)('says who reads as the room itself says it (%s)', async (audience, words) => {
     // The way to the record says nothing about who reads.
     for (const recordHref of [null, '/office/zz-example'] as const) {

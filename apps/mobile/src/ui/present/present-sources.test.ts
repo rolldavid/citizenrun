@@ -3,7 +3,8 @@ import type { FieldMeta, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
-import { presentSources, sourceDomain, sourceLine } from './present-sources';
+import { sourceDomain } from '@citizenrun/shared/pages/source-domain';
+import { presentSources, sourceLine } from './present-sources';
 
 // The typed t accepts catalog keys only; the presenter passes each key as a plain string.
 const t = createI18n().getFixedT('en') as unknown as TFunction;

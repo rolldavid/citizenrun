@@ -3,6 +3,7 @@
 import {
   ThumbnailCanvas,
   buildOfficeThumb,
+  filedVoteText,
   nextVoteText,
   openSeatText,
   orderValueText,
@@ -89,8 +90,6 @@ export function presentKind(kind: ExploreKind, t: TFunction): string {
       return t('explore:filters.showOffices');
     case 'candidate':
       return t('explore:filters.showCandidates');
-    case 'post':
-      return t('explore:filters.showPosts');
     default:
       return assertNever(kind);
   }
@@ -334,7 +333,7 @@ export function presentExploreCell(
   };
   const value = rowOrderValue(office, sort, t, ctx);
   const alt = runAgainstAltText(data, t, ctx);
-  const row = presentRowCard(office, t, ctx);
+  const row = presentRowCard(office, t, ctx, byVote ? filedVoteText(office, t, ctx) : null);
   const facts = rowFacts(office, sort, byVote, t, ctx);
   const vote = byVote ? nextVoteText(office, t, ctx) : null;
   return {
@@ -463,6 +462,7 @@ export function presentSheet(
           t,
           ctx,
           rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx),
+          sheet.byVote ? filedVoteText(entry.office, t, ctx) : null,
         ),
       ),
       loading: group.loading,
@@ -515,7 +515,12 @@ export function presentSheet(
   }
 
   const rows = offices.items.map((entry) => {
-    const plain = presentMapSheetOffice(entry.office, t, ctx);
+    const plain = presentMapSheetOffice(
+      entry.office,
+      t,
+      ctx,
+      sheet.byVote ? filedVoteText(entry.office, t, ctx) : null,
+    );
     const facts = rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx);
     const row = { ...plain, line: [plain.line, ...facts].join(BETWEEN) };
     const level = { id: entry.office.level, label: levelWord(entry.office.level, t) };

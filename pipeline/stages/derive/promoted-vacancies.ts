@@ -103,6 +103,8 @@ export type PromotedVacancy = {
 export type PromotedVacanciesInput = {
   readonly today: string;
   readonly state?: string;
+  /** ISO date (`YYYY-MM-DD`) of the baseline snapshot; `inBaseline` only counts for wins strictly after this date. */
+  readonly baselinePeriod?: string;
   readonly offices: readonly BOffice[];
   readonly officeGeo?: ReadonlyMap<string, OfficeGeo>;
   readonly incumbents: readonly IncumbentSeat[];
@@ -615,7 +617,11 @@ function defaultGeoForOffice(office: BOffice, stateFallback?: string): OfficeGeo
   };
 }
 
-function incumbentPredatesWin(incumbent: IncumbentSeat, win: SeatedWinClaim): boolean {
+function incumbentPredatesWin(
+  incumbent: IncumbentSeat,
+  win: SeatedWinClaim,
+  baselinePeriod?: string,
+): boolean {
   if (incumbent.source === 'derived') {
     return incumbent.electionDate !== null && win.electionDate > incumbent.electionDate;
   }
@@ -625,7 +631,9 @@ function incumbentPredatesWin(incumbent: IncumbentSeat, win: SeatedWinClaim): bo
   // Undated sourced roster row: require proof that the person held Office A before Office B began.
   const checkedBeforeStart =
     incumbent.checkedAt !== null && incumbent.checkedAt.slice(0, 10) < win.startDate;
-  return checkedBeforeStart || incumbent.inBaseline || incumbent.hasPriorOfficeElectionWin;
+  const baselineApplies =
+    incumbent.inBaseline && (baselinePeriod === undefined || win.startDate > baselinePeriod);
+  return checkedBeforeStart || baselineApplies || incumbent.hasPriorOfficeElectionWin;
 }
 
 function truncate(value: string, max: number): string {
@@ -708,7 +716,7 @@ export function detectPromotedVacancies(input: PromotedVacanciesInput): Promoted
         continue;
       }
 
-      if (!incumbentPredatesWin(incumbent, win)) {
+      if (!incumbentPredatesWin(incumbent, win, input.baselinePeriod)) {
         continue;
       }
 

@@ -670,6 +670,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c009.php
+          quote: Members of the governing body of the county shall be elected in the general election for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.
+          citation: S.C. Code § 4-9-90
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -729,6 +738,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c009.php
+          quote: Members of the governing body of the county shall be elected in the general election for terms of two years or four years as the General Assembly may determine for each county commencing on the second of January next following their election.
+          citation: S.C. Code § 4-9-90
         schedule: 'sc_county_local'
         track_set: 'sc_county_partisan'
         partisan:

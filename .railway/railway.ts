@@ -220,6 +220,7 @@ export default defineRailway((ctx) => {
       ANTHROPIC_API_KEY_2: preserve(), // sealed; optional second key (D-1155)
       AI_KEY_ORDER: preserve(), // which key is asked first; absent until there is a second one
       AI_BUDGET_USD: preserve(), // D-283, PC9-41; the bootstrap sets it where it is absent
+      EXA_API_KEY: preserve(), // sealed; Exa discovery API key
       ...bucketVars('LEGAL', legal), // worker only (D-025)
     },
     deploy: {

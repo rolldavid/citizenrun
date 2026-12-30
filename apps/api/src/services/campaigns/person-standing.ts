@@ -19,7 +19,7 @@ const NO_STANDING: PersonStanding = { status: null, office: null, also: null };
 
 type StandingRow = {
   personId: string;
-  kind: 'holds' | 'unsure' | 'elected' | 'runs' | 'held' | 'ran';
+  kind: 'holds' | 'unsure' | 'elected' | 'runs' | 'held' | 'ran' | 'registered';
   officeId: string;
   slug: string;
   title: string;
@@ -32,8 +32,8 @@ const ELECTING_KINDS = ['general', 'general_runoff', 'special'];
 
 /**
  * For each person: the seat they hold now, the seat they won and do not hold yet, the race they stand
- * in now, and for one with none of these the seat they left last or the race they ran last. One
- * statement for the whole page.
+ * in now, and for one with none of these the seat they left last or the race they ran last. Who only
+ * registered a committee ran in no race. One statement for the whole page.
  *
  * Whoever won is read from the stored outcome of a vote that elects, never from the look of a race, and
  * only for the days a winner may wait for the seat (L-incoming-winners).
@@ -100,11 +100,12 @@ export async function personStandings(
            order by oh.until desc nulls last, oh.id
            limit 1)
           union all
-          (select 'ran', e.office_id
+          (select case when c.status = 'committee_registered' then 'registered' else 'ran' end,
+                  e.office_id
            from candidacies c
            join elections e on e.id = c.election_id
            where c.person_id = pe.id and ${electionStandsAloneSql('e')}
-           order by e.election_date desc, c.id
+           order by c.status = 'committee_registered', e.election_date desc, c.id
            limit 1)
         ) pick
         join offices o on o.id = pick.office_id
@@ -142,12 +143,14 @@ function standingOf(rows: readonly StandingRow[]): PersonStanding {
           };
     return { status: 'holds', office: refOf(now), also };
   }
-  const first = elected ?? race ?? of('unsure') ?? of('held') ?? of('ran');
+  const first = elected ?? race ?? of('unsure') ?? of('held') ?? of('ran') ?? of('registered');
   if (first === undefined) {
     return NO_STANDING;
   }
+  // Of a seat that is not certain, and of a committee alone, the row names the office and says no more.
+  const { kind } = first;
   return {
-    status: first.kind === 'unsure' || first.kind === 'holds' ? null : first.kind,
+    status: kind === 'unsure' || kind === 'registered' || kind === 'holds' ? null : kind,
     office: refOf(first),
     also: null,
   };

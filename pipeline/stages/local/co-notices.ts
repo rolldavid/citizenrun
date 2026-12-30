@@ -1,5 +1,6 @@
 // Match a district only inside the existing elected-board inventory.
 // Never derive a local boundary, vacancy, term or elected status from this directory.
+import { createHash } from 'node:crypto';
 import { CO_DISTRICT_REGULAR } from '@citizenrun/rules/states/co/special-districts';
 import {
   IsoInstantSchema,
@@ -10,6 +11,10 @@ import {
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { Fact } from '../../lib/facts.ts';
+import {
+  loadCoDirectNoticeUrlsSync,
+  type CoDirectNoticeUrlEntry,
+} from '../../lib/held-discoveries.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   NoticeEvidence,
@@ -23,6 +28,7 @@ import {
   noticeSeatTermEnd,
   noticeSigningDay,
   noticeUrl,
+  noticeVacancyQuote,
   parseCoNotice,
   parseCoNoticeLinks,
   personOf,
@@ -30,6 +36,7 @@ import {
 } from '../../sources/state-local-rosters/co-notices.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { VacancyRowSchema, type VacancyRow } from './holders.ts';
 import { readRosterState, writeRosterState } from './state.ts';
 
 // https://www2.census.gov/geo/docs/reference/codes2020/cou/st08_co_cou2020.txt
@@ -257,6 +264,43 @@ export const CO_NOTICE_NAME_ALIASES: Readonly<Record<string, string>> = Object.f
   'census:101541': 'Winter Park Ranch Water & San District',
 });
 
+/**
+ * Direct transparency notice PDF seeds for Colorado special districts that have no SDA directory
+ * route, loaded from `data/discovered/co-direct-notice-urls.json` (addresses & metadata only).
+ */
+export const CO_DIRECT_NOTICE_SEEDS: readonly CoDirectNoticeUrlEntry[] = Object.freeze(
+  loadCoDirectNoticeUrlsSync().entries,
+);
+
+export type MatchedDirectNoticeSeed = {
+  readonly target: Target;
+  readonly seed: CoDirectNoticeUrlEntry;
+};
+
+/**
+ * Matches direct Colorado transparency notice URLs to inventory targets that have no SDA directory
+ * route, verifying both exact `unit_key` and county agreement.
+ */
+export function matchDirectNoticeTargets(
+  targets: ReadonlyMap<string, Target>,
+  sdaMatchedUnits: ReadonlySet<string>,
+  seeds: readonly CoDirectNoticeUrlEntry[] = CO_DIRECT_NOTICE_SEEDS,
+): readonly MatchedDirectNoticeSeed[] {
+  const byUnit = new Map<string, Target>();
+  for (const target of targets.values()) {
+    if (!byUnit.has(target.unit)) byUnit.set(target.unit, target);
+  }
+  const matched: MatchedDirectNoticeSeed[] = [];
+  for (const seed of seeds) {
+    if (sdaMatchedUnits.has(seed.unit_key)) continue;
+    const target = byUnit.get(seed.unit_key);
+    if (target === undefined) continue;
+    if (target.county.toLowerCase() !== seed.county.toLowerCase()) continue;
+    matched.push({ target, seed });
+  }
+  matched.sort((a, b) => a.target.office.localeCompare(b.target.office));
+  return matched;
+}
 type Target = {
   office: string;
   county: string;
@@ -310,12 +354,12 @@ export function coloradoTargets(input: Input) {
       templates.get(r.template_key) !== o.office_type_id ||
       r.office_type_id !== o.office_type_id ||
       r.schedule !== CO_DISTRICT_REGULAR ||
-      // The five elected directors serve staggered terms. Only the notice
-      // can identify which of those seats are on the upcoming ballot.
+      // Elected directors serve staggered terms on 1-, 5-, or 7-seat boards. Only the notice
+      // can identify which seats are on the upcoming ballot.
       r.elected_in_part !== true ||
-      r.seats !== 5 ||
-      o.seats !== 5 ||
-      o.body_size !== 5 ||
+      (r.seats !== 1 && r.seats !== 5 && r.seats !== 7) ||
+      o.seats !== r.seats ||
+      o.body_size !== r.seats ||
       o.title !== d.name + ' Board of Directors'
     )
       continue;
@@ -353,8 +397,40 @@ const entry = z.strictObject({
   checked: IsoInstantSchema,
   evidenceChecked: IsoInstantSchema.optional(),
   contentDay: z.iso.date().nullable().optional(),
+  bodySha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/u)
+    .optional(),
   evidence: NoticeEvidence.nullable(),
 });
+
+/** SHA-256 hex digest of a Colorado notice response body for cross-district collision detection. */
+export function coNoticeBodySha256(body: string | Uint8Array): string {
+  return createHash('sha256').update(body).digest('hex');
+}
+
+/**
+ * Returns the set of SHA-256 digests shared across two or more distinct Colorado districts
+ * (`unit` keys), so identical mislabeled attachments/pages linked under different districts
+ * (for example, Mead Place No. 4 linked under Gunnison Rising, or Eastern Hills No. 4 linked as
+ * No. 5) are never promoted to officeholders.
+ */
+export function collidingCoNoticeHashes(
+  entries: readonly Pick<Entry, 'unit' | 'bodySha256'>[],
+): ReadonlySet<string> {
+  const unitsByHash = new Map<string, Set<string>>();
+  for (const row of entries) {
+    if (row.bodySha256 === undefined) continue;
+    const units = unitsByHash.get(row.bodySha256) ?? new Set<string>();
+    units.add(row.unit);
+    unitsByHash.set(row.bodySha256, units);
+  }
+  const collisions = new Set<string>();
+  for (const [hash, units] of unitsByHash) {
+    if (units.size > 1) collisions.add(hash);
+  }
+  return collisions;
+}
 type Entry = z.infer<typeof entry>;
 const saved = z
   .strictObject({
@@ -438,6 +514,49 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
   return out;
 }
 
+/**
+ * Emits explicit verified vacant-seat records for chairs printed as vacant on a current Colorado
+ * transparency notice (carrying the notice signing date and source URL). Unreadable or missing
+ * names (`skippedSeats`) are NEVER treated as vacancies.
+ */
+export function coNoticeVacancies(target: Target, row: Entry, day: string): VacancyRow[] {
+  const n = row.evidence;
+  const read = row.checked.slice(0, 10);
+  const evidenceChecked = row.evidenceChecked ?? row.checked;
+  const evidenceRead = evidenceChecked.slice(0, 10);
+  if (
+    !n ||
+    n.vacancies <= 0 ||
+    !matches(target, row, day) ||
+    Date.parse(day) - Date.parse(read) >= 10 * DAY ||
+    !isCurrentNotice(n, row.link, target.county, evidenceRead) ||
+    !isCurrentNotice(n, row.link, target.county, day)
+  ) {
+    return [];
+  }
+  const dates = noticeElectionDates(n);
+  if (dates === null || day > dates.election) return [];
+  const url = noticeUrl(row.link.id);
+  const quote = noticeVacancyQuote(n);
+  if (looksPersonal(quote) || looksPersonal(url)) return [];
+  const start = noticeSigningDay(n);
+  const out: VacancyRow[] = [];
+  for (let i = 0; i < n.vacancies; i++) {
+    out.push(
+      VacancyRowSchema.parse({
+        office_key: target.office,
+        seat_label: null,
+        start,
+        end: null,
+        source_url: url,
+        checked_at: evidenceChecked,
+        quote,
+      }),
+    );
+  }
+  return out;
+}
+
 export function coNoticeMeetingFact(target: Target, row: Entry, day: string): Fact | null {
   const n = row.evidence;
   const read = row.checked.slice(0, 10);
@@ -509,12 +628,16 @@ export async function coloradoNotices(
     refusalAlarm: false,
     offices: 0,
     holders: 0,
+    vacancies: 0,
     next: 0,
     meetings: 0,
+    directSeedMatched: 0,
   };
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
-  if (!targets.size) return { counts, holdings, facts };
+  const vacancies: VacancyRow[] = [];
+  const directNoticeTargets: MatchedDirectNoticeSeed[] = [];
+  if (!targets.size) return { counts, holdings, facts, vacancies, directNoticeTargets };
   const previous = await readRosterState(ctx, state, source, saved);
   const old = new Map<string, Entry>();
   const unread = new Set<string>();
@@ -574,9 +697,11 @@ export async function coloradoNotices(
     }
   } else {
     const queue: { target: Target; link: NoticeLink; last: string }[] = [];
+    const sdaMatchedUnits = new Set<string>();
     for (const link of links) {
       const target = targets.get(noticeName(link.name));
       if (!target) continue;
+      sdaMatchedUnits.add(target.unit);
       counts.matched++;
       const cached = old.get(link.id);
       const prior = cached && matches(target, cached, ctx.today) ? cached : undefined;
@@ -623,6 +748,7 @@ export async function coloradoNotices(
       counts.checked++;
       if (result.kind === 'ok') {
         counts.skippedSeats += result.data.skippedSeats ?? 0;
+        const bodySha256 = body.kind === 'ok' ? coNoticeBodySha256(body.html) : undefined;
         active.set(link.id, {
           link,
           unit: target.unit,
@@ -630,6 +756,7 @@ export async function coloradoNotices(
           checked: now,
           evidenceChecked: now,
           contentDay: noticeSigningDay(result.data),
+          ...(bodySha256 !== undefined ? { bodySha256 } : {}),
           evidence: result.data,
         });
       } else if (result.kind === 'missing') {
@@ -675,13 +802,23 @@ export async function coloradoNotices(
     }
     counts.refusalAlarm = counts.refusals - priorRefusals >= 20;
     counts.remaining = queue.length - counts.attempted;
+    for (const matchedSeed of matchDirectNoticeTargets(targets, sdaMatchedUnits)) {
+      directNoticeTargets.push(matchedSeed);
+    }
+    counts.directSeedMatched = directNoticeTargets.length;
     // Entries for dropped, changed, competing or now-ineligible links leave
     // the active set, including when a fully refreshed list requires no reads.
     await save();
   }
+  const collidedHashes = collidingCoNoticeHashes([...active.values()]);
   for (const row of active.values()) {
     const target = targets.get(noticeName(row.link.name));
     if (!target) continue;
+    if (row.bodySha256 !== undefined && collidedHashes.has(row.bodySha256)) {
+      counts.identity++;
+      counts.refusals++;
+      continue;
+    }
     const members = coNoticeHoldings(target, row, ctx.today);
     if (!members.length) continue;
     counts.offices++;
@@ -692,8 +829,13 @@ export async function coloradoNotices(
       counts.meetings++;
       facts.push(meetingFact);
     }
+    const printedVacancies = coNoticeVacancies(target, row, ctx.today);
+    if (printedVacancies.length > 0) {
+      vacancies.push(...printedVacancies);
+    }
     holdings.push(...members);
   }
   counts.holders = holdings.length;
-  return { counts, holdings, facts };
+  counts.vacancies = vacancies.length;
+  return { counts, holdings, facts, vacancies, directNoticeTargets };
 }

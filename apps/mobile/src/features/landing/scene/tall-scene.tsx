@@ -353,7 +353,7 @@ function Sky({
   return (
     <Animated.View style={[COVER, CLIPPED, edge]}>
       <Animated.View style={[COVER, still]}>
-        <LandingGround width={width} isWide={stageIn(width, height) !== null}>
+        <LandingGround width={width} height={height} isWide={stageIn(width, height) !== null}>
           <View style={{ height }}>{children}</View>
         </LandingGround>
       </Animated.View>

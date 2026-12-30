@@ -1,0 +1,47 @@
+# Statute pay and service rules for Vermont. Executive salaries step across 32 V.S.A. § 1003(a)
+# columns via the Vermont salary module; county officer salaries are computed by the county pay rule.
+schema_version: 1
+state: VT
+entries:
+  - key: vt-states-attorney-full-time
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: ^states-attorney$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://legislature.vermont.gov/statutes/section/24/005/00362
+      quote: Elected State’s Attorneys shall devote full time to their duties and during their terms shall not engage in the private practice of law nor be a partner or associate of any person practicing law. The State’s Attorneys of Essex and Grand Isle Counties shall not serve on a full-time basis and shall not be subject to this section.
+      citation: 24 V.S.A. § 362
+    hours_per_week: null
+    note: Elected State's Attorneys must devote full time to their duties and may not engage in private law practice under 24 V.S.A. § 362.
+  - key: vt-teachers-retirement-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^teachers-retirement-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://legislature.vermont.gov/statutes/fullchapter/16/055
+      quote: The trustees as such shall serve without compensation, but they shall be reimbursed from the funds of the System for all necessary expenses that they may incur through service on the Board.
+      citation: 16 V.S.A. § 1942(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

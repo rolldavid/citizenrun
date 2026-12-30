@@ -51,6 +51,7 @@ function Page({ open, onLost }: { open: LandingOpen; onLost: () => void }): JSX.
       pointerRef={{ current: { x: 0, y: 0 } }}
       office={null}
       onLost={onLost}
+      onShown={() => undefined}
     />
   );
 }

@@ -55,6 +55,8 @@ import type {
 } from './office-watch.ts';
 import { DERIVE_STAGE, byteOrder } from './output.ts';
 import type { ElectRow } from './output.ts';
+import { planFieldPropagation } from './field-dependencies.ts';
+import type { FieldPropagationPlan } from './field-dependencies.ts';
 
 /** Stage-10 shadow output name for the daily list of due office watch checks. */
 export const OFFICE_WATCH_DUE_CHECKS_FILE = 'office_watch_due_checks' as const;
@@ -905,6 +907,8 @@ export type ShadowGenerationResult = {
   readonly meta: OfficeWatchGenerationMeta | null;
   readonly audit: OfficeWatchAuditResult | null;
   readonly dueSummary: OfficeWatchDueSummary | null;
+  /** Selective field-dependency recheck plans computed for offices whose named holders changed. */
+  readonly dependencyPlans?: readonly FieldPropagationPlan[] | undefined;
 };
 
 /**
@@ -981,6 +985,27 @@ export function runOfficeWatchShadowWithPreservation(
       status: 'complete',
       generated_at: IsoInstantSchema.parse(input.now),
     });
+    const priorByKey = new Map(previousRecords.map((rec) => [rec.watch_key, rec]));
+    const dependencyPlans: FieldPropagationPlan[] = [];
+    for (const rec of result.watch.records) {
+      const prior = priorByKey.get(rec.watch_key);
+      if (prior === undefined) continue;
+      const prevHolders = prior.named_slots.map((s) => s.person_key).join('|');
+      const currHolders = rec.named_slots.map((s) => s.person_key).join('|');
+      if (prevHolders !== currHolders) {
+        const sourceUrl =
+          rec.routes.primary?.url ?? rec.proof.source_url ?? 'https://openseats.org/office-watch';
+        dependencyPlans.push(
+          planFieldPropagation({
+            office_key: rec.watch_key,
+            event_kind: 'holder_start_or_leave',
+            observed_at: input.now,
+            source_url: sourceUrl,
+          }),
+        );
+      }
+    }
+
     return {
       preservedPrevious: false,
       failureReason: null,
@@ -990,6 +1015,7 @@ export function runOfficeWatchShadowWithPreservation(
       meta,
       audit: result.audit,
       dueSummary: result.dueSummary,
+      dependencyPlans,
     };
   } catch (error) {
     const reason = error instanceof Error ? error.name.slice(0, 80) : 'ShadowRunError';

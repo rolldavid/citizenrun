@@ -587,7 +587,7 @@ calendars:
     other_day: null
     filing_first_day: '2026-12-10'
     filing_last_day: 2027-02-08 5 pm
-    last_day_to_withdraw: '2027-03-01'
+    last_day_to_withdraw: 2027-02-08 5 pm
     write_in_rule: '2027-03-01'
     no_vote_notice_day: '2027-04-02'
     canvass_day: not known yet
