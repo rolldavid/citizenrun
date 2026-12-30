@@ -84,7 +84,7 @@ test('a log-out the server hears of says nothing', async ({ context, page }) => 
   const told = page.waitForResponse(LOGOUT);
   await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/explore$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await expect(page.getByText(t('common:ui.optimistic.logOutUnconfirmed'))).toHaveCount(0);
   expect(await handleOnServer(page)).toBeNull();
   await expectSignedOut(page);
@@ -105,7 +105,7 @@ test('a log-out the server does not hear of is over here, in every tab, and told
 
   await context.route(LOGOUT, (route) => route.abort('internetdisconnected'));
   await page.getByTestId(settings.logout).click();
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/explore$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await expect(page.getByText(t('common:ui.optimistic.logOutUnconfirmed'))).toBeVisible();
   // The other tab starts again as a visitor's, and what was written is gone.
   await expect(other).toHaveURL(/\/sign-in\?next=/);

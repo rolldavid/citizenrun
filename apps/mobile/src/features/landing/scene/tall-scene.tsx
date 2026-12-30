@@ -409,6 +409,7 @@ function Note({ frame, end }: { frame: FrameValue; end: number }): JSX.Element {
           position: 'absolute',
           left: space.x4,
           bottom: space.x2,
+          marginRight: space.x4,
           paddingVertical: space.x1,
           paddingHorizontal: space.x3,
           borderRadius: radius.full,

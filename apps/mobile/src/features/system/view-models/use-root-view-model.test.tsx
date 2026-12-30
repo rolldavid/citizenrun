@@ -845,6 +845,11 @@ describe('useRootViewModel', () => {
     });
     expect(near.ask).toHaveBeenCalledOnce();
     expect(routerCalls.at(-1)?.path).toBe('/explore');
+    // From an office, whose row in the menu is Explore already.
+    act(() => {
+      visitor.result.current.onReselect('explore');
+    });
+    expect(near.ask).toHaveBeenCalledTimes(2);
     visitor.unmount();
 
     near.ask.mockClear();
@@ -859,6 +864,7 @@ describe('useRootViewModel', () => {
     });
     act(() => {
       account.result.current.onNavigate('explore');
+      account.result.current.onReselect('explore');
     });
     expect(near.ask).not.toHaveBeenCalled();
   });

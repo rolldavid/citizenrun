@@ -62,8 +62,15 @@ export function routeOf(open: LandingOpen): Route {
 }
 
 export type Shape = {
-  /** What a low window leaves out of the office's page, of the person's and of the discussion. */
-  hides: { facts: boolean; section: boolean; second: boolean; lastLink: boolean; rule: boolean };
+  /** What a low window leaves out of the office's page, of the person's and of the discussion, and a narrow one of the discussion's head. */
+  hides: {
+    facts: boolean;
+    section: boolean;
+    second: boolean;
+    lastLink: boolean;
+    rule: boolean;
+    more: boolean;
+  };
   /** The height of the hero of the two pages, and of a line of the person's links. */
   band: number;
   link: number;
@@ -73,6 +80,10 @@ export type Shape = {
 
 /** The size the name is drawn at, which every place scales. */
 const NAME_SIZE = typeRoles.heading.size;
+/** The size at which the name fills a line one point long. */
+const NAME_SHARE = 0.0885;
+/** From here the discussion's head holds the name and the menu's dots beside each other. */
+const MORE_FROM = 314;
 function sized(px: number): number {
   return px / NAME_SIZE;
 }
@@ -94,7 +105,8 @@ export function drawnAt(
   const band = page.band + pageHeight - base;
   const links = pageHeight - (band - page.over) - page.actions - row.gap;
   const hasLastLink = links >= 4 * size.target + row.gap;
-  const pageName = Math.min(22, (width - 114) * 0.0885);
+  const pageName = Math.min(22, (width - 114) * NAME_SHARE);
+  const chatName = Math.min(15, (width - 112) * NAME_SHARE);
   const pageBox = { x: 0, y: 0, w: width, h: pageHeight };
   const pageArt = pose(width - 16 - page.plate / 2, band - 120 + page.plate / 2, page.art);
 
@@ -133,7 +145,7 @@ export function drawnAt(
     y: 0,
     w: width,
     h: roomHeight,
-    name: pose(96, 25, sized(15)),
+    name: pose(96, 25, sized(chatName)),
     art: pose(66, room.head / 2, room.tile),
   };
   const notice: Place = {
@@ -153,6 +165,7 @@ export function drawnAt(
         second: base < page.noSection,
         lastLink: !hasLastLink,
         rule: roomHeight < room.withRule,
+        more: width < MORE_FROM,
       },
       band,
       link: Math.min(64, links / (hasLastLink ? 4 : 3)),

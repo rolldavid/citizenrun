@@ -213,6 +213,11 @@ export function useRootViewModel(): RootViewModel {
           },
         });
 
+  /** A visitor's press on Explore in the menu, also from an office, whose row it is already. */
+  const pressed = (item: NavItem): void => {
+    if (item === 'explore' && shell.viewer === 'visitor') askWithPress();
+  };
+
   return {
     boot,
     themeChoice,
@@ -223,10 +228,11 @@ export function useRootViewModel(): RootViewModel {
     onNavigate: (item: NavItem) => {
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
       openItem(item, shell.viewer === 'account');
-      if (item === 'explore' && shell.viewer === 'visitor') askWithPress();
+      pressed(item);
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
+      pressed(item);
     },
     onSearch: () => {
       requestSearchFocus();

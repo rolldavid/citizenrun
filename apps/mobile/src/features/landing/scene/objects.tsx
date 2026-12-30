@@ -510,7 +510,7 @@ export function Conversation({
             {open.rooms ? t('example.discussion') : t('example.direct')}
           </Text>
         </View>
-        <Icon name="more" size="medium" tone="secondary" />
+        {shape.hides.more ? null : <Icon name="more" size="medium" tone="secondary" />}
       </View>
       {shape.hides.rule || !open.rooms ? null : (
         <View
