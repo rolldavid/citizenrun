@@ -1538,6 +1538,11 @@ describe('RunPlanScreenView', () => {
     draw(planWith(fixtures.runPlanOpen, { onSetPublic }));
     const toggle = screen.getByTestId('run.public-toggle');
     expect(toggle.getAttribute('aria-checked')).toBe('false');
+    // The question says what it does; neither switch explains itself.
+    expect(toggle.textContent).toBe('Show that I am running');
+    expect(screen.getByTestId('run.alerts-name-office').textContent).toBe(
+      english('run:alerts.nameOffice'),
+    );
     fireEvent.click(toggle);
     expect(onSetPublic).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Make this run public?' })).toBeTruthy();
