@@ -863,10 +863,10 @@ test.describe('the public pages are taken over from the server', () => {
   test('the app starts once the image of the hero is painted', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
-    const path = `/office/${seedFacts().officeWithDeadline}`;
+    const path = `/u/${POSTER}`;
     try {
       // The image comes late, so an app that ran as soon as its scripts arrive would run before it.
-      await page.route('**/og/office/**', async (route) => {
+      await page.route('**/m/**', async (route) => {
         await new Promise((resolveWait) => setTimeout(resolveWait, SLOW_IMAGE_MS));
         await route.continue();
       });
@@ -875,7 +875,7 @@ test.describe('the public pages are taken over from the server', () => {
         Object.assign(window, { heroOrder: seen });
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
-            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/og/office/')) {
+            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/m/')) {
               seen.painted = entry.startTime;
             }
           }
@@ -891,7 +891,7 @@ test.describe('the public pages are taken over from the server', () => {
       });
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.now).first()).toBeVisible();
+      await expect(page.getByTestId(profile.content).first()).toBeVisible();
       const order = HeroOrderSchema.parse(
         await page.evaluate(() => Reflect.get(window, 'heroOrder')),
       );
@@ -900,11 +900,11 @@ test.describe('the public pages are taken over from the server', () => {
       await expectNoA11yViolations(page);
 
       // A hero whose image never comes does not hold the app back.
-      await page.unroute('**/og/office/**');
-      await page.route('**/og/office/**', (route) => route.abort());
+      await page.unroute('**/m/**');
+      await page.route('**/m/**', (route) => route.abort());
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.now).first()).toBeVisible();
+      await expect(page.getByTestId(profile.content).first()).toBeVisible();
     } finally {
       await context.close();
     }

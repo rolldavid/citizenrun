@@ -1288,7 +1288,7 @@ describe('the enforced content security policy', () => {
     const cases: { name: string; path: string; headers: Record<string, string>; holds: string }[] =
       [
         { name: 'shell', path: '/explore', headers: pages.cookie, holds: 'body{margin:0}' },
-        { name: 'public page', path: pages.officePath, headers: {}, holds: PUBLIC_HERO_CSS },
+        { name: 'public page', path: pages.officePath, headers: {}, holds: OFFICE_HERO_CSS },
         { name: 'document page', path: '/privacy', headers: {}, holds: DOCUMENT_PAGE_CSS },
         {
           name: 'unsubscribe page',
