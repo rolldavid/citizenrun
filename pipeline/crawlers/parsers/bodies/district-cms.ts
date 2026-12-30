@@ -10,11 +10,12 @@
 //   former/past/retired members, candidates, and vacant seats.
 // - Discards all emails, phone numbers, and street addresses; every quote and termQuote is
 //   verified contact-free (`!looksPersonal`) and grounded (`isQuoteGrounded`).
+import { load } from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
 import { SOURCE_URL_MAX, looksPersonal, parseSafeUrl } from '@citizenrun/shared';
 import { isQuoteGrounded } from '../../../extract/grounding.ts';
 import type { TextKeys } from '../../../extract/grounding.ts';
-import { words } from '../../../sources/state-local-rosters/types.ts';
+import { holderName, words } from '../../../sources/state-local-rosters/types.ts';
 import { registrableDomain } from '../../discover.ts';
 import { extractHtmlText } from '../../text-html.ts';
 import { termFromText, WRITTEN_DATE } from './terms.ts';
@@ -862,4 +863,780 @@ export function readDistrictCmsMembers(
   if (dl.length >= 2) return dl;
 
   return semanticBioCards($, root, pageUrl, keys, helpers);
+}
+
+// --- Nuxt Published-Page School Board Roster Parser (Data-Only, Strictly Bounded) ----------------
+
+const NUXT_MAX_PAYLOAD_BYTES = 2_000_000;
+const NUXT_MAX_DEPTH = 24;
+const NUXT_MAX_NODES = 1_500;
+const NUXT_REF_WRAPPERS = new Set(['Reactive', 'Ref', 'ShallowReactive', 'ShallowRef', 'Set']);
+
+export type NuxtBoardRosterMember = {
+  readonly name: string;
+  readonly roleTitle: string | null;
+  readonly divisionLabel: string | null;
+  readonly evidenceDate: string | null;
+  readonly method: 'nuxt_payload_unrendered';
+  readonly requiresRenderedCheck: true;
+};
+
+export type NuxtBoardRosterResult = {
+  readonly ok: boolean;
+  readonly heldReason:
+    | null
+    | 'payload_too_large'
+    | 'missing_nuxt_payload'
+    | 'invalid_json'
+    | 'missing_page_node'
+    | 'unpublished_or_protected'
+    | 'route_mismatch'
+    | 'stale_school_year';
+  readonly pageSlug: string | null;
+  readonly evidenceDate: string | null;
+  readonly members: readonly NuxtBoardRosterMember[];
+  readonly unfilledLabels: readonly string[];
+  readonly excludedLines: readonly string[];
+};
+
+function unwrapNuxtValue(
+  table: readonly unknown[],
+  raw: unknown,
+  depth: number,
+  visiting: Set<number>,
+): unknown {
+  if (depth > NUXT_MAX_DEPTH) return null;
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < table.length) {
+    if (visiting.has(raw)) return null;
+    visiting.add(raw);
+    const resolved = unwrapNuxtValue(table, table[raw], depth + 1, visiting);
+    visiting.delete(raw);
+    return resolved;
+  }
+  if (Array.isArray(raw)) {
+    if (
+      raw.length === 2 &&
+      typeof raw[0] === 'string' &&
+      NUXT_REF_WRAPPERS.has(raw[0]) &&
+      typeof raw[1] === 'number'
+    ) {
+      return unwrapNuxtValue(table, raw[1], depth + 1, visiting);
+    }
+    return raw.map((item) => unwrapNuxtValue(table, item, depth + 1, visiting));
+  }
+  if (raw !== null && typeof raw === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      out[k] = unwrapNuxtValue(table, v, depth + 1, visiting);
+    }
+    return out;
+  }
+  return raw;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function htmlFragmentToLines(html: string): string[] {
+  const $frag = load(`<div>${html}</div>`);
+  $frag('script, style, noscript, svg, a[href^="mailto:"], a[href^="tel:"]').remove();
+  // Replace links with their displayed text only — never retain href destinations.
+  $frag('a').each((_, el) => {
+    $frag(el).replaceWith($frag(el).text());
+  });
+  const text = extractHtmlText(`<main><div>${$frag('div').first().html() ?? ''}</div></main>`);
+  return text
+    .split('\n')
+    .map(words)
+    .filter((line) => line !== '');
+}
+
+const KY_DIVISION_LABEL_RE = /\b((?:District|Division|Seat)\s*(?:#|No\.?\s*)?\d{1,2})\b/iu;
+const KY_ROLE_ONLY_LINE_RE =
+  /^(?:(?:board\s+)?(?:chair(?:man|woman|person)?|vice[\s-]chair(?:man|woman|person)?|president|vice[\s-]president|member|board\s+member|trustee|director)(?:\s*,\s*(?:district|division)\s*\d{1,2})?|(?:district|division)\s*\d{1,2})$/iu;
+const KY_SCHOOL_YEAR_RE = /\b(20\d{2})\s*[-–—/]\s*(?:20)?(\d{2})\b/u;
+
+function collectNuxtStructureLines(
+  nodes: unknown,
+  out: string[],
+  counter: { count: number },
+): void {
+  if (!Array.isArray(nodes)) return;
+  for (const rawNode of nodes) {
+    if (counter.count >= NUXT_MAX_NODES) return;
+    counter.count += 1;
+    const node = asRecord(rawNode);
+    if (node === null) continue;
+    if (node['hidden'] === true || node['visible'] === false || node['isHidden'] === true) continue;
+    const type = typeof node['type'] === 'string' ? node['type'] : '';
+    const content = asRecord(node['content']);
+
+    if (content !== null) {
+      // Card heading (`CONTENT_NODE_CARD.content.heading.content.html`) and card body.
+      const heading = asRecord(content['heading']);
+      const headingContent = asRecord(heading?.['content']);
+      if (typeof headingContent?.['html'] === 'string') {
+        out.push(...htmlFragmentToLines(headingContent['html']));
+      } else if (typeof heading?.['text'] === 'string') {
+        out.push(words(heading['text']));
+      }
+
+      const body = asRecord(content['body']);
+      const bodyContent = asRecord(body?.['content']);
+      if (typeof bodyContent?.['html'] === 'string') {
+        out.push(...htmlFragmentToLines(bodyContent['html']));
+      } else if (typeof body?.['text'] === 'string') {
+        out.push(words(body['text']));
+      }
+
+      if (typeof content['html'] === 'string') {
+        out.push(...htmlFragmentToLines(content['html']));
+      } else if (typeof content['text'] === 'string') {
+        out.push(words(content['text']));
+      }
+      if (typeof content['caption'] === 'string') {
+        out.push(words(content['caption']));
+      }
+      if (typeof content['label'] === 'string' && type !== 'CONTENT_NODE_NAV') {
+        out.push(words(content['label']));
+      }
+      if (Array.isArray(content['items'])) {
+        collectNuxtStructureLines(content['items'], out, counter);
+      }
+    }
+
+    if (Array.isArray(node['children'])) {
+      collectNuxtStructureLines(node['children'], out, counter);
+    }
+    if (Array.isArray(node['nodes'])) {
+      collectNuxtStructureLines(node['nodes'], out, counter);
+    }
+  }
+}
+
+/**
+ * Parses inert Nuxt JSON payloads (`<script type="application/json" id="__NUXT_DATA__">`) purely
+ * as data with strict size/depth bounds, following only `pinia.main.page.content.structure.nodes`
+ * in display order. Verifies published status, absence of password protection, and optional route
+ * match; strips contact PII and staff; preserves division labels and flags stale school-year
+ * rosters for rendered verification.
+ */
+export function parseNuxtSchoolBoardRoster(input: {
+  readonly htmlOrJson: string;
+  readonly expectedSlug?: string;
+  readonly asOf: string;
+  readonly evidenceDate?: string | null;
+}): NuxtBoardRosterResult {
+  const empty = (
+    heldReason: NuxtBoardRosterResult['heldReason'],
+    pageSlug: string | null = null,
+  ): NuxtBoardRosterResult => ({
+    ok: false,
+    heldReason,
+    pageSlug,
+    evidenceDate: input.evidenceDate ?? null,
+    members: [],
+    unfilledLabels: [],
+    excludedLines: [],
+  });
+
+  if (Buffer.byteLength(input.htmlOrJson, 'utf8') > NUXT_MAX_PAYLOAD_BYTES) {
+    return empty('payload_too_large');
+  }
+
+  let jsonText = input.htmlOrJson.trim();
+  if (jsonText.startsWith('<')) {
+    const $doc = load(jsonText);
+    const script = $doc('script#__NUXT_DATA__[type="application/json"]').first();
+    if (script.length === 0) return empty('missing_nuxt_payload');
+    jsonText = script.text().trim();
+  }
+
+  let parsedRaw: unknown;
+  try {
+    parsedRaw = JSON.parse(jsonText);
+  } catch {
+    return empty('invalid_json');
+  }
+
+  const rootObj = Array.isArray(parsedRaw)
+    ? asRecord(unwrapNuxtValue(parsedRaw, 0, 0, new Set<number>()))
+    : asRecord(parsedRaw);
+  const pinia = asRecord(rootObj?.['pinia']);
+  const main = asRecord(pinia?.['main']);
+  const page = asRecord(main?.['page']);
+  if (page === null) return empty('missing_page_node');
+
+  const pageSlug =
+    typeof page['slug'] === 'string'
+      ? page['slug'].trim()
+      : typeof page['route'] === 'string'
+        ? page['route'].trim()
+        : null;
+
+  const isPublished =
+    page['published'] === true ||
+    (typeof page['status'] === 'string' && page['status'].toLowerCase() === 'published');
+  const isProtected =
+    page['passwordProtected'] === true ||
+    page['isPasswordProtected'] === true ||
+    page['requiresAuth'] === true;
+  if (!isPublished || isProtected) {
+    return empty('unpublished_or_protected', pageSlug);
+  }
+
+  if (
+    input.expectedSlug !== undefined &&
+    pageSlug !== null &&
+    pageSlug.replace(/^\/+|\/+$/gu, '').toLowerCase() !==
+      input.expectedSlug.replace(/^\/+|\/+$/gu, '').toLowerCase()
+  ) {
+    return empty('route_mismatch', pageSlug);
+  }
+
+  const pageContent = asRecord(page['content']);
+  const structure = asRecord(pageContent?.['structure']);
+  const nodes = structure?.['nodes'];
+  if (!Array.isArray(nodes)) return empty('missing_page_node', pageSlug);
+
+  const lines: string[] = [];
+  collectNuxtStructureLines(nodes, lines, { count: 0 });
+
+  // Detect stale school-year reference (e.g. "2025-26" when asOf is on/after July 1, 2026).
+  let staleSchoolYear = false;
+  const asOfYear = Number(input.asOf.slice(0, 4));
+  const asOfMonth = Number(input.asOf.slice(5, 7));
+  const currentSchoolEndYear = asOfMonth >= 7 ? asOfYear + 1 : asOfYear;
+  for (const line of lines) {
+    const sy = KY_SCHOOL_YEAR_RE.exec(line);
+    if (sy?.[2] !== undefined) {
+      const endTwo = Number(sy[2]);
+      const endYear = 2000 + endTwo;
+      if (endYear < currentSchoolEndYear) {
+        staleSchoolYear = true;
+      }
+    }
+  }
+
+  const members: NuxtBoardRosterMember[] = [];
+  const unfilledLabels: string[] = [];
+  const excludedLines: string[] = [];
+  const seen = new Set<string>();
+  let pendingDivision: string | null = null;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = words(lines[i] ?? '');
+    if (line === '' || looksPersonal(line) || CONTACT_ONLY_LINE.test(line)) continue;
+    if (isGoverningHeading(line)) continue;
+    if (REJECTED_ROLE_OR_STATUS.test(line)) {
+      excludedLines.push(line);
+      continue;
+    }
+
+    // Blank division label row (e.g. "District 2:" or "District 2 -" with no name on same or next line)
+    const bareDiv = /^((?:District|Division)\s*\d{1,2})\s*[-–—:]?\s*$/iu.exec(line);
+    if (bareDiv?.[1] !== undefined) {
+      const divLabel = words(bareDiv[1]);
+      const nextLine = words(lines[i + 1] ?? '');
+      if (
+        nextLine === '' ||
+        KY_DIVISION_LABEL_RE.test(nextLine) ||
+        REJECTED_ROLE_OR_STATUS.test(nextLine)
+      ) {
+        unfilledLabels.push(divLabel);
+        pendingDivision = null;
+      } else {
+        pendingDivision = divLabel;
+      }
+      continue;
+    }
+
+    if (KY_ROLE_ONLY_LINE_RE.test(line)) {
+      // Attach trailing role line to the immediately preceding extracted member if present.
+      const lastMember = members.at(-1);
+      if (lastMember !== undefined && lastMember.roleTitle === null) {
+        const divInRole = KY_DIVISION_LABEL_RE.exec(line)?.[1] ?? null;
+        members[members.length - 1] = {
+          ...lastMember,
+          roleTitle: line,
+          divisionLabel: lastMember.divisionLabel ?? divInRole,
+        };
+      }
+      continue;
+    }
+
+    const divMatch = KY_DIVISION_LABEL_RE.exec(line);
+    const divisionLabel = divMatch?.[1] !== undefined ? words(divMatch[1]) : pendingDivision;
+    pendingDivision = null;
+
+    let candidateName = line;
+    let roleTitle: string | null = null;
+    if (divMatch !== null) {
+      candidateName = words(
+        line.replace(KY_DIVISION_LABEL_RE, ' ').replace(/^[-–—:,|•·\s]+|[-–—:,|•·\s]+$/gu, ''),
+      );
+    }
+
+    const sep = /^(.+?)\s*(?:,|[-–—:|])\s*(.+)$/u.exec(candidateName);
+    if (sep !== null) {
+      const left = words(sep[1] ?? '');
+      const right = words(sep[2] ?? '');
+      if (BOARD_MEMBER_TITLE.test(right) && !BOARD_MEMBER_TITLE.test(left)) {
+        candidateName = left;
+        roleTitle = right;
+      } else if (BOARD_MEMBER_TITLE.test(left) && !BOARD_MEMBER_TITLE.test(right)) {
+        candidateName = right;
+        roleTitle = left;
+      }
+    }
+
+    if (
+      REJECTED_ROLE_OR_STATUS.test(candidateName) ||
+      (roleTitle !== null && REJECTED_ROLE_OR_STATUS.test(roleTitle))
+    ) {
+      excludedLines.push(line);
+      continue;
+    }
+
+    const parsed = holderName(candidateName);
+    if (parsed === null || parsed.first === null || parsed.last === null) continue;
+    const key = parsed.full.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    // Peek at next line for paired role title (Bellevue / Williamstown layout).
+    let resolvedDivision = divisionLabel;
+    const peekNext = words(lines[i + 1] ?? '');
+    if (roleTitle === null && peekNext !== '' && KY_ROLE_ONLY_LINE_RE.test(peekNext)) {
+      roleTitle = peekNext;
+      const peekDiv = KY_DIVISION_LABEL_RE.exec(peekNext)?.[1];
+      if (resolvedDivision === null && peekDiv !== undefined) {
+        resolvedDivision = words(peekDiv);
+      }
+      i += 1;
+    }
+
+    members.push({
+      name: parsed.full,
+      roleTitle,
+      divisionLabel: resolvedDivision,
+      evidenceDate: input.evidenceDate ?? null,
+      method: 'nuxt_payload_unrendered',
+      requiresRenderedCheck: true,
+    });
+  }
+
+  return {
+    ok: !staleSchoolYear && members.length > 0,
+    heldReason: staleSchoolYear ? 'stale_school_year' : null,
+    pageSlug,
+    evidenceDate: input.evidenceDate ?? null,
+    members,
+    unfilledLabels,
+    excludedLines,
+  };
+}
+
+// --- Kentucky Public eMeeting Member Votes, Roll Call & Passed Appointments Parser ---------------
+
+export type KyVoteStatus = 'yea' | 'nay' | 'abstain' | 'absent';
+
+export type KyMemberVoteRecord = {
+  readonly memberName: string;
+  readonly voteStatus: KyVoteStatus;
+  /** True only for affirmative (`yea`) or negative (`nay`) votes; `abstain` and `absent` are false. */
+  readonly isAffirmativeOrNegative: boolean;
+  readonly agendaItem: string | null;
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly method: 'member_votes';
+};
+
+export type KyRollCallMember = {
+  readonly memberName: string;
+  readonly divisionLabel: string | null;
+  readonly attendance: 'present' | 'absent';
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly method: 'roll_call';
+};
+
+export type KyPassedActionRecord = {
+  readonly actionType: 'appointment' | 'resignation_vacancy';
+  readonly passed: true;
+  readonly personName: string | null;
+  /** Explicit county electoral division (`District N` / `Division N`), never fabricated from local seat labels. */
+  readonly divisionLabel: string | null;
+  /** Local board seat number on independent districts (kept distinct from electoral divisions). */
+  readonly localSeatLabel: string | null;
+  readonly explicitTermEnd: string | null;
+  readonly agendaItem: string | null;
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly method: 'passed_motion';
+};
+
+export type KyMotionLeadRecord = {
+  readonly actorName: string;
+  readonly role: 'mover' | 'seconder';
+  readonly passed: boolean;
+  /** Neither a motion nor a second proves a Yes vote or board membership on its own. */
+  readonly impliesYesVote: false;
+  readonly agendaItem: string | null;
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly method: 'motion_lead';
+};
+
+export type KyProvisionalOathRecord = {
+  readonly incomingName: string;
+  readonly divisionLabel: string | null;
+  readonly provisional: true;
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly method: 'scheduled_oath_agenda';
+};
+
+export type KyEmeetingParseResult = {
+  readonly meetingId: string;
+  readonly evidenceDate: string;
+  readonly excluded: boolean;
+  readonly excludeReason: string | null;
+  readonly memberVotes: readonly KyMemberVoteRecord[];
+  readonly rollCall: readonly KyRollCallMember[];
+  readonly passedActions: readonly KyPassedActionRecord[];
+  readonly motionLeads: readonly KyMotionLeadRecord[];
+  readonly provisionalOaths: readonly KyProvisionalOathRecord[];
+};
+
+const KY_EXCLUDED_MEETING_RE =
+  /\b(?:finance\s+corporation|school\s+district\s+finance|committee\s+meeting|subcommittee|public\s+hearing|tax\s+hearing|training|retreat|work\s+session|working\s+session|template)\b/iu;
+
+const KY_VOTE_STATUS_MAP: Readonly<Record<string, KyVoteStatus>> = Object.freeze({
+  yea: 'yea',
+  yes: 'yea',
+  nay: 'nay',
+  no: 'nay',
+  abstain: 'abstain',
+  abstained: 'abstain',
+  absent: 'absent',
+});
+
+const KY_MONTH_NUM: Readonly<Record<string, string>> = Object.freeze({
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+});
+
+function parseKyWrittenDate(raw: string): string | null {
+  const iso = /\b(20\d{2}-\d{2}-\d{2})\b/u.exec(raw);
+  if (iso?.[1] !== undefined) return iso[1];
+  const mdy =
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+      raw,
+    );
+  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
+    const mm = KY_MONTH_NUM[mdy[1].toLowerCase()];
+    if (mm !== undefined) {
+      return `${mdy[3]}-${mm}-${mdy[2].padStart(2, '0')}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Parses public Kentucky school board eMeeting pages into strictly separated evidence classes:
+ * - Rejects non-board meetings (finance corporations, committees, hearings, work sessions);
+ * - Reads `Member Votes` ONLY from explicit `Member Votes` headings + adjacent vote lists;
+ * - Keeps motion makers and seconders strictly in `motionLeads` (never turning a mover, seconder,
+ *   staffer, or visitor into a voting board member);
+ * - Extracts passed appointment and resignation/vacancy actions while ignoring empty proposed
+ *   motions and unpassed discussions, preserving local seat labels separately from county
+ *   electoral divisions and retaining explicit term-end dates;
+ * - Keeps scheduled oath-of-office agenda entries strictly provisional.
+ */
+export function parseKyEmeetingBoardRecords(input: {
+  readonly htmlOrText: string;
+  readonly meetingId: string;
+  readonly meetingTitle?: string;
+  readonly evidenceDate: string;
+}): KyEmeetingParseResult {
+  const emptyExcluded = (reason: string): KyEmeetingParseResult => ({
+    meetingId: input.meetingId,
+    evidenceDate: input.evidenceDate,
+    excluded: true,
+    excludeReason: reason,
+    memberVotes: [],
+    rollCall: [],
+    passedActions: [],
+    motionLeads: [],
+    provisionalOaths: [],
+  });
+
+  if (input.meetingTitle !== undefined && KY_EXCLUDED_MEETING_RE.test(input.meetingTitle)) {
+    return emptyExcluded('non_board_meeting_type');
+  }
+
+  const lines = input.htmlOrText.trim().startsWith('<')
+    ? htmlFragmentToLines(input.htmlOrText)
+    : input.htmlOrText
+        .replace(/\r\n?/gu, '\n')
+        .split('\n')
+        .map(words)
+        .filter((l) => l !== '');
+
+  // Check first 5 lines for a non-board meeting heading (e.g. Finance Corporation).
+  for (const headingLine of lines.slice(0, 5)) {
+    if (KY_EXCLUDED_MEETING_RE.test(headingLine)) {
+      return emptyExcluded('non_board_meeting_type');
+    }
+  }
+
+  const memberVotes: KyMemberVoteRecord[] = [];
+  const rollCall: KyRollCallMember[] = [];
+  const passedActions: KyPassedActionRecord[] = [];
+  const motionLeads: KyMotionLeadRecord[] = [];
+  const provisionalOaths: KyProvisionalOathRecord[] = [];
+
+  let currentItem: string | null = null;
+  let mode: 'none' | 'member_votes' | 'roll_call' | 'oath' = 'none';
+
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '' || looksPersonal(line)) continue;
+
+    // Stop roll-call / vote sections before staff, visitors, or next agenda item.
+    if (
+      /^(?:visitors?|guests?|audience|public\s+in\s+attendance|staff\s+present|district\s+staff|administration\s+present|also\s+present|superintendent)\b/iu.test(
+        line,
+      )
+    ) {
+      mode = 'none';
+      continue;
+    }
+
+    if (/^member\s+votes\s*:?$/iu.test(line)) {
+      mode = 'member_votes';
+      continue;
+    }
+    if (/^(?:roll\s+call|attendance\s+taken|board\s+members?\s+present)\s*:?$/iu.test(line)) {
+      mode = 'roll_call';
+      continue;
+    }
+    if (/\b(?:oath\s+of\s+office|swearing[\s-]in)\b/iu.test(line)) {
+      currentItem = line;
+      mode = 'oath';
+      continue;
+    }
+
+    // Agenda item heading (e.g. "III. Personnel", "Item C. Board Appointment", "4. Consent Items")
+    if (/^(?:[IVX]+\.|[A-Z]\.|Item\s+[A-Z0-9]+[:.]|\d{1,2}\.)\s+\S/u.test(line)) {
+      currentItem = line;
+      mode = 'none';
+    }
+
+    // 1. Explicit Member Votes list (strictly two columns: Name + VoteStatus)
+    if (mode === 'member_votes') {
+      const voteMatch =
+        /^(.+?)(?:\t+|\s*[:|–—-]\s*|\s+)(Yea|Yes|Nay|No|Abstain(?:ed)?|Absent)$/iu.exec(line);
+      if (voteMatch?.[1] !== undefined && voteMatch[2] !== undefined) {
+        const status = KY_VOTE_STATUS_MAP[voteMatch[2].toLowerCase()];
+        const parsed = holderName(words(voteMatch[1]));
+        if (
+          status !== undefined &&
+          parsed !== null &&
+          parsed.first !== null &&
+          parsed.last !== null &&
+          !REJECTED_ROLE_OR_STATUS.test(voteMatch[1])
+        ) {
+          memberVotes.push({
+            memberName: parsed.full,
+            voteStatus: status,
+            isAffirmativeOrNegative: status === 'yea' || status === 'nay',
+            agendaItem: currentItem,
+            meetingId: input.meetingId,
+            evidenceDate: input.evidenceDate,
+            method: 'member_votes',
+          });
+          continue;
+        }
+      } else {
+        // Non-vote line ends the Member Votes block.
+        mode = 'none';
+      }
+    }
+
+    // 2. Roll call lines (with optional explicit county division label)
+    if (mode === 'roll_call') {
+      if (REJECTED_ROLE_OR_STATUS.test(line)) continue;
+      const attMatch =
+        /^(?:(?<div1>(?:District|Division)\s*\d{1,2})\s*[-–—:,]\s*)?(?<name>[A-Za-z][A-Za-z .,'-]+?)(?:\s*[-–—:,]\s*(?<div2>(?:District|Division)\s*\d{1,2}))?(?:\s*[-–—:,()]\s*(?<att>Present|Absent)\)?)$/iu.exec(
+          line,
+        );
+      if (attMatch?.groups?.['name'] !== undefined && attMatch.groups['att'] !== undefined) {
+        const parsed = holderName(words(attMatch.groups['name']));
+        if (parsed !== null && parsed.first !== null && parsed.last !== null) {
+          rollCall.push({
+            memberName: parsed.full,
+            divisionLabel: words(attMatch.groups['div1'] ?? attMatch.groups['div2'] ?? '') || null,
+            attendance: attMatch.groups['att'].toLowerCase() === 'absent' ? 'absent' : 'present',
+            meetingId: input.meetingId,
+            evidenceDate: input.evidenceDate,
+            method: 'roll_call',
+          });
+          continue;
+        }
+      }
+    }
+
+    // 3. Scheduled / future oath-of-office agenda entries (strictly provisional)
+    if (mode === 'oath') {
+      const oathMatch =
+        /^(?:(?<div1>(?:District|Division)\s*\d{1,2})\s*[-–—:]\s*)?(?<name>[A-Za-z][A-Za-z .,'-]+?)(?:\s*[-–—:,]\s*(?<div2>(?:District|Division)\s*\d{1,2}))?$/iu.exec(
+          line,
+        );
+      if (
+        oathMatch?.groups?.['name'] !== undefined &&
+        !REJECTED_ROLE_OR_STATUS.test(line) &&
+        (oathMatch.groups['div1'] !== undefined || oathMatch.groups['div2'] !== undefined)
+      ) {
+        const parsed = holderName(words(oathMatch.groups['name']));
+        if (parsed !== null && parsed.first !== null && parsed.last !== null) {
+          provisionalOaths.push({
+            incomingName: parsed.full,
+            divisionLabel:
+              words(oathMatch.groups['div1'] ?? oathMatch.groups['div2'] ?? '') || null,
+            provisional: true,
+            meetingId: input.meetingId,
+            evidenceDate: input.evidenceDate,
+            method: 'scheduled_oath_agenda',
+          });
+          continue;
+        }
+      }
+    }
+
+    // 4. Passed motions: extract mover/seconder into `motionLeads` (NEVER into `memberVotes`)
+    //    AND extract explicit passed appointment or resignation/vacancy actions.
+    const motionMatch =
+      /\b(?<passed>Motion\s+Passed|Passed)\s*:\s*(?<bodyText>.+?)\s+passed\s+with\s+a\s+motion\s+by\s+(?<mover>[A-Za-z][A-Za-z .,'-]+?)\s+and\s+a\s+second\s+by\s+(?<seconder>[A-Za-z][A-Za-z .,'-]+?)\.?\s*$/iu.exec(
+        line,
+      );
+    const simpleMotionMatch =
+      motionMatch === null
+        ? /\bmotion\s+by\s+(?<mover>[A-Za-z][A-Za-z .,'-]+?)\s+and\s+(?:a\s+)?second\s+by\s+(?<seconder>[A-Za-z][A-Za-z .,'-]+?)\.?\s*$/iu.exec(
+            line,
+          )
+        : null;
+    const m = motionMatch ?? simpleMotionMatch;
+    if (m?.groups?.['mover'] !== undefined && m.groups['seconder'] !== undefined) {
+      const passed = motionMatch !== null || /\bpassed\b/iu.test(line);
+      const mover = holderName(words(m.groups['mover']));
+      const seconder = holderName(words(m.groups['seconder']));
+      if (mover !== null && mover.first !== null && mover.last !== null) {
+        motionLeads.push({
+          actorName: mover.full,
+          role: 'mover',
+          passed,
+          impliesYesVote: false,
+          agendaItem: currentItem,
+          meetingId: input.meetingId,
+          evidenceDate: input.evidenceDate,
+          method: 'motion_lead',
+        });
+      }
+      if (seconder !== null && seconder.first !== null && seconder.last !== null) {
+        motionLeads.push({
+          actorName: seconder.full,
+          role: 'seconder',
+          passed,
+          impliesYesVote: false,
+          agendaItem: currentItem,
+          meetingId: input.meetingId,
+          evidenceDate: input.evidenceDate,
+          method: 'motion_lead',
+        });
+      }
+
+      const bodyText = m.groups['bodyText'] ?? line;
+      if (passed) {
+        // Ignore empty proposed motions (e.g. "appoint _____ to seat 5").
+        if (!/_{3,}|\bTBD\b|\[\s*name\s*\]/iu.test(bodyText)) {
+          const appointMatch =
+            /\b(?:appoint(?:ing|ed)?|appointment\s+of)\s+(?<person>[A-Za-z][A-Za-z .,'-]+?)(?=\s+(?:to|for|as|effective|through|until|ending)\b|$)/iu.exec(
+              bodyText,
+            );
+          if (appointMatch?.groups?.['person'] !== undefined) {
+            const parsedPerson = holderName(words(appointMatch.groups['person']));
+            if (
+              parsedPerson !== null &&
+              parsedPerson.first !== null &&
+              parsedPerson.last !== null
+            ) {
+              const divMatch = /\b((?:District|Division)\s*\d{1,2})\b/iu.exec(bodyText);
+              const seatMatch = /\b((?:local\s+board\s+)?seat\s*\d{1,2})\b/iu.exec(bodyText);
+              passedActions.push({
+                actionType: 'appointment',
+                passed: true,
+                personName: parsedPerson.full,
+                divisionLabel: divMatch?.[1] !== undefined ? words(divMatch[1]) : null,
+                localSeatLabel: seatMatch?.[1] !== undefined ? words(seatMatch[1]) : null,
+                explicitTermEnd: parseKyWrittenDate(bodyText),
+                agendaItem: currentItem,
+                meetingId: input.meetingId,
+                evidenceDate: input.evidenceDate,
+                method: 'passed_motion',
+              });
+            }
+          } else if (/\bresignation\b/iu.test(bodyText) && /\bvacanc(?:y|ies)\b/iu.test(bodyText)) {
+            const resignMatch =
+              /\bresignation\s+of\s+(?<person>[A-Za-z][A-Za-z .,'-]+?)(?=\s+(?:and|from|in|effective|,|$))/iu.exec(
+                bodyText,
+              );
+            const parsedOut =
+              resignMatch?.groups?.['person'] !== undefined
+                ? holderName(words(resignMatch.groups['person']))
+                : null;
+            const divMatch = /\b((?:District|Division)\s*\d{1,2})\b/iu.exec(bodyText);
+            passedActions.push({
+              actionType: 'resignation_vacancy',
+              passed: true,
+              personName: parsedOut?.full ?? null,
+              divisionLabel: divMatch?.[1] !== undefined ? words(divMatch[1]) : null,
+              localSeatLabel: null,
+              explicitTermEnd: parseKyWrittenDate(bodyText),
+              agendaItem: currentItem,
+              meetingId: input.meetingId,
+              evidenceDate: input.evidenceDate,
+              method: 'passed_motion',
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    meetingId: input.meetingId,
+    evidenceDate: input.evidenceDate,
+    excluded: false,
+    excludeReason: null,
+    memberVotes,
+    rollCall,
+    passedActions,
+    motionLeads,
+    provisionalOaths,
+  };
 }
