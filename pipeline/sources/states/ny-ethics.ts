@@ -55,6 +55,8 @@ export type StateStatementPublisher =
   | 'wv-ethics-fds'
   | 'ky-klec-fds'
   | 'vt-ethics-fds'
+  | 'nd-sos-soi'
+  | 'sc-ethics-sei'
   | 'nj-dca-fds'
   | 'nj-doe-school-ethics';
 

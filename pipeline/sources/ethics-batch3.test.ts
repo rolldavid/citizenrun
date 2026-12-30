@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import { BPersonDocumentSchema } from '@citizenrun/shared/kinds';
 import type { BPersonDocument } from '@citizenrun/shared/kinds';
@@ -17,23 +18,39 @@ import { buildPeopleFacts } from '../records/own-words-people.ts';
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../lib/fetch/types.ts';
+import { knownPerson, nicknameIndex } from '../records/documents-match.ts';
+import type { StatementHolder } from '../records/documents-match.ts';
 import {
   AR_DECISIONS_URL,
   DC_DISPOSITIONS_URL,
   DC_ORDERS_URL,
   ND_RESOLUTIONS_URL,
+  ND_SOI_GRID_URL,
   NH_COMPLAINTS_URL,
+  SC_SEI_POSITIONS_URL,
+  SC_SEI_REPORTS_URL,
   VT_DISCLOSURES_URL,
   arUrl,
+  buildNdSoiGridBody,
+  buildScSeiReportSearchBody,
   dcName,
+  matchNdStatementToHolder,
+  matchScSeiStatementToHolder,
   ndName,
+  ndSoiOfficeTypeId,
   nhRespondents,
+  parseNdStatementGrid,
+  parseScSeiReports,
   parseVtYearPages,
   readArDecisions,
   readDcOrders,
   readNdResolutions,
+  readNdStatements,
   readNhComplaints,
+  readScLegislativeStatements,
   readVtStatements,
+  selectScLegislativePositions,
   usDate,
   vtStatementId,
 } from './ethics-batch3.ts';
@@ -670,14 +687,16 @@ describe('the documents stage reads the batch through the state reader table', (
     expect(DOCUMENT_SCOPES).toEqual(expect.arrayContaining(['NH', 'ND', 'AR', 'DC', 'VT']));
     expect(SCOPE_STATES).toMatchObject({
       NH: ['nh-ethics-complaints'],
-      ND: ['nd-ethics-resolutions'],
+      ND: ['nd-ethics-resolutions', 'nd-sos-soi'],
       AR: ['ar-ethics-decisions'],
       DC: ['dc-ethics-orders'],
       VT: ['vt-ethics-fds'],
     });
     expect(STATE_READERS.VT.ethics).toBeUndefined();
     expect(STATE_READERS.VT.statements?.id).toBe('vt-ethics-fds');
-    for (const scope of ['NH', 'ND', 'AR', 'DC'] as const) {
+    expect(STATE_READERS.ND.ethics?.id).toBe('nd-ethics-resolutions');
+    expect(STATE_READERS.ND.statements?.id).toBe('nd-sos-soi');
+    for (const scope of ['NH', 'AR', 'DC'] as const) {
       expect(STATE_READERS[scope].statements).toBeUndefined();
       expect(STATE_READERS[scope].ethics?.id).toBe(SCOPE_STATES[scope][0]);
     }
@@ -797,5 +816,376 @@ describe('the documents stage reads the batch through the state reader table', (
         'In the Matter of Representative Fixture Member One',
       ],
     ]);
+  });
+});
+
+// ---- North Dakota & South Carolina Statements of Economic Interests ----------------------------
+
+function makeApiStreamFetcher(
+  handler: (
+    req: FetchRequest,
+  ) => { status: number; body: string } | Exclude<StreamResult, { kind: 'streamed' }>,
+): { readonly fetcher: Fetcher; readonly requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  const fetcher: Fetcher = {
+    fetch: () => Promise.resolve({ kind: 'error', reason: 'not_used' } as FetchResult),
+    stream: async (req, consume) => {
+      requests.push(req);
+      const res = handler(req);
+      if ('kind' in res) return res;
+      const done = await consume(Readable.from([Buffer.from(res.body, 'utf8')]));
+      return {
+        kind: 'streamed',
+        status: res.status,
+        finalUrl: req.url,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        bytes: Buffer.byteLength(res.body, 'utf8'),
+        aborted: done === 'abort',
+      };
+    },
+  };
+  return { fetcher, requests };
+}
+
+function makeHolder(input: {
+  readonly personKey: string;
+  readonly name: string;
+  readonly lastName: string;
+  readonly state: string;
+  readonly officeKey: string;
+  readonly officeTypeId: string;
+  readonly officeTitle: string;
+  readonly district: string | null;
+}): StatementHolder {
+  const person = knownPerson(input.personKey, input.name, input.lastName);
+  if (person === null) throw new Error('invalid fixture person');
+  return {
+    person,
+    state: input.state,
+    officeKey: input.officeKey,
+    officeTypeId: input.officeTypeId,
+    officeTitle: input.officeTitle,
+    jurisdictionName: null,
+    jurisdictionKind: 'state',
+    countyName: null,
+    district: input.district,
+    seatLabel: null,
+    since: '2025-01-01',
+    until: '2029-01-01',
+    personSourceUrl: null,
+  };
+}
+
+describe('North Dakota Statements of Interests (nd-sos-soi)', () => {
+  it('posts the exact four-key JSON body, drops addresses, and links ONLY when full name and office agree uniquely with one current holder', async () => {
+    const body = buildNdSoiGridBody();
+    expect(Object.keys(body)).toEqual(['pageNumber', 'pageSize', 'sortColumn', 'sortOrder']);
+    expect(body).toEqual({ pageNumber: 1, pageSize: 2000, sortColumn: '', sortOrder: '' });
+    expect(ndSoiOfficeTypeId('State Representative')).toBe('state-house');
+    expect(ndSoiOfficeTypeId('State Senator')).toBe('state-senate');
+    expect(ndSoiOfficeTypeId('Governor')).toBe('governor');
+
+    const payload = {
+      totalRecords: 4,
+      data: [
+        {
+          filerID: 1001,
+          filerName: 'Brooks, Elena',
+          office: 'State Representative',
+          filedDate: '2026-01-20T00:00:00',
+          filingYear: 2026,
+          reportStatus: 'Filed',
+          s3ReportFilePath: 'reports/2026/1001.pdf',
+          address: '123 Main St, Bismarck ND 58501',
+        },
+        {
+          filerID: 1002,
+          filerName: 'Challenger, Avery',
+          office: 'State Representative',
+          filedDate: '2026-02-04T00:00:00',
+          filingYear: 2026,
+          reportStatus: 'Filed',
+          s3ReportFilePath: 'reports/2026/1002.pdf',
+          address: '123 Main St, Sample ND 58102',
+        },
+        {
+          filerID: 1003,
+          filerName: 'Mercer, Jordan',
+          office: 'State Senator',
+          filedDate: '2026-01-22T00:00:00',
+          filingYear: 2026,
+          reportStatus: 'Filed',
+          s3ReportFilePath: 'reports/2026/1003.pdf',
+        },
+        {
+          filerID: 1004,
+          filerName: 'Draft, Casey',
+          office: 'State Senator',
+          filedDate: '2026-01-25T00:00:00',
+          filingYear: 2026,
+          reportStatus: 'Draft',
+          s3ReportFilePath: null,
+        },
+      ],
+    };
+
+    const parsed = parseNdStatementGrid(payload);
+    expect(parsed).not.toBeNull();
+    if (parsed === null) return;
+    expect(parsed.registerRows).toHaveLength(3);
+    expect(parsed.statements).toHaveLength(3);
+    expect(parsed.registerRows[0]?.s3ReportFilePath).toBe('reports/2026/1001.pdf');
+    expect(JSON.stringify(parsed)).not.toContain('123 Main St');
+    expect(JSON.stringify(parsed)).not.toContain('58102');
+    const [incumbentStmt, candidateStmt, ambiguousStmt] = parsed.statements;
+    if (incumbentStmt === undefined || candidateStmt === undefined || ambiguousStmt === undefined) {
+      throw new Error('missing parsed statements');
+    }
+
+    const holders: StatementHolder[] = [
+      makeHolder({
+        personKey: 'openstates:nd-rep-1',
+        name: 'Elena Brooks',
+        lastName: 'Brooks',
+        state: 'ND',
+        officeKey: 'nd-house-10',
+        officeTypeId: 'state-house',
+        officeTitle: 'North Dakota House of Representatives, District 10',
+        district: '10',
+      }),
+      // Two distinct sitting senators sharing the same full name -> must fail closed as ambiguous!
+      makeHolder({
+        personKey: 'openstates:nd-sen-1',
+        name: 'Jordan Mercer',
+        lastName: 'Mercer',
+        state: 'ND',
+        officeKey: 'nd-senate-3',
+        officeTypeId: 'state-senate',
+        officeTitle: 'North Dakota Senate, District 3',
+        district: '3',
+      }),
+      makeHolder({
+        personKey: 'openstates:nd-sen-2',
+        name: 'Jordan Mercer',
+        lastName: 'Mercer',
+        state: 'ND',
+        officeKey: 'nd-senate-19',
+        officeTypeId: 'state-senate',
+        officeTitle: 'North Dakota Senate, District 19',
+        district: '19',
+      }),
+    ];
+    const nicknames = nicknameIndex([]);
+
+    // Sitting incumbent whose full name + office match uniquely -> linked.
+    const uniqueIncumbent = matchNdStatementToHolder(incumbentStmt, {
+      aliases: [],
+      holders,
+      nicknames,
+    });
+    expect(uniqueIncumbent).toEqual({
+      personKey: 'openstates:nd-rep-1',
+      basis: 'title_name',
+    });
+
+    // Non-holder candidate in the same office -> NEVER attached!
+    const nonHolderCandidate = matchNdStatementToHolder(candidateStmt, {
+      aliases: [],
+      holders,
+      nicknames,
+    });
+    expect(nonHolderCandidate).toEqual({ miss: 'name_disagrees' });
+
+    // Two current holders with identical name & office -> ambiguous, never linked!
+    const ambiguous = matchNdStatementToHolder(ambiguousStmt, {
+      aliases: [],
+      holders,
+      nicknames,
+    });
+    expect(ambiguous).toMatchObject({ miss: 'ambiguous' });
+
+    // End-to-end readNdStatements POST check.
+    const { fetcher, requests } = makeApiStreamFetcher((req) => {
+      expect(req.url).toBe(ND_SOI_GRID_URL);
+      const sent = JSON.parse(new TextDecoder().decode(req.body)) as Record<string, unknown>;
+      expect(Object.keys(sent)).toEqual(['pageNumber', 'pageSize', 'sortColumn', 'sortOrder']);
+      return { status: 200, body: JSON.stringify(payload) };
+    });
+    const ctx = fixtureContext({ bucket: createMemoryBucket(), fetcher, now: NOW });
+    const out = await readNdStatements(ctx);
+    expect(requests).toHaveLength(1);
+    expect(out.faults).toEqual([]);
+    expect(out.statements).toHaveLength(3);
+    expect(out.statements[0]?.publisher).toBe('nd-sos-soi');
+  });
+});
+
+describe('South Carolina legislative Statements of Economic Interests (sc-ethics-sei)', () => {
+  it('posts one legislative position at a time, joins on seiFilerId + district + name even when officeType is Candidate, strips PII, and stops on waiting room/403', async () => {
+    const positions = selectScLegislativePositions([
+      { id: 10, officeName: 'Senate', governmentEntity: 'South Carolina Senate' },
+      { id: 11, officeName: 'House', governmentEntity: 'South Carolina House of Representatives' },
+      { id: 12, officeName: 'Town Council', governmentEntity: 'Town of Pelzer' },
+    ]);
+    expect(positions).not.toBeNull();
+    if (positions === null) return;
+    expect(positions).toHaveLength(2);
+    const firstPosition = positions[0];
+    if (firstPosition === undefined) throw new Error('missing first SC legislative position');
+    expect(buildScSeiReportSearchBody(firstPosition, 2026)).toEqual({
+      filerName: '',
+      positionInfo: { id: 10, officeName: 'Senate', governmentEntity: 'South Carolina Senate' },
+      positionSearch: 'Senate',
+      reportYear: 2026,
+    });
+
+    const senatePayload = {
+      result: [
+        {
+          reportId: 90012,
+          seiFilerId: 4410,
+          filerName: 'Hale, Morgan',
+          officeName: 'SC Senate District 12',
+          officeType: 'Candidate',
+          filedDate: '03/28/2026',
+          reportYear: 2026,
+          homeAddress: '123 Main St, Columbia SC 29201',
+          spouseName: 'Taylor Hale',
+          personalFinances: { netWorth: 999999 },
+        },
+      ],
+    };
+    const housePayload = {
+      result: [
+        {
+          reportId: 90055,
+          seiFilerId: 5520,
+          filerName: 'Patel, Avery',
+          officeName: 'SC House of Representatives District 45',
+          officeType: 'Candidate',
+          filedDate: '03/29/2026',
+          reportYear: 2026,
+          email: 'avery@example.invalid',
+        },
+      ],
+    };
+
+    const parsedSenate = parseScSeiReports(senatePayload, {
+      defaultYear: 2026,
+      today: '2026-12-30',
+    });
+    expect(parsedSenate).not.toBeNull();
+    if (parsedSenate === null) return;
+    expect(parsedSenate.records).toHaveLength(1);
+    const senateRecord = parsedSenate.records[0];
+    if (senateRecord === undefined) throw new Error('missing parsed SC senate record');
+    expect(senateRecord).toMatchObject({
+      reportId: '90012',
+      seiFilerId: '4410',
+      filerName: 'Morgan Hale',
+      officeType: 'Candidate',
+      chamber: 'senate',
+      district: '12',
+    });
+    // Zero PII retained.
+    const serialized = JSON.stringify(parsedSenate);
+    for (const forbidden of ['123 Main St', 'Taylor Hale', '999999', 'personalFinances']) {
+      expect(serialized).not.toContain(forbidden);
+    }
+
+    const scHolders: StatementHolder[] = [
+      makeHolder({
+        personKey: 'openstates:sc-sen-12',
+        name: 'Morgan Hale',
+        lastName: 'Hale',
+        state: 'SC',
+        officeKey: 'sc-senate-12',
+        officeTypeId: 'state-senate',
+        officeTitle: 'South Carolina Senate, District 12',
+        district: '12',
+      }),
+    ];
+    const nicknames = nicknameIndex([]);
+
+    // Joins cleanly on seiFilerId + district + name.
+    expect(
+      matchScSeiStatementToHolder(senateRecord, {
+        aliases: [],
+        holders: scHolders,
+        nicknames,
+        knownBySeiFilerId: new Map([['4410', 'openstates:sc-sen-12']]),
+      }),
+    ).toEqual({
+      personKey: 'openstates:sc-sen-12',
+      basis: 'state_district_name',
+    });
+
+    // Wrong district fails closed even if seiFilerId is mapped.
+    expect(
+      matchScSeiStatementToHolder(
+        { ...senateRecord, district: '99' },
+        {
+          aliases: [],
+          holders: scHolders,
+          nicknames,
+          knownBySeiFilerId: new Map([['4410', 'openstates:sc-sen-12']]),
+        },
+      ),
+    ).toEqual({ miss: 'name_disagrees' });
+
+    // Sequential position-by-position read through readScLegislativeStatements.
+    const { fetcher, requests } = makeApiStreamFetcher((req) => {
+      if (req.url === SC_SEI_POSITIONS_URL) {
+        return {
+          status: 200,
+          body: JSON.stringify([
+            { id: 10, officeName: 'Senate', governmentEntity: 'South Carolina Senate' },
+            {
+              id: 11,
+              officeName: 'House',
+              governmentEntity: 'South Carolina House of Representatives',
+            },
+          ]),
+        };
+      }
+      const sent = JSON.parse(new TextDecoder().decode(req.body)) as { positionSearch?: string };
+      if (sent.positionSearch === 'Senate') {
+        return { status: 200, body: JSON.stringify(senatePayload) };
+      }
+      return { status: 200, body: JSON.stringify(housePayload) };
+    });
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('2026-12-30T12:00:00.000Z'),
+    });
+    const out = await readScLegislativeStatements(ctx, { reportYear: 2026 });
+    expect(out.faults).toEqual([]);
+    expect(requests).toHaveLength(3);
+    expect(out.statements).toHaveLength(2);
+    expect(out.statements.map((s) => [s.publisher, s.documentId, s.filerName])).toEqual([
+      ['sc-ethics-sei', 'sei-4410-90012', 'Morgan Hale'],
+      ['sc-ethics-sei', 'sei-5520-90055', 'Avery Patel'],
+    ]);
+
+    // Waiting-room / 403 stop-for-the-day guard: stops immediately without querying remaining positions.
+    const waiting = makeApiStreamFetcher(() => ({
+      status: 200,
+      body: '<html><title>Virtual Waiting Room</title><body>Queue-it waiting room</body></html>',
+    }));
+    const waitingOut = await readScLegislativeStatements(
+      fixtureContext({
+        bucket: createMemoryBucket(),
+        fetcher: waiting.fetcher,
+        now: new Date('2026-12-30T12:00:00.000Z'),
+      }),
+      { positions, reportYear: 2026 },
+    );
+    expect(waitingOut.statements).toEqual([]);
+    expect(waitingOut.faults).toEqual(['refused']);
+    expect(waiting.requests).toHaveLength(1);
+    expect(SC_SEI_REPORTS_URL).toContain('ethicsfiling.sc.gov');
   });
 });

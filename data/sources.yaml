@@ -21666,6 +21666,27 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: sc-ethics-sei
+  kind: dataset
+  name: South Carolina State Ethics Commission legislative Statements of Economic Interests
+  publisher: South Carolina State Ethics Commission
+  url: https://ethicsfiling.sc.gov/api/Ethics/Get/Public/Search/For/Sei/Reports
+  terms_url: https://ethics.sc.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public legislative Statements of Economic Interests register served through the South Carolina State Ethics Commission JSON data service with no commercial or reuse prohibition.'
+  licence_spdx: null
+  attribution: South Carolina State Ethics Commission
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SC
+  hosts: [ethicsfiling.sc.gov]
+  fields: [reportId, seiFilerId, filerName, officeName, officeType, filedDate, reportYear]
+  notes: 'Queries ethicsfiling.sc.gov/api sequentially one legislative position at a time. Joins sitting legislators on seiFilerId, district, and full name; reads zero address, family, or personal financial details; stops cleanly for the day on any 403/429/503 refusal or waiting-room page.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
 - id: ok-ethics-settlements
   kind: dataset
   name: Oklahoma Ethics Commission settlement agreements
@@ -21802,8 +21823,29 @@
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
   fields: [In the Matter of]
-  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Complaint Resolution page holds a dashboard of counts by year (never read) and the section Public Resolution of Complaints: one link per matter, `In the Matter of: <respondent>`, to a page on the same host that gives the Commission's account of the resolution (an order adopting a report and recommendation, a settlement agreement) and links its papers. Three matters on 2026-12-15, one naming a body and no person. The matter page itself is the document read for the quote; its papers are linked, never fetched, and the investigation files it links are never read. The Commission withholds residential addresses from what it posts. robots.txt (the Drupal default) allows the pages; Last-Modified is the time of the request, so the text hash decides whether a page changed. Statements of interest are on soi.sos.nd.gov, a script-rendered search, and are not read."
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Complaint Resolution page holds a dashboard of counts by year (never read) and the section Public Resolution of Complaints: one link per matter, `In the Matter of: <respondent>`, to a page on the same host that gives the Commission's account of the resolution (an order adopting a report and recommendation, a settlement agreement) and links its papers. Three matters on 2026-12-15, one naming a body and no person. The matter page itself is the document read for the quote; its papers are linked, never fetched, and the investigation files it links are never read. The Commission withholds residential addresses from what it posts. robots.txt (the Drupal default) allows the pages; Last-Modified is the time of the request, so the text hash decides whether a page changed. Statements of interest are read separately through nd-sos-soi."
   fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nd-sos-soi
+  kind: dataset
+  name: North Dakota Secretary of State Statements of Interests register
+  publisher: North Dakota Secretary of State
+  url: https://soi.sos.nd.gov/api/Public/Report/getReportGrid
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Interests register served through the North Dakota Secretary of State JSON API under the nd.gov public disclaimer.'
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ND
+  hosts: [soi.sos.nd.gov]
+  fields: [filerID, office, filedDate, filingYear, reportStatus, s3ReportFilePath]
+  notes: 'One JSON POST to /api/Public/Report/getReportGrid with exact four-key body {pageNumber, pageSize, sortColumn, sortOrder}. Drops addresses in memory, preserves s3ReportFilePath for downstream readers, and links only when full name and office agree uniquely with one current officeholder.'
+  fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
@@ -62658,6 +62700,44 @@
   fetch_class: adapter
   notes: 'Streams the SC Secretary of State SPD Directory PDF in memory (transientStream), filtering strictly to explicitly elected boards and unexpired commissioner terms with zero contact fields retained.'
   cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-ethics-local
+  kind: crawl_host
+  name: 'South Carolina State Ethics Commission Local Elected Filers (SEI Data Service)'
+  publisher: 'South Carolina State Ethics Commission'
+  url: https://ethicsfiling.sc.gov/api/Ethics/Get/Public/All/Offices/Positions
+  terms_url: https://ethics.sc.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Economic Interests register served through the South Carolina State Ethics Commission JSON data service with no commercial or reuse prohibition.'
+  licence_spdx: null
+  attribution: 'South Carolina State Ethics Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SC
+  hosts: [ethicsfiling.sc.gov]
+  fetch_class: adapter
+  notes: 'Queries ethicsfiling.sc.gov/api slowly body-by-body across 46 conservation districts, special districts, towns, and school districts (by row Office). Reads only name, body, post, Elected/Appointed status, and filingDate; keeps Elected filers only, marks appointed-only boards as appointed, and stops cleanly on any refusal or waiting-room page.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nyc-education-councils
+  kind: crawl_host
+  name: 'New York City Community and Citywide Education Councils Roster'
+  publisher: 'New York City Department of Education'
+  url: https://www.schools.nyc.gov/docs/default-source/data/ccec/ccecmembers.csv
+  terms_url: https://www.schools.nyc.gov/robots.txt
+  terms_read_on: 2026-12-30
+  basis: 'Public NYC Department of Education citywide CSV covering all 32 Community Education Councils and 4 Citywide Education Councils (357 parent-elected restricted-electorate positions).'
+  licence_spdx: null
+  attribution: 'New York City Department of Education'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [www.schools.nyc.gov]
+  fetch_class: adapter
+  notes: 'Reads ccecmembers.csv, retains only Type=MEMBER rows, drops student and appointee rows before identity processing, preserves explicit vacancies, and attaches restricted parent_elected electorate metadata.'
+  cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: fl-fac-counties

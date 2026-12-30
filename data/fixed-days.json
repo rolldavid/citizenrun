@@ -3289,6 +3289,14 @@
       "target": "pipeline/crawlers/mo-filing-saves.ts",
       "status": "law",
       "notes": "Missouri April municipal election candidate filing deadline on January 5, 2027 (RSMo 115.127)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
+      "state": "NY",
+      "status": "review",
+      "notes": "NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
     }
   ]
 }
