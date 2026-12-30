@@ -121,6 +121,10 @@ import {
   MI_EV_PRECINCT_DELEGATES,
   readMiEvPrecinctDelegates,
 } from '../../../sources/state-local-rosters/mi-party-batch3.ts';
+import {
+  MI_MML_WEBSITES,
+  readMiMmlWebsites,
+} from '../../../sources/state-local-rosters/mi-mml-websites.ts';
 
 const MI_REBUILD_KEYS: ReadonlySet<string> = new Set(
   MI_TOWNSHIP_REBUILD_READERS.map(([key]) => key),
@@ -183,6 +187,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...MI_BATCH23_READERS,
   [MI_CALHOUN_PRECINCT_DELEGATES.key, (ctx) => readMiCalhounPrecinctDelegates(ctx)],
+  [MI_MML_WEBSITES.key, (ctx) => readMiMmlWebsites(ctx)],
   ...countyLocalDirectoryReaders('MI').filter(([key]) => !MI_REBUILD_KEYS.has(key)),
   civicPatchVerifiedReader('MI'),
 ];

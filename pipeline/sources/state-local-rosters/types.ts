@@ -204,6 +204,25 @@ export function isExplicitVacancyText(raw: string): boolean {
   );
 }
 
+const NON_PERSON_DIRECTORY_PHRASE_RE =
+  /\b(?:vacant|vacancy|unfilled|tbd|tba|unknown|pending|none|n\/a|not\s+(?:listed|available|applicable|filled|specified|assigned)|to\s+be\s+(?:determined|appointed|filled|announced)|open\s+(?:seat|position)|position\s+open|seat\s+open|city\s+hall|town\s+hall|village\s+hall|municipal\s+(?:building|office|center|hall)|county\s+(?:courthouse|building|office|commission|council|board)|school\s+(?:district|board|committee|office)|board\s+of\s+(?:education|directors|trustees|commissioners|selectmen|supervisors|aldermen)|select\s*board|city\s+council|town\s+council|village\s+council|water\s+district|utility\s+district|special\s+district|office\s+of\s+the|general\s+(?:mailbox|inquiry|inquiries|information|office)|customer\s+service|public\s+works|human\s+resources|administration|webmaster|contact\s+us|click\s+here|learn\s+more|read\s+more|view\s+(?:bio|profile|all|directory)|more\s+info(?:rmation)?|elected\s+officials?|appointed\s+officials?|staff\s+directory|board\s+members?|no\s+(?:name|record|listing)|coming\s+soon)\b/iu;
+
+const PURE_OFFICE_TITLE_PHRASE_RE =
+  /^(?:mayor|vice\s+mayor|mayor\s+pro\s+tem|city\s+council|town\s+council|council\s*member|alder(?:man|woman|person)|select(?:man|woman|person)|trustee|commissioner|director|president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?|clerk|treasurer|recorder|auditor|assessor|sheriff|attorney|superintendent|secretary|member|at[- ]large|district\s+\w+|ward\s+\w+|position\s+\w+|seat\s+\w+)$/iu;
+
+/**
+ * True when a directory name cell contains a placeholder, institutional phrase, UI label,
+ * or bare office title rather than a human officeholder's name.
+ */
+export function isNonPersonDirectoryPhrase(raw: string): boolean {
+  const cleaned = words(raw).replace(/^[-–—:()[\],;\s]+|[-–—:()[\],;\s]+$/gu, '');
+  if (cleaned === '') return true;
+  if (isExplicitVacancyText(cleaned)) return true;
+  if (NON_PERSON_DIRECTORY_PHRASE_RE.test(cleaned)) return true;
+  if (PURE_OFFICE_TITLE_PHRASE_RE.test(cleaned)) return true;
+  return false;
+}
+
 /** Comma in a directory name is allowed only for an unambiguous generational suffix. */
 export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {
   return (

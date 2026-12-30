@@ -81179,3 +81179,155 @@
   notes: 'Adapter class single_file over Massachusetts OCPF public candidate registrations (JSON, CSV, or TSV); strips all private contact, depository bank, reimbursee, and vendor columns strictly in memory and emits committee_registered.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ar-arml-municipal
+  kind: crawl_host
+  name: 'Arkansas Municipal League Public City Directory'
+  publisher: 'Arkansas Municipal League'
+  url: https://local.arml.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Arkansas municipal directory pages published by the Arkansas Municipal League; extracts elected Mayor, City Council / Aldermen, City Clerk/Treasurer, and Recorder/Treasurer with polite pacing and zero contact PII.'
+  licence_spdx: null
+  attribution: 'Arkansas Municipal League'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AR
+  hosts: [local.arml.org, www.arml.org]
+  fetch_class: adapter
+  notes: 'Reads public Arkansas city directory pages with polite pacing, excludes appointed city attorneys, police chiefs, and staff, and strips all email, phone, and address fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-mma-municipal
+  kind: crawl_host
+  name: 'Massachusetts Municipal Association Community Directory'
+  publisher: 'Massachusetts Municipal Association'
+  url: https://www.mma.org/community/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public community profile directory published by the Massachusetts Municipal Association across 351 Massachusetts cities and towns; extracts elected Mayor, City/Town Council, Select Board / Board of Selectmen, and official municipal websites.'
+  licence_spdx: null
+  attribution: 'Massachusetts Municipal Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mma.org]
+  fetch_class: adapter
+  notes: 'Reads public MMA community profiles with polite pacing, excludes appointed Town Managers and Administrators, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mml-websites
+  kind: crawl_host
+  name: 'Michigan Municipal League Municipal Directory'
+  publisher: 'Michigan Municipal League'
+  url: https://www.mml.org/resources/information/mi-municipalities/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Michigan municipal directory published by the Michigan Municipal League covering Michigan cities and villages; extracts official municipal websites, charter board sizes, and elected Mayor / Village President and Council / Trustee rosters.'
+  licence_spdx: null
+  attribution: 'Michigan Municipal League'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MI
+  hosts: [www.mml.org]
+  fetch_class: adapter
+  notes: 'Reads public MML directory and municipality profile pages with polite pacing, excludes appointed managers and clerks, and strips all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-njsba
+  kind: crawl_host
+  name: 'New Jersey School Boards Association Public Board Directory'
+  publisher: 'New Jersey School Boards Association'
+  url: https://www.njsba.org/about/membership/school-board-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public New Jersey board-of-education directory published by the New Jersey School Boards Association; extracts elected Board of Education members, district names, and term-expiration years.'
+  licence_spdx: null
+  attribution: 'New Jersey School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njsba.org]
+  fetch_class: adapter
+  notes: 'Reads public NJSBA directory pages with polite pacing, excludes appointed superintendents, school business administrators, and board secretaries, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-udel-municipal
+  kind: crawl_host
+  name: 'University of Delaware IPA Municipal Directory'
+  publisher: 'University of Delaware Institute for Public Administration'
+  url: https://www.ipa.udel.edu/local-government/municipal-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Delaware local-government municipal directory published by the University of Delaware Institute for Public Administration across Delaware municipalities; extracts elected Mayor and Council/Commissioner rosters.'
+  licence_spdx: null
+  attribution: 'University of Delaware Institute for Public Administration'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: DE
+  hosts: [www.ipa.udel.edu]
+  fetch_class: adapter
+  notes: 'Reads public IPA Delaware municipal directory pages with polite pacing, excludes appointed managers, clerks, solicitors, and police chiefs, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-wsba-trustees
+  kind: crawl_host
+  name: 'Wyoming School Boards Association Trustee Directory'
+  publisher: 'Wyoming School Boards Association'
+  url: https://www.wsba-wy.org/school-districts/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Wyoming school district trustee directory published by the Wyoming School Boards Association; extracts elected school board trustees, board officers, and term-end years.'
+  licence_spdx: null
+  attribution: 'Wyoming School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WY
+  hosts: [www.wsba-wy.org]
+  fetch_class: adapter
+  notes: 'Reads public WSBA school district trustee pages with polite pacing, excludes appointed superintendents and business managers, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-uac-counties
+  kind: crawl_host
+  name: 'Utah Association of Counties Directory'
+  publisher: 'Utah Association of Counties'
+  url: https://www.uacnet.org/county-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Utah county officials directory published by the Utah Association of Counties; extracts elected county commissioners, council members, and statutory county officers.'
+  licence_spdx: null
+  attribution: 'Utah Association of Counties'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: UT
+  hosts: [www.uacnet.org]
+  fetch_class: adapter
+  notes: 'Reads public UAC county directory pages with polite pacing, excludes appointed county managers, deputies, and department staff, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-awc-municipal
+  kind: crawl_host
+  name: 'Association of Washington Cities City and Town Profiles'
+  publisher: 'Association of Washington Cities'
+  url: https://wacities.org/data-resources/city-town-profiles
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Washington city and town profiles published by the Association of Washington Cities; extracts elected Mayors, Councilmembers, form of government, and official municipal websites.'
+  licence_spdx: null
+  attribution: 'Association of Washington Cities'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WA
+  hosts: [wacities.org]
+  fetch_class: adapter
+  notes: 'Reads public AWC city and town profiles with polite pacing, excludes appointed managers, clerks, attorneys, and chiefs, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
