@@ -2882,39 +2882,6 @@
   verified_on: 2026-12-27
   notes: 'Ballot prints Vote For TWO because top two advance to the general election, NOT two seats. Stored on board-level office with Ward 3 seat note.'
 
-- id: mo-2027-st-louis-alderperson-ward-3-primary
-  state: MO
-  kind: primary
-  election_date: 2027-03-02
-  primary_date: null
-  party: null
-  elects_outright: false
-  term_end: null
-  seats: 1
-  target:
-    office_slug: mo-st-louis-city-st-louis-alderperson-ward-3
-    office_type_id: city-council
-    jurisdiction_name: 'St. Louis'
-    jurisdiction_kind: city
-    seat_label: 'Ward 3'
-  filing:
-    - track: nonpartisan
-      opens_on: null
-      closes_on: null
-      closes_time: null
-      petition_opens: null
-      petition_due: null
-      fee_cents: null
-      signatures: null
-      where_to_file: 'City of St. Louis Board of Election Commissioners'
-      basis: scraped
-      rule_citation: null
-  source_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
-  quote: 'March 2, 2027 Non-Partisan Municipal Primary Election, City of St. Louis Board of Election Commissioners: Alderperson Ward 3 (To Fill Unexpired Term).'
-  rule_citation: null
-  verified_on: 2026-12-29
-  notes: 'Unexpired-term primary for St. Louis Alderperson Ward 3 alongside the seat regular April 2029 schedule; top two candidates advance to the April 6, 2027 general election.'
-
 - id: ca-2027-bakersfield-council-w2
   state: CA
   election_date: null

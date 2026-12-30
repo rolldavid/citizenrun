@@ -456,7 +456,6 @@ export const SOURCE_IDS = [
   'ca-sacramento-local-directory',
   'ca-santa-cruz-local-directory',
   'ca-sonoma-special-district-directory',
-  'ca-fresno-special-district-directory',
   'fl-palm-beach-league-cities',
   'fl-broward-league-cities',
   'fl-orange-local-directory',
@@ -495,7 +494,6 @@ export const SOURCE_IDS = [
   'va-greensville-jarratt-directory',
   'sc-bcdcog-regional-directory',
   'sc-anderson-local-directory',
-  'sc-upper-savannah-regional-directory',
   'wv-region3-regional-directory',
   'wv-sos-school-boards',
   'wv-fayette-municipalities',
@@ -578,6 +576,8 @@ export const SOURCE_IDS = [
   'nj-hunterdon-school-directory',
   'nj-union-local-directory',
   'nj-cumberland-local-directory',
+  'ca-fresno-special-district-directory',
+  'sc-upper-savannah-regional-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];

@@ -142,7 +142,6 @@ import {
   njElecDerivedCycles,
   readStoredNjElecCycles,
 } from '../sources/state-local-rosters/nj-elec-cycles.ts';
-import { readRosterState } from './local/state.ts';
 import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
 import { S07_RESULTS_FILES } from './s07-results.ts';

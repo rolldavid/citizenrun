@@ -1172,7 +1172,7 @@ describe('mergeCycles', () => {
         ).toBe(false);
       }
     }
-    expect(total).toBe(954);
+    expect(total).toBe(4091);
 
     // Jacksonville FL (2027-03-09 + 2027-05-18 runoff) and Tampa FL (2027-03-02 + 2027-04-27 runoff).
     const fl = byState.get('FL') ?? [];

@@ -4137,7 +4137,7 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 511 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 515 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -4167,7 +4167,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(ks).toHaveLength(37);
     expect(pa).toHaveLength(14);
     expect(nj).toHaveLength(8);
-    expect(oh).toHaveLength(32);
+    expect(oh).toHaveLength(34);
     expect(mo).toHaveLength(17);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
@@ -4191,7 +4191,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('TN')).toHaveLength(18);
     expect(new Set(entries.map((entry) => entry.directory)).size).toBe(515);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
-    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
+    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(34);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
     expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(16);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);

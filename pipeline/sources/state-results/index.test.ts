@@ -563,6 +563,7 @@ describe('the registered sources', () => {
       'md-sbe-results-dem',
       'md-sbe-results-rep',
       'md-sbe-results-np',
+      'md-municipal-results',
     ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
@@ -573,6 +574,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
       'wy-sos-results',
       'wy-county-results',
+      'wy-november-canvass',
     ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
     for (const state of COUNTY_TABLE_STATES) {
@@ -625,6 +627,8 @@ describe('the registered sources', () => {
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||
+          s.id === 'md-municipal-results' ||
+          s.id === 'wy-november-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

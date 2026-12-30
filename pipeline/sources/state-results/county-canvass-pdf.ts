@@ -1615,7 +1615,6 @@ function contestMergeKey(record: CanvassContestRecord): string {
   return [
     record.tally.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
     record.tally.partyText ?? '',
-    record.tally.magnitude === null ? '' : String(record.tally.magnitude),
     termYears === null ? '' : `${String(termYears)}y`,
     record.flags.unexpired ? 'u' : '',
     record.flags.shortTerm ? 's' : '',

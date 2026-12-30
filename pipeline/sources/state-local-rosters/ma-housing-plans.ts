@@ -25,6 +25,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  isTermEndBeyondReaderFloor,
   parseMonthDayYear,
   parseSlashDate,
   readFailure,
@@ -634,7 +635,7 @@ export function corroborateMaHousingElectedSeats(
   const planByAuthority = new Map<string, Map<string, DirectoryRow>>();
   for (const row of input.planRows) {
     if (row.holder === null) continue;
-    if (row.termEnd !== null && row.termEnd < input.readOn) continue;
+    if (isTermEndBeyondReaderFloor(row.termEnd, input.readOn)) continue;
     const unitKey = maHousingUnitKey(row.unit.name);
     const personKey = nameKey(row.holder.first, row.holder.last);
     if (unitKey === '' || personKey === null) continue;
@@ -653,7 +654,7 @@ export function corroborateMaHousingElectedSeats(
 
   for (const row of input.secondSourceRows) {
     if (row.holder === null || row.selection !== 'elected') continue;
-    if (row.termEnd !== null && row.termEnd < input.readOn) continue;
+    if (isTermEndBeyondReaderFloor(row.termEnd, input.readOn)) continue;
     const unitKey = maHousingUnitKey(row.unit.name);
     const personKey = nameKey(row.holder.first, row.holder.last);
     if (unitKey === '' || personKey === null) continue;

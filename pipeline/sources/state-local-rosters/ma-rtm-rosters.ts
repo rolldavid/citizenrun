@@ -259,7 +259,8 @@ export function stripMaRtmPrivacyText(raw: string): string {
 
 export type PdfRotationDegrees = 0 | 90 | 180 | 270;
 
-export type PositionedPdfItem = PdfItem & {
+export type PositionedPdfItem = Omit<PdfItem, 'width'> & {
+  readonly width?: number;
   /** Optional 2D PDF transform matrix `[a, b, c, d, e, f]` or explicit rotation angle in degrees. */
   readonly transform?: readonly [number, number, number, number, number, number];
   readonly rotation?: PdfRotationDegrees;
@@ -323,21 +324,22 @@ export function normalizeRotatedPdfItems(
   dims: { readonly width?: number; readonly height?: number } = {},
 ): readonly PdfItem[] {
   if (rotation === 0) {
-    return items.map(({ str, x, y }) => ({ str, x, y }));
+    return items.map(({ str, x, y, width }) => ({ str, x, y, width: width ?? str.length * 5 }));
   }
   const maxX = dims.width ?? Math.max(612, ...items.map((it) => it.x));
   const maxY = dims.height ?? Math.max(792, ...items.map((it) => it.y));
 
-  return items.map(({ str, x, y }) => {
+  return items.map(({ str, x, y, width }) => {
+    const resolvedWidth = width ?? str.length * 5;
     switch (rotation) {
       case 90:
         // 90 deg CCW rotated content: reading row runs along original x, column along original y.
-        return { str, x: y, y: maxX - x };
+        return { str, x: y, y: maxX - x, width: resolvedWidth };
       case 180:
-        return { str, x: maxX - x, y: maxY - y };
+        return { str, x: maxX - x, y: maxY - y, width: resolvedWidth };
       case 270:
         // 270 deg rotated scan (Stoughton): reading row advances along x, column runs along y.
-        return { str, x: maxY - y, y: x };
+        return { str, x: maxY - y, y: x, width: resolvedWidth };
     }
   });
 }

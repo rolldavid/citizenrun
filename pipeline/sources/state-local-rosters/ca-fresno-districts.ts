@@ -8,7 +8,7 @@
 // - Strips ALL postal addresses, PO Boxes, phone numbers, and email addresses before row
 //   construction and verifies every emitted row with `rowCarriesContact` + `cleanRows`.
 // - Emits explicit empty seats (`holder: null, vacant: true, asOf: editionDate`) for vacant seats.
-// - Drops any seat whose term expiration date has passed (`termEnd <= readOn`).
+// - Drops stale expired terms beyond the one-year reader floor (`isTermEndBeyondReaderFloor`).
 // - Guards multi-county districts whose Fresno roster prints only Fresno County seats (Alta,
 //   Laguna, Orange Cove, and Central California irrigation districts) so partial seat prints never
 //   overwrite out-of-county seats.
@@ -17,6 +17,7 @@ import {
   cleanRows,
   directoryRow,
   holderName,
+  isTermEndBeyondReaderFloor,
   rowCarriesContact,
   words,
   type DirectoryRow,
@@ -270,8 +271,8 @@ export function parseFresnoSpecialDistrictLines(
       const actionDate = parseFresnoDate(seatMatch.groups['actionDate']);
       const termEnd = parseFresnoDate(seatMatch.groups['expDate']);
       if (decoded === null || termEnd === null) continue;
-      // Drop terms that have already ended.
-      if (termEnd <= opts.readOn) continue;
+      // Drop stale expired terms beyond the one-year reader floor.
+      if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) continue;
 
       const partialCrossCounty = isFresnoPartialCrossCountyBoard(currentDistrict);
       const safeQuote = words(
@@ -345,7 +346,7 @@ export function parseFresnoSpecialDistrictLines(
         : null;
       const exMatch = /\bEX\s*:?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/iu.exec(sanitized);
       const termEnd = parseFresnoDate(exMatch?.[1] ?? vacantMatch.groups['expDate']);
-      if (termEnd !== null && termEnd <= opts.readOn) continue;
+      if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) continue;
 
       const partialCrossCounty = isFresnoPartialCrossCountyBoard(currentDistrict);
       const safeQuote = words(

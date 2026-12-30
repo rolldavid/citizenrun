@@ -36,7 +36,7 @@ describe('ca-fresno-districts', () => {
       'B Morgan Hale AE 11/03/2026 EX 12/06/2030 PO Box 100, Fresno, CA 93701 555-555-0102',
       'C Casey Nolan AB 03/15/2025 EX 12/01/2028 300 Oak Ave, Fresno, CA 93702',
       'D VACANT EX 12/01/2028',
-      'E Taylor Finch AD 01/10/2023 EX 12/04/2026 400 Pine Rd, Fresno, CA 93703',
+      'E Taylor Finch AD 01/10/2023 EX 12/04/2025 400 Pine Rd, Fresno, CA 93703',
       'ALTA IRRIGATION DISTRICT',
       'Division 1 Avery Quinn E 11/05/2024 EX 12/01/2028 200 Cedar Ln, Reedley, CA 93654 (555) 555-0199',
       'Division 2 VACANT AE 11/03/2026 EX 12/06/2030',
@@ -46,7 +46,7 @@ describe('ca-fresno-districts', () => {
       readOn: '2026-12-29',
     });
 
-    // Seat E (EX 12/04/2026) is expired and dropped; 4 Calwa rows (3 holders + 1 vacant) + 2 Alta rows (1 holder + 1 vacant) = 6.
+    // Seat E (EX 12/04/2025) is beyond the one-year reader floor and dropped; 4 Calwa rows (3 holders + 1 vacant) + 2 Alta rows (1 holder + 1 vacant) = 6.
     expect(rows).toHaveLength(6);
     expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
     for (const row of rows) {
