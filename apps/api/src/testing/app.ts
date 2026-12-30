@@ -93,6 +93,8 @@ function testDb(): Db {
       max: COUNTING_POOL_MAX,
       applicationName: 'os-test-api',
       lockTimeoutMs: API_LOCK_TIMEOUT_MS,
+      // As createApiPool: with it, a statement that takes milliseconds can take many seconds.
+      jit: false,
     });
     // Every query a client of the pool runs is counted (TEST-harness-app).
     pool.on('connect', (client) => {

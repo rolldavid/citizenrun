@@ -1,15 +1,9 @@
 import type { ReactElement } from 'react';
 
+import type { DiscussionSubject } from './discuss';
+
 /** The one discussion of an office or a person, as their page has them (D-1175). */
-export type DiscussSubject = {
-  kind: 'office' | 'person';
-  id: string;
-  slug: string;
-  /** The office's title, or the person's public name. */
-  name: string;
-  /** Where the office is, or the one a person holds or runs for; null where it is not known. */
-  place: string | null;
-};
+export type DiscussSubject = DiscussionSubject;
 
 /**
  * How the way into a discussion is drawn where it stands: the word, or the sign alone where a bar

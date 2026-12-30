@@ -34,30 +34,28 @@ vi.mock('expo-image', () => ({
 const STATE_NAMES = [
   'twoModules',
   'officeActionCard',
-  'homeModules',
-  'homeModulesLoading',
-  'homeModulesNoLedger',
+  'threeModules',
+  'modulesLoading',
+  'emptyModule',
 ] as const;
 
 /** Words each state draws. */
 const WORDS: Readonly<Record<(typeof STATE_NAMES)[number], readonly string[]>> = {
   twoModules: ['Deadlines near you', 'People in your races'],
   officeActionCard: ['Follow', '12', 'Closes Fri, Nov 27'],
-  homeModules: [
-    'Deadlines near you',
+  threeModules: [
+    'Dates in the county',
     'City Council Ward 3',
-    'Alder · closes Fri, Nov 20',
-    'Confirm with your election office.',
-    'People in your races',
+    'People in office',
     'Dana Okafor',
     'Get deadline alerts on your phone.',
   ],
-  homeModulesLoading: ['Deadlines near you', 'People in your races'],
-  homeModulesNoLedger: ['People in your races', 'Tasha Whitfield', 'Get the app'],
+  modulesLoading: ['Dates in the county', 'People in office'],
+  emptyModule: ['People in office', 'Luis Marrero', 'Get the app'],
 };
 
-const HOME = 'gallery.right-column-home-modules';
-const NO_LEDGER = 'gallery.right-column-home-modules-no-ledger';
+const THREE = 'gallery.right-column-three-modules';
+const EMPTY = 'gallery.right-column-empty-module';
 
 const CARD = 'gallery.right-column-office-action-card';
 
@@ -209,14 +207,14 @@ describe('RightColumn', () => {
   });
 
   it('separates modules by space.x6', () => {
-    const container = draw(<RightColumn {...STATES.homeModules} />);
+    const container = draw(<RightColumn {...STATES.threeModules} />);
     const modules = modulesOf(container);
-    // Three modules, in Home's order: the deadlines, the people, then the get-the-app card. The
-    // column sets the space between them, and the same space over the first.
+    // Three modules: the dates, the people, then the get-the-app card. The column
+    // sets the space between them, and the same space over the first.
     expect(modules.children).toHaveLength(3);
-    expect(modules.children[0]).toBe(within(modules).getByTestId(`${HOME}-ledger`));
-    expect(modules.children[1]).toBe(within(modules).getByTestId(`${HOME}-people`));
-    expect(modules.children[2]?.contains(within(modules).getByTestId(`${HOME}-get-app`))).toBe(
+    expect(modules.children[0]).toBe(within(modules).getByTestId(`${THREE}-dates`));
+    expect(modules.children[1]).toBe(within(modules).getByTestId(`${THREE}-people`));
+    expect(modules.children[2]?.contains(within(modules).getByTestId(`${THREE}-get-app`))).toBe(
       true,
     );
     expect(modules.style.rowGap).toBe(`${String(space.x6)}px`);
@@ -231,8 +229,8 @@ describe('RightColumn', () => {
     // Each module starts with its head, but the card, which has none and comes last.
     const heads = within(modules).getAllByRole('heading', { level: 2 });
     expect(heads.map((head) => head.textContent)).toEqual([
-      'Deadlines near you',
-      'People in your races',
+      'Dates in the county',
+      'People in office',
     ]);
     expect(modules.children[0]?.contains(heads[0] ?? null)).toBe(true);
     expect(modules.children[1]?.contains(heads[1] ?? null)).toBe(true);
@@ -240,29 +238,28 @@ describe('RightColumn', () => {
   });
 
   it('a module that renders nothing leaves no gap', () => {
-    const container = draw(<RightColumn {...STATES.homeModulesNoLedger} />);
+    const container = draw(<RightColumn {...STATES.emptyModule} />);
     const modules = modulesOf(container);
-    // The ledger has no rows and draws nothing: the people module is the column's first child,
+    // The dates have no rows and draw nothing: the people module is the column's first child,
     // under the top space alone, and the card follows it.
-    expect(within(modules).queryByTestId(`${NO_LEDGER}-ledger`)).toBeNull();
-    expect(within(modules).queryByText('Deadlines near you')).toBeNull();
-    expect(within(modules).queryByText('Confirm with your election office.')).toBeNull();
+    expect(within(modules).queryByTestId(`${EMPTY}-dates`)).toBeNull();
+    expect(within(modules).queryByText('Dates in the county')).toBeNull();
     expect(modules.children).toHaveLength(2);
-    const people = within(modules).getByTestId(`${NO_LEDGER}-people`);
+    const people = within(modules).getByTestId(`${EMPTY}-people`);
     expect(modules.children[0]).toBe(people);
     expect(people.style.marginTop).toBe('');
     expect(people.style.paddingTop).toBe('');
     expect(modules.style.paddingTop).toBe(`${String(space.x6)}px`);
-    expect(modules.children[1]?.contains(within(modules).getByTestId(`${NO_LEDGER}-get-app`))).toBe(
+    expect(modules.children[1]?.contains(within(modules).getByTestId(`${EMPTY}-get-app`))).toBe(
       true,
     );
   });
 
   it('a loading module is its head over the skeletons of two rows', () => {
-    const container = draw(<RightColumn {...STATES.homeModulesLoading} />);
+    const container = draw(<RightColumn {...STATES.modulesLoading} />);
     const modules = modulesOf(container);
     expect(modules.children).toHaveLength(2);
-    for (const [place, title] of ['Deadlines near you', 'People in your races'].entries()) {
+    for (const [place, title] of ['Dates in the county', 'People in office'].entries()) {
       const module = modules.children[place] as HTMLElement;
       expect(within(module).getByRole('heading', { level: 2, name: title })).toBeDefined();
       expect(within(module).getAllByRole('progressbar')).toHaveLength(2);

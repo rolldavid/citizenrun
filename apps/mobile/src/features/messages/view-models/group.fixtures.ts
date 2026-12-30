@@ -1,0 +1,110 @@
+import type { UserSummary } from '@citizenrun/shared';
+
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+
+import { groupPeople } from './group.build';
+import type { GroupViewModel } from './group.types';
+import { newChatChosen, newChatPeople } from './new-chat.fixtures';
+
+// An invented group and its people. No real person appears.
+
+function fixtureId(n: number): string {
+  return `01890000-0000-7000-8000-${String(4700 + n).padStart(12, '0')}`;
+}
+
+function person(n: number, handle: string, name: string | null): UserSummary {
+  return fixtureUser({ id: fixtureId(n), handle, name, avatar: null });
+}
+
+const VIEWER = person(0, 'test_viewer', 'Morgan Fixture');
+const MEMBERS = [
+  { ref: fixtureId(50), user: VIEWER, role: 'owner' },
+  { ref: fixtureId(51), user: person(1, 'dana.okafor', 'Dana Okafor'), role: 'admin' },
+  { ref: fixtureId(52), user: person(2, 'carol.wynn', 'Carol Wynn'), role: 'member' },
+  { ref: fixtureId(53), user: person(3, 'test_river', null), role: 'member' },
+  { ref: fixtureId(54), user: person(4, 'test_long', LONG_TEXT.personName), role: 'member' },
+  { ref: fixtureId(55), user: null, role: 'member' },
+] as const;
+
+const noop = (): void => undefined;
+
+const OWNED: GroupViewModel = {
+  open: true,
+  step: 'members',
+  status: 'ready',
+  people: groupPeople(MEMBERS, { id: VIEWER.id, role: 'owner' }),
+  invited: [
+    { id: fixtureId(80), user: person(5, 'test_jo', 'Jo Fixture') },
+    { id: fixtureId(81), user: null },
+  ],
+  runs: true,
+  person: null,
+  question: null,
+  search: newChatPeople.people,
+  chosen: newChatPeople.chosen,
+  name: 'Neighbors for Cedar Bend',
+  nameError: null,
+  busy: false,
+  onRetry: noop,
+  onPerson: noop,
+  onProfile: noop,
+  onSetAdmin: noop,
+  onAsk: noop,
+  onConfirm: noop,
+  onInvite: noop,
+  onSendInvitations: noop,
+  onTakeBack: noop,
+  onRename: noop,
+  onName: noop,
+  onSaveName: noop,
+  onBack: null,
+  onClose: noop,
+  toast: null,
+};
+const ADMIN = OWNED.people[1] ?? null;
+const MEMBER = OWNED.people[2] ?? null;
+const CONFIRM: GroupViewModel = {
+  ...OWNED,
+  step: 'confirm',
+  person: MEMBER,
+  question: 'remove',
+  onBack: noop,
+};
+
+export const group = OWNED;
+/** As somebody sees it who does not run it. */
+export const groupAsMember: GroupViewModel = {
+  ...OWNED,
+  runs: false,
+  invited: [],
+  people: groupPeople(
+    MEMBERS.map((each) => ({ ...each, role: each.role === 'owner' ? 'member' : each.role })),
+    { id: VIEWER.id, role: 'member' },
+  ),
+};
+export const groupLoading: GroupViewModel = {
+  ...OWNED,
+  status: 'loading',
+  people: [],
+  invited: [],
+};
+export const groupFailed: GroupViewModel = { ...OWNED, status: 'failed', people: [], invited: [] };
+export const groupPerson: GroupViewModel = {
+  ...OWNED,
+  step: 'person',
+  person: MEMBER,
+  onBack: noop,
+};
+export const groupAdmin: GroupViewModel = { ...groupPerson, person: ADMIN };
+export const groupRemove = CONFIRM;
+export const groupNewOwner: GroupViewModel = { ...CONFIRM, question: 'owner' };
+export const groupHandOver: GroupViewModel = { ...CONFIRM, question: 'handOver' };
+export const groupSuccessor: GroupViewModel = { ...OWNED, step: 'successor' };
+export const groupInvite: GroupViewModel = {
+  ...OWNED,
+  step: 'invite',
+  chosen: newChatChosen.chosen,
+  onBack: noop,
+};
+export const groupRename: GroupViewModel = { ...OWNED, step: 'name', onBack: noop };

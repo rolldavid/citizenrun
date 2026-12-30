@@ -1,7 +1,8 @@
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Db } from './client.ts';
+import { feedOpen } from './feed-gate.ts';
 import {
   AppFlagMissingError,
   CLIENT_FLAG_KEYS,
@@ -9,7 +10,7 @@ import {
   KILL_SWITCH_KEYS,
   createFlagReader,
 } from './flags.ts';
-import { getTestDb } from './testing/index.ts';
+import { getTestDb, setFeedOpen, withFeedOpen } from './testing/index.ts';
 
 // A Db whose `execute` calls are counted; every other member is the test database's own.
 function countingDb(db: Db): { db: Db; executes(): number } {
@@ -30,6 +31,9 @@ function countingDb(db: Db): { db: Db; executes(): number } {
 }
 
 describe('createFlagReader', () => {
+  // With the feed open the rows of posting and sharing speak for themselves.
+  withFeedOpen();
+
   it("reads a state's row", async () => {
     const flags = createFlagReader(getTestDb(), new FakeClock());
     expect(await flags.stateRule('TX')).toEqual({
@@ -167,6 +171,10 @@ describe('createFlagReader', () => {
       'disclosures_on',
       'lobbying_on',
       'shares_open',
+      'room_joins_open',
+      'room_sends_open',
+      'room_files_open',
+      'activity_reader_on',
     ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));
@@ -258,5 +266,46 @@ describe('createFlagReader', () => {
     failNext = true;
     await expect(flags.isOn('funding_on')).rejects.toThrow('fixture load failure');
     expect(await flags.isOn('funding_on')).toBe(true);
+  });
+});
+
+describe('without the feed', () => {
+  afterEach(() => {
+    setFeedOpen(null);
+  });
+
+  it('is what the app ships with', () => {
+    expect(feedOpen()).toBe(false);
+  });
+
+  it('says that posting and sharing are closed, whatever their rows hold', async () => {
+    const db = getTestDb();
+    await db.execute(
+      sql`update app_flags set enabled = true where key in ('posting_open', 'shares_open')`,
+    );
+    const flags = createFlagReader(db, new FakeClock());
+    const ahead = await flags.readAhead();
+    const client = await flags.clientFlags();
+    for (const key of ['posting_open', 'shares_open'] as const) {
+      expect(await flags.isOn(key), key).toBe(false);
+      expect(await ahead.isOn(key), key).toBe(false);
+      expect(client[key], key).toEqual({ enabled: false, message: null });
+    }
+    // Every other switch says what its row says.
+    expect(await flags.isOn('uploads_open')).toBe(true);
+    expect(await flags.isOn('dms_open')).toBe(true);
+    setFeedOpen(true);
+    const after = createFlagReader(db, new FakeClock());
+    expect(await after.isOn('posting_open')).toBe(true);
+    expect(await after.isOn('shares_open')).toBe(true);
+  });
+
+  it("keeps the message of the switch's own row", async () => {
+    const db = getTestDb();
+    await db.execute(
+      sql`update app_flags set message = 'Fixture message' where key = 'posting_open'`,
+    );
+    const client = await createFlagReader(db, new FakeClock()).clientFlags();
+    expect(client.posting_open).toEqual({ enabled: false, message: 'Fixture message' });
   });
 });

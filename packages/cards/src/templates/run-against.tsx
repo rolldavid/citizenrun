@@ -22,12 +22,7 @@ export type RunAgainstCanvasProps = { model: RunAgainstModel; colors: CanvasColo
 
 const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 
-export type RunAgainstBodyProps = {
-  model: RunAgainstModel;
-  colors: CanvasColors;
-  /** Default 0: how far the figure tile and all under it stand above their place. */
-  lift?: number;
-};
+export type RunAgainstBodyProps = { model: RunAgainstModel; colors: CanvasColors };
 
 /**
  * The win line under the top zone: its step under the last line drawn there, and its place under
@@ -61,19 +56,12 @@ export function winLinePlace(model: RunAgainstModel): { x: number; baseline: num
 
 /** The Run-against canvas without its root Svg, in canvas units (1080 by 1350): the ground, then every region. */
 export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
-  const { model, colors, lift = 0 } = props;
+  const { model, colors } = props;
   const id = useCanvasId();
   const sticker = stickerPlacement(model);
   const winLine = winLinePlace(model);
   const { big } = model;
-  const lower = (
-    <>
-      {big === null ? null : <BigNumberRegion model={big} colors={colors} gradientId={`${id}w`} />}
-      <FactsRegion facts={model.facts} colors={colors} ground="paper" />
-    </>
-  );
-  // Without a figure tile the facts stand in its place.
-  const up = big === null ? lift + FACT_TILE_TOP - FIGURE_TILE_TOP : lift;
+  const facts = <FactsRegion facts={model.facts} colors={colors} ground="paper" />;
   return (
     <>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
@@ -98,7 +86,15 @@ export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
           {model.winLine}
         </CanvasText>
       )}
-      {up === 0 ? lower : <G transform={`translate(0 ${String(-up)})`}>{lower}</G>}
+      {big === null ? (
+        // Without a figure tile the facts stand in its place.
+        <G transform={`translate(0 ${String(FIGURE_TILE_TOP - FACT_TILE_TOP)})`}>{facts}</G>
+      ) : (
+        <>
+          <BigNumberRegion model={big} colors={colors} gradientId={`${id}w`} />
+          {facts}
+        </>
+      )}
     </>
   );
 }

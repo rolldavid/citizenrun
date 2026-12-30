@@ -65,8 +65,6 @@ function expectLoadingBlocks(): void {
   expect(within(root).queryByRole('heading')).toBeNull();
   // One busy indicator is announced; the other blocks are out of a screen reader's way.
   expect(within(root).getAllByRole('progressbar')).toHaveLength(1);
-  // The grid's loading blocks stand under the header's, as they do while the account loads.
-  expect(screen.getByTestId('profile.post-grid')).toBeTruthy();
   expect(screen.queryByTestId(STAND_IN)).toBeNull();
   expect(screen.queryByTestId(RETRY)).toBeNull();
 }

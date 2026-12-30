@@ -25,6 +25,7 @@ import {
   makeLike,
   makePost,
   makeReport,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { LIMITS, newId } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
@@ -37,6 +38,9 @@ import type { TestAuth, TestResponse } from '../testing/request.ts';
 import { addressHashOf, checkRateLimitPolicyIn } from './rate-limit.ts';
 import type { RateLimitPolicyTable } from './rate-limit.ts';
 import { addrKey, readWindow, userKey } from './rate-limit-store.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-rate-limits (D-240): the db store through POST /v1/client-errors, whose user rule allows 20
 // a minute in rate_limits and whose ip rule allows 20 a minute in memory, 10 per replica.

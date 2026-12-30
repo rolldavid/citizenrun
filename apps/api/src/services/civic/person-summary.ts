@@ -173,9 +173,7 @@ export async function personSummaryRows(
       rosterOnly: row.rosterOnly,
       retiredAt: row.retiredAt,
       viewer: {
-        following:
-          following.has(`person:${row.id}`) ||
-          (row.claimedBy !== null && following.has(`user:${row.claimedBy}`)),
+        following: following.has(row.id),
       },
     });
   }
@@ -214,7 +212,8 @@ function ownPartyLabel(row: PersonDbRow, now: Date, ctx: CivicReadContext): Part
   });
 }
 
-// The viewer's follows of these people and of the users who claimed them, as `<type>:<id>`.
+// Which of these people the viewer follows. A follow of the account that owns a person is a follow of the
+// account (D-1175): a person says Following for exactly the follow that Campaigns lists.
 async function viewerFollows(
   db: Db | Tx,
   viewerId: string | null,
@@ -223,18 +222,13 @@ async function viewerFollows(
   if (viewerId === null) {
     return new Set();
   }
-  const personIds = [...new Set(people.map((row) => row.id))];
-  const claimedBy = [
-    ...new Set(people.flatMap((row) => (row.claimedBy === null ? [] : [row.claimedBy]))),
-  ];
   // index: follows_pkey
-  const rows = await db.execute<{ targetType: string; targetId: string }>(
-    sql`select target_type as "targetType", target_id as "targetId"
+  const rows = await db.execute<{ id: string }>(
+    sql`select target_id as id
         from follows
-        where follower_id = ${viewerId}::uuid
-          and ((target_type = 'person' and target_id = any(${sql.param(personIds)}::uuid[]))
-            or (target_type = 'user' and target_id = any(${sql.param(claimedBy)}::uuid[])))`,
+        where follower_id = ${viewerId}::uuid and target_type = 'person'
+          and target_id = any(${sql.param([...new Set(people.map((row) => row.id))])}::uuid[])`,
     'objects',
   );
-  return new Set(rows.map((row) => `${row.targetType}:${row.targetId}`));
+  return new Set(rows.map((row) => row.id));
 }

@@ -21,7 +21,7 @@ import {
   useLocalSendMutation,
 } from './use-send-message';
 import type { LocalSend } from './use-send-message';
-import { releaseLocalPhoto } from './use-message-photo';
+import { noteSent } from './local-files';
 import type { MessagePage } from './use-thread';
 
 /** E-MSG-02 to the send's recipient; the recipient travels in the variables, so a retry reaches the same user. */
@@ -47,6 +47,7 @@ export function useStartConversation(): {
     (client, answer, variables) => {
       const conversation: ConversationView = answer.conversation;
       const id = conversation.id;
+      noteSent(answer.message.id);
       client.setQueryData<ConversationView>(getGetConversationQueryKey(id), conversation);
       const messagesKey = getListMessagesInfiniteQueryKey(id);
       if (client.getQueryData(messagesKey) === undefined) {
@@ -65,7 +66,6 @@ export function useStartConversation(): {
         );
       }
       refreshConversationLists(client, id);
-      releaseLocalPhoto(answer.message.id);
     },
   );
   return useMemo(() => ({ start: send, retry, discard }), [send, retry, discard]);

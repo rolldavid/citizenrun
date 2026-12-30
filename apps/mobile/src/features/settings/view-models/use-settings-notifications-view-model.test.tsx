@@ -163,7 +163,7 @@ describe('useSettingsNotificationsViewModel', () => {
     const hook = await mount();
 
     press(hook, (data) => {
-      data.onSetPush('social', false);
+      data.onSetPush('followers', false);
     });
 
     await waitFor(() => {
@@ -181,7 +181,7 @@ describe('useSettingsNotificationsViewModel', () => {
     expect(dataOf(hook.result.current).saving).toBe('push:offices');
 
     press(hook, (data) => {
-      data.onSetPush('social', false);
+      data.onSetPush('followers', false);
       data.onSetEmail('account', false);
       data.onSetPreviews(false);
     });
@@ -249,7 +249,7 @@ describe('useSettingsNotificationsViewModel', () => {
     const hook = await mount();
 
     press(hook, (data) => {
-      data.onSetEmail('social', true);
+      data.onSetEmail('followers', true);
     });
     expect(stub.requests).toEqual([]);
 
@@ -434,7 +434,7 @@ describe('useSettingsNotificationsViewModel', () => {
       expect(stale.result.current).toMatchObject({ status: 'ready', stale: true });
     });
     act(() => {
-      dataOf(stale.result.current).onSetPush('social', false);
+      dataOf(stale.result.current).onSetPush('followers', false);
       dataOf(stale.result.current).onSetPreviews(false);
     });
     expect(requestsTo('PATCH', SETTINGS)).toEqual([]);

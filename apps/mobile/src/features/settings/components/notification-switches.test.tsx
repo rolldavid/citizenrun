@@ -29,8 +29,8 @@ type Ready = Extract<SettingsNotificationsViewModel, { status: 'ready' }>;
 type NotificationsData = Ready['data'];
 
 const PUSH_IDS = [
-  'settings.notify-social',
-  'settings.notify-tags-help',
+  'settings.notify-followers',
+  'settings.notify-help',
   'settings.notify-messages',
   'settings.notify-offices',
   'settings.notify-money-votes',
@@ -45,10 +45,7 @@ const EMAIL_IDS = [
 ];
 // Each switch as it is drawn, top to bottom: its id and its name.
 const SWITCHES: readonly (readonly [string, string])[] = [
-  ['settings.notify-social', 'Likes, comments, replies, reposts and new followers'],
-  ['settings.notify-tags-help', 'Tags and offers of help'],
-  ['settings.notify-messages', 'Messages'],
-  ['settings.notify-offices', "New filings, registrations and people who say they're running"],
+  ['settings.notify-offices', 'News about candidates'],
   ['settings.notify-money-votes', 'New money and votes'],
   ['settings.notify-results', 'Election results'],
   ['settings.notify-holders', 'New people in office'],
@@ -59,9 +56,12 @@ const SWITCHES: readonly (readonly [string, string])[] = [
   ],
   ['settings.notify-deadline-changed', 'A deadline or requirement changed'],
   ['settings.notify-email-deadline-changed', 'Also email me'],
+  ['settings.notify-help', 'Offers of help'],
+  ['settings.notify-messages', 'Messages, invitations and replies'],
+  ['settings.notify-previews', 'Show message text in notifications'],
+  ['settings.notify-followers', 'New followers'],
   ['settings.notify-account', 'Claims, reports and account notices'],
   ['settings.notify-email-account', 'Email me account notices'],
-  ['settings.notify-previews', 'Show message text in notifications'],
 ];
 
 /** Renders the switches from one ready view-model's data, in place of whatever was drawn before. */
@@ -98,11 +98,18 @@ describe('NotificationSwitches', () => {
     for (const [testID, name] of SWITCHES) {
       expect(screen.getByRole('switch', { name }), testID).toBe(screen.getByTestId(testID));
     }
-    expect(within(root).getByRole('heading', { level: 2 }).textContent).toBe('Push and email');
+    expect(
+      within(root)
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Races you follow', 'Your own run', 'Chats and groups', 'Your account']);
 
     // What a switch covers is said under it where the label alone does not.
     expect(screen.getByTestId('settings.notify-offices').textContent).toContain(
-      'For offices you follow or run for. Also asks if a filing is\u00a0yours.',
+      "Who files, registers, says they're running or is no longer running. Also asks if a filing is\u00a0yours.",
+    );
+    expect(screen.getByTestId('settings.notify-messages').textContent).toContain(
+      'A chat you muted stays\u00a0quiet.',
     );
     expect(screen.getByTestId('settings.notify-money-votes').textContent).toContain(
       'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
@@ -145,13 +152,13 @@ describe('NotificationSwitches', () => {
         settings: {
           ...settings,
           items: settings.items.map((item) =>
-            item.type === 'comment' ? { ...item, push: false } : item,
+            item.type === 'claim_prompt' ? { ...item, push: false } : item,
           ),
         },
       }),
     );
-    expect(isOn('settings.notify-social')).toBe(false);
-    expect(isOn('settings.notify-offices')).toBe(true);
+    expect(isOn('settings.notify-offices')).toBe(false);
+    expect(isOn('settings.notify-followers')).toBe(true);
     draw(fixtures.notificationsMoneyVotesOff.data);
     expect(isOn('settings.notify-money-votes')).toBe(false);
     expect(isOn('settings.notify-offices')).toBe(true);

@@ -266,6 +266,28 @@ export function presentOutsideKinds(
   };
 }
 
+/**
+ * How long the bar of each side is against the larger side of its own kind, by kind and side. A kind
+ * with one side has none: there is nothing to compare it with, and no kind is set against another.
+ */
+export function outsideShares(
+  totals: readonly Omit<OutsideTotalShape, 'line'>[] | undefined,
+): (kind: string, side: string) => number | null {
+  const kinds = new Map<string, { side: string; cents: number }[]>();
+  for (const { channel, position, cents } of totals ?? []) {
+    const kind = kindOf(channel);
+    if (kind !== null) {
+      kinds.set(kind, [...(kinds.get(kind) ?? []), { side: position ?? 'none', cents }]);
+    }
+  }
+  return (kind, side) => {
+    const sides = kinds.get(kind) ?? [];
+    const cents = sides.find((each) => each.side === side)?.cents;
+    const largest = Math.max(0, ...sides.map((each) => each.cents));
+    return sides.length < 2 || cents === undefined || largest === 0 ? null : cents / largest;
+  };
+}
+
 /** A period's outside spending as a block of its own; null with no total sent. */
 export function presentOutsideTotals(
   totals: readonly OutsideTotalShape[] | undefined,

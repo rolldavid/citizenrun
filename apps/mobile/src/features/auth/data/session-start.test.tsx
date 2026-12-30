@@ -1,3 +1,7 @@
+import {
+  getListExploreInfiniteQueryKey,
+  getListOfficesInfiniteQueryKey,
+} from '@citizenrun/shared/api';
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,6 +77,26 @@ describe('startSession', () => {
     await expect(startSession(info, client)).resolves.toBe('started');
     expect(client.getQueryData(['fixture'])).toBe('theirs');
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
+  });
+
+  it('gives up the lists of a visitor, which a member reads for their own districts', async () => {
+    const client = queryClient.get();
+    setSessionPresence('absent');
+    const explore = getListExploreInfiniteQueryKey({ limit: 24 });
+    const offices = getListOfficesInfiniteQueryKey();
+    client.setQueryData(explore, 'as a visitor saw it');
+    client.setQueryData(offices, 'as a visitor saw it');
+    client.setQueryData(['fixture'], 'the same for everybody');
+    const info = fixtureSessionInfo();
+    await expect(startSession(info, client)).resolves.toBe('started');
+    expect(client.getQueryData(explore)).toBeUndefined();
+    expect(client.getQueryData(offices)).toBeUndefined();
+    expect(client.getQueryData(['fixture'])).toBe('the same for everybody');
+
+    // The same person proving again who they are keeps the list they are in.
+    client.setQueryData(explore, 'theirs');
+    await expect(startSession(info, client)).resolves.toBe('started');
+    expect(client.getQueryData(explore)).toBe('theirs');
   });
 
   it('changes nothing when the token cannot be stored', async () => {

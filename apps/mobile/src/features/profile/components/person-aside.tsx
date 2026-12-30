@@ -14,7 +14,7 @@ import { PersonWhere } from './person-where';
 import type { PersonSupport, PresentCtx } from './present-person';
 
 const STACK: ViewStyle = { gap: space.x3 };
-const UNDER_TABS: ViewStyle = { ...STACK, paddingTop: space.x8 };
+const UNDER_PARTS: ViewStyle = { ...STACK, paddingTop: space.x6 };
 
 // The button's words stand in from its edge: they start on the column's own.
 const CLAIM: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
@@ -22,9 +22,9 @@ const CLAIM: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
 export type PersonAsideProps = {
   data: PersonReadyData;
   support: PersonSupport | null;
-  /** It is the column beside the tabs; else it stands under them. */
+  /** It stands beside the page, under the card of actions; else it stands under the parts. */
   column: boolean;
-  /** Record or Funding is on the screen: the page does not offer the claim beside it. */
+  /** Votes or money stand open: the page does not offer the claim beside them. */
   besideMoney: boolean;
   /** Shown from the cache with no connection: a claim cannot be made. */
   stale: boolean;
@@ -42,34 +42,24 @@ function offersClaim({ person, claim }: PersonReadyData, besideMoney: boolean): 
   return claim !== null && claim.status === 'none' && person.retiredAt === null && !besideMoney;
 }
 
-/**
- * Whether the page has a column beside it at expanded: the map of the office's place makes one, and so
- * do the campaign's links and the viewer's issues. The one quiet button of a claim makes none: the
- * page is then one column, laid out as on a phone.
- */
-export function hasPersonColumn(data: PersonReadyData, support: PersonSupport | null): boolean {
-  return (
-    data.where !== null || (support !== null && support.links.length > 0) || hasPositions(data)
-  );
-}
-
-/** Whether anything stands in the column, or under the tabs, where the place of the office does not. */
+/** Whether anything stands beside the page, or under its parts, where the place of the office does not. */
 export function hasPersonAside(
   data: PersonReadyData,
   support: PersonSupport | null,
   besideMoney: boolean,
   column: boolean,
 ): boolean {
-  return column
-    ? hasPersonColumn(data, support)
-    : (support !== null && support.links.length > 0) ||
-        offersClaim(data, besideMoney) ||
-        hasPositions(data);
+  return (
+    (column && data.where !== null) ||
+    (support !== null && support.links.length > 0) ||
+    offersClaim(data, besideMoney) ||
+    hasPositions(data)
+  );
 }
 
 /**
- * What stands beside a person's tabs in a column, and under them elsewhere: in the column the map of
- * where the office is; the campaign's links, "Claim this profile" as one quiet button, and where the
+ * What stands beside a person's page in a column, and under its parts elsewhere: in the column the map
+ * of where the office is; the campaign's links, "Claim this profile" as one quiet button, and where the
  * person stands on the viewer's issues.
  */
 export function PersonAside({
@@ -84,7 +74,7 @@ export function PersonAside({
   const { person, claim } = data;
   const claims = offersClaim(data, besideMoney);
   return (
-    <View style={column ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
+    <View style={column ? STACK : UNDER_PARTS} testID={PERSON_TEST_IDS.aside}>
       {column ? <PersonWhere where={data.where} t={t} /> : null}
       {support === null ? null : <PersonSupportLinks support={support} />}
       {claims && claim !== null ? (

@@ -20,7 +20,7 @@ const LANDING: PublicPageData = {
   route: 'landing',
   params: {},
   mode: 'initial',
-  data: { offices: [fixtureOfficeSummary()] },
+  data: { open: { dms: true, rooms: true, activity: true }, offices: [fixtureOfficeSummary()] },
 };
 
 const OFFICE: PublicPageData = {

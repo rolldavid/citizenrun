@@ -194,6 +194,21 @@ describe('AgreementsScreenView', () => {
     expect(onAgree).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps its words while the documents are recorded one by one', () => {
+    const { rerender } = renderWithProviders(
+      <AgreementsScreenView
+        vm={{ ...fixtures.agreementsTerms, needed: ['terms', 'privacy_policy'] }}
+      />,
+    );
+    const saving = { ...fixtures.agreementsTerms, status: 'saving' } as const;
+    for (const needed of [['privacy_policy'], []] as const) {
+      rerender(<AgreementsScreenView vm={{ ...saving, needed }} />);
+      expect(screen.getByRole('heading').textContent).toBe('We updated our terms.');
+      expect(screen.getByTestId('system.agreements-agree').textContent).toBe('Agree');
+      expect(screen.getByTestId(SHEET).textContent).not.toContain('Tap OK');
+    }
+  });
+
   it('a terms change with the privacy policy is agreed to, not told', () => {
     const sheet = draw({
       ...fixtures.agreementsTerms,

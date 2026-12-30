@@ -54,6 +54,23 @@ export const LookupZipBodySchema = z.object({ zip: ZipCodeSchema }).meta({ id: '
 
 export type LookupZipBody = z.infer<typeof LookupZipBodySchema>;
 
+/** The decimals of a position a client sends for the nearest ZIP code: about a kilometre. */
+export const NEAR_POSITION_DECIMALS = 2;
+
+/** The body of `POST /v1/geo/near`: a position rounded on the device; it travels only here. */
+export const FindNearestZipBodySchema = z
+  .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
+  .meta({ id: 'FindNearestZipBody' });
+
+export type FindNearestZipBody = z.infer<typeof FindNearestZipBodySchema>;
+
+/** The ZIP code nearest to a position; null when none is near. */
+export const NearestZipSchema = z.object({ zip: ZipCodeSchema.nullable() }).meta({
+  id: 'NearestZip',
+});
+
+export type NearestZip = z.infer<typeof NearestZipSchema>;
+
 /**
  * The districts at the centre of a ZIP code (E-GEO-02). A ZIP code can cross a district line, so
  * `precision` is always `approx` and the app says so. The code itself is not sent back.

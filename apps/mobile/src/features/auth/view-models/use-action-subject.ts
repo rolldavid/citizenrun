@@ -1,4 +1,5 @@
 import { illustrationFor } from '@citizenrun/cards';
+import { officePlace } from '@citizenrun/shared';
 import type { OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { useGetOffice, useGetPerson, useGetUser } from '@citizenrun/shared/api';
 import { useMemo } from 'react';
@@ -18,6 +19,7 @@ export function useActionSubject(action: PendingAction | null): {
   subject: SignUpSubject | null;
   settled: boolean;
 } {
+  const isDiscuss = action?.kind === 'discuss_office';
   const officeSlug = action !== null && 'officeId' in action ? action.slug : null;
   const personSlug = action !== null && 'personId' in action ? action.slug : null;
   const handle = action !== null && 'handle' in action ? action.handle : null;
@@ -41,7 +43,7 @@ export function useActionSubject(action: PendingAction | null): {
         : {
             kind: 'office',
             title: office.title,
-            detail: null,
+            detail: isDiscuss ? officePlace(office.jurisdiction.name, office.state) : null,
             illustration: illustrationFor(office.officeTypeId),
           };
     }
@@ -58,7 +60,7 @@ export function useActionSubject(action: PendingAction | null): {
           detail: null,
           image: user?.avatar ?? null,
         };
-  }, [officeSlug, office, personSlug, person, handle, user]);
+  }, [officeSlug, office, isDiscuss, personSlug, person, handle, user]);
 
   return {
     subject,

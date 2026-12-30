@@ -4,9 +4,15 @@
 import {
   AccountNoticeKindSchema,
   AdminAlertKindSchema,
+  CandidacyNewsSchema,
   DeadlineChangeSchema,
 } from '@citizenrun/shared';
-import type { AccountNoticeKind, AdminAlertKind, DeadlineChange } from '@citizenrun/shared';
+import type {
+  AccountNoticeKind,
+  AdminAlertKind,
+  CandidacyNews,
+  DeadlineChange,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 
 /** The days before a filing deadline at which J-notify.deadlines reminds. */
@@ -80,6 +86,7 @@ export const AccountNoticeSubjectTypeSchema = z.enum([
   'declaration',
   'export',
   'person',
+  'room',
 ]);
 export type AccountNoticeSubjectType = z.infer<typeof AccountNoticeSubjectTypeSchema>;
 
@@ -257,6 +264,48 @@ export const HolderChangedTargetSchema = z
   .strict();
 export type HolderChangedTarget = z.infer<typeof HolderChangedTargetSchema>;
 
+const MAX_STEP = 1000;
+
+/** What a list now states of a candidacy that was already known, and how often it has come to this. */
+export const CandidacyChangedTargetSchema = z
+  .object({
+    type: z.literal('candidacy'),
+    id: Id,
+    office_id: Id,
+    person_id: Id,
+    news: CandidacyNewsSchema,
+    step: z.number().int().min(1).max(MAX_STEP),
+  })
+  .strict();
+export type CandidacyChangedTarget = z.infer<typeof CandidacyChangedTargetSchema>;
+
+/** The conversation of two that has begun. */
+export const NewChatTargetSchema = z.object({ type: z.literal('conversation'), id: Id }).strict();
+export type NewChatTarget = z.infer<typeof NewChatTargetSchema>;
+
+/** An invitation into a group. */
+export const GroupInvitedTargetSchema = z
+  .object({ type: z.literal('invitation'), id: Id, room_id: Id })
+  .strict();
+export type GroupInvitedTarget = z.infer<typeof GroupInvitedTargetSchema>;
+
+/** The UTC day of the follows that brought the discussions; which they are is read when it is listed. */
+export const DiscussionAddedTargetSchema = z
+  .object({ type: z.literal('discussions'), day: IsoDate })
+  .strict();
+export type DiscussionAddedTarget = z.infer<typeof DiscussionAddedTargetSchema>;
+
+/** An answer to the recipient in a room, and its place there. */
+export const RoomReplyTargetSchema = z
+  .object({
+    type: z.literal('room_message'),
+    id: Id,
+    room_id: Id,
+    position: z.number().int().min(1),
+  })
+  .strict();
+export type RoomReplyTarget = z.infer<typeof RoomReplyTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
   | 'new_filing'
@@ -280,7 +329,12 @@ export type StoredNotificationType =
   | 'new_money'
   | 'government_ends'
   | 'result_certified'
-  | 'holder_changed';
+  | 'holder_changed'
+  | 'candidacy_changed'
+  | 'new_chat'
+  | 'group_invited'
+  | 'discussion_added'
+  | 'room_reply';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -319,6 +373,11 @@ export const TARGET_SCHEMAS = {
   government_ends: GovernmentEndsTargetSchema,
   result_certified: ResultCertifiedTargetSchema,
   holder_changed: HolderChangedTargetSchema,
+  candidacy_changed: CandidacyChangedTargetSchema,
+  new_chat: NewChatTargetSchema,
+  group_invited: GroupInvitedTargetSchema,
+  discussion_added: DiscussionAddedTargetSchema,
+  room_reply: RoomReplyTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -576,9 +635,19 @@ export function newRegistrationRow(input: {
   };
 }
 
+/** The dedupe key of the row that tells of a holder's votes in one records bundle. */
+export function newVoteKey(input: {
+  officeId: string;
+  personId: string;
+  bundleId: string;
+}): string {
+  return `new_vote:${Id.parse(input.officeId)}:${Id.parse(input.personId)}:${Id.parse(input.bundleId)}`;
+}
+
 /**
- * The row a holder's recorded votes in one records bundle give a follower of the office: grouped by
- * office and vote date, one per office and bundle. Throws on a value its schema refuses.
+ * The row a holder's recorded votes in one records bundle give a follower of the office or of the
+ * holder, with nothing in it that says which: grouped by office, holder and vote date, one per office,
+ * holder and bundle. Throws on a value its schema refuses.
  */
 export function newVoteRow(input: {
   officeId: string;
@@ -602,8 +671,8 @@ export function newVoteRow(input: {
     type: 'new_vote',
     actorId: null,
     target,
-    groupKey: `new_vote:${target.id}:${target.vote_date}`,
-    dedupeKey: `new_vote:${target.id}:${Id.parse(input.bundleId)}`,
+    groupKey: `new_vote:${target.id}:${target.person_id}:${target.vote_date}`,
+    dedupeKey: newVoteKey(input),
     pinned: false,
   };
 }
@@ -704,6 +773,38 @@ export function holderChangedRow(input: {
   };
 }
 
+/**
+ * The row of what a list now states of a known candidacy; no actor. The key names the news and its
+ * step, so neither a list read again nor a load undone and made again gives a second row. `contestId`
+ * names the person's candidacies in one election together: the same news of a second party line is
+ * one. Throws on a value its schema refuses.
+ */
+export function candidacyChangedRow(input: {
+  candidacyId: string;
+  contestId: string;
+  officeId: string;
+  personId: string;
+  news: CandidacyNews;
+  step: number;
+}): NotificationRowInput {
+  const target = CandidacyChangedTargetSchema.parse({
+    type: 'candidacy',
+    id: input.candidacyId,
+    office_id: input.officeId,
+    person_id: input.personId,
+    news: input.news,
+    step: input.step,
+  });
+  return {
+    type: 'candidacy_changed',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `candidacy:${Id.parse(input.contestId)}:${target.news}:${String(target.step)}`,
+    pinned: false,
+  };
+}
+
 // The account notices that can recur on one subject carry the UTC date in their dedupe key (D-432).
 const DATED_NOTICES: ReadonlySet<AccountNoticeKind> = new Set([
   'suspended',
@@ -711,6 +812,8 @@ const DATED_NOTICES: ReadonlySet<AccountNoticeKind> = new Set([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  'chat_removed',
+  'chat_read_only',
 ]);
 
 /** The row a public declaration gives each recipient; the declarer is the actor. Throws on a bad id. */
@@ -914,6 +1017,90 @@ export function adminAlertRow(input: {
     target,
     groupKey: null,
     dedupeKey,
+    pinned: false,
+  };
+}
+
+/** The dedupe key of the row that says a conversation has begun. */
+export function newChatKey(conversationId: string): string {
+  return `new_chat:${conversationId}`;
+}
+
+/** The group of the answers to a person in one room. */
+export function roomReplyGroup(roomId: string): string {
+  return `room_reply:${roomId}`;
+}
+
+/** The row that somebody wrote to the recipient for the first time, or accepted their request. */
+export function newChatRow(input: {
+  conversationId: string;
+  otherId: string;
+}): NotificationRowInput {
+  const target = NewChatTargetSchema.parse({ type: 'conversation', id: input.conversationId });
+  return {
+    type: 'new_chat',
+    actorId: Id.parse(input.otherId),
+    target,
+    groupKey: null,
+    dedupeKey: newChatKey(target.id),
+    pinned: false,
+  };
+}
+
+/** The row of an invitation: one a UTC day for all that one person invites the recipient to. */
+export function groupInvitedRow(input: {
+  invitationId: string;
+  roomId: string;
+  inviterId: string;
+  day: string;
+}): NotificationRowInput {
+  const target = GroupInvitedTargetSchema.parse({
+    type: 'invitation',
+    id: input.invitationId,
+    room_id: input.roomId,
+  });
+  const inviterId = Id.parse(input.inviterId);
+  return {
+    type: 'group_invited',
+    actorId: inviterId,
+    target,
+    groupKey: null,
+    dedupeKey: `group_invited:${inviterId}:${IsoDate.parse(input.day)}`,
+    pinned: false,
+  };
+}
+
+/** One row for all the discussions the follows of a UTC day brought. */
+export function discussionAddedRow(input: { day: string }): NotificationRowInput {
+  const target = DiscussionAddedTargetSchema.parse({ type: 'discussions', day: input.day });
+  return {
+    type: 'discussion_added',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `discussion_added:${target.day}`,
+    pinned: false,
+  };
+}
+
+export function roomReplyRow(input: {
+  messageId: string;
+  roomId: string;
+  position: number;
+  senderId: string;
+}): NotificationRowInput {
+  const target = RoomReplyTargetSchema.parse({
+    type: 'room_message',
+    id: input.messageId,
+    room_id: input.roomId,
+    position: input.position,
+  });
+  return {
+    type: 'room_reply',
+    actorId: Id.parse(input.senderId),
+    target,
+    groupKey: roomReplyGroup(target.room_id),
+    dedupeKey: `room_reply:${target.id}`,
     pinned: false,
   };
 }

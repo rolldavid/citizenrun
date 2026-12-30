@@ -1,26 +1,20 @@
-import type { PersonDetail } from '@citizenrun/shared';
-import { createUpload, getGetPersonQueryKey, setPersonPhoto } from '@citizenrun/shared/api';
+import { getGetPersonQueryKey } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { upload } from '@/platform/upload';
+import { onDemand } from '@/lib/on-demand';
 
 import type { PersonPhotoUpload } from '../view-models/person.types';
 
-import { isPersonDetail } from './person-cache';
-import { runPersonPhotoFlow } from './person-photo-flow';
-import type { PersonPhotoFlowDeps } from './person-photo-flow';
+import type { PersonPhotoFlowResult } from './person-photo-flow';
 
-const DEPS: PersonPhotoFlowDeps = {
-  upload,
-  createUpload: (body) => createUpload(body),
-  // The answer is E-PPL-01's PersonDetail, the response's schema.
-  setPersonPhoto: (personId, uploadKey) =>
-    setPersonPhoto(personId, { uploadKey }).then((answer: unknown): PersonDetail => {
-      if (!isPersonDetail(answer)) throw new TypeError('E-PPL-07 answered no person');
-      return answer;
-    }),
-};
+/**
+ * The picker, the preparing and the sending: only an owner's page asks for them, and it asks as it
+ * opens, so that a press finds them there (D-448).
+ */
+const photoCode = onDemand(() => import('./person-photo-upload'));
+
+const FAILED: PersonPhotoFlowResult = { kind: 'failed', failure: 'generic' };
 
 /** The owner's "Change photo" (PM-upload with purpose person_photo, E-UPL-01, E-PPL-07). */
 export function usePersonPhoto(person: { id: string; slug: string } | null): {
@@ -34,6 +28,7 @@ export function usePersonPhoto(person: { id: string; slug: string } | null): {
   const controller = useRef<AbortController | null>(null);
   const id = person?.id ?? null;
   const slug = person?.slug ?? null;
+  const { parts } = photoCode.useParts(id !== null);
 
   useEffect(() => {
     mounted.current = true;
@@ -49,13 +44,18 @@ export function usePersonPhoto(person: { id: string; slug: string } | null): {
     running.current = true;
     const abort = new AbortController();
     controller.current = abort;
-    // The flow's first step is the picker, reached before anything is awaited (PM-upload).
-    const flow = runPersonPhotoFlow(DEPS, id, {
-      onProgress: ({ sentBytes, totalBytes }) => {
-        if (mounted.current) setState({ status: 'uploading', sentBytes, totalBytes });
-      },
-      signal: abort.signal,
-    });
+    const run = ({
+      uploadPersonPhoto,
+    }: NonNullable<typeof parts>): Promise<PersonPhotoFlowResult> =>
+      uploadPersonPhoto(id, {
+        onProgress: ({ sentBytes, totalBytes }) => {
+          if (mounted.current) setState({ status: 'uploading', sentBytes, totalBytes });
+        },
+        signal: abort.signal,
+      });
+    // The flow's first step is the picker, reached before anything is awaited (PM-upload). A press
+    // that comes before the code asks for it once more.
+    const flow = parts === null ? photoCode.load().then(run, () => FAILED) : run(parts);
     setState({ status: 'idle' });
     void flow.then((result) => {
       running.current = false;
@@ -71,7 +71,7 @@ export function usePersonPhoto(person: { id: string; slug: string } | null): {
           : { status: 'idle' },
       );
     });
-  }, [client, id, slug]);
+  }, [client, id, parts, slug]);
 
   return { upload: state, choose };
 }

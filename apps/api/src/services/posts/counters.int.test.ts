@@ -1,4 +1,4 @@
-import { insertPost, insertUser } from '@citizenrun/db/testing';
+import { insertPost, insertUser, withFeedOpen } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURE_THREAT } from '../moderation/__fixtures__/keyword-lists.fixtures.ts';
@@ -7,6 +7,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
 import { rankedDelta } from '../limits/ranked.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 vi.mock('../moderation/keyword-lists/index.ts', async () => {
   const fixtures = await import('../moderation/__fixtures__/keyword-lists.fixtures.ts');

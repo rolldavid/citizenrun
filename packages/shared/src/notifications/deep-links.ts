@@ -11,7 +11,7 @@ export type DeepLinkInput =
   | { type: 'follow'; actorHandle: string }
   | { type: 'help_offer' }
   | {
-      type: 'new_filing' | 'claim_prompt' | 'new_registration';
+      type: 'new_filing' | 'claim_prompt' | 'new_registration' | 'candidacy_changed';
       personSlug: string;
       generic: boolean;
     }
@@ -25,13 +25,25 @@ export type DeepLinkInput =
   | { type: 'report_outcome' }
   | { type: 'account_notice'; notice: AccountNoticeKind; personSlug: string | null }
   | { type: 'admin_alert' }
-  | { type: 'message'; conversationId: string };
+  | { type: 'message' | 'new_chat'; conversationId: string }
+  | { type: 'group_invited' }
+  // Null for the discussions or the answers of several rooms.
+  | { type: 'discussion_added'; roomId: string | null }
+  | { type: 'room_reply'; room: { kind: 'group' | 'discussion'; id: string } | null }
+  | { type: 'group_active'; roomId: string };
 
 // A generic alert names no office or person, so it opens the viewer's own profile.
 const GENERIC_PATH = '/profile';
 
 /** The viewer's own list of whom and what they follow, open on their profile. */
 export const FOLLOWING_PATH = '/profile?list=following';
+
+/** The list of a person's chats. */
+const CHATS_PATH = '/chats';
+
+function roomPath(kind: 'group' | 'discussion', id: string): string {
+  return `${CHATS_PATH}/${kind}/${segment(id)}`;
+}
 
 function segment(value: string): string {
   return encodeURIComponent(value);
@@ -45,6 +57,8 @@ function accountNoticePath(notice: AccountNoticeKind, personSlug: string | null)
       return '/settings';
     case 'content_removed':
     case 'post_failed':
+    case 'chat_removed':
+    case 'chat_read_only':
       return '/activity';
     case 'profile_reset':
       return '/profile';
@@ -79,6 +93,7 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':
+    case 'candidacy_changed':
     case 'claim_decision':
       return `/c/${segment(input.personSlug)}`;
     case 'new_vote':
@@ -107,7 +122,16 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'admin_alert':
       return '/admin/queue';
     case 'message':
+    case 'new_chat':
       return `/messages/${segment(input.conversationId)}`;
+    case 'group_invited':
+      return `${CHATS_PATH}/requests`;
+    case 'discussion_added':
+      return input.roomId === null ? CHATS_PATH : roomPath('discussion', input.roomId);
+    case 'room_reply':
+      return input.room === null ? CHATS_PATH : roomPath(input.room.kind, input.room.id);
+    case 'group_active':
+      return roomPath('group', input.roomId);
     default:
       return assertNever(input);
   }

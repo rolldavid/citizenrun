@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dataExports, people, selectExportMessages, users } from '@citizenrun/db';
+import { dataExports, people, readRoomsOfUser, selectExportMessages, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { personReplies, recordReports } from '@citizenrun/db/records';
 import { BRAND, EXPORT_FILE_TTL_MS } from '@citizenrun/shared';
@@ -19,6 +19,7 @@ import { claimAttempt, openAttempt, releaseAttempt, releaseAttemptsOf } from './
 import type { ExportAttempt } from './export-attempts.ts';
 import { ExportOwnerGoneError, writeExportFile } from './export-file.ts';
 import type { FeatureSections } from './export-file.ts';
+import { eachRoomMessageOf } from './export-rooms.ts';
 
 function isoOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
@@ -88,6 +89,16 @@ export async function repliesWrittenBy(
   }));
 }
 
+/** The rooms the user is or was in, as the export names them. */
+export async function roomsOf(db: Db, userId: string, now: Date): Promise<ExportFile['rooms']> {
+  const rooms = await readRoomsOfUser(db, userId, now);
+  return rooms.map((room) => ({
+    ...room,
+    joinedAt: room.joinedAt.toISOString(),
+    leftAt: room.leftAt === null ? null : room.leftAt.toISOString(),
+  }));
+}
+
 /**
  * Every message the user can still see, by conversation, through the message-body module and
  * nothing else (D-405): removed messages, those before the user's `cleared_at` and
@@ -105,6 +116,7 @@ function conversationsOf(db: Db, userId: string): FeatureSections['conversations
             fromMe: message.fromUser,
             body: message.body,
             hasPhoto: message.hasPhoto,
+            attachment: message.attachment,
             sharedType: message.sharedType,
             sharedId: message.sharedId,
             createdAt: message.createdAt,
@@ -239,6 +251,14 @@ async function writeFileOf(
         recordReportsFiled: await recordReportsFiledBy(ctx.db, userId),
         repliesWritten: await repliesWrittenBy(ctx.db, userId),
         conversations: conversationsOf(ctx.db, userId),
+        rooms: await roomsOf(ctx.db, userId, now),
+        roomMessages: (add, afterPage) =>
+          eachRoomMessageOf(ctx.db, { userId, now }, async (messages) => {
+            for (const message of messages) {
+              await add(message);
+            }
+            await afterPage(ctx.db);
+          }),
       },
     );
   } finally {

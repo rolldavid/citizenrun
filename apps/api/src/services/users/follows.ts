@@ -6,13 +6,14 @@ import { alias } from 'drizzle-orm/pg-core';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { followerCount } from './profile.ts';
 import { ownedPersonId } from './resolve-user.ts';
 
 // E-USR-05 and E-USR-06: user follows, idempotent by the follows primary key. A new follow raises
 // the `follow` notification; an unfollow ends the follow of the user and of the person they own
-// (PC3C-38).
+// (PC3C-38). It has nothing to do with a chat: only a follow of the person adds the discussion of the
+// page the user owns.
 
 const t = alias(users, 't');
 
@@ -35,6 +36,8 @@ export async function followUser(
     throw new ApiError('not_found');
   }
   await deps.db.transaction(async (tx) => {
+    // The same follow, sent twice, counts once.
+    await countInTurn(tx, viewer.userId);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })

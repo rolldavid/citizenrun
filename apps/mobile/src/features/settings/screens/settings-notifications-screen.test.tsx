@@ -112,7 +112,13 @@ describe('SettingsNotificationsScreenView', () => {
         name,
       ).toEqual(['Notifications']);
       if (vm.status === 'ready') {
-        expect(groupsOf(root), name).toEqual(['This device', 'Push and email']);
+        expect(groupsOf(root), name).toEqual([
+          'This device',
+          'Races you follow',
+          'Your own run',
+          'Chats and groups',
+          'Your account',
+        ]);
         expect(within(root).getAllByRole('switch'), name).toHaveLength(14);
       }
     }
@@ -125,7 +131,7 @@ describe('SettingsNotificationsScreenView', () => {
     expect(screen.queryByTestId('settings.push-open-settings')).toBeNull();
     expect(screen.queryByTestId('settings.push-web')).toBeNull();
     // The device's line stands before the switches.
-    expect(root.textContent.indexOf(ON)).toBeLessThan(root.textContent.indexOf('Push and email'));
+    expect(root.textContent.indexOf(ON)).toBeLessThan(root.textContent.indexOf('Races you follow'));
 
     // A provisional grant delivers too.
     draw(

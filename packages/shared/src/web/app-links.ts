@@ -38,6 +38,10 @@ const APP_PATHS: readonly string[] = [
   '/c/*',
   '/u/*',
   '/p/*',
+  '/campaigns',
+  '/chats',
+  '/chats/*',
+  // The chats' addresses before D-1175, which the app still opens.
   '/messages',
   '/messages/*',
   '/settings',

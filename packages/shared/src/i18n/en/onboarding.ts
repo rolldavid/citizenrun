@@ -53,7 +53,7 @@ export const onboarding = {
     find: 'Find my districts',
     skip: 'Skip for now',
     continue: 'Continue',
-    notCovered: "We don't cover {{territory}} yet. Your feed covers the whole country for now.",
+    notCovered: "We don't cover {{territory}} yet. Explore covers the whole country for now.",
     needStreet: 'Add a street address.',
     notFound: 'We could not find that address. Check it, or use your location.',
     usOnly: 'United States only.',

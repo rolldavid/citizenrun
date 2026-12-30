@@ -1,0 +1,82 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3fa0e83a-ba08-446a-b5bb-de04b5aaefb8",
+  "prevIds": [
+    "af23f257-02f0-40b4-a086-035afcdca9b6"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_attachments",
+        "chat_attachments_blocked"
+      ],
+      "writes": [
+        "s|idx|public.chat_attachments_blocked",
+        "n|idx|public.chat_attachments_blocked",
+        "e|idx|public.chat_attachments_blocked",
+        "n|rel|public.chat_attachments_blocked"
+      ],
+      "reads": [
+        "e|tbl|public.chat_attachments",
+        "n|sch|public",
+        "e|col|public.chat_attachments.created_at"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_attachments",
+        "chat_attachments_unsettled"
+      ],
+      "writes": [
+        "s|idx|public.chat_attachments_unsettled",
+        "n|idx|public.chat_attachments_unsettled",
+        "e|idx|public.chat_attachments_unsettled",
+        "n|rel|public.chat_attachments_unsettled"
+      ],
+      "reads": [
+        "n|tbl|public.chat_attachments",
+        "n|sch|public",
+        "n|col|public.chat_attachments.created_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_attachments",
+        "name": "chat_attachments_unsettled",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" <> 'ready' and \"object_deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"chat_attachments_blocked\"]"
+    }
+  ]
+}

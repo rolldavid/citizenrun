@@ -104,30 +104,10 @@ function MessagePolicy({ data, stale }: { data: PrivacyData; stale: boolean }): 
   );
 }
 
-/** "Who can tag me". */
-function TagPolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.Element {
-  const { t } = useTranslation(SETTINGS_NAMESPACES);
-  return (
-    <PolicyGroup<Me['tagPolicy']>
-      label={t('settings:privacy.tags')}
-      value={data.me.tagPolicy}
-      options={[
-        { value: 'everyone', label: t('settings:privacy.tagsEveryone') },
-        { value: 'following', label: t('settings:privacy.tagsFollowing') },
-        { value: 'none', label: t('settings:privacy.tagsNone') },
-      ]}
-      saving={data.saving === 'tagPolicy'}
-      stale={stale}
-      onSet={data.onSetTagPolicy}
-      testID="settings.privacy-tags"
-    />
-  );
-}
-
 /**
- * SCR-settings-privacy: what the profile never shows, whether the feed is personalized, then who
- * can message the viewer and who can tag them, and, for a viewer with a campaign of their own,
- * whether people can offer to help it. It asks nothing about AI screening (D-900).
+ * SCR-settings-privacy: what the profile never shows, whether earlier activity is learned from, then
+ * who can message the viewer, and, for a viewer with a campaign of their own, whether people can
+ * offer to help it. It asks nothing about AI screening (D-900).
  */
 export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
@@ -163,7 +143,6 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
             />
           </View>
           <MessagePolicy data={data} stale={stale} />
-          <TagPolicy data={data} stale={stale} />
           {data.showAcceptsHelp ? (
             <View style={CONTROL}>
               <Switch

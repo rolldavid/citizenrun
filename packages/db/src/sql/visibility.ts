@@ -5,6 +5,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import { users } from '../schema/accounts.ts';
 import type { conversations } from '../schema/messages.ts';
+import type { roomMessages } from '../schema/rooms.ts';
 import { blocks, posts } from '../schema/social.ts';
 import type { comments } from '../schema/social.ts';
 
@@ -17,6 +18,7 @@ import type { comments } from '../schema/social.ts';
 export type PostsTable = typeof posts | BuildAliasTable<typeof posts, string>;
 export type CommentsTable = typeof comments | BuildAliasTable<typeof comments, string>;
 export type UsersTable = typeof users | BuildAliasTable<typeof users, string>;
+export type RoomMessagesTable = typeof roomMessages | BuildAliasTable<typeof roomMessages, string>;
 export type ConversationsTable =
   typeof conversations | BuildAliasTable<typeof conversations, string>;
 
@@ -82,6 +84,34 @@ export function visibleConversation(
   other: UsersTable,
 ): SQL {
   return sql`(${other.status} = 'active' and ${visibleTo(viewerId, other.id)})`;
+}
+
+/** The author of a room's message is gone, or active with no block either way. `au` is left joined. */
+export function roomAuthorShown(viewerId: string, senderId: AnyColumn | SQL, au: UsersTable): SQL {
+  return sql`(${senderId} is null or (${au.status} = 'active' and ${visibleTo(viewerId, senderId)}))`;
+}
+
+/**
+ * A room's message another member may see, or its placeholder when it was removed. The caller has
+ * checked the active membership; `floor` is the place below which nothing exists for the viewer.
+ */
+export function visibleRoomMessage(
+  viewerId: string,
+  m: RoomMessagesTable,
+  au: UsersTable,
+  floor: number | SQL,
+): SQL {
+  return sql`(${m.position} > ${floor} and ${m.status} = 'sent' and ${roomAuthorShown(viewerId, m.senderId, au)})`;
+}
+
+/** The same with the viewer's own held messages. */
+export function shownRoomMessage(
+  viewerId: string,
+  m: RoomMessagesTable,
+  au: UsersTable,
+  floor: number | SQL,
+): SQL {
+  return sql`(${visibleRoomMessage(viewerId, m, au, floor)} or (${m.position} > ${floor} and ${m.senderId} = ${viewerId}))`;
 }
 
 /** The author's account is at least 7 days old at query time (L-account-age). */

@@ -38,7 +38,7 @@ const StoreCopySchema = z.strictObject({
     office: z.string().min(1),
     exploreMap: z.string().min(1),
     runPlan: z.string().min(1),
-    issues: z.string().min(1),
+    campaigns: z.string().min(1),
     thread: z.string().min(1),
   }),
 });

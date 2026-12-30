@@ -7,13 +7,21 @@ import {
   insertUser,
   makeFollow,
 } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, LIMITS } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  LIMITS,
+  NotifyEventSchema,
+  OfficeFollowStateSchema,
+} from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
 // E-OFF-04: TEST-api-OFF and TEST-rate-limits for POST /v1/offices/:id/follow.
@@ -30,6 +38,7 @@ let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   const now = testApp.deps.clock.now();
   testApp.deps.clock.set(
     new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS + 5 * SECOND_MS),
@@ -116,7 +125,10 @@ describe('POST /v1/offices/:id/follow', () => {
     const target = await office();
     const response = await follow(target.id, { auth: await viewerAuth() });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: true });
+    expect(await response.json()).toEqual({
+      following: true,
+      chat: { state: 'joined', roomId: expect.any(String) as string },
+    });
   });
 
   it('rejects invalid input', async () => {
@@ -214,7 +226,10 @@ describe('POST /v1/offices/:id/follow', () => {
     for (let call = 0; call < 3; call += 1) {
       const response = await follow(target.id, { auth });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ following: true });
+      expect(await response.json()).toEqual({
+        following: true,
+        chat: { state: 'joined', roomId: expect.any(String) as string },
+      });
     }
     expect(await followRows(userId, target.id)).toHaveLength(1);
   });
@@ -297,13 +312,27 @@ describe('POST /v1/offices/:id/follow', () => {
     );
     const response = await follow(target.id, { auth });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: true });
+    expect(await response.json()).toEqual({
+      following: true,
+      chat: { state: 'joined', roomId: expect.any(String) as string },
+    });
   });
 
-  it('no job and no notification', async () => {
+  it('no job but the notice of the chat, and none for a second follow', async () => {
     const target = await office();
-    const { auth } = await user();
+    const { userId, auth } = await user();
     const before = await jobCount();
+    const followed = await follow(target.id, { auth });
+    expect(followed.status).toBe(200);
+    const { chat } = OfficeFollowStateSchema.parse(await followed.json());
+    const events = (await queuedJobs(testApp.deps.db, 'notify.event')).map(({ data }) =>
+      NotifyEventSchema.parse(data),
+    );
+    expect(events).toEqual([{ event: 'discussion_added', userId, roomId: chat?.roomId }]);
+    expect(await jobCount()).toBe(before + 1);
+
+    // Queued notices of chats are thrown together for some minutes, which would hide a second one.
+    await testApp.deps.db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
     expect((await follow(target.id, { auth })).status).toBe(200);
     expect(await jobCount()).toBe(before);
   });

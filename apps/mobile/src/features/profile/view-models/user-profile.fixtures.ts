@@ -1,13 +1,5 @@
 import type { OfficeSummary, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
-import {
-  fixtureSharePost,
-  sharedHeld,
-  sharedMoney,
-  sharedOffice,
-  sharedPerson,
-  sharedVote,
-} from '@/ui/present/shared-thing.fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -15,11 +7,9 @@ import {
   FIXTURE_BELL_ID,
   fixtureBlockFlow,
   fixtureItemMenu,
-  fixtureReportFlow,
   fixtureShareMenu,
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
-import type { ReportTarget } from '@/lib/view-models/common.types';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -31,7 +21,6 @@ import {
   fixtureOfficeEntry,
   fixturePersonSummary,
   followingItems,
-  gridCells,
   pagedOf,
   profileFixtureId,
 } from './__fixtures__/profile-parts';
@@ -64,23 +53,10 @@ const BELL: UserProfile = {
   help: null,
 };
 
-// Nine photos and one clip, newest first; eight more posts are on the next page.
-const GRID = gridCells(BELL_SUMMARY, 10, { video: true });
-
-/** Shares between the photos: one of each kind, and one whose vote is being checked. */
-const SHARES_GRID = [sharedVote, sharedMoney, sharedPerson, sharedOffice, sharedHeld].flatMap(
-  (shared, index) => {
-    const id = `01890000-0000-7000-8000-000000000${String(480 + index)}`;
-    const post = fixtureSharePost(id, shared, { author: BELL_SUMMARY });
-    return [{ post, href: `/p/${id}` }, ...GRID.slice(index, index + 1)];
-  },
-);
-
-const USER_TARGET: ReportTarget = { type: 'user', id: FIXTURE_BELL_ID };
 const BLOCK_TARGET = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
 /** Every menu item a signed-in viewer gets on another account's profile. */
-const OTHER_MENU = fixtureItemMenu({ onShare: noop, onReport: noop, onBlock: noop });
+const OTHER_MENU = fixtureItemMenu({ onShare: noop, onBlock: noop });
 const SHARE_ONLY_MENU = fixtureItemMenu({ onShare: noop });
 
 function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
@@ -91,7 +67,6 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     onAskToMessage: null,
     help: null,
     running: [],
-    posts: pagedOf(GRID, 'ready'),
     blockedByViewer: false,
     onUnblock: noop,
     followList: null,
@@ -101,7 +76,6 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     share: noop,
     shareMenu: fixtureShareMenu(),
     menu: OTHER_MENU,
-    report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     publicPage: null,
     onRefresh: noop,
@@ -204,10 +178,6 @@ export const userBlocked = ready(
   readyData({ blockedByViewer: true }),
 ) satisfies UserProfileViewModel;
 
-export const userNoPosts = ready(
-  readyData({ profile: { ...BELL, counts: { ...BELL.counts, posts: 0 } }, posts: pagedOf([]) }),
-) satisfies UserProfileViewModel;
-
 export const userNotFound = {
   status: 'error',
   code: 'not_found',
@@ -304,28 +274,6 @@ export const userLoggedOut = ready(
   }),
 ) satisfies UserProfileViewModel;
 
-export const userReportOpen = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportSending = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET, status: 'sending' }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportSent = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET, status: 'sent' }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportRateLimited = ready(
-  readyData({
-    report: fixtureReportFlow({
-      target: USER_TARGET,
-      status: 'error',
-      errorCode: 'rate_limited',
-    }),
-  }),
-) satisfies UserProfileViewModel;
-
 export const userBlockOpen = ready(
   readyData({ block: fixtureBlockFlow({ target: BLOCK_TARGET }) }),
 ) satisfies UserProfileViewModel;
@@ -341,7 +289,7 @@ export const userBlockError = ready(
 // The viewer may message this account and has no conversation with it yet: the new-pair route.
 const CAN_MESSAGE: Partial<ReadyData> = {
   profile: { ...BELL, canMessage: true },
-  messageHref: `/messages/to-${FIXTURE_BELL_ID}`,
+  messageHref: `/chats/dm/to-${FIXTURE_BELL_ID}`,
 };
 
 export const userCanMessage = ready(readyData(CAN_MESSAGE)) satisfies UserProfileViewModel;
@@ -374,10 +322,6 @@ export const userStale = ready(readyData(), true) satisfies UserProfileViewModel
 // The name, handle and bio at their limits, a long link domain (the part of a link the header draws)
 // and counts in the millions.
 const LONG_DOMAIN = 'a-very-long-subdomain-for-wrapping-checks.fixture-county-notes.example.test';
-
-export const userShares = ready(
-  readyData({ posts: pagedOf(SHARES_GRID) }),
-) satisfies UserProfileViewModel;
 
 export const userLongText = ready(
   readyData({

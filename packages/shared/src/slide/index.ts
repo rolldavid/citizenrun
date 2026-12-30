@@ -8,4 +8,6 @@ export type { SlideBox, SlideDesign, SlideItem, SlideSticker } from '../schemas/
 export * from './items.ts';
 export * from '../design/slide.ts';
 export * from '../design/slide-fonts.ts';
-export * from './emoji.ts';
+// The list itself is on the root entry: only what shows it loads it, and a page that makes a slide
+// opens without it.
+export type { EmojiEntry, EmojiGroup, EmojiGroupId } from './emoji.ts';

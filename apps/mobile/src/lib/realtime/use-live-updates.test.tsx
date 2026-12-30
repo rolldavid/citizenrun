@@ -18,6 +18,7 @@ import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 
+import { liveRooms } from './live-rooms';
 import { holdLive } from './live-session';
 import { liveThread } from './live-thread';
 import { liveKeys } from './query-keys';
@@ -289,12 +290,86 @@ describe('useLiveUpdates', () => {
     }
   });
 
+  it('reads everything again at a moment of its own where every app was told to', async () => {
+    liveThread.set(C1);
+    await renderConnected();
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    const all = (): number[] =>
+      (['conversation', 'messages', 'counts', 'me'] as const).map((name) => callsOf(name));
+    await serverSend(socketAt(0), { type: 'resync' });
+    // Told twice, it reads once.
+    await serverSend(socketAt(0), { type: 'resync' });
+    await advance(2_400);
+    expect(all()).toEqual([0, 0, 0, 0]);
+    await advance(200);
+    expect(all()).toEqual([1, 1, 1, 1]);
+    await advance(10_000);
+    expect(all()).toEqual([1, 1, 1, 1]);
+
+    // A deploy: the socket is back, and what was missed is asked for a little later.
+    resetCalls();
+    await serverClose(socketAt(0), 1001);
+    await advance(2_500);
+    await accept(socketAt(1));
+    expect(callsOf('counts')).toBe(0);
+    await advance(2_600);
+    expect(callsOf('counts')).toBe(1);
+
+    // Back in the app after a while, one person alone reads at once.
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await advance(61_000);
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    await advance(0);
+    resetCalls();
+    await accept(socketAt(2));
+    expect(callsOf('counts')).toBe(1);
+  });
+
+  it('reads nothing for a session that ended meanwhile', async () => {
+    const { unmount } = await renderConnected();
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    await serverSend(socketAt(0), { type: 'resync' });
+    unmount();
+    resetCalls();
+    const reads = vi.spyOn(client, 'invalidateQueries');
+    await advance(10_000);
+    expect(reads).not.toHaveBeenCalled();
+  });
+
   it('an unread frame sets the Messages counts and a notification frame sets the Activity count', async () => {
     await renderConnected();
     await serverSend(socketAt(0), { type: 'unread', messages: 3, requests: 1 });
     expect(client.getQueryData(liveKeys.unreadCounts())).toEqual({ messages: 3, requests: 1 });
     await serverSend(socketAt(0), { type: 'notification', unreadNotifications: 120 });
     expect(client.getQueryData<Me>(liveKeys.me())?.unreadNotifications).toBe(120);
+  });
+
+  it('carries the chats on the one socket, and tells them of each gap', async () => {
+    await renderConnected();
+    const heard: unknown[] = [];
+    liveRooms.read({
+      opened: () => heard.push('opened'),
+      closed: (code) => heard.push(code),
+      frame: (raw) => heard.push(raw),
+    });
+    expect(liveRooms.send('{"type":"watch","id":1}')).toBe(true);
+    expect(socketAt(0).sent).toContain('{"type":"watch","id":1}');
+    await serverSend(socketAt(0), { type: 'rooms_reset' });
+    await serverSend(socketAt(0), { type: 'resync' });
+    await serverClose(socketAt(0), 1006);
+    expect(liveRooms.send('{}')).toBe(false);
+    await advance(500);
+    await accept(socketAt(1));
+    expect(heard).toEqual([{ type: 'rooms_reset' }, 'opened', 1006, 'opened']);
+    // With nobody to hear it a frame of the chats is dropped.
+    liveRooms.read(null);
+    await serverSend(socketAt(1), { type: 'rooms_reset' });
+    expect(heard).toHaveLength(4);
+    expect(sessionFake.sockets).toHaveLength(2);
   });
 
   it('4401 refetches Me and reconnects while a session exists', async () => {
@@ -390,6 +465,9 @@ describe('useLiveUpdates', () => {
   it('unmount stops everything and restores the always-true filter', async () => {
     liveThread.set(C1);
     const { unmount } = await renderConnected();
+    // An open socket says once that this app knows the frames of rooms.
+    const sent = [...socketAt(0).sent];
+    expect(sent).toEqual(['{"type":"watch","roomId":null,"seq":0}']);
     unmount();
     expect(socketAt(0).closedWith).toBe(1000);
     expect(
@@ -397,7 +475,7 @@ describe('useLiveUpdates', () => {
         .shouldShowBanner,
     ).toBe(true);
     await advance(TEN_MINUTES);
-    expect(socketAt(0).sent).toEqual([]);
+    expect(socketAt(0).sent).toEqual(sent);
     expect(sessionFake.sockets).toHaveLength(1);
   });
 });

@@ -1,11 +1,13 @@
 import { createI18n, formatInstant } from '@citizenrun/shared';
 import type { MessageView, TFunction } from '@citizenrun/shared';
+import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 
+import { AGENDA, WALK } from '../view-models/__fixtures__/attachments';
 import type { ThreadMessage } from '../view-models/thread.types';
 
 import { bubbleState, failedText, presentMessage } from './present-message';
@@ -66,6 +68,7 @@ function entry(
 ): ThreadMessage {
   return {
     message: message(fields),
+    localAttachment: null,
     local: null,
     failureCode: null,
     revealed: false,
@@ -92,6 +95,8 @@ function ctx(fields: Partial<BubbleCtx> = {}): BubbleCtx {
     sharedWords: null,
     onOpenMenu: noop,
     onBlock: noop,
+    onSaveFile: () => Promise.resolve(),
+    drawAttachment: () => createElement('i'),
     ...fields,
   };
 }
@@ -121,16 +126,23 @@ describe('bubbleState', () => {
 
 describe('failedText', () => {
   it('failed text', () => {
-    expect(failedText(null, t)).toBe('Not sent.');
-    expect(failedText('awaiting_reply', t)).toBe(
+    expect(failedText(null, null, t)).toBe('Not sent.');
+    expect(failedText('awaiting_reply', null, t)).toBe(
       'Not sent. Wait for a reply before sending more messages.',
     );
     // The device's clock is the thing to check.
-    expect(failedText('id_out_of_window', t)).toBe(
+    expect(failedText('id_out_of_window', null, t)).toBe(
       "Not sent. That couldn't be sent. Check your device's date and time, then try again.",
     );
     // A taken id says nothing a person can act on.
-    expect(failedText('id_conflict', t)).toBe('Not sent. Something went wrong. Try again.');
+    expect(failedText('id_conflict', null, t)).toBe('Not sent. Something went wrong. Try again.');
+    // What was uploaded is used up: it is chosen anew.
+    expect(failedText('upload_invalid', 'file', t)).toBe(
+      'Not sent. Choose it once more to send it.',
+    );
+    expect(failedText('upload_too_large', 'file', t)).toBe(
+      'Not sent. This file is too large. Files can be up to 25 MB.',
+    );
   });
 });
 
@@ -163,7 +175,7 @@ describe('presentMessage', () => {
         .statusText,
     ).toBe('Not sent. Wait for a reply before sending more messages.');
     expect(presentMessage(entry({ ...own, status: 'blocked' }), ctx()).statusText).toBe(
-      'This photo could not be sent.',
+      'This photo did not pass our check, so your message was not sent.',
     );
     expect(presentMessage(entry({ removed: true }), ctx()).statusText).toBe('Message removed');
     expect(presentMessage(entry({ collapsed: true }), ctx()).statusText).toBe('Hidden message');
@@ -297,15 +309,19 @@ describe('presentMessage', () => {
       presentMessage(entry({ isOwn: true }, { local: 'failed', failureCode: null }), ctx())
         .accessibilityLabel,
     ).toBe(`You, ${TIME}: A fixture line. Not sent.`);
-    // A photo without text says "Photo".
+    // A photo says whose it is, and then the words that go with it.
     expect(
       presentMessage(entry({ body: null, photo: { thumb: PHOTO, full: PHOTO } }), ctx())
         .accessibilityLabel,
-    ).toBe(`Dana Okafor, ${TIME}: Photo`);
+    ).toBe(`Photo from Dana Okafor, ${TIME}`);
     expect(
-      presentMessage(entry({ isOwn: true, body: null, status: 'processing' }), ctx())
+      presentMessage(entry({ photo: { thumb: PHOTO, full: PHOTO } }), ctx()).accessibilityLabel,
+    ).toBe(`Photo from Dana Okafor, ${TIME}. A fixture line.`);
+    const processing = { isOwn: true, body: null, status: 'processing' } as const;
+    expect(
+      presentMessage(entry({ ...processing, attachment: { ...WALK, state: 'processing' } }), ctx())
         .accessibilityLabel,
-    ).toBe(`You, ${TIME}: Photo`);
+    ).toBe(`Your video, 0:32, ${TIME}`);
     // A shared item is named by its card, or by the sentence that it is gone.
     expect(
       presentMessage(entry({ body: null, shared: { type: 'user', user: USER } }), ctx())
@@ -324,6 +340,57 @@ describe('presentMessage', () => {
     );
     expect(
       presentMessage(entry({ isOwn: true, status: 'blocked' }), ctx()).accessibilityLabel,
-    ).toBe(`You, ${TIME}: This photo could not be sent.`);
+    ).toBe(`You, ${TIME}: This photo did not pass our check, so your message was not sent.`);
+  });
+
+  it('a video and a file are drawn by the thread, named, and offered to a screen reader', () => {
+    const drawn = vi.fn(() => createElement('i'));
+    const onSaveFile = vi.fn(() => Promise.resolve());
+    const context = ctx({ drawAttachment: drawn, onSaveFile });
+    const clip = presentMessage(entry({ body: null, attachment: WALK }), context);
+    expect(clip.accessibilityLabel).toBe(`Video, 0:32, from Dana Okafor, ${TIME}`);
+    expect(clip.attachmentShape?.aspectRatio).toBe(720 / 1280);
+    expect(clip.inside?.map(({ label }) => label)).toEqual(['Play video']);
+    const file = presentMessage(entry({ body: null, attachment: AGENDA }), context);
+    expect(file.accessibilityLabel).toBe(`Dana Okafor, ${TIME}: Meeting agenda.pdf, PDF, 184 KB`);
+    expect(file.attachmentShape).toBeNull();
+    file.inside?.[0]?.run();
+    expect(onSaveFile).toHaveBeenCalledWith(AGENDA);
+    expect(drawn).toHaveBeenCalledTimes(2);
+    // Hidden, nothing of them is drawn or named.
+    const hidden = presentMessage(entry({ attachment: AGENDA, collapsed: true }), context);
+    expect(hidden.attachment).toBeNull();
+    expect(hidden.inside).toEqual([]);
+    expect(hidden.accessibilityLabel).toBe(`Dana Okafor, ${TIME}: Hidden message`);
+  });
+
+  it('what this device holds is drawn whole while the server looks at it', () => {
+    const own = { isOwn: true, status: 'processing' } as const;
+    expect(bubbleState(entry({ ...own, attachment: AGENDA }))).toBe('pending');
+    expect(bubbleState(entry({ ...own, attachment: WALK }))).toBe('processing');
+    const localAttachment = {
+      kind: 'video',
+      name: null,
+      contentType: 'video/mp4',
+      uri: 'blob:fixture',
+      size: 1,
+      width: 720,
+      height: 1280,
+      durationMs: 32_000,
+    } as const;
+    expect(bubbleState(entry({ ...own, attachment: WALK }, { localAttachment }))).toBe('pending');
+  });
+
+  it('one that did not pass the check says so, and can be taken away', () => {
+    const onRemove = vi.fn();
+    const blocked = presentMessage(
+      entry({ isOwn: true, status: 'blocked', attachment: AGENDA }, { onRemove }),
+      ctx(),
+    );
+    expect(blocked.statusText).toBe(
+      'This file did not pass our check, so your message was not sent. Files with a password, macros or links to other files are not accepted.',
+    );
+    blocked.onDiscard?.();
+    expect(onRemove).toHaveBeenCalledTimes(1);
   });
 });

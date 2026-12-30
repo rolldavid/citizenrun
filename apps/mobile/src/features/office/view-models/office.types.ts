@@ -13,13 +13,10 @@ import type {
 } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { RepostFlow } from '@/features/post';
 import type {
-  BlockFlow,
   ItemMenu,
   OfficeActions,
   PersonEntry,
-  ReportFlow,
   ShareMenuViewModel,
   UserEntry,
 } from '@/lib/view-models/common.types';
@@ -49,12 +46,9 @@ export type OfficeReadyData = {
   where: DistrictMapModel; // MAP-mini-map: opens Explore's map on the district; null with no outline
   share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
   shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state
-  menu: ItemMenu; // SCR-office-slug: onShare set, every other member null for every viewer; a declared runner's row has its own report
-  report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }
-  block: BlockFlow; // SCR-office-slug
+  menu: ItemMenu; // SCR-office-slug: onShare set, every other member null for every viewer
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   userContentPending: boolean; // true while the screen shows the page's placeholder data; declaredRunners is then empty and office.declaredRunners is not read
-  repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenContact: (target: ContactTarget) => Promise<OpenOutcome>; // links.openContact (D-1125)
   onRefresh: () => void;
 };
@@ -81,7 +75,7 @@ export type OfficeContact = {
 };
 
 /** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */
-export type OfficeSocialKey = 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
+export type OfficeSocialKey = 'share' | 'shareMenu' | 'menu';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;
 

@@ -1,10 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { setSharesOpen, sharesOpen, sharesOpenSaid, showSharesOpen } from './shares-open';
+import { endSession } from './session-generation';
+import {
+  hideShareWindow,
+  openShare,
+  setSharesOpen,
+  sharesOpen,
+  sharesOpenSaid,
+  shareWindow,
+  showSharesOpen,
+} from './shares-open';
 
 afterEach(() => {
   setSharesOpen(false);
   showSharesOpen(null);
+  hideShareWindow({ forget: true });
 });
 
 describe('whether sharing is open', () => {
@@ -34,5 +44,15 @@ describe('whether sharing is open', () => {
     expect(sharesOpen()).toBe(false);
     showSharesOpen(null);
     expect(sharesOpen()).toBe(true);
+  });
+});
+
+describe('the window and the session', () => {
+  it('as a session ends, the window goes and nothing of what it stood on is left', () => {
+    setSharesOpen(true);
+    openShare({ type: 'office', key: 'one' });
+    expect(shareWindow().open).toBe(true);
+    endSession();
+    expect(shareWindow()).toEqual({ opening: null, open: false });
   });
 });

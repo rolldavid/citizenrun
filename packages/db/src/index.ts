@@ -1,4 +1,11 @@
-export { createDb, createPool, DatabaseUnavailableError, waitForDatabase } from './client.ts';
+export {
+  createDb,
+  createPool,
+  DatabaseUnavailableError,
+  shareOfDb,
+  waitForDatabase,
+  withoutJit,
+} from './client.ts';
 export type { Db, Tx } from './client.ts';
 export { MigrationConnectError, runMigrations } from './migrator.ts';
 export { createEnqueue, QueueMissingError } from './queue/enqueue.ts';
@@ -42,17 +49,23 @@ export {
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
+  isLateBan,
   lockIdentityHashes,
   markAccountDeleting,
+  outlastsAgeFinding,
   plainIdentity,
+  recordLateBan,
 } from './accounts/index.ts';
 export {
+  ReportTargetGoneError,
   attachReportContext,
   clearBlockedMessageMedia,
+  clearRefusedAttachments,
   clearRemovedMessageContent,
   clearReportContexts,
   clearSharedUserMessages,
   insertMessage,
+  lockConversationsWith,
   markMessageBlocked,
   markMessageDelivered,
   messageReportIsAbout,
@@ -67,6 +80,7 @@ export {
   selectPurgeableRemovedMessages,
   selectPushPreview,
   selectReportedMessages,
+  selectStillPurgeableRemoved,
   selectThreadPage,
   trimHeldConversations,
 } from './message-body.ts';
@@ -110,8 +124,15 @@ export type {
   IngestSnapshotResult,
 } from './data-ops.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
+export { allowSweep } from './allow-sweep.ts';
+export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';
 export * from './notifications/index.ts';
 export * from './posts/index.ts';
+export * from './rooms/index.ts';
+export * from './room-body.ts';
+export * from './room-body-review.ts';
+export * from './room-body-end.ts';
+export { legalHoldMade, unmadeLegalHoldTargets } from './legal-hold-made.ts';
 export * from './schema/index.ts';
 export * from './schema/partitioned.ts';
 export {
@@ -171,8 +192,20 @@ export { officeZoneSql, stateZoneSql } from './sql/office-zone.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
-export { OLDER_APP, listedNotificationSql, listedTypeSql } from './sql/listed-notifications.ts';
+export { feedOpen } from './feed-gate.ts';
+export {
+  FEED_NOTIFICATION_TYPES,
+  OLDER_APP,
+  addedDiscussionsSql,
+  drawnByEveryApp,
+  listedNotificationSql,
+  listedTypeSql,
+  unlistedNotificationTypes,
+} from './sql/listed-notifications.ts';
+export { openRoomSql } from './sql/open-room.ts';
 export type { NoticeReader } from './sql/listed-notifications.ts';
+export { readMergedPeople } from './sql/merged-people.ts';
+export { namedInResultSql } from './sql/named-in-result.ts';
 export {
   alertMoneyKey,
   alertMoneyRefOf,
@@ -250,6 +283,7 @@ export {
   visibleComment,
   visibleConversation,
   visiblePost,
+  visibleRoomMessage,
   visibleTo,
   visibleUser,
 } from './sql/visibility.ts';

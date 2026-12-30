@@ -14,6 +14,7 @@ import { assetToPicked, classifyPicked } from './selection';
 import { sendWithXhr } from './send';
 import type {
   CropRect,
+  PickFileOutcome,
   PickOutcome,
   PickedMedia,
   PickedPhoto,
@@ -21,7 +22,7 @@ import type {
   PrepareOutcome,
   UploadModule,
 } from './types';
-import { useWindowFileDrop } from './use-file-drop';
+import { fileOf, useWindowFileDrop } from './use-file-drop';
 import { readVideoMetadata } from './web-media';
 import { drawPhoto, encodeJpeg, freeCanvas } from './web-photo';
 
@@ -154,6 +155,45 @@ async function pickPostMedia(): Promise<PickOutcome> {
   } catch (error: unknown) {
     return pickFailure(error);
   }
+}
+
+async function pickVideo(): Promise<PickOutcome> {
+  try {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['videos'],
+      allowsMultipleSelection: false,
+      quality: 1,
+      exif: false,
+    });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (asset === undefined) return result.canceled ? { kind: 'cancelled' } : PICKER_FAILED;
+    if (asset.file !== undefined) files.set(asset.uri, asset.file);
+    const item = pickedOf(asset);
+    return classifyPicked([item.kind === 'video' ? await completeVideo(item) : item]);
+  } catch (error: unknown) {
+    return pickFailure(error);
+  }
+}
+
+/** The browser's own file dialog. It opens at once: it needs the press. */
+function pickFile(contentTypes: readonly string[]): Promise<PickFileOutcome> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = contentTypes.join(',');
+    input.addEventListener('cancel', () => {
+      resolve({ kind: 'cancelled' });
+    });
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      resolve(
+        file === undefined
+          ? { kind: 'cancelled' }
+          : { kind: 'picked', item: fileOf(file, URL.createObjectURL(file), remember) },
+      );
+    });
+    input.click();
+  });
 }
 
 /**
@@ -290,6 +330,8 @@ export const upload: UploadModule = {
   requestCameraPermission: () => Promise.resolve('unsupported'),
   prepareVideo,
   useFileDrop,
+  pickVideo,
+  pickFile,
 };
 
 export type * from './types';

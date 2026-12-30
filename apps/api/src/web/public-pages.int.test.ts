@@ -7,8 +7,8 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
-  insertOfficeShare,
   insertOfficeholder,
+  insertOfficeShare,
   insertPerson,
   insertPost,
   insertPostMedia,
@@ -16,6 +16,7 @@ import {
   insertRepost,
   insertSuppression,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import {
@@ -36,6 +37,9 @@ import { escapeHtml, isSafeHref } from './escape.ts';
 import { officeImageMeta, personPreviewStatus } from './og.ts';
 import { pageContextOf } from './public-pages/context.ts';
 import type * as Summary from './public-pages/summary.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // The int:api half of TEST-public-pages (E-WEB-15 to E-WEB-18): every civic row is a factory row
 // with a `Fixture` jurisdiction, every user a `test_` handle at example.test.
@@ -1201,7 +1205,7 @@ describe('every page', () => {
     const author = await insertUser(db, {}, ctx());
     const post = await insertPost(db, { authorId: author.id }, ctx());
     const paths = [
-      '/',
+      '/explore',
       `/office/${office.slug}`,
       `/c/${person.slug}`,
       `/u/${author.handle ?? ''}`,

@@ -9,7 +9,7 @@ export function stateUnavailableViewModel(input: {
   return {
     stateCode: input.stateCode,
     signedIn: input.signedIn,
-    browseHref: '/',
+    browseHref: '/explore',
     deleteHref: input.signedIn ? '/settings/delete-account' : null,
     onBack: input.onBack,
   };

@@ -1,5 +1,5 @@
 // D-1088: finishes, once, what a person pressed before they had an account. Every write it sends is one
-// the API answers the same way twice (a follow, a bookmark, a like, an offer of help). A Run is never
+// the API answers the same way twice (a follow, a bookmark, an offer of help). A Run is never
 // sent from here: the question opens for the office, as at any other press on Run.
 import type { Me } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
@@ -10,8 +10,6 @@ import {
   dropPendingAction,
   keepPendingActionFor,
   keptPendingAction,
-  pageOfAction,
-  requestCommentFocus,
   returnPathOf,
   setPendingActionResult,
 } from '@/lib/pending-action';
@@ -58,6 +56,13 @@ async function carryOut(
     ? code.value.perform(record, path, from, client)
     : { ok: false, code: failureCode(code.failure) };
 }
+
+const OPENS_ITS_PAGE: ReadonlySet<PendingAction['kind']> = new Set([
+  'message',
+  'run',
+  'discuss_office',
+  'discuss_person',
+]);
 
 // The person whose press is being done. One who has gone holds up nobody else.
 let running: (() => boolean) | null = null;
@@ -107,9 +112,9 @@ async function finish(
     });
     return;
   }
-  // A comment and a message are finished by the page they open, and a Run by the question, so they
+  // A message and a chat are finished by the page they open, and a Run by the question, so they
   // report nothing.
-  if (action.kind !== 'comment' && action.kind !== 'message' && action.kind !== 'run') {
+  if (!OPENS_ITS_PAGE.has(action.kind)) {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {
@@ -155,12 +160,6 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   const from = currentPath();
   if (from !== path) {
     replaceWith(path);
-  }
-  // The page it opens finishes a comment, so no code is needed.
-  if (record.action.kind === 'comment') {
-    dropPendingAction();
-    requestCommentFocus(record.action.postId);
-    return;
   }
   loadingFor = record.savedAt;
   keepPendingActionFor(record, me.id);
@@ -215,14 +214,6 @@ export async function runActionNow(
   client: QueryClient,
 ): Promise<void> {
   if (me !== null && isOwnAccount(action, me)) {
-    return;
-  }
-  if (action.kind === 'comment') {
-    requestCommentFocus(action.postId);
-    const page = pageOfAction(action);
-    if (currentPath() !== page) {
-      navigateTo(page);
-    }
     return;
   }
   await finish(

@@ -91,12 +91,10 @@ test.describe('District maps', () => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
-    // Beside the page in a wide window, whichever tab is open; among the filings elsewhere, which
-    // have a tab only on a page with more than one section.
+    // Beside the page in a wide window, and behind a row of its own elsewhere.
     await expect(page.getByTestId(person.screen)).toBeVisible();
-    const filings = page.getByTestId(person.tab.id('filings'));
-    if ((page.viewportSize()?.width ?? 0) < 1024 && (await filings.count()) > 0) {
-      await filings.click();
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.getByTestId(person.part.id('where')).click();
     }
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();

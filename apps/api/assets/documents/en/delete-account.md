@@ -1,5 +1,5 @@
 ---
-version: 2026-12-23
+version: 2026-12-30
 title: Delete your account
 description: How to delete your account, with or without the app, and what happens to your data.
 ---
@@ -16,7 +16,7 @@ Deletion finishes within 24 hours and cannot be undone. Only what is listed unde
 
 Your account is deleted, with your profile and everything you posted.
 
-The people in your conversations lose the conversation too.
+The people in your conversations lose the conversation too. In a discussion or a private group, what others wrote stays and your messages are emptied. A private group you own goes on under somebody else in it.
 
 ## What is kept
 
@@ -26,7 +26,8 @@ A few records stay after your account is deleted, because the law or the safety 
 - Reports you made, with your account unlinked from them.
 - Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
-- Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
+- An empty place where each message was that you wrote in a discussion or a private group, without your name and without a word of it.
+- Copies of messages taken when a message, a conversation or a chat was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
 - Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.

@@ -1,4 +1,4 @@
-import { LICENCE_WORDS, posts, users, visiblePost } from '@citizenrun/db';
+import { LICENCE_WORDS, feedOpen, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
@@ -16,6 +16,7 @@ import { degradedReadsOf } from '../usage/degraded-reads.ts';
 import { mixedCandidatePage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
 import { officeToKeep } from './kept-office.ts';
+import { landingOpen } from './landing-open.ts';
 import { postStreamPage } from './post-stream.ts';
 
 // E-EXP-07 (D-1088): a few offices whose filing closes soon, and a strip of public posts, filled up
@@ -160,7 +161,9 @@ type StripIds = { posts: string[]; candidates: { id: string; officeId: string }[
 
 async function stripIds(deps: Deps, now: Date): Promise<StripIds> {
   const nation = { scope: 'nation' as const, state: null, issueIds: [] };
-  const found = await postStreamPage(deps.db, null, NO_HOME, nation, null, LANDING_STRIP_MAX, now);
+  const found = feedOpen()
+    ? await postStreamPage(deps.db, null, NO_HOME, nation, null, LANDING_STRIP_MAX, now)
+    : [];
   const candidates = await mixedCandidatePage(
     deps.db,
     { ...nation, excludeViewerDistricts: false, excludeStates: [] },
@@ -224,11 +227,7 @@ function landingFailed(deps: Deps, part: 'offices' | 'strip', error: unknown, no
  * has worked yet: `value` is then empty for want of an answer, and is never kept as one.
  */
 type KeptValue<T> = { value: T; known: boolean; staleAt: number };
-type Kept<T> = {
-  get(now: Date): Promise<KeptValue<T>>;
-  /** Keeps a value read elsewhere, as if it had been read here at `now`. */
-  put(value: T, now: Date): void;
-};
+type Kept<T> = { get(now: Date): Promise<KeptValue<T>> };
 
 /**
  * Keeps one read for `keepMs`; two requests that miss together share it. A read that fails answers
@@ -268,11 +267,6 @@ function kept<T>(
         entry = made;
       }
       return entry.answer;
-    },
-    put(value, now) {
-      last = { value };
-      const staleAt = now.getTime() + keepMs;
-      entry = { staleAt, answer: Promise.resolve({ value, known: true, staleAt }) };
     },
   };
 }
@@ -319,9 +313,9 @@ function sourceOf(deps: Deps): Source {
 }
 
 /**
- * The ids of the landing page's offices, the soonest deadline first, and the instant from which they are
- * chosen again; `known` is false while none could be read yet. `GET /v1/landing` and the page the
- * server writes both show these.
+ * The ids of the offices of `GET /v1/landing`, the soonest deadline first, and the instant from which they are
+ * chosen again; `known` is false while none could be read yet. A request that comes first waits for the
+ * read.
  */
 export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<string[]>> {
   return sourceOf(deps).offices.get(now);
@@ -331,7 +325,7 @@ export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<strin
 async function stripItems(deps: Deps, strip: StripIds, now: Date): Promise<LandingStripItem[]> {
   const ctx = civicReadContextOf(deps);
   const viewerId = null;
-  const publicPosts = await stillPublicPosts(deps.db, strip.posts);
+  const publicPosts = feedOpen() ? await stillPublicPosts(deps.db, strip.posts) : new Set<string>();
   const postIds = strip.posts.filter((id) => publicPosts.has(id));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
   const shownPosts = postIds.flatMap((id): LandingStripItem[] => {
@@ -383,23 +377,9 @@ async function officesOf(deps: Deps, ids: readonly string[], now: Date): Promise
   });
 }
 
-/**
- * Reads the page's offices and strip over `own`'s connection and keeps them for `deps`, for the first
- * visits after a start. A part that fails rejects and is not kept.
- */
-export async function fillLanding(deps: Deps, own: Deps, now: Date): Promise<void> {
-  const { offices, strip, shownOffices } = sourceOf(deps);
-  const officeIds = await chosenOffices(own, now);
-  offices.put(officeIds, now);
-  await shownOffices.get('offices', now, () => officesOf(own, officeIds, now));
-  const ids = await stripIds(own, now);
-  strip.put(ids, now);
-  // Nothing of it is kept: what is public is asked for each answer.
-  await stripItems(own, ids, now);
-}
-
 /** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
 export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
+  const open = await landingOpen(deps);
   const { value: officeIds, known } = await landingOfficeIds(deps, now);
   // An empty list for want of an answer is shown once and never kept as the last good one.
   const offices = known
@@ -407,12 +387,12 @@ export async function landingHighlights(deps: Deps, now: Date): Promise<LandingH
     : [];
   try {
     const { value: strip } = await sourceOf(deps).strip.get(now);
-    return { offices, strip: await stripItems(deps, strip, now) };
+    return { offices, strip: await stripItems(deps, strip, now), open };
   } catch (error) {
     if (!isDatabaseBusy(error)) {
       throw error;
     }
     landingFailed(deps, 'strip', error, now);
-    return { offices, strip: [] };
+    return { offices, strip: [], open };
   }
 }

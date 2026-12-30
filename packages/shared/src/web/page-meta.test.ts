@@ -9,7 +9,6 @@ import {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -22,6 +21,7 @@ import {
   topicRecordLine,
   userPageMeta,
 } from './page-meta.ts';
+import { explorePageMeta, landingPageMeta } from './start-pages-meta.ts';
 import type {
   MetaOfficeRef,
   OfficeMetaInput,
@@ -508,7 +508,7 @@ describe('the public page heads', () => {
     const user = { id: USER_ID, handle: 'test_user', name: null, bio: 'A bio that is never used.' };
     const meta = userPageMeta(user, ctx());
     expect(meta.title).toBe('test_user (@test_user) | Fixture App');
-    expect(meta.description).toBe('See posts by @test_user on Fixture App.');
+    expect(meta.description).toBe('See the profile of @test_user on Fixture App.');
     expect(meta.robots).toBe('noindex');
     expect(meta.ogType).toBe('profile');
     expect(meta.canonicalUrl).toBe('https://app.example.test/u/test_user');
@@ -551,23 +551,33 @@ describe('the public page heads', () => {
     );
   });
 
-  it('landing meta', () => {
-    const meta = landingPageMeta(
-      ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),
-    );
-    expect(meta.title).toBe('Fixture App: find an office you could run for');
+  it('explore meta: the words of the site, and one address whatever the query', () => {
+    const meta = explorePageMeta(ctx({ image: { hash: HASH, alt: 'See who represents you.' } }));
+    expect(meta.title).toBe('Fixture App: explore public offices');
     expect(meta.description).toBe(
-      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
+      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
     );
-    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.canonicalUrl).toBe('https://app.example.test/explore');
     expect(meta.image).toEqual({
       url: `https://app.example.test/og/default/site.png?v=${HASH}`,
       width: 1200,
       height: 630,
-      alt: 'See the offices you could run for.',
+      alt: 'See who represents you.',
     });
     expect(meta.robots).toBe('index');
     expect(meta.ogType).toBe('website');
+    expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+  });
+
+  it('landing meta: the words of the start, at the address of the site', () => {
+    const meta = landingPageMeta(ctx({ image: { hash: HASH, alt: 'Fixture alt' } }));
+    expect(meta.title).toBe('Fixture App: see who represents you');
+    expect(meta.description).toBe(
+      'Find the public offices around you, who holds them and who is running, and follow the ones you care about.',
+    );
+    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.image?.url).toBe(`https://app.example.test/og/default/site.png?v=${HASH}`);
+    expect(meta.robots).toBe('index');
     expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
   });
 

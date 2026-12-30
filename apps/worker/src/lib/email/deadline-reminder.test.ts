@@ -12,7 +12,9 @@ const CONTACTS: EmailContacts = {
 };
 const PUBLIC_URL = 'https://app.example.test';
 const UNSUBSCRIBE_URL = `${PUBLIC_URL}/unsubscribe?token=fixture-token`;
-const SOURCE_URL = 'https://elections.example.test/fixture-county/filing';
+
+// The app leads to the source; the mail does not doubt the day it tells.
+const GONE = ['Confidence', 'Source', 'source', 'how sure', 'Confirm with your election office'];
 
 type Data = EmailTemplateData['deadline_reminder'];
 type Named = NonNullable<Data['named']>;
@@ -23,7 +25,6 @@ const NAMED: Named = {
   closesOn: '2027-04-01',
   closesTime: '17:00',
   timezone: 'America/New_York',
-  track: { confidence: 'high', sourceUrl: SOURCE_URL },
 };
 
 function reminder(
@@ -63,14 +64,11 @@ describe('the deadline reminder email', () => {
     expect(`${generic.subject} ${generic.text}`).not.toMatch(/Board of Education/u);
   });
 
-  it('the reminder states the date, time, confidence, source and caution', () => {
+  it('the reminder states the date and the time, and no doubt of either', () => {
     const email = reminder(NAMED);
     const sentences = [
       'The filing deadline is April 1, 2027.',
       'Filing closes at 5:00 pm Eastern.',
-      'Confidence: high. Two sources agree.',
-      `Source: ${SOURCE_URL}`,
-      'Confirm with your election office.',
     ];
     let at = 0;
     for (const sentence of sentences) {
@@ -78,6 +76,9 @@ describe('the deadline reminder email', () => {
       expect(found, sentence).toBeGreaterThan(at);
       at = found;
       expect(email.html).toContain(escapeHtml(sentence));
+    }
+    for (const gone of GONE) {
+      expect(email.text, gone).not.toContain(gone);
     }
     const runUrl = `${PUBLIC_URL}/office/fixture-board-of-education/run`;
     expect(email.text).toContain(`Open your run plan\n${runUrl}\n`);
@@ -93,18 +94,6 @@ describe('the deadline reminder email', () => {
     const email = reminder({ ...NAMED, closesTime: null });
     expect(email.text).toContain('The closing time is not known yet.');
     expect(email.text).not.toContain('Filing closes at');
-  });
-
-  it('a low track with no source has no Source line; no track has neither line', () => {
-    const low = reminder({ ...NAMED, track: { confidence: 'low', sourceUrl: null } });
-    expect(low.text).toContain('Confidence: low. A default from the law or an estimate.');
-    expect(low.text).not.toContain('Source:');
-    const medium = reminder({ ...NAMED, track: { confidence: 'medium', sourceUrl: SOURCE_URL } });
-    expect(medium.text).toContain('Confidence: medium. One source with the exact text.');
-    const none = reminder({ ...NAMED, track: null });
-    expect(none.text).not.toContain('Confidence:');
-    expect(none.text).not.toContain('Source:');
-    expect(none.text).toContain('Confirm with your election office.');
   });
 
   it('subjects count days', () => {
@@ -132,9 +121,10 @@ describe('the deadline reminder email', () => {
       expect(part).not.toContain('April 1, 2027');
       expect(part).not.toContain('2027-04-01');
       expect(part).not.toContain('/office/');
-      expect(part).not.toContain(SOURCE_URL);
     }
-    expect(email.text).toContain('Confirm with your election office.');
+    for (const gone of GONE) {
+      expect(email.text, gone).not.toContain(gone);
+    }
     expect(email.text).toContain(`Open your run plan\n${PUBLIC_URL}/profile\n`);
     expect(email.html).toContain(`href="${PUBLIC_URL}/profile"`);
   });

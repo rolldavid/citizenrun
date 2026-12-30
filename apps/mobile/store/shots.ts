@@ -1,7 +1,7 @@
 // DS-store-assets: the store screenshots, in the order the listings show them. Each is a fixture of
 // the development build's screen registry, so everything a shot shows is invented.
 
-export type StoreShotId = 'home' | 'office' | 'exploreMap' | 'runPlan' | 'issues' | 'thread';
+export type StoreShotId = 'home' | 'office' | 'exploreMap' | 'runPlan' | 'campaigns' | 'thread';
 export type StorePlatform = 'ios' | 'android';
 export type StoreTheme = 'light' | 'dark';
 
@@ -22,8 +22,8 @@ export const STORE_SHOTS: readonly StoreShot[] = [
   {
     order: 1,
     id: 'home',
-    screen: 'home',
-    fixture: 'homeFeedStore',
+    screen: 'explore',
+    fixture: 'exploreGridStore',
     titleKey: 'shots.home',
     settleMs: 4000,
   },
@@ -54,10 +54,10 @@ export const STORE_SHOTS: readonly StoreShot[] = [
   },
   {
     order: 5,
-    id: 'issues',
-    screen: 'onboarding-issues',
-    fixture: 'issuesFive',
-    titleKey: 'shots.issues',
+    id: 'campaigns',
+    screen: 'campaigns',
+    fixture: 'campaignsStore',
+    titleKey: 'shots.campaigns',
     settleMs: 4000,
   },
   {

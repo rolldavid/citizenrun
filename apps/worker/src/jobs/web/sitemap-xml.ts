@@ -9,7 +9,7 @@ export const SITEMAP_PART_URLS = 50_000;
 export type SitemapEntry = { loc: string; lastmod: string | null };
 
 /** The kinds of part the job writes. */
-export type SitemapKind = 'offices' | 'people' | 'records';
+export type SitemapKind = 'pages' | 'offices' | 'people' | 'records';
 
 /** The folder of the media bucket that holds the index and its parts. */
 export const SITEMAP_PREFIX = 'sitemaps/';
@@ -18,7 +18,7 @@ export const SITEMAP_PREFIX = 'sitemaps/';
 export const SITEMAP_INDEX_KEY = `${SITEMAP_PREFIX}sitemap.xml`;
 
 /** The name of a part, after the folder. */
-export const SITEMAP_PART_NAME = /^(offices|people|records)-\d{4}\.xml\.gz$/;
+export const SITEMAP_PART_NAME = /^(pages|offices|people|records)-\d{4}\.xml\.gz$/;
 
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n';
 const NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
@@ -67,7 +67,7 @@ export function sitemapIndexXml(
  */
 export async function writeParts(
   kind: SitemapKind,
-  entries: AsyncIterable<SitemapEntry>,
+  entries: AsyncIterable<SitemapEntry> | Iterable<SitemapEntry>,
   put: (key: string, body: Uint8Array, contentType: string) => Promise<void>,
   touch: () => Promise<void>,
 ): Promise<string[]> {

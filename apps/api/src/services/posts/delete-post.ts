@@ -1,10 +1,9 @@
-import { postMedia, posts, users, visiblePost } from '@citizenrun/db';
+import { erasePost, feedOpen, posts, users, visiblePost } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { rankedDelta } from '../limits/ranked.ts';
 
 // E-POST-03 (PC3C-44): the author deletes a post. Media rows, tags, likes, comments and the
 // reposts of it cascade; the objects are J-uploads.cleanup's to delete, never the API's.
@@ -29,6 +28,10 @@ export async function deletePost(deps: Deps, viewer: Viewer, postId: string): Pr
       throw new ApiError('not_found');
     }
     if (post.authorId !== viewerId) {
+      // Without the feed nobody but its author is told that a post is there.
+      if (!feedOpen()) {
+        throw new ApiError('not_found');
+      }
       // 403 only for a post the viewer may see; otherwise it does not exist for them.
       // index: posts primary key
       const [visible] = await tx
@@ -38,26 +41,6 @@ export async function deletePost(deps: Deps, viewer: Viewer, postId: string): Pr
         .where(and(eq(posts.id, postId), visiblePost(viewerId, posts, users)));
       throw new ApiError(visible === undefined ? 'not_found' : 'forbidden');
     }
-    // index: post_media_position_key (post prefix)
-    const media = await tx
-      .select({ uploadId: postMedia.uploadId })
-      .from(postMedia)
-      .where(eq(postMedia.postId, postId));
-    if (post.status === 'live' && post.repostOf !== null) {
-      // A live repost counted toward its original: take back exactly what its insert added.
-      // index: posts primary key
-      await tx.execute(
-        sql`update posts o
-            set repost_count = o.repost_count - 1,
-                ranked_repost_count = o.ranked_repost_count - ${rankedDelta(sql`r.created_at`, sql`ru.created_at`)}
-            from posts r join users ru on ru.id = r.author_id
-            where r.id = ${postId} and o.id = r.repost_of`,
-      );
-    }
-    await tx.delete(posts).where(eq(posts.id, postId));
-    if (media.length > 0) {
-      const uploadIds = media.flatMap((row) => (row.uploadId === null ? [] : [row.uploadId]));
-      await enqueueOf(deps)('uploads.cleanup', { scope: 'post', postId, uploadIds }, { tx });
-    }
+    await erasePost(tx, post, enqueueOf(deps));
   });
 }

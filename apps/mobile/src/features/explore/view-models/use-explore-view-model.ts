@@ -44,6 +44,7 @@ import {
   useIsOnline,
   viewStateOf,
 } from '@/lib/view-models/query';
+import type { VisitorNearOutcome } from '@/lib/visitor-near';
 import { clearVisitorZip, setVisitorZip, useVisitorZip } from '@/lib/visitor-zip';
 import { location } from '@/platform/location';
 import type { PermissionState, PositionOutcome } from '@/platform/location';
@@ -345,6 +346,35 @@ async function readNearMe(onLocating: () => void): Promise<NearMeInput> {
   }
   onLocating();
   return location.getCurrentPosition();
+}
+
+/** Asks where a visitor is; the code comes with the press. */
+async function visitorNear(onLocating: () => void): Promise<VisitorNearOutcome> {
+  try {
+    const { findVisitorNear } = await import('@/lib/visitor-near');
+    return await findVisitorNear(onLocating);
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+/** Why no place was found for a visitor who asked for the offices around them; null when one was. */
+function visitorNearFailure(outcome: VisitorNearOutcome): NearMeState['failure'] {
+  switch (outcome.kind) {
+    case 'found':
+    case 'replaced':
+      return null;
+    case 'nowhere':
+      return 'outside_us';
+    case 'failed':
+      return 'failed';
+    case 'permission':
+    case 'denied':
+    case 'unavailable': {
+      const decision = nearMeDecision(outcome, [], null);
+      return decision.kind === 'fail' ? decision.failure : null;
+    }
+  }
 }
 
 /** The cells of a list of pages, without repeats. */
@@ -1072,7 +1102,28 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     });
   };
 
+  // A visitor has no home: the offices around them are those of the ZIP code nearest to them, in the
+  // grid and on the map alike (D-1185).
+  const onVisitorNear = (): void => {
+    const live = liveRef.current;
+    if (live.nearMeBusy || !online) return;
+    live.nearMeBusy = true;
+    update({ nearMe: { status: 'asking', failure: null } });
+    void visitorNear(() => {
+      if (live.mounted) update({ nearMe: { status: 'locating', failure: null } });
+    }).then((outcome) => {
+      live.nearMeBusy = false;
+      if (live.mounted) {
+        update({ nearMe: { status: 'idle', failure: visitorNearFailure(outcome) } });
+      }
+    });
+  };
+
   const onNearMe = (): void => {
+    if (isVisitor) {
+      onVisitorNear();
+      return;
+    }
     const live = liveRef.current;
     // Nothing while a request runs, offline, or before the map has its props.
     if (live.nearMeBusy || state.nearMe.status !== 'idle' || !online || !mapReady) return;
@@ -1313,6 +1364,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             zipHome.forget();
           },
         },
+        near: { isBusy: state.nearMe.status !== 'idle', onPress: onVisitorNear },
         reachedLimit:
           grid.data !== undefined &&
           !grid.hasNextPage &&

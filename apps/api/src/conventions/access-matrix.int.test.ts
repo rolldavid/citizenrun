@@ -52,6 +52,7 @@ const RECENT_SIGN_IN = ['deleteMe', 'getExportDownload', 'requestExport'];
 // The reads a visitor has beside a signed-in person, whose view can hold less: a session that ended
 // is refused there and never becomes a visitor (D-1088).
 const STALE_SESSION_REFUSED = [
+  'findNearestZip',
   'getLanding',
   'getMapPlace',
   'listExplore',
@@ -69,9 +70,12 @@ const ORIGIN_EXEMPT = ['appleSignInCallback', 'receiveAppleNotification', 'recei
 const CIVIC_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['suggestPlaces', 'user', 'geo.suggest'],
   ['lookupZip', 'optional', 'geo.zip'],
+  ['findNearestZip', 'optional', 'geo.zip'],
   ['listOfficeTypes', 'optional', 'ref.read'],
   ['setLocation', 'user', 'me.location'],
   ['clearLocation', 'user', 'me.location'],
+  ['queryCampaigns', 'onboarded', 'campaigns_read'],
+  ['clearUnavailableCampaigns', 'onboarded', 'me.write'],
   ['listOffices', 'optional', 'explore_list'],
   ['queryOffices', 'optional', 'explore_list'],
   ['listExplore', 'optional', 'explore_list'],
@@ -242,12 +246,13 @@ const EXPLORE_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'explore', li
 const SEARCH_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'search', limit: 120 };
 const ZIP_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'geo_zip', limit: 60 };
 // The reads outside the shared hour: the reference lists, the map's own files, a feed held by its
-// token, and the document.
+// token, the document, and a room's link, which names one public record.
 const OUTSIDE_VISITOR_HOUR: ReadonlySet<string> = new Set([
   'getCalendarFeed',
   'getCoverage',
   'getMapMeta',
   'getOpenApiDocument',
+  'getRoom',
   'listIssues',
   'listOfficeTypes',
 ]);
@@ -259,6 +264,7 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   getLanding: EXPLORE_IP_RULE,
   search: SEARCH_IP_RULE,
   lookupZip: ZIP_IP_RULE,
+  findNearestZip: ZIP_IP_RULE,
   getOffice: CIVIC_IP_RULE,
   listOfficeCandidates: CIVIC_IP_RULE,
   listOfficePastHolders: CIVIC_IP_RULE,
@@ -623,7 +629,9 @@ describe('the access matrix', () => {
       (operation) =>
         operation.path.startsWith('/v1/') &&
         (operation.method === 'get' ||
-          ['lookupZip', 'queryExplore', 'queryOffices'].includes(operation.operationId)) &&
+          ['findNearestZip', 'lookupZip', 'queryExplore', 'queryOffices'].includes(
+            operation.operationId,
+          )) &&
         (operation.route['auth'] === 'optional' || operation.route['auth'] === 'none'),
     );
     expect(reads.length).toBeGreaterThan(20);

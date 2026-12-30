@@ -14,9 +14,7 @@ import {
 } from '@/lib/navigation';
 import type { GuardInput, GuardResult } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
-import { links } from '@/platform/links';
 import type { SessionPresence } from '@/platform/session';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { useMe } from '../data/me';
 import { useBoot, useUpgradeBlocked } from '../data/system-state';
@@ -43,6 +41,17 @@ function firstString(value: string | readonly string[] | undefined): string | nu
   return value?.[0] ?? null;
 }
 
+/** What the address carries for a page that has moved: which list was asked for, or what is shared. */
+function queryOf(params: Readonly<Record<string, string | readonly string[] | undefined>>): string {
+  const kept = new URLSearchParams();
+  for (const name of ['list', 'share']) {
+    const value = firstString(params[name]);
+    if (value !== null) kept.set(name, value);
+  }
+  const query = kept.toString();
+  return query === '' ? '' : `?${query}`;
+}
+
 /** The root navigator's state has no key until the navigator has mounted. */
 function hasMounted(state: { key?: string } | undefined): boolean {
   return state?.key !== undefined;
@@ -58,20 +67,18 @@ export function useGuardState(): GuardState {
   const { me, checkFailed } = useMe();
   const boot = useBoot();
   const upgradeBlocked = useUpgradeBlocked();
-  const { breakpoint } = useBreakpoint();
   const navigatorReady = hasMounted(useRootNavigationState());
   const revealShowing = useRevealShowing();
   const variant: unknown = Constants.expoConfig?.extra?.variant;
 
   const input: GuardInput = {
     path: office === null ? path : exploreMapHref(office),
+    query: queryOf(params),
     next,
     rememberedNext: peekRememberedNext(),
     session: guardSessionOf(presence, me),
     upgradeBlocked,
-    landingPageSupported: links.appPromotionSupported,
     revealShowing,
-    breakpoint,
     devRoutesAllowed: variant !== 'production',
   };
 

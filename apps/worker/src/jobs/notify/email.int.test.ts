@@ -478,8 +478,8 @@ describe('J-notify.email deadline emails', () => {
     const named = mailer.last(reminder.email);
     expect(named?.subject).toBe(`Filing for ${OFFICE_TITLE} closes in 14 days`);
     expect(named?.text).toContain('Filing closes at 5:00 pm Eastern.');
-    expect(named?.text).toContain('Confidence: high. Two sources agree.');
-    expect(named?.text).toContain(`Source: ${SOURCE_URL}`);
+    expect(named?.text).not.toContain('Confidence');
+    expect(named?.text).not.toContain(SOURCE_URL);
     expect(mailer.last(changed.email)?.text).toContain(
       'The filing deadline changed.\n\nThe filing fee changed.',
     );
@@ -837,13 +837,13 @@ describe('J-notify.email deadline emails', () => {
       return { user, office, declaration, endOn, payload };
     }
 
-    it('is sent with its day, its source and the unsubscribe link of a changed deadline', async () => {
+    it('is sent with its day and the unsubscribe link of a changed deadline', async () => {
       const { user, office, payload } = await endsScenario();
       const { outcome, mailer } = await runJob(notifyEmail, payload, deadlineRun());
       expect(outcome).toBe('completed');
       const message = mailer.last(user.email ?? '');
       expect(message?.subject).toBe(`The government of ${OFFICE_TITLE} ends on December 31, 2027`);
-      expect(message?.text).toContain(`Source: ${LAW}`);
+      expect(message?.text).not.toContain(LAW);
       expect(message?.text).toContain(`/office/${office.slug}/run`);
       const token = UNSUBSCRIBE_HEADER.exec(message?.headers['List-Unsubscribe'] ?? '')?.[1];
       const read = verifyToken(

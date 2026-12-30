@@ -5,6 +5,7 @@ import {
   insertPost,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -97,7 +98,7 @@ describe('DELETE /v1/comments/:id', () => {
     expect(body.error.fields).toHaveProperty('id');
   });
 
-  it('envelope on every error', async () => {
+  itWithFeedOpen('envelope on every error', async () => {
     const viewer = await member();
     const comment = await insertComment(testApp.deps.db);
     await expectEnvelope(await remove(comment.id), 'unauthenticated');
@@ -141,7 +142,7 @@ describe('DELETE /v1/comments/:id', () => {
     expect((await remove(second.id, { auth: bearer.auth, origin: null })).status).toBe(204);
   });
 
-  it('suspended accounts cannot write', async () => {
+  itWithFeedOpen('suspended accounts cannot write', async () => {
     const viewer = await member(30 * DAY_MS, {
       status: 'suspended',
       suspendedAt: testApp.deps.clock.now(),
@@ -156,7 +157,7 @@ describe('DELETE /v1/comments/:id', () => {
     expect(read.status).toBe(200);
   });
 
-  it('hides what the viewer may not see', async () => {
+  itWithFeedOpen('hides what the viewer may not see', async () => {
     const viewer = await member();
     const blocker = await member();
     await insertBlock(testApp.deps.db, { blockerId: blocker.id, blockedId: viewer.id });
@@ -223,14 +224,14 @@ describe('DELETE /v1/comments/:id', () => {
     expect(await counters(post.id)).toEqual({ plain: 0, ranked: 0 });
   });
 
-  it('a third user gets 403', async () => {
+  itWithFeedOpen('a third user gets 403', async () => {
     const third = await member();
     const comment = await insertComment(testApp.deps.db);
     await expectEnvelope(await remove(comment.id, { auth: third.auth }), 'forbidden');
     expect(await exists(comment.id)).toBe(true);
   });
 
-  it('a comment the viewer cannot see is 404', async () => {
+  itWithFeedOpen('a comment the viewer cannot see is 404', async () => {
     const viewer = await member();
     const other = await member();
     await insertBlock(testApp.deps.db, { blockerId: viewer.id, blockedId: other.id });

@@ -1,6 +1,12 @@
-import { notifications } from '@citizenrun/db';
+import { feedOpen, notifications } from '@citizenrun/db';
 import type { AlertSwitches, Db } from '@citizenrun/db';
-import { idAt, insertBlock, insertUser, insertVoteLoads } from '@citizenrun/db/testing';
+import {
+  idAt,
+  insertBlock,
+  insertUser,
+  insertVoteLoads,
+  withFeedOpen,
+} from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { seededRandom } from '@citizenrun/shared/testing';
 import { asc, eq } from 'drizzle-orm';
@@ -32,7 +38,7 @@ afterEach(async () => {
 });
 
 /** What a row is to the list: shown in a group, or left out for one of its reasons. */
-type Sort = 'shown' | 'held vote' | 'blocked actor' | 'admin alert' | 'unread pinned';
+type Sort = 'shown' | 'like' | 'held vote' | 'blocked actor' | 'admin alert' | 'unread pinned';
 type Made = { at: number; sort: Sort; groupKey: string | null; read: boolean };
 type Stored = Made & { id: string };
 
@@ -69,18 +75,20 @@ async function world(db: Db): Promise<World> {
 }
 
 function columnsOf(row: Made, on: World) {
-  const like = { type: 'like', target: null, actorId: on.actorId, pinned: false };
+  const follow = { type: 'follow', target: null, actorId: on.actorId, pinned: false };
   switch (row.sort) {
     case 'shown':
-      return like;
+      return follow;
+    case 'like':
+      return { ...follow, type: 'like' };
     case 'held vote':
-      return { ...like, type: 'new_vote', target: on.held, actorId: null };
+      return { ...follow, type: 'new_vote', target: on.held, actorId: null };
     case 'blocked actor':
-      return { ...like, actorId: on.blockedId };
+      return { ...follow, actorId: on.blockedId };
     case 'admin alert':
-      return { ...like, type: 'admin_alert', actorId: null };
+      return { ...follow, type: 'admin_alert', actorId: null };
     case 'unread pinned':
-      return { ...like, type: 'account_notice', actorId: null, pinned: true };
+      return { ...follow, type: 'account_notice', actorId: null, pinned: true };
   }
 }
 
@@ -114,7 +122,8 @@ function pageOf(
   const groups = new Map<string, GroupDescriptor>();
   for (const row of rows) {
     const inRange = row.at >= lastDay - (DAYS_KEPT - 1) * DAY_MS && row.at < lastDay + DAY_MS;
-    if (row.sort !== 'shown' || !inRange) {
+    const isShown = row.sort === 'shown' || (row.sort === 'like' && feedOpen());
+    if (!isShown || !inRange) {
       continue;
     }
     const day = new Date(row.at).toISOString().slice(0, 10);
@@ -160,6 +169,7 @@ const SORTS: readonly Sort[] = [
   'shown',
   'shown',
   'shown',
+  'like',
   'held vote',
   'blocked actor',
   'admin alert',
@@ -180,7 +190,7 @@ function historyOf({ seed, rows, days, keys }: Shape): Made[] {
     return {
       at: Math.min(midnight + offset, NOW.getTime()),
       sort,
-      groupKey: key === keys ? null : `like:${String(seed)}:${String(key)}`,
+      groupKey: key === keys ? null : `follow:${String(seed)}:${String(key)}`,
       read: sort !== 'unread pinned' && pick(2) === 0,
     };
   });
@@ -216,6 +226,22 @@ describe('the pages of a whole history', () => {
     }
   });
 
+  describe('with the feed open', () => {
+    withFeedOpen();
+
+    it.each(['a row every few days', 'a crowded week'])('%s', { timeout: 60_000 }, async (name) => {
+      const shape = SHAPES[name];
+      if (shape === undefined) {
+        throw new Error('No such shape.');
+      }
+      const on = await world(recorded.db);
+      const rows = await store(recorded.db, on, historyOf(shape));
+      const all = await expectPages(on, rows, 20);
+      const likes = new Set(rows.filter((row) => row.sort === 'like').map((row) => row.id));
+      expect(all.some((group) => likes.has(group.headId))).toBe(true);
+    });
+  });
+
   it('a crowded month and then one row half a year ago', async () => {
     const on = await world(recorded.db);
     const rows = await store(recorded.db, on, [
@@ -228,7 +254,7 @@ describe('the pages of a whole history', () => {
 
   it('the first and the last instant of a day are of that day, and the last day kept is read', async () => {
     const on = await world(recorded.db);
-    const key = `like:${newId()}`;
+    const key = `follow:${newId()}`;
     const rows = await store(recorded.db, on, [
       shown(TODAY, key),
       shown(TODAY - 1, key),
@@ -253,7 +279,7 @@ describe('the pages of a whole history', () => {
       recorded.db,
       on,
       Array.from({ length: 300 }, (_, index) =>
-        shown(daysAgo(3, 1) + index * 60_000, `like:day:${String(index % 3)}`),
+        shown(daysAgo(3, 1) + index * 60_000, `follow:day:${String(index % 3)}`),
       ),
     );
     const all = await expectPages(on, rows, 1);
@@ -322,6 +348,7 @@ describe('the statements of a page', () => {
     const history = Array.from({ length: 26 }, (_, index): Made[] => [
       { at: daysAgo(index * 7), sort: 'held vote', groupKey: null, read: false },
       { at: daysAgo(index * 7, 11), sort: 'blocked actor', groupKey: null, read: false },
+      { at: daysAgo(index * 7, 12), sort: 'like', groupKey: null, read: false },
     ]).flat();
     expect(await statementsOf([...history, shown(daysAgo(180, 5))])).toBeLessThanOrEqual(4);
   });
@@ -337,7 +364,7 @@ describe('the statements of a page', () => {
     const quiet = Array.from({ length: 25 }, (_, day) => shown(daysAgo(day)));
     const busy = Array.from({ length: 1000 }, (_, index) => ({
       ...shown(Date.parse('2027-05-31T01:00:00.000Z') + index * 1000),
-      groupKey: 'like:busy',
+      groupKey: 'follow:busy',
     }));
     const on = await viewerWith(recorded.db, first.held);
     const rows = await store(recorded.db, on, [...quiet, ...busy, shown(daysAgo(100))]);

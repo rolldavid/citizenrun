@@ -18,6 +18,7 @@ import {
   setOfficeIssues,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -25,6 +26,9 @@ import { describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { PermanentJobError, RetryableJobError } from '../types.ts';
 import { SUGGESTIONS_BATCH_SIZE, suggestionsBuildJob } from './suggestions-build.ts';
+
+// The job rests without the feed; ../notify/feed-closed.int.test.ts holds that.
+withFeedOpen();
 
 // TEST-suggestions: J-suggestions.build on factory rows, from public signals only (INV-47).
 

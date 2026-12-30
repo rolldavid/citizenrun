@@ -26,11 +26,13 @@ function groupOf(row: NotificationView): string | null {
     case 'help_offer':
       return '';
     case 'new_vote':
-      return `${row.office.id}:${row.voteDate}`;
+      // A follower of two holders of one office has a row for each.
+      return `${row.office.id}:${row.person.id}:${row.voteDate}`;
     case 'new_money':
       return row.office.id;
     case 'account_notice':
     case 'claim_decision':
+    case 'candidacy_changed':
     case 'claim_prompt':
     case 'deadline_changed':
     case 'deadline_reminder':
@@ -42,7 +44,12 @@ function groupOf(row: NotificationView): string | null {
     case 'public_declaration':
     case 'report_outcome':
     case 'result_certified':
+    case 'new_chat':
+    case 'group_invited':
+    case 'discussion_added':
       return null;
+    case 'room_reply':
+      return row.room.id;
   }
 }
 

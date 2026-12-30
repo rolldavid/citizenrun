@@ -17,6 +17,7 @@ import type * as userQueries from '../data/user-queries';
 
 import { personClaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
+import { usePersonFirst } from './use-person-first';
 import { usePersonViewModel } from './use-person-view-model';
 
 type UserQueries = typeof userQueries;
@@ -35,7 +36,7 @@ vi.mock('../data/use-person', () => ({
     refetch: () => Promise.resolve(),
   }),
 }));
-vi.mock('../data/user-queries', async (importOriginal) => ({
+vi.mock('../data/use-user-profile', async (importOriginal) => ({
   ...(await importOriginal<UserQueries>()),
   useUserProfileQuery: (handle: string | null) =>
     handle === null || reads.owner === undefined
@@ -98,7 +99,9 @@ function ownerProfile(id: string, canMessage: boolean): UserProfile {
 async function loaded(person: PersonDetail, owner: UserProfile | undefined) {
   reads.person = person;
   reads.owner = owner;
-  const hook = renderHookWithClient(() => usePersonViewModel(person.slug));
+  const hook = renderHookWithClient(() =>
+    usePersonViewModel(person.slug, usePersonFirst(person.slug)),
+  );
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
   });
@@ -125,7 +128,9 @@ describe("the first drawing and the owner's profile", () => {
     const id = ownerId(6);
     reads.person = { ...DANA, claimedBy: ownerSummary(id) };
     reads.owner = undefined;
-    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    const hook = renderHookWithClient(() =>
+      usePersonViewModel(DANA.slug, usePersonFirst(DANA.slug)),
+    );
     expect(hook.result.current).toEqual({ status: 'loading' });
     reads.owner = ownerProfile(id, false);
     hook.rerender();
@@ -136,7 +141,9 @@ describe("the first drawing and the owner's profile", () => {
     const id = ownerId(7);
     reads.person = { ...DANA, claimedBy: ownerSummary(id) };
     reads.owner = undefined;
-    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    const hook = renderHookWithClient(() =>
+      usePersonViewModel(DANA.slug, usePersonFirst(DANA.slug)),
+    );
     expect(hook.result.current).toEqual({ status: 'loading' });
     await waitFor(() => {
       expect(hook.result.current.status).toBe('ready');
@@ -147,7 +154,9 @@ describe("the first drawing and the owner's profile", () => {
   it('an unclaimed person is drawn at once', () => {
     reads.person = { ...DANA, claimed: false, claimedBy: null };
     reads.owner = undefined;
-    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    const hook = renderHookWithClient(() =>
+      usePersonViewModel(DANA.slug, usePersonFirst(DANA.slug)),
+    );
     expect(hook.result.current.status).toBe('ready');
   });
 });
@@ -192,7 +201,7 @@ describe("Message to a claimed profile's owner", () => {
     const id = ownerId(5);
     const owner = ownerSummary(id);
     const hook = await loaded({ ...DANA, claimedBy: owner }, ownerProfile(id, true));
-    expect(readyOf(hook.result.current).messageHref).toBe(`/messages/to-${id}`);
+    expect(readyOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${id}`);
     await waitFor(() => {
       expect(recipientFor(id)).toEqual(owner);
     });

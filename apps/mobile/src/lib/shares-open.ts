@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 
-import { storage } from '@/platform/storage';
-
 import { waysBack } from './opener';
 import type { FocusTarget } from './opener';
+import { onSessionEnd } from './session-generation';
 import type { ShareTarget } from './share-target';
 
 // All that every page holds of sharing: whether it is open, and what its window stands on. The window
-// itself and what it remembers load on demand.
+// itself loads on demand.
 
-// Whether sharing is open, for the pages that offer it. The account's answer says it, so it is closed
-// until that has come, and for a visitor, whom no answer tells it: then every page keeps the controls
-// it had before.
+// Whether sharing is open, for the pages that offer it: for a person with an account, once it is known
+// that somebody is here. A visitor's pages keep the device's own ways to share.
 
 let account: boolean | null = null;
 // The development screens draw every control either way, with no account to ask.
@@ -38,7 +36,7 @@ function change(next: { account?: boolean | null; shown?: boolean | null }): voi
   if (sharesOpen() !== before) notify();
 }
 
-/** Takes what the account's answer says; null while a person with a session waits for it. */
+/** Whether a person with an account is here; null while a session waits for that answer. */
 export function setSharesOpen(open: boolean | null): void {
   change({ account: open });
 }
@@ -88,11 +86,6 @@ export function useSharesOffered(): boolean {
     () => offers > 0,
     () => false,
   );
-}
-
-/** Whether a share waits for an account or an answer: the code of the window opens it again. */
-export function shareWaits(): boolean {
-  return storage.get('share.waiting') !== null;
 }
 
 export type ShareOpening = {
@@ -208,3 +201,7 @@ export function hideShareWindow({ forget }: { forget: boolean }): void {
   shownNow = forget ? CLOSED : { ...shownNow, open: false };
   notify();
 }
+// What one person had open is never another's.
+onSessionEnd(() => {
+  hideShareWindow({ forget: true });
+});

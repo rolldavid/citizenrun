@@ -7,6 +7,7 @@ import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
+import { officePlace } from './office-place.ts';
 import type { PersonStatus } from './person-standing.ts';
 
 /** A preview image of a page: the hash of its drawn data and its alt text. */
@@ -107,11 +108,6 @@ export function cutAtSentenceEnd(text: string, max: number): string {
   return cutAtWord(text, max);
 }
 
-/** The place an office is in, as a hero subtitle and the heads write it: `<jurisdiction>, <state>`. */
-export function officePlace(jurisdictionName: string, state: string): string {
-  return `${jurisdictionName}, ${state}`;
-}
-
 type HeadParts = {
   title: string;
   description: string;
@@ -122,7 +118,7 @@ type HeadParts = {
   imagePath: string;
 };
 
-function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
+export function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
   const image =
     ctx.image === null
       ? null
@@ -314,21 +310,6 @@ export function postPageMeta(post: PostMetaInput, ctx: PageMetaContext): PublicP
       robots: 'noindex',
       ogType: 'article',
       imagePath: `/og/post/${post.id}.png`,
-    },
-    ctx,
-  );
-}
-
-/** The head of `/` for a logged-out visitor (E-WEB-05); the caller gives the image's alt text. */
-export function landingPageMeta(ctx: PageMetaContext): PublicPageMeta {
-  return publicHead(
-    {
-      title: ctx.t('common:landingPage.title'),
-      description: ctx.t('common:landingPage.description'),
-      canonicalUrl: `${ctx.origin}/`,
-      robots: 'index',
-      ogType: 'website',
-      imagePath: '/og/default/site.png',
     },
     ctx,
   );

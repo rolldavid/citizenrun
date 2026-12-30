@@ -5,13 +5,14 @@ import { sql } from 'drizzle-orm';
 
 /**
  * E-ME-15: stores this session's Expo push token and the device's zone, or moves a token another
- * account held to this session. A web session has no push. The zone was checked by
+ * account held to this session, with the version of the app, which says what a push may lead to. A web
+ * session has no push. The zone was checked by
  * the request schema. Neither the token nor the zone is ever logged.
  */
 export async function registerPushToken(
   db: Db,
   viewer: { userId: string; sessionId: string; platform: 'ios' | 'android' | 'web' },
-  body: { token: string; timezone: string },
+  body: { token: string; timezone: string; clientVersion: string | null },
   now: Date,
 ): Promise<void> {
   if (viewer.platform === 'web') {
@@ -26,6 +27,7 @@ export async function registerPushToken(
       sessionId: viewer.sessionId,
       platform: viewer.platform,
       timezone: body.timezone,
+      clientVersion: body.clientVersion,
       lastSeenAt: now,
     })
     .onConflictDoUpdate({
@@ -35,6 +37,7 @@ export async function registerPushToken(
         sessionId: sql`excluded.session_id`,
         platform: sql`excluded.platform`,
         timezone: sql`excluded.timezone`,
+        clientVersion: sql`excluded.client_version`,
         lastSeenAt: sql`excluded.last_seen_at`,
       },
     });

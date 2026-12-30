@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Page, Response } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
@@ -12,7 +12,7 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 // CTL-11: logging out is over on the device at once, in every tab, and stays so while the server has not
 // heard of it; the server is told again until it has, and a later sign-in is never ended by that.
 
-const { auth, explore, landing, post, profile, settings, shell } = SELECTORS;
+const { auth, explore, landing, profile, settings, shell } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 const LOGOUT = '**/v1/auth/logout';
@@ -42,7 +42,18 @@ async function handleOnServer(page: Page): Promise<string | null> {
   return typeof body === 'object' && body !== null && 'handle' in body ? String(body.handle) : null;
 }
 
-/** Leaves a caption of the person who is here in the browser, as the composer keeps it. */
+/**
+ * The first answer to a log-out in any tab. Each tab tells the server again by itself, at its start, on
+ * focus and after a while, so this is called before the server can be reached: a blocked request has no
+ * answer, and the first one that has may be sent as soon as the block is lifted.
+ */
+function logoutAnswer(context: BrowserContext): Promise<Response> {
+  return context.waitForEvent('response', {
+    predicate: (response) => new URL(response.url()).pathname === operationPath('logout'),
+  });
+}
+
+/** Leaves words of the person who is here in the browser, as an older version's composer kept them. */
 async function leaveDraft(page: Page): Promise<void> {
   const me = await page.request.get(operationPath('getMe'), { headers: await apiHeaders(page) });
   const { id } = (await me.json()) as { id: string };
@@ -57,12 +68,12 @@ async function leaveDraft(page: Page): Promise<void> {
 
 /**
  * A page of an account opens for nobody. The server turns a browser away that has no cookie; where the
- * cookie of the session that is over is still there, the app does.
+ * cookie of the session that is over is still there, the app does. Both lead to the same page.
  */
-async function expectSignedOut(page: Page, turnedAwayTo: '/' | '/sign-in'): Promise<void> {
+async function expectSignedOut(page: Page): Promise<void> {
   await page.goto('/settings');
   await expect(page).toHaveURL(
-    (url) => url.pathname === turnedAwayTo && url.searchParams.get('next') === '/settings',
+    (url) => url.pathname === '/sign-in' && url.searchParams.get('next') === '/settings',
   );
 }
 
@@ -76,7 +87,7 @@ test('a log-out the server hears of says nothing', async ({ context, page }) => 
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await expect(page.getByText(t('common:ui.optimistic.logOutUnconfirmed'))).toHaveCount(0);
   expect(await handleOnServer(page)).toBeNull();
-  await expectSignedOut(page, '/');
+  await expectSignedOut(page);
 });
 
 test('a log-out the server does not hear of is over here, in every tab, and told again', async ({
@@ -103,10 +114,10 @@ test('a log-out the server does not hear of is over here, in every tab, and told
 
   // The cookie still names the account, and nobody is taken back into it.
   expect(await handleOnServer(page)).toBe(handle);
-  await expectSignedOut(page, '/sign-in');
+  await expectSignedOut(page);
 
+  const told = logoutAnswer(context);
   await context.unroute(LOGOUT);
-  const told = page.waitForResponse(LOGOUT);
   await page.reload();
   expect((await told).status()).toBe(204);
   await expect.poll(() => handleOnServer(page)).toBeNull();
@@ -122,8 +133,8 @@ test('a late try never ends the session of whoever signed in since', async ({ co
 
   // The next person's cookie is there before the server hears of the first one's log-out.
   const next = await signUp(context);
+  const told = logoutAnswer(context);
   await context.unroute(LOGOUT);
-  const told = page.waitForResponse(LOGOUT);
   await page.reload();
   const answer = await told;
   // It ended nothing, and says so.
@@ -139,7 +150,9 @@ test('the next person stands in no screen of the one before', async ({
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const isWide = testInfo.project.name.startsWith('desktop');
   const open = async (item: string, path: string): Promise<void> => {
-    await page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+    // On a phone the page under Chats keeps its own bar, out of sight.
+    const places = page.getByTestId((isWide ? shell.rail : shell.tab).id(item));
+    await places.filter({ visible: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === path);
   };
   const search = page.getByTestId(explore.searchField);
@@ -151,14 +164,9 @@ test('the next person stands in no screen of the one before', async ({
   await page.goto('/');
   await open('explore', '/explore');
   await search.fill(WORDS);
-  if (!isWide) {
-    await open('post', '/create');
-    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
-    await page.goBack();
-    await expect(page).toHaveURL((url) => url.pathname === '/');
-  }
+  await open('campaigns', '/campaigns');
+  await open('chats', '/chats');
   await open('activity', '/activity');
-  if (isWide) await open('messages', '/messages');
   await open('profile', '/profile');
   if (isWide) {
     await page.getByTestId(shell.account).click();
@@ -180,11 +188,9 @@ test('the next person stands in no screen of the one before', async ({
   if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
-  // On a phone nothing the first person opened stays under Home. A wide window opened its tabs twice,
-  // with Messages between, and keeps the lower ones out of sight.
-  const logIn = page.getByTestId(landing.logIn);
-  if (!isWide) await expect(logIn).toHaveCount(1);
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+  // A page kept under the one in view stays out of sight.
+  const logIn = page.getByTestId(landing.signIn);
   await logIn.filter({ visible: true }).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
@@ -199,10 +205,6 @@ test('the next person stands in no screen of the one before', async ({
     fields.map((field) => (field as HTMLInputElement).value),
   );
   expect(words.filter((value) => value !== '')).toEqual([]);
-  if (!isWide) {
-    await open('post', '/create');
-    await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
-  }
   expect(await handleOnServer(page)).toBe(second);
   // Nothing of a screen stands from before; the frame around them, which holds nobody's words, may.
   const kept = await page

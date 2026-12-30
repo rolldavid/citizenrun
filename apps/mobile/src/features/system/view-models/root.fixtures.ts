@@ -13,8 +13,8 @@ export const rootStarting = {
   system: null,
   shell: {
     mode: 'app',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: 'unknown',
     account: null,
     page: null,
@@ -24,17 +24,14 @@ export const rootStarting = {
     suspended: null,
   },
   suspendedScreen: null,
-  createDialogOpen: false,
-  createDialogBehind: false,
   onNavigate: noop,
   onReselect: noop,
-  onHowWeCount: noop,
+  onSearch: noop,
   onSignUp: noop,
   onLogIn: noop,
   onSettings: noop,
   onAppearance: noop,
   onLogOut: noop,
-  onCloseCreateDialog: noop,
 } satisfies RootViewModel;
 
 export const rootSignedOut = {
@@ -46,7 +43,13 @@ export const rootSignedOut = {
 
 export const rootSignedIn = {
   ...rootSignedOut,
-  shell: { ...rootSignedOut.shell, mode: 'app', active: 'home', viewer: 'account', signedIn: true },
+  shell: {
+    ...rootSignedOut.shell,
+    mode: 'app',
+    active: 'explore',
+    viewer: 'account',
+    signedIn: true,
+  },
 } satisfies RootViewModel;
 
 /** Signed in and Me loaded: the person stands at the foot of the rail. */
@@ -63,7 +66,7 @@ export const rootSignedInLongText = {
   ...rootSignedIn,
   shell: {
     ...rootSignedIn.shell,
-    unread: { messages: LONG_NUMBERS.count, activity: LONG_NUMBERS.count },
+    unread: { chats: LONG_NUMBERS.count, activity: LONG_NUMBERS.count },
     account: { name: LONG_TEXT.placeName, handle: 'fixture_long_handle_of_30_chars', image: null },
   },
 } satisfies RootViewModel;

@@ -203,6 +203,43 @@ describe('banIdentities', () => {
     );
   });
 
+  it('a legal hold bans for good, whatever the account was suspended for', async () => {
+    const clock = new FakeClock();
+    const methods = signIns();
+    const user = await account(
+      { ...leaving(clock), suspendedAt: clock.now(), suspendedReason: 'under_18' },
+      methods,
+    );
+    await insertLegalHold(getTestDb(), { userId: user.id });
+
+    const { counts, keys } = await banned(user.id, clock);
+
+    expect(counts).toEqual({ banned: 4, bannedAccounts: 0 });
+    expect(await bans()).toEqual(rowsOf(keys, user.email, methods, 'legal'));
+  });
+
+  it('a ban for age that is there already becomes one for good, and never the other way', async () => {
+    const clock = new FakeClock();
+    const user = await account({
+      ...leaving(clock),
+      suspendedAt: clock.now(),
+      suspendedReason: 'under_18',
+    });
+    const { keys } = await banned(user.id, clock);
+    expect(await bans()).toEqual(rowsOf(keys, user.email, [], 'under_18'));
+
+    await getTestDb().update(users).set({ suspendedReason: 'spam' }).where(eq(users.id, user.id));
+    expect((await banned(user.id, clock)).counts).toEqual({ banned: 2, bannedAccounts: 0 });
+    expect(await bans()).toEqual(rowsOf(keys, user.email, [], 'spam'));
+
+    await getTestDb()
+      .update(users)
+      .set({ suspendedReason: 'under_18' })
+      .where(eq(users.id, user.id));
+    expect((await banned(user.id, clock)).counts).toEqual(NOTHING);
+    expect(await bans()).toEqual(rowsOf(keys, user.email, [], 'spam'));
+  });
+
   it('bans a held identity as it was before', async () => {
     const clock = new FakeClock();
     const methods = signIns();
