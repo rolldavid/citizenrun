@@ -17,6 +17,7 @@ import { OfficeHolders, hasHolders } from '@/features/office/components/office-h
 import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { OfficeNow } from '@/features/office/components/office-now';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
@@ -187,6 +188,7 @@ function WholeOffice({
   const { wide, spare, heroRef } = frame;
   const about = presentAbout(office, t, ctx, data.depth);
   const parts = officeParts(block, wide);
+  partBodies.useAhead(parts.length > 0);
   // While the last vote has no result, its ballot is the newest fact: it stands in the open.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const landsOn = hasLastBallot

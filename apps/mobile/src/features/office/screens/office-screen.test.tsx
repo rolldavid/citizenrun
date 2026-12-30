@@ -9,6 +9,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { loadTrackRecordParts } from '@/features/track-record';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { requestNudge } from '@/features/nudges';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -242,7 +243,7 @@ function follows(earlier: Element, later: Element): boolean {
 // What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
   // The parts a person's rows load for themselves, so every case draws the whole page.
-  await Promise.all([loadOfficePage(), loadTrackRecordParts()]);
+  await Promise.all([loadOfficePage(), partBodies.load(), loadTrackRecordParts()]);
 });
 
 describe('OfficeScreenView', () => {
