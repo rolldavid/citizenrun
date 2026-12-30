@@ -304,8 +304,7 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' },
       ],
       'protected.entries': [
-        { subject: 'user', action: 'pce', limit: 10, window: '1m', store: 'db' },
-        { subject: 'user', action: 'pce_day', limit: 20, window: '1d', store: 'db' },
+        { subject: 'session', action: 'pce', limit: 10, window: '1m', store: 'db' },
       ],
       'protected.packages': [
         { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
@@ -414,7 +413,7 @@ describe('rate-limit policies', () => {
       for (const rule of rules) {
         expect(rule.action).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
         expect(['1m', '1h', '1d']).toContain(rule.window);
-        expect(['user', 'ip', 'network']).toContain(rule.subject);
+        expect(['user', 'session', 'ip', 'network']).toContain(rule.subject);
       }
     }
   });

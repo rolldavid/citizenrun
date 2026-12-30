@@ -12,6 +12,7 @@ import {
   CHANGES_PER_DAY,
   CLAIMED_PEOPLE_PER_DAY,
   CLAIMS_PER_DAY,
+  ENTRIES_PER_DAY,
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
@@ -519,19 +520,53 @@ describe('the devices of others', () => {
     await eve.took(await take(cid));
   });
 
-  it('are checked for one account twenty times a day, however wrong what it sends is', async () => {
+  /** Makes the entry after the first one of somebody's list, which was signed just now. */
+  const nextOn = (one: TestPhone) => {
+    const previous = hashOfText(one.firstEntry().entry);
+    return (fields: Parameters<TestPhone['entry']>[0]) => ({
+      entry: one.entry({ number: 2, previous, ...fields }),
+      expected: 1,
+      device: null,
+    });
+  };
+
+  it('are changed twenty times a day by each device that signs, whatever comes of it', async () => {
     const eve = await TestPhone.ready(testApp);
-    // The first device of somebody ready was one try.
-    for (let n = 1; n < 20; n += 1) {
+    const next = nextOn(eve);
+    expect(ENTRIES_PER_DAY).toBe(20);
+    // The first entry was one. These are signed rightly, but let a device in without its asking.
+    for (let n = 1; n < ENTRIES_PER_DAY; n += 1) {
       testApp.deps.clock.advance(10_000);
-      const wrong = { entry: some(), expected: 1, device: null };
-      await refused(await eve.post('/chat-devices/entries', wrong), 'signature_invalid');
+      const other = next({ action: 'add', device: randomUUID() });
+      await refused(await eve.post('/chat-devices/entries', other), 'signature_invalid');
     }
     testApp.deps.clock.advance(60_000);
-    for (const path of ['/chat-devices/entries', '/chat-devices/reset']) {
-      const body = path.endsWith('reset') ? { entry: some() } : eve.firstEntry();
-      await refused(await eve.post(path, body), 'rate_limited');
+    const swap = next({ action: 'replace', device: randomUUID() });
+    await refused(await eve.post('/chat-devices/entries', swap), 'daily_limit_reached');
+    // Taking one off has a number of its own.
+    const off = next({ action: 'remove', device: randomUUID() });
+    await eve.took(await eve.post('/chat-devices/entries', off));
+  });
+
+  it('stay in the hands of the owner while somebody else has a session of the account', async () => {
+    const ada = await TestPhone.ready(testApp);
+    const next = nextOn(ada);
+    const thief = await ada.another();
+    for (let minute = 0; minute < 3; minute += 1) {
+      for (let n = 0; n < 6; n += 1) {
+        await thief.post('/chat-devices/entries', { entry: some(), expected: 1, device: null });
+        await thief.post('/chat-devices/reset', { entry: some() });
+      }
+      testApp.deps.clock.advance(60_000);
     }
+    for (let n = 0; n < 12; n += 1) {
+      await thief.post('/chat-devices/entries', { entry: some(), expected: 1, device: null });
+    }
+    const off = next({ action: 'remove', device: randomUUID() });
+    await ada.took(await ada.post('/chat-devices/entries', off));
+    const phone = await ada.another();
+    const anew = phone.entry({ identity: hashOfText(some()) });
+    await phone.took(await phone.post('/chat-devices/reset', { entry: anew }));
   });
 });
 

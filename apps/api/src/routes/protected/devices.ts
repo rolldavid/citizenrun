@@ -94,7 +94,13 @@ const addChatDeviceEntryRoute = protectedRoute({
   rateLimit: 'protected.entries',
   body: wire.ProtectedEntryBodySchema,
   answer: wire.ProtectedEntryTakenSchema,
-  errors: ['signature_invalid', 'list_changed', 'device_not_active', 'id_conflict'],
+  errors: [
+    'signature_invalid',
+    'list_changed',
+    'device_not_active',
+    'id_conflict',
+    'daily_limit_reached',
+  ],
 });
 
 const addChatDeviceEntryHandler =
@@ -261,7 +267,13 @@ const resetChatIdentityRoute = protectedRoute({
   says: 'A new list begins, and the old devices are out.',
   rateLimit: 'protected.entries',
   body: wire.ProtectedResetBodySchema,
-  errors: ['recent_sign_in_required', 'signature_invalid', 'list_changed', 'id_conflict'],
+  errors: [
+    'recent_sign_in_required',
+    'signature_invalid',
+    'list_changed',
+    'id_conflict',
+    'daily_limit_reached',
+  ],
 });
 
 const resetChatIdentityHandler =

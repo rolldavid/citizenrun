@@ -8,7 +8,7 @@ import type { Deps } from '../../deps.ts';
 // not that it makes sense, so each value is held to what an answer can carry before it is stored. Should
 // one get through all the same, it costs its own row and nobody else's, and somebody is told.
 
-type CheckedList = ReturnType<SignatureChecks['checkList']>;
+export type CheckedList = ReturnType<SignatureChecks['checkList']>;
 
 const { device: DeviceIdSchema } = wire.ProtectedDevicesSchema.shape.devices.element.shape;
 const { identity: HashSchema } = wire.ProtectedDeviceListSchema.shape;
@@ -22,10 +22,17 @@ const SayableListSchema = z.object({
   devices: z.array(z.object({ device: DeviceIdSchema })),
 });
 
-/** The checks of signatures, which also refuse a list that names something no answer can carry. */
-export function sayableChecks(checks: SignatureChecks): SignatureChecks {
+/**
+ * The checks of signatures, which also refuse a list that names something no answer can carry. `heard`
+ * is told of each list whose signatures held.
+ */
+export function sayableChecks(
+  checks: SignatureChecks,
+  heard?: (list: CheckedList) => void,
+): SignatureChecks {
   const sayable = (list: CheckedList): CheckedList => {
     SayableListSchema.parse(list);
+    heard?.(list);
     return list;
   };
   return { ...checks, checkList: (...of) => sayable(checks.checkList(...of)) };

@@ -42,6 +42,8 @@ export type RateLimitPolicyTable = Readonly<Record<string, readonly RateLimitRul
 type CheckInput = {
   policy: string;
   userId: string | null;
+  // Only a `session` rule reads it.
+  sessionId?: string | null;
   addrHash: string | null;
   // Only a `network` rule reads it; without one, as for IPv4, the rule does not apply.
   networkHash?: string | null;
@@ -186,10 +188,17 @@ function limitOf(rule: RateLimitRule): number {
   return rule.store === 'db' ? rule.limit : Math.floor(rule.limit / 2);
 }
 
+// The action segment of a key of the viewer: a `session` rule has one for each session.
+function actionOf(rule: RateLimitRule, sessionId: string | null): string {
+  return rule.subject === 'session' && sessionId !== null
+    ? `${rule.action}_${sessionId}`
+    : rule.action;
+}
+
 /**
  * Checks every rule of the named policy of `policies`. A `db` rule counts in `rate_limits` with one
  * upsert (D-240); a `memory` rule allows half its limit, rounded down, per replica. A `user` rule
- * applies only with a viewer, a `logged_out` rule only without one, a `network` rule only with the
+ * applies only with a viewer, a `session` rule does too and counts each session for itself, a `logged_out` rule only without one, a `network` rule only with the
  * hash of an IPv6 network. The user and address rules count every request, refused ones included,
  * and none is skipped once another refuses. A network that is already at its limit is refused
  * before them, so it adds no more keys, and it counts only the requests they let through, so one
@@ -236,12 +245,13 @@ export async function checkRateLimitPolicyIn(
 
   const results: CountedRule[] = [];
   for (const rule of applying) {
-    if (rule.subject === 'network' || (rule.subject === 'user' && userId === null)) {
+    const isOfViewer = rule.subject === 'user' || rule.subject === 'session';
+    if (rule.subject === 'network' || (isOfViewer && userId === null)) {
       continue;
     }
     const key =
-      rule.subject === 'user' && userId !== null
-        ? userKey(userId, rule.action, rule.window)
+      isOfViewer && userId !== null
+        ? userKey(userId, actionOf(rule, input.sessionId ?? null), rule.window)
         : addrKey(input.addrHash ?? NO_ADDRESS, rule.action, rule.window);
     const count =
       rule.store === 'db'
@@ -312,11 +322,13 @@ export function rateLimitV1(
 ): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
     const policy = index.match(c)?.rateLimit ?? UNMATCHED_V1_POLICY;
-    const userId = c.get('viewer')?.userId ?? null;
+    const viewer = c.get('viewer');
+    const userId = viewer?.userId ?? null;
     const now = deps.clock.now();
     const result = await checkRateLimitPolicyIn(deps, policies, {
       policy,
       userId,
+      sessionId: viewer?.sessionId ?? null,
       addrHash: c.get('addrHash'),
       networkHash: c.get('networkHash'),
       now,

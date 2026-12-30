@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import type { Tx } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
@@ -77,5 +77,37 @@ export async function countInChat(
   const most = what === 'period' ? PERIODS_PER_DAY : CHANGES_PER_DAY;
   if ((await countWindow(tx, `chat:${chat}:${what}:1d`, '1d', now)) > most) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  }
+}
+
+/** Entries a device signs for the list it stands on in a day, whatever comes of them. */
+export const ENTRIES_PER_DAY = 20;
+/** Times a day a device takes one off the list. */
+export const REMOVALS_PER_DAY = 20;
+/** Times a day a session starts over with a new list. */
+export const RESETS_PER_DAY = 20;
+
+export type Signed = { by: string; isRemoval: boolean };
+
+/**
+ * Counts an entry whose signature held, for the device that signed it: what somebody sends who only has a
+ * session of the account uses up nothing of its devices. Taking a device off and starting over have
+ * numbers of their own, and starting over is counted for the session, so that nobody can lock the owner
+ * out of either.
+ */
+export async function countEntry(
+  db: Db | Tx,
+  viewer: { userId: string; sessionId: string },
+  entry: Signed | 'reset',
+  now: Date,
+): Promise<void> {
+  const [action, most] =
+    entry === 'reset'
+      ? [`reset_${viewer.sessionId}`, RESETS_PER_DAY]
+      : entry.isRemoval
+        ? [`removal_${entry.by}`, REMOVALS_PER_DAY]
+        : [`entry_${entry.by}`, ENTRIES_PER_DAY];
+  if ((await countWindow(db, userKey(viewer.userId, action, '1d'), '1d', now)) > most) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }
