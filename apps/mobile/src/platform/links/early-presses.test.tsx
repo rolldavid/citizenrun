@@ -170,6 +170,34 @@ describe('what was done before the app was there', () => {
     expect(EXPLORE_CONTROLS.zipGo).toBe(`${zipField}-submit`);
   });
 
+  it('leaves the view until the app has drawn the bar over it, unless that bar is closed', () => {
+    const bar = document.createElement('div');
+    bar.setAttribute('data-os-app-bar', '');
+    view.append(bar);
+    const { rerender } = open(<Page />);
+    act(() => {
+      removeView(view, LIST);
+    });
+    settle(200);
+    expect(view.isConnected).toBe(true);
+    rerender(
+      <>
+        <Page />
+        <Button variant="secondary" label="Close" testID="appbar.close" />
+      </>,
+    );
+    settle(50);
+    expect(view.isConnected).toBe(false);
+
+    document.body.append(view);
+    bar.hidden = true;
+    rerender(<Page />);
+    act(() => {
+      removeView(view, LIST);
+    });
+    expect(view.isConnected).toBe(false);
+  });
+
   it('keeps the text, the focus and the caret of somebody who is typing', () => {
     open(<Page />);
     typed(EXPLORE_CONTROLS.zip, '430');

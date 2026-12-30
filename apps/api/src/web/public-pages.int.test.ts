@@ -1355,7 +1355,10 @@ describe('every page', () => {
         const { status, html } = await page(path, { app, headers: { 'User-Agent': agent } });
         expect(status, path).toBe(200);
         expect(html, path).toMatch(/<div id="os-hero" (?:data-app-bar )?class="/);
-        answers.push(html.includes('<div id="os-hero" data-app-bar '));
+        const hasPlace = html.includes('<div id="os-hero" data-app-bar ');
+        // The bar itself stands where its place is kept, and is the same for every visitor.
+        expect(html.includes('<div class="os-app-bar" data-os-app-bar>'), path).toBe(hasPlace);
+        answers.push(hasPlace);
       }
       return answers;
     };

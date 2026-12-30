@@ -621,6 +621,46 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
+  test('a bar closed before the app is there is gone at once and stays away', async ({
+    browser,
+  }) => {
+    for (const path of ['/explore', `/office/${seedFacts().officeWithDeadline}`]) {
+      // Each with a browser of its own, which has closed nothing yet.
+      const context = await visitorContext(browser);
+      try {
+        const page = await context.newPage();
+        const app = await holdScripts(page);
+        await observeLayoutShift(page);
+        await page.goto(path, { waitUntil: 'commit' });
+        const bar = page.locator('#os-hero [data-os-app-bar]');
+        const close = bar.getByRole('button', { name: 'Close' });
+        await expect(close).toBeVisible();
+        await close.click();
+        await expect(bar).toBeHidden();
+        app.release();
+        await expect(page.locator('#os-hero')).toHaveCount(0);
+        await page.waitForLoadState('networkidle');
+        await expect(page.getByTestId(appbar.close)).toHaveCount(0);
+        expect(await layoutShift(page), path).toBeLessThan(LAYOUT_SHIFT_MAX);
+        await page.close();
+
+        // Loaded again, with the app still on its way and then there.
+        const again = await context.newPage();
+        const held = await holdScripts(again);
+        await again.goto(path, { waitUntil: 'commit' });
+        await expect(again.locator('#os-hero h1')).toHaveCount(1);
+        await expect(again.locator('#os-hero [data-os-app-bar]')).toBeHidden();
+        held.release();
+        await expect(again.locator('#os-hero')).toHaveCount(0);
+        await again.waitForLoadState('networkidle');
+        await expect(again.getByTestId(appbar.close)).toHaveCount(0);
+        await expectNoA11yViolations(again);
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
   test("a signed-in visitor's page is taken over too", async ({ browser }, testInfo) => {
     const context = await signedInContext(browser, testInfo);
     const page = await context.newPage();
