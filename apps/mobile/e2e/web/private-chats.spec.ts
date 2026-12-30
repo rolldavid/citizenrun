@@ -544,8 +544,13 @@ async function freshStart(browser: Browser): Promise<void> {
     await expectNoA11yViolations(page);
     await page.getByTestId(sealed.fresh).click();
     const sheet = page.getByTestId(sealed.keepSheet);
+    // What is written before the server has the new device is still for the old one alone.
+    const isFresh = page.waitForResponse(
+      (answer) => answer.url().endsWith('/chat-devices/reset') && answer.ok(),
+    );
     await sheet.getByRole('button', { name: t('sealed:keep.here') }).click();
     await expect(sheet).toHaveCount(0, { timeout: OPENED_MS });
+    await isFresh;
     await say(b.page, AFTER);
     const row = seen(page, messages.row);
     await expect(row).toContainText(AFTER, { timeout: OPENED_MS });
