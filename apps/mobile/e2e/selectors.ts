@@ -183,6 +183,15 @@ export const SELECTORS = {
     surveyNo: 'run.survey-no',
     surveySkip: 'run.survey-skip',
   },
+  // The start of the site for a visitor.
+  landing: {
+    screen: 'landing.screen',
+    navExplore: 'landing.nav-explore',
+    signIn: 'landing.sign-in',
+    explore: 'landing.explore',
+    zip: 'landing.zip',
+    closeExplore: 'landing.close-explore',
+  },
   explore: {
     screen: 'explore.screen',
     // Each cell, a thumbnail or a row card, by its office's id.
@@ -239,6 +248,7 @@ export const SELECTORS = {
     // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
     zipCard: 'explore.zip-card',
     zipField: 'explore.zip-field',
+    zipNear: 'explore.zip-near',
     zipClear: 'explore.zip-clear',
     zipSignUp: 'explore.zip-sign-up',
     emptyClear: 'explore.empty-clear',

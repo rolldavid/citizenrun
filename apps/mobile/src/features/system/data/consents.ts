@@ -16,21 +16,50 @@ const CONSENT_FIELD = {
 } as const satisfies Record<ConsentDocument, keyof ConsentState>;
 
 /**
- * E-ME-11, once per document in order, each with its current version; stops at the first failure, so a
- * retry sends only the documents not yet recorded.
+ * E-ME-11, once per document and all at once, each with its current version. One that fails keeps none of
+ * the others back, so a retry sends only the documents not yet recorded.
  */
 export async function recordAgreements(
   needed: readonly ConsentDocument[],
   me: Me,
   client: QueryClient,
 ): Promise<Outcome<void>> {
-  for (const kind of needed) {
-    const version = me.consents[CONSENT_FIELD[kind]].currentVersion;
-    const outcome = await attempt(() => recordConsent({ kind, version, granted: true }));
-    if (!outcome.ok) {
-      return { ok: false, failure: outcome.failure };
-    }
-    writeConsentsToCache(client, outcome.value);
+  const answers = await Promise.all(
+    needed.map(async (kind) => {
+      const version = me.consents[CONSENT_FIELD[kind]].currentVersion;
+      return {
+        kind,
+        outcome: await attempt(() => recordConsent({ kind, version, granted: true })),
+      };
+    }),
+  );
+  const recorded = answers.flatMap(({ kind, outcome }) =>
+    outcome.ok ? [{ kind, consents: outcome.value }] : [],
+  );
+  const [first] = recorded;
+  if (first !== undefined) {
+    writeConsentsToCache(client, recorded.reduce(joined, first).consents);
   }
-  return { ok: true, value: undefined };
+  const refused = answers.find(({ outcome }) => !outcome.ok)?.outcome;
+  return refused === undefined || refused.ok
+    ? { ok: true, value: undefined }
+    : { ok: false, failure: refused.failure };
+}
+
+type Recorded = { kind: ConsentDocument; consents: ConsentState };
+
+/**
+ * Two answers as one. They cross on their way, so each is sure of its own document alone: that one is
+ * taken from it, and a document waits only where every answer says so.
+ */
+function joined(all: Recorded, next: Recorded): Recorded {
+  const field = CONSENT_FIELD[next.kind];
+  return {
+    kind: all.kind,
+    consents: {
+      ...all.consents,
+      [field]: next.consents[field],
+      needed: all.consents.needed.filter((kind) => next.consents.needed.includes(kind)),
+    },
+  };
 }

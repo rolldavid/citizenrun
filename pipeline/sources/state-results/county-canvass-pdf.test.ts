@@ -687,6 +687,229 @@ describe('county-canvass-pdf', () => {
         jurisdictionText: 'St. Louis County',
       });
     });
+
+    it('keeps the first contest on every page in Cumulative Results layouts and strips trailing voting-mode headers', () => {
+      const lines = [
+        'Cumulative Results',
+        'OFFICIAL RESULTS',
+        'Muskegon County, Michigan',
+        'November 3, 2026',
+        '11/03/2026',
+        'Page 1 of 2',
+        '68 of 68 = 100.00%',
+        'Fruitport Community Schools Board Member Election Day AV Counting Early Voting Total',
+        'Vote for 2',
+        'Undervotes: 40',
+        'Overvotes: 0',
+        'Choice Party Election Day AV Counting Early Voting Total',
+        'Alice Mercer 200 100 50 350 50.00%',
+        'Bob Carter 200 100 50 350 50.00%',
+        'Total Votes 400 200 100 700 100.00%',
+        'Mona Shores Public Schools Board Member',
+        'Vote for 2',
+        'Choice Party Election Day AV Counting Early Voting Total',
+        'Clara Vance 150 90 60 300 60.00%',
+        'David Ortiz 100 60 40 200 40.00%',
+        'Total Votes 250 150 100 500 100.00%',
+        'Page 2 of 2 Official Results',
+        'Page 2 of 2 Reeths-Puffer Schools Board Member Election Day AV Counting Early Voting Total',
+        'Vote for 2',
+        'Undervotes: 18',
+        'Choice Party Election Day AV Counting Early Voting Total',
+        'Evelyn Harper 180 70 50 300 50.00%',
+        'Frank Miller 180 70 50 300 50.00%',
+        'Total Votes 360 140 100 600 100.00%',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Muskegon County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'Fruitport Community Schools Board Member',
+        'Mona Shores Public Schools Board Member',
+        'Reeths-Puffer Schools Board Member',
+      ]);
+      for (const tally of parsed.tallies) {
+        expect(tally.contestName).not.toContain('AV Counting');
+        expect(tally.contestName).not.toContain('Early Voting');
+      }
+    });
+
+    it('includes named write-ins standing below Total Votes with WRITE-IN in contest vote totals', () => {
+      const lines = [
+        'Election Summary Report',
+        'OFFICIAL RESULTS',
+        'Chippewa County, Michigan',
+        'November 3, 2026',
+        'Brimley Area Schools Board Member (Vote for 2)',
+        'Alice Mercer 650 51.96%',
+        'Bob Carter 540 43.17%',
+        'Total Votes 1,251',
+        'Clara Vance WRITE-IN 61 4.88%',
+        'Pickford Public Schools Board Member (Vote for 2)',
+        'David Ortiz 400 57.14%',
+        'Evelyn Harper 300 42.86%',
+        'Total Votes 700',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Chippewa County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(2);
+      const brimley = parsed.tallies.find((t) => t.contestName.includes('Brimley'));
+      expect(brimley).toMatchObject({
+        magnitude: 2,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Alice Mercer', votes: 650, writeIn: false },
+          { name: 'Bob Carter', votes: 540, writeIn: false },
+          { name: 'Clara Vance', votes: 61, writeIn: true },
+        ],
+      });
+    });
+
+    it('uses County - Total only on Statement of Votes Cast and never double-counts Cumulative - Total', () => {
+      const lines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Missaukee County, Michigan',
+        'Lake City Area Schools Board Member (Vote for 2)',
+        'Precinct\tTimes Counted\tAlice Mercer\tBob Carter\tClara Vance\tTotal Votes',
+        'Lake City Pct 1\t400\t150\t110\t90\t350',
+        'Reeder Twp\t300\t90\t70\t54\t214',
+        'County - Total\t700\t240\t180\t144\t564',
+        'Cumulative - Total\t700\t240\t180\t144\t564',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Missaukee County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(1);
+      expect(parsed.contests[0]?.printedTotalVotes).toBe(564);
+      expect(parsed.contests[0]?.computedTotalVotes).toBe(564);
+      expect(parsed.tallies[0]?.candidates).toEqual([
+        { name: 'Alice Mercer', partyText: null, votes: 240, writeIn: false },
+        { name: 'Bob Carter', partyText: null, votes: 180, writeIn: false },
+        { name: 'Clara Vance', partyText: null, votes: 144, writeIn: false },
+      ]);
+    });
+
+    it('parses all 16 contests on both Montcalm summary/cumulative and Statement of Votes layouts', () => {
+      const surnames = [
+        'Alder',
+        'Birch',
+        'Cedar',
+        'Dune',
+        'Elm',
+        'Fern',
+        'Grove',
+        'Heath',
+        'Ivy',
+        'Juniper',
+        'Kelp',
+        'Linden',
+        'Maple',
+        'Nettle',
+        'Oak',
+        'Pine',
+      ];
+      const summaryLines = [
+        'Cumulative Results',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Montcalm County, Michigan',
+        ...surnames.flatMap((surname, idx) => {
+          const n = idx + 1;
+          const v1 = 300 + n * 10;
+          const v2 = 200 + n * 5;
+          return [
+            `Montcalm School District ${String(n)} Board Member (Vote for 2)`,
+            'County\tElection Day\tAbsentee\tEarly Voting\tTotal',
+            `Alice ${surname} ${String(v1 - 100)} 60 40 ${String(v1)}`,
+            `Bob ${surname} ${String(v2 - 50)} 30 20 ${String(v2)}`,
+            `Total Votes ${String(v1 + v2 - 150)} 90 60 ${String(v1 + v2)}`,
+          ];
+        }),
+      ];
+      const parsedSummary = parseCountyCanvassLines(summaryLines, {
+        jurisdictionText: 'Montcalm County',
+        requirePrintedTotal: true,
+      });
+      expect(parsedSummary.withheld).toHaveLength(0);
+      expect(parsedSummary.tallies).toHaveLength(16);
+      expect(
+        parsedSummary.tallies.every((t) => t.candidates.reduce((s, c) => s + c.votes, 0) > 0),
+      ).toBe(true);
+
+      const sovLines = [
+        'Statement of Votes Cast',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Montcalm County, Michigan',
+        ...surnames.flatMap((surname, idx) => {
+          const n = idx + 1;
+          const a = 210 + n;
+          const b = 180 + n;
+          return [
+            `Montcalm Township ${String(n)} Board Member (Vote for 2)`,
+            `Precinct\tTimes Counted\tClara ${surname}\tDavid ${surname}\tTotal Votes`,
+            `Precinct 1\t500\t${String(a)}\t${String(b)}\t${String(a + b)}`,
+            `County - Total\t500\t${String(a)}\t${String(b)}\t${String(a + b)}`,
+          ];
+        }),
+      ];
+      const parsedSov = parseCountyCanvassLines(sovLines, {
+        jurisdictionText: 'Montcalm County',
+        requirePrintedTotal: true,
+      });
+      expect(parsedSov.withheld).toHaveLength(0);
+      expect(parsedSov.tallies).toHaveLength(16);
+      expect(
+        parsedSov.tallies.every((t) => t.candidates.reduce((s, c) => s + c.votes, 0) > 0),
+      ).toBe(true);
+    });
+
+    it('verifies Bay-style reports lacking a contest total line by checking Election Day + Absentee + Early === TOTAL', () => {
+      const bayValid = [
+        'OFFICIAL RESULTS',
+        'Bay County, Michigan',
+        'November 3, 2026',
+        'Bay City Public Schools Board Member (Vote for 2)',
+        'Candidate Election Day Absentee Early Voting TOTAL',
+        'Alice Mercer 250 120 80 450',
+        'Bob Carter 200 100 60 360',
+      ];
+      const parsedValid = parseCountyCanvassLines(bayValid, {
+        jurisdictionText: 'Bay County',
+        requirePrintedTotal: true,
+      });
+      expect(parsedValid.withheld).toHaveLength(0);
+      expect(parsedValid.tallies).toHaveLength(1);
+      expect(parsedValid.contests[0]?.verification).toBe('verified');
+      expect(parsedValid.tallies[0]?.candidates).toEqual([
+        { name: 'Alice Mercer', partyText: null, votes: 450, writeIn: false },
+        { name: 'Bob Carter', partyText: null, votes: 360, writeIn: false },
+      ]);
+
+      const bayBad = [
+        'OFFICIAL RESULTS',
+        'Bay County, Michigan',
+        'November 3, 2026',
+        'Pinconning Area Schools Board Member (Vote for 2)',
+        'Candidate Election Day Absentee Early Voting TOTAL',
+        // 250 + 120 + 80 = 450 != 500 -> MUST BE WITHHELD!
+        'Alice Mercer 250 120 80 500',
+        'Bob Carter 200 100 60 360',
+      ];
+      const parsedBad = parseCountyCanvassLines(bayBad, {
+        jurisdictionText: 'Bay County',
+        requirePrintedTotal: true,
+      });
+      expect(parsedBad.tallies).toHaveLength(0);
+      expect(parsedBad.withheld).toHaveLength(1);
+      expect(parsedBad.withheld[0]?.verification).toBe('withheld_arithmetic_mismatch');
+    });
   });
 
   describe('title cleanup, year guard, term/candidate splitting, and conflicting vote-for isolation', () => {

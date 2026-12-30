@@ -30,8 +30,6 @@ export type RootViewModel = {
     page: 'settings' | null;
     /** Whether `/` opens Explore's search: wherever there is a shell. */
     searchKey: boolean;
-    /** Whether the rail shows its way to search: where the page has no search field of its own. */
-    searchControl: boolean;
     signedIn: boolean;
     showGetAppBar: boolean;
     suspended: { reason: SuspendedReason; since: string } | null; // Me.suspension while suspended

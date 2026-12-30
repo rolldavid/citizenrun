@@ -1,9 +1,10 @@
 export const auth = {
-  welcome: {
-    body: 'See what each one pays, what it decides and how many votes it\u00a0takes\u00a0to\u00a0win.',
-  },
   // The words beside each step of sign-up on a wide window.
   hero: {
+    start: {
+      title: 'See who represents you.',
+      line: 'Find the offices around you and follow the ones you\u00a0care\u00a0about.',
+    },
     photo: {
       title: 'Put a face to your name.',
       line: 'Your photo stands on your profile and beside your\u00a0messages.',

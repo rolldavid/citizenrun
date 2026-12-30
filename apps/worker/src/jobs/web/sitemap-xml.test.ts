@@ -94,7 +94,13 @@ describe('the sitemap writers', () => {
     expect(partName('offices', 1)).toBe('offices-0001.xml.gz');
     expect(partName('people', 12)).toBe('people-0012.xml.gz');
     expect(partName('records', 1)).toBe('records-0001.xml.gz');
-    for (const name of [partName('offices', 1), partName('people', 2), partName('records', 3)]) {
+    expect(partName('pages', 1)).toBe('pages-0001.xml.gz');
+    for (const name of [
+      partName('pages', 1),
+      partName('offices', 1),
+      partName('people', 2),
+      partName('records', 3),
+    ]) {
       expect(SITEMAP_PART_NAME.test(name), name).toBe(true);
     }
     expect(SITEMAP_PART_NAME.test('users-0001.xml.gz')).toBe(false);

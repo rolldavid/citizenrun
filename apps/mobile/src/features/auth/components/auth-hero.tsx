@@ -80,7 +80,7 @@ const WIDE_COLUMN = size.landing.text;
 function wordsOf(step: SignUpStep, t: AuthT): { title: string; line: string } {
   switch (step) {
     case 1:
-      return { title: t('feed:landing.title'), line: t('auth:welcome.body') };
+      return { title: t('auth:hero.start.title'), line: t('auth:hero.start.line') };
     case 2:
       return { title: t('auth:hero.photo.title'), line: t('auth:hero.photo.line') };
     case 3:

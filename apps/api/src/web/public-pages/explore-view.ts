@@ -28,6 +28,7 @@ import {
   START_PATH,
 } from '@citizenrun/shared';
 import type { ColorToken, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { landingScene } from '@citizenrun/shared/landing';
 import { brandMark } from '../brand-header.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
@@ -123,6 +124,19 @@ export function exploreCells(
   return cells;
 }
 
+/** The first office of the list alone, as a link named by its tile's alt text; '' where there is none. */
+export function landingCard(office: OfficeSummary | null, { t }: PageContext, now: Date): string {
+  if (office === null) {
+    return '';
+  }
+  const { model, href, alt } = tileOf({ kind: 'office', office }, t, { locale: 'en', now });
+  const drawn = renderTiles([model], exploreTileColors(), {
+    width: landingScene.tile.expanded,
+    prefix: 'os-first',
+  });
+  return `<a class="os-landing__card" href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[0] ?? ''}</a>`;
+}
+
 const SMALL = size.icon.small;
 const MEDIUM = size.icon.medium;
 const STANDARD = size.icon.standard;
@@ -215,7 +229,8 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     `<span>${serverIcon('map', SMALL)}${words('explore:mode.map')}</span></div></div>`;
   const ask =
     '<div class="os-explore__ask" aria-hidden="true">' +
-    `<p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
+    `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
+    `<span class="os-explore__near">${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}</span></div>` +
     `<div class="os-explore__zip">${serverIcon('pin', MEDIUM)}<span>${words('common:ui.zip.label')}</span><b>${words('explore:filters.apply')}</b></div></div>`;
   return (
     '<div id="os-hero" class="os-explore">' +

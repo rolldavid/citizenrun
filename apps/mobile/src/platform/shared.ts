@@ -17,7 +17,9 @@ export type PlatformModuleName =
   | 'query_client'
   | 'head'
   | 'restore_key'
-  | 'scan';
+  | 'scan'
+  | 'lights'
+  | 'first_view';
 
 /**
  * A permission as the caller must treat it.

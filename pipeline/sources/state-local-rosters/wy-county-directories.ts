@@ -28,7 +28,11 @@ import { load } from 'cheerio';
 import { getDocumentProxy } from 'unpdf';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { normalizeTermEndIso } from '../../stages/local/roster-retention.ts';
+import {
+  filterRowsForStaleDirectoryEdition,
+  isDirectoryEditionCurrent,
+  normalizeTermEndIso,
+} from '../../stages/local/roster-retention.ts';
 import {
   cleanHolder,
   finalizeDirectoryRead,
@@ -76,7 +80,21 @@ export type WyParseContext = {
   readonly sourceUrl: string;
   readonly readOn: string;
   readonly editionDate?: string | null;
+  readonly lastElectionDate?: string | null;
 };
+
+function applyWyStaleEditionGuard(
+  rows: readonly DirectoryRow[],
+  editionDate: string | null | undefined,
+  lastElectionDate: string | null | undefined,
+): readonly DirectoryRow[] {
+  const ed = editionDate ?? null;
+  const lastEl = lastElectionDate ?? null;
+  if (ed === null || lastEl === null || isDirectoryEditionCurrent(ed, lastEl)) {
+    return rows;
+  }
+  return filterRowsForStaleDirectoryEdition(rows, ed, lastEl);
+}
 
 const MIN_EDITION_YEAR = 2025;
 const DEFAULT_MAX_BYTES = 12_000_000;
@@ -1106,7 +1124,7 @@ export function parseWyCarbonDirectoryPages(
     }
   }
 
-  return dedupeWyRows(rows);
+  return applyWyStaleEditionGuard(dedupeWyRows(rows), editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -1276,7 +1294,7 @@ export function parseWyParkDirectoryPages(
     }
   }
 
-  return dedupeWyRows(rows);
+  return applyWyStaleEditionGuard(dedupeWyRows(rows), editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -1828,7 +1846,7 @@ export function parseWyTetonDirectoryPages(
     }
   }
 
-  return dedupeWyRows(rows);
+  return applyWyStaleEditionGuard(dedupeWyRows(rows), editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -2060,7 +2078,7 @@ export function parseWySheridanDirectoryPages(
     }
   }
 
-  return dedupeWyRows(rows);
+  return applyWyStaleEditionGuard(dedupeWyRows(rows), editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -2195,7 +2213,7 @@ export function parseWyConverseDistrictPages(
     if (row !== null) rows.push(row);
   }
 
-  return dedupeWyRows(rows);
+  return applyWyStaleEditionGuard(dedupeWyRows(rows), editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -2497,14 +2515,21 @@ async function readSinglePdfCounty(
   const pages = await pdfPageLines(fetched.bytes);
   const metaDate =
     entry.directory === 'wy-teton-local-directory' ? await readPdfMetadataDate(bytesCopy) : null;
+  const effectiveEditionDate = metaDate ?? entry.edition_date;
   const rows = parseFn(pages, {
     directory: entry.directory,
     county: entry.county,
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
-    editionDate: metaDate ?? entry.edition_date,
+    editionDate: effectiveEditionDate,
+    lastElectionDate: entry.last_election_date,
   });
-  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1);
+  const filteredRows = applyWyStaleEditionGuard(
+    rows,
+    rows[0]?.asOf ?? effectiveEditionDate,
+    entry.last_election_date,
+  );
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, filteredRows, 1);
 }
 
 async function readMultiHtmlCounty(
@@ -2633,13 +2658,20 @@ async function readConverseCounty(
         county: entry.county,
         sourceUrl: fetched.finalUrl,
         readOn: ctx.today,
-        editionDate: null,
+        editionDate: entry.edition_date,
+        lastElectionDate: entry.last_election_date,
       }),
     );
   }
 
   if (documents === 0 && firstFailure !== null) return firstFailure;
-  return finalizeDirectoryRead(entry.directory, entry.landing_url, dedupeWyRows(rows), documents);
+  const deduped = dedupeWyRows(rows);
+  const filtered = applyWyStaleEditionGuard(
+    deduped,
+    deduped[0]?.asOf ?? entry.edition_date,
+    entry.last_election_date,
+  );
+  return finalizeDirectoryRead(entry.directory, entry.landing_url, filtered, documents);
 }
 
 /** Dispatches a configured Wyoming county local directory entry (`shape: 'wy_county_directory'`). */

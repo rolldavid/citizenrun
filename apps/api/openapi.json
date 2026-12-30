@@ -6589,6 +6589,25 @@
           "confidence"
         ]
       },
+      "FindNearestZipBody": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      },
       "FitsDayJob": {
         "type": [
           "string",
@@ -7780,11 +7799,34 @@
               "$ref": "#/components/schemas/LandingStripItem"
             },
             "maxItems": 8
+          },
+          "open": {
+            "$ref": "#/components/schemas/LandingOpen"
           }
         },
         "required": [
           "offices",
-          "strip"
+          "strip",
+          "open"
+        ]
+      },
+      "LandingOpen": {
+        "type": "object",
+        "properties": {
+          "dms": {
+            "type": "boolean"
+          },
+          "rooms": {
+            "type": "boolean"
+          },
+          "activity": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dms",
+          "rooms",
+          "activity"
         ]
       },
       "LandingStripItem": {
@@ -11170,6 +11212,21 @@
         "required": [
           "lat",
           "lng"
+        ]
+      },
+      "NearestZip": {
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{5}$"
+          }
+        },
+        "required": [
+          "zip"
         ]
       },
       "NonceResult": {
@@ -34156,6 +34213,111 @@
         }
       }
     },
+    "/v1/geo/near": {
+      "post": {
+        "operationId": "findNearestZip",
+        "tags": [
+          "geo"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "staleSession": "refuse",
+          "public": true,
+          "rateLimit": "geo.zip"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "client_header_required",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindNearestZipBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The nearest ZIP code, or null when none is near.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearestZip"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/geo/zip": {
       "post": {
         "operationId": "lookupZip",
@@ -35076,7 +35238,7 @@
         ],
         "responses": {
           "200": {
-            "description": "At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty.",
+            "description": "At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty; and what is open today.",
             "content": {
               "application/json": {
                 "schema": {

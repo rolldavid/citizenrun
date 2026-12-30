@@ -60,6 +60,14 @@ export function isClarityHost(host: string): boolean {
     lower.endsWith('.us')
   );
 }
+/**
+ * Clarity election sites whose `reports/detailxml.zip` publishes zero-vote placeholder tallies
+ * while `json/en/summary.json` holds the full final vote counts (for example Essex County NJ 2023).
+ */
+export const CLARITY_SUMMARY_JSON_PREFERRED_SITES: ReadonlySet<string> = new Set([
+  'https://results.enr.clarityelections.com/NJ/Essex/119027/',
+]);
+
 /** The one file of the detail archive the parser reads. */
 export const DETAIL_XML = 'detail.xml';
 
@@ -1060,32 +1068,36 @@ export function claritySource(
         }
         const version = parseCurrentVersion(id, versionText);
         const sitePrevious = previous?.url.startsWith(entry.site_url) ? previous : null;
-        if (entry.prefer_summary === true) {
-          const stored = await downloadExport(ctx, source, {
-            date,
-            url: summaryJsonUrl(entry.site_url, version),
-            fileName: siteFileName(entry, 'summary'),
-            previous: sitePrevious,
-          });
-          first ??= stored;
-          continue;
-        }
-        const xmlUrl = detailXmlUrl(entry.site_url, version);
-        let stored = await downloadExport(ctx, source, {
-          date,
-          url: xmlUrl,
-          fileName: siteFileName(entry, 'detailxml'),
-          previous: sitePrevious,
-        });
-        // Some newer statewide Clarity sites omit `reports/detailxml.zip` (404) and publish
-        // `json/en/summary.json` instead. Only fall back when we do not already hold this XML URL.
-        if (stored === null && sitePrevious?.url !== xmlUrl) {
+        let stored: StoredExport | null = null;
+        if (
+          entry.prefer_summary === true ||
+          CLARITY_SUMMARY_JSON_PREFERRED_SITES.has(entry.site_url)
+        ) {
           stored = await downloadExport(ctx, source, {
             date,
             url: summaryJsonUrl(entry.site_url, version),
             fileName: siteFileName(entry, 'summary'),
             previous: sitePrevious,
           });
+        } else {
+          const xmlUrl = detailXmlUrl(entry.site_url, version);
+          stored = await downloadExport(ctx, source, {
+            date,
+            url: xmlUrl,
+            fileName: siteFileName(entry, 'detailxml'),
+            previous: sitePrevious,
+          });
+          // Some newer statewide and county Clarity sites omit `reports/detailxml.zip` (404) and
+          // publish `json/en/summary.json` instead. Only fall back when we do not already hold
+          // this XML URL.
+          if (stored === null && sitePrevious?.url !== xmlUrl) {
+            stored = await downloadExport(ctx, source, {
+              date,
+              url: summaryJsonUrl(entry.site_url, version),
+              fileName: siteFileName(entry, 'summary'),
+              previous: sitePrevious,
+            });
+          }
         }
         first ??= stored;
         if (withChildren) {

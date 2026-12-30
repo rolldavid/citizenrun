@@ -27,7 +27,4 @@ export const feed = {
     deadline: 'A filing deadline for {{office}} is coming up',
     popular: 'Popular across the country',
   },
-  landing: {
-    title: 'See the offices you could run for.',
-  },
 } as const;

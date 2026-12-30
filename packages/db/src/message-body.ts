@@ -945,7 +945,11 @@ export async function reassignConversations(
   );
 }
 
-/** J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after decided_at. */
+/**
+ * J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after
+ * decided_at. Of a report of child abuse on a whole chat the ids of the messages stay as long as the
+ * report does: they say which files it showed (shownByRoomReport), and nothing of what was in them.
+ */
 export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date }): Promise<number> {
   const due = sql`decided_at is not null
     and decided_at < ${instantParam(args.decidedBefore)}
@@ -955,7 +959,13 @@ export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date })
   // index: reports_decided
   return countOf(
     tx,
-    sql`update reports set context = null, context_cleared_at = now()
+    sql`update reports
+        set context = case when target_type = 'room' and reason = 'child_safety' and context is not null
+              then jsonb_build_object('messages', coalesce(
+                (select jsonb_agg(jsonb_build_object('id', message -> 'id') order by place)
+                 from jsonb_array_elements(context -> 'messages')
+                   with ordinality as copied (message, place)), '[]'::jsonb)) end,
+            context_cleared_at = now()
         where id in (
           select id from reports
           where ${due}

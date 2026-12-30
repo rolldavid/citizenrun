@@ -211,6 +211,12 @@ import {
   enrichCaliforniaRosterCitySeats,
 } from '../sources/state-local-rosters/ca-ceda-winners.ts';
 import { CA_CFMR009_UNOPPOSED } from '../sources/state-local-rosters/ca-cfmr009-unopposed.ts';
+import {
+  CA_OCDE_SCHOOL_BOARDS,
+  corroborateCaOcdeSchoolBoardRows,
+  type CaOcdeCertified2024Winner,
+} from '../sources/state-local-rosters/ca-ocde-school-boards.ts';
+import { FL_VOTERFOCUS_WINNERS_KEY } from '../sources/state-local-rosters/fl-voterfocus-winners.ts';
 import { AR_CIRCUITS, circuitPeriod } from '../sources/state-local-rosters/ar-courts.ts';
 import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, AR_COUNTY_TERM_END } from '../sources/state-local-rosters/ar.ts';
@@ -1475,6 +1481,8 @@ import {
   TX_MONTGOMERY_TAX_DISTRICTS,
   TX_WILLIAMSON_DISTRICTS,
 } from '../sources/state-local-rosters/tx-county-tax-districts.ts';
+import { TX_CANCELLED_ELECTIONS } from '../sources/state-local-rosters/tx-cancelled-elections.ts';
+import { CO_MANAGEMENT_NOTICES } from '../sources/state-local-rosters/co-management-notices.ts';
 import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
 export {
@@ -1672,7 +1680,11 @@ import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-roster
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { buildOverfullRosterHold, overfullRosterHoldLogFields } from './local/overfull-hold.ts';
 import type { OverfullRosterHold } from './local/overfull-hold.ts';
-import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
+import {
+  schoolBoardOffice,
+  txSchoolBoardPageOverrides,
+  unoccupiedSchoolBoards,
+} from './local/school-boards.ts';
 import type {
   BodyMemberRow,
   BodyOffice,
@@ -3738,7 +3750,46 @@ export function placeDirectoryRows(input: {
   if (caCityEnriched.enriched > 0) {
     counts['ca_roster_city_seats_enriched'] = caCityEnriched.enriched;
   }
-  const placementRows = caCityEnriched.rows;
+  const ocdeCertified2024Winners: CaOcdeCertified2024Winner[] = [];
+  if (
+    input.certifiedWinners !== undefined &&
+    caCityEnriched.rows.some((r) => r.directory === CA_OCDE_SCHOOL_BOARDS.key)
+  ) {
+    const unitByKey = new Map(input.units.map((u) => [u.source_key, u]));
+    for (const office of input.offices) {
+      if (office.officeTypeId !== 'school-board') continue;
+      const unit = unitByKey.get(office.jurisdictionKey);
+      if (unit?.state !== 'CA') continue;
+      const isCountyBoe = unit.kind === 'county' && /^orange(?:\s+county)?$/iu.test(unit.name);
+      const isSchool =
+        unit.kind === 'school_district' &&
+        (unit.parent_key === null || unit.parent_key === 'county:06059');
+      if (!isCountyBoe && !isSchool) continue;
+      const winners = input.certifiedWinners.get(office.slug);
+      if (winners === undefined) continue;
+      for (const w of winners) {
+        if (!w.electionDate.startsWith('2024-11')) continue;
+        if (w.first === null || w.last === null) continue;
+        ocdeCertified2024Winners.push({
+          boardName: unit.name,
+          isCountyBoard: isCountyBoe,
+          first: w.first,
+          last: w.last,
+          seat: office.label,
+        });
+      }
+    }
+  }
+  const caOcdeCorroborated = corroborateCaOcdeSchoolBoardRows(
+    caCityEnriched.rows,
+    ocdeCertified2024Winners,
+  );
+  if (caOcdeCorroborated.corroborated > 0) {
+    counts['ca_ocde_2024_corroborated'] = caOcdeCorroborated.corroborated;
+  }
+  const placementRows = caOcdeCorroborated.rows.filter(
+    (r) => r.name === null || !/\bEven\s+Year\s+Law\b/iu.test(r.name),
+  );
   const subdivisionSeatOrdsByDirUnit = new Map<string, Set<number>>();
   const turnoverScopeKey = (directory: string): string =>
     arLegacyKeys.has(directory) ? 'ar-county-officials' : directory;
@@ -3881,7 +3932,7 @@ export function placeDirectoryRows(input: {
         retainedDropDetail = 'missing_as_of';
       } else if (
         row.term_start !== null &&
-        row.term_start > row.read_on.slice(0, row.term_start.length)
+        row.term_start > input.today.slice(0, row.term_start.length)
       ) {
         retainedDropDetail = 'future_term_start';
       } else if (row.council_term !== undefined && row.council_term.termEnd < input.today) {
@@ -7562,12 +7613,15 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
     TX_WILLIAMSON_DISTRICTS.key,
     TX_DALLAS_TAX_DISTRICTS.key,
     TX_MONTGOMERY_TAX_DISTRICTS.key,
+    TX_CANCELLED_ELECTIONS.key,
+    CO_MANAGEMENT_NOTICES.key,
     'va-election-winners',
     'sc-ec-winners',
     AR_COUNTY_UNOPPOSED_NOTICES.key,
     WI_TYPE_A_SPRING_NOTICES.key,
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
+    FL_VOTERFOCUS_WINNERS_KEY,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean => {
     if (holding.kind !== 'directory' || holding.directory === undefined) return false;
@@ -11264,6 +11318,8 @@ async function runRosters(
       ...kySources.map((s) => s.key),
     ]);
     const needsCertifiedWinners =
+      (state === 'CA' &&
+        directories.read.payload.rows.some((r) => r.directory === CA_OCDE_SCHOOL_BOARDS.key)) ||
       (state === 'KY' &&
         ctx.today >= KY_PVA_NEW_TERM_START &&
         directories.read.payload.rows.some((r) => kyCountyDirectoryKeys.has(r.directory))) ||
@@ -11335,13 +11391,16 @@ async function runRosters(
       ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
-      rows:
-        state === 'WY'
-          ? preferWyBudgetFormDirectoryHolders(
-              directories.read.payload.rows,
-              COUNTY_LOCAL_DIRECTORY_KEYS,
-            )
-          : directories.read.payload.rows,
+      rows: (state === 'WY'
+        ? preferWyBudgetFormDirectoryHolders(
+            directories.read.payload.rows,
+            COUNTY_LOCAL_DIRECTORY_KEYS,
+          )
+        : directories.read.payload.rows
+      ).filter(
+        (row) =>
+          row.directory !== GA_GMA_CITIES.key && row.directory !== 'ne-lonm-municipal-websites',
+      ),
       outcomes: directories.read.payload.outcomes,
       retainedChecks: directories.read.payload.retained_checks ?? {},
       attemptedAt: directories.read.payload.attempted_at ?? {},
@@ -12235,6 +12294,31 @@ async function runRosters(
   }
 
   if (schoolMembers.length) {
+    if (state === 'TX') {
+      const unitNameByOffice = new Map<string, string>();
+      const unitNameByKey = new Map(units.map((u) => [u.source_key, u.name]));
+      for (const ref of input.refs) {
+        const uName = unitNameByKey.get(ref.jurisdiction_key);
+        if (uName !== undefined) unitNameByOffice.set(ref.slug, uName);
+      }
+      const txOverrides = txSchoolBoardPageOverrides({
+        state,
+        today: ctx.today,
+        rows: schoolMembers,
+        seats,
+        existing: officeholders,
+        vacancies: input.vacancies,
+        holdings,
+        unitNameByOffice,
+      });
+      if (txOverrides.replacedOfficeKeys.size > 0) {
+        const remaining = holdings.filter((h) => !txOverrides.replacedOfficeKeys.has(h.officeKey));
+        holdings.length = 0;
+        appendAll(holdings, remaining);
+        appendAll(holdings, bodyMemberHoldings(txOverrides.overrideMembers));
+        counts['tx_school_board_page_override'] = txOverrides.overrideMembers.length;
+      }
+    }
     const supplemental = unoccupiedSchoolBoards(
       schoolMembers,
       seats,

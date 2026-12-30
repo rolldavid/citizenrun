@@ -79,6 +79,7 @@ export type {
   ExplorePhase,
   ExploreItemPage,
   LandingHighlights,
+  LandingOpen,
   LandingStripItem,
   OfficeExploreItem,
   PostExploreItem,

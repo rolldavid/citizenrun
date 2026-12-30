@@ -1,6 +1,6 @@
 import type { ErrorCode } from '@citizenrun/shared';
 import type { TFunction } from 'i18next';
-import { Children } from 'react';
+import { Children, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -95,8 +95,13 @@ export function AgreementsScreenView({
 }): JSX.Element {
   const { t } = useTranslation(AGREEMENTS_NAMESPACES);
   const isSheet = useKeptForm(true);
-  const privacyOnly =
-    vm.needed.length > 0 && vm.needed.every((document) => document === 'privacy_policy');
+  // What was asked stays asked: a document that is recorded before the others changes no word here.
+  const asksMore = vm.needed.some((document) => document !== 'privacy_policy');
+  const [askedMore, setAskedMore] = useState(asksMore);
+  if (asksMore && !askedMore) {
+    setAskedMore(true);
+  }
+  const privacyOnly = vm.needed.length > 0 && !asksMore && !askedMore;
   const privacy = (
     <SentenceLink
       href={vm.links.privacyPolicy}

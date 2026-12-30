@@ -78,7 +78,6 @@ export function FixtureView({
           onReselect={stay}
           unread={NO_BADGES}
           viewer={{ ...ACCOUNT, inSettings: screen.startsWith('settings') }}
-          search={null}
           topBar={null}
           banner={null}
         >

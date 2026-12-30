@@ -3,6 +3,14 @@
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
+import {
+  landingFirst,
+  landingLights,
+  landingNight,
+  landingScene,
+  landingWide,
+  landingWords,
+} from './landing.ts';
 import { level } from './levels.ts';
 import { motion } from './motion.ts';
 import {
@@ -536,6 +544,7 @@ function exploreHeroRules(): string[] {
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
+    '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
     // The bar of a visitor on a phone.
     `.os-explore__bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:${px(gap)};min-height:${px(size.visitorBar)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-bottom:${hairline}}`,
     `.os-explore__lockup{display:flex;align-items:center;min-height:${px(size.chipSmall)};gap:${px(gap)};fill:var(--text)}`,
@@ -548,8 +557,8 @@ function exploreHeroRules(): string[] {
     `#os-hero .os-explore__sign-up{${primary};padding:0 ${px(space.x3 + rule.hairline)}}`,
     // The rail of a wider window.
     `.os-explore__rail{display:none;position:relative;flex:none;flex-direction:column;align-items:center;padding:${px(space.x6)} 0 ${px(space.x4)};box-shadow:inset ${px(-rule.hairline)} 0 var(--rule-soft)}`,
-    `.os-explore__rail .os-explore__lockup{margin-bottom:${px(space.x3 + size.target + space.x3)}}`,
-    '.os-explore__rail .os-explore__name,.os-explore__word,.os-explore__prompt{display:none}',
+    `.os-explore__rail .os-explore__lockup{margin-bottom:${px(space.x6)}}`,
+    '.os-explore__rail .os-explore__name,.os-explore__word{display:none}',
     `.os-explore__places{display:flex;flex:1;flex-direction:column;gap:${px(space.x1)};width:100%;align-items:center}`,
     `.os-explore__place{display:flex;align-items:center;justify-content:center;width:${px(size.target)};min-height:${px(size.railItem)};border-radius:${px(radius.control)}}`,
     '#os-hero .os-explore__place--here{background:var(--tint-blue);color:var(--brand-text)}',
@@ -579,8 +588,11 @@ function exploreHeroRules(): string[] {
     `.os-explore__views span{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '.os-explore__views .os-explore__view--on{background:var(--surface);color:var(--text-secondary)}',
     // The field for a ZIP code, which only the app reads.
-    `.os-explore__ask{padding:0 var(--side) ${px(space.x3)}}`,
-    `.os-explore__prompt{${cssRole('label')}}`,
+    `.os-explore__ask{display:grid;gap:${px(gap)};padding:0 var(--side) ${px(space.x3)}}`,
+    `.os-explore__where{display:flex;align-items:center;gap:${px(space.x3)}}`,
+    `.os-explore__prompt{flex:1;min-width:0;${cssRole('label')}}`,
+    `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${waits}}`,
+    `.os-explore__near svg{margin:${px((typeRoles.label.lineHeight - size.icon.medium) / 2)} 0}`,
     `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${waits}}`,
     '.os-explore__zip span{flex:1}',
     `.os-explore__zip b{${wide};padding:0 ${px(space.x4 + rule.hairline)};background:var(--surface);color:var(--text-secondary)}`,
@@ -615,7 +627,7 @@ function exploreHeroRules(): string[] {
         `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;margin-right:0}.os-explore__issues{padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
         `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{padding-top:0;padding-bottom:0}` +
-        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;gap:${px(gap)} ${px(space.x6)}}.os-explore__prompt{display:block;flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
+        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;gap:${px(gap)} ${px(space.x6)}}.os-explore__where{flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
         `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
     from(
@@ -646,6 +658,128 @@ function exploreHeroRules(): string[] {
     '@media (scripting:none){#os-hero{height:auto;overflow:visible}}',
   ];
 }
+
+/**
+ * The rules of the landing's first view as the server writes it, one per line: the top bar, the
+ * headline with the ways in, one office, then the steps and the end in words. It scrolls in its own
+ * box, as the app's page does, until the app takes its place.
+ */
+function landingHeroRules(): string[] {
+  const from = (width: number, rules: string): string =>
+    `@media (min-width:${px(width)}){${rules}}`;
+  const { side, field, fieldHeight } = size.landing;
+  const percent = (share: number): string => `${String(Math.round(1e4 * share) / 100)}%`;
+  const vw = (share: number): string => `${String(Math.round(1e4 * share) / 100)}vw`;
+  const alphaHex = (alpha: number): string =>
+    Math.round(alpha * 255)
+      .toString(16)
+      .padStart(2, '0');
+  /** One of its two lights, a round fade beside an edge; in the dark theme it is weaker. */
+  const light = (form: 'wide' | 'tall', which: 'coral' | 'sky', share: number): string => {
+    const { x, y, reach } = landingLights[form][which];
+    const stops = landingLights[which].map(
+      ([at, strength]) => `${glow[which].color}${alphaHex(strength * share)} ${percent(at)}`,
+    );
+    const middle = vw(y);
+    return `radial-gradient(circle ${vw(reach)} at ${vw(x)} ${which === 'coral' ? middle : `calc(100% - ${middle})`},${stops.join(',')})`;
+  };
+  const { x, y, rx, ry, stops: nightStops } = landingNight;
+  const night = `radial-gradient(${rx} ${ry} at ${x} ${y},${nightStops.map(([ink, at]) => `${ink} ${String(100 * at)}%`).join(',')})`;
+  const { inDark } = landingLights;
+  const darkSky = (form: 'wide' | 'tall'): string =>
+    `@media (prefers-color-scheme:dark){.os-landing__sky{background:${light(form, 'coral', inDark.coral)},${light(form, 'sky', inDark.sky)},${night}}}`;
+  /** One of the hero's own two lights, as the app draws them on a narrow window in the light theme. */
+  const own = (which: 'coral' | 'sky'): string => {
+    const { color: ink, peak, fadeAt, centre, radius: far } = glow[which];
+    const [across, down] = centre;
+    const [left, top] =
+      which === 'coral'
+        ? [percent(1 - across), vw(down)]
+        : [percent(across), `calc(100% - ${vw(down)})`];
+    return `radial-gradient(circle ${vw(far)} at ${left} ${top},${ink}${alphaHex(peak)} 0%,${ink}00 ${percent(fadeAt)})`;
+  };
+  const sky = `background:${own('coral')},${own('sky')},var(--gradient-hero);background-color:var(--brand)`;
+  // A wide window's stage: one of its points as a length, so all that stands on it grows with the window.
+  const wide = landingWide;
+  const on = (points: number): string => `calc(${String(points)}*var(--u))`;
+  const sized = ([points, least]: readonly [number, number]): string =>
+    `max(${px(least)},${on(points)})`;
+  const lined = (role: 'posterWide' | 'title' | 'posterEnd'): string => {
+    const { size: at, lineHeight, tracking } = typeRoles[role];
+    return `line-height:${String(Math.round((1000 * lineHeight) / at) / 1000)};letter-spacing:${String(tracking)}em`;
+  };
+  const white = 'background:var(--on-hero);color:var(--hero-ink)';
+  /** A way in: small and white in a narrow window, its target higher than what is drawn. */
+  const pill = `position:relative;display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x3)};border:${px(rule.control)} solid transparent;border-radius:${px(radius.control)};${white};font:${cssFont('label')}`;
+  const reach = (size.buttonSmall - size.target) / 2;
+  /** The office under the words, as wide as the room the app leaves under them. */
+  const cardUnder = (ends: number, most: number): string =>
+    `width:min(${px(most)},calc((100vh - ${px(ends + landingFirst.room)})/${String(landingFirst.aspect)}))`;
+  const { compact: endCompact, medium: endMedium } = landingFirst.ends;
+  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:0 ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('leadCompactStrong')};box-shadow:var(--shadow-overlay)`;
+  return [
+    `:root{${tileProperties('light')}}`,
+    `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')}}}`,
+    `#os-hero{box-sizing:border-box;margin:0;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};--bar:0px;--side:${px(side.compact)}}`,
+    `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
+    ':where(#os-hero *){box-sizing:border-box;margin:0}',
+    ':where(#os-hero a){color:inherit;text-decoration:none}',
+    `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
+    ':where(#os-hero svg){display:block;flex:none}',
+    '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
+    `.os-landing__sky{${sky};color:var(--on-hero)}`,
+    darkSky('tall'),
+    `.os-landing__first{display:flex;flex-direction:column;min-height:calc(100vh - var(--bar));padding-top:${px(space.x3)}}`,
+    `.os-landing__bar{display:flex;align-items:center;justify-content:space-between;min-height:${px(size.buttonSmall)};padding:0 var(--side)}`,
+    `.os-landing__name{display:flex;align-items:center;gap:${px(space.x2)};fill:currentColor}`,
+    '.os-landing__name path{fill:currentColor}',
+    `.os-landing__name svg+svg{height:${px(size.wordmarkCap.appBar)};width:auto}`,
+    `.os-landing__nav{display:flex;align-items:center;gap:${px(space.x2)}}.os-landing__nav a{${pill}}.os-landing__nav a::after{content:"";position:absolute;inset:${px(reach)} 0}.os-landing__nav .os-landing__up{display:none}`,
+    `.os-landing__words{width:100%;max-width:${px(landingWords.compact + 2 * side.compact)};padding:${px(space.x6)} var(--side) 0}`,
+    `.os-landing__words h1{${cssRole('displayHeroMedium')}}`,
+    `.os-landing__claim{margin-top:${px(space.x3)};${cssRole('leadStrong')}}`,
+    `.os-landing__go{${go}}.os-landing__words .os-landing__go{margin-top:${px(space.x6)};max-width:${px(field)}}`,
+    `.os-landing__or{margin:${px(space.x3)} 0;font:${cssFont('label')}}`,
+    // Only the app reads a ZIP code, so its field is no control yet.
+    `.os-landing__zip{display:flex;align-items:center;gap:${px(space.x2)};max-width:${px(field)};min-height:${px(fieldHeight)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-radius:${px(radius.row)};background:var(--surface);color:var(--text-secondary)}`,
+    `.os-landing__zip span{flex:1}.os-landing__zip b{display:flex;align-items:center;min-height:${px(size.target)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};background:var(--well);font:${cssFont('bodyStrong')}}`,
+    '@media (scripting:none){.os-landing__or,.os-landing__zip{display:none}}',
+    `.os-landing__card{display:block;${cardUnder(endCompact, landingScene.tile.compact)};margin:auto;border-radius:${px(radius.row)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
+    `@media (scripting:enabled) and (max-height:${px(endCompact + landingFirst.room + landingFirst.least)}){.os-landing__card{display:none}}`,
+    `.os-landing__step{max-width:${px(size.landingMax.base)};margin:0 auto;padding:${px(2 * space.x12)} var(--side) 0}`,
+    `.os-landing__step h2{margin:${px(space.x3)} 0;${cssRole('display')}}`,
+    `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
+    `.os-landing__line{color:var(--text-secondary);${cssRole('leadCompact')}}`,
+    `.os-landing__end{display:grid;justify-items:center;gap:${px(space.x6)};margin-top:${px(2 * space.x12)};padding:${px(3 * space.x12)} var(--side);border-radius:${px(radius.hero)} ${px(radius.hero)} 0 0;text-align:center}`,
+    `.os-landing__end h2{${cssRole('displayHero')}}`,
+    from(
+      breakpoints.medium,
+      `#os-hero{--side:${px(side.medium)}}.os-landing__nav .os-landing__up{display:inline-flex}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,
+    ),
+    from(
+      breakpoints.expanded,
+      `#os-hero{--side:${px(side.expanded)}}.os-landing__words{max-width:${px(landingWords.expanded + 2 * side.expanded)}}.os-landing__words h1{${cssRole('posterWide')}}.os-landing__claim{margin-top:${px(space.x6)}}` +
+        `.os-landing__end h2{${cssRole('posterEnd')}}`,
+    ),
+    `@media (min-width:${px(wide.least.width)}) and (min-height:${px(wide.least.height)}){` +
+      `#os-hero{--u:min(100vw/${String(wide.width)},100vh/${String(wide.height)});--at:calc((100vw - ${String(wide.width)}*var(--u))/2);--from:calc((100vh - ${String(wide.height)}*var(--u))/2)}` +
+      `.os-landing__first{display:block;position:relative;height:100vh;padding:0}.os-landing__first .os-landing__bar{min-height:${px(wide.header)};padding:0 calc(var(--at) + ${on(wide.left)})}` +
+      `.os-landing__name svg+svg{height:${px(wide.mark)}}.os-landing__nav{gap:${px(space.x2)}}.os-landing__nav a{min-height:${px(size.target)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}}.os-landing__nav a:not(.os-landing__in){background:none;color:inherit}.os-landing__nav a:first-child{border:0}.os-landing__nav .os-landing__up{border-color:currentColor}` +
+      `.os-landing__first .os-landing__words{position:absolute;max-width:none;left:calc(var(--at) + ${on(wide.left)});top:calc(var(--from) + ${on(wide.top)});width:${on(wide.hero.room)};padding:0}` +
+      `.os-landing__first h1{max-width:none;font-size:${sized(wide.hero.title)};${lined('posterWide')}}` +
+      `.os-landing__first .os-landing__claim{margin-top:${on(wide.hero.lineGap)};max-width:${on(wide.hero.lineRoom)};font-size:${sized(wide.hero.line)};${lined('title')}}` +
+      `.os-landing__words .os-landing__go{margin-top:${on(wide.hero.waysGap)}}.os-landing__words .os-landing__go,.os-landing__zip{max-width:${px(wide.field)}}` +
+      `.os-landing__card{display:block;position:absolute;margin:0;left:calc(var(--at) + ${on(wide.office.x)});right:auto;top:calc(var(--from) + ${on(wide.office.y)});width:${on(wide.office.width)};border-radius:${px(radius.card)}}` +
+      `.os-landing__end h2{font-size:${sized(wide.end.title)};${lined('posterEnd')}}` +
+      `.os-landing__sky{background:${light('wide', 'coral', 1)},${light('wide', 'sky', 1)},var(--gradient-hero)}${darkSky('wide')}}`,
+    ...TAKE_OVER_RULES,
+    '#os-hero~#root{visibility:hidden}',
+    '@media (scripting:none){#os-hero{height:auto;overflow:visible}}',
+  ];
+}
+
+/** The stylesheet of the server-written #os-hero on the landing (DS-css). */
+export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on Explore (DS-css). */
 export const EXPLORE_HERO_CSS: string = tokensCss() + '\n' + exploreHeroRules().join('\n');

@@ -45,12 +45,12 @@ describe('useLogout', () => {
       hook.result.current.run();
     });
     expect(hook.result.current.status).toBe('sending');
-    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
 
     await waitFor(() => {
       expect(hook.result.current.status).toBe('idle');
     });
-    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
   });
 
@@ -72,6 +72,6 @@ describe('useLogout', () => {
       expect(stub.requests).toHaveLength(1);
     });
     expect(sessionFake.calls).toEqual([{ op: 'endLocal', reason: 'logout' }]);
-    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
   });
 });

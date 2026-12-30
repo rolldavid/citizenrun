@@ -22,6 +22,8 @@ const MODULE_NAMES: readonly PlatformModuleName[] = [
   'head',
   'restore_key',
   'scan',
+  'lights',
+  'first_view',
 ];
 
 // The module folders, by their contract files, read as text so nothing native is loaded.
