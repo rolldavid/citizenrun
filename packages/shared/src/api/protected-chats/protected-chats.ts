@@ -52,6 +52,8 @@ import type {
   ProtectedReadBody,
   ProtectedRejoinBody,
   ProtectedRemovalBody,
+  ProtectedReportBody,
+  ProtectedReportTaken,
   ProtectedResetBody,
   ProtectedStartBody,
   ProtectedTextBody,
@@ -2429,4 +2431,84 @@ export const useStartProtectedChat = <TError = ErrorType<ErrorEnvelope>, TContex
   TContext
 > => {
   return useMutation(getStartProtectedChatMutationOptions(options), queryClient);
+};
+export const getReportFromProtectedChatUrl = () => {
+  return `/v1/protected-reports`;
+};
+
+export const reportFromProtectedChat = async (
+  protectedReportBody: ProtectedReportBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedReportTaken> => {
+  return apiFetch<ProtectedReportTaken>(getReportFromProtectedChatUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedReportBody),
+  });
+};
+
+export const getReportFromProtectedChatMutationKey = () => ['reportFromProtectedChat'] as const;
+
+export const getReportFromProtectedChatMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportFromProtectedChat>>,
+    TError,
+    ReportFromProtectedChatMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportFromProtectedChat>>,
+  TError,
+  ReportFromProtectedChatMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReportFromProtectedChatMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportFromProtectedChat>>,
+    ReportFromProtectedChatMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reportFromProtectedChat(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportFromProtectedChatMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportFromProtectedChat>>
+>;
+export type ReportFromProtectedChatMutationBody = ProtectedReportBody;
+export type ReportFromProtectedChatMutationError = ErrorType<ErrorEnvelope>;
+export type ReportFromProtectedChatMutationVariables = { data: ProtectedReportBody };
+
+export const useReportFromProtectedChat = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportFromProtectedChat>>,
+      TError,
+      ReportFromProtectedChatMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportFromProtectedChat>>,
+  TError,
+  ReportFromProtectedChatMutationVariables,
+  TContext
+> => {
+  return useMutation(getReportFromProtectedChatMutationOptions(options), queryClient);
 };
