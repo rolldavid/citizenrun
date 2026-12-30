@@ -1,5 +1,5 @@
 ---
-version: 2026-12-23
+version: 2026-12-30
 title: Delete your account
 description: How to delete your account, with or without the app, and what happens to your data.
 ---

@@ -1,5 +1,5 @@
 ---
-version: 2026-12-21
+version: 2026-12-30
 title: Child safety standards
 description: The standards against child sexual abuse and exploitation that apply to everyone who uses this app.
 ---
