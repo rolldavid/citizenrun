@@ -22,6 +22,7 @@ import { canStartConversation } from './lookup.ts';
 import { requestCounts, startCounts } from './queries.ts';
 import type { StartCounts } from './queries.ts';
 import { buildConversationViews, loadConversationForViewer } from './read.ts';
+import { refuseReadable } from './readable.ts';
 import {
   ConcurrentRepeatError,
   assertNotWrittenMeanwhile,
@@ -215,6 +216,7 @@ export async function startConversation(
         response: await responseFor(deps, viewerId, repeat.id, message.id),
       };
     }
+    await refuseReadable(deps);
     // S-14, S-01.
     await requireDmsOpen(deps);
     if (recipientId === viewerId) {

@@ -149,9 +149,17 @@ export async function requireProtected(deps: Deps): Promise<void> {
   }
 }
 
-/** 409 chat_protected once private messages are encrypted ones: no readable one is taken from then on. */
-export async function refuseReadable(deps: Deps): Promise<void> {
-  if (await flagsOf(deps).isOn('protected_chats')) {
-    throw new ApiError('chat_protected');
+/** Tells the devices of both that a request was accepted. False when the chat is none of these. */
+export async function tellAccepted(tx: Tx, conversationId: string): Promise<boolean> {
+  // index: chat_queues_conversation
+  const [chat] = await tx.execute<{ id: string; head: string; people: string[] }>(
+    sql`select q.id, q.head_place as head, array[c.user_a, c.user_b]::text[] as people
+        from chat_queues q join conversations c on c.id = q.conversation_id
+        where q.conversation_id = ${conversationId}::uuid`,
+    'objects',
+  );
+  if (chat !== undefined) {
+    await emitEvent(tx, { u: chat.people, t: 'chat_queue', q: chat.id, h: Number(chat.head) });
   }
+  return chat !== undefined;
 }

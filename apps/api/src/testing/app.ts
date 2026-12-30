@@ -28,12 +28,14 @@ import { codeEmailsSettled } from '../services/auth/code-email.ts';
 import { createModelCache } from '../services/feed/model-cache.ts';
 import { createSearchRerankCache } from '../services/search/rerank-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';
+import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import type { LegalDocumentPages } from '../web/documents/load.ts';
 import type { CapturedMailbox } from '../lib/mailer.ts';
 import { FakeIdentityProviders } from './fakes/identity.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
 import { createFakeOutbound } from './fakes/outbound.ts';
 import type { FakeOutbound } from './fakes/outbound.ts';
+import { fakeSignatureChecks } from './fakes/signature-checks.ts';
 import { testApiEnv } from './env.ts';
 import { createTestClient } from './request.ts';
 import type { TestClient } from './request.ts';
@@ -49,6 +51,8 @@ export type TestAppOverrides = {
   lifecycle?: Lifecycle;
   /** Replaces the legal pages rendered from the committed documents with every contact as brand.json has it. */
   documents?: LegalDocumentPages;
+  /** Replaces the signature checks of tests, which know no key. */
+  signatureChecks?: SignatureChecks;
   /** Replaces the seeded random source of the feed build. */
   rng?: () => number;
   /** The socket hub the app's `GET /v1/ws` hands sockets to (TEST-harness-ws); default none, so the route answers 503. */
@@ -195,6 +199,7 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     keyRing: loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS ?? null),
     outbound: outbound.fetch,
     identityKeys: identity.keys,
+    signatureChecks: overrides.signatureChecks ?? fakeSignatureChecks,
     documents: overrides.documents ?? testDocuments(),
     modelCache: createModelCache({ db, log: logger, clock }),
     searchRerankCache: createSearchRerankCache({ db, log: logger, clock }),

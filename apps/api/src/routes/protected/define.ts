@@ -52,7 +52,11 @@ type Shape = {
 
 /** One response for each status, which names the codes it may carry. */
 function errorResponses(codes: readonly ErrorCode[]): RouteConfig['responses'] {
-  const byStatus = Map.groupBy(codes, (code) => ERROR_CODES[code].status);
+  const byStatus = new Map<number, ErrorCode[]>();
+  for (const code of codes) {
+    const { status } = ERROR_CODES[code];
+    byStatus.set(status, [...(byStatus.get(status) ?? []), code]);
+  }
   return Object.fromEntries(
     [...byStatus].map(([status, some]) => [
       status,

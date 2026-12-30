@@ -8,6 +8,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { getConversation, loadConversationForViewer } from './read.ts';
 import type { ConversationRow } from './read.ts';
+import { tellAccepted } from '../protected/host.ts';
 
 // E-MSG-07 to E-MSG-11: accept, the silent decline, the forward-only read marker, mute and delete
 // for me. Each runs in one transaction with the conversation row locked; every event is emitted
@@ -99,11 +100,14 @@ export async function acceptConversation(
     // E-08: the requester's view becomes active; the conversation moves to the viewer's inbox.
     await emitEvent(tx, { u: row.requestedBy, t: 'request', c: row.id });
     await emitEvent(tx, { u: viewerId, t: 'unread' });
-    await enqueueOf(deps)(
-      'notify.event',
-      { event: 'chat_started', conversationId: row.id, userId: row.requestedBy },
-      { tx },
-    );
+    // Of a protected chat no notice says who is in it.
+    if (!(await tellAccepted(tx, row.id))) {
+      await enqueueOf(deps)(
+        'notify.event',
+        { event: 'chat_started', conversationId: row.id, userId: row.requestedBy },
+        { tx },
+      );
+    }
   });
   return getConversation(deps, viewer, conversationId);
 }
