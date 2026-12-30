@@ -587,7 +587,6 @@ export const size = {
   levelGlyph: { row: 14, heading: 20 },
   icon: { small: 16, medium: 20, standard: 24 },
   iconStroke: 1.8, // interface icons: round caps and joins
-  postTabBlock: { width: 44, height: 36 }, // the Post item in the tab bar
   badge: 16, // an unread count on an icon's corner
   badgeRow: 20, // an unread count at the right end of an expanded rail row
   unreadDot: 8,
@@ -671,7 +670,6 @@ export const size = {
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   // The landing's own measures: compact, medium and expanded where a value changes with the window.
   landing: {
-    header: { compact: 60, wide: 76 },
     side: { compact: 20, medium: 32, expanded: 48 }, // the room at each side of its content
     text: 560, // the hero's words at most
     field: 440, // the ZIP field at most
@@ -687,31 +685,11 @@ export const size = {
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
-  // the post studio
+  // a dialog that holds a picture or a video
   studioMaxHeight: 880, // the tallest a dialog of the size 'media' is
   studioMediumMax: 648, // its width in the medium shell
-  studioHeader: 56, // the row of the back button, the title and the action
-  studioDock: 200, // the tools under the canvas at medium
-  studioDockDetails: 384, // the caption and the tags under the preview at medium
-  studioDockCompact: 188, // the least room kept under the canvas at compact
-  studioPreview: 96, // the slide beside the caption at compact
-  studioStickers: 384, // the panel of the stickers from the medium shell up
-  studioStartCard: 420, // the least height of the start card in a stacked dialog
-  studioStartLeast: 248, // and on a phone
-  captionField: 120, // the least height of a caption that takes what its pane has to spare
-  studioHandle: 14, // a drawn corner handle; its target is `target`
-  studioTurnHandle: 24, // the drawn turn handle
-  studioTurnStem: 32, // from the frame to the turn handle
-  studioSideHandle: { width: 8, height: 22 },
-  studioFrameGap: 5, // between a text box and its selection frame
-  studioFrameRadius: 6,
-  studioFrameLine: 1.5,
-  studioBin: 52, // the bin under a dragged text box
   swatch: 36, // a background swatch
-  colorDot: 30, // a text color; its target is `target` high and `colorTarget` wide at least
   colorTarget: 39,
-  stripThumb: { pane: 56, dock: 44 }, // a slide's thumbnail; its height follows the post's shape
-  fontTile: 72, // a font's tile in the pane
   slider: { track: 4, thumb: 20 },
   pageDot: { rest: 6, current: 8, row: 24 }, // the dots under a carousel
   gridBadge: 28, // the mark of several slides or a video on a grid cell

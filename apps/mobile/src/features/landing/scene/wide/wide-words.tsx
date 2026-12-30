@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Icon } from '@/ui/components/icon';
-import { Text, TextGrow } from '@/ui/components/text';
+import { Text } from '@/ui/components/text';
+import { TextGrow } from '@/ui/components/text-grow';
 import { space } from '@/ui/tokens';
 
 import { keepEnd } from '../../components/keep-end';
@@ -83,8 +84,8 @@ function StepWords({
       )}
       {row(
         1,
-        <TextGrow by={sizeOn(stage, title) / typeRoles.posterWide.size}>
-          <Text role="posterWide" align={align} even>
+        <TextGrow even by={sizeOn(stage, title) / typeRoles.posterWide.size}>
+          <Text role="posterWide" align={align}>
             {words.title}
           </Text>
         </TextGrow>,
@@ -92,8 +93,8 @@ function StepWords({
       )}
       {row(
         2,
-        <TextGrow by={sizeOn(stage, step.line) / typeRoles.lead.size}>
-          <Text role="lead" tone="secondary" align={align} even>
+        <TextGrow even by={sizeOn(stage, step.line) / typeRoles.lead.size}>
+          <Text role="lead" tone="secondary" align={align}>
             {keepEnd(words.line)}
           </Text>
         </TextGrow>,

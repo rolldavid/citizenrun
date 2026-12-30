@@ -11,7 +11,8 @@ import { publicPageUrl } from '@/lib/navigation';
 import { Button } from '@/ui/components/button';
 import { Link } from '@/ui/components/link';
 import { OnGradientSurface } from '@/ui/components/pressable';
-import { Text, TextGrow } from '@/ui/components/text';
+import { Text } from '@/ui/components/text';
+import { TextGrow } from '@/ui/components/text-grow';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
@@ -90,9 +91,10 @@ export function LandingClose({
       ]}
     >
       <TextGrow
+        even
         by={stage === null ? 1 : sizeOn(stage, landingWide.end.title) / typeRoles[role].size}
       >
-        <Text role={role} tone="onHero" heading={2} align="center" even>
+        <Text role={role} tone="onHero" heading={2} align="center">
           {t('close.title')}
         </Text>
       </TextGrow>

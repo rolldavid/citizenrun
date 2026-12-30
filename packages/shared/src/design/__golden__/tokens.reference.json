@@ -1555,6 +1555,33 @@
         "sentence",
         "sans",
         false
+      ],
+      "posterMedium": [
+        72,
+        72,
+        700,
+        -0.035,
+        "sentence",
+        "sans",
+        true
+      ],
+      "posterWide": [
+        104,
+        98,
+        700,
+        -0.045,
+        "sentence",
+        "sans",
+        true
+      ],
+      "posterEnd": [
+        150,
+        140,
+        700,
+        -0.055,
+        "sentence",
+        "sans",
+        true
       ]
     },
     "maxFontSizeMultiplier": 1.3,

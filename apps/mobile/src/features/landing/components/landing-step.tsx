@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { Icon } from '@/ui/components/icon';
 import { Text } from '@/ui/components/text';
+import { TextGrow } from '@/ui/components/text-grow';
 import type { IconName } from '@/ui/icons';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Breakpoint } from '@/ui/shells/use-breakpoint';
@@ -100,19 +101,20 @@ export function LandingStep({
           {words.label}
         </Text>
       </View>
-      <View style={breakpoint === 'compact' ? WIDER : null}>
-        <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align} even>
-          {words.title}
+      <TextGrow even>
+        <View style={breakpoint === 'compact' ? WIDER : null}>
+          <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align}>
+            {words.title}
+          </Text>
+        </View>
+        <Text
+          role={breakpoint === 'compact' ? 'leadCompact' : 'lead'}
+          tone="secondary"
+          align={align}
+        >
+          {keepEnd(words.line)}
         </Text>
-      </View>
-      <Text
-        role={breakpoint === 'compact' ? 'leadCompact' : 'lead'}
-        tone="secondary"
-        align={align}
-        even
-      >
-        {keepEnd(words.line)}
-      </Text>
+      </TextGrow>
     </View>
   );
 }

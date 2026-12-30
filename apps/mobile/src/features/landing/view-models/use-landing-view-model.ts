@@ -10,6 +10,7 @@ import { takePublicPageData } from '@/lib/public-page-data';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { askWithPress } from '@/lib/visitor-press';
 import { setVisitorZip } from '@/lib/visitor-zip';
+import { firstView } from '@/platform/first-view';
 import { links } from '@/platform/links';
 import { useReducedMotion } from '@/ui/motion';
 
@@ -67,7 +68,7 @@ export function useLandingViewModel(): LandingViewModel {
   const { data } = useGetLanding<LandingHighlights, Error>({
     query: { staleTime: STALE_MS, retry: false, enabled: given === null },
   });
-  const [part] = useState(() => links.publicHeroPart());
+  const [part] = useState(() => firstView.partRead());
   const isStill = useReducedMotion();
   const left = useLeft();
   // Explore's code comes when the page is quiet, so a press finds it there.

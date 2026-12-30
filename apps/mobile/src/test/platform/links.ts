@@ -164,7 +164,6 @@ export const links: Links = {
   },
   readPublicPageData: () => state.publicPageData,
   pageViewer: () => state.pageViewer,
-  publicHeroPart: () => null,
   removePublicHero: (list) => {
     calls.push({ op: 'removePublicHero', ...(list === undefined ? {} : { list }) });
   },

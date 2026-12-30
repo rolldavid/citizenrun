@@ -488,9 +488,6 @@ function subscribeHistoryStep(listener: HistoryStepListener): Unsubscribe {
   };
 }
 
-/** The part of the hero a person reads ends under the first share of the window and starts over the second. */
-const PART_READ = { ends: 0.2, starts: 0.5 } as const;
-
 export const links: Links = {
   // Not async: window.open must run inside the caller's press handler.
   openExternal: (url) => {
@@ -600,19 +597,6 @@ export const links: Links = {
   },
   readPublicPageData: readPageData,
   pageViewer: readPageViewer,
-  publicHeroPart: () => {
-    const hero = document.getElementById('os-hero');
-    if (hero === null || hero.scrollTop <= 0) return null;
-    const parts = [...hero.querySelectorAll<HTMLElement>('[data-part]')];
-    const height = hero.clientHeight;
-    const read = parts.find(
-      (part) => part.getBoundingClientRect().bottom > height * PART_READ.ends,
-    );
-    if (read === undefined || read.getBoundingClientRect().top > height * PART_READ.starts) {
-      return null;
-    }
-    return read.dataset['part'] ?? null;
-  },
   removePublicHero: (list) => {
     const view = document.getElementById('os-hero');
     if (view !== null) removeView(view, list);

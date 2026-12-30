@@ -12,7 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/ui/components/button';
 import { Lockup } from '@/ui/components/lockup';
 import { Link } from '@/ui/components/link';
-import { Text, TextGrow } from '@/ui/components/text';
+import { Text } from '@/ui/components/text';
+import { TextGrow } from '@/ui/components/text-grow';
 import { ZipField } from '@/ui/components/zip-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
@@ -194,14 +195,14 @@ export function LandingHero({
               : { maxWidth: hero.room * stage.scale, gap: hero.lineGap * stage.scale }
           }
         >
-          <TextGrow by={grown(titleRole, hero.title)}>
-            <Text role={titleRole} tone="onHero" heading={1} even>
+          <TextGrow even by={grown(titleRole, hero.title)}>
+            <Text role={titleRole} tone="onHero" heading={1}>
               {t('landing:hero.title')}
             </Text>
           </TextGrow>
           <View style={stage === null ? null : { maxWidth: hero.lineRoom * stage.scale }}>
-            <TextGrow by={grown(lineRole, hero.line)}>
-              <Text role={lineRole} tone="onHero" even>
+            <TextGrow even by={grown(lineRole, hero.line)}>
+              <Text role={lineRole} tone="onHero">
                 {keepEnd(t('landing:hero.line'))}
               </Text>
             </TextGrow>

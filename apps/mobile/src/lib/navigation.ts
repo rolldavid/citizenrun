@@ -126,10 +126,15 @@ function redirect(to: Href): GuardResult {
   return { kind: 'redirect', to };
 }
 
-/** Where the page the guard is asked about is now; null for one that stayed. */
-function movedTarget({ path, query = '', next }: GuardInput): string | null {
+/**
+ * Where the page the guard is asked about is now; null for one that stayed. The landing is a
+ * visitor's (D-1184): a person with a session goes on to Explore.
+ */
+function movedTarget({ path, query = '', next, session }: GuardInput): string | null {
   if (path === LANDING_PATH) {
-    return movedPath(next === null ? LANDING_PATH : `/?next=${encodeURIComponent(next)}`);
+    const there = movedPath(next === null ? LANDING_PATH : `/?next=${encodeURIComponent(next)}`);
+    const held = session.kind === 'ready' || (session.kind === 'pending' && session.held);
+    return there ?? (held === true ? START_PATH : null);
   }
   return movedPath(`${path}${query}`);
 }
@@ -151,15 +156,6 @@ export function resolveGuard(input: GuardInput): GuardResult {
   if (moved !== null) {
     const there = resolveGuard({ ...input, path: moved, query: '', next: null });
     return there.kind === 'stay' ? redirect(moved) : there;
-  }
-
-  // The landing is a visitor's (D-1184); who has a session goes to Explore, or to what stands before it.
-  if (
-    input.path === LANDING_PATH &&
-    (current.kind === 'ready' || (current.kind === 'pending' && current.held === true))
-  ) {
-    const there = resolveGuard({ ...input, path: START_PATH, query: '', next: null });
-    return there.kind === 'stay' ? redirect(START_PATH) : there;
   }
 
   if (current.kind === 'none') {

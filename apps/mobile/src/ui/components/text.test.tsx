@@ -13,7 +13,8 @@ import { color } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
-import { Text, TextGrow, TextScaleLimit } from './text';
+import { Text, TextScaleLimit } from './text';
+import { TextGrow } from './text-grow';
 import type { TextProps, TextTone } from './text';
 import { GROUND, PREVIEW, STATES } from './text.fixtures';
 

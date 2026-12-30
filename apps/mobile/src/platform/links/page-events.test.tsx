@@ -406,29 +406,6 @@ describe("the server's view leaves", () => {
     vi.useRealTimers();
   });
 
-  it('says which part of the hero a person has scrolled to', () => {
-    const { hero } = pageHolding('/office/first');
-    hero.append(
-      ...['explore', 'offices', 'campaigns'].map((name, index) => {
-        const part = document.createElement('section');
-        part.dataset['part'] = name;
-        part.getBoundingClientRect = () =>
-          new DOMRect(0, index * 240 - 200 - hero.scrollTop, 300, 240);
-        return part;
-      }),
-    );
-    Object.defineProperty(hero, 'clientHeight', { value: 800 });
-    expect(web.publicHeroPart()).toBeNull();
-    hero.scrollTop = 40;
-    expect(web.publicHeroPart()).toBe('offices');
-    hero.scrollTop = 180;
-    expect(web.publicHeroPart()).toBe('campaigns');
-    hero.scrollTop = -600;
-    expect(web.publicHeroPart()).toBeNull();
-    web.removePublicHero();
-    expect(web.publicHeroPart()).toBeNull();
-  });
-
   it('hands the focus to the same tile of the list', () => {
     const { root, hero } = pageHolding('/office/second');
     const list = listOf('/office/first', '/office/second');

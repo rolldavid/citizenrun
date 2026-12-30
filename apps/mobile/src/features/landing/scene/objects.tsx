@@ -12,6 +12,7 @@ import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Icon } from '@/ui/components/icon';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { Text } from '@/ui/components/text';
+import { TextGrow } from '@/ui/components/text-grow';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
@@ -476,9 +477,11 @@ export function Bubble({
           backgroundColor: own ? theme.color.brand : theme.color.surface,
         }}
       >
-        <Text role="body" tone={own ? 'onBrand' : 'primary'} even>
-          {children}
-        </Text>
+        <TextGrow even>
+          <Text role="body" tone={own ? 'onBrand' : 'primary'}>
+            {children}
+          </Text>
+        </TextGrow>
       </View>
     </View>
   );

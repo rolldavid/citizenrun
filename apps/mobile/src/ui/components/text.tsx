@@ -22,8 +22,6 @@ export type TextProps = {
   /** Cut with an ellipsis after this many lines. */
   numberOfLines?: number;
   align?: 'start' | 'center' | 'end';
-  /** Default false. True: the lines come out about as long as each other, and no word is left alone on the last. */
-  even?: boolean;
   /** The heading role, at this level. */
   heading?: 1 | 2 | 3;
   /** Default false; true for source lines and long-form text. */
@@ -70,12 +68,10 @@ export function TextScaleLimit(props: { max: number; children: ReactNode }): JSX
   );
 }
 
-const TextGrowContext = createContext(1);
-
-/** Draws the C-Text under it `by` times as large, over the size the reader chose: words that grow with the window. */
-export function TextGrow({ by, children }: { by: number; children: ReactNode }): JSX.Element {
-  return <TextGrowContext.Provider value={by}>{children}</TextGrowContext.Provider>;
-}
+/** How much larger a holder draws the C-Text in it, and with which props (text-grow.tsx). */
+export const TextGrowContext = createContext<{ by: number; style?: object; props?: object }>({
+  by: 1,
+});
 
 /**
  * The largest scale a text takes: the lower of its role's limit and its holder's, and undefined
@@ -133,10 +129,6 @@ function lineHeightIn(run: number | null, own: number | undefined): number | und
   return head.pageLines || run === null || own === undefined ? own : Math.max(run, own);
 }
 
-/** Only the web reads it; a phone breaks its lines by the two props beside the style. */
-const EVEN_BREAKS = { lineBreakStrategyIOS: 'push-out', textBreakStrategy: 'balanced' } as const;
-const EVEN_LINES = { textWrap: 'balance' } as const;
-
 /** A phone cuts a text at its box, below which the tails of the last line stand (roomUnderLastLine). */
 const DRAWN_WHOLE: TextStyle = { overflow: 'visible' };
 
@@ -167,7 +159,6 @@ export function Text({
   tabular = false,
   numberOfLines,
   align,
-  even = false,
   heading,
   selectable = false,
   hidden = false,
@@ -180,7 +171,7 @@ export function Text({
   const theme = useTheme();
   const parentTone = useContext(ToneContext);
   const held = useContext(ScaleLimitContext);
-  const grown = useContext(TextGrowContext);
+  const grow = useContext(TextGrowContext);
   const run = useContext(TextRunContext);
   const asked = tone ?? (parentTone === null ? 'primary' : 'inherit');
   const resolved: ResolvedTone = asked === 'inherit' ? (parentTone ?? 'primary') : asked;
@@ -189,10 +180,10 @@ export function Text({
   // fixed size at the scale its holder sets.
   const largest = largestScale(typography[role].maxFontSizeMultiplier, held);
   const chosen = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
-  const scale = chosen * grown;
+  const scale = chosen * grow.by;
   const face = faceStyle(role, children);
   // A phone grows the text with its own text size, up to the limit of the role.
-  const room = roomUnderLastLine(face, Math.max(scale, (largest ?? 1) * grown));
+  const room = roomUnderLastLine(face, Math.max(scale, (largest ?? 1) * grow.by));
   const lineHeight = lineHeightIn(run, times(face.lineHeight, scale));
   const style: TextStyle = {
     ...face,
@@ -205,7 +196,7 @@ export function Text({
     ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
     ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
     ...(head.pageLines ? {} : DRAWN_WHOLE),
-    ...(even ? EVEN_LINES : {}),
+    ...grow.style,
   };
 
   return (
@@ -217,7 +208,7 @@ export function Text({
           role={heading === undefined ? undefined : 'heading'}
           style={style}
           numberOfLines={numberOfLines}
-          {...(even ? EVEN_BREAKS : {})}
+          {...grow.props}
           selectable={selectable}
           maxFontSizeMultiplier={largest}
           aria-label={accessibilityLabel}

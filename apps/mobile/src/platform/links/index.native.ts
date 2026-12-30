@@ -92,7 +92,6 @@ export const links: Links = {
   followAppTarget: () => undefined,
   readPublicPageData: () => null,
   pageViewer: () => null,
-  publicHeroPart: () => null,
   removePublicHero: () => undefined,
   keepAddress: () => () => undefined,
   sendBeacon: () => undefined,
