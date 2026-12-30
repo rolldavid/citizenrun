@@ -47,7 +47,6 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2026/11/20261106132902-elected-officials-2026.pdf',
     'https://camdencounty.com/about-the-commissioners',
     'https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx',
-    'https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx',
     'https://candidates.wvsos.gov/',
     'https://carltoncountymn.gov/DocumentCenter/View/6572',
     'https://carvercountymn.gov/',
