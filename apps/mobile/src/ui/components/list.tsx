@@ -869,7 +869,7 @@ export function List<T>({
       const item = items[index];
       return item === undefined ? [] : [keyOf(item)];
     });
-    if (now.length === keys.length && now.every((key, at) => key === keys[at])) return undefined;
+    if (now.length === keys.length && now.every((key, at) => key === keys[at])) return;
     // In a thread pages come and go before the rows on screen, which stay where they are: what stands
     // at their numbers now is not on screen. Those that are still held are, and the library looks
     // again once it has put the rows back in their place.
@@ -879,15 +879,6 @@ export function List<T>({
       visible.current = { indices: held === null ? indices : [], keys: next };
       onVisibleChange(next);
     }
-    if (held === null) return undefined;
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        listRef.current?.recomputeViewableItems();
-      });
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
   }, [bottom, items, keyOf, onVisibleChange]);
 
   // What each of the two measures last reported: an item is seen by either.
@@ -910,6 +901,41 @@ export function List<T>({
   useEffect(() => {
     latestReport.current = report;
   });
+  // The library looks at what is in view as the list scrolls. In a thread that is not enough: what
+  // arrives may take the number of a line that goes, so it is asked once more after that. A thread that
+  // is shorter than its list never scrolls, and the library goes on taking its last line for its top:
+  // there everything is in view.
+  const looksAgain = bottom && onVisibleChange !== undefined;
+  const ownHeight = useRef(0);
+  const contentHeight = useRef(0);
+  const lookFrame = useRef(0);
+  const lookAgain = (): void => {
+    if (!looksAgain) return;
+    cancelAnimationFrame(lookFrame.current);
+    lookFrame.current = requestAnimationFrame(() => {
+      lookFrame.current = requestAnimationFrame(() => {
+        if (contentHeight.current === 0 || contentHeight.current > ownHeight.current) {
+          listRef.current?.recomputeViewableItems();
+          return;
+        }
+        const timestamp = Date.now();
+        report(
+          'shown',
+          items.map((item, index) => ({ key: keyOf(item), item, index, isViewable: true, timestamp })),
+        );
+      });
+    });
+  };
+  const latestLook = useRef(lookAgain);
+  useEffect(() => {
+    latestLook.current = lookAgain;
+  });
+  useEffect(() => {
+    latestLook.current();
+    return () => {
+      cancelAnimationFrame(lookFrame.current);
+    };
+  }, [items, looksAgain]);
   // Of a thread alone. React Native refuses a pairs array that changes between renders.
   const [filling] = useState<VideoPairs<T> | null>(() =>
     bottom && onVisibleChange !== undefined
@@ -976,13 +1002,14 @@ export function List<T>({
   const drawnKey = useRef(lastKey);
   // The library has drawn the first items: until then it alone puts the list at its end.
   const opened = useRef(false);
-  const ownHeight = useRef(0);
   const stayAtEnd = (): void => {
     if (!bottom || !opened.current || shown.current.hidden) return;
     reader.current.resting = true;
     listRef.current?.scrollToEnd({ animated: !reducedMotion });
   };
   const contentResized = (_width: number, height: number): void => {
+    contentHeight.current = height;
+    lookAgain();
     // Everything is in view, so the end is too.
     if (later !== undefined && height <= ownHeight.current) place({ near: true, resting: true });
     const arrived = drawnKey.current !== lastKey;
@@ -1276,6 +1303,7 @@ export function List<T>({
           // The keyboard, or a composer that grows, takes room from the list's end.
           const resized = !hidden && height !== ownHeight.current;
           if (!hidden) ownHeight.current = height;
+          if (resized) lookAgain();
           if (resized && reader.current.near) stayAtEnd();
           return;
         }

@@ -2030,6 +2030,56 @@ describe('List', () => {
     vi.useRealTimers();
   });
 
+  it('sees all of a thread that is shorter than its list, of which the library sees nothing', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    const later = (): void => {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    };
+    const rows = STATES.ready.items;
+    const keys = rows.map(({ id }) => id);
+    const onVisibleChange = vi.fn();
+    const list = (items: readonly Row[], anchor: 'top' | 'bottom' = 'bottom') => (
+      <List<Row>
+        {...STATES.ready}
+        anchor={anchor}
+        items={items}
+        onVisibleChange={onVisibleChange}
+      />
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    flash.recomputeViewableItems.mockClear();
+    const view = renderWithProviders(list(rows.slice(0, 2)));
+    layOut(STATES.ready.testID, 500);
+    contentGrows(200);
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    later();
+    expect(onVisibleChange).toHaveBeenLastCalledWith(keys.slice(0, 2));
+    // One arrives, and nothing scrolls.
+    view.rerender(list(rows.slice(0, 3)));
+    later();
+    expect(onVisibleChange).toHaveBeenLastCalledWith(keys.slice(0, 3));
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    // Longer than the list it scrolls, and the library is asked.
+    contentGrows(501);
+    later();
+    expect(flash.recomputeViewableItems).toHaveBeenCalledTimes(1);
+    view.unmount();
+    flash.recomputeViewableItems.mockClear();
+    onVisibleChange.mockClear();
+    renderWithProviders(list(rows, 'top'));
+    contentGrows(200);
+    later();
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it('a message of a thread that is longer than the list is seen once it fills half of the list', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
