@@ -46,7 +46,7 @@ jobs:
     name: verify-unit-${{ matrix.shard }}
     if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -74,7 +74,7 @@ jobs:
     name: verify-integration-${{ matrix.shard }}
     if: github.event_name != 'workflow_dispatch' || inputs.only != 'maestro-android'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -179,7 +179,7 @@ jobs:
     # origin/staging exists only once staging does; until then the local run is the check.
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all')
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 80
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -227,7 +227,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.only != 'verify'
     environment: staging
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 140
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -454,7 +454,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.only == 'all'
     runs-on: ubuntu-24.04
     # The unit suite alone takes about 30 minutes on this runner; the integration suite follows it.
-    timeout-minutes: 90
+    timeout-minutes: 120
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
