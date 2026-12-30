@@ -10,6 +10,7 @@ import {
   insertRateCounter,
   insertRepost,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, PostViewSchema } from '@citizenrun/shared';
 import type { ErrorCode, PostView } from '@citizenrun/shared';
@@ -19,6 +20,9 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-POST-02: TEST-api-POST and TEST-posts for GET /v1/posts/:id.
 const SECOND_MS = 1000;

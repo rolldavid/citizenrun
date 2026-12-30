@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { checkClientId } from '../posts/client-id.ts';
 import { insertRepostRow, ownView } from '../posts/repost.ts';
 import type { RepostWrite } from '../posts/repost.ts';
@@ -56,6 +56,10 @@ async function repeated(
     .where(eq(posts.id, id));
   if (row === undefined) {
     return null;
+  }
+  if (row.authorId !== viewerId) {
+    // Without the feed the answer is that of a free id: none tells that a post has this one.
+    requireFeedOpen('posting_paused');
   }
   if (row.authorId !== viewerId || (row.kind !== 'share' && row.sharedOfficeId === null)) {
     throw new ApiError('id_conflict');

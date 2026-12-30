@@ -13,6 +13,7 @@ import {
   insertPost,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
   setUserIssues,
 } from '@citizenrun/db/testing';
 import {
@@ -325,7 +326,7 @@ describe('GET /v1/users/:handle', () => {
     expect(JSON.parse(text)).toMatchObject({ error: { fields: { handle: 'invalid_format' } } });
   });
 
-  it('counts are rows', async () => {
+  itWithFeedOpen('counts are rows', async () => {
     const target = await member();
     const { db } = testApp.deps;
     for (const status of ['live', 'live', 'processing', 'held', 'removed', 'failed'] as const) {

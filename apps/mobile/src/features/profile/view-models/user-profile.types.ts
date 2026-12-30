@@ -1,4 +1,4 @@
-import type { ErrorCode, PostView, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
+import type { ErrorCode, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -9,7 +9,6 @@ import type {
   OfficeEntry,
   Paged,
   PersonEntry,
-  ReportFlow,
   ShareMenuViewModel,
   UserEntry,
 } from '@/lib/view-models/common.types';
@@ -29,13 +28,10 @@ export type FollowListViewModel = {
   onClose: () => void;
 };
 
-/** A cell of a post grid: a post with a finished first media item, and its page. */
-export type PostCell = { post: PostView; href: Href };
-
 export type UserProfileViewModel = ViewState<{
   profile: UserProfile;
   onToggleFollow: (() => void) | null; // null when isSelf; with no session it leads to sign-in
-  messageHref: Href | null; // when profile.canMessage: the existing conversation, else '/messages/to-<id>'
+  messageHref: Href | null; // when profile.canMessage: the existing conversation, else the new pair's
   onAskToMessage: (() => void) | null; // with no session: sign-in, then the thread; null when signed in
   help: {
     offered: boolean;
@@ -44,7 +40,6 @@ export type UserProfileViewModel = ViewState<{
     onToggle: () => void;
   } | null; // null when profile.help is null (isSelf, or the user cannot receive offers)
   running: readonly { entry: ProfileRunningEntry; officeHref: Href }[];
-  posts: Paged<PostCell>;
   blockedByViewer: boolean; // the viewer blocked this user during this visit
   onUnblock: () => void; // E-USR-08
   followList: FollowListViewModel | null;
@@ -54,7 +49,6 @@ export type UserProfileViewModel = ViewState<{
   share: () => void;
   shareMenu: ShareMenuViewModel; // SCR-u-handle: the share menu (PM-share)
   menu: ItemMenu;
-  report: ReportFlow;
   block: BlockFlow;
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   onRefresh: () => void;

@@ -399,6 +399,7 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 4, // J-notify.push
       pollingIntervalSeconds: 1, // J-notify.push
+      batchSize: 25, // J-notify.push
     },
   },
   'notify.push-receipts': {
@@ -926,6 +927,125 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 1, // J-record-notices.send
       pollingIntervalSeconds: 10, // J-record-notices.send
+    },
+  },
+  'rooms.sweep-joins': {
+    queue: {
+      policy: JOB_POLICIES['rooms.sweep-joins'],
+      retryLimit: 2, // D-238
+      retryDelay: 60,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 120, // a run ends itself after 50 seconds
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
+  'rooms.reconcile': {
+    queue: {
+      policy: JOB_POLICIES['rooms.reconcile'],
+      retryLimit: 2, // D-238
+      retryDelay: 300,
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600,
+      expireInSeconds: 900, // one read of every membership
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
+  'activity.read': {
+    queue: {
+      policy: JOB_POLICIES['activity.read'],
+      retryLimit: 2, // D-238
+      retryDelay: 60,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
+  'notify.walk': {
+    queue: {
+      policy: JOB_POLICIES['notify.walk'],
+      retryLimit: 2, // D-238
+      retryDelay: 10,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // two walks at once, however many followers wait
+      pollingIntervalSeconds: 1,
+    },
+  },
+  'rooms.refresh-author': {
+    queue: {
+      policy: JOB_POLICIES['rooms.refresh-author'],
+      retryLimit: 2, // D-238
+      retryDelay: 30,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 900, // every room of one account, each in its own transaction
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 2, // somebody is looking at what should be gone
+    },
+  },
+  'rooms.fill': {
+    queue: {
+      policy: JOB_POLICIES['rooms.fill'],
+      retryLimit: 2, // D-238
+      retryDelay: 30,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 300, // one batch of follows
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 2,
+    },
+  },
+  'media.process.file': {
+    queue: {
+      policy: JOB_POLICIES['media.process.file'],
+      retryLimit: 2, // D-238
+      retryDelay: 2,
+      retryBackoff: true, // D-238
+      retryDelayMax: 60,
+      expireInSeconds: 120, // one check takes 15 at most
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 1, // the sender waits for it
     },
   },
 };

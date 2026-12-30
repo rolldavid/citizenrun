@@ -20,7 +20,7 @@ const BELL: UserProfile = fixtureUserProfile({
   canMessage: true,
 });
 const LOOKUP_PATH = `/v1/conversations/with/${FIXTURE_BELL_ID}`;
-const NEW_PAIR = `/messages/to-${FIXTURE_BELL_ID}`;
+const NEW_PAIR = `/chats/dm/to-${FIXTURE_BELL_ID}`;
 
 const CONVERSATION: ConversationView = {
   id: 'c1',
@@ -109,7 +109,7 @@ describe('useMessageHref', () => {
     const answer: ConversationLookup = { conversation: CONVERSATION, startMode: null };
     answerLookup(json(200, answer));
     const hook = await mount(BELL);
-    expect(hook.result.current).toBe('/messages/c1');
+    expect(hook.result.current).toBe('/chats/dm/c1');
     expect(lookups()).toHaveLength(1);
   });
 
@@ -153,7 +153,7 @@ describe('useMessageHref', () => {
     queryClient.get().setQueryData(getLookupConversationQueryKey(BELL.id), answer);
     answerLookup(json(200, answer));
     const hook = await mount(BELL);
-    expect(hook.result.current).toBe('/messages/c1');
+    expect(hook.result.current).toBe('/chats/dm/c1');
     expect(recipientFor(BELL.id)).toBeNull();
   });
 });

@@ -186,7 +186,7 @@ describe('voteRecipients', () => {
     ]);
   });
 
-  it('a vote worked out from the result is on no issue', async () => {
+  it('a vote worked out from the result is no news and is counted in none', async () => {
     const db = getTestDb();
     const body = await houseBody();
     const office = await houseOffice();
@@ -196,12 +196,19 @@ describe('voteRecipients', () => {
     await db.execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
     const picky = await follower(office);
     await setUserIssues(db, picky, [{ issueId: ISSUE_A }]);
-    const any = await follower(office);
-    const bundleId = await bundleOf([roll.rollCall.id]);
-    const found = await voteRecipients(db, { bundleId, bodyKey: 'us-house' });
-    expect(found.map((each) => [each.userId, each.plan.rollCallCount, each.plan.issueIds])).toEqual(
-      [[any, 1, []]],
-    );
+    await follower(office);
+    // A load that brings only such votes tells nobody anything.
+    const alone = await bundleOf([roll.rollCall.id]);
+    expect(await voteRecipients(db, { bundleId: alone, bodyKey: 'us-house' })).toEqual([]);
+    // Beside a recorded vote it is neither named nor counted, though it is the newer one.
+    const recorded = await rollCallOf(body, '2027-02-27', ISSUE_A);
+    await votes(holder, recorded);
+    const both = await bundleOf([roll.rollCall.id, recorded.rollCall.id]);
+    const found = await voteRecipients(db, { bundleId: both, bodyKey: 'us-house' });
+    expect(found.map(({ plan }) => [plan.rollCallCount, plan.headlineRollCallId])).toEqual([
+      [1, recorded.rollCall.id],
+      [1, recorded.rollCall.id],
+    ]);
   });
 
   it('a held member vote, a held label, a measure with no title and a body shown off are left out', async () => {

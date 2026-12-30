@@ -3223,7 +3223,7 @@ describe('pipeline-results.yml', () => {
     ]);
     expect(monday.filters).toEqual([
       '[.modes[] | {state, mode}]',
-      '[.[] | select(.state == "ND" or .state == "AR")]',
+      '[.[] | select(.state == "ND")]',
     ]);
     expect(monday.output).toBe(
       `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
@@ -3254,7 +3254,7 @@ describe('pipeline-results.yml', () => {
     const all = runResultsPlan('workflow_dispatch', 'all', 'NC', '3-04');
     expect(all.filters).toEqual([
       '[.states[] | {state: ., mode: "weekly"}]',
-      '[.[] | select(.state == "ND" or .state == "AR")]',
+      '[.[] | select(.state == "ND")]',
     ]);
     expect(all.output).toBe(
       'run_results=true\nrun_money=true\nrun_history=false\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',
@@ -3646,7 +3646,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(planned.args.slice(0, 5)).toEqual(['run', 'pipeline', 'results', '--state', 'NC']);
     expect(planned.filters).toEqual([
       '[.states[] | {state: ., mode: "weekly"}]',
-      '[.[] | select(.state == "ND" or .state == "AR")]',
+      '[.[] | select(.state == "ND")]',
     ]);
     expect(planned.output).toBe(
       'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',

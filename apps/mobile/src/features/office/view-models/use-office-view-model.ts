@@ -1,14 +1,12 @@
 import { useMapStyle } from '../data/use-map-style';
 import type { OfficeDetail, PublicDeclarationView, TFunction } from '@citizenrun/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useRepostFlow } from '@/features/post/repost-entry';
-import { useBlockFlow, useReportFlow } from '@/features/safety';
 import type { ContactTarget } from '@/lib/contact-target';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
-import { openExploreOnOffice, publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
+import { openExploreOnOffice, publicPageUrl } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
@@ -17,7 +15,6 @@ import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useViewerPresence } from '@/lib/viewer';
 import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
-import { runStateFor } from '@/lib/view-models/run-state';
 import { links } from '@/platform/links';
 
 import { officeSignUpSubject } from '../components/office-page-loader';
@@ -33,16 +30,15 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { officeActionEvent, officeAt } from './office-answer';
+import { officeAt } from './office-answer';
 import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
-/** The page's own menu: Share alone; a declaration is reported from its row. */
+/** The page's own menu: Share alone. */
 function pageMenu(onShare: () => void): ItemMenu {
   return {
     onShare,
     onWhy: null,
     onHide: null,
-    onReport: null,
     onBlock: null,
     onRemoveTag: null,
     onDelete: null,
@@ -104,15 +100,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const mapStyle = useMapStyle(office.data?.outline != null && online);
 
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
-  // The feed item this page was opened from, if any: actions on the office report to it.
-  const feed = useFeedOriginReporter(`/office/${slug}`);
-  const reportFlow = useReportFlow();
-  const blockFlow = useBlockFlow();
-  const { report: reportFeed } = feed;
-  const onShared = useCallback(() => {
-    reportFeed('repost');
-  }, [reportFeed]);
-  const repostFlow = useRepostFlow({ onDone: onShared });
 
   // An open page changes at the closing minute and at each midnight there: what filing says, and Run.
   // It waits for no focus and no new answer.
@@ -143,31 +130,12 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     return true;
   };
 
-  /** Reports the action to the feed item the page was opened from, when it turns the action on. */
-  const reportAction = (action: 'follow' | 'bookmark' | 'run'): void => {
-    if (detail === undefined) {
-      return;
-    }
-    const event = officeActionEvent(action, {
-      following: detail.viewer.following,
-      bookmarked: detail.viewer.bookmarked,
-      runState: runStateFor(detail, true).runState,
-    });
-    if (event !== null) {
-      feed.report(event);
-    }
-  };
-
   const callbacks = {
     onRun: () => {
       if (detail !== undefined) {
         run(detail, {
           openPlan: true,
           subject: subjectOf(detail),
-          // A press only asks: the run is reported once the server has said yes.
-          onRan: () => {
-            reportAction('run');
-          },
         });
       }
     },
@@ -175,14 +143,12 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       if (signInFirst('follow_office') || detail === undefined) {
         return;
       }
-      reportAction('follow');
       toggles.setFollowing(detail, !detail.viewer.following);
     },
     onToggleBookmark: () => {
       if (signInFirst('bookmark_office') || detail === undefined) {
         return;
       }
-      reportAction('bookmark');
       toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
     },
     // A row offers the follow only to a signed-in viewer (buildCandidates).
@@ -212,14 +178,13 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       if (detail === undefined) {
         return null;
       }
-      // The office's image with its page link (D-541); the menu reports the share to the feed item.
+      // The office's image with its page link (D-541).
       const share = (): void => {
         if (
           openShare({
             type: 'office',
             key: detail.id,
             path: `/office/${detail.slug}`,
-            feedOrigin: feed.origin,
           })
         ) {
           return;
@@ -233,14 +198,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
             locale: getI18n().language,
           },
           {
-            feedOrigin: feed.origin,
             extras: {
-              onRepost: null,
-              onShareToFollowers: signedIn
-                ? () => {
-                    repostFlow.onOpen({ kind: 'office', officeId: detail.id });
-                  }
-                : null,
               sendInMessage: signedIn ? { type: 'office', office: detail } : null,
             },
           },
@@ -264,9 +222,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
         share,
         shareMenu,
         menu: pageMenu(share),
-        report: reportFlow,
-        block: blockFlow,
-        repostFlow: signedIn ? repostFlow : null,
       };
     },
     online,

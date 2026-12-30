@@ -29,8 +29,6 @@ import { RecordVotesScreenView } from '@/features/record/screens/record-votes-sc
 import { recordVotesReady } from '@/features/record/view-models/record-votes.fixtures';
 import { HowWeCountScreenView } from '@/features/method/screens/how-we-count-screen';
 import { howWeCountFull } from '@/features/method/view-models/how-we-count.fixtures';
-import { CreateScreenView } from '@/features/post/screens/create-screen';
-import { createDetails } from '@/features/post/view-models/create.fixtures';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 // The fetches of what the screens draw their loaded content with, held by the test: each waits
@@ -78,13 +76,13 @@ vi.mock('@/features/profile/components/own-profile-ready', async () => {
   await fetching.arrive('profile');
   return { ProfileReady: StandIn };
 });
-vi.mock('@/features/messages/components/inbox-ready', async () => {
+vi.mock('@/features/messages/screens/inbox-parts', async () => {
   await fetching.arrive('inbox');
-  return { ReadyBox: StandIn };
+  return { ReadyBox: StandIn, ConnectedListPane: Nothing, NewChat: Nothing };
 });
-vi.mock('@/features/messages/components/thread-ready', async () => {
+vi.mock('@/features/messages/screens/chat-parts', async () => {
   await fetching.arrive('thread');
-  return { ReadyThread: StandIn };
+  return { ReadyThread: StandIn, ReadyRoom: Nothing, GroupInfo: Nothing };
 });
 vi.mock('@/features/run/components/run-plan-ready', async () => {
   await fetching.arrive('run');
@@ -123,10 +121,6 @@ vi.mock('@/features/record/components/record-votes-page', async () => {
 vi.mock('@/features/method/components/method-page', async () => {
   await fetching.arrive('method');
   return { MethodPage: StandIn };
-});
-vi.mock('@/features/post/components/studio/create-studio', async () => {
-  await fetching.arrive('create');
-  return { CreateStudio: StandIn };
 });
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -203,11 +197,6 @@ const SCREENS: readonly { name: string; draw: () => ReactElement; retry: string 
     name: 'method',
     draw: () => <HowWeCountScreenView vm={howWeCountFull} />,
     retry: 'method.screen-retry',
-  },
-  {
-    name: 'create',
-    draw: () => <CreateScreenView vm={createDetails} />,
-    retry: 'post.studio-retry',
   },
 ];
 

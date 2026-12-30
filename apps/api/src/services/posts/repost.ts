@@ -1,4 +1,12 @@
-import { activeOffices, moderationFlags, offices, posts, users, visiblePost } from '@citizenrun/db';
+import {
+  activeOffices,
+  feedOpen,
+  moderationFlags,
+  offices,
+  posts,
+  users,
+  visiblePost,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
 import type { PostView, ShareType } from '@citizenrun/shared';
@@ -8,7 +16,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { gateText } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
 import { earlierShare } from '../shares/earlier-share.ts';
@@ -274,6 +282,7 @@ export async function repostPost(
   postId: string,
   note: string | null,
 ): Promise<RepostResult> {
+  requireFeedOpen('posting_paused');
   const now = deps.clock.now();
   const viewerId = viewer.userId;
   // 1. The post, as the viewer may see it: a block either way, a held or removed original behind a
@@ -358,6 +367,9 @@ export async function unrepostPost(
         await moveRepostCounters(tx, repost.id, -1);
       }
       await tx.delete(posts).where(eq(posts.id, repost.id));
+    } else if (!feedOpen()) {
+      // Without the feed nobody who has nothing to take back is told that the post is there.
+      throw new ApiError('not_found');
     }
     // 3. The original's count after the change.
     // index: posts primary key
@@ -376,6 +388,7 @@ export async function shareOffice(
   officeId: string,
   note: string | null,
 ): Promise<RepostResult> {
+  requireFeedOpen('posting_paused');
   const now = deps.clock.now();
   const viewerId = viewer.userId;
   // 1. The office, while it is active.

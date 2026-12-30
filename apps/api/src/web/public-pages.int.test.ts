@@ -7,8 +7,8 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
-  insertOfficeShare,
   insertOfficeholder,
+  insertOfficeShare,
   insertPerson,
   insertPost,
   insertPostMedia,
@@ -16,6 +16,7 @@ import {
   insertRepost,
   insertSuppression,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import {
@@ -36,6 +37,9 @@ import { escapeHtml, isSafeHref } from './escape.ts';
 import { officeImageMeta, personPreviewStatus } from './og.ts';
 import { pageContextOf } from './public-pages/context.ts';
 import type * as Summary from './public-pages/summary.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // The int:api half of TEST-public-pages (E-WEB-15 to E-WEB-18): every civic row is a factory row
 // with a `Fixture` jurisdiction, every user a `test_` handle at example.test.
@@ -1201,11 +1205,12 @@ describe('every page', () => {
     const author = await insertUser(db, {}, ctx());
     const post = await insertPost(db, { authorId: author.id }, ctx());
     const paths = [
-      '/',
+      '/explore',
       `/office/${office.slug}`,
       `/c/${person.slug}`,
       `/u/${author.handle ?? ''}`,
       `/p/${post.id}`,
+      '/sign-in',
     ];
     const deployed = (stores: Record<string, string>): Promise<TestApp> =>
       createTestApp({
@@ -1232,6 +1237,10 @@ describe('every page', () => {
       expect(await kept(apple, path), path).toEqual([true, false, true]);
       // The local stack, which has no domain, offers it to everyone.
       expect(await kept(testApp, path), path).toEqual([true, true, true]);
+    }
+    // The landing says it itself and starts at the top of the window: the app shows no bar over it.
+    for (const app of [none, apple, testApp]) {
+      expect(await kept(app, '/'), '/').toEqual([false, false, false]);
     }
   });
 

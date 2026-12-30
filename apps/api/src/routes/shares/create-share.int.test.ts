@@ -17,6 +17,7 @@ import {
   insertRecordOverride,
   insertResult,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   CreateShareResponseSchema,
@@ -58,6 +59,9 @@ import { signIn } from '../../testing/auth.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 import { pageTranslator } from '../../web/public-pages/context.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-SHR-01 and E-SHR-02 (D-1160): what may be shared, what a share says as the record changes, and
 // where a share is read.

@@ -1,13 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
-import type { FeedOrigin, FeedOriginEvent } from '@/lib/navigation';
+import { navigateTo, resetNavigationState } from '@/lib/navigation';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import type { ShareMenuItemId } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
-import type { PreparedShare, ShareOutcome, ShareRequest } from '@/platform/share';
+import type { PreparedShare, ShareRequest } from '@/platform/share';
 import { shareFake } from '@/test/platform/share';
 
 import { SHARE_IMAGE_WAIT_MS, useShareMenu } from './share-menu';
@@ -35,11 +34,6 @@ const OFFICE_REQUEST: ShareRequest = {
   url: 'https://example.test/office/zz-fixture-office',
   title: 'Fixture office',
   locale: 'en',
-};
-const ORIGIN: FeedOrigin = {
-  snapshotId: 'fixture-snapshot',
-  position: 3,
-  itemKey: 'office:fixture',
 };
 
 afterEach(() => {
@@ -371,76 +365,6 @@ describe('useShareMenu', () => {
     });
   });
 
-  it('a share event is reported for shared, copied and downloaded only', async () => {
-    shareFake.setCapabilities({
-      nativeSheetSupported: true,
-      copySupported: true,
-      downloadSupported: true,
-    });
-    const events: [FeedOrigin, FeedOriginEvent][] = [];
-    setFeedEventSink((origin, event) => {
-      events.push([origin, event]);
-    });
-    const cases: [ShareMenuItemId, ShareOutcome, number][] = [
-      ['shareImage', 'shared', 1],
-      ['shareLink', 'shared', 1],
-      ['copyLink', 'copied', 1],
-      ['downloadImage', 'downloaded', 1],
-      ['shareImage', 'cancelled', 0],
-      ['shareLink', 'unsupported', 0],
-      ['downloadImage', 'failed', 0],
-    ];
-    for (const [item, outcome, count] of cases) {
-      events.length = 0;
-      shareFake.scriptOutcome(item, outcome);
-      const hook = mount();
-      await act(async () => {
-        hook.result.current.open(OFFICE_REQUEST, { feedOrigin: ORIGIN });
-        await Promise.resolve();
-        await Promise.resolve();
-      });
-      await select(hook, item);
-      expect(events, `${item} ${outcome}`).toEqual(count === 0 ? [] : [[ORIGIN, 'share']]);
-      hook.unmount();
-    }
-
-    // Without an origin nothing is reported.
-    events.length = 0;
-    shareFake.scriptOutcome('shareLink', 'shared');
-    const hook = mount();
-    await openMenu(hook, OFFICE_REQUEST);
-    await select(hook, 'shareLink');
-    expect(events).toEqual([]);
-  });
-
-  it('drops a successful share when the tracker stops and restarts', async () => {
-    const sink = vi.fn();
-    const stop = setFeedEventSink(sink);
-    const hook = mount();
-    await act(async () => {
-      hook.result.current.open(POST_REQUEST, { feedOrigin: ORIGIN });
-      await Promise.resolve();
-    });
-    let finish = () => {};
-    vi.spyOn(share, 'shareLink').mockReturnValue(
-      new Promise<ShareOutcome>((resolve) => {
-        finish = () => {
-          resolve('shared');
-        };
-      }),
-    );
-    await select(hook, 'shareLink');
-    hook.unmount();
-    stop();
-    const unregister = setFeedEventSink(sink);
-    await act(async () => {
-      finish();
-      await Promise.resolve();
-    });
-    unregister();
-    expect(sink).not.toHaveBeenCalled();
-  });
-
   it('closing releases both prepared shares', async () => {
     const prepare = vi.spyOn(share, 'prepare');
     const release = vi.spyOn(share, 'release');
@@ -481,18 +405,12 @@ describe('useShareMenu', () => {
 
   describe('the extra items', () => {
     const POST = fixturePost();
-    const NO_EXTRAS: ShareMenuExtras = {
-      onRepost: null,
-      onShareToFollowers: null,
-      sendInMessage: null,
-    };
+    const MESSAGE = { type: 'post', post: POST } as const;
+    const NO_EXTRAS: ShareMenuExtras = { sendInMessage: null };
 
     async function openWith(hook: Hook, extras?: ShareMenuExtras): Promise<void> {
       await act(async () => {
-        hook.result.current.open(POST_REQUEST, {
-          feedOrigin: ORIGIN,
-          ...(extras === undefined ? {} : { extras }),
-        });
+        hook.result.current.open(POST_REQUEST, extras === undefined ? {} : { extras });
         await Promise.resolve();
       });
     }
@@ -518,75 +436,32 @@ describe('useShareMenu', () => {
       expect(hook.result.current.vm.extraItems).toEqual([]);
     });
 
-    it('selecting Repost closes the menu, releases the prepared shares and calls onRepost', async () => {
+    it('selecting Send in a message closes the menu, lets go of what was prepared, hands the item over and opens the picker', async () => {
       const prepare = vi.spyOn(share, 'prepare');
       const release = vi.spyOn(share, 'release');
       const order: string[] = [];
       release.mockImplementation(() => {
         order.push('release');
       });
-      const onRepost = vi.fn(() => {
-        order.push('repost');
+      vi.mocked(navigateTo).mockImplementationOnce(() => {
+        order.push('picker');
       });
       const hook = mount();
-      await openWith(hook, { ...NO_EXTRAS, onRepost, sendInMessage: { type: 'post', post: POST } });
-      expect(hook.result.current.vm.extraItems.map((each) => each.id)).toEqual([
-        'repost',
-        'sendInMessage',
-      ]);
-
-      selectExtra(hook, 'repost');
-      expect(hook.result.current.vm.open).toBe(false);
-      expect(hook.result.current.vm.extraItems).toEqual([]);
-      expect(onRepost).toHaveBeenCalledTimes(1);
-      // The menu let go of what it prepared before the dialog opened.
-      expect(order).toEqual(['release', 'repost']);
-      expect(releasedIds(release)).toEqual(await madeBy(prepare));
-      expect(navigateTo).not.toHaveBeenCalled();
-    });
-
-    it('selecting Share with your followers calls onShareToFollowers', async () => {
-      const onShareToFollowers = vi.fn();
-      const hook = mount();
-      await openWith(hook, { ...NO_EXTRAS, onShareToFollowers });
-      selectExtra(hook, 'shareToFollowers');
-      expect(onShareToFollowers).toHaveBeenCalledTimes(1);
-      expect(hook.result.current.vm.open).toBe(false);
-    });
-
-    it('selecting Send in a message hands the item over and opens the picker', async () => {
-      const item = { type: 'post', post: POST } as const;
-      const hook = mount();
-      await openWith(hook, { ...NO_EXTRAS, sendInMessage: item });
+      await openWith(hook, { sendInMessage: MESSAGE });
+      expect(hook.result.current.vm.extraItems.map((each) => each.id)).toEqual(['sendInMessage']);
       selectExtra(hook, 'sendInMessage');
       expect(hook.result.current.vm.open).toBe(false);
-      expect(peekPendingShare()).toBe(item);
+      expect(hook.result.current.vm.extraItems).toEqual([]);
+      expect(order).toEqual(['release', 'picker']);
+      expect(releasedIds(release)).toEqual(await madeBy(prepare));
+      expect(peekPendingShare()).toBe(MESSAGE);
       expect(navigateTo).toHaveBeenCalledTimes(1);
-      expect(navigateTo).toHaveBeenCalledWith('/messages?share=1');
-    });
-
-    it('the extras report no share event', async () => {
-      const events: [FeedOrigin, FeedOriginEvent][] = [];
-      setFeedEventSink((origin, event) => {
-        events.push([origin, event]);
-      });
-      const hook = mount();
-      const extras: ShareMenuExtras = {
-        onRepost: vi.fn(),
-        onShareToFollowers: vi.fn(),
-        sendInMessage: { type: 'post', post: POST },
-      };
-      for (const id of ['repost', 'shareToFollowers', 'sendInMessage']) {
-        await openWith(hook, extras);
-        selectExtra(hook, id);
-      }
-      expect(events).toEqual([]);
+      expect(navigateTo).toHaveBeenCalledWith('/chats?share=1');
     });
 
     it('an extra item does nothing once the menu has closed', async () => {
-      const onRepost = vi.fn();
       const hook = mount();
-      await openWith(hook, { ...NO_EXTRAS, onRepost });
+      await openWith(hook, { sendInMessage: MESSAGE });
       const stale = hook.result.current.vm.extraItems[0];
       act(() => {
         hook.result.current.vm.onClose();
@@ -594,7 +469,7 @@ describe('useShareMenu', () => {
       act(() => {
         stale?.onSelect();
       });
-      expect(onRepost).not.toHaveBeenCalled();
+      expect(navigateTo).not.toHaveBeenCalled();
     });
   });
 });

@@ -7,7 +7,7 @@ const press = (): void => undefined;
 
 export const STATES = {
   default: {
-    text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
+    text: 'Deadline alerts and one-tap calendar are in the app.',
     buttonLabel: 'Get the app',
     onGetApp: press,
     onClose: press,
@@ -15,7 +15,7 @@ export const STATES = {
   },
   // A line no narrow window holds: it ends in an ellipsis before the button.
   longText: {
-    text: 'Deadline alerts for every office you follow, the camera, video, messages and one-tap calendar are all in the app, and it is free to download.',
+    text: 'Deadline alerts for every office you follow, messages and one-tap calendar are all in the app, and it is free to download and to use.',
     buttonLabel: 'Get the app',
     onGetApp: press,
     onClose: press,

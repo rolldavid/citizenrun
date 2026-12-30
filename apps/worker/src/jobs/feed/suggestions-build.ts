@@ -1,4 +1,4 @@
-import { buildSuggestionsFor } from '@citizenrun/db';
+import { buildSuggestionsFor, feedOpen } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -28,13 +28,18 @@ async function activeViewers(db: Db, afterId: string | null): Promise<string[]> 
 
 /**
  * J-suggestions.build: replaces the suggestions of every active user from public signals only
- * (INV-47), 500 viewers per transaction, in id order.
+ * (INV-47), 500 viewers per transaction, in id order. Only the feed reads them, so it rests while
+ * the feed is not part of the app: the schedule goes on and each run ends at once.
  */
 export const suggestionsBuildJob: JobDefinition<'suggestions.build'> = {
   name: 'suggestions.build',
   queue: QUEUE_OPTIONS['suggestions.build'].queue,
   work: QUEUE_OPTIONS['suggestions.build'].work,
   async handle(_payload, ctx) {
+    if (!feedOpen()) {
+      ctx.log.info('suggestions.build.skipped', { reason: 'feed_closed' });
+      return;
+    }
     let viewers = 0;
     let rows = 0;
     let afterId: string | null = null;

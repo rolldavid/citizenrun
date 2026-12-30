@@ -5,6 +5,7 @@ import './match-media';
 
 import {
   loadCalendarWords,
+  loadMessageCatalogs,
   loadOfficePageWords,
   loadRecordCatalogs,
   loadShareCatalogs,
@@ -25,8 +26,14 @@ import { resetSharing } from './shares';
 vi.mock('@/platform/session', () => import('./platform/session'));
 vi.mock('@/platform/map', () => import('./platform/map'));
 vi.mock('@/platform/upload', () => import('./platform/upload'));
-vi.mock('@/platform/slide-image', () => import('./platform/slide-image'));
 vi.mock('@/platform/push', () => import('./platform/push'));
+// The fake is a phone's push, so the root layout wires it as a phone does.
+vi.mock('@/platform/push/wiring', () => import('@/lib/push-wiring'));
+vi.mock(
+  '@/platform/links/side-navigation',
+  () => import('@/platform/links/side-navigation.native'),
+);
+vi.mock('@/platform/links/window-ready', () => import('@/platform/links/window-ready.native'));
 vi.mock('@/platform/share', () => import('./platform/share'));
 vi.mock('@/platform/location', () => import('./platform/location'));
 vi.mock('@/platform/haptics', () => import('./platform/haptics'));
@@ -64,14 +71,15 @@ vi.mock('expo-router', async () => {
   };
 });
 
-// The record, funding and method catalogs and the words of shared things, of the phone's calendar and
-// of the office page's parts load on demand in the app; here they are loaded before any test file
-// runs, so every i18next instance a test makes, the app's included, holds them.
+// The record, funding and method catalogs and the words of shared things, of the phone's calendar,
+// of the office page's parts and of an open chat load on demand in the app; here they are loaded
+// before any test file runs, so every i18next instance a test makes, the app's included, holds them.
 await Promise.all([
   loadRecordCatalogs(),
   loadShareCatalogs(),
   loadCalendarWords(),
   loadOfficePageWords(),
+  loadMessageCatalogs(),
 ]);
 
 resetSharing();

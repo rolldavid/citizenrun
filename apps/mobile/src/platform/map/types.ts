@@ -144,6 +144,11 @@ export type MapSurfaceProps = {
    */
   onMoveStart?: () => void;
   /**
+   * The person's hand is on the map, said as it comes: a finger, a button of the pointer, the wheel, or
+   * a key other than Tab. Never of a move the caller makes.
+   */
+  onTouched?: () => void;
+  /**
    * One finger, or the pointer, drags the map: how far it has gone since the drag began, in points,
    * first with 0 and 0. Said also where the map holds the camera and does not follow. Not of a pinch.
    */
@@ -225,6 +230,8 @@ export interface MapModule {
    *  phones, where it means only that nothing is showing: their library reports no failed tile, and on
    *  Android a map that is paused or off the window answers an empty list. */
   readonly knowsEmptyViews: boolean;
-  /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
+  /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening; in a window too narrow to
+   *  hold a map beside a list only once the page is quiet, and only where the browser says that the connection is
+   *  fast. Phones: resolves at once. */
   preload(): Promise<void>;
 }

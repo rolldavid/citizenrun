@@ -1,5 +1,6 @@
-import { BRAND, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
+import { BRAND, CandidacyNewsSchema, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { renderGroupActivePush } from './chats.ts';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
 
@@ -640,6 +641,23 @@ describe('renderPush, social types', () => {
     );
   });
 
+  it('a sanction in a chat names the address to write to, and not the chat', () => {
+    const cases = [
+      ['chat_removed', 'You can no longer take part in one of your chats.'],
+      ['chat_read_only', 'You can no longer write in one of your chats.'],
+    ] as const;
+    for (const [kind, sentence] of cases) {
+      const row = notice(kind, 'room');
+      expect(renderPush([row], { ...ctx, supportEmail: SUPPORT })).toMatchObject({
+        title: null,
+        body: `${sentence} To appeal, email ${SUPPORT}.`,
+        data: { url: '/activity', nid: row.id, t: 'account_notice' },
+        collapseId: `n:account:${kind}`,
+      });
+      expect(() => renderPush([row], { ...ctx, supportEmail: null })).toThrow(RangeError);
+    }
+  });
+
   it('a suspension is never rendered without the support address', () => {
     expect(() => renderPush([notice('suspended', 'user', 'spam')], ctx)).toThrow(RangeError);
     expect(() =>
@@ -683,8 +701,10 @@ describe('renderPush, filings', () => {
       id: rowId(),
       office,
       personSlug: 'fixture-filer-0a1b2c3d',
+      personName: 'Fixture Filer',
       declared: true,
       generic: false,
+      byOffice: true,
       ...overrides,
     };
   }
@@ -699,10 +719,10 @@ describe('renderPush, filings', () => {
     };
   }
 
-  it('one new filing names the office and opens the person page', () => {
+  it('one new filing names the person and the office and opens the person page', () => {
     const row = filing();
     const push = renderPush([row], ctx);
-    expect(push.body).toBe('Someone filed for Fixture County Treasurer.');
+    expect(push.body).toBe('Fixture Filer filed for Fixture County Treasurer.');
     expect(push.title).toBeNull();
     expect(push.data).toEqual({ url: '/c/fixture-filer-0a1b2c3d', nid: row.id, t: 'new_filing' });
     expect(push).toMatchObject({
@@ -723,10 +743,15 @@ describe('renderPush, filings', () => {
 
   it('new filings of several offices are summed up', () => {
     expect(renderPush([filing(), filing(CLERK)], ctx).body).toBe(
-      '2 new filings in offices you follow.',
+      '2 new filings in races you follow.',
     );
     expect(renderPush([filing(), filing(CLERK), filing()], ctx).body).toBe(
-      '3 new filings in offices you follow.',
+      '3 new filings in races you follow.',
+    );
+    // Only people are followed: no word of a race the reader never followed.
+    const alone = { byOffice: false };
+    expect(renderPush([filing(TREASURER, alone), filing(CLERK, alone)], ctx).body).toBe(
+      '2 new filings by candidates you follow.',
     );
   });
 
@@ -735,7 +760,7 @@ describe('renderPush, filings', () => {
       '1 person filed for Fixture Office.',
     );
     expect(t('notifications:newFiling.pushMany', { count: 1 })).toBe(
-      '1 new filing in offices you follow.',
+      '1 new filing in races you follow.',
     );
   });
 
@@ -745,6 +770,7 @@ describe('renderPush, filings', () => {
     expect(push.data.url).toBe('/profile');
     expect(strings(push)).not.toContain('Fixture County Treasurer');
     expect(strings(push)).not.toContain('fixture-filer');
+    expect(strings(push)).not.toContain('Fixture Filer');
   });
 
   it('a new filing after a private run says nothing of running, also beside other rows', () => {
@@ -790,6 +816,84 @@ describe('renderPush, filings', () => {
   });
 });
 
+describe('renderPush, changes of a candidacy', () => {
+  function change(
+    overrides: Partial<Extract<PushRow, { type: 'candidacy_changed' }>> = {},
+  ): Extract<PushRow, { type: 'candidacy_changed' }> {
+    return {
+      type: 'candidacy_changed',
+      id: rowId(),
+      office: TREASURER,
+      personSlug: 'fixture-filer-0a1b2c3d',
+      personName: 'Fixture Filer',
+      news: 'withdrawn',
+      declared: false,
+      generic: false,
+      byOffice: false,
+      ...overrides,
+    };
+  }
+
+  it('each news has its one sentence', () => {
+    const says = {
+      qualified: 'Fixture Filer qualified as a candidate for Fixture County Treasurer.',
+      on_ballot: 'Fixture Filer is on the ballot for Fixture County Treasurer.',
+      advanced: 'Fixture Filer advanced in the race for Fixture County Treasurer.',
+      withdrawn: 'Fixture Filer is no longer running for Fixture County Treasurer.',
+      disqualified: 'Fixture Filer was disqualified from the race for Fixture County Treasurer.',
+      again: 'Fixture Filer is a candidate for Fixture County Treasurer again.',
+    } as const;
+    for (const news of CandidacyNewsSchema.options) {
+      expect(renderPush([change({ news })], ctx).body, news).toBe(says[news]);
+    }
+  });
+
+  it('opens the person page, and its replace key names neither the office nor the person', () => {
+    const row = change();
+    const push = renderPush([row], ctx);
+    expect(push.title).toBeNull();
+    expect(push.data).toEqual({
+      url: '/c/fixture-filer-0a1b2c3d',
+      nid: row.id,
+      t: 'candidacy_changed',
+    });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: 'n:candidacy_changed',
+    });
+  });
+
+  it('several are counted, by the race whenever an office is among them', () => {
+    const push = renderPush([change(), change({ office: CLERK }), change()], ctx);
+    expect(push.body).toBe('3 updates about candidates you follow.');
+    expect(push.data.url).toBe('/activity');
+    expect(renderPush([change(), change({ byOffice: true })], ctx).body).toBe(
+      '2 updates in races you follow.',
+    );
+  });
+
+  it('a change in the race of a private run is nameless, also beside other rows', () => {
+    const nameless = { byOffice: true, declared: true, generic: true };
+    for (const rows of [
+      [change(nameless)],
+      [change({ office: CLERK }), change(nameless)],
+      [change(nameless), change(nameless)],
+    ]) {
+      const push = renderPush(rows, ctx);
+      expect(push.body).toBe("A candidate's status changed for an office you're running for.");
+      expect(push.data.url).toBe('/profile');
+      for (const word of ['Fixture', 'fixture', 'no longer', TREASURER.id, CLERK.id]) {
+        expect(strings(push)).not.toContain(word);
+      }
+    }
+    expect(renderPush([change({ ...nameless, declared: false })], ctx).body).toBe(
+      "A candidate's status changed for one of your offices.",
+    );
+  });
+});
+
 describe('renderPush, registrations, votes and money', () => {
   const PERSON_A = '0190a000-0000-7000-8000-0000000000d1';
   const PERSON_B = '0190a000-0000-7000-8000-0000000000d2';
@@ -828,7 +932,6 @@ describe('renderPush, registrations, votes and money', () => {
       issueNames: [],
       vote: {
         option: 'yes',
-        voteBasis: 'named',
         measureIdentifier: 'H.R. 12',
         measureTitle: 'Fixture Measure Act',
       },
@@ -943,13 +1046,6 @@ describe('renderPush, registrations, votes and money', () => {
     }
   });
 
-  it('a vote worked out from the result says so first, and is never called recorded', () => {
-    const vote = { ...voteRow().vote, voteBasis: 'tally_derived' as const };
-    expect(renderPush([voteRow({ vote })], ctx).body).toBe(
-      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
-    );
-  });
-
   it('several votes carry the headline vote and their number, with the issues when chosen, and no day', () => {
     expect(renderPush([voteRow({ rollCallCount: 4 })], ctx).body).toBe(
       'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 more new votes.',
@@ -1032,7 +1128,7 @@ describe('renderPush, registrations, votes and money', () => {
     const runoff = { ...row, id: rowId(), electionDate: '2026-12-01' };
     expect(renderPush([runoff, row], ctx).body).toContain('The Dec 1, 2026 election');
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
-    expect(both.body).toBe('Certified results for 2 offices you follow.');
+    expect(both.body).toBe('Certified results for 2 offices.');
     expect(strings(both)).not.toContain('Fixture County');
   });
 
@@ -1062,7 +1158,7 @@ describe('renderPush, registrations, votes and money', () => {
       'Fixture Holder and 1 more person, Fixture County Treasurer.',
     );
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
-    expect(both.body).toContain('2 offices you follow');
+    expect(both.body).toContain('2 offices');
     expect(strings(both)).not.toContain('Fixture Holder');
   });
 
@@ -1076,7 +1172,7 @@ describe('renderPush, registrations, votes and money', () => {
       summary,
     } as const;
     const push = renderPush([many], ctx);
-    expect(push.body).toBe('Certified results for 12 offices you follow.');
+    expect(push.body).toBe('Certified results for 12 offices.');
     expect(push.data.url).toBe('/activity');
     // One of the many may be an office of a private run: the push holds none of their ids.
     expect(push.collapseId).toBe(`n:result_certified:${many.id}`);
@@ -1099,7 +1195,7 @@ describe('renderPush, registrations, votes and money', () => {
       ],
       ctx,
     );
-    expect(holders.body).toBe('New people in 12 offices you follow.');
+    expect(holders.body).toBe('New people in 12 offices.');
     expect(strings(holders)).not.toContain('Fixture');
     expect(strings(holders)).not.toContain(TREASURER.id);
   });
@@ -1133,7 +1229,7 @@ describe('renderPush, registrations, votes and money', () => {
 
   it('money for several people is summed up; the plural forms read from the catalog', () => {
     expect(renderPush([moneyRow(), moneyRow({ personId: PERSON_B })], ctx).body).toBe(
-      'New campaign money reports for 2 people in races you follow.',
+      'New campaign money reports for 2 people.',
     );
     expect(renderPush([moneyRow(), moneyRow({ office: CLERK })], ctx).body).toContain('has raised');
   });
@@ -1293,5 +1389,111 @@ describe('renderPush, candidates', () => {
       expect(Object.keys(push.data).sort()).toEqual(['nid', 't', 'url']);
       expect(push.title).toBeNull();
     }
+  });
+});
+
+describe('renderPush, chats', () => {
+  const ROOM = '018f0000-0000-7000-8000-0000000000a1';
+  const OTHER_ROOM = '018f0000-0000-7000-8000-0000000000a2';
+  const INVITATION = '018f0000-0000-7000-8000-0000000000a3';
+
+  const IN_ROOM = { kind: 'discussion', id: ROOM, name: 'Fixture Seat', secret: false } as const;
+  const NAMELESS = { ...IN_ROOM, name: null };
+
+  function reply(
+    actor: string,
+    overrides: Partial<Extract<PushRow, { type: 'room_reply' }>> = {},
+  ): Extract<PushRow, { type: 'room_reply' }> {
+    return {
+      type: 'room_reply',
+      id: rowId(),
+      actorId: actor,
+      actorHandle: actor,
+      room: IN_ROOM,
+      ...overrides,
+    };
+  }
+
+  it('an invitation names the group only when it has its name', () => {
+    const row = {
+      type: 'group_invited',
+      id: rowId(),
+      actorId: 'test_a',
+      actorHandle: 'test_a',
+      invitationId: INVITATION,
+      groupName: 'Fixture canvassers',
+    } as const;
+    const push = renderPush([row], ctx);
+    expect(push).toEqual({
+      title: null,
+      body: '@test_a invited you to Fixture canvassers.',
+      data: { url: '/chats/requests', nid: row.id, t: 'group_invited' },
+      ttl: 86_400,
+      priority: 'normal',
+      collapseId: `n:invited:${INVITATION}`,
+      channelId: 'messages',
+      sound: 'default',
+    });
+    const nameless = renderPush([{ ...row, groupName: null }], ctx);
+    expect(nameless.body).toBe('@test_a invited you to a group chat.');
+    expect(strings(nameless)).not.toContain('Fixture');
+  });
+
+  it('answers in one room name who wrote last and count the others', () => {
+    const cases: [PushRow[], string][] = [
+      [[reply('test_a')], '@test_a replied to you in Fixture Seat.'],
+      [[reply('test_a'), reply('test_a')], '@test_a replied to you in Fixture Seat.'],
+      [
+        [reply('test_a'), reply('test_b')],
+        '@test_a and 1 other person replied to you in Fixture Seat.',
+      ],
+      [
+        [reply('test_a'), reply('test_b'), reply('test_c')],
+        '@test_a and 2 other people replied to you in Fixture Seat.',
+      ],
+      [[reply('test_a', { room: NAMELESS })], '@test_a replied to you in a chat.'],
+      [
+        [reply('test_a', { room: NAMELESS }), reply('test_b', { room: NAMELESS })],
+        '@test_a and 1 other person replied to you in a chat.',
+      ],
+    ];
+    for (const [rows, body] of cases) {
+      const push = renderPush(rows, ctx);
+      expect(push.body).toBe(body);
+      expect(push.data.url).toBe(`/chats/discussion/${ROOM}`);
+      expect(push.collapseId).toBe('n:room_reply');
+    }
+  });
+
+  it('answers in several rooms are counted by room and open the list', () => {
+    const push = renderPush(
+      [reply('test_a'), reply('test_b', { room: { ...IN_ROOM, id: OTHER_ROOM } })],
+      ctx,
+    );
+    expect(push.body).toBe('New replies to you in 2 chats.');
+    expect(push.data.url).toBe('/chats');
+    expect(strings(push)).not.toContain('test_a');
+  });
+
+  it('the discussion of an office somebody runs for in private is not linked either', () => {
+    const push = renderPush([reply('test_a', { room: { ...NAMELESS, secret: true } })], ctx);
+    expect(push.data.url).toBe('/chats');
+    expect(strings(push)).not.toContain(ROOM);
+  });
+
+  it('something new in a group says neither what nor by whom', () => {
+    expect(renderGroupActivePush({ roomId: ROOM, name: 'Fixture canvassers' }, ctx.t)).toEqual({
+      title: null,
+      body: 'New messages in Fixture canvassers.',
+      data: { url: `/chats/group/${ROOM}`, nid: null, t: 'group_active' },
+      ttl: 3_600,
+      priority: 'high',
+      collapseId: `g:${ROOM}`,
+      channelId: 'messages',
+      sound: 'default',
+    });
+    expect(renderGroupActivePush({ roomId: ROOM, name: null }, ctx.t).body).toBe(
+      'New messages in a group chat.',
+    );
   });
 });

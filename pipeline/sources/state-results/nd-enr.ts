@@ -19,7 +19,13 @@ import { choiceRole } from './aggregate.ts';
 import type { HistorySource } from './history.ts';
 import { ndArea, ndContestElectionLabel, ndElectionLabel } from './nd.ts';
 import { ContestAccumulator, decodeText, sortTallies } from './read.ts';
-import { ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
+import {
+  EXPORT_MAX_BYTES,
+  ExportSidecarSchema,
+  exportKey,
+  storedFileName,
+  verifiedAtOf,
+} from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
@@ -59,6 +65,12 @@ export const ND_ENR_JSON_CONTROL = 'Download as JSON';
 export function ndEnrPageUrl(date: string): string | null {
   if (!Object.hasOwn(ND_ENR_ELECTIONS, date)) return null;
   return `https://${SITE_HOST}/#election=${ND_ENR_ELECTIONS[date] ?? ''}`;
+}
+
+/** The direct JSON export URL for a North Dakota election; null for an unrecorded date. */
+export function ndEnrDownloadUrl(date: string): string | null {
+  if (!Object.hasOwn(ND_ENR_ELECTIONS, date)) return null;
+  return `https://${SITE_HOST}/results/north-dakota/${ND_ENR_ELECTIONS[date] ?? ''}/FullDataFile.json`;
 }
 
 export type TallyEnrChoice = {
@@ -331,6 +343,26 @@ function sha256Of(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+function hostOfUrl(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+async function markExportVerifiedToday(ctx: RunContext, previous: StoredExport): Promise<void> {
+  const sidecarKey = `${previous.objectKey}.json`;
+  const existing = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
+  if (existing !== null) {
+    await ctx.bucket.putJson(
+      sidecarKey,
+      { ...existing, verified_at: ctx.now.toISOString() },
+      ExportSidecarSchema,
+    );
+  }
+}
+
 /** The export pressed in the session; a refusal or a failed press is a ResultsFetchError. */
 async function pressExport(
   ctx: RunContext,
@@ -339,12 +371,13 @@ async function pressExport(
   pageUrl: string,
   presses: readonly string[],
 ): Promise<Uint8Array> {
+  const pageHost = hostOfUrl(pageUrl);
   let session: NdEnrSession;
   try {
     session = await deps.openSession(ctx);
   } catch (error) {
     if (error instanceof ResultsFetchError || error instanceof ForbiddenHostError) throw error;
-    throw new ResultsFetchError(source.id, 'browser_unavailable');
+    throw new ResultsFetchError(source.id, 'browser_unavailable', pageHost);
   }
   try {
     const result = await session.exportAfterChoices({
@@ -357,7 +390,7 @@ async function pressExport(
     return result.bytes;
   } catch (error) {
     if (error instanceof BrowserExportError) {
-      throw new ResultsFetchError(source.id, `${error.result}:${error.reason}`);
+      throw new ResultsFetchError(source.id, `${error.result}:${error.reason}`, pageHost);
     }
     throw error;
   } finally {
@@ -366,9 +399,14 @@ async function pressExport(
 }
 
 /**
- * Fetches one Tally ENR full-election JSON export inside a browser session, verifies that the
- * downloaded payload belongs to `input.electionId`, and stores it if changed. Returns null when
- * the run has no browser or when the bytes match `input.previous`.
+ * Fetches one Tally ENR full-election JSON export:
+ * 1. Respects the once-per-day cap: when `input.previous` was already fetched or verified on
+ *    `ctx.today`, returns `null` without making another request.
+ * 2. When `input.downloadUrl` is provided, requests it first via `ctx.fetcher.download` (200 MB
+ *    streaming limit, never the 20 MB page class) with conditional validators, keeping the stored
+ *    copy when its SHA-256 hash has not changed.
+ * 3. Falls back to a browser session ONLY when the direct download fails (or no `downloadUrl` is
+ *    supplied) and `deps.hasBrowser(ctx)` is true.
  */
 export async function fetchTallyEnrExport(
   ctx: RunContext,
@@ -378,11 +416,141 @@ export async function fetchTallyEnrExport(
     readonly date: string;
     readonly electionId: string;
     readonly pageUrl: string;
+    readonly downloadUrl?: string | null;
     readonly previous: StoredExport | null;
     readonly presses?: readonly string[];
   },
 ): Promise<StoredExport | null> {
-  if (!deps.hasBrowser(ctx)) return null;
+  // Ask for the file once a day at most and keep the stored copy when unchanged.
+  if (input.previous !== null && verifiedAtOf(input.previous).slice(0, 10) >= ctx.today) {
+    return null;
+  }
+
+  let directFailure: {
+    readonly reason: string;
+    readonly host: string | null;
+    readonly notFound?: boolean;
+  } | null = null;
+  const downloadUrl = input.downloadUrl ?? null;
+  if (downloadUrl !== null && downloadUrl !== '') {
+    const downloadHost = hostOfUrl(downloadUrl);
+    const key = exportKey(
+      source,
+      input.date,
+      ctx.today,
+      storedFileName(`full-election-${input.date}.json`),
+    );
+    const sameUrlPrevious =
+      input.previous !== null && input.previous.url === downloadUrl ? input.previous : null;
+    const result = await ctx.fetcher.download(
+      {
+        url: downloadUrl,
+        class: 'adapter',
+        state: source.state,
+        maxBytes: EXPORT_MAX_BYTES,
+        ...(sameUrlPrevious === null
+          ? {}
+          : {
+              conditional: {
+                etag: sameUrlPrevious.etag,
+                lastModified: sameUrlPrevious.lastModified,
+              },
+            }),
+      },
+      key,
+    );
+    switch (result.kind) {
+      case 'not_modified':
+        if (input.previous !== null) {
+          await markExportVerifiedToday(ctx, input.previous);
+        }
+        return null;
+      case 'ok': {
+        const bytes = await ctx.bucket.getBytes(key);
+        let parsedElectionId: string | null = null;
+        if (bytes !== null) {
+          try {
+            parsedElectionId = readTallyEnrJson(bytes, source.id).electionId;
+          } catch (error) {
+            if (!(error instanceof ResultsFormatError)) throw error;
+          }
+        }
+        if (parsedElectionId === null) {
+          directFailure = { reason: 'not_an_export', host: downloadHost };
+        } else if (parsedElectionId !== input.electionId) {
+          directFailure = { reason: 'election_not_on_page', host: downloadHost };
+        } else {
+          if (input.previous !== null && input.previous.sha256 === result.sha256) {
+            await markExportVerifiedToday(ctx, input.previous);
+            return null;
+          }
+          const fetchedAt = ctx.now.toISOString();
+          await ctx.bucket.putJson(
+            `${key}.json`,
+            {
+              url: downloadUrl,
+              fetched_at: fetchedAt,
+              sha256: result.sha256,
+              etag: result.etag,
+              last_modified: result.lastModified,
+              bytes: result.bytes,
+            },
+            ExportSidecarSchema,
+          );
+          return {
+            date: input.date,
+            objectKey: key,
+            url: downloadUrl,
+            sha256: result.sha256,
+            etag: result.etag,
+            lastModified: result.lastModified,
+            fetchedAt,
+          };
+        }
+        break;
+      }
+      case 'error':
+        directFailure = {
+          reason: result.reason,
+          host: downloadHost,
+          ...(result.status === 404 ? { notFound: true } : {}),
+        };
+        break;
+      case 'disallowed':
+        directFailure = { reason: result.reason, host: downloadHost };
+        break;
+      case 'challenge':
+        directFailure = { reason: 'challenge', host: downloadHost };
+        break;
+    }
+  }
+
+  if (!deps.hasBrowser(ctx)) {
+    if (directFailure !== null) {
+      if (directFailure.notFound === true) return null;
+      if (directFailure.reason === 'needs_browser') {
+        ctx.log.warn('results_export.no_browser', {
+          state: source.state,
+          source: source.id,
+          election_date: input.date,
+          reason: 'no_browser',
+          host: directFailure.host ?? hostOfUrl(input.pageUrl),
+        });
+        return null;
+      }
+      throw new ResultsFetchError(source.id, directFailure.reason, directFailure.host);
+    }
+    ctx.log.warn('results_export.no_browser', {
+      state: source.state,
+      source: source.id,
+      election_date: input.date,
+      reason: 'no_browser',
+      host: hostOfUrl(input.pageUrl),
+    });
+    return null;
+  }
+
+  const pageHost = hostOfUrl(input.pageUrl);
   const presses = input.presses ?? [ND_ENR_DECLINE_COOKIES, ND_ENR_MENU, ND_ENR_FULL_ELECTION];
   const bytes = await pressExport(ctx, source, deps, input.pageUrl, presses);
   // The site shows its default election for an id it does not know: the file must be the one asked for.
@@ -391,20 +559,17 @@ export async function fetchTallyEnrExport(
     electionId = readTallyEnrJson(bytes, source.id).electionId;
   } catch (error) {
     if (error instanceof ResultsFormatError) {
-      throw new ResultsFetchError(source.id, 'not_an_export');
+      throw new ResultsFetchError(source.id, 'not_an_export', pageHost);
     }
     throw error;
   }
   if (electionId !== input.electionId) {
-    throw new ResultsFetchError(source.id, 'election_not_on_page');
+    throw new ResultsFetchError(source.id, 'election_not_on_page', pageHost);
   }
   const sha256 = sha256Of(bytes);
   // A download has no validators: an unchanged answer is not stored again.
-  if (
-    input.previous !== null &&
-    input.previous.sha256 === sha256 &&
-    input.previous.url === input.pageUrl
-  ) {
+  if (input.previous !== null && input.previous.sha256 === sha256) {
+    await markExportVerifiedToday(ctx, input.previous);
     return null;
   }
   const key = exportKey(
@@ -460,9 +625,16 @@ export function createNdEnrResults(deps: NdEnrDeps): HistorySource {
       previous: StoredExport | null,
     ): Promise<StoredExport | null> {
       const pageUrl = ndEnrPageUrl(date);
+      const downloadUrl = ndEnrDownloadUrl(date);
       const electionId = ND_ENR_ELECTIONS[date];
       if (pageUrl === null || electionId === undefined) return null;
-      return fetchTallyEnrExport(ctx, source, deps, { date, electionId, pageUrl, previous });
+      return fetchTallyEnrExport(ctx, source, deps, {
+        date,
+        electionId,
+        pageUrl,
+        downloadUrl,
+        previous,
+      });
     },
 
     parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

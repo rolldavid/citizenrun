@@ -15,9 +15,11 @@ import type * as MapLibre from 'maplibre-gl';
 import {
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
+  breakpoints,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
 
+import { links } from '@/platform/links';
 import { PlatformError } from '@/platform/shared';
 
 import { isJump } from './camera-ops';
@@ -579,6 +581,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       }
       // Enter presses the centre; Escape clears and is left to the page as well (no preventDefault).
       canvas.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') latest.current.onTouched?.();
         // A zoom the caller makes itself is not made by the library as well, which listens further out.
         const step = zoomKeyFor(event);
         if (step !== null && latest.current.onZoomKey?.(step, event.repeat) === true) {
@@ -659,9 +662,13 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       let dragFrom: ScreenPoint | null = null;
       const pressed = (event: { originalEvent: unknown }): void => {
         downAt = pointerAt(event.originalEvent);
+        latest.current.onTouched?.();
       };
       map.on('mousedown', pressed);
       map.on('touchstart', pressed);
+      map.on('wheel', () => {
+        latest.current.onTouched?.();
+      });
       map.on('dragstart', (event) => {
         const at = pointerAt(event.originalEvent);
         dragFrom = at === null ? null : (downAt ?? at);
@@ -1092,12 +1099,23 @@ export const map: MapModule = {
   knowsEmptyViews: true,
   keyboardSupported: true,
   ownAttribution: false,
-  // Never rejects: a failed load is the surface's to report.
-  preload: () =>
-    loadGl().then(
-      () => undefined,
-      () => undefined,
-    ),
+  // Never rejects: a failed load is the surface's to report. A window with room for the map has it on
+  // the page already; in a narrower one it is a press away, and nothing waits for it.
+  preload: () => {
+    if (window.innerWidth >= breakpoints.medium) {
+      return loadGl().then(
+        () => undefined,
+        () => undefined,
+      );
+    }
+    links.whenQuiet(
+      () => {
+        loadGl().catch(() => undefined);
+      },
+      { onlyFast: true },
+    );
+    return Promise.resolve();
+  },
 };
 
 export type * from './types';

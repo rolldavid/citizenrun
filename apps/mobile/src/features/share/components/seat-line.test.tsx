@@ -1,11 +1,14 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { useContext } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
+import type * as Navigation from '@/lib/navigation';
+import { hasAsked, noteAsked } from '@/lib/one-question';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { renderWithProviders } from '@/test/render';
-import { openSharing, takeShared } from '@/test/shares';
+import { openSharing, resetSharing, takeShared } from '@/test/shares';
 
 import { endSeatLine, offerSeat } from '../view-models/seat-line';
 
@@ -18,17 +21,38 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
 
+const focus = await vi.hoisted(async () => {
+  const { createContext } = await import('react');
+  return { FocusContext: createContext(true) };
+});
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('@/lib/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof Navigation>();
+  return {
+    ...actual,
+    useScreenFocused: (): boolean => useContext(focus.FocusContext),
+  };
+});
+const { FocusContext } = focus;
+
 const OFFICE = fixtureOfficeSummary();
+const FOLLOWED = { ...OFFICE, id: '018f3a52-0000-7000-8000-00000000ffff' };
 const LINE = 'share.seat-line';
 
 /** An office's page: the line, or the app's own notice where the page asks for nothing yet. */
-function Page({ canRun = true }: { canRun?: boolean }): JSX.Element | null {
-  const place = useSeatOffer(OFFICE.id, canRun);
-  if (place === 'line') return <SeatLine office={OFFICE} />;
+function Page({
+  office = OFFICE,
+  canRun = true,
+}: {
+  office?: typeof OFFICE;
+  canRun?: boolean;
+}): JSX.Element | null {
+  const place = useSeatOffer(office.id, canRun);
+  if (place === 'line') return <SeatLine office={office} />;
   return place === 'empty' ? null : <View testID="notice" />;
 }
 
-const follow = (id = OFFICE.id): void => {
+const follow = (id = FOLLOWED.id): void => {
   act(() => {
     offerSeat(id);
   });
@@ -45,11 +69,16 @@ async function leave(view: { unmount: () => void }): Promise<void> {
 }
 
 describe('the line after following an office', () => {
-  it('offers the seat, and its button opens the share window on the office', () => {
+  it('waits for the page of another office, and its button opens the share window on that one', () => {
     openSharing();
-    renderWithProviders(<Page />);
-    expect(screen.queryByTestId(LINE)).toBeNull();
+    const page = renderWithProviders(<Page office={FOLLOWED} />);
     follow();
+    // The page on which somebody followed asks for nothing, the app's own notice neither.
+    expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).toBeNull();
+    page.unmount();
+
+    renderWithProviders(<Page />);
     expect(screen.getByTestId(LINE).textContent).toContain('Know someone who should run?');
     fireEvent.click(screen.getByRole('button', { name: 'Share this seat' }));
     expect(takeShared()).toMatchObject({ type: 'office', key: OFFICE.id });
@@ -58,49 +87,80 @@ describe('the line after following an office', () => {
     expect(screen.queryByTestId('notice')).toBeNull();
   });
 
-  it('stands once in a visit: a second follow does not bring it back', async () => {
+  it('the followed office asks for nothing when its page is opened again either', async () => {
     openSharing();
-    const page = renderWithProviders(<Page />);
+    const page = renderWithProviders(<Page office={FOLLOWED} />);
     follow();
     await leave(page);
-    renderWithProviders(<Page />);
-    follow();
+    renderWithProviders(<Page office={FOLLOWED} />);
     expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).toBeNull();
+  });
+
+  it('stands once in a visit: a second follow does not bring it back, nor another notice', async () => {
+    openSharing();
+    follow();
+    await leave(renderWithProviders(<Page />));
+    follow('a-third-office');
+    renderWithProviders(<Page />);
+    expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).toBeNull();
   });
 
   it('goes when the office is no longer followed', () => {
     openSharing();
-    renderWithProviders(<Page />);
     follow();
+    renderWithProviders(<Page />);
+    expect(screen.queryByTestId(LINE)).not.toBeNull();
     act(endSeatLine);
     expect(screen.queryByTestId(LINE)).toBeNull();
     // Nothing takes its place on this page.
     expect(screen.queryByTestId('notice')).toBeNull();
   });
 
-  it('a follow that draws no line leaves it to the next one', () => {
+  it('an office nobody can file for leaves it to the next one, and the app its own notice', () => {
     openSharing();
-    // Followed in the feed, on no page of its own.
-    follow('another-office');
-    const page = renderWithProviders(<Page canRun={false} />);
     follow();
-    // Nobody can file for this one: the app's own notice stands as ever.
+    const page = renderWithProviders(<Page canRun={false} />);
     expect(screen.queryByTestId(LINE)).toBeNull();
     expect(screen.queryByTestId('notice')).not.toBeNull();
     page.rerender(<Page />);
     expect(screen.queryByTestId(LINE)).not.toBeNull();
   });
 
-  it('stands on the page of the office followed alone', () => {
+  it('a page kept under another one draws no line', () => {
     openSharing();
-    renderWithProviders(<Page />);
-    follow('another-office');
+    follow();
+    renderWithProviders(
+      <FocusContext.Provider value={false}>
+        <Page />
+      </FocusContext.Provider>,
+    );
     expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).toBeNull();
+  });
+
+  it('never stands in a visit in which something else was asked, and counts as asked itself', () => {
+    openSharing();
+    follow();
+    const page = renderWithProviders(<Page />);
+    expect(screen.queryByTestId(LINE)).not.toBeNull();
+    expect(hasAsked()).toBe(true);
+    page.unmount();
+
+    resetSharing();
+    openSharing();
+    act(noteAsked);
+    follow();
+    renderWithProviders(<Page />);
+    expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).toBeNull();
   });
 
   it('never stands while sharing is closed', () => {
-    renderWithProviders(<Page />);
     follow();
+    renderWithProviders(<Page />);
     expect(screen.queryByTestId(LINE)).toBeNull();
+    expect(screen.queryByTestId('notice')).not.toBeNull();
   });
 });

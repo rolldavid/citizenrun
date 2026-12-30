@@ -510,15 +510,23 @@ describe('MessageBubble', () => {
       }
       return style;
     };
-    // A portrait photo is 4 to 5; a square one and a landscape one are square, as is one whose
-    // size is not known.
+    // Every photo stands in its own shape; one whose size nobody says is square.
     expect(shapeOf(STATES.photoTheirs).aspectRatio).toBe(4 / 5);
     expect(shapeOf(STATES.photoYours).aspectRatio).toBe(1);
     const photo = STATES.photoTheirs.photo;
     expect(
       shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width: 1350, height: 1080 } })
         .aspectRatio,
-    ).toBe(1);
+    ).toBe(1350 / 1080);
+    // One nobody could recognize, being so narrow or so flat, is cut.
+    for (const [width, height, ratio] of [
+      [100, 2_000, 9 / 20],
+      [4_000, 100, 3],
+    ] as const) {
+      expect(
+        shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width, height } }).aspectRatio,
+      ).toBe(ratio);
+    }
     expect(
       shapeOf({ ...STATES.photoTheirs, photo: { ...photo, width: null, height: null } })
         .aspectRatio,
@@ -574,6 +582,18 @@ describe('MessageBubble', () => {
       dispatch({ nativeEvent: { actionName: 'menu' } });
     });
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
+
+    // What can be pressed inside of it is one of its actions too.
+    const run = vi.fn();
+    draw({ ...STATES.theirsSent, inside: [{ name: 'author', label: 'View profile', run }] });
+    const inner = viewOf(STATES.theirsSent.testID);
+    const press = inner.onAccessibilityAction;
+    if (typeof press !== 'function') throw new Error('the bubble takes no action');
+    expect(inner.accessibilityActions).toEqual([{ name: 'author', label: 'View profile' }]);
+    act(() => {
+      press({ nativeEvent: { actionName: 'author' } });
+    });
+    expect(run).toHaveBeenCalledTimes(1);
 
     // Only what the bubble can do.
     draw(STATES.collapsed);
@@ -651,6 +671,38 @@ describe('MessageBubble', () => {
     expect(targetOf('gallery.message-bubble-theirs-sent-hold')).toBeUndefined();
     draw(STATES.sharedOffice);
     expect(targetOf('gallery.message-bubble-shared-office-card')?.onLongPress).toBeUndefined();
+  });
+
+  it('names its author with the way to the profile, or without one', () => {
+    draw({ ...STATES.theirsSent, author: { name: 'Morgan Vale', href: '/u/morgan.vale' } });
+    expect(screen.getByRole('link', { name: 'Morgan Vale' }).getAttribute('href')).toBe(
+      '/u/morgan.vale',
+    );
+    draw({ ...STATES.theirsSent, author: { name: 'Deleted account', href: null } });
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Deleted account')).toBeTruthy();
+  });
+
+  it('holds what it answers over its words, as a way there where there is one', () => {
+    const onPress = vi.fn();
+    const { testID } = STATES.theirsSent;
+    draw({
+      ...STATES.theirsSent,
+      quote: { author: 'Lee Fixture', text: 'Is it at seven?', onPress },
+    });
+    const quoted = screen.getByRole('button', { name: 'Lee Fixture. Is it at seven?' });
+    // The shown words are the words of the name, each apart, so voice control finds the button.
+    expect(quoted.textContent).toBe('Lee Fixture Is it at seven?');
+    fireEvent.click(quoted);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    draw({
+      ...STATES.theirsSent,
+      quote: { author: null, text: 'This message is not available.', onPress: null },
+    });
+    expect(screen.getByTestId(`${testID}-quote`).textContent).toBe(
+      'This message is not available.',
+    );
+    expect(screen.queryByRole('button', { name: 'This message is not available.' })).toBeNull();
   });
 
   it('thread stamp', () => {

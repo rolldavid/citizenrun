@@ -7,6 +7,7 @@ import {
   insertPost,
   insertUser,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -24,6 +25,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-reposts: E-POST-07 to E-POST-09 end to end through the routes (INV-30).
 const MINUTE_MS = 60_000;

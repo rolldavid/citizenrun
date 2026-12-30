@@ -38,6 +38,7 @@ function entry(serial: number, createdAt: string): ThreadMessage {
   };
   return {
     message,
+    localAttachment: null,
     local: null,
     failureCode: null,
     revealed: false,
@@ -66,6 +67,15 @@ describe('threadRows', () => {
     expect(kinds(rows)).toEqual(['stamp', 'bubble']);
     expect(rows[0]?.key).toBe(`stamp:${id(1)}`);
     expect(rows[1]?.key).toBe(id(1));
+  });
+
+  it('the oldest one held is not drawn while older ones are to come', () => {
+    const held = [entry(3, '2026-11-16T19:00:00.000Z'), entry(4, '2026-11-16T19:01:00.000Z')];
+    expect(threadRows(held, null, false, ctx, true).map(({ key }) => key)).toEqual([id(4)]);
+    expect(kinds(threadRows(held.slice(0, 1), null, false, ctx, true))).toEqual([
+      'stamp',
+      'bubble',
+    ]);
   });
 
   it('same day under 30 minutes gets none', () => {

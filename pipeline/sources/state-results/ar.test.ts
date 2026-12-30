@@ -23,6 +23,7 @@ import {
   AR_PRECINCT_WORKBOOKS,
   SOURCE,
   SOURCE_IDS,
+  arEnrDownloadUrl,
   arEnrPageUrl,
   arEnrPageUrlById,
   arEnrPartyAndName,
@@ -57,6 +58,8 @@ const DATE_2024 = '2024-11-05';
 const DATE_2026 = '2026-11-03';
 const ENR_2026_URL =
   'https://arkansas.tally-enr.com/#election=11b07106-031e-4d7c-911a-d01fb473d6dd';
+const ENR_2026_DOWNLOAD_URL =
+  'https://results.tally-enr.com/results/arkansas/11b07106-031e-4d7c-911a-d01fb473d6dd/FullDataFile.json';
 
 function workbookBytes(): Uint8Array {
   return new Uint8Array(readFileSync(WORKBOOK));
@@ -95,17 +98,41 @@ const ENV: PipelineEnv = Object.freeze({
   isCi: false,
 });
 
-function noFetcher(): Fetcher & { urls: string[] } {
-  const urls: string[] = [];
-  const refuse = (url: string) => {
-    urls.push(url);
-    return Promise.reject(new Error('unexpected direct fetcher call'));
+function downloadFetcher(
+  bucket: ReturnType<typeof createMemoryBucket>,
+  handler: (
+    req: Parameters<Fetcher['download']>[0],
+    key: string,
+  ) => Promise<Awaited<ReturnType<Fetcher['download']>>>,
+): Fetcher & { readonly requests: Parameters<Fetcher['download']>[0][] } {
+  const requests: Parameters<Fetcher['download']>[0][] = [];
+  return {
+    requests,
+    fetch: () => Promise.reject(new Error('unexpected page fetch call')),
+    async download(req, key) {
+      requests.push(req);
+      return handler(req, key);
+    },
+    stream: () => Promise.reject(new Error('unexpected stream call')),
   };
+}
+
+function failingDownloadFetcher(
+  result: Awaited<ReturnType<Fetcher['download']>> = {
+    kind: 'error',
+    status: 503,
+    reason: 'http_status',
+  },
+): Fetcher & { readonly urls: string[] } {
+  const urls: string[] = [];
   return {
     urls,
-    fetch: (req) => refuse(req.url),
-    download: (req) => refuse(req.url),
-    stream: (req) => refuse(req.url),
+    fetch: () => Promise.reject(new Error('unexpected page fetch call')),
+    download: (req) => {
+      urls.push(req.url);
+      return Promise.resolve(result);
+    },
+    stream: () => Promise.reject(new Error('unexpected stream call')),
   };
 }
 
@@ -131,16 +158,20 @@ function fakeSession(body: Uint8Array, error?: Error) {
   return { session, steps, closed: () => closed };
 }
 
-function runOf(fetcher: Fetcher = noFetcher()) {
+function runOf(
+  fetcher: Fetcher = failingDownloadFetcher(),
+  now = new Date('2026-12-26T15:00:00Z'),
+) {
   const bucket = createMemoryBucket();
+  const captured = captureLogger();
   const ctx = createRunContext({
     env: ENV,
-    now: new Date('2026-12-26T15:00:00Z'),
+    now,
     bucket,
     fetcher,
-    log: captureLogger().log,
+    log: captured.log,
   });
-  return { bucket, ctx };
+  return { bucket, ctx, captured };
 }
 
 describe('ar-results 2024 workbook parse', () => {
@@ -322,12 +353,79 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     ).toThrow(ResultsFormatError);
   });
 
-  it('reuses the Tally ENR browser session flow for 2026-11-03 and skips when no browser is available', async () => {
+  it('downloads the 2026 FullDataFile.json directly with 200 MB limit, caps checks to once a day, and keeps unchanged hashes', async () => {
     expect(arEnrPageUrl(DATE_2026)).toBe(ENR_2026_URL);
     expect(arEnrPageUrl(DATE_2024)).toBeNull();
+    expect(arEnrDownloadUrl(DATE_2026)).toBe(ENR_2026_DOWNLOAD_URL);
+    expect(arEnrDownloadUrl(DATE_2024)).toBeNull();
     expect(Object.keys(AR_ENR_ELECTIONS)).toEqual([DATE_2026]);
 
-    const fetcher = noFetcher();
+    const body = enr2026Bytes();
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, async (req, key) => {
+      const written = await bucket.putBytes(key, body, 'application/json');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/json',
+        etag: '"ar-v1"',
+        lastModified: null,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        cacheKey: key,
+      };
+    });
+    const fake = fakeSession(body);
+    const source = createArResults({
+      hasBrowser: () => false,
+      openSession: () => Promise.resolve(fake.session),
+    });
+
+    const ctxDay1 = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-26T15:00:00Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    const stored = await source.fetchDate(ctxDay1, DATE_2026, null);
+    expect(fake.steps).toEqual([]);
+    expect(fetcher.requests).toHaveLength(1);
+    expect(fetcher.requests[0]).toMatchObject({
+      url: ENR_2026_DOWNLOAD_URL,
+      class: 'adapter',
+      state: 'AR',
+      maxBytes: 200_000_000,
+    });
+    expect(stored?.url).toBe(ENR_2026_DOWNLOAD_URL);
+    expect(stored?.objectKey).toBe(
+      'datasets/ar-results-20261103/2026-12-26/full-election-2026-11-03.json',
+    );
+    expect(await bucket.getBytes(stored?.objectKey ?? '')).toEqual(body);
+
+    // Same day: daily cap skips asking the host again.
+    await expect(source.fetchDate(ctxDay1, DATE_2026, stored)).resolves.toBeNull();
+    expect(fetcher.requests).toHaveLength(1);
+
+    // Next day with unchanged hash: asks once with conditional validator, keeps existing export.
+    const ctxDay2 = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-27T15:00:00Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    await expect(source.fetchDate(ctxDay2, DATE_2026, stored)).resolves.toBeNull();
+    expect(fetcher.requests).toHaveLength(2);
+    expect(fetcher.requests[1]?.conditional).toEqual({ etag: '"ar-v1"', lastModified: null });
+    expect(bucket.keys().filter((k) => k.endsWith('.json.json'))).toEqual([
+      'datasets/ar-results-20261103/2026-12-26/full-election-2026-11-03.json.json',
+    ]);
+  });
+
+  it('falls back to the Tally ENR browser session only when direct download fails, and returns null on 404 without a browser', async () => {
+    const fetcher = failingDownloadFetcher({ kind: 'error', status: 503, reason: 'http_status' });
     const { bucket, ctx } = runOf(fetcher);
     const fake = fakeSession(enr2026Bytes());
     const source = createArResults({
@@ -336,7 +434,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     });
 
     const stored = await source.fetchDate(ctx, DATE_2026, null);
-    expect(fetcher.urls).toEqual([]);
+    expect(fetcher.urls).toEqual([ENR_2026_DOWNLOAD_URL]);
     expect(fake.steps).toEqual([
       {
         pageUrl: ENR_2026_URL,
@@ -353,15 +451,20 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     );
     expect(await bucket.getBytes(stored?.objectKey ?? '')).toEqual(enr2026Bytes());
 
-    // Unchanged export bytes are not stored again.
-    await expect(source.fetchDate(ctx, DATE_2026, stored)).resolves.toBeNull();
-
-    // Without a browser, fetchDate returns null and opens no session.
-    const noBrowser = createArResults({
+    // Without a browser: 404 means not posted yet (returns null); 503 throws ResultsFetchError with host.
+    const notPosted = createArResults({
       hasBrowser: () => false,
       openSession: () => Promise.resolve(fake.session),
     });
-    await expect(noBrowser.fetchDate(ctx, DATE_2026, null)).resolves.toBeNull();
+    const run404 = runOf(
+      failingDownloadFetcher({ kind: 'error', status: 404, reason: 'http_status' }),
+    );
+    await expect(notPosted.fetchDate(run404.ctx, DATE_2026, null)).resolves.toBeNull();
+    await expect(notPosted.fetchDate(ctx, DATE_2026, null)).rejects.toMatchObject({
+      name: 'ResultsFetchError',
+      reason: 'http_status',
+      host: 'results.tally-enr.com',
+    });
     expect(AR_ENR_LIVE_DEPS.hasBrowser(ctx)).toBe(false);
     expect(AR_ENR_LIVE_DEPS.hasBrowser({ ...ctx, env: { ...ENV, PIPELINE_BROWSER: true } })).toBe(
       true,
@@ -380,7 +483,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
       openSession: () => Promise.resolve(fakeSession(wrongElection).session),
     });
     await expect(mismatchSource.fetchDate(ctx, DATE_2026, null)).rejects.toThrow(
-      new ResultsFetchError('ar-results', 'election_not_on_page'),
+      new ResultsFetchError('ar-results', 'election_not_on_page', 'arkansas.tally-enr.com'),
     );
 
     const htmlSource = createArResults({
@@ -389,7 +492,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
         Promise.resolve(fakeSession(new TextEncoder().encode('<html></html>')).session),
     });
     await expect(htmlSource.fetchDate(ctx, DATE_2026, null)).rejects.toThrow(
-      new ResultsFetchError('ar-results', 'not_an_export'),
+      new ResultsFetchError('ar-results', 'not_an_export', 'arkansas.tally-enr.com'),
     );
 
     const refused = fakeSession(new Uint8Array(), new BrowserExportError('challenge', 'http_403'));
@@ -398,7 +501,7 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
       openSession: () => Promise.resolve(refused.session),
     });
     await expect(challenged.fetchDate(ctx, DATE_2026, null)).rejects.toThrow(
-      new ResultsFetchError('ar-results', 'challenge:http_403'),
+      new ResultsFetchError('ar-results', 'challenge:http_403', 'arkansas.tally-enr.com'),
     );
     expect(refused.closed()).toBe(1);
     expect(bucket.keys()).toEqual([]);

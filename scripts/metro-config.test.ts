@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { LEFT_OUT_NAMES } from './eslint/left-out-names.ts';
+import { LEFT_OUT_NAMES, WEB_MOTION } from './eslint/left-out-names.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/metro.config.cjs resolves the `locales` re-export of zod's entry modules to a module
@@ -413,8 +413,6 @@ describe('what the web build leaves out', () => {
 
   it('leaves every other module of a package as Metro finds it', () => {
     for (const filePath of [
-      join(REANIMATED, 'lib/module/index.js'),
-      join(REANIMATED, 'lib/module/common/style/processors/colors.js'),
       join(ZOD, 'v4/core/schemas.js'),
       join(ROUTER_BUILD, 'layouts/Stack.js'),
     ]) {
@@ -426,7 +424,6 @@ describe('what the web build leaves out', () => {
     const gone = new Set([...LEFT_OUT, ...Object.keys(REPLACED)].map(installed));
     const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
     const entries: [keyof typeof LEFT_OUT_NAMES, string][] = [
-      ['react-native-reanimated', join(REANIMATED, 'lib/module/index.js')],
       [
         'react-native-svg',
         join(packageFolder('react-native-svg'), 'lib/module/ReactNativeSVG.web.js'),
@@ -446,6 +443,29 @@ describe('what the web build leaves out', () => {
     const members =
       /\bAnimated\.(?:FlatList|SectionList)\b|\b(?:from|to)JSONSchema\b|~standard|\bz\.(?:compile|memoizer|core)\b|\bStack\.Toolbar\b|\bLink\.(?:Preview|Menu)\b/;
     expect(sources.filter((source) => members.test(source))).toEqual([]);
+  });
+
+  it('has in its own motion every value the app imports of the packages it stands for', () => {
+    const text = readFileSync(join(WEB_BUILD, 'motion.tsx'), 'utf8');
+    const held = [
+      ...[...text.matchAll(/^export (?:function|const|enum) (\w+)/gm)].map(([, name]) => name),
+      ...(/^export default /m.test(text) ? ['default'] : []),
+    ];
+    const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
+    for (const [entry, { values }] of Object.entries(WEB_MOTION)) {
+      expect(
+        values.filter((name) => !held.includes(name)),
+        entry,
+      ).toEqual([]);
+      const imported = importedNames(sources, entry).map((name) =>
+        name === 'Animated' ? 'default' : name,
+      );
+      expect(imported.length, entry).toBeGreaterThan(2);
+      expect(
+        imported.filter((name) => !values.some((value) => value === name)),
+        entry,
+      ).toEqual([]);
+    }
   });
 
   it('holds no header a navigator of the app draws', () => {
@@ -508,7 +528,7 @@ describe('what the web build leaves out', () => {
 
   it('stands aside for one package alone', () => {
     for (const [asking, replaced] of Object.entries(REPLACED_FOR)) {
-      const origin = join(packageFolder(asking), 'lib/module/index.js');
+      const origin = join(packageFolder(asking), 'dist/index.js');
       for (const [module, ours] of Object.entries(replaced)) {
         const filePath = installed(module);
         expect(existsSync(filePath), module).toBe(true);
@@ -517,13 +537,11 @@ describe('what the web build leaves out', () => {
           filePath: join(WEB_BUILD, ours),
         });
         expect(answer(filePath, 'ios', origin)).toEqual({ type: 'sourceFile', filePath });
-        // The list package animates with the real one.
-        for (const other of ['app/_layout.tsx', 'node_modules/@shopify/flash-list/dist/index.js']) {
-          expect(answer(filePath, 'web', join(APP, other))).toEqual({
-            type: 'sourceFile',
-            filePath,
-          });
-        }
+        // Everything else animates with the real one.
+        expect(answer(filePath, 'web', join(APP, 'app/_layout.tsx'))).toEqual({
+          type: 'sourceFile',
+          filePath,
+        });
       }
     }
   });
@@ -554,6 +572,37 @@ describe('what the web build leaves out', () => {
       Animated: Record<string, unknown>;
     };
     expect([...read].filter((name) => ours[name] === undefined)).toEqual([]);
+  });
+
+  it('gives the lists of the web every part of Animated they read, and no list has a header that sticks', async () => {
+    const LIST = join(packageFolder('@shopify/flash-list'), 'dist');
+    const read = new Set(
+      readdirSync(join(LIST, 'recyclerview'), { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.js') && !/__tests__|\.test\./.test(file))
+        .flatMap((file) => [
+          ...readFileSync(join(LIST, 'recyclerview', file), 'utf8').matchAll(
+            /\bAnimated\.([A-Za-z]+)/g,
+          ),
+        ])
+        .map((match) => match[1] ?? ''),
+    );
+    expect([...read].sort()).toEqual([
+      'ScrollView',
+      'Value',
+      'View',
+      'createAnimatedComponent',
+      'event',
+    ]);
+    const ours = readFileSync(join(WEB_BUILD, 'list-animated.cjs'), 'utf8');
+    const { Animated: shared } = (await import(join(WEB_BUILD, 'router-animated.js'))) as {
+      Animated: Record<string, unknown>;
+    };
+    expect(
+      [...read].filter((name) => shared[name] === undefined && !ours.includes(`${name}: `)),
+    ).toEqual([]);
+    const lists = appSources().filter((source) => source.includes('@shopify/flash-list'));
+    expect(lists.length).toBeGreaterThan(0);
+    expect(lists.filter((source) => source.includes('stickyHeader'))).toEqual([]);
   });
 
   it('ends an animation of the router as it starts, and lets the value it moved be drawn', async () => {

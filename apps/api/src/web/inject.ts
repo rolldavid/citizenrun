@@ -1,15 +1,17 @@
 // L-public-page-data and the head of the public pages (03e sections 9.5, 10.1, 10.2): the one place
 // that writes a public page's head tags and its JSON data block (INV-55).
 import {
+  EXPLORE_HERO_CSS,
+  LANDING_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
   PERSON_USER_CONTENT_KEYS,
-  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
 } from '@citizenrun/shared';
 import type {
+  Issue,
+  LandingHighlights,
   OfficeDetail,
-  OfficeSummary,
   PersonDetail,
   PostView,
   PublicPageData,
@@ -17,6 +19,7 @@ import type {
   UserProfile,
 } from '@citizenrun/shared';
 import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
+import type { ExploreFirstPage } from './public-pages/explore-first.ts';
 import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
 
 /** What a public page's data block is built from (L-public-page-data). */
@@ -25,9 +28,10 @@ export type PublicPageSource =
   | { route: 'person'; slug: string; data: PersonDetail }
   | { route: 'user'; handle: string; data: UserProfile }
   | { route: 'post'; id: string; data: PostView }
-  | { route: 'landing'; offices: readonly OfficeSummary[] };
+  | { route: 'landing'; data: Pick<LandingHighlights, 'offices' | 'open'> }
+  | { route: 'explore'; data: ExploreFirstPage; issues: readonly Issue[] };
 
-/** What a public page answers: the filled parts, a redirect, or the not-found shell. */
+/** What a public page answers: the filled parts, a redirect, the not-found shell, or the shell of a page that is gone for good. */
 export type PublicPageResult =
   | {
       kind: 'page';
@@ -38,7 +42,8 @@ export type PublicPageResult =
       noindexHeader: boolean;
     }
   | { kind: 'redirect'; status: 301 | 302; location: string }
-  | { kind: 'not_found' };
+  | { kind: 'not_found' }
+  | { kind: 'gone' };
 
 // A copy of the body without the keys that hold user accounts or user content (D-480).
 function without(body: object, keys: readonly string[]): Record<string, unknown> {
@@ -48,7 +53,8 @@ function without(body: object, keys: readonly string[]): Record<string, unknown>
 /**
  * The page data of a public page (L-public-page-data, D-165): office and candidate pages carry
  * the logged-out body without its user-content keys as placeholder data; user and post pages the
- * viewer's own body unchanged as initial data; the landing page its office sample. The result is
+ * viewer's own body unchanged as initial data; Explore the first
+ * page of a visitor's list and the topics; the landing its one office and what is open. The result is
  * parsed with the shape, so a defect throws and the error handler answers 500.
  */
 export function buildPublicPageData(source: PublicPageSource): PublicPageData {
@@ -91,7 +97,16 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
         route: 'landing',
         params: {},
         mode: 'initial',
-        data: { offices: source.offices },
+        data: source.data,
+      });
+    case 'explore':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'explore',
+        params: {},
+        mode: 'initial',
+        data: source.data,
+        issues: source.issues,
       });
   }
 }
@@ -134,6 +149,18 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
   return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
 }
 
+/** The stylesheet of a page's first view: the four public pages share one. */
+function heroCssOf(page: true | 'explore' | 'landing'): string {
+  switch (page) {
+    case 'landing':
+      return LANDING_HERO_CSS;
+    case 'explore':
+      return EXPLORE_HERO_CSS;
+    case true:
+      return PUBLIC_HERO_CSS;
+  }
+}
+
 /**
  * The head tags of 03e section 10.2, in that order, one per line, every value through escapeHtml:
  * the image tags only with an image, the Smart App Banner only when set, the hero image's preload
@@ -146,7 +173,7 @@ export function renderHeadTags(
     preloadSrc: string | null;
     /** The picture of the dark scheme, where the hero has one: each browser then loads its own. */
     preloadDarkSrc?: string | null;
-    heroCss: boolean | 'landing';
+    heroCss: boolean | 'explore' | 'landing';
   },
 ): string {
   const lines = [
@@ -197,8 +224,7 @@ export function renderHeadTags(
   }
   if (hero.heroCss !== false) {
     // A constant, written byte for byte: escaping would break its selectors and its hash.
-    const css = hero.heroCss === 'landing' ? LANDING_HERO_CSS : PUBLIC_HERO_CSS;
-    lines.push(`<style>${css}</style>`);
+    lines.push(`<style>${heroCssOf(hero.heroCss)}</style>`);
   }
   return lines.join('\n');
 }

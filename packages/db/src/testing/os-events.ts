@@ -76,7 +76,7 @@ export async function captureOsEvents(db: Db): Promise<OsEventCapture> {
     payloads,
     invalidPayloads,
     forUser(userId: string): OsEvent[] {
-      return events.filter((event) => event.u === userId);
+      return events.filter((event) => userOfEvent(event) === userId);
     },
     async flush(): Promise<void> {
       const token = newId();
@@ -109,4 +109,9 @@ export async function captureOsEvents(db: Db): Promise<OsEventCapture> {
       }
     },
   };
+}
+
+/** Whom an event is for; empty for one of a whole room. */
+export function userOfEvent(event: OsEvent): string {
+  return 'u' in event ? event.u : '';
 }

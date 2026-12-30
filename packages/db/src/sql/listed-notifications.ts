@@ -1,12 +1,23 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import type { CandidacyNews, CandidacyStatus } from '@citizenrun/shared';
 import { alias } from 'drizzle-orm/pg-core';
+import { feedOpen } from '../feed-gate.ts';
 import type { StoredNotificationType } from '../notifications/storage.ts';
 import { users } from '../schema/accounts.ts';
+import { roomMessages } from '../schema/rooms.ts';
 import { comments, posts } from '../schema/social.ts';
 import { personTakenDown } from './taken-down.ts';
 import { governmentEndSourceSql } from './ended-government.ts';
-import { ownComment, ownPost, visibleComment, visiblePost, visibleTo } from './visibility.ts';
+import { openInvitationSql, openRoomSql } from './open-room.ts';
+import {
+  ownComment,
+  ownPost,
+  visibleComment,
+  visiblePost,
+  visibleRoomMessage,
+  visibleTo,
+} from './visibility.ts';
 
 // Which notification rows Activity lists (L-notification-groups): the one rule of the list, the
 // unread count and the push. A row it leaves out is in none of the three, so the badge never holds
@@ -17,6 +28,8 @@ const lstP = alias(posts, 'lst_p');
 const lstPu = alias(users, 'lst_pu');
 const lstC = alias(comments, 'lst_c');
 const lstCu = alias(users, 'lst_cu');
+const lstM = alias(roomMessages, 'lst_m');
+const lstMu = alias(users, 'lst_mu');
 
 // The survivor of a merged person is at most this many steps away (PersonSummary).
 const MAX_MERGE_HOPS = 5;
@@ -26,7 +39,9 @@ const MAX_MERGE_HOPS = 5;
 const UUID_PATTERN =
   '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 
-function targetId(key: 'id' | 'office_id' | 'person_id' | 'post_id'): SQL {
+function targetId(
+  key: 'id' | 'office_id' | 'person_id' | 'post_id' | 'candidacy_id' | 'room_id',
+): SQL {
   return sql`(case when n.target ->> ${sql.raw(`'${key}'`)} ~ ${UUID_PATTERN}
                    then (n.target ->> ${sql.raw(`'${key}'`)})::uuid end)`;
 }
@@ -137,8 +152,23 @@ function newsStands(own: SQL): SQL {
   return sql`case when n.target ? 'summary' then exists ${standingNewsSql()} else ${own} end`;
 }
 
-/** The types Activity never lists: an admin alert goes by email only (D-801). */
-export const UNLISTED_NOTIFICATION_TYPES: readonly StoredNotificationType[] = ['admin_alert'];
+/** The notices of the feed: they leave Activity, its count and the pushes with it. */
+export const FEED_NOTIFICATION_TYPES = [
+  'like',
+  'comment',
+  'reply',
+  'repost',
+  'tag',
+] as const satisfies readonly StoredNotificationType[];
+
+/** The types an app from before Chats has no words for: it would count them and draw nothing. */
+const NEWER_TYPES = [
+  'candidacy_changed',
+  'new_chat',
+  'group_invited',
+  'discussion_added',
+  'room_reply',
+] as const satisfies readonly StoredNotificationType[];
 
 /** Which notices the reading app can draw. */
 export type NoticeReader = { hasChats: boolean };
@@ -146,20 +176,137 @@ export type NoticeReader = { hasChats: boolean };
 /** An app from before Chats, or one that names no version. */
 export const OLDER_APP: NoticeReader = { hasChats: false };
 
-/** True when Activity lists rows of the type at all; `type` is the column. */
-export function listedTypeSql(type: SQL): SQL {
-  return sql`${type} <> all(${sql.param(UNLISTED_NOTIFICATION_TYPES)}::text[])`;
+/**
+ * False for what only an app with Chats draws, so that no older device gets a push of it: the types above,
+ * and the push of a group, which has no row.
+ */
+export function drawnByEveryApp(type: string): boolean {
+  return type !== 'group_active' && !(NEWER_TYPES as readonly string[]).includes(type);
+}
+
+/** The types Activity does not list for the app: an admin alert goes by email only (D-801). */
+export function unlistedNotificationTypes(
+  reader: NoticeReader,
+  feedListed: boolean = feedOpen(),
+): readonly StoredNotificationType[] {
+  return [
+    'admin_alert',
+    ...(feedListed ? [] : FEED_NOTIFICATION_TYPES),
+    ...(reader.hasChats ? [] : NEWER_TYPES),
+  ];
+}
+
+/** True when Activity lists rows of the type for the app at all; `type` is the column. */
+export function listedTypeSql(type: SQL, reader: NoticeReader): SQL {
+  return sql`${type} <> all(${sql.param(unlistedNotificationTypes(reader))}::text[])`;
+}
+
+/** The candidacy stands in an election that was not taken back, and no report on it is open. */
+function candidacyLive(id: SQL): SQL {
+  // index: candidacies_pkey, elections_pkey, reports_target
+  return sql`exists (select 1 from candidacies lst_cl join elections lst_el on lst_el.id = lst_cl.election_id
+    where lst_cl.id = ${id} and lst_el.retired_at is null
+      and not exists (select 1 from reports lst_rp
+                      where lst_rp.target_type = 'candidacy' and lst_rp.target_id = lst_cl.id
+                        and lst_rp.status = 'open'))`;
+}
+
+// The statuses with which each news of a candidacy still holds; a certified result takes none back.
+const HOLDS_WITH: Readonly<Record<CandidacyNews, readonly CandidacyStatus[]>> = {
+  withdrawn: ['withdrawn'],
+  disqualified: ['disqualified'],
+  qualified: ['qualified', 'on_ballot', 'advanced', 'won', 'lost'],
+  on_ballot: ['on_ballot', 'advanced', 'won', 'lost'],
+  advanced: ['advanced', 'won', 'lost'],
+  again: ['filed', 'qualified', 'on_ballot', 'advanced', 'won', 'lost'],
+};
+
+/**
+ * What the row says of the candidacy is so now: its status has not gone on to say otherwise, and who
+ * left the race stands on no other party line of it. A withdrawal that is only an absence is none.
+ */
+function candidacyNewsStands(): SQL {
+  const news = sql`n.target ->> 'news'`;
+  const holds = Object.entries(HOLDS_WITH).map(
+    ([name, statuses]) =>
+      sql`when ${name} then lst_cy.status = any(${sql.param([...statuses])}::text[])`,
+  );
+  // index: candidacies_pkey, candidacies_person_election_key
+  return sql`exists (select 1 from candidacies lst_cy
+    where lst_cy.id = ${targetId('id')}
+      and case ${news} ${sql.join(holds, sql` `)} else false end
+      and (${news} not in ('withdrawn', 'disqualified')
+           or ((lst_cy.status_history -> -1 ->> 'absent') is distinct from 'true'
+               and not exists (select 1 from candidacies lst_cz
+                               where lst_cz.person_id = lst_cy.person_id
+                                 and lst_cz.election_id = lst_cy.election_id
+                                 and lst_cz.status not in ('withdrawn', 'disqualified')))))`;
+}
+
+/**
+ * The conversation goes on with a message to see in it, and the viewer has neither muted nor deleted it.
+ * Its other member is the actor.
+ */
+function conversationShown(viewerId: string): SQL {
+  // index: conversations_pkey, conversation_members_pkey, messages_thread
+  return sql`exists (select 1 from conversations lst_cv
+    join conversation_members lst_cm on lst_cm.conversation_id = lst_cv.id
+                                    and lst_cm.user_id = ${viewerId}::uuid
+    where lst_cv.id = ${targetId('id')} and lst_cv.status = 'active'
+      and not lst_cm.muted and lst_cm.cleared_at is null
+      and exists (select 1 from messages lst_dm
+                  where lst_dm.conversation_id = lst_cv.id
+                    and lst_dm.status in ('sent', 'hidden') and lst_dm.deleted_at is null))`;
+}
+
+/** The viewer can still accept the invitation. */
+function invitationOpen(viewerId: string): SQL {
+  // index: room_invitations_pkey, rooms_pkey
+  return sql`exists (select 1 from room_invitations lst_i join rooms lst_rm on lst_rm.id = lst_i.room_id
+    where lst_i.id = ${targetId('id')} and ${openInvitationSql(viewerId)})`;
+}
+
+/**
+ * The discussions that the viewer's follows of the UTC day `<day>` brought, that they are still in, have not
+ * muted and can open, as `select room_id, joined_at`; `day` is text.
+ */
+export function addedDiscussionsSql(viewerId: string, day: SQL): SQL {
+  // index: room_members_user, rooms_pkey
+  return sql`(select lst_me.room_id, lst_me.joined_at
+    from room_members lst_me join rooms lst_rm on lst_rm.id = lst_me.room_id
+    where lst_me.user_id = ${viewerId}::uuid and lst_me.status = 'active' and lst_me.entry = 'follow'
+      and not lst_me.muted and lst_rm.kind = 'discussion' and ${openRoomSql('lst_rm')}
+      and to_char(lst_me.joined_at at time zone 'UTC', 'YYYY-MM-DD') = ${day})`;
+}
+
+/** The viewer is in the room, has not muted it, and may see the message, which was not removed. */
+function roomMessageShown(viewerId: string): SQL {
+  // index: room_messages_pkey, room_members_pkey, rooms_pkey, users_pkey
+  return sql`exists (select 1 from ${roomMessages} ${lstM}
+    join room_members lst_me on lst_me.room_id = ${lstM.roomId} and lst_me.user_id = ${viewerId}::uuid
+    join rooms lst_rm on lst_rm.id = ${lstM.roomId}
+    left join ${users} ${lstMu} on ${lstMu.id} = ${lstM.senderId}
+    where ${lstM.id} = ${targetId('id')} and ${lstM.roomId} = ${targetId('room_id')}
+      and ${lstM.deletedAt} is null and lst_me.status = 'active' and not lst_me.muted
+      and ${openRoomSql('lst_rm')}
+      and ${visibleRoomMessage(viewerId, lstM, lstMu, sql`lst_me.history_floor`)})`;
 }
 
 /**
  * True when Activity lists the row `n` of `notifications` for the viewer: of a type it lists
- * (UNLISTED_NOTIFICATION_TYPES), its actor active and not blocked either way, and what its target
- * names still shown. A row with no target names nothing to hide. Callers alias the table as `n`.
+ * and the reading app can draw (unlistedNotificationTypes), its actor active and not blocked either
+ * way, and what its target names still shown. A row with no target names nothing to hide. Callers
+ * alias the table as `n`.
  */
-export function listedNotificationSql(viewerId: string): SQL {
+export function listedNotificationSql(viewerId: string, reader: NoticeReader): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
-  // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person
-  return sql`(${listedTypeSql(sql`n.type`)}
+  // declarations_pkey, candidacies_pkey, elections_pkey, reports_target, jurisdictions_pkey, results_contest_key, officeholders_person,
+  // conversations_pkey, messages_thread, room_members_user, room_messages_pkey, room_invitations_pkey
+  // A post that failed is told to nobody who can post no other.
+  const failedPost = feedOpen()
+    ? sql``
+    : sql`and (n.type <> 'account_notice' or (n.target ->> 'notice') is distinct from 'post_failed')`;
+  return sql`(${listedTypeSql(sql`n.type`, reader)} ${failedPost}
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
              and ${visibleTo(viewerId, sql`n.actor_id`)}))
@@ -178,8 +325,14 @@ export function listedNotificationSql(viewerId: string): SQL {
         then exists (select 1 from offices lst_o join jurisdictions lst_j on lst_j.id = lst_o.jurisdiction_id
                      where lst_o.id = ${targetId('office_id')}
                        and (${governmentEndSourceSql('lst_j')}) is not null)
-      when n.type in ('new_filing', 'new_vote', 'new_money')
+      when n.type in ('new_vote', 'new_money')
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+      when n.type = 'new_filing'
+        then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+          and ${candidacyLive(targetId('candidacy_id'))}
+      when n.type = 'candidacy_changed'
+        then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
+          and ${candidacyLive(targetId('id'))} and ${candidacyNewsStands()}
       when n.type = 'result_certified'
         then ${newsStands(resultNewsStands(OWN_NEWS))}
       when n.type = 'holder_changed'
@@ -189,8 +342,14 @@ export function listedNotificationSql(viewerId: string): SQL {
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}
       when n.type = 'new_registration'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
+          and ${candidacyLive(targetId('id'))}
           and exists (select 1 from candidacies lst_cy
                       where lst_cy.id = ${targetId('id')}
                         and lst_cy.status not in ('withdrawn', 'disqualified'))
+      when n.type = 'new_chat' then n.actor_id is not null and ${conversationShown(viewerId)}
+      when n.type = 'group_invited' then n.actor_id is not null and ${invitationOpen(viewerId)}
+      when n.type = 'discussion_added'
+        then exists ${addedDiscussionsSql(viewerId, sql`n.target ->> 'day'`)}
+      when n.type = 'room_reply' then n.actor_id is not null and ${roomMessageShown(viewerId)}
       else true end))`;
 }

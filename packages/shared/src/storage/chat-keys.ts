@@ -1,0 +1,30 @@
+// L-object-keys: where the photo, video or file of a chat message lies. A link shows the key, so the key
+// tells nothing: no name, no chat, no message, no person and no time.
+
+const RANDOM_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/** `chats/`: everything sent in a chat but the photos of direct messages from before Chats. */
+export const CHAT_OBJECTS_PREFIX = 'chats/';
+
+/** The objects of one attachment under a place made at random; what a kind does not have is null. */
+export function chatAttachmentKeys(
+  place: string,
+  kind: 'photo' | 'video' | 'file',
+): { object: string; thumb: string | null; poster: string | null } {
+  if (!RANDOM_UUID.test(place)) {
+    throw new RangeError('The place of an attachment must be a random lower-case uuid');
+  }
+  const prefix = `${CHAT_OBJECTS_PREFIX}${place}/`;
+  switch (kind) {
+    case 'photo':
+      return { object: `${prefix}1080.jpg`, thumb: `${prefix}320.jpg`, poster: null };
+    case 'video':
+      return {
+        object: `${prefix}720.mp4`,
+        thumb: `${prefix}320.jpg`,
+        poster: `${prefix}poster.jpg`,
+      };
+    case 'file':
+      return { object: `${prefix}file`, thumb: null, poster: null };
+  }
+}

@@ -243,6 +243,32 @@ describe('Texas special districts', () => {
     ]);
   });
 
+  it('sets Montgomery County Drainage Districts 6 and 10 to five directors while keeping other drainage districts at three', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const drainage = template.special_districts.find((b) => b.key === 'drainage-district');
+    const montgomery5 = drainage?.offices.find(
+      (o) => o.key === 'drainage-district-directors-montgomery-5',
+    );
+    const default3 = drainage?.offices.find((o) => o.key === 'drainage-district-directors');
+    expect(montgomery5?.seats.count?.value).toBe(5);
+    expect(montgomery5?.body_size?.value).toBe(5);
+    expect(default3?.seats.count?.value).toBe(3);
+
+    const montgomeryPattern = new RegExp(montgomery5?.applies_to?.name_pattern ?? '', 'i');
+    const defaultPattern = new RegExp(default3?.applies_to?.name_pattern ?? '', 'i');
+    for (const name of [
+      'Montgomery County Drainage District 6',
+      'Montgomery County Drainage District 10',
+    ]) {
+      expect(montgomeryPattern.test(name), name).toBe(true);
+      expect(defaultPattern.test(name), name).toBe(false);
+    }
+    expect(montgomeryPattern.test('Cameron County Drainage District 1')).toBe(false);
+    expect(defaultPattern.test('Cameron County Drainage District 1')).toBe(true);
+    expect(montgomeryPattern.test('Montgomery County Drainage District 1')).toBe(false);
+    expect(defaultPattern.test('Montgomery County Drainage District 1')).toBe(true);
+  });
+
   it('a landowner-voter district gets no office', () => {
     // §§ 58.222, 58.224(e) (irrigation) and §§ 201.003, 201.073 (soil and water): only landowners vote.
     expect(offices(CAMERON_IRRIGATION_2)).toEqual([]);

@@ -65,9 +65,13 @@ test.describe('District maps', () => {
       'ready',
       { timeout: 20_000 },
     );
-    await expect(page.getByTestId(office.miniMapPart.id('credit')).getByRole('link')).toHaveCount(
-      3,
-    );
+    // The streets are credited on the map once they are drawn; after five seconds in view a button is left.
+    const credit = page.getByTestId(office.miniMapPart.id('credit'));
+    await expect(credit.getByRole('link')).toHaveCount(2, { timeout: 20_000 });
+    // While a pointer rests on the names they stay, and the page has moved under this one.
+    await page.mouse.move(0, 0);
+    await expect(credit.getByRole('button')).toBeVisible({ timeout: 20_000 });
+    await expect(credit.getByRole('link')).toHaveCount(0);
     const label = await card.getAttribute('aria-label');
     const place = /Show (.+) on the map$/.exec(label ?? '')?.[1];
     if (!place) throw new Error('The card must name its district');
@@ -91,12 +95,10 @@ test.describe('District maps', () => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
-    // Beside the page in a wide window, whichever tab is open; among the filings elsewhere, which
-    // have a tab only on a page with more than one section.
+    // Beside the page in a wide window, and behind a row of its own elsewhere.
     await expect(page.getByTestId(person.screen)).toBeVisible();
-    const filings = page.getByTestId(person.tab.id('filings'));
-    if ((page.viewportSize()?.width ?? 0) < 1024 && (await filings.count()) > 0) {
-      await filings.click();
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.getByTestId(person.part.id('where')).click();
     }
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();

@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { PAGE_DESCRIPTION_MAX } from '../constants/form-choices.ts';
 import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
+import { ExploreItemPageSchema, LandingOpenSchema } from './explore.ts';
 import { PostViewSchema } from './posts.ts';
+import { IssueSchema } from './reference.ts';
 import { UserProfileSchema } from './user-profile.ts';
 
 /** The liveness answer of `GET /healthz` (E-WEB-01). */
@@ -71,9 +73,10 @@ export const PersonDetailPublicSchema = PersonDetailSchema.omit(PERSON_PUBLIC_OM
 export type PersonDetailPublic = z.infer<typeof PersonDetailPublicSchema>;
 
 /**
- * The JSON in `#os-page-data` of the four public pages and the landing page (L-public-page-data):
+ * The JSON in `#os-page-data` of the four public pages, the landing page and Explore (L-public-page-data):
  * office and candidate pages carry the logged-out body as placeholder data, user and post pages the
- * viewer's own body as initial data, the landing page its office sample.
+ * viewer's own body as initial data, the landing page its one office and what is open, Explore the first page of a
+ * visitor's list.
  */
 export const PublicPageDataSchema = z.discriminatedUnion('route', [
   z.object({
@@ -109,7 +112,16 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
     route: z.literal('landing'),
     params: z.object({}).strict(),
     mode: z.literal('initial'),
-    data: z.object({ offices: z.array(OfficeSummarySchema) }).strict(),
+    data: z.object({ offices: z.array(OfficeSummarySchema), open: LandingOpenSchema }).strict(),
+  }),
+  z.object({
+    v: z.literal(1),
+    route: z.literal('explore'),
+    params: z.object({}).strict(),
+    mode: z.literal('initial'),
+    data: ExploreItemPageSchema,
+    /** The topics as E-REF-01 answers them. */
+    issues: z.array(IssueSchema),
   }),
 ]);
 

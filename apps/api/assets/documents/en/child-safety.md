@@ -1,5 +1,5 @@
 ---
-version: 2026-12-21
+version: 2026-12-30
 title: Child safety standards
 description: The standards against child sexual abuse and exploitation that apply to everyone who uses this app.
 ---
@@ -16,7 +16,7 @@ description: The standards against child sexual abuse and exploitation that appl
 
 ## How to report
 
-To report, use Report on any post, profile, comment or message and choose the child safety reason.
+To report, use Report on any profile or message and choose the child safety reason.
 
 You can also email {{supportEmail}}.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROUTE_CLASSES, routeClassOf } from './route-classes.ts';
+import { matchesRoutePattern, ROUTE_CLASSES, routeClassOf } from './route-classes.ts';
 import type { RouteClass } from './route-classes.ts';
 
 const CASES: ReadonlyArray<[string, RouteClass]> = [
@@ -16,8 +16,15 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/onboarding/issues', 'onboarding'],
   ['/onboarding/location', 'onboarding'],
   ['/create', 'session'],
+  ['/campaigns', 'session'],
   ['/activity', 'session'],
   ['/profile', 'session'],
+  ['/chats', 'session'],
+  ['/chats/requests', 'session'],
+  ['/chats/dm/0195a7e0-0000-7000-8000-000000000001', 'session'],
+  ['/chats/group/0195a7e0-0000-7000-8000-000000000001', 'session'],
+  ['/chats/discussion/0195a7e0-0000-7000-8000-000000000001', 'session'],
+  ['/chats/0195a7e0-0000-7000-8000-000000000001', 'unknown'],
   ['/messages', 'session'],
   ['/messages/requests', 'session'],
   ['/messages/0195a7e0-0000-7000-8000-000000000001', 'session'],
@@ -39,6 +46,15 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/measures/a/b', 'unknown'],
   ['/c/fixture-person/record/housing/votes', 'unknown'],
 ];
+
+it('a path matches a pattern segment by segment, with or without a slash at its end', () => {
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer')).toBe(true);
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer/')).toBe(true);
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer/run')).toBe(false);
+  expect(matchesRoutePattern('/explore', '/explore')).toBe(true);
+  expect(matchesRoutePattern('/explore', '/')).toBe(false);
+  expect(matchesRoutePattern('/', '/')).toBe(true);
+});
 
 describe('routeClassOf', () => {
   for (const [path, routeClass] of CASES) {
@@ -131,6 +147,12 @@ describe('routeClassOf', () => {
       ],
       session: [
         '/create',
+        '/campaigns',
+        '/chats',
+        '/chats/requests',
+        '/chats/dm/:id',
+        '/chats/group/:id',
+        '/chats/discussion/:id',
         '/activity',
         '/profile',
         '/messages',

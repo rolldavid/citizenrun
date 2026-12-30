@@ -1,7 +1,4 @@
-// The screen's own module, not the feature's index, so the route carries no other screen (D-994).
-import { CreateScreen } from '@/features/post/screens/create-screen';
-
-// From medium up the guard sends /create to / with the create dialog open, so this renders at compact.
+/** Posting has ended (D-1175): the guard leads to Explore, where the shell says so. */
 export default function CreateRoute() {
-  return <CreateScreen />;
+  return null;
 }

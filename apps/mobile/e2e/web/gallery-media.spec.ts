@@ -36,22 +36,6 @@ async function videoCount(page: Page): Promise<number> {
   return page.locator('video').count();
 }
 
-/**
- * True when nothing hides the element: a control drawn at opacity 0 is on the page and takes no
- * pointer, which a visibility check alone does not see.
- */
-async function isShown(locator: Locator): Promise<boolean> {
-  return locator.evaluate((node) => {
-    for (let each: Element | null = node; each !== null; each = each.parentElement) {
-      const style = getComputedStyle(each);
-      if (style.opacity === '0' || style.visibility === 'hidden' || style.display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  });
-}
-
 test.describe('video player', () => {
   test.beforeEach(async ({ page }) => {
     await openSection(page, 'video-player', 'gallery.video-player-unknown-duration');
@@ -128,44 +112,7 @@ test.describe('video player', () => {
   });
 });
 
-test.describe('media carousel in a wide window', () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test('pager buttons appear on hover', async ({ page }) => {
-    await openSection(page, 'media-carousel', 'gallery.media-carousel-prefetching');
-    const carousel = page.getByTestId('gallery.media-carousel-three');
-    const next = page.getByTestId('gallery.media-carousel-three-next');
-    const counter = page.getByTestId('gallery.media-carousel-three-counter');
-    await carousel.scrollIntoViewIfNeeded();
-    await expect(next).toBeAttached();
-    await expect(counter).toHaveText('1 / 3');
-    await page.mouse.move(0, 0);
-    await expect.poll(() => isShown(next)).toBe(false);
-
-    await carousel.hover();
-    await expect.poll(() => isShown(next)).toBe(true);
-    // The buttons stand outside the box, never over a photo.
-    const box = await carousel.boundingBox();
-    const button = await next.boundingBox();
-    if (box === null || button === null) {
-      throw new Error('the carousel is not drawn');
-    }
-    expect(button.x).toBeGreaterThanOrEqual(box.x + box.width);
-
-    await page.mouse.move(0, 0);
-    await expect.poll(() => isShown(next)).toBe(false);
-
-    await carousel.hover();
-    await expect.poll(() => isShown(next)).toBe(true);
-    await next.click();
-    await expect(counter).toHaveText('2 / 3');
-    await expect(counter).toHaveAccessibleName('Photo 2 of 3');
-  });
-});
-
-test('the photo and held media specimens pass the accessibility rules', async ({ page }) => {
-  await openSection(page, 'media-carousel', 'gallery.media-carousel-prefetching');
-  await expectNoA11yViolations(page);
+test('the held media specimens pass the accessibility rules', async ({ page }) => {
   await openSection(page, 'held-media', 'gallery.held-media-long-cover-text');
   await expectNoA11yViolations(page);
   // A revealed picture, with the button that hides it again.

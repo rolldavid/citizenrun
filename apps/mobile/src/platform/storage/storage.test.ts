@@ -979,24 +979,15 @@ describe('what a person wrote is theirs', () => {
       storage.set('draft:post', draft);
       person = OWNER;
       storage.set(MESSAGE_KEY, draft);
-      storage.set('share.waiting', {
-        type: 'office',
-        key: 'one',
-        path: '/office/fixture',
-        note: 'Worth a look.',
-        savedAt: NOW.toISOString(),
-      });
       storage.dropOthersData();
       expect(storage.get(MESSAGE_KEY)).toEqual(draft);
       expect(storage.get('theme')).toBe('dark');
-      expect(storage.get('share.waiting')).not.toBeNull();
       person = OTHER;
       expect(storage.get('draft:post')).toBeNull();
       person = null;
       storage.dropOthersData();
       person = OWNER;
       expect(storage.get(MESSAGE_KEY)).toBeNull();
-      storage.remove('share.waiting');
     }
     expect(everythingStored()).not.toContain('fixture private words');
   });

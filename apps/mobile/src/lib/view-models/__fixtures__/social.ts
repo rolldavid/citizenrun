@@ -207,7 +207,13 @@ export function fixtureTag(kind: TagRef['targetType']): TagRef {
   switch (kind) {
     case 'office': {
       const office = fixtureOfficeSummary();
-      return { targetType: 'office', id: office.id, label: office.title, slug: office.slug, handle: null };
+      return {
+        targetType: 'office',
+        id: office.id,
+        label: office.title,
+        slug: office.slug,
+        handle: null,
+      };
     }
     case 'person':
       return {
@@ -234,7 +240,6 @@ export function fixtureItemMenu(overrides: Partial<ItemMenu> = {}): ItemMenu {
     onShare: null,
     onWhy: null,
     onHide: null,
-    onReport: null,
     onBlock: null,
     onRemoveTag: null,
     onDelete: null,

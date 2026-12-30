@@ -51,7 +51,15 @@ const ASK: ViewStyle = {
   columnGap: space.x6,
   rowGap: space.x2,
 };
-const PROMPT: ViewStyle = { flexGrow: 1, flexShrink: 1 };
+// The sentence, and at the end of its line the way that asks the device.
+const WHERE: ViewStyle = {
+  flexGrow: 1,
+  flexShrink: 1,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+};
+const PROMPT: ViewStyle = { flex: 1, minWidth: 0 };
 const FIELD: ViewStyle = {
   flexGrow: 1,
   flexShrink: 1,
@@ -97,10 +105,10 @@ function ZipCovers({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   );
 }
 
-/** The ZIP field of a visitor who has given no code, or one that led nowhere, which it says. */
+/** The two ways to the offices near a visitor: their device, or a ZIP code, which says when it led nowhere. */
 function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   const { t } = useExploreT();
-  const { zip } = visitor;
+  const { zip, near } = visitor;
   const compact = useBreakpoint().breakpoint === 'compact';
   // What is typed stays on this screen and goes to the view-model alone (D-1088).
   const [text, setText] = useKept('zip', () => '');
@@ -116,12 +124,20 @@ function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
         : null;
   return (
     <View style={ASK}>
-      {/* On a phone the field and its button say it by themselves. */}
-      {compact ? null : (
+      <View style={compact ? [WHERE, WHOLE] : WHERE}>
         <View style={PROMPT}>
           <Text role="label">{t('common:ui.zip.prompt')}</Text>
         </View>
-      )}
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="near"
+          label={t('explore:map.nearMe')}
+          busy={near.isBusy}
+          onPress={near.onPress}
+          testID={EXPLORE_TEST_IDS.zipNear}
+        />
+      </View>
       <View style={compact ? WHOLE : FIELD}>
         <ZipField
           label={t('common:ui.zip.label')}

@@ -10,6 +10,7 @@ import type { Tx } from '@citizenrun/db';
 import { uuidFloor } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
+import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachment.ts';
 import { decideContextOf, failPost } from '../../lib/media/post-media.ts';
 import {
   authorOf,
@@ -34,6 +35,8 @@ const TEXT_AGE_MS = 2 * 60_000; // PC04-39: text waits 2 minutes
 const MEDIA_AGE_MS = 60 * 60_000; // PC04-39: media waits 60 minutes
 const PHOTO_AGE_MS = 30 * 60_000; // D-488: a message photo waits 30 minutes
 const PHOTO_BATCH = 1_000; // D-488
+/** What came with a chat message may be a video, which waits for others to be converted. */
+const ATTACHMENT_AGE_MS = 2 * 60 * 60_000;
 const ALERT_OVER = 20; // PC04-39: more items than this raise one alert
 const ALERT_THROTTLE_SECONDS = 21_600; // J-ops.alert: stuck_items
 
@@ -132,6 +135,14 @@ async function blockStuckPhoto(
   });
 }
 
+// Rule 5 for what a chat carries: its job is lost, so the message is refused.
+async function refuseStuckAttachment(ctx: JobContext, id: string): Promise<boolean> {
+  return ctx.db.transaction(async (tx) => {
+    const target = await lockAttachment(tx, id);
+    return target?.state === 'processing' && (await refuseAttachment(tx, target, ctx.now()));
+  });
+}
+
 async function countActed(
   found: readonly string[],
   act: (id: string) => Promise<boolean>,
@@ -211,6 +222,7 @@ export const moderateSweep: JobDefinition<'moderate.sweep'> = {
       sql`select id, conversation_id, sender_id from messages
           where status = 'processing' and media_key is not null
             and created_at < ${photoCutoff.toISOString()}::timestamptz
+            and not exists (select 1 from chat_attachments a where a.message_id = messages.id)
           limit ${PHOTO_BATCH}`,
       'objects',
     );
@@ -220,6 +232,16 @@ export const moderateSweep: JobDefinition<'moderate.sweep'> = {
         photos += 1;
       }
     }
+
+    // index: chat_attachments_unsettled
+    const stuckAttachments = await ids(
+      ctx,
+      sql`select id from chat_attachments
+          where state = 'processing' and object_deleted_at is null
+            and created_at < ${new Date(now.getTime() - ATTACHMENT_AGE_MS).toISOString()}::timestamptz
+          order by created_at limit ${BATCH}`,
+    );
+    photos += await countActed(stuckAttachments, (id) => refuseStuckAttachment(ctx, id));
 
     // Rule 6.
     const count = comments + settledPosts + failedPosts + bios + photos;

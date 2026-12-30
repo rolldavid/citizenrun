@@ -19,7 +19,7 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
     <SettingsFrame
       state={vm}
       title={t('settings:title')}
-      parentHref="/"
+      parentHref="/profile"
       firstGroup={t('settings:group.account')}
       marked={true}
       testID="settings"

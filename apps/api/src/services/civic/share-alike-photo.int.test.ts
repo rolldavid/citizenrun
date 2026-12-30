@@ -14,6 +14,7 @@ import {
   insertPost,
   insertPostTag,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { PersonDetailSchema } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
@@ -114,7 +115,7 @@ async function read(path: string, auth?: TestAuth): Promise<string> {
 }
 
 describe('a share-alike photo', () => {
-  it('is in no summary, wherever the person is listed', async () => {
+  itWithFeedOpen('is in no summary, wherever the person is listed', async () => {
     const { auth, paths, officeSlug } = await everyPlace('CC-BY-SA-4.0');
     for (const path of paths) {
       const text = await read(path, auth);
@@ -124,7 +125,7 @@ describe('a share-alike photo', () => {
     expect(await read(`/office/${officeSlug}`)).not.toContain(PHOTO_KEY);
   });
 
-  it('a photo a row may show is in every one of those answers', async () => {
+  itWithFeedOpen('a photo a row may show is in every one of those answers', async () => {
     const { auth, paths } = await everyPlace('CC-BY-4.0');
     for (const path of paths) {
       expect(await read(path, auth), path).toContain(PHOTO_KEY);

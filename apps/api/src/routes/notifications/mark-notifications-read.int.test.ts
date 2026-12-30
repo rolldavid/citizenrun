@@ -14,6 +14,7 @@ import {
   insertOffice,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import {
@@ -64,12 +65,12 @@ async function user(kind: 'bearer' | 'cookie' = 'bearer') {
   return { id: row.id, auth: await signIn(db(), row, kind) };
 }
 
-function like(
+function notice(
   userId: string,
   createdAt: Date,
   groupKey: string | null = null,
 ): Promise<NotificationRow> {
-  return insertNotification(db(), { userId, type: 'like', target: null, groupKey, createdAt });
+  return insertNotification(db(), { userId, type: 'follow', target: null, groupKey, createdAt });
 }
 
 function mark(
@@ -107,8 +108,8 @@ async function expectEnvelope(response: TestResponse, code: ErrorCode) {
 /** A viewer with three unread rows on three days. */
 async function threeDays() {
   const viewer = await user();
-  const rows = [await like(viewer.id, dayAt(3)), await like(viewer.id, dayAt(2))];
-  rows.push(await like(viewer.id, dayAt(1)));
+  const rows = [await notice(viewer.id, dayAt(3)), await notice(viewer.id, dayAt(2))];
+  rows.push(await notice(viewer.id, dayAt(1)));
   return { viewer, ids: rows.map((row) => row.id) };
 }
 
@@ -133,12 +134,12 @@ describe('POST /v1/notifications/read', () => {
 
   it('ids with a group head marks the whole group of that day and no other', async () => {
     const viewer = await user();
-    const groupKey = `like:${newId()}`;
-    const previousDay = await like(viewer.id, dayAt(2, 23), groupKey);
-    const first = await like(viewer.id, dayAt(1, 8), groupKey);
-    const head = await like(viewer.id, dayAt(1, 9), groupKey);
-    const otherGroup = await like(viewer.id, dayAt(1, 10), `like:${newId()}`);
-    const single = await like(viewer.id, dayAt(1, 11));
+    const groupKey = `follow:${newId()}`;
+    const previousDay = await notice(viewer.id, dayAt(2, 23), groupKey);
+    const first = await notice(viewer.id, dayAt(1, 8), groupKey);
+    const head = await notice(viewer.id, dayAt(1, 9), groupKey);
+    const otherGroup = await notice(viewer.id, dayAt(1, 10), `follow:${newId()}`);
+    const single = await notice(viewer.id, dayAt(1, 11));
     expect(await unreadOf(await mark(viewer.auth, { ids: [head.id] }))).toBe(3);
     expect(await unreadIds(viewer.id)).toEqual([previousDay.id, otherGroup.id, single.id]);
     // Any row of a group marks its group: here the oldest row of the same day's group.
@@ -146,12 +147,31 @@ describe('POST /v1/notifications/read', () => {
     expect(await unreadIds(viewer.id)).toEqual([previousDay.id, otherGroup.id]);
   });
 
+  itWithFeedOpen('one like of a post marks the likes of that day', async () => {
+    const viewer = await user();
+    const groupKey = `like:${newId()}`;
+    const like = (createdAt: Date) =>
+      insertNotification(db(), {
+        userId: viewer.id,
+        type: 'like',
+        target: null,
+        groupKey,
+        createdAt,
+      });
+    const previousDay = await like(dayAt(2, 23));
+    await like(dayAt(1, 8));
+    const head = await like(dayAt(1, 9));
+    const followed = await notice(viewer.id, dayAt(1, 10));
+    expect(await unreadOf(await mark(viewer.auth, { ids: [head.id] }))).toBe(2);
+    expect(await unreadIds(viewer.id)).toEqual([previousDay.id, followed.id]);
+  });
+
   it("another user's id changes nothing", async () => {
     const viewer = await user();
     const other = await user();
-    const groupKey = `like:${newId()}`;
-    const mine = await like(viewer.id, dayAt(1, 8), groupKey);
-    const theirs = await like(other.id, dayAt(1, 9), groupKey);
+    const groupKey = `follow:${newId()}`;
+    const mine = await notice(viewer.id, dayAt(1, 8), groupKey);
+    const theirs = await notice(other.id, dayAt(1, 9), groupKey);
     expect(await unreadOf(await mark(viewer.auth, { ids: [theirs.id, newId()] }))).toBe(1);
     expect(await unreadIds(viewer.id)).toEqual([mine.id]);
     expect(await unreadIds(other.id)).toEqual([theirs.id]);
@@ -164,7 +184,7 @@ describe('POST /v1/notifications/read', () => {
     const viewer = await user();
     const rows: NotificationRow[] = [];
     for (let index = 0; index < 5; index += 1) {
-      rows.push(await like(viewer.id, dayAt(1, 8 + index)));
+      rows.push(await notice(viewer.id, dayAt(1, 8 + index)));
     }
     expect(await unreadOf(await mark(viewer.auth, { ids: [rows[4]?.id] }))).toBe(4);
     expect(await unreadOf(await mark(viewer.auth, { upTo: rows[1]?.id }))).toBe(2);
@@ -183,7 +203,7 @@ describe('POST /v1/notifications/read', () => {
   it('an admin alert is not counted', async () => {
     const admin = await insertUser(db(), { role: 'admin' });
     const auth = await signIn(db(), admin, 'bearer');
-    const row = await like(admin.id, dayAt(2));
+    const row = await notice(admin.id, dayAt(2));
     await insertNotification(db(), {
       userId: admin.id,
       type: 'admin_alert',
@@ -215,7 +235,7 @@ describe('POST /v1/notifications/read', () => {
         },
       ]),
     );
-    const row = await like(viewer.id, dayAt(1));
+    const row = await notice(viewer.id, dayAt(1));
     // The runner withdraws before the viewer opens Activity.
     await db()
       .update(declarations)
@@ -294,7 +314,7 @@ describe('POST /v1/notifications/read', () => {
 
   it('checks origin on cookie writes', async () => {
     const viewer = await user('cookie');
-    const rows = [await like(viewer.id, dayAt(1)), await like(viewer.id, dayAt(1, 11))];
+    const rows = [await notice(viewer.id, dayAt(1)), await notice(viewer.id, dayAt(1, 11))];
     const ids = rows.map((row) => row.id);
     const body = { upTo: ids[1] };
     await expectEnvelope(await mark(viewer.auth, body, { origin: null }), 'origin_rejected');
@@ -380,7 +400,7 @@ describe('POST /v1/notifications/read live events', () => {
   it('marking read with upTo sends notification to the viewer', async () => {
     const { viewer, ids } = await threeDays();
     const bystander = await user();
-    await like(bystander.id, dayAt(1));
+    await notice(bystander.id, dayAt(1));
     await settle();
 
     expect(await unreadOf(await mark(viewer.auth, { upTo: ids[1] }))).toBe(1);

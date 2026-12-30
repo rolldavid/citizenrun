@@ -9,6 +9,7 @@ import {
   insertOffice,
   insertPerson,
   insertUpload,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { FeedPageSchema, postItemKey } from '@citizenrun/shared';
 import type { CreateShareResponse } from '@citizenrun/shared';
@@ -120,7 +121,7 @@ describe('writes on a pool of one connection', () => {
     expect(response.status).toBe(200);
   });
 
-  it('a vote shared answers, and so does a feed that holds it', async () => {
+  itWithFeedOpen('a vote shared answers, and so does a feed that holds it', async () => {
     const { db, clock } = testApp.deps;
     const fixture = await insertRecordFixture(db);
     await turnRecordSwitches(db, clock, { records: true });

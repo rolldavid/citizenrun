@@ -1,3 +1,4 @@
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import type { ExploreViewModel } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
@@ -7,7 +8,7 @@ import { inStoreNames, withTexts } from '@/lib/view-models/__fixtures__/store-na
 // DS-store-assets: the view-models that only the store art draws. None is a state of its screen, so
 // none stands in the screen's own fixtures.
 
-const { exploreMap } = exploreFixtures;
+const { exploreGrid, exploreMap } = exploreFixtures;
 const { map } = exploreMap.data;
 
 const COUNTIES = {
@@ -39,6 +40,21 @@ export const officeStore = inStoreNames(officeFixtures.officeReady);
 
 /** runPlanOpen for the office of officeStore, on its days and under its names. */
 export const runPlanStore = inStoreNames(withTexts(runPlanFixtures.runPlanOpen, onStoreDays));
+
+/** The list of offices and people, in Wren County, without the posts whose photos are test patterns. */
+export const exploreGridStore = inStoreNames({
+  ...exploreGrid,
+  data: {
+    ...exploreGrid.data,
+    grid: {
+      ...exploreGrid.data.grid,
+      items: exploreGrid.data.grid.items.filter((item) => item.kind !== 'post'),
+    },
+  },
+}) satisfies ExploreViewModel;
+
+/** campaignsReady with its places under the store art's names. */
+export const campaignsStore = inStoreNames(campaignsFixtures.campaignsReady);
 
 /** The map by county, close enough that the counties the local stack holds fill it. */
 export const exploreMapStore = {

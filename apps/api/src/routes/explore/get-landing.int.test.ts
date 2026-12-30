@@ -1,4 +1,4 @@
-import { posts, usageCounters, users } from '@citizenrun/db';
+import { appFlags, posts, usageCounters, users } from '@citizenrun/db';
 import type { NewOfficeRow } from '@citizenrun/db';
 import {
   insertBlock,
@@ -9,6 +9,7 @@ import {
   insertPostTag,
   insertReport,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { LandingHighlightsSchema } from '@citizenrun/shared';
 import type { LandingHighlights } from '@citizenrun/shared';
@@ -28,10 +29,15 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
 
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
+
 // E-EXP-07 GET /v1/landing, on factory rows of the fixture state ZZ.
 
 const NOW = new Date('2027-03-05T12:00:00.000Z');
 const DAY_MS = 86_400_000;
+// The switches as a new database has them.
+const OPEN = { dms: true, rooms: false, activity: false };
 // The account-age rule reads the database's own clock.
 const AUTHOR_SINCE = new Date('2026-01-01T00:00:00.000Z');
 
@@ -94,7 +100,17 @@ async function postOn(officeId: string): Promise<{ id: string; authorId: string 
 
 describe('GET /v1/landing', () => {
   it('with nothing to show both lists are empty', async () => {
-    expect(await landing()).toEqual({ offices: [], strip: [] });
+    expect(await landing()).toEqual({ offices: [], strip: [], open: OPEN });
+  });
+
+  it('says what is open today', async () => {
+    const turn = async (key: string, enabled: boolean): Promise<void> => {
+      await testApp.deps.db.update(appFlags).set({ enabled }).where(eq(appFlags.key, key));
+    };
+    await turn('room_joins_open', true);
+    await turn('activity_reader_on', true);
+    await turn('dms_open', false);
+    expect((await landing()).open).toEqual({ dms: false, rooms: true, activity: true });
   });
 
   it('shows only paid seats a voter can hold whose filing closes soon', async () => {
@@ -182,7 +198,7 @@ describe('GET /v1/landing', () => {
     expect(shown.strip).toHaveLength(1);
     databaseBusy();
     testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS);
-    expect(await landing()).toEqual({ offices: shown.offices, strip: [] });
+    expect(await landing()).toEqual({ offices: shown.offices, strip: [], open: OPEN });
     vi.restoreAllMocks();
     expect((await landing()).strip).toHaveLength(1);
   });
@@ -211,11 +227,15 @@ describe('GET /v1/landing', () => {
     const officeId = await seat();
     const post = await postOn(officeId);
     databaseBusy();
-    expect(await landing()).toEqual({ offices: [], strip: [] });
+    expect(await landing()).toEqual({
+      offices: [],
+      strip: [],
+      open: { dms: false, rooms: false, activity: false },
+    });
     vi.restoreAllMocks();
     // Not on every visit: the database that gave no answer has a few seconds.
     testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS - 1);
-    expect(await landing()).toEqual({ offices: [], strip: [] });
+    expect(await landing()).toEqual({ offices: [], strip: [], open: OPEN });
     testApp.fakes.clock.advance(1);
     const second = await landing();
     expect(second.offices.map((office) => office.id)).toEqual([officeId]);

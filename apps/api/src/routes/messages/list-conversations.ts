@@ -10,6 +10,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { listConversations } from '../../services/messages/read.ts';
+import { conversationFor } from '../../services/messages/older-builds.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -58,10 +59,11 @@ export function listConversationsHandler(
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    return respond(
-      c,
-      ListConversationsResponseSchema,
-      await listConversations(deps, viewer, query),
-    );
+    const client = c.get('client');
+    const page = await listConversations(deps, viewer, query);
+    return respond(c, ListConversationsResponseSchema, {
+      ...page,
+      items: page.items.map((item) => conversationFor(client, item)),
+    });
   };
 }

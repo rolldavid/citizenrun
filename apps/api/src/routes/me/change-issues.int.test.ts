@@ -133,11 +133,17 @@ describe('PATCH /v1/me/issues', () => {
       icon: 'schools',
       sort: 900,
     });
-    await expectPicks(await patch([{ issueId: 'test-later-issue', liked: true }], { auth }));
-    expect((await storedPicks(user.id)).map((pick) => pick.issueId)).toEqual([
-      ...ids,
-      'test-later-issue',
-    ]);
+    try {
+      await expectPicks(await patch([{ issueId: 'test-later-issue', liked: true }], { auth }));
+      expect((await storedPicks(user.id)).map((pick) => pick.issueId)).toEqual([
+        ...ids,
+        'test-later-issue',
+      ]);
+    } finally {
+      // The list of issues is not among what is reset between two tests.
+      await testApp.deps.db.delete(userIssues).where(eq(userIssues.issueId, 'test-later-issue'));
+      await testApp.deps.db.delete(issues).where(eq(issues.id, 'test-later-issue'));
+    }
   });
 
   it('keeps every like of fast taps on two devices', async () => {

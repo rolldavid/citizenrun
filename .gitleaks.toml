@@ -25,8 +25,8 @@ regexes = [
   '''^fixture-[0-9a-z-]+$''',
   # The office key of the second fixture city in the people facts tests, other-city-council-1.
   '''^other-city-council-[0-9]+$''',
-  # The made-up object key of the upload ticket in the post upload tests.
-  '''^incoming/fixture$''',
+  # The made-up object keys of the upload tickets in the upload tests, such as incoming/fixture/agenda.
+  '''^incoming/fixture(/[a-z0-9]+)?$''',
   # The webhook signing secret of Svix's published verification example, which the signature
   # tests check against.
   '''^whsec_plJ3nmyCDGBKInavdOK15jsl$''',
@@ -115,4 +115,11 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 # One short name set to a chain of plain property names: letters and dots only, never a value.
 regexes = ['''^[A-Za-z_$]{1,2}=[A-Za-z_$]{1,2}(?:\.[A-Za-z]{1,24}){1,4}$''']
-paths = ['''(^|/)dist/_expo/static/js/web/[^/]+\.js$''']
+paths = ['''(^|/)dist/_expo/static/js/(?:web|first)/[^/]+\.js$''']
+
+[[allowlists]]
+description = "The two made-up ids of the test that names a group after a person and a key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = ['''^01890a5d-ac96-774b-bcce-b302099a805[78]$''']
+paths = ['''^packages/shared/src/rooms/index\.app\.test\.ts$''']

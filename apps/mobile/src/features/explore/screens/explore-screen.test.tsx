@@ -37,6 +37,7 @@ import type {
 } from '../view-models/explore.types';
 
 import { ExploreScreenView } from './explore-screen';
+import { loadExploreChoices } from '../components/explore-choices-loader';
 import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** The two methods of the library's list that the screen's lists call. */
@@ -356,6 +357,7 @@ async function frame(): Promise<void> {
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
   await loadExploreReady();
+  await loadExploreChoices();
 }, 60_000);
 
 beforeAll(async () => {
@@ -459,7 +461,6 @@ describe('ExploreScreenView', () => {
     const others = new Set([...postCells(vm), ...candidateCells(vm)].map(cellId));
     const offices = links.filter((link) => !others.has(link.getAttribute('data-testid') ?? ''));
     expect(offices).toHaveLength(8);
-    // One of them is only likely open: its name says nothing of that.
     expect(offices.map(nameOf)).toEqual(altTexts(vm));
     expect(grid.innerHTML).not.toMatch(/likely open/iu);
     // Each cell is a thumbnail, drawn under its link.

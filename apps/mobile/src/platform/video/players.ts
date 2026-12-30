@@ -2,7 +2,7 @@
 // lazily and never more than two. A surface takes the active player while it is mounted; the player
 // library is passed in, so both index files share this pool.
 
-export type PoolSource = { uri: string; cacheKey: string };
+export type PoolSource = { uri: string; cacheKey: string | null };
 
 export type PlayerLike = {
   loop: boolean;

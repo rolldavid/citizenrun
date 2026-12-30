@@ -240,18 +240,42 @@ describe('Indiana merged template', () => {
     ]);
   });
 
-  it('an appointed district gets no office and an unclassified one a placeholder', () => {
+  it('an appointed or unproven regional district gets no office while elected-order districts stay open', () => {
     const run = capture('special-districts/first');
-    // Fire protection districts (IC 36-8-11) and hospital authorities: appointed boards.
+    // Fire protection districts (IC 36-8-11), hospital authorities, and IC 13-26 regional sewer
+    // districts without a verified elected order get no elected offices.
     expect(officesOf(run, INDEPENDENCE_FIRE)).toEqual([]);
     expect(officesOf(run, MONROE_HOSPITAL_AUTHORITY)).toEqual([]);
-    // A regional sewer district's order chooses its board (IC 13-26-4-2, -3): the placeholder.
-    expect(rows(run, SOUTH_CENTRAL_SEWER)).toEqual([
-      ['South Central Regional Sewer District', 'special-district-other', 1, true],
+    expect(officesOf(run, SOUTH_CENTRAL_SEWER)).toEqual([]);
+  });
+
+  it('marks Gary, Muncie, and Greencastle school boards as appointed and excludes non-elected special districts', () => {
+    const schoolsRun = capture('schools');
+    const schoolTypes = schoolsRun.template.template.government_types.filter(
+      (g) => g.kind === 'school_district',
+    );
+    expect(schoolTypes.filter((g) => !g.elected.value).map((g) => g.key)).toEqual([
+      'gary-community-school-corporation',
+      'muncie-community-schools',
+      'greencastle-community-school-corporation',
     ]);
-    expect(
-      officeByTitle(run, SOUTH_CENTRAL_SEWER, 'South Central Regional Sewer District').district_key,
-    ).toBe(`county_approx:${SOUTH_CENTRAL_SEWER}`);
+
+    const sdRun = capture('special-districts/first');
+    const sdKeys = sdRun.template.template.special_districts.map((b) => b.key);
+    expect(sdKeys).toContain('regional-water-sewer-waste-district');
+    expect(sdKeys).toContain('new-harmony-bridge-authority');
+    expect(sdKeys).toContain('park-and-recreation-district');
+    expect(sdKeys).toContain('port-authority');
+    expect(sdKeys).toContain('metropolitan-planning-organization');
+
+    // Lake of the Woods and Gnaw Bone (elected-order IC 13-26 districts) are not excluded.
+    const regionalBlock = sdRun.template.template.special_districts.find(
+      (b) => b.key === 'regional-water-sewer-waste-district',
+    );
+    const regionalPattern = new RegExp(regionalBlock?.classifier.name_patterns[0] ?? '', 'iu');
+    expect(regionalPattern.test('South Central Regional Sewer District')).toBe(true);
+    expect(regionalPattern.test('Gnaw Bone Regional Sewer District')).toBe(false);
+    expect(regionalPattern.test('Lake of the Woods Regional Sewer District')).toBe(false);
   });
 
   it('the courts on their unions, the cities and the state', () => {

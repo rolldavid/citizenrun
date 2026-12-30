@@ -25,7 +25,7 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
       '/corrections',
     ],
   },
-  // `/explore` is open to a visitor and is not indexed (D-1088).
+  // `/explore` is the first page, for everyone (D-1175); `/` leads to it.
   {
     routeClass: 'public',
     patterns: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
@@ -44,6 +44,12 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
     routeClass: 'session',
     patterns: [
       '/create',
+      '/campaigns',
+      '/chats',
+      '/chats/requests',
+      '/chats/dm/:id',
+      '/chats/group/:id',
+      '/chats/discussion/:id',
       '/activity',
       '/profile',
       '/messages',
@@ -94,6 +100,12 @@ function matches(pattern: CompiledPattern, segments: readonly string[]): boolean
   return pattern.segments.every(
     (literal, index) => literal === null || literal === segments[index],
   );
+}
+
+/** Whether a path, without its query, is one of the pattern's; one trailing slash is ignored. */
+export function matchesRoutePattern(pattern: string, path: string): boolean {
+  const bare = path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path;
+  return bare.startsWith('/') && matches(compilePattern(pattern), splitPath(bare));
 }
 
 /** The class of a URL path; 'unknown' for any path no row matches, a path without a leading '/' included. */

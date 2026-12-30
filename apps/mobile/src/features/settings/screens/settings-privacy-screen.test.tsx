@@ -91,7 +91,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsPrivacyScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(16);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -110,9 +110,9 @@ describe('SettingsPrivacyScreenView', () => {
   });
 
   it('shows that a choice is being saved', () => {
-    for (const [vm, group, other] of [
-      [fixtures.privacyDmSaving, 'settings.dm-policy', 'settings.privacy-tags'],
-      [fixtures.privacyTagsSaving, 'settings.privacy-tags', 'settings.dm-policy'],
+    for (const [vm, held] of [
+      [fixtures.privacyDmSaving, String(opacity.skeletonLow)],
+      [fixtures.privacyAll, '1'],
     ] as const) {
       cleanup();
       setViewport(390, 844);
@@ -123,10 +123,7 @@ describe('SettingsPrivacyScreenView', () => {
         { reducedMotion: true },
       );
       // The low point of the pulse, held while the group waits.
-      expect(screen.getByTestId(group).parentElement?.style.opacity).toBe(
-        String(opacity.skeletonLow),
-      );
-      expect(screen.getByTestId(other).parentElement?.style.opacity).toBe('1');
+      expect(screen.getByTestId('settings.dm-policy').parentElement?.style.opacity).toBe(held);
     }
   });
 
@@ -139,12 +136,12 @@ describe('SettingsPrivacyScreenView', () => {
       expect(within(root).getAllByRole('switch')).toEqual([
         screen.getByTestId('settings.privacy-personalize'),
       ]);
-      // Two choices of a few: who can message the viewer, then who can tag them.
+      // One choice of a few: who can message the viewer. Nothing is left to be tagged in.
       expect(
         within(root)
           .getAllByRole('radiogroup')
           .map((group) => group.getAttribute('data-testid')),
-      ).toEqual(['settings.dm-policy', 'settings.privacy-tags']);
+      ).toEqual(['settings.dm-policy']);
       expect(screen.queryByTestId('settings.privacy-ai')).toBeNull();
       expect(root.textContent).not.toMatch(/\bAI\b|Anthropic|automated/i);
     }
@@ -160,95 +157,12 @@ describe('SettingsPrivacyScreenView', () => {
       draw({ ...vm, data: { ...vm.data, onSetPersonalize } });
       const control = screen.getByTestId('settings.privacy-personalize');
       expect(control.textContent).toContain(
-        'Off: your feed uses only your issues and your location.',
+        'Off: what you did in the feed before it closed does not train our models.',
       );
       fireEvent.click(control);
       expect(control.getAttribute('aria-checked')).toBe(String(vm.data.me.personalize));
     }
     expect(onSetPersonalize).toHaveBeenCalledExactlyOnceWith(true);
-  });
-
-  it('who can tag me is one choice of three', () => {
-    draw(fixtures.privacyM1);
-    const group = screen.getByRole('radiogroup', { name: 'Who can tag me' });
-    expect(group.getAttribute('data-testid')).toBe('settings.privacy-tags');
-    const options = within(group).getAllByRole('radio');
-    expect(options.map((option) => option.getAttribute('data-testid'))).toEqual([
-      'settings.privacy-tags-everyone',
-      'settings.privacy-tags-following',
-      'settings.privacy-tags-none',
-    ]);
-    expect(options.map((option) => option.textContent)).toEqual([
-      'Everyone',
-      'People I follow',
-      'No one',
-    ]);
-    // The profile's own value is the one chosen.
-    expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual([
-      fixtures.privacyM1.data.me.tagPolicy === 'everyone' ? 'true' : 'false',
-      fixtures.privacyM1.data.me.tagPolicy === 'following' ? 'true' : 'false',
-      fixtures.privacyM1.data.me.tagPolicy === 'none' ? 'true' : 'false',
-    ]);
-    draw(fixtures.privacyTags);
-    expect(screen.getByTestId('settings.privacy-tags-following').getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    expect(screen.getByTestId('settings.privacy-tags-everyone').getAttribute('aria-checked')).toBe(
-      'false',
-    );
-    // Under the sentence about what a profile never shows.
-    const intro = screen.getByText(INTRO);
-    const tags = screen.getByTestId('settings.privacy-tags');
-    expect(intro.compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-  });
-
-  it('a choice is sent, and the group keeps the profile value until it is saved', () => {
-    const onSetTagPolicy = vi.fn();
-    draw({
-      ...fixtures.privacyTags,
-      data: { ...fixtures.privacyTags.data, onSetTagPolicy },
-    });
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-none'));
-    expect(onSetTagPolicy).toHaveBeenCalledTimes(1);
-    expect(onSetTagPolicy).toHaveBeenLastCalledWith('none');
-    // Not optimistic: the profile still says the people the viewer follows.
-    expect(screen.getByTestId('settings.privacy-tags-following').getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    // The choice already made asks for nothing.
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-following'));
-    expect(onSetTagPolicy).toHaveBeenCalledTimes(1);
-  });
-
-  it('the group is busy while a choice is on its way', () => {
-    const onSetTagPolicy = vi.fn();
-    draw({
-      ...fixtures.privacyTagsSaving,
-      data: { ...fixtures.privacyTagsSaving.data, onSetTagPolicy },
-    });
-    const group = screen.getByTestId('settings.privacy-tags');
-    expect(group.closest('[aria-busy="true"]')).not.toBeNull();
-    // It keeps the profile's value and takes no other choice meanwhile.
-    expect(screen.getByTestId('settings.privacy-tags-following').getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-everyone'));
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-none'));
-    expect(onSetTagPolicy).not.toHaveBeenCalled();
-    // At rest it is not busy.
-    draw(fixtures.privacyTags);
-    expect(screen.getByTestId('settings.privacy-tags').closest('[aria-busy="true"]')).toBeNull();
-  });
-
-  it('with no connection the choice cannot be changed', () => {
-    const onSetTagPolicy = vi.fn();
-    draw({
-      ...fixtures.privacyStale,
-      data: { ...fixtures.privacyStale.data, onSetTagPolicy },
-    });
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-none'));
-    fireEvent.click(screen.getByTestId('settings.privacy-tags-following'));
-    expect(onSetTagPolicy).not.toHaveBeenCalled();
   });
 
   it('a refused change says why once', () => {
@@ -258,7 +172,7 @@ describe('SettingsPrivacyScreenView', () => {
     // A change that fails while the screen is open says so once.
     const view = renderWithProviders(
       <ToastHost>
-        <SettingsPrivacyScreenView vm={fixtures.privacyTagsSaving} />
+        <SettingsPrivacyScreenView vm={fixtures.privacyDmSaving} />
       </ToastHost>,
     );
     expect(screen.queryByTestId('toast')).toBeNull();
@@ -272,9 +186,7 @@ describe('SettingsPrivacyScreenView', () => {
     expect(screen.getAllByTestId('toast')).toHaveLength(1);
     expect(screen.getByTestId('toast').textContent).toBe(sentence);
     // The radio keeps the profile's value.
-    expect(screen.getByTestId('settings.privacy-tags-following').getAttribute('aria-checked')).toBe(
-      'true',
-    );
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-following']);
     // Drawn again with the same failure, it is not said a second time.
     act(() => {
       view.rerender(
@@ -309,10 +221,6 @@ describe('SettingsPrivacyScreenView', () => {
     expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
     draw(fixtures.privacyDmFollowing);
     expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-following']);
-    // The other policy of the profile keeps its own value.
-    expect(checkedIn('settings.privacy-tags')).toEqual([
-      `settings.privacy-tags-${fixtures.privacyDmFollowing.data.me.tagPolicy}`,
-    ]);
     const { me } = fixtures.privacyAll.data;
     draw({
       ...fixtures.privacyAll,
@@ -323,10 +231,9 @@ describe('SettingsPrivacyScreenView', () => {
 
   it("choosing No one calls onSetDmPolicy('none')", () => {
     const onSetDmPolicy = vi.fn();
-    const onSetTagPolicy = vi.fn();
     draw({
       ...fixtures.privacyAll,
-      data: { ...fixtures.privacyAll.data, onSetDmPolicy, onSetTagPolicy },
+      data: { ...fixtures.privacyAll.data, onSetDmPolicy },
     });
     fireEvent.click(screen.getByTestId('settings.dm-policy-none'));
     expect(onSetDmPolicy).toHaveBeenCalledExactlyOnceWith('none');
@@ -334,10 +241,9 @@ describe('SettingsPrivacyScreenView', () => {
     expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
     fireEvent.click(screen.getByTestId('settings.dm-policy-following'));
     expect(onSetDmPolicy).toHaveBeenLastCalledWith('following');
-    // The choice already made asks for nothing, and nothing here is about tags.
+    // The choice already made asks for nothing.
     fireEvent.click(screen.getByTestId('settings.dm-policy-everyone'));
     expect(onSetDmPolicy).toHaveBeenCalledTimes(2);
-    expect(onSetTagPolicy).not.toHaveBeenCalled();
   });
 
   it('ids settings.dm-policy-everyone, -following, -none', () => {
@@ -354,7 +260,7 @@ describe('SettingsPrivacyScreenView', () => {
     ]);
   });
 
-  it('privacyDmSaving draws the group as the tag group draws its saving state', () => {
+  it('the group is busy while a choice is on its way', () => {
     const onSetDmPolicy = vi.fn();
     draw({
       ...fixtures.privacyDmSaving,
@@ -362,22 +268,11 @@ describe('SettingsPrivacyScreenView', () => {
     });
     const busy = screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]');
     expect(busy).not.toBeNull();
-    // Only the group whose choice is on its way is busy.
-    expect(busy?.contains(screen.getByTestId('settings.privacy-tags'))).toBe(false);
-    expect(screen.getByTestId('settings.privacy-tags').closest('[aria-busy="true"]')).toBeNull();
     // It keeps the profile's value and takes no other choice meanwhile.
     expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
     fireEvent.click(screen.getByTestId('settings.dm-policy-following'));
     fireEvent.click(screen.getByTestId('settings.dm-policy-none'));
     expect(onSetDmPolicy).not.toHaveBeenCalled();
-    // The two groups wait in the same way: the same box round each, busy for its own choice alone.
-    const waiting = busy as HTMLElement;
-    draw(fixtures.privacyTagsSaving);
-    const tags = screen.getByTestId('settings.privacy-tags').closest('[aria-busy="true"]');
-    expect(tags).not.toBeNull();
-    expect((tags as HTMLElement).className).toBe(waiting.className);
-    expect((tags as HTMLElement).style.cssText).toBe(waiting.style.cssText);
-    expect(screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]')).toBeNull();
     // At rest it is not busy.
     draw(fixtures.privacyAll);
     expect(screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]')).toBeNull();
@@ -394,15 +289,13 @@ describe('SettingsPrivacyScreenView', () => {
     expect(onSetDmPolicy).not.toHaveBeenCalled();
   });
 
-  it('the group stands between the personalize switch and the tag group', () => {
+  it('the group stands after the personalize switch', () => {
     for (const vm of [fixtures.privacyAll, fixtures.privacyDmFollowing, fixtures.privacyDmSaving]) {
       draw(vm);
       const personalize = screen.getByTestId('settings.privacy-personalize');
       const messages = screen.getByTestId('settings.dm-policy');
-      const tags = screen.getByTestId('settings.privacy-tags');
       expect(follows(screen.getByText(INTRO), personalize)).toBe(true);
       expect(follows(personalize, messages)).toBe(true);
-      expect(follows(messages, tags)).toBe(true);
     }
   });
 
@@ -428,8 +321,8 @@ describe('The help switch', () => {
     expect(on.getAttribute('aria-checked')).toBe('true');
     expect(on.textContent).toContain('Let people offer to help my campaign');
     expect(on.textContent).toContain("Off: the I'll help button does not show on your profile.");
-    // The last control, after who can tag the viewer.
-    expect(follows(screen.getByTestId('settings.privacy-tags'), on)).toBe(true);
+    // The last control, after who can message the viewer.
+    expect(follows(screen.getByTestId('settings.dm-policy'), on)).toBe(true);
 
     draw(fixtures.privacyHelpOff);
     expect(screen.getByTestId('settings.privacy-help').getAttribute('aria-checked')).toBe('false');

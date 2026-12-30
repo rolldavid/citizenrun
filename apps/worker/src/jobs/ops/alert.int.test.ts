@@ -57,6 +57,14 @@ const SAMPLES = {
     badRows: 20,
     days: 9,
   },
+  results_dark_states: {
+    date: '2026-12-29',
+    darkCount: 2,
+    halfDarkCount: 1,
+    newCount: 1,
+    darkStates: 'AR, IN',
+    halfDarkStates: 'WI',
+  },
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
@@ -83,6 +91,7 @@ const SAMPLES = {
     recordReportsOverdue: 1,
     recordHolds: 2,
   },
+  sweep_stopped: { place: 'incoming', found: 900, objects: 1200, threshold: 500 },
   stuck_items: { what: 'moderation', count: 21 },
   data_digest: {
     since: '2027-01-04',

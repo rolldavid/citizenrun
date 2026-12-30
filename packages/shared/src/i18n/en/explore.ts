@@ -1,5 +1,10 @@
 export const explore = {
   documentTitle: 'Explore',
+  page: {
+    title: '{{appName}}: explore public offices',
+    description:
+      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
+  },
   search: {
     label: 'Search offices and places',
     placeholder: 'Offices, places or people',
@@ -235,9 +240,9 @@ export const explore = {
     zoomInNotice: 'Zoom in to see offices.',
     offline: 'No connection. The map loads when you are back online.',
     retry: 'Try again',
-    attributionShort: 'Map data',
-    creditOpenFreeMap: 'OpenFreeMap',
+    credits: 'Map credits',
     creditOpenMapTiles: '© OpenMapTiles',
+    creditOpenStreetMap: '© OpenStreetMap',
     thousandSuffix: 'K',
     tooltipDistrict_one: '{{name}}, {{count, number}} office',
     tooltipDistrict_other: '{{name}}, {{count, number}} offices',

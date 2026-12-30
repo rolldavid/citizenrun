@@ -1,0 +1,63 @@
+# Expected non-loss directory entries reviewed and excluded from two-night work-order alarms.
+# Each entry names the directory list, printed title (or '*' for list-wide non-seating sources),
+# placement loss reason (or '*' for all reasons), and the ISO date last reviewed.
+
+- list: ca-roster
+  title: Superior Court Judges
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: California superior court judges are seated by the dedicated judicial rosters.
+
+- list: ca-roster
+  title: City Manager
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: Appointed municipal executive staff, not an elected public office.
+
+- list: ca-roster
+  title: Police Chief
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: Appointed municipal police department head in California cities.
+
+- list: il-sbe-officials
+  title: Recorder of Deeds
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: Former standalone recorder terms ended on December 1, 2026; must stay off county clerks.
+
+- list: il-sbe-officials
+  title: Cook County judges
+  reason: no_office
+  reviewed_on: '2026-12-29'
+  notes: Seated by the Illinois judicial placement pass after local directory placement.
+
+- list: ct-sots-register
+  title: Library Board
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: Mostly appointed or unmodeled municipal library boards.
+
+- list: onboardgov
+  title: '*'
+  reason: office_not_body
+  reviewed_on: '2026-12-29'
+  notes: Town portal lists mainly appointed boards and committees alongside First Selectman rows.
+
+- list: sc-sic-school-councils
+  title: '*'
+  reason: '*'
+  reviewed_on: '2026-12-29'
+  notes: School improvement councils consist of parents, teachers, and students rather than public offices.
+
+- list: sc-sos-spd-directory
+  title: '*'
+  reason: '*'
+  reviewed_on: '2026-12-29'
+  notes: Retired biennial directory replaced by the elected special purpose district reader.
+
+- list: mo-sos-roster
+  title: '*'
+  reason: '*'
+  reviewed_on: '2026-12-29'
+  notes: Legacy roster summary that does not seat local officeholders directly.

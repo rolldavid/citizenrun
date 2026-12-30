@@ -5,7 +5,14 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { authChallenges, sessions, users } from '../schema/accounts.ts';
-import { captureOsEvents, getTestDb, insertConversation, insertUser } from '../testing/index.ts';
+import {
+  captureOsEvents,
+  getTestDb,
+  insertConversation,
+  insertUser,
+  noJobs,
+  userOfEvent,
+} from '../testing/index.ts';
 import type { OsEventCapture } from '../testing/index.ts';
 import { markAccountDeleting } from './mark-deleting.ts';
 
@@ -71,7 +78,7 @@ describe('markAccountDeleting', () => {
     await insertWsTicket(db, user.id, first);
     expect(await challengeCount(db, user.id)).toBe(1);
 
-    const result = await db.transaction((tx) => markAccountDeleting(tx, user.id));
+    const result = await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
 
     expect(result).toEqual({ marked: true, sessionsEnded: 2 });
     const state = await userState(db, user.id);
@@ -85,11 +92,11 @@ describe('markAccountDeleting', () => {
     const db = getTestDb();
     const user = await insertUser(db);
     await insertSession(db, user.id);
-    await db.transaction((tx) => markAccountDeleting(tx, user.id));
+    await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
     const firstTime = (await userState(db, user.id))?.deletionRequestedAt;
     expect(firstTime).toBeInstanceOf(Date);
 
-    const again = await db.transaction((tx) => markAccountDeleting(tx, user.id));
+    const again = await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
 
     expect(again).toEqual({ marked: false, sessionsEnded: 0 });
     const state = await userState(db, user.id);
@@ -105,7 +112,7 @@ describe('markAccountDeleting', () => {
     const kept = await insertSession(db, staying.id);
     await insertWsTicket(db, staying.id, kept);
 
-    await db.transaction((tx) => markAccountDeleting(tx, leaving.id));
+    await db.transaction((tx) => markAccountDeleting(tx, leaving.id, noJobs));
 
     expect(await sessionCount(db, staying.id)).toBe(1);
     expect(await challengeCount(db, staying.id)).toBe(1);
@@ -120,7 +127,7 @@ describe('markAccountDeleting', () => {
 
     await expect(
       db.transaction(async (tx) => {
-        const result = await markAccountDeleting(tx, user.id);
+        const result = await markAccountDeleting(tx, user.id, noJobs);
         expect(result).toEqual({ marked: true, sessionsEnded: 2 });
         throw new FixtureRollback('roll back');
       }),
@@ -152,7 +159,8 @@ describe('markAccountDeleting live events', () => {
   }
 
   function byUserAndType(events: readonly OsEvent[]): OsEvent[] {
-    return [...events].sort((a, b) => `${a.u}|${a.t}`.localeCompare(`${b.u}|${b.t}`));
+    const key = (event: OsEvent): string => `${userOfEvent(event)}|${event.t}`;
+    return [...events].sort((a, b) => key(a).localeCompare(key(b)));
   }
 
   it('marking an account deleting sends session_ended without s and unread to each partner once', async () => {
@@ -166,7 +174,7 @@ describe('markAccountDeleting live events', () => {
     await insertConversation(db, { users: [p2.id, user.id], status: 'request' });
     await settle();
 
-    await db.transaction((tx) => markAccountDeleting(tx, user.id));
+    await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
 
     await capture.flush();
     expect(byUserAndType(capture.events)).toStrictEqual(
@@ -186,7 +194,7 @@ describe('markAccountDeleting live events', () => {
     await insertConversation(db);
     await settle();
 
-    await db.transaction((tx) => markAccountDeleting(tx, user.id));
+    await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
 
     await capture.flush();
     expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
@@ -202,7 +210,7 @@ describe('markAccountDeleting live events', () => {
 
     await expect(
       db.transaction(async (tx) => {
-        await markAccountDeleting(tx, user.id);
+        await markAccountDeleting(tx, user.id, noJobs);
         throw new FixtureRollback('roll back');
       }),
     ).rejects.toBeInstanceOf(FixtureRollback);

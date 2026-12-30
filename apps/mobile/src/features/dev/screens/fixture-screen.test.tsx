@@ -6,19 +6,24 @@ import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/de
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
 } from '@/features/funding/fixtures';
-import { inboxFixtures, threadFixtures } from '@/features/messages/fixtures';
+import {
+  groupFixtures,
+  inboxFixtures,
+  newChatFixtures,
+  roomFixtures,
+  threadFixtures,
+} from '@/features/messages/fixtures';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
 import { nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
-import { createFixtures, postFixtures } from '@/features/post/fixtures';
 import {
   ownProfileFixtures,
   personFixtures,
@@ -61,6 +66,7 @@ import {
   adultsOnlyFixtures,
   agreementsFixtures,
   notFoundFixtures,
+  postGoneFixtures,
   rootFixtures,
   stateUnavailableFixtures,
   suspendedFixtures,
@@ -137,18 +143,18 @@ afterEach(() => {
   cleanup();
 });
 
-// Home arrives on demand: its first load, with every part it draws, is not part of what a case waits for.
+// Explore arrives on demand: its first load, with every part it draws, is not part of what a case waits for.
 beforeAll(async () => {
-  renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-  await screen.findByTestId('feed.screen', {}, { timeout: 60_000 });
+  renderWithProviders(<FixtureView screen="explore" fixture="exploreGrid" />);
+  await screen.findByTestId('explore.screen', {}, { timeout: 60_000 });
   cleanup();
 }, 60_000);
 
 describe('FixtureScreen', () => {
   it('shows not found for a pair the default registry does not hold', () => {
-    renderWithProviders(<FixtureScreen screen="home" fixture="nope" />);
+    renderWithProviders(<FixtureScreen screen="explore" fixture="nope" />);
     expect(notFound()).not.toBeNull();
-    expect(screen.queryByTestId('feed.screen')).toBeNull();
+    expect(screen.queryByTestId('explore.screen')).toBeNull();
   });
 
   it('renders a known pair through defineScreen with that fixture', () => {
@@ -255,7 +261,7 @@ describe('FixtureView', () => {
     renderWithProviders(<FixtureView screen="inApp" fixture="stubReady" registry={REGISTRY} />);
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBe('page');
-    expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBeNull();
+    expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBeNull();
     expect(screen.getByRole('main').contains(screen.getByTestId('stub.label'))).toBe(true);
   });
 
@@ -270,15 +276,15 @@ describe('FixtureView', () => {
     }
   });
 
-  it('draws a Home fixture of the default registry inside the shell, with Home active', async () => {
+  it('draws a Campaigns fixture of the default registry inside the shell, with Campaigns active', async () => {
     setViewport(...EXPANDED);
-    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
-    expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
+    renderWithProviders(<FixtureView screen="campaigns" fixture="campaignsReady" />);
+    expect(await screen.findByTestId('campaigns.screen')).toBeTruthy();
+    expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
-    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="campaigns" fixture="campaignsReady" />);
+    expect(await screen.findByTestId('campaigns.screen')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });
 
@@ -300,7 +306,7 @@ describe('FixtureView', () => {
     renderWithProviders(<FixtureView screen="root-layout" fixture="rootSignedOut" />);
     expect(screen.getAllByTestId('shell.rail')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
+    expect(await screen.findByTestId('explore.screen')).toBeTruthy();
   });
 });
 
@@ -312,10 +318,10 @@ describe('the registry', () => {
     // The store art's view-models are no state of their screens, so only the gallery holds them.
     expect(listed).toEqual({
       'dev-share': Object.keys(shareSheetFixtures).sort(),
-      home: Object.keys(homeFixtures).sort(),
-      explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
+      explore: [...Object.keys(exploreFixtures), 'exploreGridStore', 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       activity: Object.keys(activityFixtures).sort(),
+      campaigns: [...Object.keys(campaignsFixtures), 'campaignsStore'].sort(),
       profile: Object.keys(ownProfileFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),
@@ -357,8 +363,7 @@ describe('the registry', () => {
       'measures-slug': Object.keys(measureFixtures).sort(),
       'c-slug-record-actions': Object.keys(recordActionsFixtures).sort(),
       'c-slug-record-votes': Object.keys(recordVotesFixtures).sort(),
-      create: Object.keys(createFixtures).sort(),
-      'p-id': Object.keys(postFixtures).sort(),
+      'p-id': Object.keys(postGoneFixtures).sort(),
       'u-handle': Object.keys(userProfileFixtures).sort(),
       'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
       'system-suspended': Object.keys(suspendedFixtures).sort(),
@@ -372,8 +377,10 @@ describe('the registry', () => {
         .filter((name) => name.startsWith('requests'))
         .sort(),
       'messages-id': Object.keys(threadFixtures).sort(),
+      'messages-room': Object.keys(roomFixtures).sort(),
+      'messages-new': Object.keys(newChatFixtures).sort(),
+      'messages-group': Object.keys(groupFixtures).sort(),
       'messages-split': ['inboxExpanded'],
-      landing: Object.keys(landingFixtures).sort(),
       nudges: Object.keys(nudgesFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
@@ -385,16 +392,17 @@ describe('the registry', () => {
   });
 
   it('names the shell of each screen', () => {
-    expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: 'home' });
+    expect(SCREEN_FIXTURES.explore?.shell).toEqual({ mode: 'app', active: 'explore' });
+    expect(SCREEN_FIXTURES.campaigns?.shell).toEqual({ mode: 'app', active: 'campaigns' });
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
     expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
-    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES['messages-requests']?.shell).toEqual({
       mode: 'app',
-      active: 'messages',
+      active: 'chats',
     });
-    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'messages' });
-    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'chats' });
+    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();

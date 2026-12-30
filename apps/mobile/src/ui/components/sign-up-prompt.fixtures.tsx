@@ -1,15 +1,9 @@
-import { Image } from 'react-native';
-import type { ImageStyle } from 'react-native';
-
 import type { ColorToken } from '@/ui/tokens';
 
-import { FIXTURE_PHOTO_1X1 } from './__fixtures__/media';
 import type { InteractionPreviewState } from './pressable';
 import type { SignUpPromptProps } from './sign-up-prompt';
 
 const press = (): void => undefined;
-
-const FILL: ImageStyle = { width: '100%', height: '100%' };
 
 const PROMPT = {
   open: true,
@@ -54,19 +48,13 @@ export const STATES = {
     testID: 'gallery.sign-up-prompt-message',
   },
   help: { ...PROMPT, action: 'help', subject: PERSON, testID: 'gallery.sign-up-prompt-help' },
-  comment: {
-    ...PROMPT,
-    action: 'comment',
-    subject: {
-      kind: 'post',
-      title: 'Dana Okafor',
-      detail: 'Knocked on forty doors in Ward 3 today.',
-      thumbnail: <Image source={{ uri: FIXTURE_PHOTO_1X1.url }} style={FILL} alt="" />,
-    },
-    testID: 'gallery.sign-up-prompt-comment',
-  },
   // The caller has nothing to show of it: the prompt starts at its heading.
-  like: { ...PROMPT, action: 'like_post', subject: null, testID: 'gallery.sign-up-prompt-like' },
+  noSubject: {
+    ...PROMPT,
+    action: 'run',
+    subject: null,
+    testID: 'gallery.sign-up-prompt-no-subject',
+  },
   // A build with no provider key set.
   emailOnly: {
     ...PROMPT,

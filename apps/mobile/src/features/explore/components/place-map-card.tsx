@@ -3,18 +3,16 @@ import type { TFunction } from '@citizenrun/shared';
 import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 
 import { useScreenFocused } from '@/lib/navigation';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
-import { MapCard, mapCardText, useMapCardHeight } from '@/ui/components/map-card';
+import { MapCard, mapCardText, useMapCardFullHeight } from '@/ui/components/map-card';
 import { PlacePicture } from '@/ui/components/place-picture';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';
-import { size, space } from '@/ui/tokens';
 import { useNearView } from '@/ui/use-near-view';
 
-import { DistrictMapCredit, DistrictMapCreditRoom } from '../map/district-map-credit';
+import { MapCredit } from '../map/map-credit';
 import { useExploreMapParts } from './explore-map-loader';
 
 type MapStatus = 'loading' | 'ready' | 'unsupported' | 'error';
@@ -25,15 +23,14 @@ export type PlaceMapCardProps = {
   testID: string;
 };
 
-const LOADING: ViewStyle = { gap: space.x2 };
-
 /**
  * Where an office is: its district on the live map with what lies round it, on one card that opens
  * the full map. The map's code and its tiles are asked for when the card comes near the view, and the
  * map leaves with the screen. In its corner stands the state with the district in it, where that is
  * certain and says more than the map: a map of the whole state needs none. Until the map has drawn,
- * offline and where it cannot be drawn the same picture stands large in its place. The card and the
- * map's credit are the same elements before and after, so a focus on them is never lost.
+ * offline and where it cannot be drawn the same picture stands large in its place. The card is the
+ * same element before and after, so a focus on it is never lost. The credit stands on the map, and
+ * only while there is one: the picture is drawn from our own lines and owes none.
  */
 export function PlaceMapCard({
   map: { state, officeTypeId, district, outline, style, onOpen },
@@ -98,20 +95,19 @@ export function PlaceMapCard({
         mapReady={status === 'ready'}
         inset={cornerTaken ? <PlacePicture variant="inset" {...place} /> : null}
         stillPicture={<PlacePicture variant="still" {...place} />}
-        credit={outline === null ? null : <DistrictMapCredit testID={`${testID}-credit`} />}
+        credit={<MapCredit testID={`${testID}-credit`} />}
         testID={testID}
       />
     </View>
   );
 }
 
-/** The room of the card while the office it maps is on its way: as high as the card and its credit. */
+/** The room of the card while the office it maps is on its way: as high as the card. */
 export function PlaceMapCardLoading({ testID }: { testID: string }): JSX.Element {
-  const height = useMapCardHeight();
+  const height = useMapCardFullHeight();
   return (
-    <View style={LOADING} testID={testID}>
-      <Skeleton shape="block" height={height + size.target} />
-      <DistrictMapCreditRoom />
+    <View testID={testID}>
+      <Skeleton shape="block" height={height} />
     </View>
   );
 }

@@ -11,8 +11,8 @@ describe('pushChannelNames', () => {
   it("the five names are the catalog's", () => {
     const names = pushChannelNames(getI18n().t);
     expect(names).toEqual({
-      social: 'Likes, comments and follows',
-      messages: 'Messages',
+      social: 'Followers and offers of help',
+      messages: 'Chats and groups',
       civic: 'Offices and candidates',
       deadlines: 'Filing deadlines',
       account: 'Your account',

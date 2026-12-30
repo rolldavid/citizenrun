@@ -13,9 +13,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified special elections and dated city votes', () => {
-  it('loads all 206 verified elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 207 verified elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(206);
+    expect(entries).toHaveLength(207);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -41,7 +41,7 @@ describe('verified special elections and dated city votes', () => {
       GA: 1,
       IL: 3,
       LA: 7,
-      MA: 3,
+      MA: 4,
       ME: 1,
       MN: 2,
       MO: 6,
@@ -57,7 +57,7 @@ describe('verified special elections and dated city votes', () => {
       WI: 3,
     });
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
-      general: 101,
+      general: 102,
       primary: 14,
       special: 91,
     });

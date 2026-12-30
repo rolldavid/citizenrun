@@ -25,8 +25,8 @@ const USER = seedUser('seed_user_16');
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** A thread's route: `/messages/<conversation id>`. */
-const THREAD_URL = /\/messages\/([0-9a-f-]{36})$/;
+/** A thread's route: `/chats/dm/<conversation id>`. */
+const THREAD_URL = /\/chats\/dm\/([0-9a-f-]{36})$/;
 
 type CandidateFacts = { claimedPerson: string | null; unclaimedPerson: string | null };
 
@@ -203,7 +203,12 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
 
     await test.step('the header and the candidate tools', async () => {
       await expect(page.getByTestId(person.follow)).toBeVisible();
-      await expect(page.getByTestId(person.website)).toContainText(domainOf(website, 'website'));
+      // A small link of one word; its name and its address say where it leads.
+      const site = page.getByTestId(person.website);
+      await expect(site).toHaveAccessibleName(
+        new RegExp(domainOf(website, 'website').replaceAll('.', '\\.')),
+      );
+      await expect(site).toHaveAttribute('href', website);
       await expect(page.getByTestId(person.donateOpen)).toBeVisible();
       await expect(page.getByTestId(person.volunteerOpen)).toBeVisible();
       // Nothing leaves the app until the window that names the site is open.
@@ -215,7 +220,11 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
     });
 
     await test.step('Filings holds the timeline', async () => {
-      // The one section of a page that asks for help: Record and Funding are links there.
+      // The one section of a page that asks for help: Record and Funding are links there. Each part
+      // of another person's page starts closed.
+      const filings = page.getByTestId(person.part.id('filings'));
+      await expect(filings).toHaveAttribute('aria-expanded', 'false');
+      await filings.click();
       await expect(page.getByTestId(person.timeline).first()).toBeVisible();
       await expectNoA11yViolations(page);
     });

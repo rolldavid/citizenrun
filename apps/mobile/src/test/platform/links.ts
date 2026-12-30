@@ -30,7 +30,7 @@ export type LinksFakeCall =
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
-  | { op: 'removePublicHero' }
+  | { op: 'removePublicHero'; list?: string }
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
@@ -47,7 +47,7 @@ const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
 const backHolds: (() => void)[] = [];
-const quietWork = new Set<() => void>();
+const quietWork = new Map<() => void, { onlyFast?: boolean } | undefined>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -63,6 +63,7 @@ const state: {
   fontsReady: boolean;
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
+  publicHero: boolean;
   pageViewer: PageViewer | null;
   viewTransitionsSupported: boolean;
   newestLink: string | null;
@@ -80,6 +81,7 @@ const state: {
   fontsReady: true,
   appTarget: null,
   publicPageData: null,
+  publicHero: false,
   pageViewer: null,
   viewTransitionsSupported: false,
   newestLink: null,
@@ -164,9 +166,10 @@ export const links: Links = {
   },
   readPublicPageData: () => state.publicPageData,
   pageViewer: () => state.pageViewer,
-  removePublicHero: () => {
-    calls.push({ op: 'removePublicHero' });
+  removePublicHero: (list) => {
+    calls.push({ op: 'removePublicHero', ...(list === undefined ? {} : { list }) });
   },
+  hasPublicHero: () => state.publicHero,
   keepAddress: () => {
     calls.push({ op: 'keepAddress' });
     return () => {
@@ -205,8 +208,8 @@ export const links: Links = {
   },
   newestLink: () => state.newestLink,
   // Runs when the test says that the page is quiet.
-  whenQuiet: (work) => {
-    quietWork.add(work);
+  whenQuiet: (work, options) => {
+    quietWork.set(work, options);
     return () => {
       quietWork.delete(work);
     };
@@ -254,8 +257,11 @@ export const linksFake = {
     return onBack !== undefined;
   },
   /** The page has nothing to do: runs what waits for it, each once, and answers how many there were. */
-  beQuiet: (): number => {
-    const waiting = [...quietWork];
+  /** The page is quiet, on a connection that is fast or not: how much ran. */
+  beQuiet: (isFast = true): number => {
+    const waiting = [...quietWork]
+      .filter(([, options]) => isFast || options?.onlyFast !== true)
+      .map(([work]) => work);
     quietWork.clear();
     for (const work of waiting) {
       work();
@@ -296,6 +302,10 @@ export const linksFake = {
   /** The answer of readPublicPageData (default null), given on every call. */
   scriptPublicPageData: (answer: PublicPageData | null): void => {
     state.publicPageData = answer;
+  },
+  /** Whether a view the server drew stands on the page (default false). */
+  scriptPublicHero: (stands: boolean): void => {
+    state.publicHero = stands;
   },
   /** The answer of pageViewer (default null). */
   scriptPageViewer: (answer: PageViewer | null): void => {
@@ -348,6 +358,7 @@ export const linksFake = {
     state.fontsReady = true;
     state.appTarget = null;
     state.publicPageData = null;
+    state.publicHero = false;
     state.pageViewer = null;
     state.viewTransitionsSupported = false;
     state.newestLink = null;

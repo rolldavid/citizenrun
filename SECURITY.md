@@ -2,7 +2,11 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately through GitHub's private vulnerability reporting on this repository: open the "Security" tab and choose "Report a vulnerability". Do not open a public issue for a security problem.
+Please report security problems privately through GitHub's private vulnerability reporting on this repository: open the "Security" tab and choose "Report a vulnerability".
+
+If you cannot do that, use the form on the Support page of CitizenRun's website, at `/support`. It needs no account. Choose "Correct something else", say only that you have found a security problem and how we can reach you, and leave the details for the answer.
+
+Do not open a public issue for a security problem.
 
 ## What to include
 

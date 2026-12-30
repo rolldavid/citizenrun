@@ -76,6 +76,13 @@ async function* entries(
   }
 }
 
+/** The landing and the page it leads to. No date is known for them: their words change with the app. */
+const PAGE_PATHS = ['/', '/explore'] as const;
+
+function pageEntries(publicUrl: string): SitemapEntry[] {
+  return PAGE_PATHS.map((path) => ({ loc: `${publicUrl}${path}`, lastmod: null }));
+}
+
 type RecordDates = { money: string | null; records: string | null };
 
 // The UTC date of the newest loaded bundle of each kind; null for a kind never loaded. These loads
@@ -126,7 +133,7 @@ async function* recordEntries(
 }
 
 /**
- * J-sitemap.build: writes the office, person and record parts, then the index over them, then
+ * J-sitemap.build: writes the page, office, person and record parts, then the index over them, then
  * deletes the parts the new index does not list. Part names follow their position and the index is written
  * after every part, so a repeat or a retry overwrites the same objects. User and post pages are
  * never listed.
@@ -154,6 +161,7 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
         touch,
       );
 
+    const pageParts = await writeParts('pages', pageEntries(publicUrl), put, touch);
     const offices = { urls: 0 };
     const people = { urls: 0 };
     const officeParts = await write(
@@ -175,7 +183,7 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
       put,
       touch,
     );
-    const written = [...officeParts, ...personParts, ...recordParts];
+    const written = [...pageParts, ...officeParts, ...personParts, ...recordParts];
 
     // The index last, so it never lists a part that is not there yet.
     const today = ctx.now().toISOString().slice(0, 10);

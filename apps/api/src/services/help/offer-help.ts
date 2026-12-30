@@ -7,7 +7,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { openHelpThread } from '../messages/help-thread.ts';
 import { canReceiveOffers } from './eligibility.ts';
 import { pairConversationIds } from './list-help-offers.ts';
@@ -71,16 +71,17 @@ export async function offerHelp(
   if (state.standing) {
     return standingAnswer(deps.db, viewerId, candidateId);
   }
-  // 3. The daily limit counts offers made; a re-offer of a withdrawn row adds none (PC3C-27).
-  if (!state.exists) {
-    const allowed = await checkDailyLimit(deps.db, 'helpOffers', viewer, now);
-    if (!allowed.ok) {
-      throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
-    }
-  }
-  // 4. The offer, the thread and the notice, in one transaction.
+  // 3. The count, the offer, the thread and the notice, in one transaction.
   const flags = await flagsOf(deps).readAhead();
   return deps.db.transaction(async (tx): Promise<OfferHelpResponse> => {
+    await countInTurn(tx, viewerId);
+    // The daily limit counts offers made; a re-offer of a withdrawn row adds none (PC3C-27).
+    if (!(await offerState(tx, viewerId, candidateId)).exists) {
+      const allowed = await checkDailyLimit(tx, 'helpOffers', viewer, now);
+      if (!allowed.ok) {
+        throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
+      }
+    }
     // index: help_offers_pkey
     const recorded = await tx.execute<{ notifiedAt: string | null }>(
       sql`insert into help_offers (user_id, candidate_user_id, created_at)

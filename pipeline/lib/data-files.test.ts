@@ -12,8 +12,12 @@ import { findDuplicateAdapterUrls } from './sources-audit.ts';
 import {
   COUNTY_DIRECTORY_UNIT_ALIASES_FILE,
   CountyDirectoryUnitAliasesFileSchema,
+  EXPECTED_DIRECTORY_LOSSES_FILE,
+  ExpectedDirectoryLossesFileSchema,
   loadCountyDirectoryUnitAliases,
   loadCountyDirectoryUnitAliasesSync,
+  loadExpectedDirectoryLosses,
+  loadExpectedDirectoryLossesSync,
   DATA_FILE_LOADERS,
   ExecutiveActionIssuesFileSchema,
   FundingTopicsFileSchema,
@@ -211,7 +215,7 @@ describe('the register files', () => {
       ,
       ,
       ,
-      ,
+      unitOverrides,
       nicknames,
       snapshots,
       timezones,
@@ -221,6 +225,25 @@ describe('the register files', () => {
       statewideWikidata,
       governorTerms,
     ] = loaded;
+    const glenLyn = unitOverrides.find((entry) => entry.pid6 === '187861');
+    expect(glenLyn).toMatchObject({ pid6: '187861', exclude: true });
+    const specials = await loadSpecialElections();
+    expect(
+      specials.find((entry) => entry.id === 'ma-2027-burlington-annual-town-select-board'),
+    ).toMatchObject({
+      state: 'MA',
+      kind: 'general',
+      election_date: '2027-04-03',
+      filing: [
+        expect.objectContaining({
+          track: 'nonpartisan',
+          opens_on: '2027-01-04',
+          closes_on: null,
+          petition_opens: '2027-01-04',
+          petition_due: null,
+        }),
+      ],
+    });
     expect(statewideWikidata.entries.length).toBeGreaterThanOrEqual(150);
     expect(governorTerms.entries).toHaveLength(114);
     expect(new Set(governorTerms.entries.map((entry) => entry.state)).size).toBe(50);
@@ -877,8 +900,12 @@ describe('sourceHostRules', () => {
       'candidate.texas-election.com',
       'citizenparticipation.westchestercountyny.gov',
       'clintonco.illinois.gov',
+      'cms1files.revize.com',
       'cms2.revize.com',
+      'co.trempealeau.wi.us',
+      'co.washburn.wi.us',
       'columbiana.boe.ohio.gov',
+      'county.milwaukee.gov',
       'countyelectionresults.nebraska.gov',
       'crawfordcounty.illinois.gov',
       'crawfordcountyohioboe.gov',
@@ -889,6 +916,7 @@ describe('sourceHostRules', () => {
       'data.delaware.gov',
       'detroitmi.gov',
       'drive.google.com',
+      'dunncountywi.govoffice2.com',
       'elect.ky.gov',
       'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
@@ -924,6 +952,7 @@ describe('sourceHostRules', () => {
       'extcontent.stlouisco.com',
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
+      'gcinternetwebsite.co.grant.wi.gov',
       'gec.guam.gov',
       'greenecountyny.gov',
       'hillsdalecounty.gov',
@@ -999,13 +1028,20 @@ describe('sourceHostRules', () => {
       'www.antrimcountymi.gov',
       'www.aselectionoffice.gov',
       'www.boe.ohio.gov',
+      'www.buffalocountywi.gov',
+      'www.burnettcountywi.gov',
       'www.buttevotes.ca.gov',
       'www.camdencounty.com',
       'www.cheboygancounty.net',
+      'www.chippewacountywi.gov',
       'www.cityofcordova.net',
       'www.co.hunterdon.nj.us',
       'www.co.marion.or.us',
+      'www.co.menominee.wi.us',
+      'www.co.pepin.wi.us',
       'www.co.portage.wi.gov',
+      'www.co.sauk.wi.us',
+      'www.co.shawano.wi.us',
       'www.contracostavote.gov',
       'www.countyofcolusaca.gov',
       'www.countyofmodoc.gov',
@@ -1017,10 +1053,13 @@ describe('sourceHostRules', () => {
       'www.fremontcountywy.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.iowacountywi.gov',
       'www.johnsoncowy.gov',
+      'www.kewauneeco.org',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.maine.gov',
+      'www.marquettecountywi.gov',
       'www.menomineecountymi.gov',
       'www.michigan.gov',
       'www.mijackson.org',
@@ -1031,7 +1070,9 @@ describe('sourceHostRules', () => {
       'www.oscodacountymi.com',
       'www.otsegocountyny.gov',
       'www.pa.gov',
+      'www.polkcountywi.gov',
       'www.ri.gov',
+      'www.sawyercounty.gov',
       'www.sdvote.com',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
@@ -1048,6 +1089,7 @@ describe('sourceHostRules', () => {
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
+      'www.waupacacounty-wi.gov',
       'www.wbapc.com',
       'www.wheelercountyoregon.com',
       'www.williamscountyoh.gov',
@@ -3977,11 +4019,11 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(206);
+    expect(entries).toHaveLength(207);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(91);
-    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(101);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(102);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
   });
 
@@ -4184,7 +4226,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(537);
+    expect(entries).toHaveLength(541);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
@@ -4202,7 +4244,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(17);
-    expect(byState('MT')).toHaveLength(2);
+    expect(byState('MT')).toHaveLength(6);
     expect(byState('SC')).toHaveLength(4);
     expect(byState('VA')).toHaveLength(4);
     expect(byState('WY')).toHaveLength(13);
@@ -4219,7 +4261,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(19);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(537);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(541);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4281,6 +4323,23 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('il-lasalle-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('il-quad-cities-regional-directory');
     expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(49);
+    expect(
+      entries
+        .filter((entry) => entry.shape === 'cell_book')
+        .map((entry) => entry.directory)
+        .sort(),
+    ).toEqual([
+      'il-effingham-local-directory',
+      'il-grundy-local-directory',
+      'il-tazewell-local-directory',
+      'il-vermilion-local-directory',
+      'mi-oakland-county-directory',
+      'mi-oceana-directory',
+      'mi-shiawassee-directory',
+      'sc-cherokee-local-directory',
+      'wi-jefferson-local-directory',
+      'wi-pepin-local-directory',
+    ]);
     expect(
       il
         .filter(
@@ -4529,6 +4588,35 @@ describe('data/county-directory-unit-aliases.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('data/expected-directory-losses.yaml', () => {
+  it('validates the committed expected directory losses table and rejects duplicates', async () => {
+    const rows = await loadExpectedDirectoryLosses();
+    expect(rows.length).toBeGreaterThanOrEqual(8);
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(loadExpectedDirectoryLossesSync()).toEqual(rows);
+    expect(DATA_FILE_LOADERS['expectedDirectoryLosses']).toBe(loadExpectedDirectoryLosses);
+    expect(EXPECTED_DIRECTORY_LOSSES_FILE).toBe('expected-directory-losses.yaml');
+    expect(
+      rows.some(
+        (r) =>
+          r.list === 'ca-roster' && r.title === 'City Manager' && r.reason === 'office_not_body',
+      ),
+    ).toBe(true);
+
+    const dup = [
+      '- list: ca-roster',
+      '  title: City Manager',
+      '  reason: office_not_body',
+      "  reviewed_on: '2026-12-29'",
+      '- list: ca-roster',
+      '  title: City Manager',
+      '  reason: office_not_body',
+      "  reviewed_on: '2026-12-29'",
+    ].join('\n');
+    expect(problemsOf(dup, ExpectedDirectoryLossesFileSchema)).not.toEqual([]);
   });
 });
 

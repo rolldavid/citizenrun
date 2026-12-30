@@ -5,11 +5,13 @@
 export const INFINITE_OPERATIONS: readonly string[] = [
   'getFeed',
   'getTopicMoneyList',
+  'listChats',
   'listComments',
   'listConversations',
   'listCorrections',
   'listExplore',
   'listHelpOffers',
+  'listInvitations',
   'listMessages',
   'listMyBlocks',
   'listMyBookmarks',

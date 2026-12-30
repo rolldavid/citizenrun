@@ -3,14 +3,13 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { PostViewPageSchema } from '@citizenrun/shared';
 import { chromium, expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page, Request, TestInfo } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { operationPath, pathOf } from './helpers/api.ts';
+import { operationPath } from './helpers/api.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 
 // TEST-public-pages, `record and funding may appear in snippets` (D-949): the Record and Funding
@@ -20,7 +19,7 @@ import { seedUser, signedInState } from './helpers/session.ts';
 // as the live pages (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the
 // attribute, so the case runs here, in all four projects. It takes no screenshot.
 
-const { explore, feed, funding, person, office, record } = SELECTORS;
+const { explore, funding, person, office, record } = SELECTORS;
 
 /** The fixture routes of the person's page and the office's page. */
 const ROUTES = {
@@ -37,9 +36,9 @@ async function insideNoSnippet(element: Locator): Promise<boolean> {
   return element.evaluate((node) => node.closest('[data-nosnippet]') !== null);
 }
 
-/** Opens a section of a person's fixture by its tab and waits until it is drawn. */
-async function openSection(page: Page, tab: 'record' | 'funding', section: Locator): Promise<void> {
-  await page.getByTestId(person.tab.id(tab)).click();
+/** Opens a section of a person's fixture by its row and waits until it is drawn. */
+async function openSection(page: Page, part: 'votes' | 'money', section: Locator): Promise<void> {
+  await page.getByTestId(person.part.id(part)).click();
   await expect(section.first()).toBeVisible();
 }
 
@@ -53,7 +52,7 @@ test.describe('record and funding may appear in snippets', () => {
   test('the Funding section on a person page is quotable', async ({ page }) => {
     const section = page.getByTestId(funding.section);
     await open(page, ROUTES.inline, page.getByTestId(person.screen));
-    await openSection(page, 'funding', section);
+    await openSection(page, 'money', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
@@ -76,10 +75,10 @@ test.describe('record and funding may appear in snippets', () => {
   });
 
   test('the record blocks are quotable', async ({ page }) => {
-    // The Record in its tab, on a page with Funding in the next.
+    // The votes behind their row, on a page with money behind the next.
     const section = page.getByTestId(record.section);
     await open(page, ROUTES.recordInline, page.getByTestId(person.screen));
-    await openSection(page, 'record', section);
+    await openSection(page, 'votes', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
@@ -94,7 +93,7 @@ test.describe('record and funding may appear in snippets', () => {
     // The Record alone, with Funding switched off.
     const alone = page.getByTestId(record.section);
     await open(page, ROUTES.recordOnly, page.getByTestId(person.screen));
-    await openSection(page, 'record', alone);
+    await openSection(page, 'votes', alone);
     await expect(alone).toHaveCount(1);
     expect(await insideNoSnippet(alone)).toBe(false);
     await expect(page.getByTestId(funding.section)).toHaveCount(0);
@@ -103,26 +102,25 @@ test.describe('record and funding may appear in snippets', () => {
 });
 
 // TEST-public-pages, the Playwright half: on the built stack, the server's hero and page data, the
-// app's take-over of the four public pages, their layout shift, the public footer of an office and a
-// post and its sign-in links, `data-nosnippet` on user content, the document title, D-165's Lighthouse preset and the
+// app's take-over of the three public pages, their layout shift, the actions of an office for a
+// visitor and its sign-in links, `data-nosnippet` on user content, the document title, D-165's Lighthouse preset and the
 // information links. Logged-out pages are opened in a new context with no session and one client
 // address (TC-26); signed-in pages as seed user 01. No step takes a screenshot.
 
-const { appbar, landing, post, profile, settings } = SELECTORS;
-const publicIds = SELECTORS.public;
+const { appbar, auth, profile, settings } = SELECTORS;
 
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** The routes that need an account, each sent to the landing page with itself as `next`. */
+/** The routes that need an account, each sent to the sign-in page with itself as `next`. */
 const ACCOUNT_ROUTES = [
-  '/create',
+  '/campaigns',
   '/activity',
   '/profile',
-  '/messages',
-  '/messages/requests',
-  '/messages/01890000-0000-7000-8000-000000000001',
+  '/chats',
+  '/chats/requests',
+  '/chats/dm/01890000-0000-7000-8000-000000000001',
   '/office/zz-any-office/run',
   '/settings',
   '/settings/location',
@@ -168,7 +166,6 @@ const SeedFactsSchema = z
   .object({
     officeWithDeadline: z.string().min(1),
     claimedPerson: z.string().min(1).nullable(),
-    postOfSeed02: z.uuid().optional(),
   })
   .loose();
 type SeedFacts = z.infer<typeof SeedFactsSchema>;
@@ -233,12 +230,12 @@ const LighthouseFailuresSchema = z
   })
   .loose();
 
-type PageName = 'office' | 'person' | 'user' | 'post';
+type PageName = 'office' | 'person' | 'user';
 /**
- * A public page: its path, the id of its footer and the element drawn once the app has it. An office
- * and a profile have no footer: they read the same for a visitor and a member.
+ * A public page: its path and the element drawn once the app has it. It reads the same for a visitor
+ * and a member.
  */
-type PublicPage = { name: PageName; path: string; footer: string | null; ready: string };
+type PublicPage = { name: PageName; path: string; ready: string };
 
 /** The seed facts this journey reads; a missing file or key fails it. */
 function seedFacts(): SeedFacts {
@@ -246,38 +243,15 @@ function seedFacts(): SeedFacts {
 }
 
 /**
- * The newest live post of seed account 02: the seed fact `postOfSeed02`, or, while the facts file
- * does not carry it, the same post read from E-USR-02, which lists an account's posts newest first.
- */
-async function postOfSeed02(context: BrowserContext): Promise<string> {
-  const fact = seedFacts().postOfSeed02;
-  if (fact !== undefined) {
-    return fact;
-  }
-  const answer = await context.request.get(pathOf('listUserPosts', POSTER), {
-    headers: { 'X-OS-Client': 'web' },
-  });
-  expect(answer.status(), 'E-USR-02 lists the posts').toBe(200);
-  const newest = PostViewPageSchema.parse(await answer.json()).items.find(
-    (entry) => entry.status === 'live',
-  );
-  if (newest === undefined) {
-    throw new Error(`${POSTER} has no live post`);
-  }
-  return newest.id;
-}
-
-/**
- * The four public pages. While the sample holds no candidacy the person's page is left out and the
+ * The three public pages. While the sample holds no candidacy the person's page is left out and the
  * test says so in an annotation.
  */
-async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise<PublicPage[]> {
+function publicPages(testInfo: TestInfo): PublicPage[] {
   const facts = seedFacts();
   const pages: PublicPage[] = [
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
-      footer: null, // the actions stand under the page for everyone
       ready: office.now,
     },
   ];
@@ -287,19 +261,10 @@ async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise
     pages.push({
       name: 'person',
       path: `/c/${facts.claimedPerson}`,
-      footer: null,
       ready: person.screen,
     });
   }
-  pages.push(
-    { name: 'user', path: `/u/${POSTER}`, footer: null, ready: profile.content },
-    {
-      name: 'post',
-      path: `/p/${await postOfSeed02(context)}`,
-      footer: publicIds.footer,
-      ready: post.content,
-    },
-  );
+  pages.push({ name: 'user', path: `/u/${POSTER}`, ready: profile.content });
   return pages;
 }
 
@@ -370,13 +335,10 @@ function layoutShift(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __layoutShift: number }).__layoutShift);
 }
 
-/** Waits for the take-over: the server's hero is gone, and the page and its footer are drawn. */
+/** Waits for the take-over: the server's hero is gone, and the page is drawn. */
 async function takenOver(page: Page, target: PublicPage): Promise<void> {
   await expect(page.getByTestId(target.ready).first()).toBeVisible();
   await expect(page.locator('#os-hero')).toHaveCount(0);
-  if (target.footer !== null) {
-    await expect(page.getByTestId(target.footer)).toBeVisible();
-  }
 }
 
 /** The path and the `next` parameter of a URL or link, read against the base URL. */
@@ -389,7 +351,7 @@ test.describe('the public pages are taken over from the server', () => {
   test('the server sends the hero and the page data', async ({ browser }, testInfo) => {
     const context = await visitorContext(browser);
     try {
-      for (const target of await publicPages(context, testInfo)) {
+      for (const target of publicPages(testInfo)) {
         const answer = await context.request.get(target.path);
         expect(answer.status(), target.path).toBe(200);
         const body = await answer.text();
@@ -441,16 +403,13 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('user and post pages make no read on mount', async ({ browser }, testInfo) => {
+  test('the page of an account makes no read on mount', async ({ browser }, testInfo) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
-      const targets = (await publicPages(context, testInfo)).filter(
-        (target) => target.name === 'user' || target.name === 'post',
-      );
+      const targets = publicPages(testInfo).filter((target) => target.name === 'user');
       for (const target of targets) {
-        const readPath =
-          target.name === 'user' ? `/v1/users/${POSTER}` : `/v1/posts/${target.path.slice(3)}`;
+        const readPath = `/v1/users/${POSTER}`;
         const reads: string[] = [];
         const onRequest = (request: Request): void => {
           if (new URL(request.url()).pathname === readPath) {
@@ -473,7 +432,7 @@ test.describe('the public pages are taken over from the server', () => {
   test('layout shift stays under 0.1 during the take-over', async ({ browser }, testInfo) => {
     const context = await visitorContext(browser);
     try {
-      for (const target of await publicPages(context, testInfo)) {
+      for (const target of publicPages(testInfo)) {
         const page = await context.newPage();
         await observeLayoutShift(page);
         await page.goto(target.path);
@@ -490,6 +449,28 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
+  test("a visitor's Explore is taken over with the list it came with", async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      const asked: string[] = [];
+      page.on('request', (request) => {
+        asked.push(new URL(request.url()).pathname);
+      });
+      await observeLayoutShift(page);
+      await page.goto('/explore');
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.getByTestId(explore.gridList).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(await layoutShift(page), 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
+      expect(asked, 'the list is there and not asked for').not.toContain(
+        operationPath('listExplore'),
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
   test('layout shift stays under 0.1 with the bar closed', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
@@ -497,7 +478,6 @@ test.describe('the public pages are taken over from the server', () => {
       const target: PublicPage = {
         name: 'office',
         path: `/office/${seedFacts().officeWithDeadline}`,
-        footer: null, // the actions stand under the page for everyone
         ready: office.now,
       };
       await page.goto(target.path);
@@ -529,7 +509,7 @@ test.describe('the public pages are taken over from the server', () => {
         await route.continue();
       });
       const targets = [
-        { path: '/', ready: feed.home },
+        { path: '/explore', ready: explore.gridList },
         { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.now },
         { path: `/u/${POSTER}`, ready: profile.content },
       ];
@@ -544,7 +524,6 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(page.getByTestId(target.ready)).toBeVisible();
         await expect(page.locator('#os-hero')).toHaveCount(0);
         await page.waitForLoadState('networkidle');
-        await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
         await expect(page.locator('#os-hero')).toHaveCount(0);
         expect(await layoutShift(page), `${target.path}: layout shift`).toBeLessThan(
           LAYOUT_SHIFT_MAX,
@@ -556,48 +535,16 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('logged-out visitors get the footer of an office and a post', async ({
-    browser,
-  }, testInfo) => {
-    const base = baseUrlOf(testInfo);
+  test('an office draws its three actions for a visitor', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
-      for (const target of await publicPages(context, testInfo)) {
-        await page.goto(target.path);
-        await takenOver(page, target);
-        if (target.footer === null) {
-          await expect(page.getByTestId(publicIds.footer), target.name).toHaveCount(0);
-          if (target.name === 'office') {
-            // The office page draws its three actions for a visitor.
-            for (const action of [office.runButton, office.followButton, office.bookmarkButton]) {
-              await expect(page.getByTestId(action).filter({ visible: true })).toHaveCount(1);
-            }
-            await expectNoA11yViolations(page);
-          }
-          continue;
-        }
-        const footer = page.getByTestId(target.footer);
-        const inOrder = await footer.evaluate((root) => {
-          const open = root.querySelector('[data-testid="public.open-in-app"]');
-          const signUp = root.querySelector('[data-testid="public.sign-up"]');
-          return (
-            open !== null &&
-            signUp !== null &&
-            (open.compareDocumentPosition(signUp) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-          );
-        });
-        expect(inOrder, `${target.name}: "Open in app" before "Sign up" in the footer`).toBe(true);
-        const hrefs = await page
-          .getByTestId(publicIds.signUp)
-          .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-        expect(hrefs.length, `${target.name}: a sign-up link`).toBeGreaterThan(0);
-        for (const href of hrefs) {
-          expect(href, `${target.name}: the sign-up link has an href`).not.toBeNull();
-          expect(signInTarget(href ?? '', base).next, `${target.name}: next`).toBe(target.path);
-        }
-        await expectNoA11yViolations(page);
+      await page.goto(`/office/${seedFacts().officeWithDeadline}`);
+      await expect(page.getByTestId(office.now).first()).toBeVisible();
+      for (const action of [office.runButton, office.followButton, office.bookmarkButton]) {
+        await expect(page.getByTestId(action).filter({ visible: true })).toHaveCount(1);
       }
+      await expectNoA11yViolations(page);
     } finally {
       await context.close();
     }
@@ -683,13 +630,13 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(cells.first()).toBeVisible();
       await expect(page.getByTestId(explore.searchField)).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
-      await expect(page.getByTestId(landing.logIn)).toHaveCount(0);
       await expectNoA11yViolations(page);
 
       const { claimedPerson } = seedFacts();
       const open = [
-        '/',
-        ...(await publicPages(context, testInfo)).map((target) => target.path),
+        '/explore',
+        '/create',
+        ...publicPages(testInfo).map((target) => target.path),
         ...(claimedPerson === null
           ? []
           : [`/c/${claimedPerson}/funding`, `/c/${claimedPerson}/record`]),
@@ -708,16 +655,17 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
-  test('every other route goes to the landing page', async ({ browser }) => {
+  test('every other route goes to the sign-in page', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
       for (const path of ACCOUNT_ROUTES) {
         await page.goto(path);
         await expect(page, path).toHaveURL(
-          (url) => url.pathname === '/' && url.search === `?next=${encodeURIComponent(path)}`,
+          (url) =>
+            url.pathname === '/sign-in' && url.search === `?next=${encodeURIComponent(path)}`,
         );
-        await expect(page.getByTestId(landing.logIn), path).toBeVisible();
+        await expect(page.getByTestId(auth.signIn), path).toBeVisible();
       }
       await expectNoA11yViolations(page);
       for (const path of ONBOARDING_ROUTES) {
@@ -748,9 +696,8 @@ test.describe('the public pages are taken over from the server', () => {
 
       const ids: Partial<Record<PageName, string>> = {
         user: profile.content,
-        post: post.content,
       };
-      for (const target of await publicPages(context, testInfo)) {
+      for (const target of publicPages(testInfo)) {
         const id = ids[target.name];
         if (id === undefined) {
           continue;
@@ -771,7 +718,7 @@ test.describe('the public pages are taken over from the server', () => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
     try {
-      for (const target of await publicPages(context, testInfo)) {
+      for (const target of publicPages(testInfo)) {
         const answer = await context.request.get(target.path);
         expect(answer.status(), target.path).toBe(200);
         const html = await answer.text();

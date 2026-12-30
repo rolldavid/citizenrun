@@ -2,11 +2,9 @@ import type { SharePreview } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { navigateTo } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
-import { openShare, sharesOpen, showSharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, openShare, sharesOpen, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
-import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { shareFake } from '@/test/platform/share';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -14,7 +12,6 @@ import { WithTestClient } from '@/test/render-hook';
 import { ToastHost } from '@/ui/components/toast';
 
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 
@@ -24,15 +21,10 @@ vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/i
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
-vi.mock('@/lib/navigation', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  navigateTo: vi.fn(),
-}));
 const account = vi.hoisted(() => ({ me: null as object | null }));
 vi.mock('@/features/system', () => ({ useMe: () => ({ me: account.me }) }));
 
 const PREVIEW: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };
-const POST = fixturePost();
 
 // The code of the window is fetched before the first test, however long a slow machine takes for it.
 beforeAll(async () => {
@@ -44,14 +36,7 @@ beforeEach(() => {
   configureTestApiClient();
   setSessionPresence('present');
   shareFake.setCapabilities({ nativeSheetSupported: true, copySupported: true });
-  installApiStub([
-    { method: 'GET', path: '/v1/shares/preview', reply: json(200, PREVIEW) },
-    {
-      method: 'POST',
-      path: '/v1/shares',
-      reply: json(200, { outcome: 'created', post: POST, replaceable: false }),
-    },
-  ]);
+  installApiStub([{ method: 'GET', path: '/v1/shares/preview', reply: json(200, PREVIEW) }]);
   renderWithProviders(
     <WithTestClient>
       <ToastHost>
@@ -61,9 +46,10 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
-  act(resetShareStore);
+  act(() => {
+    hideShareWindow({ forget: true });
+  });
   showSharesOpen(null);
-  vi.mocked(navigateTo).mockClear();
 });
 
 async function open(): Promise<void> {
@@ -78,15 +64,6 @@ describe('ShareHost', () => {
     expect(screen.queryByTestId(SHARE_TEST_IDS.sheet)).toBeNull();
   });
 
-  it('says that the share stands and leads to it', async () => {
-    await open();
-    fireEvent.click(screen.getByTestId(SHARE_TEST_IDS.main));
-    const toast = await screen.findByTestId(SHARE_TEST_IDS.done);
-    expect(toast.textContent).toContain('Shared with your followers');
-    fireEvent.click(screen.getByTestId(SHARE_TEST_IDS.see));
-    expect(navigateTo).toHaveBeenCalledWith(`/p/${POST.id}`);
-  });
-
   it('says that the link was copied', async () => {
     await open();
     fireEvent.click(await screen.findByTestId(SHARE_TEST_IDS.copy));
@@ -97,11 +74,11 @@ describe('ShareHost', () => {
 });
 
 describe('whether sharing is open', () => {
-  it('is what the account says, and closed without one', () => {
+  it('is open to anybody with an account, and closed without one', () => {
     showSharesOpen(null);
     expect(sharesOpen()).toBe(false);
     cleanup();
-    account.me = { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } };
+    account.me = { onboardingStep: 'done', flags: { sharesOpen: { enabled: false } } };
     const drawn = renderWithProviders(
       <WithTestClient>
         <ShareHost />

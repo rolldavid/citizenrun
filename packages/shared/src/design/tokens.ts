@@ -198,8 +198,6 @@ export const fixed = {
   doubleTapHeartFill: WHITE, // the heart stamped on media by a double tap
   doubleTapHeartKeyline: INK,
   cropFrame: WHITE, // the 1 px crop frame in the cropper
-  studioLine: WHITE, // the selection frame, the guides and the handles on a slide being made
-  studioLineKey: INK, // the keyline beside every studio line and round every handle
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
@@ -587,7 +585,6 @@ export const size = {
   levelGlyph: { row: 14, heading: 20 },
   icon: { small: 16, medium: 20, standard: 24 },
   iconStroke: 1.8, // interface icons: round caps and joins
-  postTabBlock: { width: 44, height: 36 }, // the Post item in the tab bar
   badge: 16, // an unread count on an icon's corner
   badgeRow: 20, // an unread count at the right end of an expanded rail row
   unreadDot: 8,
@@ -635,7 +632,7 @@ export const size = {
   mapCard: 180, // the height of the map in a page's district card on a phone
   mapCardWide: 220, // the same from medium up
   placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead
-  heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
+  heroPlate: { small: 72, base: 104, wide: 120 }, // the plate on a page's hero: small beside a long name, wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page
   qrCode: 160,
   authButtonMax: 400, // the widest a sign-in provider button is drawn
@@ -671,23 +668,11 @@ export const size = {
   landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   // The landing's own measures: compact, medium and expanded where a value changes with the window.
   landing: {
-    header: { compact: 60, wide: 76 },
     side: { compact: 20, medium: 32, expanded: 48 }, // the room at each side of its content
-    ride: { compact: 180, medium: 56, expanded: 72 }, // how far the office card hangs below the hero
     text: 560, // the hero's words at most
     field: 440, // the ZIP field at most
     fieldHeight: 60,
-    card: {
-      min: 300,
-      max: 440,
-      besideCanvas: 232, // the window's height less this holds the canvas
-      // The canvas loses its empty room in at most this many steps, each in units of its 1080.
-      closeStep: 22,
-      closeMost: 5,
-    },
-    fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
-    tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways
   },
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state
@@ -698,31 +683,10 @@ export const size = {
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
-  // the post studio
+  // a dialog that holds a picture or a video
   studioMaxHeight: 880, // the tallest a dialog of the size 'media' is
   studioMediumMax: 648, // its width in the medium shell
-  studioHeader: 56, // the row of the back button, the title and the action
-  studioDock: 200, // the tools under the canvas at medium
-  studioDockDetails: 384, // the caption and the tags under the preview at medium
-  studioDockCompact: 188, // the least room kept under the canvas at compact
-  studioPreview: 96, // the slide beside the caption at compact
-  studioStickers: 384, // the panel of the stickers from the medium shell up
-  studioStartCard: 420, // the least height of the start card in a stacked dialog
-  studioStartLeast: 248, // and on a phone
-  captionField: 120, // the least height of a caption that takes what its pane has to spare
-  studioHandle: 14, // a drawn corner handle; its target is `target`
-  studioTurnHandle: 24, // the drawn turn handle
-  studioTurnStem: 32, // from the frame to the turn handle
-  studioSideHandle: { width: 8, height: 22 },
-  studioFrameGap: 5, // between a text box and its selection frame
-  studioFrameRadius: 6,
-  studioFrameLine: 1.5,
-  studioBin: 52, // the bin under a dragged text box
   swatch: 36, // a background swatch
-  colorDot: 30, // a text color; its target is `target` high and `colorTarget` wide at least
-  colorTarget: 39,
-  stripThumb: { pane: 56, dock: 44 }, // a slide's thumbnail; its height follows the post's shape
-  fontTile: 72, // a font's tile in the pane
   slider: { track: 4, thumb: 20 },
   pageDot: { rest: 6, current: 8, row: 24 }, // the dots under a carousel
   gridBadge: 28, // the mark of several slides or a video on a grid cell
@@ -775,8 +739,6 @@ export const gesture = {
  * number is a token.
  */
 export const mapStyle = {
-  // Width divided by height for a district preview.
-  districtMapAspect: 2,
   districtLine: 1.5,
   levelLine: 1.5,
   faintLine: 1,
@@ -810,9 +772,7 @@ export const mapStyle = {
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
-  // How wide the web's credit is drawn: the whole line, and the short one of a narrow map.
-  creditFull: 352,
-  creditShort: 88,
+  creditWidth: 230, // the two names of the credit in one line, with the room round them
   // A number and a name keep this much of the map's edge and of the sheet's clear, looked at every so often.
   edgeRoom: 16,
   edgeStep: 32,

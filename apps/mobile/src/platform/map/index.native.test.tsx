@@ -541,6 +541,16 @@ describe('the phone map surface', () => {
     expect(onDrag).toHaveBeenCalledTimes(2);
   });
 
+  it('a finger on the map is said as it comes, with no drag asked for', async () => {
+    const map = await load();
+    const onTouched = vi.fn();
+    render(<map.Surface {...surfaceProps({ onTouched })} />);
+    const callback = lib.views.get(TEST_ID)?.onTouchStart;
+    if (typeof callback !== 'function') throw new Error('the surface hears no finger');
+    Reflect.apply(callback, null, [{ nativeEvent: { pageX: 1, pageY: 1, touches: [{}] } }]);
+    expect(onTouched).toHaveBeenCalledTimes(1);
+  });
+
   it('says nothing is settled while the map moves', async () => {
     const map = await load();
     const onSettled = vi.fn();

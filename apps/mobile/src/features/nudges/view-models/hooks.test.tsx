@@ -89,7 +89,7 @@ const LANDING_PAGE: PublicPageData = {
   route: 'landing',
   params: {},
   mode: 'initial',
-  data: { offices: [fixtureOfficeSummary()] },
+  data: { open: { dms: true, rooms: true, activity: true }, offices: [fixtureOfficeSummary()] },
 };
 
 function closeBarNow(): void {
@@ -262,9 +262,9 @@ describe('the nudge hooks', () => {
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
-  it("the card waits for the bar and for Home's nudge", () => {
+  it('the card waits for the bar', () => {
     setRoute('/');
-    const view = renderWithProviders(
+    renderWithProviders(
       <>
         <BarProbe />
         <CardProbe />
@@ -274,27 +274,6 @@ describe('the nudge hooks', () => {
     act(() => {
       bars.at(-1)?.onClose();
     });
-    expect(cardState().show).toBe(true);
-
-    act(() => {
-      requestNudge('after_post', '/create');
-    });
-    view.rerender(
-      <>
-        <BarProbe />
-        <CardProbe />
-        <NudgeProbe slot="after_post" />
-      </>,
-    );
-    expect(shown('after_post')).toBe(true);
-    expect(cardState().show).toBe(false);
-
-    view.rerender(
-      <>
-        <BarProbe />
-        <CardProbe />
-      </>,
-    );
     expect(cardState().show).toBe(true);
   });
 
@@ -361,6 +340,37 @@ describe('the nudge hooks', () => {
     expect(reserveSlot()).toBe(false);
   });
 
+  it('keeps the place of a closed bar wherever the server drew the page with one', () => {
+    /** One page load at `path` with the bar closed before it; whether its place is kept. */
+    const keeps = (path: string, hasView: boolean): boolean => {
+      resetNudgeVisitForTests();
+      resetPublicPageDataForTests();
+      linksFake.scriptPublicPageData(null);
+      linksFake.scriptPublicHero(hasView);
+      closeBarNow();
+      setRoute(path);
+      const { unmount } = renderWithProviders(<BarProbe />);
+      const kept = reserveSlot();
+      if (kept) {
+        // The view goes as the app takes over, and its place stays until another page.
+        linksFake.scriptPublicHero(false);
+        act(() => {
+          bars.at(-1)?.onClose();
+        });
+        expect(reserveSlot(), path).toBe(true);
+        act(() => {
+          setRoute('/campaigns');
+        });
+        expect(reserveSlot(), path).toBe(false);
+      }
+      unmount();
+      return kept;
+    };
+    expect([keeps('/explore', true), keeps('/sign-in', true)]).toEqual([true, true]);
+    // An address that opens the map has no view of the server, so nothing of it can move.
+    expect(keeps('/explore', false)).toBe(false);
+  });
+
   it('the bar, the card and a nudge follow the store once it hydrates', () => {
     let hydrated = false;
     const read = storage.get.bind(storage);
@@ -399,7 +409,7 @@ describe('the nudge hooks', () => {
 
   it("the bar's button target", () => {
     const asked = recordTargets();
-    setRoute('/messages');
+    setRoute('/chats');
     const view = renderWithProviders(<BarProbe />);
     act(() => {
       bars.at(-1)?.onGetApp();
@@ -410,7 +420,7 @@ describe('the nudge hooks', () => {
     act(() => {
       bars.at(-1)?.onGetApp();
     });
-    expect(asked).toEqual(['/messages', '/']);
+    expect(asked).toEqual(['/chats', '/']);
   });
 
   it('the QR popover opens and closes', async () => {

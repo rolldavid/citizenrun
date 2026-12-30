@@ -7,13 +7,7 @@ import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 import type { FundingSectionModel } from '@/features/funding';
 import type { PublicPageChrome } from '@/features/nudges';
 import type { RecordSectionModel, RecordSectionPerson } from '@/features/record';
-import type {
-  BlockFlow,
-  Href,
-  ItemMenu,
-  ReportFlow,
-  ShareMenuViewModel,
-} from '@/lib/view-models/common.types';
+import type { Href, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 // SCR-c-slug
@@ -109,11 +103,8 @@ export type PersonReadyData = {
   support: SupportLinks | null; // the campaign's own site, donation and volunteer pages (D-948); null when it publishes none
   share: (() => void) | null;
   shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)
-  menu: ItemMenu; // Share; Report when signed in
-  report: ReportFlow;
-  block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
-  messageHref: Href | null; // '/messages/to-<claimedBy.id>' when the owner's canMessage is true; null otherwise and for the owner
+  messageHref: Href | null; // the new pair's address when the owner's canMessage is true; null otherwise and for the owner
   onAskToMessage: (() => void) | null; // with no session and a claimed person: sign-in, then the thread; null otherwise
   onRefresh: () => void;
 };
@@ -122,9 +113,6 @@ export type PersonReadyData = {
 export type PersonSocialKey =
   | 'share'
   | 'shareMenu'
-  | 'menu'
-  | 'report'
-  | 'block'
   | 'messageHref'
   | 'onAskToMessage'
   | 'claimedProfile'

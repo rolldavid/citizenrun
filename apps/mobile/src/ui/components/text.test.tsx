@@ -14,6 +14,7 @@ import type { ColorToken } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
 import { Text, TextScaleLimit } from './text';
+import { TextGrow } from './text-grow';
 import type { TextProps, TextTone } from './text';
 import { GROUND, PREVIEW, STATES } from './text.fixtures';
 
@@ -57,6 +58,7 @@ const ROLES = [
 
 const FURTHER_STATES = [
   'secondary',
+  'quiet',
   'inverse',
   'inverseSecondary',
   'onAccent',
@@ -85,6 +87,7 @@ const FURTHER_STATES = [
 const TONE_TOKENS: Readonly<Record<Exclude<TextTone, 'inherit'>, ColorToken>> = {
   primary: 'text',
   secondary: 'textSecondary',
+  quiet: 'rule',
   inverse: 'inverseText',
   inverseSecondary: 'inverseTextSecondary',
   onAccent: 'onAccent',
@@ -391,6 +394,20 @@ describe('Text', () => {
     expect(held.style.lineHeight).toBe('22px');
     // Under 1 a phone would read the limit as no limit at all.
     expect(nativeProps().maxFontSizeMultiplier).toBe(1);
+  });
+
+  it('grows with its holder over what the reader chose, and past the limit of its role', () => {
+    cleanup();
+    texts.props = [];
+    renderWithProviders(
+      <TextGrow by={2}>
+        <Text role="title" testID={PROBE}>
+          Alder
+        </Text>
+      </TextGrow>,
+      { textScale: 1.3 },
+    );
+    expect(parseFloat(screen.getByTestId(PROBE).style.fontSize)).toBeCloseTo(28 * 1.3 * 2);
   });
 
   it('a holder limits the nested C-Text too, and nothing outside it', () => {

@@ -4,8 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { adoptMe, readMeFromCache, writeMeToCache } from '@/features/system';
 import { resetNavigationState } from '@/lib/navigation';
-import { feedQueryKey } from '@/lib/optimistic-feed';
-import { fixtureFeedPage } from '@/lib/optimistic-feed.fixtures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import type { ViewState } from '@/lib/view-state';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
@@ -79,15 +77,13 @@ describe('useSettingsPrivacyViewModel', () => {
   it('offers no AI-screening choice and records no consent', () => {
     const hook = mount();
     const data = dataOf(hook.result.current);
-    // The person, the tag policy's control, the personalization switch, who can message and the
-    // help switch (D-900).
+    // The person, the personalization switch, who can message and the help switch (D-900).
     expect(Object.keys(data).sort()).toEqual([
       'errorCode',
       'me',
       'onSetAcceptsHelp',
       'onSetDmPolicy',
       'onSetPersonalize',
-      'onSetTagPolicy',
       'saving',
       'showAcceptsHelp',
     ]);
@@ -95,118 +91,25 @@ describe('useSettingsPrivacyViewModel', () => {
     expect(stub.requests.filter((request) => request.path === '/v1/me/consents')).toEqual([]);
   });
 
-  it('sets who can tag me', async () => {
-    answerPatch(json(200, fixtureMe({ tagPolicy: 'none' })));
-    const hook = mount();
-
-    act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('none');
-    });
-    expect(dataOf(hook.result.current).saving).toBe('tagPolicy');
-    // Not optimistic: the radio keeps Me's value while the request is in flight.
-    expect(dataOf(hook.result.current).me.tagPolicy).toBe('everyone');
-
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).saving).toBeNull();
-    });
-    expect(patches()).toEqual([['PATCH', '/v1/me', { tagPolicy: 'none' }]]);
-    expect(readMeFromCache(queryClient.get())?.tagPolicy).toBe('none');
-    expect(dataOf(hook.result.current)).toMatchObject({
-      me: { tagPolicy: 'none' },
-      errorCode: null,
-    });
-  });
-
-  it('a changed personalization drops the pages of the feed, and nothing else does', async () => {
-    const pages = { pages: [fixtureFeedPage([])], pageParams: [null] };
-    const hook = mount();
-    hook.client.setQueryData(feedQueryKey(), pages);
-    const settled = async (): Promise<void> => {
-      await waitFor(() => {
-        expect(dataOf(hook.result.current).saving).toBeNull();
-      });
-    };
-
-    answerPatch(json(200, fixtureMe({ tagPolicy: 'none' })));
-    act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('none');
-    });
-    await settled();
-    answerPatch(apiError(429, 'rate_limited'));
-    act(() => {
-      dataOf(hook.result.current).onSetPersonalize(false);
-    });
-    await settled();
-    expect(hook.client.getQueryData(feedQueryKey())).toEqual(pages);
-
-    answerPatch(json(200, fixtureMe({ tagPolicy: 'none', personalize: false })));
-    act(() => {
-      dataOf(hook.result.current).onSetPersonalize(false);
-    });
-    await settled();
-    expect(hook.client.getQueryData(feedQueryKey())).toBeUndefined();
-  });
-
-  it('a failed change keeps the old value', async () => {
-    answerPatch(apiError(429, 'rate_limited'));
-    const hook = mount();
-
-    act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('following');
-    });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).saving).toBeNull();
-    });
-    expect(dataOf(hook.result.current)).toMatchObject({
-      me: { tagPolicy: 'everyone' },
-      errorCode: 'rate_limited',
-    });
-    expect(readMeFromCache(queryClient.get())?.tagPolicy).toBe('everyone');
-
-    // The next attempt clears the error.
-    answerPatch(json(200, fixtureMe({ tagPolicy: 'following' })));
-    act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('following');
-    });
-    expect(dataOf(hook.result.current).errorCode).toBeNull();
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).me.tagPolicy).toBe('following');
-    });
-  });
-
-  it('the same value sends nothing', async () => {
-    answerPatch(json(200, ME));
-    const hook = mount();
-
-    act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('everyone');
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(dataOf(hook.result.current).saving).toBeNull();
-    expect(patches()).toEqual([]);
-  });
-
   it('one change at a time, and nothing offline', async () => {
-    answerPatch(json(200, fixtureMe({ tagPolicy: 'none' })));
+    answerPatch(json(200, fixtureMe({ dmPolicy: 'none' })));
     const hook = mount();
 
     act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('none');
-      dataOf(hook.result.current).onSetTagPolicy('following');
+      dataOf(hook.result.current).onSetDmPolicy('none');
+      dataOf(hook.result.current).onSetDmPolicy('following');
     });
     await waitFor(() => {
       expect(dataOf(hook.result.current).saving).toBeNull();
     });
-    expect(patches()).toEqual([['PATCH', '/v1/me', { tagPolicy: 'none' }]]);
+    expect(patches()).toEqual([['PATCH', '/v1/me', { dmPolicy: 'none' }]]);
 
     act(() => {
       queryClientFake.setOnline(false);
     });
     expect(hook.result.current).toMatchObject({ status: 'ready', stale: true });
     act(() => {
-      dataOf(hook.result.current).onSetTagPolicy('following');
+      dataOf(hook.result.current).onSetDmPolicy('following');
     });
     expect(dataOf(hook.result.current).saving).toBeNull();
     await act(async () => {
@@ -230,7 +133,7 @@ describe('useSettingsPrivacyViewModel', () => {
     // A second call while saving sends nothing, and neither does the other control.
     act(() => {
       dataOf(hook.result.current).onSetPersonalize(false);
-      dataOf(hook.result.current).onSetTagPolicy('none');
+      dataOf(hook.result.current).onSetDmPolicy('none');
     });
 
     await waitFor(() => {
@@ -360,7 +263,7 @@ describe('useSettingsPrivacyViewModel', () => {
       });
       act(() => {
         dataOf(hook.result.current).onSetDmPolicy('none');
-        dataOf(hook.result.current).onSetTagPolicy('none');
+        dataOf(hook.result.current).onSetDmPolicy('none');
       });
       await waitFor(() => {
         expect(dataOf(hook.result.current).saving).toBeNull();
@@ -477,7 +380,7 @@ describe('a change that is answered in another session', () => {
     id: '01890000-0000-7000-8000-000000009902',
     handle: 'test_somebody_else',
   });
-  const AGAIN = fixtureMe({ tagPolicy: 'following' });
+  const AGAIN = fixtureMe({ dmPolicy: 'following' });
 
   it.each([
     ['nobody', null],
@@ -486,7 +389,7 @@ describe('a change that is answered in another session', () => {
   ])('changes nothing for %s, whatever the answer is', async (_name, next) => {
     const client = queryClient.get();
     for (const late of [
-      json(200, fixtureMe({ tagPolicy: 'none' })),
+      json(200, fixtureMe({ dmPolicy: 'none' })),
       apiError(401, 'unauthenticated'),
       apiError(500, 'internal'),
       { kind: 'network_error' },
@@ -502,7 +405,7 @@ describe('a change that is answered in another session', () => {
       adoptMe(client, ME);
       const hook = renderHookWithClient(() => useSettingsPrivacyViewModel());
       act(() => {
-        dataOf(hook.result.current).onSetTagPolicy('none');
+        dataOf(hook.result.current).onSetDmPolicy('none');
       });
       const before = stub.requests.length;
       await waitFor(() => {

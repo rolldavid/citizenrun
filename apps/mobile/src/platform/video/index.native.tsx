@@ -13,7 +13,7 @@ import type { VideoModule } from './types';
 
 const pool = createPlayerPool<VideoPlayer>({
   create: () => createVideoPlayer(null),
-  toSource: (source) => ({ uri: source.uri, useCaching: true }),
+  toSource: (source) => ({ uri: source.uri, useCaching: source.cacheKey !== null }),
 });
 const store = createMuteStore();
 

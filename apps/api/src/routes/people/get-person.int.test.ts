@@ -498,8 +498,6 @@ describe('GET /v1/people/:idOrSlug', () => {
     expect(detail.followerCount).toBe(2);
     expect(detail.claimed).toBe(true);
     expect(detail.claimedBy?.id).toBe(owner.id);
-    const auth = await signIn(db, one, 'bearer');
-    expect((await detailOf(person.slug, { auth })).viewer.following).toBe(true);
   });
 
   it("a seat carries the zone of its office's place", async () => {
@@ -800,19 +798,33 @@ describe('GET /v1/people/:idOrSlug', () => {
     }
   });
 
-  it("viewer.following is true for a follow of the owner's user", async () => {
+  it('viewer.following of a claimed person means the follow that Campaigns lists', async () => {
     const owner = await memberOf(testApp);
     const person = await candidateIn(testApp, 'ZZ', { claimedBy: owner.user.id });
     const follower = await memberOf(testApp);
+    const { auth } = follower;
+    const listed = async (): Promise<unknown[]> => {
+      const response = await testApp.request.post('/v1/me/campaigns/query', { auth, body: {} });
+      expect(response.status).toBe(200);
+      const { items } = await response.json<{ items: { person: { id: string } }[] }>();
+      return items.map((item) => item.person.id);
+    };
+    // A follow of the account alone is a follow of the account.
     await insertFollow(testApp.deps.db, {
       followerId: follower.user.id,
       targetType: 'user',
       targetId: owner.user.id,
     });
-    const detail = await detailOf(person.slug, { auth: follower.auth });
-    expect(detail.viewer.following).toBe(true);
-    expect(detail.followerCount).toBe(1);
-    expect(detail.claimedBy?.viewer.following).toBe(true);
+    const before = await detailOf(person.slug, { auth });
+    expect(before.viewer.following).toBe(false);
+    expect(before.followerCount).toBe(1);
+    expect(before.claimedBy?.viewer.following).toBe(true);
+    expect(await listed()).toEqual([]);
+
+    const pressed = await testApp.request.post(`/v1/people/${person.id}/follow`, { auth });
+    expect(pressed.status).toBe(200);
+    expect((await detailOf(person.slug, { auth })).viewer.following).toBe(true);
+    expect(await listed()).toEqual([person.id]);
   });
 
   it('help is null when unclaimed, for the owner and when the owner turned offers off', async () => {

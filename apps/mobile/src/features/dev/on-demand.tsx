@@ -6,10 +6,10 @@ import type * as DevScreens from './screens';
 // Every development screen is in one chunk that loads when one of them is opened. A route file that
 // imported its screen would make the web build split the modules all routes share by which of these
 // screens draw them too, and every page would load that many more files (D-448). The chunk
-// fetches the words of the share window itself: named here, their loader would split those modules too.
+// fetches the words of the share window and of a thread itself: named here, their loader would split those modules too.
 const load = async (): Promise<typeof DevScreens> => {
   const screens = await import('./screens');
-  await screens.loadShareCatalogs();
+  await Promise.all([screens.loadShareCatalogs(), screens.loadMessageCatalogs()]);
   return screens;
 };
 

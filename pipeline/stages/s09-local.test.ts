@@ -56,6 +56,7 @@ import {
   clientStateKey,
   readClientState,
 } from './local/state.ts';
+import type { DirectoryHolder } from './local/state.ts';
 import {
   HELD_COUNTY_LOCAL_DIRECTORIES,
   countyLocalDirectories,
@@ -4196,9 +4197,10 @@ describe('contact values in roster holdings (D-084)', () => {
     });
 
     // All 4 TN commissioners, 2 TN aldermen, 2 LA parish councilors, 2 LA school board members,
-    // and 2 LA municipal aldermen are kept (12 total); the 2 conflicting LA mayors and 3 overfull
-    // modeled Bartlett aldermen are rejected as roster_over_seats (5 total).
-    expect(merged.counts['roster_over_seats']).toBe(5);
+    // and 2 LA municipal aldermen are kept (12 total); the 2 conflicting LA mayors are held at
+    // directory placement and the 3 overfull modeled Bartlett aldermen are rejected at merge (5 total).
+    expect(placed.counts['directory_single_seat_conflict_held']).toBe(2);
+    expect(merged.counts['roster_over_seats']).toBe(3);
     const byOffice = new Map<string, typeof merged.officeholders>();
     for (const h of merged.officeholders) {
       byOffice.set(h.office_key, [...(byOffice.get(h.office_key) ?? []), h]);
@@ -13085,5 +13087,226 @@ describe('mergeRosterHolders person key joining for normalized WA PDC names', ()
       ['ct-waterford-selectmen', 'onboardgov', 'Portal Member'],
       ['ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'],
     ]);
+  });
+
+  it('enforces shared non-person phrase guard, single-seat conflict holds, city clerk/treasurer title matching, and federal title exclusion in placeDirectoryRows', () => {
+    const city = rowJurisdiction('census:998101', {
+      kind: 'city',
+      name: 'Oakridge city',
+      state: 'CA',
+      census_active: true,
+    });
+    const district = rowJurisdiction('census:998102', {
+      kind: 'special_district',
+      name: 'Cedar Water District',
+      state: 'CA',
+      census_active: true,
+    });
+    const county = rowJurisdiction('census:998103', {
+      kind: 'county',
+      name: 'Maple County',
+      state: 'GA',
+      census_active: true,
+    });
+    const council = rowOffice('ca-oakridge-city-council', {
+      title: 'Oakridge city Council',
+      jurisdiction_key: city.source_key,
+      district_key: 'tiger:place:0699101',
+      office_type_id: 'city-council',
+      seats: 5,
+      body_size: 5,
+    });
+    const mayor = rowOffice('ca-oakridge-city-mayor', {
+      title: 'Oakridge city Mayor',
+      jurisdiction_key: city.source_key,
+      district_key: 'tiger:place:0699101',
+      office_type_id: 'mayor',
+      seats: 1,
+    });
+    const waterBoard = rowOffice('ca-cedar-water-board', {
+      title: 'Cedar Water District Board of Directors',
+      jurisdiction_key: district.source_key,
+      district_key: 'tiger:county:06001',
+      office_type_id: 'special-district-other',
+      seats: 5,
+      body_size: 5,
+    });
+    const coroner = rowOffice('ga-maple-county-coroner', {
+      title: 'Maple County Coroner',
+      jurisdiction_key: county.source_key,
+      district_key: 'tiger:county:13991',
+      office_type_id: 'county-row-other',
+      seats: 1,
+    });
+    const allOffices = [council, mayor, waterBoard, coroner];
+    const makeDirHolder = (
+      unitName: string,
+      unitKind: DirectoryHolder['unit_kind'],
+      officeTitle: string,
+      bodyName: string | null,
+      full: string,
+      first: string,
+      last: string,
+      directory: string,
+    ): DirectoryHolder => ({
+      directory,
+      unit_name: unitName,
+      unit_kind: unitKind,
+      office_title: officeTitle,
+      body_name: bodyName,
+      seat: null,
+      name: full,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      role: null,
+      term_start: null,
+      term_end: '2028-12-31',
+      term_years: null,
+      body_size: null,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://example.gov/directory',
+      quote: `${officeTitle}: ${full}`,
+      read_on: '2026-12-28',
+    });
+
+    const placed = placeDirectoryRows({
+      rows: [
+        // Real surnames Lake, Place, Law, Hall stay allowed on council.
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Councilmember',
+          'City Council',
+          'Alice Lake',
+          'Alice',
+          'Lake',
+          'ca-fixture-local-directory',
+        ),
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Councilmember',
+          'City Council',
+          'Susan Hall',
+          'Susan',
+          'Hall',
+          'ca-fixture-local-directory',
+        ),
+        // Page/menu words dropped by shared guard even on retained directory rows.
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Councilmember',
+          'City Council',
+          'Next Election',
+          'Next',
+          'Election',
+          'ca-fixture-local-directory',
+        ),
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Councilmember',
+          'City Council',
+          'Even Year Law',
+          'Even',
+          'Law',
+          'ca-fixture-local-directory',
+        ),
+        // City Clerk & City Treasurer must never land on City Council when no clerk/treasurer office exists.
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'City Clerk',
+          'City Council',
+          'Morgan Birch',
+          'Morgan',
+          'Birch',
+          'ca-fixture-local-directory',
+        ),
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'City Treasurer',
+          'City Council',
+          'Taylor Pine',
+          'Taylor',
+          'Pine',
+          'ca-fixture-local-directory',
+        ),
+        // One-seat Mayor with two conflicting names from one directory holds both (shows none).
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Mayor',
+          null,
+          'Robert Place',
+          'Robert',
+          'Place',
+          'ca-fixture-local-directory',
+        ),
+        makeDirHolder(
+          'Oakridge',
+          'city',
+          'Mayor',
+          null,
+          'David Law',
+          'David',
+          'Law',
+          'ca-fixture-local-directory',
+        ),
+        // Special-district board Treasurer stays a board member!
+        makeDirHolder(
+          'Cedar Water District',
+          'special_district',
+          'Treasurer',
+          'Board of Directors',
+          'Jordan Alder',
+          'Jordan',
+          'Alder',
+          'ca-fixture-local-directory',
+        ),
+        // Federal title never fills a county office.
+        makeDirHolder(
+          'Maple County',
+          'county',
+          'United States Senator',
+          null,
+          'Casey Spruce',
+          'Casey',
+          'Spruce',
+          'ga-fixture-local-directory',
+        ),
+        // Valid county coroner stays placed.
+        makeDirHolder(
+          'Maple County',
+          'county',
+          'Coroner',
+          null,
+          'Riley Willow',
+          'Riley',
+          'Willow',
+          'ga-fixture-local-directory',
+        ),
+      ],
+      units: [city, district, county],
+      offices: allOffices.map(bodyOfficeOf),
+      records: new Map(allOffices.map((o) => [o.slug, o])),
+      checkedAt: '2026-12-28T05:00:00.000Z',
+      today: '2026-12-28',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ca-oakridge-city-council', 'Alice Lake'],
+      ['ca-oakridge-city-council', 'Susan Hall'],
+      ['ca-cedar-water-board', 'Jordan Alder'],
+      ['ga-maple-county-coroner', 'Riley Willow'],
+    ]);
+    expect(placed.counts['non_person_name']).toBe(2);
+    expect(placed.counts['directory_single_seat_conflict_held']).toBe(2);
   });
 });

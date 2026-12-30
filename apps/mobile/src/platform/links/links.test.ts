@@ -589,7 +589,10 @@ const LANDING_DATA = {
   route: 'landing',
   params: {},
   mode: 'initial',
-  data: { offices: [fixtureOfficeSummary(), officeSummaryPayUpTo] },
+  data: {
+    offices: [fixtureOfficeSummary(), officeSummaryPayUpTo],
+    open: { dms: true, rooms: false, activity: false },
+  },
 } satisfies Shared.PublicPageData;
 
 describe('app hand-over', () => {
@@ -757,6 +760,21 @@ describe('app hand-over', () => {
     expect(browser.getElementById).not.toHaveBeenCalled();
   });
 
+  it('the first page of Explore is read with its list, and refused without it', async () => {
+    const block = {
+      v: 1,
+      route: 'explore',
+      params: {},
+      mode: 'initial',
+      data: { items: [], nextCursor: null },
+      issues: [],
+    };
+    pageWith('os-page-data', element(JSON.stringify(block)));
+    expect((await freshWeb()).readPublicPageData()).toEqual(block);
+    pageWith('os-page-data', element(JSON.stringify({ ...block, data: { offices: [] } })));
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+  });
+
   it('invalid page data answers null', async () => {
     const notJson = element('not json');
     pageWith('os-page-data', notJson);
@@ -837,11 +855,13 @@ describe('app hand-over', () => {
   });
 
   it('remove the hero', () => {
-    const hero = element('');
+    const hero = { ...element(''), contains: () => false };
     pageWith('os-hero', hero);
+    expect(web.hasPublicHero()).toBe(true);
     web.removePublicHero();
     expect(hero.remove).toHaveBeenCalledTimes(1);
     pageWith('os-hero', null);
+    expect(web.hasPublicHero()).toBe(false);
     expect(() => {
       web.removePublicHero();
     }).not.toThrow();
@@ -918,6 +938,7 @@ describe('app hand-over', () => {
     expect(phone.readPublicPageData()).toBeNull();
     phone.followAppTarget({ kind: 'link', href: 'https://go.example.test/office/x' });
     phone.removePublicHero();
+    expect(phone.hasPublicHero()).toBe(false);
     phone.sendBeacon('after_run', 'ios');
     expect(page.location.assign).not.toHaveBeenCalled();
     expect(browser.getElementById).not.toHaveBeenCalled();
