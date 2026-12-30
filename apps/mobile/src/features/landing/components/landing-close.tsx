@@ -20,6 +20,7 @@ import type { WideFrame } from '../scene/wide/frame';
 
 import { LandingGround } from './landing-ground';
 import { LANDING_TEST_IDS } from './landing-test-ids';
+import { Near } from './near';
 import { sizeOn } from './stage';
 import type { Stage } from './stage';
 import { useSceneStyle } from './use-scene-style';
@@ -53,6 +54,7 @@ export function LandingClose({
   frame,
   isOnScene,
   onExplore,
+  onNearExplore,
 }: {
   width: number;
   /** At least this high: the whole window where the scene ends in it. */
@@ -65,6 +67,7 @@ export function LandingClose({
   /** True: the wide scene behind the page has the ground of these words. */
   isOnScene: boolean;
   onExplore: () => void;
+  onNearExplore: () => void;
 }): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
@@ -93,7 +96,7 @@ export function LandingClose({
           {t('close.title')}
         </Text>
       </TextGrow>
-      <View style={MIDDLE}>
+      <Near onNear={onNearExplore} style={MIDDLE}>
         <Button
           variant="onHero"
           size="lg"
@@ -101,7 +104,7 @@ export function LandingClose({
           onPress={onExplore}
           testID={LANDING_TEST_IDS.closeExplore}
         />
-      </View>
+      </Near>
     </Animated.View>
   );
   return (

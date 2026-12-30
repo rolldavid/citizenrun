@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Navigation from '@/lib/navigation';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { clearVisitorZip, visitorZip } from '@/lib/visitor-zip';
+import { links } from '@/platform/links';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -11,12 +12,19 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { useLandingViewModel } from './use-landing-view-model';
 
 const calls: string[] = [];
+const explore = vi.hoisted(() => ({ isLoaded: false }));
 const page = vi.hoisted(() => ({ data: null as object | null }));
 
 vi.mock('@/lib/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof Navigation>()),
   navigateTo: (path: string) => calls.push(`open ${path}`),
 }));
+vi.mock('@/lib/explore-ahead', () => ({
+  askExploreAhead: () => calls.push('ask list'),
+  isExploreLoaded: () => explore.isLoaded,
+  loadExploreAhead: () => calls.push('load'),
+}));
+vi.mock('expo-router', () => ({ useIsFocused: () => true, router: {} }));
 vi.mock('@/lib/visitor-near', () => ({
   askWhereVisitorIs: () => calls.push('ask'),
 }));
@@ -30,6 +38,7 @@ let stub: ApiStub;
 
 beforeEach(() => {
   calls.length = 0;
+  explore.isLoaded = false;
   page.data = null;
   configureTestApiClient();
   stub = installApiStub([
@@ -86,6 +95,29 @@ describe('the ways from the landing into Explore', () => {
     await waitFor(() => {
       expect(calls).toEqual(['open /explore', 'ask']);
     });
+  });
+
+  it('opens it as fast with its code there, under a page that fades', async () => {
+    explore.isLoaded = true;
+    const run = vi.spyOn(links, 'runViewTransition');
+    vi.spyOn(links, 'viewTransitionsSupported', 'get').mockReturnValue(true);
+    const { result } = renderHookWithClient(() => useLandingViewModel());
+    act(() => {
+      result.current.onExplore();
+    });
+    expect(run).toHaveBeenCalledOnce();
+    const { fadeMs, moveMs } = run.mock.calls[0]?.[0].timing ?? { fadeMs: 1000, moveMs: 0 };
+    expect(fadeMs + moveMs).toBeLessThanOrEqual(400);
+    await waitFor(() => {
+      expect(calls).toEqual(['open /explore', 'ask']);
+    });
+    vi.restoreAllMocks();
+  });
+
+  it('asks for the first offices when a press is near', () => {
+    const { result } = renderHookWithClient(() => useLandingViewModel());
+    result.current.onNearExplore();
+    expect(calls).toEqual(['ask list']);
   });
 
   it('keeps a ZIP code in memory, out of the address, and asks for no position', () => {

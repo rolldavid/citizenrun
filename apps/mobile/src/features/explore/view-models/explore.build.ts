@@ -13,6 +13,7 @@ import type {
 import type { ListExploreParams } from '@citizenrun/shared/api';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
+import { OPENING_LIST } from '@/lib/explore-opening';
 import type { PendingAction } from '@/lib/pending-action';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { OfficeEntry, Paged, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
@@ -201,7 +202,7 @@ export function officeListParams(
 
 /** E-EXP-03's query: the chosen issue, or every issue, said outright. */
 export function exploreParams(selectedIssueId: string | null): ListExploreParams {
-  return selectedIssueId === null ? { allIssues: 'true' } : { issue: selectedIssueId };
+  return selectedIssueId === null ? OPENING_LIST : { issue: selectedIssueId };
 }
 
 /**

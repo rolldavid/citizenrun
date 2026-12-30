@@ -35,6 +35,7 @@ const VM: LandingViewModel = {
   signInHref: '/sign-in',
   signUpHref: '/welcome',
   onExplore: () => undefined,
+  onNearExplore: () => undefined,
   onZip: () => true,
 };
 
@@ -66,6 +67,18 @@ describe('the landing in words', () => {
       fireEvent.click(screen.getByTestId(id));
     }
     expect(onExplore).toHaveBeenCalledTimes(3);
+  });
+
+  it('gets Explore ready when a press on one of them is near', () => {
+    const onNearExplore = vi.fn();
+    renderWithProviders(<LandingScreenView vm={{ ...VM, onNearExplore }} />);
+    const finger = { touches: [{ force: 1 }], changedTouches: [{ force: 1 }] };
+    fireEvent.touchStart(screen.getByTestId('landing.explore'), finger);
+    fireEvent.focus(screen.getByTestId('landing.nav-explore'));
+    fireEvent.pointerEnter(screen.getByTestId('landing.close-explore'));
+    expect(onNearExplore).toHaveBeenCalledTimes(3);
+    fireEvent.touchStart(screen.getByTestId('landing.sign-in'), finger);
+    expect(onNearExplore).toHaveBeenCalledTimes(3);
   });
 
   it('says when a text is not a ZIP code', () => {

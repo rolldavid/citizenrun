@@ -14,6 +14,8 @@ export type LandingViewModel = {
   signUpHref: Href;
   /** Opens Explore for the whole country, at once. */
   onExplore: () => void;
+  /** A press on Explore is near: a pointer over it, a finger on it, the focus of a keyboard. */
+  onNearExplore: () => void;
   /** Opens Explore for a ZIP code; false when the text is not one. */
   onZip: (text: string) => boolean;
 };

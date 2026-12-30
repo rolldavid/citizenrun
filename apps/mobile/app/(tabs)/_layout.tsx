@@ -7,7 +7,7 @@ import { StackedTabsContext } from '@/lib/stacked-tabs';
 /**
  * The tabs navigator: C-TabBar through RootTabBar, each tab mounted on first focus and kept. The
  * router shows only the tab screens a layout declares, so each tab route is listed here. Explore is the
- * first: the system's back goes there. The last two are old addresses, which the guard leads on.
+ * first: the system's back goes there. The last is an old address, which the guard leads on.
  */
 export default function TabsLayout() {
   const backBehavior = useTabsBack();
@@ -23,7 +23,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="activity" />
         <Tabs.Screen name="profile" />
         <Tabs.Screen name="create" />
-        <Tabs.Screen name="index" />
       </Tabs>
     </StackedTabsContext>
   );

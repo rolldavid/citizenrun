@@ -165,6 +165,8 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
       }}
       onLayout={(event: LayoutChangeEvent) => {
         const { width, height } = event.nativeEvent.layout;
+        // Behind another page it has no size, and stays as it was for the way back.
+        if (width === 0 || height === 0) return;
         setMeasured((known) =>
           known !== null && known.width === width && known.height === height
             ? known
@@ -289,6 +291,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           frame={wideFrame}
           isOnScene={widePlan !== null}
           onExplore={vm.onExplore}
+          onNearExplore={vm.onNearExplore}
           picture={
             scene === null || laid === null ? null : (
               <scene.EndPicture width={box.width} height={box.height} />

@@ -59,6 +59,8 @@ const DEFAULT_VIEWPORT = { width: window.innerWidth, height: window.innerHeight 
 const constants = vi.hoisted(() => ({ extra: { variant: 'development' } }));
 const splash = vi.hoisted(() => ({ hidden: 0 }));
 
+const near = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock('@/lib/visitor-press', () => ({ askWithPress: near.ask }));
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 // The root view-model reads the nudges feature, whose pieces import the module builds of the
 // safe-area and svg libraries; the test resolver would pick their CommonJS builds, which load the
@@ -826,6 +828,39 @@ describe('useRootViewModel', () => {
     const visitor = await readyHook();
     expect(visitor.result.current.shell).toMatchObject({ mode: 'app', viewer: 'visitor' });
     visitor.unmount();
+  });
+
+  it('asks where a visitor is with their press on Explore, and at no other', async () => {
+    near.ask.mockClear();
+    sessionFake.scriptPresence('absent');
+    setRoute('/');
+    const visitor = await readyHook();
+    act(() => {
+      visitor.result.current.onNavigate('chats');
+      visitor.result.current.onSearch();
+    });
+    expect(near.ask).not.toHaveBeenCalled();
+    act(() => {
+      visitor.result.current.onNavigate('explore');
+    });
+    expect(near.ask).toHaveBeenCalledOnce();
+    expect(routerCalls.at(-1)?.path).toBe('/explore');
+    visitor.unmount();
+
+    near.ask.mockClear();
+    resetSystemState();
+    resetSessionPresence();
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    setRoute('/activity');
+    const account = await readyHook();
+    await waitFor(() => {
+      expect(account.result.current.shell.signedIn).toBe(true);
+    });
+    act(() => {
+      account.result.current.onNavigate('explore');
+    });
+    expect(near.ask).not.toHaveBeenCalled();
   });
 
   it("asks nothing of the server for a visitor's rail", async () => {

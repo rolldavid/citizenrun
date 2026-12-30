@@ -35,6 +35,7 @@ import {
 } from '@/lib/session-state';
 import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
+import { askWithPress } from '@/lib/visitor-press';
 import { clearVisitorZip } from '@/lib/visitor-zip';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -222,6 +223,7 @@ export function useRootViewModel(): RootViewModel {
     onNavigate: (item: NavItem) => {
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
       openItem(item, shell.viewer === 'account');
+      if (item === 'explore' && shell.viewer === 'visitor') askWithPress();
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
