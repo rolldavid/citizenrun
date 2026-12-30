@@ -2,8 +2,10 @@ import * as shared from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
+import { readSessionPersonWith } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
+import { privateStoreName } from '@/platform/private-core/store-name';
 import { queryClient } from '@/platform/query-client';
 import { PlatformNotReadyError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
@@ -95,6 +97,22 @@ describe('session on the web', () => {
     await expect(session.endLocal('logout')).resolves.toBeUndefined();
     expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
     expect(clearProviderState).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the private chats away with a sign-out, and not with a session that ran out', async () => {
+    const person = { id: 'an-account', signedInAt: '2026-11-16T12:00:00.000Z' };
+    const deleteDatabase = vi.fn();
+    vi.stubGlobal('indexedDB', { deleteDatabase });
+    try {
+      readSessionPersonWith(() => person);
+      await session.endLocal('unauthorized');
+      expect(deleteDatabase).not.toHaveBeenCalled();
+      await session.endLocal('logout');
+      expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(privateStoreName(person.id));
+    } finally {
+      readSessionPersonWith(() => null);
+      vi.unstubAllGlobals();
+    }
   });
 
   it('the web keeps no form details to forget', async () => {

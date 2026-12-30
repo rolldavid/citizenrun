@@ -8,6 +8,7 @@ import { locationFake } from './location';
 import { mapFake } from './map';
 import { pdfFake } from './pdf';
 import { pushFake } from './push';
+import { privateCoreFake } from './private-core';
 import { queryClientFake } from './query-client';
 import { restoreKeyFake } from './restore-key';
 import { scanFake } from './scan';
@@ -37,4 +38,5 @@ export function resetPlatformFakes(): void {
   headFake.reset();
   restoreKeyFake.reset();
   scanFake.reset();
+  privateCoreFake.reset();
 }

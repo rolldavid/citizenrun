@@ -16,6 +16,7 @@ import { ChatsCardRow } from './chats-card';
 import { DetailsSheet } from './details-sheet';
 import { DevicesPage } from './devices-page';
 import { ExportBlock } from './export-block';
+import { KeepQuestion } from './keep-question';
 import { loadSealedParts } from './layers';
 import { SaveFileDialog, SignOutDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
@@ -252,6 +253,34 @@ describe('the small parts', () => {
     );
     press('sealed.sign-out-cancel');
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('says of a browser that signing out removes them', async () => {
+    const onConfirm = vi.fn();
+    await draw(
+      <SignOutDialog open={true} inBrowser={true} onCancel={vi.fn()} onConfirm={onConfirm} />,
+    );
+    expect(text()).toContain('The private chats in this browser are removed.');
+    press('sealed.sign-out-confirm');
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks a browser what it keeps, and suggests neither', async () => {
+    const [onKeep, onClose] = [vi.fn(), vi.fn()];
+    await draw(<KeepQuestion open={true} onKeep={onKeep} onClose={onClose} />);
+    for (const said of [
+      'Keep your private chats in this browser?',
+      'Until you sign out.',
+      "Removed when you close the browser. They can't be brought back.",
+    ]) {
+      expect(text()).toContain(said);
+    }
+    expect(text()).not.toMatch(NEVER);
+    expect(screen.queryAllByRole('radio')).toEqual([]);
+    press('sealed.keep-trusted');
+    press('sealed.keep-session');
+    expect(onKeep.mock.calls).toEqual([['trusted'], ['session']]);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('says how far the file of an export is', async () => {
