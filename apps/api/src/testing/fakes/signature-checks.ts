@@ -33,23 +33,29 @@ function refuse(): never {
   throw new Error('This is not signed as it has to be.');
 }
 
-/** As many entries as the real checks take. */
+/** As many entries as the real checks take, and how far ahead of the server one can be dated. */
 const LIST_ENTRIES = 256;
+const DAY = 86_400;
 /** What the check of a list leaves for the next entry. */
 type Kept = { devices: CheckedList['devices']; last: { entry: FakeEntry; hash: string } | null };
 
-const checkList: SignatureChecks['checkList'] = (account, entries) =>
-  readOn(account, { devices: [], last: null }, entries);
+const checkList: SignatureChecks['checkList'] = (account, entries, now) =>
+  readOn(account, { devices: [], last: null }, entries, now);
 
-const checkNext: SignatureChecks['checkNext'] = (account, head, state, entries) => {
+const checkNext: SignatureChecks['checkNext'] = (account, head, state, entries, now) => {
   const kept = read(state) as Kept;
   if (kept.last?.hash !== head.hash || kept.last.entry.number !== head.number) {
     throw Object.assign(new Error('This is of another list.'), { code: 'state_old' });
   }
-  return readOn(account, kept, entries);
+  return readOn(account, kept, entries, now);
 };
 
-function readOn(account: string, from: Kept, entries: readonly Uint8Array[]): CheckedList {
+function readOn(
+  account: string,
+  from: Kept,
+  entries: readonly Uint8Array[],
+  now: number,
+): CheckedList {
   let { devices, last } = from;
   for (const bytes of entries) {
     const entry = read(bytes) as FakeEntry; // made by the helpers of a test
@@ -63,6 +69,9 @@ function readOn(account: string, from: Kept, entries: readonly Uint8Array[]): Ch
       (last === null ? action === 'first' : devices.some((one) => one.device === by));
     if (entry.account !== account || !follows) {
       refuse();
+    }
+    if (entry.time > now + DAY) {
+      throw Object.assign(new Error('This is dated ahead.'), { code: 'list_ahead' });
     }
     devices = devices.filter((one) => one.device !== (action === 'replace' ? by : device));
     if (action !== 'remove' && action !== 'recovery_remove') {

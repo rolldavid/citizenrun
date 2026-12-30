@@ -98,6 +98,7 @@ const addChatDeviceEntryRoute = protectedRoute({
   errors: [
     'signature_invalid',
     'list_changed',
+    'list_ahead',
     'list_full',
     'device_not_active',
     'id_conflict',
@@ -229,6 +230,7 @@ const answerChatPairingRoute = protectedRoute({
     'not_found',
     'signature_invalid',
     'list_changed',
+    'list_ahead',
     'list_full',
     'device_not_active',
     'device_not_in_chat',
@@ -273,6 +275,7 @@ const resetChatIdentityRoute = protectedRoute({
   errors: [
     'recent_sign_in_required',
     'signature_invalid',
+    'list_ahead',
     'list_changed',
     'id_conflict',
     'daily_limit_reached',

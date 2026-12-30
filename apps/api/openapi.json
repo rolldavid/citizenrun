@@ -4564,6 +4564,7 @@
                   "period_over",
                   "members_changed",
                   "list_changed",
+                  "list_ahead",
                   "list_full",
                   "state_old",
                   "tree_missing",
@@ -21265,6 +21266,9 @@
               "string",
               "null"
             ]
+          },
+          "moreRequests": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -32237,6 +32241,7 @@
           "payload_too_large",
           "signature_invalid",
           "list_changed",
+          "list_ahead",
           "list_full",
           "device_not_active",
           "id_conflict",
@@ -32302,7 +32307,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, list_full, id_conflict.",
+            "description": "One of: list_changed, list_ahead, list_full, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32752,6 +32757,7 @@
           "not_found",
           "signature_invalid",
           "list_changed",
+          "list_ahead",
           "list_full",
           "device_not_active",
           "device_not_in_chat",
@@ -32845,7 +32851,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, list_full, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict.",
+            "description": "One of: list_changed, list_ahead, list_full, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33153,6 +33159,7 @@
           "payload_too_large",
           "recent_sign_in_required",
           "signature_invalid",
+          "list_ahead",
           "list_changed",
           "id_conflict",
           "daily_limit_reached"
@@ -33210,7 +33217,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, id_conflict.",
+            "description": "One of: list_ahead, list_changed, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35548,6 +35555,8 @@
           "device_not_active",
           "device_not_in_chat",
           "not_found",
+          "awaiting_reply",
+          "request_not_accepted",
           "daily_limit_reached"
         ],
         "security": [
@@ -35622,8 +35631,28 @@
               }
             }
           },
+          "409": {
+            "description": "One of: request_not_accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "413": {
             "description": "One of: payload_too_large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "One of: awaiting_reply.",
             "content": {
               "application/json": {
                 "schema": {
