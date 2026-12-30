@@ -14,8 +14,6 @@ export {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  explorePageMeta,
-  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -28,6 +26,7 @@ export {
   topicRecordLine,
   userPageMeta,
 } from './page-meta.ts';
+export { explorePageMeta, landingPageMeta } from './start-pages-meta.ts';
 export type {
   FundingFigure,
   MetaOfficeRef,

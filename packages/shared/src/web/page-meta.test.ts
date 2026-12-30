@@ -9,8 +9,6 @@ import {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  explorePageMeta,
-  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -23,6 +21,7 @@ import {
   topicRecordLine,
   userPageMeta,
 } from './page-meta.ts';
+import { explorePageMeta, landingPageMeta } from './start-pages-meta.ts';
 import type {
   MetaOfficeRef,
   OfficeMetaInput,

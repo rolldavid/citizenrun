@@ -1,4 +1,3 @@
-import { LANDING_PATH } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -14,14 +13,14 @@ import { IconButton } from '@/ui/components/icon-button';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { Tooltip } from '@/ui/components/tooltip';
-import { Link } from '@/ui/components/link';
-import { Lockup, lockupSize } from '@/ui/components/lockup';
+import { Lockup } from '@/ui/components/lockup';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
+import { HomeLockup } from './home-lockup';
 import { CHATS_BADGE, navIcon, useNavWords } from './nav-look';
 import type { ShellViewer } from './viewer';
 import { useBreakpoint } from './use-breakpoint';
@@ -451,6 +450,10 @@ export function Rail({
     entries.length * (size.railItem + space.x1) +
     (viewer.kind === 'visitor' ? FOOT_ROOM.visitor : FOOT_ROOM.account) * theme.textScale;
   const scrolls = layout.freeHeight < needed;
+  const lockup = {
+    form: labeled ? 'full' : 'mark',
+    capHeight: size.wordmarkCap.rail,
+  } as const;
   return (
     <View
       role="navigation"
@@ -461,20 +464,9 @@ export function Rail({
       <View style={[EDGE, { backgroundColor: theme.color.ruleSoft }]} pointerEvents="none" />
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
         {viewer.kind === 'visitor' ? (
-          <Link
-            href={LANDING_PATH}
-            variant="bare"
-            label={t('common:ui.visitor.start')}
-            drawn={lockupSize({
-              form: labeled ? 'full' : 'mark',
-              capHeight: size.wordmarkCap.rail,
-            })}
-            testID="shell.rail-home"
-          >
-            <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
-          </Link>
+          <HomeLockup {...lockup} testID="shell.rail-home" />
         ) : (
-          <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
+          <Lockup {...lockup} />
         )}
       </View>
       <View style={labeled ? SEARCH_ROOM : SEARCH_ROOM_ICONS}>

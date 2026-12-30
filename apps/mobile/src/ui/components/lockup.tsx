@@ -21,13 +21,6 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.
 /** On the page the row is as high as a small chip in every form, so what stands under it keeps its place. */
 const ROW_ON_PAGE: ViewStyle = { ...ROW, minHeight: size.chipSmall };
 
-/** How large the lockup is drawn on the page, for a link around it. */
-export function lockupSize({ form, capHeight }: LockupProps): { width: number; height: number } {
-  const side = Math.round(capHeight * MARK_BESIDE_NAME.side);
-  const name = form === 'mark' ? 0 : space.x2 + (capHeight * WORDMARK.width) / WORDMARK.height;
-  return { width: side + name, height: Math.max(side, size.chipSmall) };
-}
-
 /**
  * The lockup: the mark in its gradient, then the typeset name in the color of text, in the phone's
  * app bar and at the top of the rail. The mark has no ground of its own. On a gradient surface both

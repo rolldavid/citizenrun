@@ -1,12 +1,14 @@
 import { landingScene, landingWords } from '@citizenrun/shared/landing';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { LayoutChangeEvent, ScrollViewInstance, ViewStyle } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { head } from '@/platform/head';
 import { OnGradientSurface } from '@/ui/components/pressable';
 import { useReducedMotion } from '@/ui/motion';
 import { useScreenReader } from '@/ui/screen-reader';
@@ -61,6 +63,7 @@ type Box = { width: number; height: number };
  */
 export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element {
   const theme = useTheme();
+  const { t } = useTranslation('landing');
   const { breakpoint, width: windowWidth, freeHeight } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const scene = useScene();
@@ -175,6 +178,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         );
       }}
     >
+      <head.Title>{t('page.title')}</head.Title>
       {scene === null || laid === null || route === null ? null : (
         <scene.TallScene
           plan={laid.plan}

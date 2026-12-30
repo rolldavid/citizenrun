@@ -85,11 +85,6 @@ export const common = {
     lost: 'Lost',
   },
   notFound: { title: 'Page not found | {{appName}}' },
-  explorePage: {
-    title: '{{appName}}: explore public offices',
-    description:
-      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
-  },
   states: {
     errorTitle: "This didn't load.",
     offlineTitle: 'No connection.',

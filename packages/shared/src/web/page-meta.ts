@@ -7,7 +7,6 @@ import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
-import { LANDING_PATH, START_PATH } from './moved-paths.ts';
 import { officePlace } from './office-place.ts';
 import type { PersonStatus } from './person-standing.ts';
 
@@ -119,7 +118,7 @@ type HeadParts = {
   imagePath: string;
 };
 
-function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
+export function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
   const image =
     ctx.image === null
       ? null
@@ -311,36 +310,6 @@ export function postPageMeta(post: PostMetaInput, ctx: PageMetaContext): PublicP
       robots: 'noindex',
       ogType: 'article',
       imagePath: `/og/post/${post.id}.png`,
-    },
-    ctx,
-  );
-}
-
-/** The head of `/`, the landing (D-1184); the caller gives the image's alt text. */
-export function landingPageMeta(ctx: PageMetaContext): PublicPageMeta {
-  return publicHead(
-    {
-      title: ctx.t('landing:page.title'),
-      description: ctx.t('landing:page.description'),
-      canonicalUrl: `${ctx.origin}${LANDING_PATH}`,
-      robots: 'index',
-      ogType: 'website',
-      imagePath: '/og/default/site.png',
-    },
-    ctx,
-  );
-}
-
-/** The head of `/explore`, the first page (E-WEB-05); the caller gives the image's alt text. */
-export function explorePageMeta(ctx: PageMetaContext): PublicPageMeta {
-  return publicHead(
-    {
-      title: ctx.t('common:explorePage.title'),
-      description: ctx.t('common:explorePage.description'),
-      canonicalUrl: `${ctx.origin}${START_PATH}`,
-      robots: 'index',
-      ogType: 'website',
-      imagePath: '/og/default/site.png',
     },
     ctx,
   );

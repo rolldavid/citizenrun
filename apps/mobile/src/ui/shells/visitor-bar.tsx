@@ -1,4 +1,3 @@
-import { LANDING_PATH } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -6,11 +5,10 @@ import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/components/button';
-import { Link } from '@/ui/components/link';
-import { Lockup, lockupSize } from '@/ui/components/lockup';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space, z } from '@/ui/tokens';
 
+import { HomeLockup } from './home-lockup';
 import { useBreakpoint } from './use-breakpoint';
 
 export type VisitorBarProps = {
@@ -54,18 +52,11 @@ export function VisitorBar({ onSignUp, onLogIn }: VisitorBarProps): JSX.Element 
         },
       ]}
     >
-      <Link
-        href={LANDING_PATH}
-        variant="bare"
-        label={t('ui.visitor.start')}
-        drawn={lockupSize({
-          form: layout.isTight ? 'mark' : 'full',
-          capHeight: size.wordmarkCap.appBar,
-        })}
+      <HomeLockup
+        form={layout.isTight ? 'mark' : 'full'}
+        capHeight={size.wordmarkCap.appBar}
         testID="shell.visitor-home"
-      >
-        <Lockup form={layout.isTight ? 'mark' : 'full'} capHeight={size.wordmarkCap.appBar} />
-      </Link>
+      />
       <View style={ACTIONS}>
         <Button
           variant="quiet"

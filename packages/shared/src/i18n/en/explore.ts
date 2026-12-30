@@ -1,5 +1,10 @@
 export const explore = {
   documentTitle: 'Explore',
+  page: {
+    title: '{{appName}}: explore public offices',
+    description:
+      'Browse public offices by place and issue on one map, and see who holds each one and who is running.',
+  },
   search: {
     label: 'Search offices and places',
     placeholder: 'Offices, places or people',
