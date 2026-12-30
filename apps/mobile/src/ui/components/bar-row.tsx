@@ -98,7 +98,8 @@ export function BarRow({
   const layout = useBreakpoint();
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
   const opens = onPress !== undefined || href !== undefined;
-  const name = said ?? [title, ...lines.map(({ text }) => text), figure].filter(Boolean).join('. ');
+  // In the order drawn, so a person who says what they read reaches the row (WCAG 2.5.3).
+  const name = said ?? [title, figure, ...lines.map(({ text }) => text)].filter(Boolean).join('. ');
   const words = (
     <View style={ROW}>
       <View style={WORDS}>

@@ -203,7 +203,12 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
 
     await test.step('the header and the candidate tools', async () => {
       await expect(page.getByTestId(person.follow)).toBeVisible();
-      await expect(page.getByTestId(person.website)).toContainText(domainOf(website, 'website'));
+      // A small link of one word; its name and its address say where it leads.
+      const site = page.getByTestId(person.website);
+      await expect(site).toHaveAccessibleName(
+        new RegExp(domainOf(website, 'website').replaceAll('.', '\\.')),
+      );
+      await expect(site).toHaveAttribute('href', website);
       await expect(page.getByTestId(person.donateOpen)).toBeVisible();
       await expect(page.getByTestId(person.volunteerOpen)).toBeVisible();
       // Nothing leaves the app until the window that names the site is open.
