@@ -151,7 +151,10 @@ test('Share pressed before the page knows who is here opens the window all the s
   const sharer = await memberFor(browser, SHARER);
   try {
     const { page } = sharer;
-    const { promise: known, resolve: answer } = Promise.withResolvers<undefined>();
+    let answer = (): void => undefined;
+    const known = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
     await page.route('**/v1/me', async (route) => {
       await known;
       await route.continue();
@@ -159,7 +162,7 @@ test('Share pressed before the page knows who is here opens the window all the s
     await page.goto(`/office/${readSeedFacts().officeWithDeadline}`);
     await expect(page.locator('#os-hero')).toHaveCount(0);
     await page.getByTestId(office.share).filter({ visible: true }).click();
-    answer(undefined);
+    answer();
     await expect(page.getByTestId(share.card)).toBeVisible();
     await expect(page.getByTestId(share.message)).toBeVisible();
     await expectNoA11yViolations(page);
