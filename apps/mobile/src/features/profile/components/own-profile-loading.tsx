@@ -25,7 +25,7 @@ export function OwnProfileLoading(): JSX.Element {
   const compact = useBreakpoint().breakpoint === 'compact';
   return (
     <View style={compact ? null : ROOT}>
-      <HeaderLoading avatar="profile" />
+      <HeaderLoading />
       <View style={TABS}>
         <OwnProfileTabs active="bookmarks" onChange={ignore} />
       </View>

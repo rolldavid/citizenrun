@@ -124,7 +124,6 @@ import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
-import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
 import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
 import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
@@ -391,11 +390,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     id: 'C-ProfileHeader',
     slug: 'profile-header',
     states: Object.keys(profileHeaderFixtures.STATES),
-  },
-  {
-    id: 'C-CandidateHeader',
-    slug: 'candidate-header',
-    states: Object.keys(candidateHeaderFixtures.STATES),
   },
   { id: 'C-MapCard', slug: 'map-card', states: Object.keys(mapCardFixtures.STATES) },
   { id: 'C-LeavePopover', slug: 'leave-popover', states: Object.keys(leavePopoverFixtures.STATES) },
@@ -841,7 +835,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ChipRow',
       'C-OfficeTile',
       'C-ProfileHeader',
-      'C-CandidateHeader',
       'C-MapCard',
       'C-LeavePopover',
       'C-CardShell',

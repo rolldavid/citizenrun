@@ -37,19 +37,16 @@ export const PERSON_TEST_IDS = {
   loadingActions: 'person.loading-actions',
   /** The lines of the page while it loads. */
   sectionLoading: 'person.section-loading',
-  // The header's parts, named through C-CandidateHeader.
   website: 'person.website',
   // The office held and the race, each a row that leads to the office.
   office: 'person.office',
   race: 'person.race',
   /** What the person does inside the body they sit in, in the header. */
   duty: 'person.duty',
-  /** What is known of the person beside the office: the group, a line by its kind, and its control. */
+  /** What is known of the person beside the office: the group, and a line by its kind. */
   about: 'person.about',
-  aboutMore: 'person.about-more',
   // The actions. Donate and Volunteer open a small window each; the link in it leaves the app.
   follow: 'person.follow',
-  helpButton: 'person.help-button',
   donateOpen: 'person.donate-open',
   donate: 'person.donate',
   donateDomain: 'person.donate-domain',
@@ -62,7 +59,6 @@ export const PERSON_TEST_IDS = {
   changePhoto: 'person.change-photo',
   // The notices under the header.
   claimNotice: 'person.claim-notice',
-  helpNotice: 'person.help-notice',
   photoPending: 'person.photo-pending',
   photoNotice: 'person.photo-notice',
   photoRetry: 'person.photo-retry',

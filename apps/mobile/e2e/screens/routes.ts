@@ -1384,12 +1384,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-candidate-header',
-    path: '/dev/gallery?only=candidate-header',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-map-card',
     path: '/dev/gallery?only=map-card',
     auth: 'none',
@@ -2366,12 +2360,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-pending-action-row-x130',
     path: '/dev/gallery?only=pending-action-row&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-candidate-header-x130',
-    path: '/dev/gallery?only=candidate-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

@@ -55,7 +55,7 @@ function UserLoading(): JSX.Element {
   return (
     <Screen width="profile" appBar={compact ? PLAIN_BAR : null} testID={USER_TEST_IDS.screen}>
       <View style={TOP}>
-        <HeaderLoading avatar="profile" />
+        <HeaderLoading />
       </View>
     </Screen>
   );

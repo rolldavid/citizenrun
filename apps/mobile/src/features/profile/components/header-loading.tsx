@@ -20,10 +20,10 @@ const LINES: ViewStyle = { flex: 1, minWidth: 0 };
  * The top of a profile while it loads: a round block where the photo will stand, at its size, and
  * three bars where the words will.
  */
-export function HeaderLoading({ avatar }: { avatar: 'profile' | 'candidate' }): JSX.Element {
+export function HeaderLoading(): JSX.Element {
   const layout = useBreakpoint();
   const compact = layout.breakpoint === 'compact';
-  const side = size.avatar[avatar][compact ? 'compact' : 'wide'];
+  const side = size.avatar.profile[compact ? 'compact' : 'wide'];
   const photo: ViewStyle = {
     width: side,
     height: side,
@@ -31,14 +31,12 @@ export function HeaderLoading({ avatar }: { avatar: 'profile' | 'candidate' }): 
     overflow: 'hidden',
   };
   // Beside the photo of an account the words start where they will stand.
-  const wide: ViewStyle | null = compact || avatar === 'candidate' ? null : WIDE;
+  const wide: ViewStyle | null = compact ? null : WIDE;
   const gap = compact
     ? space.x4
-    : wide === null
-      ? space.x6
-      : layout.breakpoint === 'expanded'
-        ? space.x12 + space.x4
-        : space.x8;
+    : layout.breakpoint === 'expanded'
+      ? space.x12 + space.x4
+      : space.x8;
   return (
     <View style={[ROW, { gap }, wide]}>
       <View style={photo}>
