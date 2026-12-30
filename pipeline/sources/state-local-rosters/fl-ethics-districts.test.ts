@@ -214,4 +214,66 @@ describe('Florida Commission on Ethics special-district filers parser', () => {
     });
     expect(failed.kind).toBe('fetch_error');
   });
+
+  it('keeps form year 2025 on January 31 until 2026 reaches at least 80% of the prior count', async () => {
+    const verified = mergeFlNoticeCycles([
+      ...parseFlGeneralElectionNotice(
+        'Aberdeen Community Development District - Seats 1, 2, 3, 4, and 5',
+        'St. Johns',
+        2026,
+      ),
+    ]);
+    const filers2025 = [
+      'Rivera, Elena',
+      'Chen, Marcus',
+      'Patel, Priya',
+      'Foster, Quinn',
+      'Alder, Morgan',
+    ].map((fullName) => ({
+      fullName,
+      organizationName: 'Aberdeen Community Development District',
+      positionName: 'Board of Supervisors',
+      countyName: 'St. Johns',
+    }));
+
+    const runOnJan31 = async (filers2026: readonly unknown[]) => {
+      const bucket = createMemoryBucket();
+      const ctx = fixtureContext({
+        bucket,
+        fetcher: fakeFetcher(bucket, {
+          [flEthicsFilersUrl(2026, 1)]: {
+            body: JSON.stringify({ data: filers2026 }),
+            contentType: 'application/json',
+          },
+          [flEthicsFilersUrl(2025, 1)]: {
+            body: JSON.stringify({ data: filers2025 }),
+            contentType: 'application/json',
+          },
+        }),
+        now: new Date('2027-01-31T12:00:00Z'),
+      });
+      return readFlEthicsSpecialDistricts(ctx, { verifiedDistricts: verified });
+    };
+
+    // 0 filers in 2026 vs 5 in 2025 (0% < 80%) -> keeps 2025 with asOf 2025-12-31.
+    const zeroNew = await runOnJan31([]);
+    expect(zeroNew.kind).toBe('ok');
+    if (zeroNew.kind !== 'ok') return;
+    expect(zeroNew.rows).toHaveLength(5);
+    expect(zeroNew.rows.every((r) => r.asOf === '2025-12-31')).toBe(true);
+
+    // 3 filers in 2026 vs 5 in 2025 (60% < 80%) -> keeps 2025.
+    const belowThreshold = await runOnJan31(filers2025.slice(0, 3));
+    expect(belowThreshold.kind).toBe('ok');
+    if (belowThreshold.kind !== 'ok') return;
+    expect(belowThreshold.rows).toHaveLength(5);
+    expect(belowThreshold.rows.every((r) => r.asOf === '2025-12-31')).toBe(true);
+
+    // 4 filers in 2026 vs 5 in 2025 (80% >= 80%) -> switches to 2026.
+    const atThreshold = await runOnJan31(filers2025.slice(0, 4));
+    expect(atThreshold.kind).toBe('ok');
+    if (atThreshold.kind !== 'ok') return;
+    expect(atThreshold.rows).toHaveLength(4);
+    expect(atThreshold.rows.every((r) => r.asOf === '2026-12-31')).toBe(true);
+  });
 });

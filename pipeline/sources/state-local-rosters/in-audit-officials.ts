@@ -49,6 +49,7 @@ export const IN_AUDIT_OFFICIALS: DirectorySource = {
   hosts: ['audit.sboa.in.gov'],
   form: 'pdf',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://audit.sboa.in.gov/',

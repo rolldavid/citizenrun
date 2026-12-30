@@ -431,7 +431,7 @@ describe('Iowa, the merged template', () => {
         [
           `${name} Precinct Committee Member`,
           'party-precinct-committee',
-          2,
+          1,
           false,
           `county_approx:${key}`,
         ],

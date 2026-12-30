@@ -9,6 +9,8 @@ import {
   LA_FILING_LIST_2026_URL,
   LA_RESULTS_ZIP_2024_URL,
   LA_RESULTS_ZIP_2026_URL,
+  LA_TEXT_RESULTS_2026_JUNE_URL,
+  LA_TEXT_RESULTS_2026_NOV_URL,
   SOURCE_IDS,
   deriveLaCountyElections,
   parseBiffXlsSheet,
@@ -17,6 +19,7 @@ import {
   parseLaCountyZipContest,
   parseLaFilingListHtml,
   parseLaResultWorkbook,
+  parseLaTextResultsHtml,
   readCaLaCountyElections,
 } from './ca-la-county-elections.ts';
 import type { LaResultContest } from './ca-la-county-elections.ts';
@@ -307,7 +310,11 @@ describe('ca-la-county-elections', () => {
     expect(SOURCE_IDS).toEqual(['ca-la-county-elections']);
     expect(CA_LA_COUNTY_ELECTIONS.key).toBe('ca-la-county-elections');
     expect(CA_LA_COUNTY_ELECTIONS.state).toBe('CA');
-    expect(CA_LA_COUNTY_ELECTIONS.hosts).toEqual(['www.lavote.gov', 'content.lavote.gov']);
+    expect(CA_LA_COUNTY_ELECTIONS.hosts).toEqual([
+      'www.lavote.gov',
+      'content.lavote.gov',
+      'results.lavote.gov',
+    ]);
   });
 
   it('parses LA County legacy BIFF5 .xls workbooks summing only TOTAL rows without double-counting', () => {
@@ -884,7 +891,7 @@ describe('ca-la-county-elections', () => {
     const read = await readCaLaCountyElections(ctx);
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(streamedUrls).toHaveLength(4);
+    expect(streamedUrls).toHaveLength(6);
     expect(read.directory).toBe('ca-la-county-elections');
     expect(read.counts.documents).toBe(4);
     expect(read.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
@@ -896,5 +903,306 @@ describe('ca-la-county-elections', () => {
     for (const row of read.rows) {
       expect(looksPersonal(row.quote)).toBe(false);
     }
+  });
+
+  it('parses Los Angeles and Long Beach city titles, ordinal districts, and excludes Rent Board', () => {
+    expect(parseLaContestTitle('LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Mayor')).toEqual({
+      unitName: 'Los Angeles city',
+      unitKind: 'city',
+      officeTitle: 'Mayor',
+      bodyName: null,
+      seat: null,
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(
+      parseLaContestTitle('LOS ANGELES CITY GENERAL MUNICIPAL ELECTION City Attorney'),
+    ).toEqual({
+      unitName: 'Los Angeles city',
+      unitKind: 'city',
+      officeTitle: 'City Attorney',
+      bodyName: null,
+      seat: null,
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(parseLaContestTitle('LOS ANGELES CITY PRIMARY NOMINATING ELECTION Controller')).toEqual({
+      unitName: 'Los Angeles city',
+      unitKind: 'city',
+      officeTitle: 'City Controller',
+      bodyName: null,
+      seat: null,
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(
+      parseLaContestTitle(
+        'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 3rd District',
+      ),
+    ).toEqual({
+      unitName: 'Los Angeles city',
+      unitKind: 'city',
+      officeTitle: 'City Council Member',
+      bodyName: 'City Council',
+      seat: 'District 3',
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(parseLaContestTitle('LONG BEACH CITY PRIMARY NOMINATING ELECTION City Auditor')).toEqual(
+      {
+        unitName: 'Long Beach city',
+        unitKind: 'city',
+        officeTitle: 'City Auditor',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd: null,
+      },
+    );
+    expect(parseLaContestTitle('LONG BEACH CITY GENERAL MUNICIPAL ELECTION City Attorney')).toEqual(
+      {
+        unitName: 'Long Beach city',
+        unitKind: 'city',
+        officeTitle: 'City Attorney',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd: null,
+      },
+    );
+    expect(
+      parseLaContestTitle('LONG BEACH CITY GENERAL MUNICIPAL ELECTION City Prosecutor'),
+    ).toEqual({
+      unitName: 'Long Beach city',
+      unitKind: 'city',
+      officeTitle: 'City Prosecutor',
+      bodyName: null,
+      seat: null,
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(
+      parseLaContestTitle(
+        'CITY OF ALHAMBRA GENERAL MUNICIPAL ELECTION Member of the City Council, Fifth District',
+      ),
+    ).toEqual({
+      unitName: 'Alhambra city',
+      unitKind: 'city',
+      officeTitle: 'City Council Member',
+      bodyName: 'City Council',
+      seat: 'District 5',
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    expect(
+      parseLaContestTitle('CITY OF BEVERLY HILLS REGULAR MUNICIPAL ELECTION City Treasurer'),
+    ).toEqual({
+      unitName: 'Beverly Hills city',
+      unitKind: 'city',
+      officeTitle: 'City Treasurer',
+      bodyName: null,
+      seat: null,
+      isSingleSeat: true,
+      unexpiredTermEnd: null,
+    });
+    // Rent boards and ballot measures are never Los Angeles city offices.
+    expect(
+      parseLaContestTitle(
+        'CITY OF SANTA MONICA GENERAL MUNICIPAL ELECTION Member of the Rent Control Board',
+      ),
+    ).toBeNull();
+    expect(
+      parseLaContestTitle('LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the Rent Board'),
+    ).toBeNull();
+    expect(
+      parseLaContestTitle(
+        'LOS ANGELES CITY GENERAL MUNICIPAL ELECTION - MEASURE XX CHARTER AMENDMENT',
+      ),
+    ).toBeNull();
+  });
+
+  it('parses text-results HTML for November runoffs and June majority winners while excluding Rent Board', () => {
+    const novHtml = `<!doctype html><html><body>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Mayor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">ALEXA RIVERA</td><td class="table-td-r1">512,400</td><td class="table-td-r2">54.10%</td></tr>
+        <tr><td class="candidate-name">DEVON BROOKS</td><td class="table-td-r1">434,700</td><td class="table-td-r2">45.90%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 1st District</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">ELENA VARGAS</td><td class="table-td-r1">29,400</td><td class="table-td-r2">55.00%</td></tr>
+        <tr><td class="candidate-name">MARCUS HALE</td><td class="table-td-r1">24,050</td><td class="table-td-r2">45.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 3rd District</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">JORDAN PARKER</td><td class="table-td-r1">38,100</td><td class="table-td-r2">52.30%</td></tr>
+        <tr><td class="candidate-name">CASEY FOSTER</td><td class="table-td-r1">34,750</td><td class="table-td-r2">47.70%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 9th District</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">MORGAN ELLIS</td><td class="table-td-r1">21,900</td><td class="table-td-r2">58.00%</td></tr>
+        <tr><td class="candidate-name">RILEY BENNETT</td><td class="table-td-r1">15,850</td><td class="table-td-r2">42.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Member of the City Council, 15th District</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">VICTOR CHAVEZ</td><td class="table-td-r1">27,600</td><td class="table-td-r2">53.40%</td></tr>
+        <tr><td class="candidate-name">DANA PORTER</td><td class="table-td-r1">24,080</td><td class="table-td-r2">46.60%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LONG BEACH CITY GENERAL MUNICIPAL ELECTION City Attorney</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">TAYLOR MERCER</td><td class="table-td-r1">81,200</td><td class="table-td-r2">61.00%</td></tr>
+        <tr><td class="candidate-name">QUINN HARPER</td><td class="table-td-r1">51,900</td><td class="table-td-r2">39.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LONG BEACH CITY GENERAL MUNICIPAL ELECTION City Prosecutor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">AVERY CALDWELL</td><td class="table-td-r1">76,400</td><td class="table-td-r2">59.20%</td></tr>
+        <tr><td class="candidate-name">SKYLER MONROE</td><td class="table-td-r1">52,650</td><td class="table-td-r2">40.80%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">CITY OF ARTESIA GENERAL MUNICIPAL ELECTION Member of the City Council</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">NINA PATEL</td><td class="table-td-r1">2,100</td><td class="table-td-r2">28.00%</td></tr>
+        <tr><td class="candidate-name">OMAR HASSAN</td><td class="table-td-r1">1,950</td><td class="table-td-r2">26.00%</td></tr>
+        <tr><td class="candidate-name">GRACE KIM</td><td class="table-td-r1">1,800</td><td class="table-td-r2">24.00%</td></tr>
+        <tr><td class="candidate-name">LIAM CHEN</td><td class="table-td-r1">1,650</td><td class="table-td-r2">22.00%</td></tr>
+      </table><hr/><div class="row caption_text">Vote for no more than three</div>
+      <div class="contest-title">CITY OF SANTA MONICA GENERAL MUNICIPAL ELECTION Member of the Rent Control Board</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">PARKER LANE</td><td class="table-td-r1">18,400</td><td class="table-td-r2">60.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+    </body></html>`;
+
+    const juneHtml = `<!doctype html><html><body>
+      <div class="contest-title">LOS ANGELES CITY PRIMARY NOMINATING ELECTION Mayor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">DEVON BROOKS</td><td class="table-td-r1">180,000</td><td class="table-td-r2">44.00%</td></tr>
+        <tr><td class="candidate-name">ALEXA RIVERA</td><td class="table-td-r1">170,000</td><td class="table-td-r2">41.50%</td></tr>
+        <tr><td class="candidate-name">SAMUEL GRANT</td><td class="table-td-r1">59,000</td><td class="table-td-r2">14.50%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LOS ANGELES CITY PRIMARY NOMINATING ELECTION Controller</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">CLARA MENDEZ</td><td class="table-td-r1">245,000</td><td class="table-td-r2">62.50%</td></tr>
+        <tr><td class="candidate-name">NOLAN REED</td><td class="table-td-r1">147,000</td><td class="table-td-r2">37.50%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+      <div class="contest-title">LONG BEACH CITY PRIMARY NOMINATING ELECTION City Auditor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">HANNAH SATO</td><td class="table-td-r1">48,200</td><td class="table-td-r2">66.00%</td></tr>
+        <tr><td class="candidate-name">MILES CARTER</td><td class="table-td-r1">24,800</td><td class="table-td-r2">34.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+    </body></html>`;
+
+    const novContests = parseLaTextResultsHtml(novHtml);
+    const juneContests = parseLaTextResultsHtml(juneHtml);
+    expect(novContests.find((c) => c.title.includes('ARTESIA'))?.voteFor).toBe(3);
+
+    const derived = deriveLaCountyElections({
+      filing2026: [],
+      results2026: new Map(),
+      filing2024: [],
+      results2024: new Map(),
+      textResults2026Nov: novContests,
+      textResults2026June: juneContests,
+      readOn: '2026-12-28',
+    });
+
+    // November runoff winner wins LA Mayor (June plurality leader is NOT seated);
+    // June majority winners win LA Controller and Long Beach City Auditor;
+    // Artesia seats top 3 of 4; Rent Control Board is excluded.
+    expect(
+      derived.rows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.electionMonth,
+      ]),
+    ).toEqual([
+      ['Artesia city', 'City Council Member', null, 'Grace Kim', 11],
+      ['Artesia city', 'City Council Member', null, 'Nina Patel', 11],
+      ['Artesia city', 'City Council Member', null, 'Omar Hassan', 11],
+      ['Long Beach city', 'City Attorney', null, 'Taylor Mercer', 11],
+      ['Long Beach city', 'City Auditor', null, 'Hannah Sato', 6],
+      ['Long Beach city', 'City Prosecutor', null, 'Avery Caldwell', 11],
+      ['Los Angeles city', 'City Controller', null, 'Clara Mendez', 6],
+      ['Los Angeles city', 'City Council Member', 'District 1', 'Elena Vargas', 11],
+      ['Los Angeles city', 'City Council Member', 'District 15', 'Victor Chavez', 11],
+      ['Los Angeles city', 'City Council Member', 'District 3', 'Jordan Parker', 11],
+      ['Los Angeles city', 'City Council Member', 'District 9', 'Morgan Ellis', 11],
+      ['Los Angeles city', 'Mayor', null, 'Alexa Rivera', 11],
+    ]);
+    expect(derived.rows.some((r) => r.unit.name.includes('Santa Monica'))).toBe(false);
+    expect(derived.rows.find((r) => r.officeTitle === 'City Controller')?.sourceUrl).toBe(
+      LA_TEXT_RESULTS_2026_JUNE_URL,
+    );
+    expect(derived.rows.find((r) => r.officeTitle === 'Mayor')?.sourceUrl).toBe(
+      LA_TEXT_RESULTS_2026_NOV_URL,
+    );
+  });
+
+  it('falls back to results.lavote.gov text-results when content.lavote.gov zip endpoints fail without falsely seating filing-list rows', async () => {
+    const html2026 = `<table><tbody>
+      ${filingRowHtml({
+        name: 'ELENA BROOKS',
+        contestTitle: 'OAKVIEW UNIFIED SCHOOL DISTRICT Governing Board Member, Trustee Area No. 1',
+        contestId: '10601',
+        nomFile: '7/20/2026',
+      })}
+      ${filingRowHtml({
+        name: 'CONTESTED LOSER',
+        contestTitle: 'CITY OF ARTESIA GENERAL MUNICIPAL ELECTION Member of the City Council',
+        contestId: '10602',
+        nomFile: '7/21/2026',
+      })}
+    </tbody></table>`;
+    const html2024 = `<table><tbody>
+      ${filingRowHtml({
+        name: 'DAVID MORALES',
+        contestTitle: 'OAKVIEW UNIFIED SCHOOL DISTRICT Governing Board Member, Trustee Area No. 3',
+        contestId: '9603',
+        nomFile: '7/18/2024',
+      })}
+    </tbody></table>`;
+    const novText = `<!doctype html><html><body>
+      <div class="contest-title">LOS ANGELES CITY GENERAL MUNICIPAL ELECTION Mayor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">ALEXA RIVERA</td><td class="table-td-r1">512,400</td><td class="table-td-r2">54.10%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+    </body></html>`;
+    const juneText = `<!doctype html><html><body>
+      <div class="contest-title">LONG BEACH CITY PRIMARY NOMINATING ELECTION City Auditor</div>
+      <table id="er_txt_contest_table">
+        <tr><td class="candidate-name">HANNAH SATO</td><td class="table-td-r1">48,200</td><td class="table-td-r2">66.00%</td></tr>
+      </table><hr/><div class="row caption_text"></div>
+    </body></html>`;
+
+    const payloads = new Map<string, Uint8Array>([
+      [LA_FILING_LIST_2026_URL, Buffer.from(html2026, 'utf8')],
+      [LA_FILING_LIST_2024_URL, Buffer.from(html2024, 'utf8')],
+      [LA_TEXT_RESULTS_2026_NOV_URL, Buffer.from(novText, 'utf8')],
+      [LA_TEXT_RESULTS_2026_JUNE_URL, Buffer.from(juneText, 'utf8')],
+    ]);
+
+    const ctx = {
+      today: '2026-12-28',
+      fetcher: {
+        stream: async (
+          req: { readonly url: string },
+          consume: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
+        ) => {
+          const bytes = payloads.get(req.url);
+          if (bytes === undefined) return { kind: 'challenge', status: 403, url: req.url };
+          await consume(Readable.from([bytes]));
+          return { kind: 'streamed' as const, url: req.url };
+        },
+      },
+    } as unknown as RunContext;
+
+    const read = await readCaLaCountyElections(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.counts.documents).toBe(4);
+    expect(read.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Long Beach city', 'City Auditor', 'Hannah Sato'],
+      ['Los Angeles city', 'Mayor', 'Alexa Rivera'],
+    ]);
   });
 });

@@ -9,6 +9,7 @@ import {
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
 import { GA_SUPERIOR_JUDGES } from '../../sources/state-local-rosters/ga-superior-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
@@ -1602,5 +1603,95 @@ Hon. Kent A. Jeffirs, Judge`;
         .filter((h) => h.officeKey !== 'mn-chief-justice-of-the-supreme-court')
         .every((h) => h.seatLabel?.startsWith('Seat ')),
     ).toBe(true);
+  });
+
+  it('gives Georgia Supreme Court justices a fresh check date while keeping carried Court of Appeals rows with their old date on partial refusal', () => {
+    const scOffice = makeOffice({
+      slug: 'ga/supreme-court-justice',
+      source_key: 'ga/supreme-court-justice',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'state-appellate-judge',
+      title: 'Justice of the Supreme Court of Georgia',
+      seats: 9,
+      body_size: 9,
+    });
+    const coaOffice = makeOffice({
+      slug: 'ga/court-of-appeals-judge',
+      source_key: 'ga/court-of-appeals-judge',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'state-appellate-judge',
+      title: 'Judge of the Court of Appeals of Georgia',
+      seats: 15,
+      body_size: 15,
+    });
+    const refs = [scOffice, coaOffice].map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:GA',
+        jurisdiction_kind: 'state',
+        office_type_id: o.office_type_id,
+        seats: o.seats,
+      }),
+    );
+
+    const freshJustices = Array.from({ length: 9 }, (_, i) =>
+      makeRow({
+        directory: GA_APPELLATE_JUDGES.key,
+        unit_name: 'Georgia',
+        unit_kind: null,
+        office_title: 'Justice of the Supreme Court of Georgia',
+        name: `Avery Justice${String.fromCharCode(65 + i)}`,
+        first: 'Avery',
+        last: `Justice${String.fromCharCode(65 + i)}`,
+        read_on: '2026-12-28',
+        source_url: 'https://www.gasupreme.gov/court-information/biographies/',
+      }),
+    );
+    const carriedAppeals = Array.from({ length: 15 }, (_, i) =>
+      makeRow({
+        directory: GA_APPELLATE_JUDGES.key,
+        unit_name: 'Georgia',
+        unit_kind: null,
+        office_title: 'Judge of the Court of Appeals of Georgia',
+        name: `Morgan Judge${String.fromCharCode(65 + i)}`,
+        first: 'Morgan',
+        last: `Judge${String.fromCharCode(65 + i)}`,
+        read_on: '2026-12-20',
+        saved_at: '2026-12-20T05:00:00.000Z',
+        source_url: 'https://www.gaappeals.gov/judges/',
+      }),
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'GA',
+      source: 'directories',
+      read_on: '2026-12-28',
+      read_at: '2026-12-28T12:00:00.000Z',
+      payload: {
+        outcomes: { [GA_APPELLATE_JUDGES.key]: 'ok_partly_refused' },
+        attempted_at: { [GA_APPELLATE_JUDGES.key]: '2026-12-28T12:00:00.000Z' },
+        rows: [...freshJustices, ...carriedAppeals],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-28T18:00:00.000Z'),
+      refs,
+      records: new Map([
+        [scOffice.slug, scOffice],
+        [coaOffice.slug, coaOffice],
+      ]),
+      units: [],
+      blocked: new Set(),
+    });
+    const scPlaced = placed.filter((h) => h.officeKey === scOffice.slug);
+    const coaPlaced = placed.filter((h) => h.officeKey === coaOffice.slug);
+    expect(scPlaced).toHaveLength(9);
+    expect(scPlaced.every((h) => h.carried !== true)).toBe(true);
+    expect(scPlaced.every((h) => h.proof.checked_at === '2026-12-28T12:00:00.000Z')).toBe(true);
+    expect(coaPlaced).toHaveLength(15);
+    expect(coaPlaced.every((h) => h.carried === true)).toBe(true);
+    expect(coaPlaced.every((h) => h.proof.checked_at === '2026-12-20T05:00:00.000Z')).toBe(true);
   });
 });

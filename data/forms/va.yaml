@@ -47,7 +47,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-access-documents/ELECT-506-521-Petition-of-Qualified-Voters---letter-size-(Rev-1-2027).pdf
-  reviewed_sha256: 0157d7dc62fd69ddd9c32e9fdbbf913ffffedad54c0d0002966f9b1086db7b8d
+  reviewed_sha256: 51926f80c3ef38e1928b36610f00368a4e135c2b8f5eaf1dc07a985ca213693f
   field_map: null
 # ELECT-522(C), "Who uses this form?", lists these four primary races only.
 # Virginia's statewide-executive-other is the Lieutenant Governor.

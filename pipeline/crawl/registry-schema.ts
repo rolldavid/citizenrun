@@ -371,6 +371,7 @@ export const BODY_FOUND_VIA = [
   'name_rule',
   'dotgov',
   'registry',
+  'exa_search',
 ] as const;
 export type BodyFoundVia = (typeof BODY_FOUND_VIA)[number];
 

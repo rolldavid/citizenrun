@@ -186,6 +186,7 @@ describe('Texas municipal family', () => {
       'san-antonio-council-district',
       'municipal-mayor',
       'city-governing-body',
+      'san-angelo-chief-of-police',
     ]);
     const entry = (key: string) => type?.offices.find((o) => o.key === key);
     // Local Gov't Code §§ 22.031, 23.021 and 24.021 set the general-law bodies by type, which the

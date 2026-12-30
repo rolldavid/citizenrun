@@ -32,7 +32,7 @@
     - state-education-board
   jurisdiction_key: null
   ballot_line: ['party:democratic', 'party:republican']
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-4f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-4f.pdf
   field_map: data/forms/tx/tx-application-general-primary.fieldmap.yaml
 - id: tx-petition-in-lieu-primary
   kind: petition
@@ -56,7 +56,7 @@
     - us-house
   jurisdiction_key: null
   ballot_line: ['party:democratic', 'party:republican']
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-7f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-7f.pdf
   field_map: data/forms/tx/tx-petition-in-lieu-primary.fieldmap.yaml
 - id: tx-application-precinct-county-chair
   kind: declaration
@@ -66,7 +66,7 @@
     - party-committee
   jurisdiction_key: null
   ballot_line: ['party:democratic', 'party:republican']
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-3f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-3f.pdf
   field_map: data/forms/tx/tx-application-precinct-county-chair.fieldmap.yaml
 - id: tx-write-in-precinct-county-chair
   kind: declaration
@@ -74,7 +74,7 @@
   office_types: *party-offices
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-19f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-19f.pdf
   field_map: data/forms/tx/tx-write-in-precinct-county-chair.fieldmap.yaml
 - id: tx-application-nomination-by-convention
   kind: declaration
@@ -95,7 +95,7 @@
     - sheriff
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-13f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-13f.pdf
   field_map: data/forms/tx/tx-application-nomination-by-convention.fieldmap.yaml
 - id: tx-petition-in-lieu-convention
   kind: petition
@@ -103,7 +103,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-16f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-16f.pdf
   field_map: data/forms/tx/tx-petition-in-lieu-convention.fieldmap.yaml
 - id: tx-write-in-general
   kind: declaration
@@ -111,7 +111,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-23f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-23f.pdf
   field_map: data/forms/tx/tx-write-in-general.fieldmap.yaml
 - id: tx-write-in-petition-in-lieu
   kind: petition
@@ -119,7 +119,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-25f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-25f.pdf
   field_map: data/forms/tx/tx-write-in-petition-in-lieu.fieldmap.yaml
 - id: tx-independent-declaration-of-intent
   kind: other
@@ -127,7 +127,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-32f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-32f.pdf
   field_map: data/forms/tx/tx-independent-declaration-of-intent.fieldmap.yaml
 - id: tx-application-independent
   kind: declaration
@@ -135,7 +135,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-33f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-33f.pdf
   field_map: data/forms/tx/tx-application-independent.fieldmap.yaml
 - id: tx-independent-nominating-petition
   kind: petition
@@ -143,7 +143,7 @@
   office_types: *state-county
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-35f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-35f.pdf
   field_map: data/forms/tx/tx-independent-nominating-petition.fieldmap.yaml
 - id: tx-application-cso-general
   kind: declaration
@@ -153,7 +153,7 @@
     - city-council
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-49f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-49f.pdf
   field_map: data/forms/tx/tx-application-cso-general.fieldmap.yaml
 - id: tx-petition-in-lieu-cso
   kind: petition
@@ -161,7 +161,7 @@
   office_types: *cso
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-51f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-51f.pdf
   field_map: data/forms/tx/tx-petition-in-lieu-cso.fieldmap.yaml
 - id: tx-write-in-cso
   kind: declaration
@@ -169,7 +169,7 @@
   office_types: *cso
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-55f.pdf
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-55f.pdf
   field_map: data/forms/tx/tx-write-in-cso.fieldmap.yaml
 - id: tx-appointment-of-campaign-treasurer
   kind: finance_registration

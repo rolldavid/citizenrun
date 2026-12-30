@@ -3246,6 +3246,10 @@ government_types:
           name_pattern: '^(?!(?:Dallas|Austin|El Paso|Houston|San Antonio) city$)'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Council selects the mayor from its members in Belton and Paris.
+            - census:135084
+            - census:176259
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -3387,6 +3391,54 @@ government_types:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+      - key: san-angelo-chief-of-police
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^San Angelo city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:135285
+        title: '{jurisdiction} Chief of Police'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.sanangelo.gov/196/City-Elections
+            quote: 'The next general election will take place May 1, 2027, for the following offices: Chief of Police, SMD 1, SMD 3, and SMD 5.'
+            citation: City of San Angelo, City Elections
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.sanangelo.gov/196/City-Elections
+          quote: 'The next general election will take place May 1, 2027, for the following offices: Chief of Police, SMD 1, SMD 3, and SMD 5.'
+          citation: City of San Angelo, City Elections
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_muni_local_date
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 calendar_pages:
   - url: https://houstontx.gov/citysec/elections/electionsindex.html
     scope: city
