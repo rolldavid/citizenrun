@@ -1,5 +1,11 @@
-import { dataDigestFacts, listScheduleRuns, newestSnapshot, readDataEngine } from '@citizenrun/db';
-import type { DataEngine, DataOpsRunRow, DigestBlocker } from '@citizenrun/db';
+import {
+  countsAsMissed,
+  dataDigestFacts,
+  listScheduleRuns,
+  newestSnapshot,
+  readDataEngine,
+} from '@citizenrun/db';
+import type { DataOpsRunRow, DigestBlocker } from '@citizenrun/db';
 import { CronFieldError, nextCronFire } from '@citizenrun/shared';
 import type { OpsSnapshot } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
@@ -108,10 +114,6 @@ function missedFires(
   return missed;
 }
 
-// What did not run since the engine was turned off, or before it was turned on again, was not missed.
-const isMissed = (event: JobEvent, engine: DataEngine): boolean =>
-  engine.on === event.at >= engine.changedAt.getTime();
-
 function numbered(prefix: string, lines: readonly string[]): Record<string, string> {
   const values: Record<string, string> = {};
   lines.slice(0, DATA_DIGEST_LINES).forEach((line, index) => {
@@ -135,7 +137,7 @@ async function digest(ctx: JobContext): Promise<void> {
     ...failedRuns(runs),
     ...(scheduledRunsSeen && snapshot !== null
       ? missedFires(snapshot.body.schedules, runs, since, now).filter((event) =>
-          isMissed(event, engine),
+          countsAsMissed(engine, new Date(event.at)),
         )
       : []),
   ].sort((left, right) => right.at - left.at);

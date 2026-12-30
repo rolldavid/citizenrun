@@ -123,7 +123,7 @@ export type {
   DigestSection,
   IngestSnapshotResult,
 } from './data-ops.ts';
-export { engineQuiet, readDataEngine, saveDataEngineState } from './data-engine.ts';
+export { countsAsMissed, engineQuiet, readDataEngine, saveDataEngineState } from './data-engine.ts';
 export type { DataEngine } from './data-engine.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';

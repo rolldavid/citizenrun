@@ -61,6 +61,20 @@ export async function saveDataEngineState(
 }
 
 /**
+ * Whether a timer that fired at `fire` and left no run was missed. What the switch kept from running
+ * was not: it is caught up. A switch nobody has set yet kept nothing from running.
+ */
+export function countsAsMissed(
+  engine: Pick<DataEngine, 'on' | 'changedAt' | 'changedBy'>,
+  fire: Date,
+): boolean {
+  if (engine.on && engine.changedBy === null) {
+    return true;
+  }
+  return engine.on === fire.getTime() >= engine.changedAt.getTime();
+}
+
+/**
  * Whether work that did not run is no news: the engine is off, was turned on a short time ago, or
  * still catches up.
  */
