@@ -105,6 +105,7 @@ describe('the filing adapter registry', () => {
       'fec-f2',
       'fl-elections',
       'id-sos',
+      'il-county-2027',
       'il-sbe-finance',
       'ks-sos',
       'ky-sos',
@@ -114,6 +115,8 @@ describe('the filing adapter registry', () => {
       'md-sbe-local',
       'md-sbe-statewide',
       'mo-sos',
+      'mo-st-louis-2027',
+      'mt-school-2027',
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'nd-sos',
@@ -135,6 +138,7 @@ describe('the filing adapter registry', () => {
       'vt-sos-primary-election',
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
+      'wi-local-2027',
       'wv-sos',
       'wy-sos',
       'wy-sos-primary-election',
@@ -285,19 +289,7 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of [
-      'ga-',
-      'ia-',
-      'nv-',
-      'az-',
-      'or-',
-      'al-',
-      'ar-',
-      'wi-',
-      'mi-',
-      'ct-',
-      'ri-',
-    ]) {
+    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'mi-', 'ct-', 'ri-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -314,6 +306,8 @@ describe('the filing adapter registry', () => {
       'fec-f2': 'single_file',
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
+      'wi-local-2027': 'single_file',
+      'il-county-2027': 'single_file',
       'il-sbe-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-parish': 'form_driven',
@@ -334,6 +328,8 @@ describe('the filing adapter registry', () => {
       'md-sbe-local': 'single_file',
       'md-sbe-statewide': 'single_file',
       'mo-sos': 'fragmented',
+      'mo-st-louis-2027': 'single_file',
+      'mt-school-2027': 'single_file',
       'nm-sos': 'fragmented',
       'nj-sos': 'fragmented',
       'sc-ec': 'fragmented',

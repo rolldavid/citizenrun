@@ -578,6 +578,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'in-audit-officials',
     'in-gateway-bonds',
     'in-precinct-committeemen',
+    'in-town-councils',
   ],
   KS: [
     'ks-20015-townships',

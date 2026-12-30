@@ -24,6 +24,7 @@ import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { ilCounty2027 } from './il-county-2027/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
@@ -33,6 +34,8 @@ import { laSos } from './la-sos/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
+import { moStLouis2027 } from './mo-st-louis-2027/adapter.ts';
+import { mtSchool2027 } from './mt-school-2027/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { ndSos } from './nd-sos/adapter.ts';
@@ -54,6 +57,7 @@ import { vaElections } from './va-elections/adapter.ts';
 import { vtSos, vtSosPrimaryElection } from './vt-sos/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
+import { wiLocal2027 } from './wi-local-2027/adapter.ts';
 import { wvSos } from './wv-sos/adapter.ts';
 import { wySos, wySosPrimaryElection } from './wy-sos/adapter.ts';
 
@@ -87,6 +91,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('FL'),
   notices('GA'),
   idSos,
+  ilCounty2027,
   notices('IL'),
   ilSbeFinance,
   ksSos,
@@ -98,7 +103,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeStatewide,
   notices('MI'),
   moSos,
+  moStLouis2027,
   notices('MS'),
+  mtSchool2027,
   mtSos,
   ncSbe,
   ndSos,
@@ -120,6 +127,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vtSosPrimaryElection,
   waFinance,
   waSos,
+  wiLocal2027,
   notices('WI'),
   wvSos,
   wySos,

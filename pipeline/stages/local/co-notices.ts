@@ -543,10 +543,12 @@ export async function coloradoNotices(
     holders: 0,
     next: 0,
     meetings: 0,
+    unmatchedLeads: 0,
   };
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
-  if (!targets.size) return { counts, holdings, facts };
+  let unmatchedLeads: readonly UnmatchedCoNoticeLead[] = [];
+  if (!targets.size) return { counts, holdings, facts, unmatchedLeads };
   const previous = await readRosterState(ctx, state, source, saved);
   const old = new Map<string, Entry>();
   const unread = new Set<string>();
@@ -605,6 +607,11 @@ export async function coloradoNotices(
       await save();
     }
   } else {
+    unmatchedLeads = collectUnmatchedCoNoticeLeads(links, targets);
+    counts.unmatchedLeads = unmatchedLeads.length;
+    if (unmatchedLeads.length > 0) {
+      ctx.log.info('co_notices.unmatched_leads', { count: unmatchedLeads.length });
+    }
     const queue: { target: Target; link: NoticeLink; last: string }[] = [];
     for (const link of links) {
       const target = targets.get(noticeName(link.name));
@@ -727,5 +734,5 @@ export async function coloradoNotices(
     holdings.push(...members);
   }
   counts.holders = holdings.length;
-  return { counts, holdings, facts };
+  return { counts, holdings, facts, unmatchedLeads };
 }

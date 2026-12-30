@@ -1719,6 +1719,9 @@ import type {
 } from './local/directory-match.ts';
 import { coloradoDistrictSites } from './local/co-district-sites.ts';
 import { coloradoNotices } from './local/co-notices.ts';
+import { groupNumberedBodyFamilies } from './local/numbered-body-routing.ts';
+import { classifyCoSpecialDistrictFranchise } from '../sources/state-local-rosters/co-conservation-irrigation-rosters.ts';
+import { CO_DOCUMENTED_LINEAGE_RULES } from '../sources/state-local-rosters/co-dola-reconciliation.ts';
 import { OR_ODA_SWCD } from '../sources/state-local-rosters/or-swcd.ts';
 import { OR_ODA_SWCD_DIRECTORS } from '../sources/state-local-rosters/or-oda-swcd-directors.ts';
 import { TX_TEA_SCHOOL_BOARDS } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
@@ -12158,6 +12161,35 @@ async function runRosters(
         lists: countyDirectoryAudit,
       });
     }
+    const modeledUnitKeys = new Set(input.officeRows.map((o) => o.jurisdiction_key));
+    const numberedFamilies = groupNumberedBodyFamilies(
+      units
+        .filter((u) => u.kind === 'special_district')
+        .map((u) => ({
+          unitKey: u.source_key,
+          state: u.state,
+          countyFips: countyOf(u) ?? '',
+          legalName: u.name,
+          active: u.census_active !== false,
+          hasModeledOffice: modeledUnitKeys.has(u.source_key),
+        })),
+    );
+    const activeUnmodeledFamilies = numberedFamilies.reduce(
+      (sum, f) => sum + f.activeUnmodeledCount,
+      0,
+    );
+    const inactiveSiblingFamilies = numberedFamilies.reduce(
+      (sum, f) => sum + f.inactiveWithActiveSiblingCount,
+      0,
+    );
+    if (numberedFamilies.length > 0) {
+      ctx.log.info('local.numbered_body_families', {
+        state,
+        families: numberedFamilies.length,
+        activeUnmodeled: activeUnmodeledFamilies,
+        inactiveWithActiveSibling: inactiveSiblingFamilies,
+      });
+    }
     appendAll(holdings, placed.holdings);
     appendAll(directoryVacancies, placed.vacancies);
     appendAll(facts, placed.facts);
@@ -12575,7 +12607,22 @@ async function runRosters(
         censusActive: u.census_active,
         countyGeoid: countyOf(u),
       }));
-    coReactivated = (await coDolaUnitStatus(ctx, coUnitRefs)).reactivated;
+    const rawCoReactivated = (await coDolaUnitStatus(ctx, coUnitRefs)).reactivated;
+    const blockedCoUnits = new Set(
+      CO_DOCUMENTED_LINEAGE_RULES.filter(
+        (r) => r.kind === 'pending_hold' && r.targetCensusKey !== null,
+      ).map((r) => r.targetCensusKey as string),
+    );
+    const unitByKeyCo = new Map(coUnitRefs.map((u) => [u.key, u]));
+    coReactivated = new Set(
+      [...rawCoReactivated].filter((key) => {
+        if (blockedCoUnits.has(key)) return false;
+        const unit = unitByKeyCo.get(key);
+        if (unit === undefined) return true;
+        const franchise = classifyCoSpecialDistrictFranchise(unit.name, unit.key);
+        return franchise === null || franchise.includeInGeneralResidentInventory;
+      }),
+    );
   }
 
   if (state === 'CO' && deps.colorado) {

@@ -3396,14 +3396,6 @@
     },
     {
       "finder": "line",
-      "day": "2027-01-11",
-      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Dormant owner-gated NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
-    },
-    {
-      "finder": "line",
       "day": "2026-12-29",
       "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
       "state": "TX",

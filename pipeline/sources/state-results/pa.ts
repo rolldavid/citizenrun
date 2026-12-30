@@ -6,6 +6,16 @@ import { TUESDAY, novemberElectionDay, nthWeekdayOfMonth } from '@citizenrun/rul
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import { ContestAccumulator, cleanCell, decodeText, fetchPage, sortTallies } from './read.ts';
+import {
+  applyPaWriteInAwardsToTallies,
+  applyTieLotGuard,
+  mergePaContestSupplement,
+} from './pa-writein-supplements.ts';
+import type {
+  PaLotOutcome,
+  PaTieLotContest,
+  PaWriteInAwardRecord,
+} from './pa-writein-supplements.ts';
 import { PA_COUNTY_NAMES, parsePaPrecinctText, type PaPrecinct } from '../pa-precincts.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -358,7 +368,19 @@ function isValidFirstRow(fields: readonly string[], expectedYear: string | null)
  * Parses a Pennsylvania Department of State headerless bulk precinct election returns CSV
  * into statewide contest tallies. Retention questions and ballot questions are excluded.
  */
-export function parsePaText(text: string, date: string): readonly ContestTally[] {
+export type ParsePaTextOptions = {
+  readonly supplementTallies?: readonly ContestTally[];
+  readonly declaredScope?: readonly string[];
+  readonly writeInAwards?: readonly PaWriteInAwardRecord[];
+  readonly tieNotices?: readonly PaTieLotContest[];
+  readonly lotOutcomes?: readonly PaLotOutcome[];
+};
+
+export function parsePaText(
+  text: string,
+  date: string,
+  options?: ParsePaTextOptions,
+): readonly ContestTally[] {
   const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
   const expectedYear = /^\d{4}-\d{2}-\d{2}$/u.test(date) ? date.slice(0, 4) : null;
   const contests = new Map<string, ContestAccumulator>();
@@ -460,7 +482,23 @@ export function parsePaText(text: string, date: string): readonly ContestTally[]
     if (contest.candidates.size === 0 && contest.writeInTotal === 0) continue;
     tallies.push(contest.tally(SOURCE_ID));
   }
-  return sortTallies(tallies);
+  let resolved: readonly ContestTally[] = tallies;
+  if (options?.supplementTallies !== undefined && options.supplementTallies.length > 0) {
+    resolved = mergePaContestSupplement(
+      resolved,
+      options.supplementTallies,
+      options.declaredScope !== undefined ? { declaredScope: options.declaredScope } : undefined,
+    ).tallies;
+  }
+  if (options?.writeInAwards !== undefined && options.writeInAwards.length > 0) {
+    resolved = applyPaWriteInAwardsToTallies(resolved, options.writeInAwards);
+  }
+  const tieGuarded = applyTieLotGuard(
+    resolved,
+    options?.tieNotices ?? [],
+    options?.lotOutcomes ?? [],
+  );
+  return sortTallies(tieGuarded.tallies);
 }
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly PaElection[] | null>>();

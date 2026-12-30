@@ -79983,54 +79983,101 @@
   notes: 'Exports 2026 public SEI filer lists across 7 central and southern Illinois LRSEIS counties (excluding Alexander and Shelby where CSV export times out). Retains only body, title, name, and filing date; strips all contact fields immediately; never opens individual statements.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-- id: ma-rtm-natick
-  kind: crawl_host
-  name: 'Town of Natick Representative Town Meeting Roster'
-  publisher: 'Town of Natick Town Clerk'
-  url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
-  terms_url: null
+- id: il-county-2027
+  kind: adapter
+  name: 'Illinois 2027 County Consolidated Election Candidate Filings'
+  publisher: 'Illinois County Clerks and Election Authorities'
+  url: https://vr.platinumvrms.com/county/rslrequest/103?t=2
+  terms_url: https://vr.platinumvrms.com/county/rslrequest/103?t=2
   terms_read_on: 2026-12-29
-  basis: 'Official Town of Natick Representative Town Meeting precinct roster and charter published by the Town Clerk under Massachusetts public records law.'
+  basis: 'Public Illinois county election authority candidate filing lists for the April 6, 2027 Consolidated Election (Pike Platinum VRMS HTML plus Kankakee, Peoria, LaSalle, and Ogle county lists); retains only public candidate names, offices, districts, filing dates, and ballot status.'
   licence_spdx: null
-  attribution: 'Town of Natick'
+  attribution: 'Illinois County Election Authorities'
   robots_checked_on: 2026-12-29
   ci_status: unknown
-  state: MA
-  hosts: [www.natickma.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-29,
-      }
-  notes: 'Reads Natick Representative Town Meeting members across 10 precincts (18 seats per precinct = 180 seats), retaining only name, precinct, and spring election term-end year while stripping all home addresses, phones, and private emails.'
-  cadence: monthly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-- id: ma-rtm-chelmsford
-  kind: crawl_host
-  name: 'Town of Chelmsford Representative Town Meeting Roster'
-  publisher: 'Town of Chelmsford Town Clerk'
-  url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
-  terms_url: null
+  state: IL
+  hosts:
+    - vr.platinumvrms.com
+    - www.kankakeecountyclerk.gov
+    - www.peoriaelections.gov
+    - lasallecountyil.gov
+    - www.oglecountyil.gov
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Parses April 6, 2027 Illinois county consolidated candidate filings (Pike Platinum VRMS HTML plus Kankakee, Peoria, LaSalle regular/write-in, and Ogle rotated school lists) with single-token, placeholder, withdrawn, and cross-county district guards.'
+- id: wi-local-2027
+  kind: adapter
+  name: 'Wisconsin 2027 Municipal Spring Election Candidate Filings'
+  publisher: 'Wisconsin Municipal Clerks (Neenah and Eau Claire)'
+  url: https://www.ci.neenah.wi.us/common-council/
+  terms_url: https://www.ci.neenah.wi.us/common-council/
   terms_read_on: 2026-12-29
-  basis: 'Official Town of Chelmsford Representative Town Meeting precinct roster published by the Town Clerk under Massachusetts public records law.'
+  basis: 'Public Wisconsin municipal clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah and Eau Claire); retains only public candidate names, aldermanic districts, filing dates, and ballot/noncandidacy status.'
   licence_spdx: null
-  attribution: 'Town of Chelmsford'
+  attribution: 'City of Neenah and City of Eau Claire Clerks'
   robots_checked_on: 2026-12-29
   ci_status: unknown
-  state: MA
-  hosts: [www.chelmsfordma.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-29,
-      }
-  notes: 'Reads Chelmsford rotated PDF roster by (x, y) coordinates across 11 precincts (15 seats per precinct = 165 seats) with printed April term-end dates, stripping all home addresses, phones, and private emails.'
-  cadence: monthly
+  state: WI
+  hosts: [www.ci.neenah.wi.us, www.eauclairewi.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Parses April 6, 2027 Wisconsin municipal candidate trackers (Neenah Common Council and Eau Claire City Council) and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+- id: mo-st-louis-2027
+  kind: adapter
+  name: 'City of St. Louis 2027 Municipal and School Candidate Filings'
+  publisher: 'Board of Election Commissioners for the City of St. Louis'
+  url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
+  terms_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/
+  terms_read_on: 2026-12-29
+  basis: 'Public candidate filing lists published by the Board of Election Commissioners for the City of St. Louis for the March 2, 2027 municipal primary (including Ward 3 unexpired term) and April 6, 2027 school board general election.'
+  licence_spdx: null
+  attribution: 'Board of Election Commissioners for the City of St. Louis'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MO
+  hosts: [www.stlouis-mo.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads St. Louis 2027 municipal primary and school board candidate filing lists with Ward 3 unexpired-term preservation, ballot marker validation, and header-vs-filing date conflict tracking.'
+- id: mt-school-2027
+  kind: adapter
+  name: 'Montana 2027 School Trustee Candidate Filings'
+  publisher: 'Yellowstone County Elections Office and Montana School District Clerks'
+  url: https://www.yellowstonecountymt.gov/Elections/Candidates/Filings/2027SchoolDistrictFilings.xlsx
+  terms_url: https://www.yellowstonecountymt.gov/Elections/
+  terms_read_on: 2026-12-29
+  basis: 'Public Montana 2027 school trustee filing workbook published by Yellowstone County Elections and local school district election notices; retains only candidate names, district tabs, seat openings, and term lengths.'
+  licence_spdx: null
+  attribution: 'Yellowstone County Elections Office'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  hosts: [www.yellowstonecountymt.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads Yellowstone County 2027SchoolDistrictFilings.xlsx (excluding struck-through and hidden rows and preserving blank tabs for district-clerk verification) and local school district election notices.'
+- id: in-town-councils
+  kind: crawl_host
+  name: 'Indiana Town Council Certified ENR Winners'
+  publisher: 'Indiana Election Division'
+  url: https://enr.indianavoters.in.gov/site/index.html
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-29
+  basis: 'Official public Indiana Election Division election returns export gated strictly on Certified=T for town council seats with multi-county deduplication and category-collision guards.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IN
+  hosts: [enr.indianavoters.in.gov]
+  fetch_class: adapter
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Reconciles Indiana certified town council winners from enr.indianavoters.in.gov AllOfficeResults.csv with strict Certified=T, category-conflict, abbreviated-prefix, and multi-county corroboration guards.'
 - id: ky-dlg-county-salaries
   kind: dataset
   name: 'Kentucky 2026 County Official Salary Calculations'
