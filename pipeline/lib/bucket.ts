@@ -390,6 +390,25 @@ export const bucketKeys = Object.freeze({
   aiCalibration: () => 'pipeline-state/ai/calibration.json',
   coopsUnresolved: () => 'pipeline-state/coops/unresolved-counties.json',
   formsState: (st: string) => `pipeline-state/forms/${state(st)}.json`,
+  formsPlan: (planId: string) => `pipeline-state/forms/plans/${runId(planId)}.json`,
+  formsCheckpoint: (st: string, planId: string) =>
+    `pipeline-state/forms/checkpoints/${state(st)}/${runId(planId)}.json`,
+  formsPublisherLease: (h: string) => `pipeline-state/forms/leases/${host(h)}.json`,
+  snapshotPlan: (planId: string) => `pipeline-state/snapshots/plans/${runId(planId)}.json`,
+  snapshotOutcome: (planId: string, source: string) =>
+    `pipeline-state/snapshots/outcomes/${runId(planId)}/${slug(source)}.json`,
+  snapshotOutcomePrefix: (planId: string) => `pipeline-state/snapshots/outcomes/${runId(planId)}/`,
+  crawlQuarantine: (st: string) => `pipeline-state/crawl/quarantine/${state(st)}.json`,
+  crawlDailyQuarantine: (shard: string) =>
+    `pipeline-state/crawl/quarantine-daily/${name(shard)}.json`,
+  bundleCutoffManifest: (version: string) =>
+    `pipeline-state/bundle/cutoff/${check(version, VERSION, 'bundle version')}.json`,
+  bundleCutoffLatest: () => 'pipeline-state/bundle/cutoff-latest.json',
+  bundleEditionGuard: () => 'pipeline-state/bundle/edition-guard.json',
+  bundleLateArrivals: (d: string) => `pipeline-state/bundle/late-arrivals/${date(d)}.json`,
+  editionReadback: (version: string) =>
+    `reports/readback/${check(version, VERSION, 'bundle version')}.json`,
+  editionReadbackLatest: () => 'reports/readback/latest.json',
   filingsAttempts: () => 'pipeline-state/filings/attempts.json',
   filingsPublished: () => 'pipeline-state/filings/published.json',
   filingsLastRead: (source: string) => `pipeline-state/filings/${slug(source)}.last-read.json`,

@@ -12,6 +12,7 @@ on:
         options:
           [
             ops-snapshot,
+            ops-reconcile,
             coverage-diff,
             office-coverage,
             results-rekey,
@@ -89,10 +90,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline owner-saves load --from bucket
+      - if: ${{ inputs.command != 'ops-reconcile' }}
+        run: pnpm run pipeline owner-saves load --from bucket
       # The snapshot still reports when the load fails; the job fails either way.
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' }}
         run: pnpm run pipeline ops-snapshot
+      # Explicit small reconciliation: post-load edition readback, independent missing-report
+      # wall-clock alarm, and post-cutoff late-arrival comparison against the cutoff manifest.
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline ops-reconcile
 
   # Two coverage reports compared per state and office level (D-1005). Dispatch only; the report
   # goes to the staging bucket and the log prints counts only.

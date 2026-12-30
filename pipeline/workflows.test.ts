@@ -1327,7 +1327,7 @@ describe('every pipeline workflow', () => {
       },
       {
         file: 'pipeline-snapshots.yml',
-        job: 'snapshots',
+        job: 'reachability',
         name: 'reachability-${{ github.run_id }}',
       },
     ]);
@@ -1675,7 +1675,9 @@ describe('the stage 6 workflows', () => {
       'crawl',
       'field-reports-pull',
       'field-reports',
+      'forms-plan',
       'forms',
+      'forms-reconcile',
       'browser-probe',
       'collect-plan',
       'collect',
@@ -1695,7 +1697,9 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
     expect(job(crawl, 'field-reports-pull')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'field-reports')['timeout-minutes']).toBe(60);
+    expect(job(crawl, 'forms-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
+    expect(job(crawl, 'forms-reconcile')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
@@ -1742,7 +1746,11 @@ describe('the stage 6 workflows', () => {
       expect(entry['runs-on'], label).toBe('ubuntu-24.04');
       if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.environment, label).toBe('staging');
-      expect(entry.if.startsWith(READY), label).toBe(true);
+      if (label === 'pipeline-crawl.yml forms-reconcile') {
+        expect(entry.if.startsWith(`\${{ !cancelled() && ${READY}`), label).toBe(true);
+      } else {
+        expect(entry.if.startsWith(READY), label).toBe(true);
+      }
     }
     // The crawl jobs run on the daily schedule or a dispatch of the crawl command only.
     expect(job(crawl, 'plan').if).toBe(`${READY} && ${CRAWL_TRIGGER}`);
@@ -2517,6 +2525,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-records.yml', 'dispatch'],
   ['pipeline-results.yml', 'browser-exports'],
   ['pipeline-snapshots.yml', 'snapshots'],
+  ['pipeline-snapshots.yml', 'reachability'],
 ];
 
 describe('the jobs that read browser pages (D-1005)', () => {
@@ -2571,10 +2580,21 @@ describe('the jobs that read browser pages (D-1005)', () => {
     }
   });
 
-  it('pipeline-snapshots runs reachability weekly and writes its artifact to RUNNER_TEMP', () => {
+  it('pipeline-snapshots splits daily inventory, sharded snapshots, disposition and weekly reachability', () => {
     const snapshots = workflow('pipeline-snapshots.yml');
     expect(snapshots.on.schedule.map((entry) => entry.cron)).toEqual(['53 5 * * *', '23 3 * * 0']);
-    const steps = job(snapshots, 'snapshots').steps;
+    expect(Object.keys(snapshots.jobs)).toEqual([
+      'inventory',
+      'snapshots',
+      'disposition',
+      'reachability',
+    ]);
+    expect(job(snapshots, 'snapshots').needs).toBe('inventory');
+    expect(job(snapshots, 'disposition').needs).toEqual(['inventory', 'snapshots']);
+    expect(runs(snapshots, 'inventory').join('\n')).toContain('--plan-out');
+    expect(runs(snapshots, 'snapshots').join('\n')).toContain('--shard');
+    expect(runs(snapshots, 'disposition').join('\n')).toContain('--reconcile');
+    const steps = job(snapshots, 'reachability').steps;
     const reach = steps.find((step) => step.run?.includes('pipeline reachability') === true);
     expect(reach?.run).toContain('--out "$RUNNER_TEMP/reachability.json"');
     const upload = steps.find((step) => (step.uses ?? '').includes('upload-artifact'));
@@ -3804,6 +3824,7 @@ describe('pipeline-ops.yml', () => {
       './.github/actions/setup',
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
+      'pnpm run pipeline ops-reconcile',
     ]);
     for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
       expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
@@ -3827,6 +3848,7 @@ describe('pipeline-ops.yml', () => {
         type: 'choice',
         options: [
           'ops-snapshot',
+          'ops-reconcile',
           'coverage-diff',
           'office-coverage',
           'results-rekey',
