@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DataFileError, parseYaml } from '../../../lib/yaml.ts';
+import { parseTable } from './parse.ts';
 import {
   TableAdapterConfigSchema,
   checkTableAdapterConfig,
@@ -231,6 +232,52 @@ describe('loadTableAdapterConfigs', () => {
       expect(config.status_map['Unopposed']).toBe('qualified');
       expect(config.status_map['Elected']).toBe('qualified');
       expect(config.status_map['Now files with State of Florida']).toBe('withdrawn');
+    }
+  });
+
+  it('loads the Oregon May 18, 2027 special-district county table adapters and parses HTML candidate rows', async () => {
+    const configs = await loadTableAdapterConfigs();
+    const or = configs.filter((c) => c.state === 'OR');
+    expect(or.map((c) => c.source)).toEqual([
+      'or-clackamas-special-district-2027',
+      'or-deschutes-special-district-2027',
+      'or-multnomah-special-district-2027',
+    ]);
+    for (const config of or) {
+      expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
+      expect(config.election).toEqual({ from: 'fixed', date: '2027-05-18', kind: 'general' });
+      expect(config.jurisdiction_key).toMatch(/^tiger:county:41\d{3}$/u);
+    }
+
+    const clackamas = or.find((c) => c.source === 'or-clackamas-special-district-2027');
+    expect(clackamas).toBeDefined();
+    if (clackamas !== undefined) {
+      const html = `
+        <table>
+          <thead><tr><th>District</th><th>Position</th><th>Candidate</th><th>Date Filed</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>North Clackamas School District</td><td>North Clackamas School District, Position 1</td><td>Alex Rivera</td><td>2027-02-12</td><td>Filed</td></tr>
+            <tr><td>Clackamas County Fire District</td><td>Clackamas County Fire District, Position 1</td><td>Jordan Chen</td><td>2027-02-18</td><td>Qualified</td></tr>
+          </tbody>
+        </table>
+      `;
+      const parsed = parseTable(clackamas, new TextEncoder().encode(html), {
+        state: 'OR',
+        today: '2027-02-20',
+        checkedAt: '2027-02-20T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      });
+      expect(parsed.errors).toBe(0);
+      expect(parsed.rows).toHaveLength(2);
+      expect(parsed.rows.map((r) => [r.row.name, r.row.status, r.row.election_date])).toEqual([
+        ['Alex Rivera', 'filed', '2027-05-18'],
+        ['Jordan Chen', 'qualified', '2027-05-18'],
+      ]);
     }
   });
 

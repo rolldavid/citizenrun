@@ -48,7 +48,12 @@ import type { AdapterClass, FilingAdapter } from './types.ts';
 /** Built-in campaign-finance registration adapter IDs (early candidacy signals, not ballot lists). */
 export const DEFAULT_FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ak-apoc-registrations',
+  'ar-sos-finance',
   'co-tracer-candidates',
+  'ct-seec-finance',
+  'ia-ecdb-finance',
+  'il-sbe-finance',
+  'mn-cfb-finance',
   'tx-finance',
   'wa-finance',
 ]);
