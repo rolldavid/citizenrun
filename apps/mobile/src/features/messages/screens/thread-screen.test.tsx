@@ -1068,7 +1068,7 @@ describe('ThreadScreenView', () => {
       within(screen.getByTestId('messages.menu-list'))
         .getAllByRole('menuitem')
         .map((row) => row.textContent),
-    ).toEqual(['Report conversation', 'Block @test_longname']);
+    ).toEqual(['Report conversation', 'Block @test_longname', 'Delete conversation']);
 
     await draw('threadMuted');
     fireEvent.click(screen.getByTestId('messages.menu'));

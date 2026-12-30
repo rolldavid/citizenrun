@@ -185,6 +185,15 @@ describe('a private chat of two', () => {
     });
   });
 
+  it('deletes a request from its menu', async () => {
+    const onDeleteConversation = vi.fn();
+    await draw(thread(threads.threadSealedRequest, { onDeleteConversation }));
+    press('messages.menu');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
+    fireEvent.click(await screen.findByTestId('messages.delete-confirm'));
+    expect(onDeleteConversation).toHaveBeenCalledTimes(1);
+  });
+
   it('reports the account from the menu, and never opens the sheet with reasons', async () => {
     const onReport = vi.fn();
     const onOpen = vi.fn();

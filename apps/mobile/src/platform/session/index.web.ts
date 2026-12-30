@@ -49,7 +49,7 @@ function isEnding(): boolean {
  * page alone does not say it: the browser may show an older one again, from before a sign-in.
  */
 function isNobodyHere(): boolean {
-  return links.pageViewer() === 'visitor' && storage.lastSignIn() === null;
+  return links.pageViewer() === 'visitor' && storage.lastSignIn() === null && notedHere() === null;
 }
 
 /**

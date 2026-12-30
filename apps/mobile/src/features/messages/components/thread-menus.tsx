@@ -64,9 +64,17 @@ export function ConversationMenu({
         else seal.onReport();
       },
     };
+    const remove: Item = {
+      id: 'delete',
+      label: t('messages:menu.delete'),
+      icon: 'trash',
+      destructive: true,
+      onSelect: onAskDelete,
+    };
     items =
       conversation.state === 'request_incoming'
-        ? [report, block]
+        ? // Who asked is not told that a request was deleted.
+          [report, block, remove]
         : [
             {
               id: 'mute',
@@ -76,13 +84,7 @@ export function ConversationMenu({
             },
             report,
             block,
-            {
-              id: 'delete',
-              label: t('messages:menu.delete'),
-              icon: 'trash',
-              destructive: true,
-              onSelect: onAskDelete,
-            },
+            remove,
           ];
   }
 

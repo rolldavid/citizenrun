@@ -216,7 +216,7 @@ async function journey(browser: Browser): Promise<void> {
     await expect(a.page).toHaveURL(
       (url) => url.pathname === '/chats' && url.searchParams.has('share'),
     );
-    await seen(a.page, messages.row).click();
+    await seen(a.page, messages.pickerRow).first().click();
     await expect(seen(a.page, messages.attachment)).toBeVisible({ timeout: OPENED_MS });
     const before = sent.length;
     await seen(a.page, messages.composer).fill(SHARED);
@@ -416,6 +416,8 @@ async function freshStart(browser: Browser): Promise<void> {
     await row.click();
     await expect(bubble(page, AFTER)).toBeVisible();
     await expect(seen(page, messages.bubble)).toHaveCount(1);
+    // Who starts fresh knows nobody any more: the first message of each one asks again.
+    await seen(page, messages.requestAccept).click();
     await say(page, AGAIN);
     await expect(bubble(b.page, AGAIN)).toBeVisible({ timeout: LIVE_MS });
   });

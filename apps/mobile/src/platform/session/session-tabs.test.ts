@@ -123,6 +123,14 @@ describe('the session of a browser over its tabs', () => {
     expect(await (await openTab()).session.hydrate()).toBe('unknown');
   });
 
+  it('the server is asked who was here where private chats are left, whatever the page was written for', async () => {
+    const tab = await openTab();
+    tab.storage.set(`privateChats:of:${A}`, { until: null });
+    expect(await (await openTab(null, 'visitor')).session.hydrate()).toBe('unknown');
+    tab.storage.set(`privateChats:of:${A}`, { until: '2099-01-01T00:00:00.000Z' });
+    expect(await (await openTab(null, 'visitor')).session.hydrate()).toBe('absent');
+  });
+
   it('nobody is asked for where the page was written for a visitor and no sign-in is known', async () => {
     const tab = await openTab(null, 'visitor');
     expect(await tab.session.hydrate()).toBe('absent');
