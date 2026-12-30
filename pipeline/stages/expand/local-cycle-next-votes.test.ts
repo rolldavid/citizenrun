@@ -7,7 +7,11 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { dataDir } from '../../lib/paths.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { findLostNextVotesAfterBoardSizes } from '../s04-expand.ts';
-import { applyVerifiedBoardSizes, verifiedBoardSizesForState } from './board-sizes.ts';
+import {
+  applyVerifiedBoardSizes,
+  preserveStaggeredNextVoteAfterBoardSizes,
+  verifiedBoardSizesForState,
+} from './board-sizes.ts';
 import {
   NON_SPRING_2027_LOCAL_CYCLES,
   isSpring2027Date,
@@ -24,6 +28,8 @@ function mustRules(state: string): StateRules {
 }
 
 const akRules = mustRules('AK');
+const coRules = mustRules('CO');
+const iaRules = mustRules('IA');
 const idRules = mustRules('ID');
 const ilRules = mustRules('IL');
 const ksRules = mustRules('KS');
@@ -685,6 +691,201 @@ describe('staggered board next-vote restoration and board-size regression guard'
     expect(lost).toEqual([
       {
         slug: beforeRef.slug,
+        beforeNextVote: '2027-10-05',
+        schedule: 'ak_muni_regular',
+        templateKey: 'second-class-city-council-small-a-k',
+      },
+    ]);
+  });
+
+  it('preserves AK, IA, and CO graduated placeholder multi-seat boards via elected_in_part without affecting non-staggered boards or masking 1-seat regressions', () => {
+    const akCouncil = loadTemplateOffices('ak/municipal.yaml', 'government_types', 'city').find(
+      (o) => o.key === 'second-class-city-council-small-a-k',
+    );
+    const iaSupervisors = loadTemplateOffices(
+      'ia/counties.yaml',
+      'government_types',
+      'county',
+    ).find((o) => o.key === 'county-commission-placeholder');
+    const coDistrict = loadTemplateOffices(
+      'co/special-districts.yaml',
+      'special_districts',
+      'fire-protection-district',
+    ).find((o) => o.key === 'fire-protection-district-board');
+    if (akCouncil === undefined || iaSupervisors === undefined || coDistrict === undefined) {
+      throw new Error('Missing AK, IA, or CO placeholder template');
+    }
+
+    // Placeholders start with term_years: null, stagger: [], and no seat_count_known/elected_in_part.
+    const toPlaceholderRef = (
+      state: string,
+      jurisdictionKind: OfficeRefRow['jurisdiction_kind'],
+      office: RawOffice,
+    ): OfficeRefRow => {
+      const base = { ...toRef({ state, jurisdictionKind, office }) };
+      delete base.seat_count_known;
+      delete base.elected_in_part;
+      return {
+        ...base,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        stagger: [],
+      };
+    };
+
+    const akBefore = toPlaceholderRef('AK', 'city', akCouncil);
+    const akAfterRaw: OfficeRefRow = { ...akBefore, seats: 7, body_size: 7, term_years: 3 };
+    const akPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'AK',
+      rules: akRules,
+      today: TODAY,
+      beforeRefs: [akBefore],
+      afterRefs: [akAfterRaw],
+      updatedSlugs: new Set([akBefore.slug]),
+    });
+    expect(akPreserved.officeRefs[0]?.elected_in_part).toBe(true);
+    const akNext = resolveLocalNextVote({
+      ref: akPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'AK',
+      rules: akRules,
+      today: TODAY,
+    });
+    expect(akNext.nextVoteDate).toBe('2027-10-05');
+    expect(akNext.seatsUp).toBeNull();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'AK',
+        rules: akRules,
+        today: TODAY,
+        beforeRefs: [akBefore],
+        afterRefs: akPreserved.officeRefs,
+        removedSlugs: new Set(),
+      }),
+    ).toEqual([]);
+
+    const iaBefore = toPlaceholderRef('IA', 'county', iaSupervisors);
+    const iaAfterRaw: OfficeRefRow = { ...iaBefore, seats: 3, body_size: 3, term_years: 4 };
+    const iaPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'IA',
+      rules: iaRules,
+      today: TODAY,
+      beforeRefs: [iaBefore],
+      afterRefs: [iaAfterRaw],
+      updatedSlugs: new Set([iaBefore.slug]),
+    });
+    expect(iaPreserved.officeRefs[0]?.elected_in_part).toBe(true);
+    const iaNext = resolveLocalNextVote({
+      ref: iaPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'IA',
+      rules: iaRules,
+      today: TODAY,
+    });
+    expect(iaNext.nextVoteDate).toBe('2028-11-07');
+    expect(iaNext.seatsUp).toBeNull();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'IA',
+        rules: iaRules,
+        today: TODAY,
+        beforeRefs: [iaBefore],
+        afterRefs: iaPreserved.officeRefs,
+        removedSlugs: new Set(),
+      }),
+    ).toEqual([]);
+
+    const coBefore = toPlaceholderRef('CO', 'special_district', coDistrict);
+    const coAfterRaw: OfficeRefRow = { ...coBefore, seats: 5, body_size: 5, term_years: 4 };
+    const coPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'CO',
+      rules: coRules,
+      today: TODAY,
+      beforeRefs: [coBefore],
+      afterRefs: [coAfterRaw],
+      updatedSlugs: new Set([coBefore.slug]),
+    });
+    expect(coPreserved.officeRefs[0]?.elected_in_part).toBe(true);
+    const coNext = resolveLocalNextVote({
+      ref: coPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'CO',
+      rules: coRules,
+      today: TODAY,
+    });
+    expect(coNext.nextVoteDate).toBe('2027-05-04');
+    expect(coNext.seatsUp).toBeNull();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'CO',
+        rules: coRules,
+        today: TODAY,
+        beforeRefs: [coBefore],
+        afterRefs: coPreserved.officeRefs,
+        removedSlugs: new Set(),
+      }),
+    ).toEqual([]);
+
+    // Non-staggered 4-year board elected every 4 years stays whole (seatsUp === seats).
+    const ilTownship = loadTemplateOffices(
+      'il/municipal.yaml',
+      'government_types',
+      'township',
+    ).find((o) => o.key === 'township-trustees');
+    if (ilTownship === undefined) {
+      throw new Error('Missing IL township template');
+    }
+    const ilBefore = toPlaceholderRef('IL', 'township', ilTownship);
+    const ilAfterRaw: OfficeRefRow = { ...ilBefore, seats: 4, body_size: 4, term_years: 4 };
+    const ilPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'IL',
+      rules: ilRules,
+      today: TODAY,
+      beforeRefs: [ilBefore],
+      afterRefs: [ilAfterRaw],
+      updatedSlugs: new Set([ilBefore.slug]),
+    });
+    expect(ilPreserved.preservedSlugs.size).toBe(0);
+    expect(ilPreserved.officeRefs[0]?.elected_in_part).toBeUndefined();
+    const ilNext = resolveLocalNextVote({
+      ref: ilPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'IL',
+      rules: ilRules,
+      today: TODAY,
+    });
+    expect(ilNext.nextVoteDate).toBe('2029-04-03');
+    expect(ilNext.seatsUp).toBe(4);
+
+    // A 1-seat office losing its next vote is untouched and STILL fails findLostNextVotesAfterBoardSizes.
+    const singleSeatBefore: OfficeRefRow = {
+      ...akBefore,
+      slug: 'ak-fixture-single-seat-mayor',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: 1,
+      term_years: null,
+    };
+    const singleSeatAfter: OfficeRefRow = { ...singleSeatBefore, term_years: 3 };
+    const singlePreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'AK',
+      rules: akRules,
+      today: TODAY,
+      beforeRefs: [singleSeatBefore],
+      afterRefs: [singleSeatAfter],
+      updatedSlugs: new Set([singleSeatBefore.slug]),
+    });
+    expect(singlePreserved.preservedSlugs.size).toBe(0);
+    expect(singlePreserved.officeRefs[0]?.elected_in_part).toBeUndefined();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'AK',
+        rules: akRules,
+        today: TODAY,
+        beforeRefs: [singleSeatBefore],
+        afterRefs: singlePreserved.officeRefs,
+        removedSlugs: new Set(),
+      }),
+    ).toEqual([
+      {
+        slug: 'ak-fixture-single-seat-mayor',
         beforeNextVote: '2027-10-05',
         schedule: 'ak_muni_regular',
         templateKey: 'second-class-city-council-small-a-k',

@@ -236,14 +236,15 @@ export async function calendarPlan(
     onUnsupportedState?.(file.state);
     return false;
   });
-  const selected = new Set(wanted === 'all' ? acceptedFiles.map((f) => f.state) : wanted);
+  const snapshots = await calendarSnapshots(
+    bucket,
+    acceptedFiles.map((f) => f.state),
+  );
+  const selected = new Set(wanted === 'all' ? snapshots.map((s) => s.state) : wanted);
   const coverage = { base: 0, known: 0, expanded: 0, deadlines: 0 };
   const stale: string[] = [];
   const staleResultsList: string[] = [];
-  for (const { state, known, templates, expand, deadlines, results } of await calendarSnapshots(
-    bucket,
-    acceptedFiles.map((f) => f.state),
-  )) {
+  for (const { state, known, templates, expand, deadlines, results } of snapshots) {
     coverage.base++;
     if (known !== null) coverage.known++;
     if (expand !== null) coverage.expanded++;
