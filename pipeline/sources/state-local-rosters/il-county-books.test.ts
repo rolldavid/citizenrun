@@ -12,6 +12,7 @@ import {
   parseIlBondHtml,
   parseIlCarrollBookPages,
   parseIlCassBookPages,
+  parseIlCountyBookSpecialDistrictsPages,
   parseIlCumberlandItems,
   parseIlHancockHtml,
   parseIlHenryBookPages,
@@ -815,6 +816,191 @@ describe('Quad Cities / Bi-State Regional Commission parser (Rock Island and Mer
       'Clara Nguyen',
       'Frank Miller',
     ]);
+  });
+
+  it('extracts library and park boards across all 8 Illinois county yearbooks with county-specific traps', () => {
+    const byDir = new Map(countyLocalDirectories().map((e) => [e.directory, e]));
+    const requireEntry = (id: string) => {
+      const found = byDir.get(id);
+      if (found === undefined) throw new Error(`missing directory ${id}`);
+      return found;
+    };
+
+    // 1. Logan: 2-column layout, strips home addresses, caps library boards at 7 seats
+    const logan = requireEntry('il-logan-local-directory');
+    const loganRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [
+            [40, 'Lincoln Public Library District'],
+            [340, 'Lincoln Park District'],
+          ]),
+          pdfRow(720, [
+            [40, 'Alice Grant'],
+            [340, 'Victor Hale'],
+          ]),
+          pdfRow(705, [
+            [40, '123 Main St, Lincoln, IL 62656'],
+            [340, '123 Main St'],
+          ]),
+          pdfRow(690, [
+            [40, 'Brian Cole'],
+            [340, 'Clara Reed'],
+          ]),
+          pdfRow(675, [[40, 'David Park']]),
+          pdfRow(660, [[40, 'Elena Shaw']]),
+          pdfRow(645, [[40, 'Frank Bell']]),
+          pdfRow(630, [[40, 'Grace West']]),
+          pdfRow(615, [[40, 'Henry Ford']]),
+          pdfRow(600, [[40, 'Irene Eighth']]),
+        ],
+      ],
+      logan,
+      logan.landing_url,
+      '2026-12-29',
+    );
+    expect(
+      loganRes.rows.filter((r) => r.unit.name === 'Lincoln Public Library District'),
+    ).toHaveLength(7);
+    expect(loganRes.rows.filter((r) => r.unit.name === 'Lincoln Park District')).toHaveLength(2);
+    expect(loganRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // 2. Jo Daviess: left/right dashes, skips Director & Vacant, assigns Stephenson neighbour county
+    const jd = requireEntry('il-jo-daviess-local-directory');
+    const jdRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Lena Community District Library']]),
+          pdfRow(720, [[40, 'Martha Lane, President ----- Owen Ross, Trustee']]),
+          pdfRow(700, [[40, 'Vacant ----- Pat Staff, Library Director']]),
+          pdfRow(680, [[40, 'Galena Park District']]),
+          pdfRow(660, [[40, 'Ruth Mills, Commissioner ----- Paul Davis, Commissioner']]),
+        ],
+      ],
+      jd,
+      jd.landing_url,
+      '2026-12-29',
+    );
+    expect(jdRes.rows).toHaveLength(4);
+    expect(
+      jdRes.rows
+        .filter((r) => r.unit.name === 'Lena Community District Library')
+        .every((r) => r.unit.county === 'Stephenson'),
+    ).toBe(true);
+    expect(jdRes.rows.some((r) => r.holder?.full === 'Pat Staff')).toBe(false);
+
+    // 3. Effingham: keeps end years, skips non-commissioner Secretary
+    const eff = requireEntry('il-effingham-local-directory');
+    const effRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Mason Park District']]),
+          pdfRow(720, [[40, 'Arthur Lane - President 2029']]),
+          pdfRow(700, [[40, 'Susan Staff - Secretary']]),
+          pdfRow(680, [[40, 'Laura Moss - Commissioner 2027']]),
+        ],
+      ],
+      eff,
+      eff.landing_url,
+      '2026-12-29',
+    );
+    expect(effRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Arthur Lane', '2029-05-07'],
+      ['Laura Moss', '2027-05-03'],
+    ]);
+
+    // 4. Grundy: ALL-CAPS names + end year, skips Will County, assigns Livingston & LaSalle
+    const grundy = requireEntry('il-grundy-local-directory');
+    const grundyRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Fossil Ridge Public Library District']]),
+          pdfRow(720, [[40, 'SKIP WILL 2029']]),
+          pdfRow(700, [[40, 'Prairie Creek Public Library District']]),
+          pdfRow(680, [[40, 'CAROL WEST 2029']]),
+          pdfRow(660, [[40, 'Seneca Public Library District']]),
+          pdfRow(640, [[40, 'MARK TODD 2027']]),
+        ],
+      ],
+      grundy,
+      grundy.landing_url,
+      '2026-12-29',
+    );
+    expect(grundyRes.rows.map((r) => [r.unit.county, r.holder?.full, r.termEnd])).toEqual([
+      ['Livingston', 'Carol West', '2029-05-07'],
+      ['LaSalle', 'Mark Todd', '2027-05-03'],
+    ]);
+
+    // 5. Boone: keeps end year, skips Director staff
+    const boone = requireEntry('il-boone-local-directory');
+    const booneRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Belvidere Park District']]),
+          pdfRow(720, [[40, 'Sarah Reed 2029']]),
+          pdfRow(700, [[40, 'Executive Director: Skip Director']]),
+        ],
+      ],
+      boone,
+      boone.landing_url,
+      '2026-12-29',
+    );
+    expect(booneRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Sarah Reed', '2029-05-07'],
+    ]);
+
+    // 6. Stark: parses "2027-6yr" term format
+    const stark = requireEntry('il-stark-local-directory');
+    const starkRes = parseIlCountyBookSpecialDistrictsPages(
+      [[pdfRow(740, [[40, 'Toulon Park District']]), pdfRow(720, [[40, 'Linda Hale 2027-6yr']])]],
+      stark,
+      stark.landing_url,
+      '2026-12-29',
+    );
+    expect(starkRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Linda Hale', '2027-05-03'],
+    ]);
+
+    // 7. Washington: holds park board when >5 names printed for 5 seats
+    const wash = requireEntry('il-washington-local-directory');
+    const washRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Nashville Park District']]),
+          pdfRow(720, [[40, 'Member One']]),
+          pdfRow(705, [[40, 'Member Two']]),
+          pdfRow(690, [[40, 'Member Three']]),
+          pdfRow(675, [[40, 'Member Four']]),
+          pdfRow(660, [[40, 'Member Five']]),
+          pdfRow(645, [[40, 'Member Six']]),
+          pdfRow(630, [[40, 'Member Seven']]),
+        ],
+      ],
+      wash,
+      wash.landing_url,
+      '2026-12-29',
+    );
+    expect(washRes.rows).toHaveLength(0);
+    expect(washRes.unreadLines.some((l) => l.includes('held over-seat board'))).toBe(true);
+
+    // 8. Woodford: emits park presidents only, strips phones, skips director-only library blocks
+    const wood = requireEntry('il-woodford-local-directory');
+    const woodRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Metamora Park District - President: Donna Gray 555-0144']]),
+          pdfRow(720, [[40, 'Metamora Public Library']]),
+          pdfRow(700, [[40, 'Library Director: Skip Librarian 555-0145']]),
+        ],
+      ],
+      wood,
+      wood.landing_url,
+      '2026-12-29',
+    );
+    expect(woodRes.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Metamora Park District', 'President', 'Donna Gray'],
+    ]);
+    expect(woodRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });
 

@@ -5723,9 +5723,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Boone County 2026 Yearbook PDF covering 9 townships and 5 cities and villages.
+  notes: Boone County 2026 Yearbook PDF covering 9 townships, 5 cities and villages, and park district boards (via dedicated section reader; skips staff Director).
 
 - directory: il-effingham-local-directory
   state: IL
@@ -5767,9 +5768,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Effingham County 2026 Website Reference Book PDF covering townships, cities, and villages.
+  notes: Effingham County 2026 Website Reference Book PDF covering townships, cities, villages, and 4 park boards with term end years (via dedicated section reader; skips non-commissioner Secretary).
 
 - directory: il-grundy-local-directory
   state: IL
@@ -5800,7 +5802,6 @@
     - zoning
     - superintendent
     - general manager
-    - library board
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
@@ -5811,9 +5812,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Grundy County 2026 Directory of Officials booklet PDF covering 17 townships and 12 cities and villages.
+  notes: Grundy County 2026 Directory of Officials booklet PDF covering 17 townships, 12 cities and villages, and library boards (including neighbour Livingston and LaSalle boards; excludes Will County districts).
 
 - directory: il-jo-daviess-local-directory
   state: IL
@@ -5844,7 +5846,6 @@
     - zoning
     - superintendent
     - general manager
-    - library board
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
@@ -5855,9 +5856,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Jo Daviess County 2025-2026 Reference and Yearbook PDF covering 23 townships and 10 cities and villages.
+  notes: Jo Daviess County 2025-2026 Reference and Yearbook PDF covering 23 townships, 10 cities and villages, and library/park boards (including neighbour Stephenson library boards; skips Director staff and Vacant rows).
 
 - directory: il-knox-local-directory
   state: IL
@@ -5932,7 +5934,6 @@
     - zoning
     - superintendent
     - general manager
-    - library board
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
@@ -5943,9 +5944,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Logan County 2025-2026 Reference and Yearbook PDF covering townships, cities, and villages.
+  notes: Logan County 2025-2026 Reference and Yearbook PDF covering townships, cities, villages, and 4 library / 5 park boards (via dedicated 2-column section reader with seat caps and home-address stripping).
 
 - directory: il-peoria-local-directory
   state: IL
@@ -6075,9 +6077,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Stark County Directory PDF covering 8 townships and cities and villages.
+  notes: Stark County Directory PDF covering 8 townships, cities and villages, and 2 park boards with YYYY-6yr term ends (via dedicated section reader).
 
 - directory: il-stephenson-local-directory
   state: IL
@@ -6250,9 +6253,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Washington County 2025-2026 Blue Book PDF covering 16 townships and 12 cities and villages.
+  notes: Washington County 2025-2026 Blue Book PDF covering 16 townships, 12 cities and villages, and park board section (with over-seat hold guard when printed names exceed board size).
 
 - directory: il-woodford-local-directory
   state: IL
@@ -6294,9 +6298,10 @@
     - township
     - city
     - village
+    - special_district
   column_split: false
   name_order: first_last
-  notes: Woodford County 2025-2026 Yearbook PDF covering 17 townships and 14 cities and villages.
+  notes: Woodford County 2025-2026 Yearbook PDF covering 17 townships, 14 cities and villages, and 3 park board presidents (via dedicated section reader; skips library staff directors and strips phones).
 
 - directory: il-henry-local-directory
   state: IL
@@ -13080,6 +13085,37 @@
   max_bytes: 12000000
   notes: 'Nemaha County Township Officers PDF (updated 2026-04-16) covering all 20 townships (Trustee & Treasurer 2024-2028, Clerk 2022-2026 held on/after 2027-01-11); drops street addresses and phone numbers.'
 
+- directory: ks-nemaha-cities-directory
+  state: KS
+  county: Nemaha
+  county_geoid: '20131'
+  publisher: Nemaha County Clerk
+  landing_url: https://irp.cdn-website.com/c09fd812/files/uploaded/city-officials-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://irp.cdn-website.com/c09fd812/files/uploaded/city-officials-26.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: same_line
+  skip_words:
+    - city clerk
+    - clerk
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2026-01-15'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: true
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Nemaha County City Officials PDF (2026-01-15, two-column layout) covering 8 cities with printed 2027/2029 term ends and Sabetha task commissioners; skips appointed city clerks and strips home addresses.'
+
 - directory: ks-pratt-local-directory
   state: KS
   county: Pratt
@@ -13144,6 +13180,36 @@
   max_bytes: 12000000
   notes: 'Smith County Clerk Township Officers HTML page covering all 25 townships (Trustee, Treasurer, Clerk); strips street addresses and phone numbers and holds clerks on/after 2027-01-11.'
 
+- directory: ks-smith-cities-directory
+  state: KS
+  county: Smith
+  county_geoid: '20183'
+  publisher: Smith County Clerk
+  landing_url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/sity-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/sity-officials
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - clerk
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Smith County Clerk City Officials HTML page covering 6 cities (Mayor and Council Members); skips appointed City Clerks and strips street addresses and phone numbers.'
+
 - directory: ks-stafford-townships-directory
   state: KS
   county: Stafford
@@ -13204,6 +13270,36 @@
   max_bytes: 12000000
   notes: 'Sumner County Township Officers PDF (updated 2026-04-17) covering all 30 townships; skips township mailing-only lines, strips addresses and phone numbers, and holds clerks on/after 2027-01-11.'
 
+- directory: ks-sumner-cities-directory
+  state: KS
+  county: Sumner
+  county_geoid: '20191'
+  publisher: Sumner County Clerk
+  landing_url: https://webgen1files1.revize.com/sumnercountryks/City%20Council-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://webgen1files1.revize.com/sumnercountryks/City%20Council-2025.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - clerk
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2025-11-18'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Sumner County City Council 2025 PDF covering 11 cities (Mayor, City Council, and Caldwell City Commission); skips unnamed vacant seats and appointed staff.'
+
 - directory: ks-thomas-townships-directory
   state: KS
   county: Thomas
@@ -13233,6 +13329,36 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Thomas County Township Officers HTML page (Effective January 2025) covering all 13 townships; strips street addresses and phone numbers and holds clerks on/after 2027-01-11.'
+
+- directory: ks-thomas-cities-directory
+  state: KS
+  county: Thomas
+  county_geoid: '20193'
+  publisher: Thomas County Clerk
+  landing_url: https://www.thomascountyks.gov/1226/City-Councils-Mayors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.thomascountyks.gov/1226/City-Councils-Mayors
+    pick: direct
+  format: html
+  shape: plains_county_book
+  term_date_order: same_line
+  skip_words:
+    - clerk
+    - appointed
+    - deputy
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Thomas County City Councils and Mayors HTML page covering 5 cities with explicit January 2028 and January 2030 term bounds; strips appointed staff and contact info.'
 
 - directory: sd-clay-townships-directory
   state: SD
@@ -13325,6 +13451,37 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Deuel County 2026 Township Officers PDF (updated 2026-04-30) covering all 16 townships; drops constables, addresses, phones, and emails.'
+
+- directory: sd-deuel-municipal-directory
+  state: SD
+  county: Deuel
+  county_geoid: '46039'
+  publisher: Deuel County Auditor
+  landing_url: https://www.deuelcountysd.com/_files/ugd/1bce45_3d194a56b3cc4fc187380d4e0ca9c64f.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.deuelcountysd.com/_files/ugd/1bce45_3d194a56b3cc4fc187380d4e0ca9c64f.pdf
+    pick: direct
+  format: pdf
+  shape: plains_county_book
+  term_date_order: none
+  skip_words:
+    - finance officer
+    - appointed
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2026-04-14'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Deuel County 2026 Municipal Officials PDF covering 7 cities and towns (Mayor, President, Trustees, Council); skips appointed Finance Officers and drops addresses, phones, and emails.'
 
 - directory: sd-grant-townships-directory
   state: SD
@@ -13784,6 +13941,35 @@
   max_bytes: 12000000
   notes: 'Muskingum County Village Contacts HTML page covering all 10 villages (Mayor, Clerk-Treasurer, Council, Board of Public Affairs) with explicit Term Expires years; skips Vacant Seats and strips PO boxes and phone numbers.'
 
+- directory: oh-muskingum-townships-directory
+  state: OH
+  county: Muskingum
+  county_geoid: '39119'
+  publisher: Muskingum County
+  landing_url: https://www.muskingumcountyoh.gov/Contacts/Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.muskingumcountyoh.gov/Contacts/Townships
+    pick: direct
+  format: html
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - zoning
+    - road
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Muskingum County Township Contacts HTML page covering all 25 townships (3 Trustees and 1 Fiscal Officer each) with explicit Term Expires dates; normalizes Falls (ZONED) Township and strips home addresses, phones, and emails.'
+
 - directory: oh-noble-townships-directory
   state: OH
   county: Noble
@@ -13802,6 +13988,7 @@
     - zoning officer
     - cemetery
     - road
+    - village administrator
   expected_refresh_by: '2028-03-31'
   turnover_hold_on: '2028-01-01'
   edition_date: '2026'
@@ -13809,10 +13996,11 @@
   effective_from: null
   expected_kinds:
     - township
+    - village
   column_split: false
   name_order: first_last
   max_bytes: 12000000
-  notes: 'Noble County Township Officials 2026 HTML page covering all 15 townships with sanitized meeting schedules; omits Zoning Officers and strips phone numbers.'
+  notes: 'Noble County Township and Village Officials 2026 HTML page covering all 15 townships (with sanitized meeting schedules) and 6 villages (Mayor, Clerk-Treasurer, Council); omits Zoning Officers and Village Administrators and strips phone numbers.'
 
 - directory: oh-paulding-townships-directory
   state: OH
@@ -14642,6 +14830,35 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Carroll County City Officials 3-column PDF (updated 6/17/2025) covering 7 cities; emits only Mayors and skips appointed Clerks, street addresses, phone numbers, and email addresses; held on 2027-04-06.'
+
+- directory: mo-carroll-townships-directory
+  state: MO
+  county: Carroll
+  county_geoid: '29033'
+  publisher: Carroll County Clerk
+  landing_url: https://www.carrollcountymo.gov/resources/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.carrollcountymo.gov/resources/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - open position
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Carroll County Resources HTML page covering 18 of 19 organized township boards (Trustee, 2 Board Members, Clerk; Sugartree not printed); drops home addresses, phones, emails, and Open Position rows; held on 2027-04-06.'
 
 - directory: ca-contra-costa-local-directory
   state: CA

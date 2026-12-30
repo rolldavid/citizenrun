@@ -555,6 +555,7 @@ describe('the registered sources', () => {
       'il-electionstats-results',
       'il-liberty-txt',
       'il-county-results',
+      'il-liberty-txt',
       'il-platinum-results',
       'il-kane-results',
       'clarity-enr',

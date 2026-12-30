@@ -924,6 +924,7 @@ describe('sourceHostRules', () => {
       'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
       'matsugov.us',
+      'mcleancountyil.gov',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
       'montgomerycountyil.gov',
@@ -999,6 +1000,8 @@ describe('sourceHostRules', () => {
       'www.johnsoncowy.gov',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
+      'www.logancountyil.gov',
+      'www.mackinaccounty.net',
       'www.maine.gov',
       'www.menomineecountymi.gov',
       'www.michigan.gov',
@@ -4158,7 +4161,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(527);
+    expect(entries).toHaveLength(534);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
@@ -4166,12 +4169,12 @@ describe('data/county-local-directories.yaml', () => {
     expect(il).toHaveLength(45);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
-    expect(sd).toHaveLength(17);
-    expect(ks).toHaveLength(37);
-    expect(pa).toHaveLength(14);
+    expect(sd).toHaveLength(18);
+    expect(ks).toHaveLength(41);
+    expect(pa).toHaveLength(19);
     expect(nj).toHaveLength(8);
-    expect(oh).toHaveLength(32);
-    expect(mo).toHaveLength(17);
+    expect(oh).toHaveLength(33);
+    expect(mo).toHaveLength(18);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(11);
     expect(byState('OR')).toHaveLength(4);
@@ -4193,11 +4196,11 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(22);
     expect(byState('PA')).toHaveLength(19);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(527);
-    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
-    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(534);
+    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
+    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(33);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(16);
+    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(17);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);
     expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(4);
     expect(entries.filter((entry) => entry.shape === 'fl_soe_directory')).toHaveLength(31);

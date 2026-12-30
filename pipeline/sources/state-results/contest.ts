@@ -1072,6 +1072,7 @@ function officeOf(
             source.id === 'il-kane-results' ||
             source.id === 'il-county-results' ||
             source.id === 'il-electionstats-results' ||
+            source.id === 'il-liberty-txt' ||
             source.id === 'il-platinum-results')
         ) {
           // Narrow jurisdictions to units whose county membership includes the reporting county

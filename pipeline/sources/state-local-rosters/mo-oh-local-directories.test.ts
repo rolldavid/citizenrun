@@ -17,6 +17,7 @@ import {
   parseMoBartonTownshipsParagraphs,
   parseMoBatesTownshipsPdfPages,
   parseMoCarrollMunicipalPdfPages,
+  parseMoCarrollTownshipsHtml,
   parseMoDaviessHtml,
   parseMoJacksonSchoolsPdfPages,
   parseMoPettisLocalPdfPages,
@@ -92,16 +93,18 @@ describe('Missouri and Ohio county local directory registration & deduplication'
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
 
-    expect(ohEntries).toHaveLength(32);
-    expect(moEntries).toHaveLength(17);
-    expect(countyLocalDirectoryReaders('OH')).toHaveLength(32);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(17);
+    expect(ohEntries).toHaveLength(33);
+    expect(moEntries).toHaveLength(18);
+    expect(countyLocalDirectoryReaders('OH')).toHaveLength(33);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(18);
 
-    // Zero duplicate OH counties
-    expect(new Set(ohEntries.map((e) => e.county)).size).toBe(ohEntries.length);
+    // Zero duplicate OH directory keys (Muskingum has distinct villages and townships pages)
+    expect(new Set(ohEntries.map((e) => e.directory)).size).toBe(ohEntries.length);
+    expect(new Set(ohEntries.map((e) => e.county)).size).toBe(32);
 
-    // Zero duplicate MO county/regional keys
-    expect(new Set(moEntries.map((e) => e.county)).size).toBe(moEntries.length);
+    // Zero duplicate MO directory keys (Carroll has distinct municipal PDF and townships page)
+    expect(new Set(moEntries.map((e) => e.directory)).size).toBe(moEntries.length);
+    expect(new Set(moEntries.map((e) => e.county)).size).toBe(17);
 
     // Excluded OH lookup counties never duplicated
     const ohCountyNames = new Set(ohEntries.map((e) => e.county));
@@ -790,5 +793,72 @@ describe('Missouri township, regional municipal, school, and special district pa
     });
     const res = await readMoLocalDirectory(ctx, andrew);
     expect(res.kind).toBe('format');
+  });
+
+  it('parses Carroll County 18 township boards from resources HTML, strips PII and Open Position, and holds on 2027-04-06', () => {
+    const townships = [
+      'CARROLLTON',
+      'CHERRY VALLEY',
+      'COMBS',
+      'DEWITT',
+      'EGYPT',
+      'EUGENE',
+      'FAIRFIELD',
+      'HILL',
+      'HURRICANE',
+      'LESLIE',
+      'MIAMI',
+      'MOSS CREEK',
+      'PRAIRIE',
+      'RIDGE',
+      'ROCKFORD',
+      'STOKES MOUND',
+      'TROTTER',
+      'VAN HORN',
+    ];
+    const blocks = townships
+      .map((twp, idx) => {
+        const suffix = String.fromCharCode(65 + idx);
+        const secondMember =
+          twp === 'FAIRFIELD'
+            ? '<p>Open Position</p><p>Board Member</p>'
+            : `<p>Morgan ${suffix}ell</p><p>Board Member</p><p>123 Main St, Carrollton, MO 64633</p><p>555-01${String(10 + idx)}</p>`;
+        return `
+          <section>
+            <h3>${twp} TOWNSHIP</h3>
+            <p>Alice ${suffix}ane</p><p>Trustee</p><p>123 Main St, Carrollton, MO 64633</p><p>555-0100</p><p>trustee@example.invalid</p>
+            <p>David ${suffix}ole</p><p>Board Member</p><p>123 Main St</p>
+            ${secondMember}
+            <p>Clara ${suffix}ark</p><p>Clerk</p><p>123 Main St</p><p>555-0199</p>
+          </section>
+        `;
+      })
+      .join('\n');
+
+    const rows = parseMoCarrollTownshipsHtml(
+      `<main>${blocks}</main>`,
+      'https://www.carrollcountymo.gov/resources/',
+      '2026-12-29',
+    );
+    // 18 townships x 4 seats minus 1 Open Position in Fairfield = 71 seats
+    expect(rows).toHaveLength(71);
+    expect(rows.filter((r) => r.officeTitle === 'Trustee')).toHaveLength(18);
+    expect(rows.filter((r) => r.officeTitle === 'Clerk')).toHaveLength(18);
+    expect(rows.filter((r) => r.officeTitle === 'Board Member')).toHaveLength(35);
+    expect(rows.every((r) => r.unit.kind === 'township' && r.unit.county === 'Carroll')).toBe(true);
+    for (const row of rows) {
+      expect(rowCarriesContact(row)).toBe(false);
+      expect(withoutContact([row.quote])).toHaveLength(1);
+      expect(row.quote).not.toMatch(/123 Main|555-01|example\.invalid/u);
+    }
+
+    // Holds on 2027-04-06
+    expect(
+      parseMoCarrollTownshipsHtml(
+        `<main>${blocks}</main>`,
+        'https://www.carrollcountymo.gov/resources/',
+        MO_APRIL_2027_ELECTION,
+      ),
+    ).toHaveLength(0);
   });
 });

@@ -63023,11 +63023,10 @@
   results_host: true
   certified_label: Official Canvass
   fetch_class: adapter
-  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
+  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports (including Livingston County April 2023 and April 2025 library, park, and local contests) with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
   cadence: on_publication
   publication: { name: 'Official Illinois county election canvass CSV exports', every_days: 730 }
-  schedule:
-    { none: 'Shared Illinois Liberty Systems CSV parser invoked by county results readers.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: in-enr-school-boards
   kind: crawl_host
@@ -64464,15 +64463,15 @@
 
 - id: il-county-results
   kind: adapter
-  name: Illinois county official consolidated election abstract PDFs
-  publisher: Illinois County Clerks (St. Clair, Clinton, Wayne, Bond, Montgomery, Menard, Fulton, Jasper)
+  name: Illinois county official consolidated election abstracts and summaries
+  publisher: Illinois County Clerks
   url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2025%20Consolidated%20Election%20Abstract.pdf
   terms_url: https://www.stclaircountyil.gov/
-  terms_read_on: 2026-12-26
-  basis: Official post-canvass consolidated election abstracts and final summary PDFs published by Illinois county clerks under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
+  terms_read_on: 2026-12-29
+  basis: Official post-canvass consolidated election abstracts, summary PDFs, and CSV exports published by Illinois county clerks under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
   licence_spdx: null
   attribution: Illinois County Clerks
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   hosts:
     - www.stclaircountyil.gov
@@ -64483,9 +64482,11 @@
     - menardcountyil.gov
     - fultoncountyilelections.gov
     - jaspercountyillinois.gov
+    - mcleancountyil.gov
+    - www.logancountyil.gov
   results_host: true
   state: IL
-  notes: 'Reads verified machine-readable official county abstract and summary PDFs for April 2023 and April 2025 consolidated elections, enforcing election-night guards and arithmetic verification while excluding Hancock PDFs, Ford, McDonough, and image-only scans.'
+  notes: 'Reads verified machine-readable official county abstract/summary PDFs and CSV exports from data/county-result-files.yaml for April 2023 and April 2025 consolidated elections (including two-column Dominion splits, Dominion SOVC, Hart cumulative, EL45/EL45A, and McLean CSV), enforcing election-night guards and arithmetic verification while skipping image-only scans and excluding Hancock PDFs, Ford, and McDonough.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -74669,6 +74670,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-nemaha-cities-directory
+  kind: crawl_host
+  name: 'Nemaha County City Officials Directory'
+  publisher: 'Nemaha County Clerk'
+  url: https://irp.cdn-website.com/c09fd812/files/uploaded/city-officials-26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk two-column PDF directory naming sitting city mayors, council members, and Sabetha commissioners across 8 cities with printed 2027 and 2029 term ends; home addresses and appointed city clerks are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Nemaha County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20131'
+  hosts: [irp.cdn-website.com]
+  fetch_class: adapter
+  notes: 'Nemaha County City Officials PDF (2026-01-15) covering 8 cities with explicit term-end years.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ks-pratt-local-directory
   kind: crawl_host
   name: 'Pratt County Elected Officials Directory'
@@ -74706,6 +74727,26 @@
   hosts: [smith-county.cichosting.com]
   fetch_class: adapter
   notes: 'Smith County Township Officers HTML page covering all 25 townships; clerks held on 2027-01-11.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-smith-cities-directory
+  kind: crawl_host
+  name: 'Smith County City Officials Directory'
+  publisher: 'Smith County Clerk'
+  url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/sity-officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk HTML directory naming sitting mayors and city council members across 6 cities; appointed city clerks, street addresses, and phone numbers are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Smith County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20183'
+  hosts: [smith-county.cichosting.com]
+  fetch_class: adapter
+  notes: 'Smith County City Officials HTML page covering 6 cities.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -74749,6 +74790,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-sumner-cities-directory
+  kind: crawl_host
+  name: 'Sumner County City Council Directory'
+  publisher: 'Sumner County Clerk'
+  url: https://webgen1files1.revize.com/sumnercountryks/City%20Council-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk PDF directory naming sitting city mayors, council members, and Caldwell commissioners across 11 cities after the November 2025 election; unnamed vacancies and appointed staff are skipped.'
+  licence_spdx: null
+  attribution: 'Sumner County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20191'
+  hosts: [webgen1files1.revize.com]
+  fetch_class: adapter
+  notes: 'Sumner County City Council 2025 PDF covering 11 cities.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ks-thomas-townships-directory
   kind: crawl_host
   name: 'Thomas County Township Officers Directory'
@@ -74766,6 +74827,26 @@
   hosts: [www.thomascountyks.gov]
   fetch_class: adapter
   notes: 'Thomas County Township Officers HTML page (Effective January 2025) covering all 13 townships; clerks held on 2027-01-11.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-thomas-cities-directory
+  kind: crawl_host
+  name: 'Thomas County City Councils and Mayors Directory'
+  publisher: 'Thomas County Clerk'
+  url: https://www.thomascountyks.gov/1226/City-Councils-Mayors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk HTML directory naming sitting mayors and city council members across 5 cities with explicit January 2028 and January 2030 term bounds; appointed staff and contacts are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Thomas County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20193'
+  hosts: [www.thomascountyks.gov]
+  fetch_class: adapter
+  notes: 'Thomas County City Councils and Mayors HTML page covering 5 cities with explicit term dates.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -74826,6 +74907,26 @@
   hosts: [www.deuelcountysd.com]
   fetch_class: adapter
   notes: 'Deuel County 2026 Township Officers PDF (updated 2026-04-30) covering all 16 townships.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-deuel-municipal-directory
+  kind: crawl_host
+  name: 'Deuel County Municipal Officials Directory'
+  publisher: 'Deuel County Auditor'
+  url: https://www.deuelcountysd.com/_files/ugd/1bce45_3d194a56b3cc4fc187380d4e0ca9c64f.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official South Dakota county auditor PDF directory naming sitting municipal mayors, board presidents, trustees, and council members across 7 cities and towns; appointed finance officers, addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Deuel County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46039'
+  hosts: [www.deuelcountysd.com]
+  fetch_class: adapter
+  notes: 'Deuel County 2026 Municipal Officials PDF covering 7 cities and towns.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75129,23 +75230,43 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-muskingum-townships-directory
+  kind: crawl_host
+  name: 'Muskingum County Township Contacts Directory'
+  publisher: 'Muskingum County'
+  url: https://www.muskingumcountyoh.gov/Contacts/Townships
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county HTML directory naming sitting township trustees and fiscal officers across 25 townships with explicit term-end dates; home addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Muskingum County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39119'
+  hosts: [www.muskingumcountyoh.gov]
+  fetch_class: adapter
+  notes: 'Muskingum County Township Contacts HTML page covering all 25 townships (75 trustees and 25 fiscal officers) with term end dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-noble-townships-directory
   kind: crawl_host
-  name: 'Noble County Township Trustees and Officials Directory'
+  name: 'Noble County Township and Village Officials Directory'
   publisher: 'Noble County'
   url: https://noblecountyohio.gov/noble-county-township-trustees/
   terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official Ohio county HTML directory naming sitting township trustees, fiscal officers, and recurring meeting schedules across 15 townships; zoning officers and phone numbers are stripped at parse.'
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county HTML directory naming sitting township trustees, fiscal officers, recurring meeting schedules across 15 townships, and village mayors, clerk-treasurers, and councils across 6 villages; zoning officers, village administrators, and phone numbers are stripped at parse.'
   licence_spdx: null
   attribution: 'Noble County'
-  robots_checked_on: 2026-12-27
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   state: OH
   county_geoid: '39121'
   hosts: [noblecountyohio.gov]
   fetch_class: adapter
-  notes: 'Noble County Township Officials 2026 HTML page covering all 15 townships with sanitized meeting schedules.'
+  notes: 'Noble County Township and Village Officials 2026 HTML page covering all 15 townships (with sanitized meeting schedules) and 6 villages.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75666,6 +75787,26 @@
   hosts: [www.carrollcountymo.gov]
   fetch_class: adapter
   notes: 'Carroll County City Officials PDF (updated 6/17/2025, Mayors only); held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-carroll-townships-directory
+  kind: crawl_host
+  name: 'Carroll County Township Officials Directory'
+  publisher: 'Carroll County Clerk'
+  url: https://www.carrollcountymo.gov/resources/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Missouri county HTML directory naming sitting township trustees, board members, and clerks across 18 organized townships; home addresses, phones, emails, and Open Position rows are discarded at parse.'
+  licence_spdx: null
+  attribution: 'Carroll County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MO
+  county_geoid: '29033'
+  hosts: [www.carrollcountymo.gov]
+  fetch_class: adapter
+  notes: 'Carroll County Resources HTML page covering 18 township boards (trustee, two board members, clerk); held on 2027-04-06.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
