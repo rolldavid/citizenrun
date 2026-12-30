@@ -60,8 +60,8 @@ export function useHelpOffer(input: {
       {
         onSuccess: (answer) => {
           reread();
-          // The thread opens with the fixed first message already sent; with no thread, the page
-          // stays and reads the offered state.
+          // Nothing is written for anybody: the page stays and reads the offered state, unless the
+          // two have a chat.
           const next = afterOffer(answer.conversationId);
           if (next !== null) navigateTo(next);
         },

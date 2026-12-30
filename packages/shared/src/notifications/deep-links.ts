@@ -8,8 +8,7 @@ import { officeSectionPath } from '../office/section-address.ts';
 export type DeepLinkInput =
   | { type: 'like' | 'comment' | 'reply' | 'tag'; postId: string }
   | { type: 'repost'; originalId: string }
-  | { type: 'follow'; actorHandle: string }
-  | { type: 'help_offer' }
+  | { type: 'follow' | 'help_offer'; actorHandle: string }
   | {
       type: 'new_filing' | 'claim_prompt' | 'new_registration' | 'candidacy_changed';
       personSlug: string;
@@ -87,9 +86,8 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'repost':
       return `/p/${segment(input.originalId)}`;
     case 'follow':
-      return `/u/${segment(input.actorHandle)}`;
     case 'help_offer':
-      return '/profile';
+      return `/u/${segment(input.actorHandle)}`;
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':

@@ -323,7 +323,7 @@ describe('the activity fixtures', () => {
 
     for (const row of rows) {
       const n = row.notification;
-      if (n.type === 'help_offer') expect(row.href).toBe('/profile');
+      if (n.type === 'help_offer') expect(row.href).toBe(`/u/${n.actors[0]?.handle ?? ''}`);
       if (n.type === 'new_filing' || n.type === 'claim_prompt' || n.type === 'claim_decision') {
         expect(row.href).toBe(`/c/${n.person.slug}`);
       }

@@ -826,9 +826,8 @@ function socialMany(
 function socialUrl(row: SocialRow): string {
   switch (row.type) {
     case 'follow':
-      return notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle });
     case 'help_offer':
-      return notificationDeepLink({ type: 'help_offer' });
+      return notificationDeepLink({ type: row.type, actorHandle: row.actorHandle });
     case 'repost':
       return notificationDeepLink({ type: 'repost', originalId: row.postId });
     case 'like':
@@ -842,7 +841,7 @@ function socialUrl(row: SocialRow): string {
 }
 
 // One row → the single key; rows of one group_key → grouped; rows of several → pushMany (4.5).
-// The link is the newest row's: its post, or the newest follower's profile.
+// The link is the newest row's: its post, or the profile of the newest follower or helper.
 function socialText(rows: readonly SocialRow[], t: NotificationsT): PushText {
   const newest = rows[0];
   if (newest === undefined) {

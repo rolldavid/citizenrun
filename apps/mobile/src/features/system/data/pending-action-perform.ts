@@ -140,7 +140,7 @@ async function joinDiscussion(
   }
 }
 
-/** Offers help. The thread opens with the first message already sent; with no thread the page stays. */
+/** Offers help. Nothing is written for anybody: the page stays, unless the two have a chat. */
 async function sendHelp(userId: string, client: QueryClient): Promise<PerformOutcome> {
   const sent = await attempt(() => offerHelp(userId));
   if (!sent.ok) {

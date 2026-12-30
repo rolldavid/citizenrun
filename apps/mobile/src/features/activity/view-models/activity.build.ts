@@ -111,12 +111,13 @@ export function activityHref(n: NotificationView): Href | null {
     case 'tag':
     case 'repost':
       return null; // never shown
-    case 'follow': {
-      // The newest follower: a grouped row links to that one too.
+    case 'follow':
+    case 'help_offer': {
+      // The newest one: a grouped row links to that one too.
       const actor = n.actors[0];
       return actor === undefined
         ? null
-        : notificationDeepLink({ type: 'follow', actorHandle: actor.handle });
+        : notificationDeepLink({ type: n.type, actorHandle: actor.handle });
     }
     case 'report_outcome':
       return notificationDeepLink({ type: 'report_outcome' });
@@ -133,8 +134,6 @@ export function activityHref(n: NotificationView): Href | null {
           : null;
       }
       return notificationDeepLink({ type: 'account_notice', notice: n.notice, personSlug: null });
-    case 'help_offer':
-      return notificationDeepLink({ type: 'help_offer' });
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':

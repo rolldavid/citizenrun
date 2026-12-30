@@ -655,7 +655,8 @@ describe('candidate rows', () => {
         '/c/fixture-person',
       );
     }
-    expect(activityHref(VIEWS.help_offer)).toBe('/profile');
+    // To whoever offers, where "Message" stands.
+    expect(activityHref(VIEWS.help_offer)).toBe(`/u/${USER.handle}`);
     expect(
       activityHref({
         ...VIEWS.help_offer,
@@ -663,7 +664,7 @@ describe('candidate rows', () => {
         actorCount: 2,
         count: 2,
       }),
-    ).toBe('/profile');
+    ).toBe(`/u/${USER.handle}`);
     for (const notice of ['links_approved', 'links_rejected'] as const) {
       expect(
         activityHref({

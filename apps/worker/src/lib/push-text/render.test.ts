@@ -1311,12 +1311,12 @@ function linksNotice(
 }
 
 describe('renderPush, candidates', () => {
-  it('one help offer names the offerer and opens the profile', () => {
+  it('one help offer names the offerer and opens their profile', () => {
     const row = helpOffer('a');
     expect(renderPush([row], ctx)).toEqual({
       ...SOCIAL_DELIVERY,
       body: '@test_a offered to help your campaign.',
-      data: { url: '/profile', nid: row.id, t: 'help_offer' },
+      data: { url: '/u/test_a', nid: row.id, t: 'help_offer' },
       collapseId: 'n:help_offer',
     });
   });
