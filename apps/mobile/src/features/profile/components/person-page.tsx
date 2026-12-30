@@ -46,6 +46,9 @@ import { hasWords, PersonWords } from './person-words';
 import type { PresentCtx } from './present-person';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
+// The title of a loaded person comes with what draws them, not with the route's first load (D-448).
+export { PersonDocumentTitle } from './person-document-title';
+
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 type BlockId = PersonPartId | 'hero' | 'now' | 'words' | 'photo' | 'notices' | 'more' | 'aside';
 

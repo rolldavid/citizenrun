@@ -3,7 +3,6 @@ import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { PersonLoading } from '@/features/profile/components/person-loading';
 import { usePersonPage } from '@/features/profile/components/person-page-loader';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
@@ -181,14 +180,15 @@ function PersonStates({
 export function PersonScreen({ slug, address = null }: PersonScreenProps): JSX.Element {
   const t = usePersonT();
   const vm = usePersonViewModel(slug);
+  const { parts } = usePersonPage();
   if (address !== null && vm.status === 'ready' && !opensOnPage(vm.data, address.section)) {
     return address.alone;
   }
   return (
     <>
-      {/* One title a status: the title of the person's public page once the person is known. */}
-      {vm.status === 'ready' ? (
-        <PersonDocumentTitle person={vm.data.person} />
+      {/* One title a status: the title of the person's public page once the page is drawn. */}
+      {vm.status === 'ready' && parts !== null ? (
+        <parts.PersonDocumentTitle person={vm.data.person} />
       ) : (
         <head.Title>
           {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
