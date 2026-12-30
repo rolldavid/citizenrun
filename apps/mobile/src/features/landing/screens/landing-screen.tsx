@@ -86,7 +86,8 @@ function usePainted(isThere: boolean): boolean {
 export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('landing');
-  const { breakpoint, width: windowWidth, freeHeight } = useBreakpoint();
+  const { breakpoint, width: windowWidth, freeHeight, fontScale } = useBreakpoint();
+  const grown = theme.textScale * fontScale;
   const insets = useSafeAreaInsets();
   const scene = useScene();
   const isReduced = useReducedMotion();
@@ -156,8 +157,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
       words,
       heroEnd,
       insets: { top: insets.top, bottom: insets.bottom },
+      grown,
     });
-  }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets]);
+  }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets, grown]);
 
   const isMoving = laid !== null || widePlan !== null;
   const isPainted = usePainted(laid !== null);
@@ -307,6 +309,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                     step={id}
                     open={open}
                     width={pictureWidth}
+                    grown={grown}
                     isFirst={index === 0}
                   />
                 )}
