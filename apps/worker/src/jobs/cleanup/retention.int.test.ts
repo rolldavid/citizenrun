@@ -4201,6 +4201,24 @@ describe('J-cleanup.retention', () => {
     const onNoRow = `chats/${newId()}/file`;
     await putObject(onNoRow);
 
+    // The value of a sign-in that ran out, and a piece of a tree that nobody names.
+    await getTestDb()
+      .insert(chatDeviceProofs)
+      .values({
+        sessionId: newId(),
+        accountId: userId,
+        value: randomBytes(32),
+        expiresAt: shift(now, -1),
+      });
+    await getTestDb()
+      .insert(chatTreePieces)
+      .values({
+        hash: randomBytes(48),
+        body: randomBytes(40),
+        bytes: 40,
+        createdAt: shift(now, -2 * DAY_MS),
+      });
+
     // A media trash folder dated eight days ago (N30).
     await putObject(`trash/${isoDay(shift(now, -8 * DAY_MS))}/og/office/${newId()}/x.png`);
 
@@ -4317,6 +4335,7 @@ describe('J-cleanup.retention', () => {
       'N41',
       'N42',
       'N43',
+      'N44',
       'N30',
     ]);
     captureLogs().clear();
