@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@citizenrun/shared';
+import { ERROR_STATUSES } from '@citizenrun/shared';
 import type { ErrorCode, MessageView, SharedItem } from '@citizenrun/shared';
 
 import { outgoingOf, shutOf } from '@/features/sealed';
@@ -116,7 +116,7 @@ export function contentsOf(
 
 /** The server's code, where the app has words for it. */
 export function refusalCode(code: string | null): ErrorCode | null {
-  return code !== null && Object.hasOwn(ERROR_CODES, code) ? (code as ErrorCode) : null;
+  return code !== null && Object.hasOwn(ERROR_STATUSES, code) ? (code as ErrorCode) : null;
 }
 
 /** Its page by its id: the name in the words is the sender's, and decides nothing. */

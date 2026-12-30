@@ -7,7 +7,7 @@ import {
 } from '../bundle/value-shapes.ts';
 import type { DerivedRule } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
-import { ERROR_CODES, FIELD_CODES } from '../errors.ts';
+import { ERROR_STATUSES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
 import { CHECK_CADENCES } from '../freshness/check-cadences.ts';
 import type { CheckCadence } from '../freshness/check-cadences.ts';
@@ -15,7 +15,7 @@ import type { CheckCadence } from '../freshness/check-cadences.ts';
 /** One field-level code of an `invalid_request` error (ErrorEnvelope). */
 export const FieldCodeSchema = z.enum(FIELD_CODES);
 
-const ERROR_CODE_LIST = Object.keys(ERROR_CODES) as [ErrorCode, ...ErrorCode[]]; // Object.keys loses the key type; ERROR_CODES is a non-empty `as const` object
+const ERROR_CODE_LIST = Object.keys(ERROR_STATUSES) as [ErrorCode, ...ErrorCode[]]; // Object.keys loses the key type; ERROR_STATUSES is a non-empty `as const` object
 
 /** A code of the error-code registry (L-error-registry). */
 export const ErrorCodeSchema = z.enum(ERROR_CODE_LIST);

@@ -1,4 +1,4 @@
-import { ERROR_CODES, NONCE_TTL_MS, size } from '@citizenrun/shared';
+import { ERROR_STATUSES, NONCE_TTL_MS, size } from '@citizenrun/shared';
 import type { ErrorCode, NonceResult, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
@@ -52,7 +52,7 @@ type ProvidersOptions = {
 const NO_PROVIDERS: ProviderAvailability = { apple: false, google: false };
 
 function isErrorCode(value: string): value is ErrorCode {
-  return Object.hasOwn(ERROR_CODES, value);
+  return Object.hasOwn(ERROR_STATUSES, value);
 }
 
 // PM-auth "Failure modes"; a reason the catalog of error codes does not hold yet reads as 'generic'.

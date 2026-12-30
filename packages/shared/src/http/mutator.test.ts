@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, ERROR_CODES, FIELD_CODES } from '../errors.ts';
+import { ApiError, ERROR_STATUSES, FIELD_CODES } from '../errors.ts';
 import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 import {
   acrossSessionsInit,
@@ -300,7 +300,7 @@ describe('apiFetch', () => {
 
 describe('envelopeParts', () => {
   it('reads every body as the schema of the envelope does', () => {
-    const codes = [...Object.keys(ERROR_CODES), 'none', 'toString', '', 7, null, undefined];
+    const codes = [...Object.keys(ERROR_STATUSES), 'none', 'toString', '', 7, null, undefined];
     const messages = ['', 'x', 'm'.repeat(200), 'm'.repeat(201), 7, null, undefined];
     const allFields = [
       {},

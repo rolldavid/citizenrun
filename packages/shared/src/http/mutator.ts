@@ -1,4 +1,4 @@
-import { ApiError, ERROR_CODES, FIELD_CODES } from '../errors.ts';
+import { ApiError, ERROR_STATUSES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode, FieldCode } from '../errors.ts';
 
 // Opt in independently of the binary version. Earlier clients cannot display a daily rate.
@@ -108,7 +108,7 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 function isErrorCode(value: unknown): value is ErrorCode {
-  return typeof value === 'string' && Object.hasOwn(ERROR_CODES, value);
+  return typeof value === 'string' && Object.hasOwn(ERROR_STATUSES, value);
 }
 
 function isFieldCodes(value: unknown): value is Readonly<Record<string, FieldCode>> {
