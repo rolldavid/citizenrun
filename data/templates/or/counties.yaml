@@ -31,7 +31,7 @@ government_types:
       - key: board-of-commissioners
         office_type: county-commission
         applies_to:
-          name_pattern: ^(Baker|Columbia|Coos|Curry|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Marion|Morrow|Polk|Tillamook|Wallowa|Wasco|Yamhill) County$
+          name_pattern: ^(Baker|Coos|Curry|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Morrow|Polk|Tillamook|Wallowa|Wasco) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'
@@ -69,12 +69,8 @@ government_types:
           citation: ORS 204.020(1)
         retention: null
         schedule: or_county_commission
-        track_set: or_county_partisan
-        partisan:
-          value: true
-          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
-          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.
-          citation: ORS 249.002(7)
+        track_set: or_county_charter
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -145,6 +141,132 @@ government_types:
           source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
           quote: (e) A county commissioner to succeed any commissioner whose term of office expires the following January.
           citation: ORS 204.005(1)(e)
+      - key: marion-county-board-of-commissioners
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Marion County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+            quote: (b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.
+            citation: ORS 203.240(1)(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+          quote: (b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.
+          citation: ORS 203.240(1)(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.
+          citation: ORS 204.010(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.
+          citation: ORS 204.020(1)
+        retention: null
+        schedule: or_county_commission
+        track_set: or_county_partisan
+        partisan:
+          value: true
+          source_url: https://www.co.marion.or.us/CO/elections/Results/Documents/20260519/Cumulative%20Results-6-3-2026%2005-03-50%20PM.pdf
+          quote: null
+          citation: Marion County Clerk, May 19, 2026 Cumulative Primary Results
+          note: Cumulative results of June 3, 2026 print Democratic and Republican county commissioner primary contests.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (e) A county commissioner to succeed any commissioner whose term of office expires the following January.
+          citation: ORS 204.005(1)(e)
+      - key: columbia-yamhill-board-of-commissioners
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Columbia|Yamhill) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+            quote: (b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.
+            citation: ORS 203.240(1)(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+          quote: (b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.
+          citation: ORS 203.240(1)(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.
+          citation: ORS 204.010(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.
+          citation: ORS 204.020(1)
+        retention: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://yamhillcounty.gov/DocumentCenter/View/5168/YCC-250-NONPARTISAN-NATURE-OF-OFFICE-OF-COMMISSIONER-PDF
+          quote: null
+          citation: Yamhill County Code 2.50.01; Columbia County May 19, 2026 County Offices Notice (ORS 249.088)
+          note: Columbia County and Yamhill County commissioner offices are nonpartisan by county code and certified primary summary.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (e) A county commissioner to succeed any commissioner whose term of office expires the following January.
+          citation: ORS 204.005(1)(e)
       - key: deschutes-county-board-of-commissioners
         office_type: county-commission
         applies_to:
@@ -185,13 +307,14 @@ government_types:
           quote: (1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.
           citation: ORS 204.020(1)
         retention: null
-        schedule: or_county_commission
-        track_set: or_county_partisan
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
         partisan:
-          value: true
-          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
-          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.
-          citation: ORS 249.002(7)
+          value: false
+          source_url: https://www.deschutescounty.gov/489/May-19-2026-Primary-Election
+          quote: null
+          citation: Deschutes County Clerk, May 19, 2026 Primary Election
+          note: Deschutes County Clerk lists county commissioner seats under Nonpartisan Positions.
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -550,7 +673,7 @@ government_types:
       - key: board-of-commissioners-local
         office_type: county-commission
         applies_to:
-          name_pattern: ^(Benton|Clackamas|Clatsop|Hood River|Jackson|Josephine|Lane|Umatilla|Washington) County$
+          name_pattern: ^(Benton|Clackamas|Clatsop|Hood River|Jackson|Josephine|Lane|Washington) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'
@@ -624,10 +747,47 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: county-court-commissioners
+      - key: umatilla-county-board-of-commissioners
         office_type: county-commission
         applies_to:
-          name_pattern: ^(Crook|Gilliam|Grant|Harney|Malheur|Sherman|Wheeler) County$
+          name_pattern: ^Umatilla County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://co.umatilla.or.us/departments/elections/primary-election
+          quote: null
+          citation: Umatilla County Charter; Umatilla County Elections Primary Election Notice
+          note: Umatilla County Clerk lists County Commissioner positions as Nonpartisan.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: malheur-county-court-commissioners
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Malheur County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Court, Commissioners'
@@ -668,9 +828,68 @@ government_types:
         track_set: or_county_partisan
         partisan:
           value: true
-          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
-          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.
-          citation: ORS 249.002(7)
+          source_url: https://www.malheurco.org/wp-content/uploads/Departments/CountyClerk/Nov-3-2026-General-Elect-Candidate-Filings-3.pdf
+          quote: null
+          citation: Malheur County Clerk, November 3, 2026 Candidate Filings
+          note: Malheur County candidate filings designate County Commissioner as a partisan office.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (e) A county commissioner to succeed any commissioner whose term of office expires the following January.
+          citation: ORS 204.005(1)(e)
+      - key: county-court-commissioners
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Crook|Gilliam|Grant|Harney|Sherman|Wheeler) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court, Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+            quote: Unless otherwise provided by county charter, a county court shall be the governing body and shall exercise general legislative authority over all matters of county concern and shall consist of the county judge and two county commissioners and a majority of those persons shall constitute a quorum.
+            citation: ORS 203.111
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors203.html
+          quote: Unless otherwise provided by county charter, a county court shall be the governing body and shall exercise general legislative authority over all matters of county concern and shall consist of the county judge and two county commissioners and a majority of those persons shall constitute a quorum.
+          citation: ORS 203.111
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.
+          citation: ORS 204.010(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors204.html
+          quote: (1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.
+          citation: ORS 204.020(1)
+        retention: null
+        schedule: or_county_commission
+        track_set: or_county_charter
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 3

@@ -598,7 +598,7 @@ export function joinOfficialPartyTable(
     }
     if (matches.length === 0) continue;
     counts.matched += 1;
-    if (target.officePartisan === false) {
+    if (target.officePartisan !== true) {
       counts.nonpartisan_skipped += 1;
       continue;
     }

@@ -36,6 +36,10 @@ import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { FILINGS_STAGE } from '../filings/state-files.ts';
 import { writeConflicts } from '../lib/conflicts.ts';
+import { loadPartisanByLaw } from '../lib/partisan-by-law.ts';
+import type { PartisanByLawFile } from '../lib/partisan-by-law.ts';
+import { enforcePartisanByLawOnDerivedHolders } from '../people/party.ts';
+import { derivePrecinctCommitteeNoWinnerSeats } from './derive/precinct-no-winner.ts';
 import {
   loadSpecialElections,
   loadVerifiedHolderChanges,
@@ -175,6 +179,8 @@ export type S10Deps = {
   readonly specialElections?: () => Promise<readonly SpecialElectionEntry[]>;
   /** Optional verified appointments, special winners, and vacancies (`data/verified-holder-changes.yaml`). */
   readonly verifiedHolderChanges?: () => Promise<readonly VerifiedHolderChangeEntry[]>;
+  /** Optional partisan-by-law table (`data/partisan-by-law.yaml`) for party-rule enforcement. */
+  readonly partisanByLaw?: () => Promise<PartisanByLawFile>;
 };
 
 const NATION = 'US';
@@ -1120,6 +1126,50 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         bump(counts, 'verified_holder_changes_applied', mergedChanges.appliedCount);
       }
 
+      // Enforce partisan-by-law rule across derived holder party facts and derived people:
+      // strip any party inferred for nonpartisan or unmarked offices (unless supported by an
+      // explicit official appointment proof) and log structured summary counts when any clear.
+      const partisanByLawFile = await (deps.partisanByLaw ?? loadPartisanByLaw)();
+      const jurisdictionsByKey = new Map(
+        jurisdictions.map((j) => [j.source_key, { name: j.name, kind: j.kind }]),
+      );
+      const templateKeysBySlug = new Map<string, string>();
+      for (const ref of officeRefs) {
+        if (ref.template_key !== null) templateKeysBySlug.set(ref.slug, ref.template_key);
+      }
+      const enforcedParty = enforcePartisanByLawOnDerivedHolders({
+        state,
+        today: ctx.today,
+        offices,
+        jurisdictions: jurisdictionsByKey,
+        templateKeysBySlug,
+        holders: [...preparedChanges.sourced, ...mergedChanges.officeholders],
+        people: mergedChanges.people,
+        partyFacts: holders.partyFacts,
+        partyFusionLines: holders.partyFusionLines,
+        partisanByLaw: partisanByLawFile,
+      });
+      if (enforcedParty.summary.total_cleared > 0) {
+        bump(counts, 'party_cleared_by_law', enforcedParty.summary.total_cleared);
+        ctx.log.info('derive.party_by_law_enforcement', {
+          state,
+          ...enforcedParty.summary,
+        });
+      }
+
+      // Derive precinct-committee "No one won this seat" rows for PA, WA, and OR (never "vacant").
+      const precinctNoWinner = derivePrecinctCommitteeNoWinnerSeats({
+        state,
+        today: ctx.today,
+        offices,
+        results: heldWinners.results,
+        currentHolders: [...preparedChanges.sourced, ...mergedChanges.officeholders],
+        resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
+      });
+      if (precinctNoWinner.count > 0) {
+        bump(counts, 'precinct_no_winner_seats', precinctNoWinner.count);
+      }
+
       // Exclude sourced holders vacated by winning a different incompatible office from
       // downstream not-running and term-limited evaluations.
       const vacatedSourcedKeys = new Set(holders.untilFacts.map((fact) => fact.key));
@@ -1130,7 +1180,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
 
       // Step 2: not running, over every current holder.
       const allPeople = new Map(people);
-      for (const person of mergedChanges.people) allPeople.set(person.source_key, person);
+      for (const person of enforcedParty.people) allPeople.set(person.source_key, person);
       const unflagged = new Map(
         filings.facts
           .filter((fact) => fact.table === 'officeholders' && fact.field === 'not_running')
@@ -1278,7 +1328,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       }
       for (const name of [...absent].sort()) counts[`input_absent:${name}`] = 1;
       const facts = sortFacts([
-        ...holders.partyFacts,
+        ...enforcedParty.partyFacts,
         ...holders.termEndFacts,
         ...holders.untilFacts,
         ...running.facts,
@@ -1297,7 +1347,15 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .join(' ')
         .slice(0, 2000);
       ctx.log.info('derive.state', { state, ...counts });
-      const seatStates = seatVacancies.seatStates.map((row) => SeatStateRowSchema.parse(row));
+      const seatStates = [...seatVacancies.seatStates, ...precinctNoWinner.seatStates]
+        .map((row) => SeatStateRowSchema.parse(row))
+        .sort(
+          (a, b) =>
+            byteOrder(a.office_key, b.office_key) ||
+            byteOrder(a.seat_label ?? '', b.seat_label ?? '') ||
+            byteOrder(a.state, b.state) ||
+            byteOrder(a.effective_on ?? '', b.effective_on ?? ''),
+        );
 
       // Shadow-mode office watch upsert and daily due-check generation (non-blocking, preserves
       // prior valid generation on error or failed invariant audit).
@@ -1375,7 +1433,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       }
 
       const files = [
-        await opts.out.writeRows(S10_DERIVE_FILES.people, mergedChanges.people),
+        await opts.out.writeRows(S10_DERIVE_FILES.people, enforcedParty.people),
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, mergedChanges.aliases),
         await opts.out.writeRows(S10_DERIVE_FILES.officeholders, mergedChanges.officeholders),
         await opts.out.writeRows(S10_DERIVE_FILES.elects, holders.elects),

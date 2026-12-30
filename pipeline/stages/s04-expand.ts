@@ -44,6 +44,8 @@ import type {
   PriorOfficeMeta,
   SlugRegistry,
 } from '../lib/slug.ts';
+import { applyPartisanByLawToOffices, loadPartisanByLaw } from '../lib/partisan-by-law.ts';
+import type { PartisanByLawFile } from '../lib/partisan-by-law.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
@@ -192,6 +194,7 @@ export class ExpandInputMissing extends Error {
 export type S04Deps = {
   readonly rulesFor: (state: string) => StateRules | null;
   readonly loadVerifiedBoardSizes?: () => Promise<VerifiedBoardSizesFile>;
+  readonly loadPartisanByLaw?: () => Promise<PartisanByLawFile>;
 };
 
 /**
@@ -1440,19 +1443,42 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         receipts,
         input,
       });
+      const finalOfficeRefs = withSlugTransfers(derived.output.officeRefs, slugTransfers);
+      const officesWithNoDate = withNoDateReasons(officesWithSeatsUp, {
+        state,
+        rules,
+        refs: derived.output.officeRefs,
+        elections: mergedElections,
+        heldCycles: derived.heldCycles,
+        today: ctx.today,
+        now: ctx.now,
+        newestRetrievedOn: fixtures.newestRetrievedOn,
+      });
+      const partisanFile = await (deps.loadPartisanByLaw ?? loadPartisanByLaw)();
+      const templateKeysBySlug = new Map<string, string>();
+      for (const ref of finalOfficeRefs) {
+        if (ref.template_key !== null) templateKeysBySlug.set(ref.slug, ref.template_key);
+      }
+      const partisanApplied = applyPartisanByLawToOffices({
+        offices: officesWithNoDate,
+        jurisdictions: derived.output.jurisdictions,
+        templateKeysBySlug,
+        state,
+        today: ctx.today,
+        checkedAt: ctx.now.toISOString(),
+        file: partisanFile,
+      });
+      if (partisanApplied.filled > 0 || partisanApplied.overridden > 0) {
+        ctx.log.info('expand.partisan_by_law', {
+          state,
+          filled: partisanApplied.filled,
+          overridden: partisanApplied.overridden,
+        });
+      }
       const final = {
         ...derived.output,
-        offices: withNoDateReasons(officesWithSeatsUp, {
-          state,
-          rules,
-          refs: derived.output.officeRefs,
-          elections: mergedElections,
-          heldCycles: derived.heldCycles,
-          today: ctx.today,
-          now: ctx.now,
-          newestRetrievedOn: fixtures.newestRetrievedOn,
-        }),
-        officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
+        offices: partisanApplied.offices,
+        officeRefs: finalOfficeRefs,
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };
       const conflicts = acceptedConflicts(final.conflicts);
