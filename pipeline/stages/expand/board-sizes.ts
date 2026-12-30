@@ -825,6 +825,99 @@ export function findBoardSizeSourceStateMismatches(
   return mismatches;
 }
 
+/** Template seat-arrangement vocabulary (`at_large` / `by_district` / `mixed`). */
+export type TemplateArrangement = 'at_large' | 'by_district' | 'mixed';
+/** Verified board-size file arrangement vocabulary (`at_large` / `district` / `mixed`). */
+export type VerifiedBoardArrangement = 'at_large' | 'district' | 'mixed';
+
+/** Note attached to by-district seats that currently stand on the whole body lacking a GIS line. */
+export const BY_DISTRICT_NO_LINE_NOTE = 'Elected by district, the line is not known yet';
+
+/**
+ * True when an Oklahoma municipal city-council entry may use wards solely as candidate residency
+ * districts while all voters of the municipality elect the council at large.
+ */
+export function isOklahomaMunicipalResidencyWard(input: {
+  readonly state: string;
+  readonly officeTypeId: string;
+  readonly unitKey?: string | undefined;
+  readonly wholeUnitVoters?: ReadonlySet<string> | undefined;
+}): boolean {
+  if (input.state !== 'OK' || input.officeTypeId !== 'city-council') {
+    return false;
+  }
+  if (input.wholeUnitVoters === undefined || input.unitKey === undefined) {
+    return false;
+  }
+  return input.wholeUnitVoters.has(`${input.unitKey}|${input.officeTypeId}`);
+}
+
+/**
+ * Bridges `data/verified-board-sizes.yaml`'s arrangement vocabulary (`at_large` / `district` /
+ * `mixed`) into the template vocabulary (`at_large` / `by_district` / `mixed`), respecting the
+ * Oklahoma municipal residency-ward caveat (when an Oklahoma city council's wards govern residency
+ * only and all city voters elect the seat, the electorate arrangement resolves to `at_large`).
+ */
+export function normalizeBoardArrangement(
+  arrangement: VerifiedBoardArrangement | undefined,
+  opts: {
+    readonly state?: string | undefined;
+    readonly officeTypeId?: string | undefined;
+    readonly unitKey?: string | undefined;
+    readonly wholeUnitVoters?: ReadonlySet<string> | undefined;
+  } = {},
+): TemplateArrangement | null {
+  if (arrangement === undefined) return null;
+  if (
+    (arrangement === 'district' || arrangement === 'mixed') &&
+    opts.state !== undefined &&
+    opts.officeTypeId !== undefined &&
+    isOklahomaMunicipalResidencyWard({
+      state: opts.state,
+      officeTypeId: opts.officeTypeId,
+      unitKey: opts.unitKey,
+      wholeUnitVoters: opts.wholeUnitVoters,
+    })
+  ) {
+    return 'at_large';
+  }
+  return arrangement === 'district' ? 'by_district' : arrangement;
+}
+
+/** True when a district key represents an explicit sub-district / ward GIS boundary line. */
+export function hasSubDistrictGisLine(districtKey: string): boolean {
+  return (
+    districtKey.startsWith('ward:') ||
+    districtKey.startsWith('tiger:cd:') ||
+    districtKey.startsWith('tiger:sldu:') ||
+    districtKey.startsWith('tiger:sldl:') ||
+    districtKey.startsWith('vtd:')
+  );
+}
+
+/** A board marked `by_district` (or `mixed`) that lacks a GIS sub-district line and needs line search. */
+export interface BoundarySearchBoard {
+  readonly state: string;
+  readonly unitKey: string;
+  readonly officeSlug: string;
+  readonly officeTypeId: string;
+  readonly seats: number;
+  readonly arrangement: 'by_district' | 'mixed';
+  readonly note: string;
+  /** True for Oklahoma municipal councils whose wards should be checked for residency-only voting. */
+  readonly oklahomaResidencyWardCaveat: boolean;
+}
+
+/** Four-way district-line coverage breakdown whose four counts always sum to `totalSeats`. */
+export interface DistrictLineCoverageBreakdown {
+  readonly totalSeats: number;
+  readonly seatsWithLine: number;
+  readonly provenAtLarge: number;
+  readonly byDistrictWithoutLine: number;
+  readonly arrangementUnknown: number;
+  readonly boundarySearchBoards: readonly BoundarySearchBoard[];
+}
+
 export type ApplyVerifiedBoardSizesInput = {
   readonly data: StateVerifiedBoardSizes;
   readonly offices: readonly BOffice[];
@@ -837,6 +930,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
   /** State template output used to restore cited `term_years` when graduating placeholder offices. */
   readonly template?: TemplateOutput | undefined;
+  /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
+  readonly wholeUnitVoters?: ReadonlySet<string> | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -851,6 +946,10 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly skippedMayorOverlap: number;
   readonly skippedBoardChosenMayor: number;
   readonly skippedInvalid: number;
+  /** Offices whose verified `arrangement` was bridged into template vocabulary on `OfficeRefRow`. */
+  readonly arrangementWired: number;
+  /** Boards marked `by_district` or `mixed` currently lacking a sub-district GIS line. */
+  readonly byDistrictBoundarySearch: readonly BoundarySearchBoard[];
 };
 
 type RefPatch = {
@@ -861,6 +960,9 @@ type RefPatch = {
   readonly schedule?: string;
   readonly track_set?: string;
   readonly term_years?: number;
+  readonly seat_arrangement?: TemplateArrangement;
+  readonly needs_boundary_search?: boolean;
+  readonly district_line_note?: string;
 };
 
 /**
@@ -947,6 +1049,8 @@ export function applyVerifiedBoardSizes(
       skippedMayorOverlap: 0,
       skippedBoardChosenMayor: 0,
       skippedInvalid: 0,
+      arrangementWired: 0,
+      byDistrictBoundarySearch: [],
     };
   }
 
@@ -990,6 +1094,45 @@ export function applyVerifiedBoardSizes(
   let skippedMayorOverlap = 0;
   let skippedBoardChosenMayor = 0;
   let skippedInvalid = 0;
+  let arrangementWired = 0;
+  const byDistrictBoundarySearch: BoundarySearchBoard[] = [];
+
+  const buildArrangementPatch = (
+    entry: VerifiedBoardSizeEntry,
+    office: BOffice,
+    effectiveSeats: number,
+  ): Pick<RefPatch, 'seat_arrangement' | 'needs_boundary_search' | 'district_line_note'> => {
+    const bridged = normalizeBoardArrangement(entry.arrangement, {
+      state: entry.state,
+      officeTypeId: office.office_type_id,
+      unitKey: office.jurisdiction_key,
+      wholeUnitVoters: input.wholeUnitVoters,
+    });
+    if (bridged === null) return {};
+    arrangementWired += 1;
+    const needsSearch =
+      (bridged === 'by_district' || bridged === 'mixed') &&
+      !hasSubDistrictGisLine(office.district_key);
+    if (needsSearch) {
+      byDistrictBoundarySearch.push({
+        state: entry.state,
+        unitKey: office.jurisdiction_key,
+        officeSlug: office.slug,
+        officeTypeId: office.office_type_id,
+        seats: effectiveSeats,
+        arrangement: bridged,
+        note: BY_DISTRICT_NO_LINE_NOTE,
+        oklahomaResidencyWardCaveat:
+          entry.state === 'OK' && office.office_type_id === 'city-council',
+      });
+    }
+    return {
+      seat_arrangement: bridged,
+      ...(needsSearch
+        ? { needs_boundary_search: true, district_line_note: BY_DISTRICT_NO_LINE_NOTE }
+        : {}),
+    };
+  };
 
   for (const office of input.offices) {
     const unsized =
@@ -1108,6 +1251,7 @@ export function applyVerifiedBoardSizes(
           seats: next.seats,
           body_size: next.body_size,
           clearSeatCountKnown: true,
+          ...buildArrangementPatch(templateEntry, next, next.seats),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -1260,6 +1404,7 @@ export function applyVerifiedBoardSizes(
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
           ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
+          ...buildArrangementPatch(entry, next, next.seats),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -1310,6 +1455,7 @@ export function applyVerifiedBoardSizes(
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
           ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...buildArrangementPatch(entry, next, next.seats),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -1317,10 +1463,16 @@ export function applyVerifiedBoardSizes(
         continue;
       }
     }
+    if (entry.arrangement !== undefined && !refPatchBySlug.has(office.slug)) {
+      const arrangementPatch = buildArrangementPatch(entry, office, office.seats);
+      if (arrangementPatch.seat_arrangement !== undefined) {
+        refPatchBySlug.set(office.slug, arrangementPatch);
+      }
+    }
     nextOffices.push(office);
   }
 
-  if (sized === 0 && planned === 0 && removedSlugs.size === 0) {
+  if (sized === 0 && planned === 0 && removedSlugs.size === 0 && arrangementWired === 0) {
     return {
       offices: input.offices,
       officeRefs: input.officeRefs,
@@ -1333,6 +1485,8 @@ export function applyVerifiedBoardSizes(
       skippedMayorOverlap,
       skippedBoardChosenMayor,
       skippedInvalid,
+      arrangementWired: 0,
+      byDistrictBoundarySearch: [],
     };
   }
 
@@ -1360,6 +1514,13 @@ export function applyVerifiedBoardSizes(
       ...(patch.schedule !== undefined ? { schedule: patch.schedule } : {}),
       ...(patch.track_set !== undefined ? { track_set: patch.track_set } : {}),
       ...(patch.term_years !== undefined ? { term_years: patch.term_years } : {}),
+      ...(patch.seat_arrangement !== undefined ? { seat_arrangement: patch.seat_arrangement } : {}),
+      ...(patch.needs_boundary_search !== undefined
+        ? { needs_boundary_search: patch.needs_boundary_search }
+        : {}),
+      ...(patch.district_line_note !== undefined
+        ? { district_line_note: patch.district_line_note }
+        : {}),
       ...(ref.template_seats !== null && patch.seats !== undefined
         ? { template_seats: patch.seats }
         : {}),
@@ -1389,5 +1550,106 @@ export function applyVerifiedBoardSizes(
     skippedMayorOverlap,
     skippedBoardChosenMayor,
     skippedInvalid,
+    arrangementWired,
+    byDistrictBoundarySearch,
+  };
+}
+
+/**
+ * Computes the four-way district-line coverage breakdown across a state's offices:
+ * - `seatsWithLine`: seats backed by a sub-district GIS line or exact single-seat whole-unit line
+ * - `provenAtLarge`: multi-seat boards proven `at_large` on an exact whole-unit boundary
+ * - `byDistrictWithoutLine`: seats marked `by_district` / `mixed` (or `parent_fallback`) lacking a GIS line
+ * - `arrangementUnknown`: remaining seats whose electorate line or arrangement is not known yet
+ *
+ * The four counts always sum strictly to `totalSeats`.
+ */
+export function computeDistrictLineCoverage(input: {
+  readonly state: string;
+  readonly offices: readonly BOffice[];
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly districtQualityByKey?: ReadonlyMap<
+    string,
+    'exact' | 'parent_fallback' | 'county_approx'
+  >;
+  readonly wholeUnitVoters?: ReadonlySet<string>;
+}): DistrictLineCoverageBreakdown {
+  const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
+  let totalSeats = 0;
+  let seatsWithLine = 0;
+  let provenAtLarge = 0;
+  let byDistrictWithoutLine = 0;
+  let arrangementUnknown = 0;
+  const boundarySearchBoards: BoundarySearchBoard[] = [];
+
+  for (const office of input.offices) {
+    const seats = office.seats;
+    totalSeats += seats;
+    const ref = refBySlug.get(office.slug);
+    const quality = input.districtQualityByKey?.get(office.district_key);
+    const isSubLine = hasSubDistrictGisLine(office.district_key);
+    const isParentFallback = office.district_key.startsWith('parent_fallback:');
+    const isApprox =
+      office.district_key.startsWith('county_approx:') || quality === 'county_approx';
+    const isWholeUnitExact =
+      !isParentFallback && !isApprox && (quality === undefined || quality === 'exact');
+    const wholeUnitOverride =
+      input.wholeUnitVoters?.has(`${office.jurisdiction_key}|${office.office_type_id}`) ?? false;
+
+    const arrangement = ref?.seat_arrangement;
+    const needsBoundarySearch =
+      ref?.needs_boundary_search === true ||
+      ((arrangement === 'by_district' || arrangement === 'mixed') &&
+        !isSubLine &&
+        !wholeUnitOverride) ||
+      (isParentFallback && !wholeUnitOverride);
+
+    if (isSubLine) {
+      seatsWithLine += seats;
+      continue;
+    }
+
+    if (needsBoundarySearch) {
+      byDistrictWithoutLine += seats;
+      boundarySearchBoards.push({
+        state: input.state,
+        unitKey: office.jurisdiction_key,
+        officeSlug: office.slug,
+        officeTypeId: office.office_type_id,
+        seats,
+        arrangement: arrangement === 'mixed' ? 'mixed' : 'by_district',
+        note: ref?.district_line_note ?? BY_DISTRICT_NO_LINE_NOTE,
+        oklahomaResidencyWardCaveat:
+          input.state === 'OK' && office.office_type_id === 'city-council',
+      });
+      continue;
+    }
+
+    if ((arrangement === 'at_large' || wholeUnitOverride) && isWholeUnitExact) {
+      provenAtLarge += seats;
+      continue;
+    }
+
+    const singleSeatWholeUnit =
+      seats === 1 &&
+      (office.body_size === null || office.body_size === 1) &&
+      office.seat_count_known !== false &&
+      office.seats_known !== false &&
+      !office.placeholder;
+    if (singleSeatWholeUnit && isWholeUnitExact) {
+      seatsWithLine += seats;
+      continue;
+    }
+
+    arrangementUnknown += seats;
+  }
+
+  return {
+    totalSeats,
+    seatsWithLine,
+    provenAtLarge,
+    byDistrictWithoutLine,
+    arrangementUnknown,
+    boundarySearchBoards,
   };
 }

@@ -69,7 +69,8 @@ export async function fetchTable(
   const now = ctx.run.now;
   const day = now.toISOString().slice(0, 10);
   const hhmmss = now.toISOString().slice(11, 19).replaceAll(':', '');
-  const bodyKey = bucketKeys.rawFilings(config.state, day, config.source, hhmmss, config.format);
+  const extension = config.format === 'free_list' ? 'txt' : config.format;
+  const bodyKey = bucketKeys.rawFilings(config.state, day, config.source, hhmmss, extension);
   assertHostAvailable(ctx.run, url);
   const result = await fetcher.download(
     {
