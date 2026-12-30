@@ -151,9 +151,7 @@ describe('SettingsPrivacyScreenView', () => {
     ]) {
       draw({ ...vm, data: { ...vm.data, onSetPersonalize } });
       const control = screen.getByTestId('settings.privacy-personalize');
-      expect(control.textContent).toContain(
-        'Off: what you did in the feed before it closed does not train our models.',
-      );
+      expect(control.textContent).toContain('Off: it does not train our models.');
       fireEvent.click(control);
       expect(control.getAttribute('aria-checked')).toBe(String(vm.data.me.personalize));
     }
