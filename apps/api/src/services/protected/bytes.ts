@@ -74,6 +74,11 @@ export async function startIn(
   body: ProtectedStartBody,
   now: Date,
 ): Promise<StartIn> {
+  // A new group has the epoch 0, and 1 once it has brought others in. Any other number is made up, and
+  // everybody in the chat would have to live with it.
+  if (body.epoch !== (body.invitation === null ? 0 : 1)) {
+    throw refused('epoch_over', now);
+  }
   const invitation = await invitationIn(tx, deps, body.invitation, now);
   return { ...body, invitation, text: body.text === null ? null : textIn(body.text) };
 }

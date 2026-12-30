@@ -262,6 +262,7 @@ export const chatQueues = pgTable(
       'chat_queues_places_check',
       sql`${table.period} >= 1 and ${table.epoch} >= 0 and ${table.endedChange} between 0 and ${table.endedPlace} and ${table.endedPlace} <= ${table.headPlace}`,
     ),
+    check('chat_queues_epoch_check', sql`${table.epoch} <= 2147483647`),
     uniqueIndex('chat_queues_conversation')
       .on(table.conversationId)
       .where(sql`${table.conversationId} is not null`),
@@ -304,6 +305,10 @@ export const chatEnvelopes = pgTable(
       foreignColumns: [chatQueues.id],
     }).onDelete('cascade'),
     primaryKey({ name: 'chat_envelopes_pkey', columns: [table.queueId, table.place] }),
+    check(
+      'chat_envelopes_epoch_check',
+      sql`${table.period} >= 1 and ${table.epoch} between 0 and 2147483647`,
+    ),
     check('chat_envelopes_kind_check', sql`${table.kind} in ('text', 'change', 'start')`),
     check(
       'chat_envelopes_text_check',
