@@ -255,12 +255,16 @@ function miUniqueUnit(
   reportingCountyKey: string | null = null,
 ): ContestJurisdiction | null {
   let base = normaliseOfficeText(rawName).trim();
-  base = base.replace(/^(?:charter\s+township|township|city|village)\s+of\s+/u, '').trim();
+  const rawBase = base.replace(/^(?:charter\s+township|township|city|village)\s+of\s+/u, '').trim();
+  base = rawBase;
   for (const suffix of suffixes) {
     base = base.replace(new RegExp(`\\s+${suffix}$`, 'u'), '').trim();
   }
-  if (base === '') return null;
-  const variants = new Set<string>([base, ...suffixes.map((s) => `${base} ${s}`)]);
+  if (base === '' && rawBase === '') return null;
+  const variants = new Set<string>([
+    ...(rawBase === '' ? [] : [rawBase, ...suffixes.map((s) => `${rawBase} ${s}`)]),
+    ...(base === '' ? [] : [base, ...suffixes.map((s) => `${base} ${s}`)]),
+  ]);
   let found = parse.jurisdictions.filter(
     (unit) => unit.kind === kind && variants.has(normaliseOfficeText(unit.name)),
   );
@@ -496,7 +500,7 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
   // Reversed: "VILLAGE TRUSTEE FOR VILLAGE OF SHELBY", "MAYOR CITY OF ALPENA", "COUNCIL MEMBER CITY OF CADILLAC"
   // Dash-separated (Detroit municipal summary): "Mayor - City of Detroit", "City Council - Detroit District 1"
   const muniForward =
-    /^(?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village)) (?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: .+)?)$/u.exec(
+    /^(?:(?:city|village) of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+?) (?:city|village)) (?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: .+)?)$/u.exec(
       stripped,
     );
   if (muniForward !== null) {
@@ -507,7 +511,7 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   const muniReversed =
-    /^(?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: (?:at[- ]large|(?:ward|district) \d{1,2}))?)(?: for)? (?:(?:city|village) of (?<unit1>[a-z .'-]+?)|(?<unit2>[a-z .'-]+?) (?:city|village))$/u.exec(
+    /^(?<rest>(?:(?:city|village) )?(?:mayor|village president|president|council(?: ?member| ?person)?|commission(?:er)?|trustees?|clerk|treasurer)(?: (?:at[- ]large|(?:ward|district) \d{1,2}))?)(?:,)?(?: for)? (?:(?:city|village) of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+?) (?:city|village))$/u.exec(
       stripped,
     );
   if (muniReversed !== null) {

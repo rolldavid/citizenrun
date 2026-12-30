@@ -10,7 +10,14 @@ const t = englishT();
 const text = (noDate: Partial<NoDate>, kind: Kind = 'township', name = 'Wren town') =>
   noDateText(
     {
-      noDate: { reason: 'set_locally', from: null, to: null, ...noDate },
+      noDate: {
+        reason: 'set_locally',
+        from: null,
+        to: null,
+        dates: null,
+        filingWindows: null,
+        ...noDate,
+      },
       jurisdiction: { kind, name },
     },
     t,
@@ -37,6 +44,31 @@ describe('why the next election has no date', () => {
     expect(window('05-22', '09-08')).toBe(
       'Yearly election, usually between May 22 and September 8',
     );
+  });
+
+  it('lists all statutory uniform election days and filing windows, never one day as sure', () => {
+    const tx = text(
+      {
+        reason: 'statutory_days',
+        dates: ['2027-05-01', '2027-11-02'],
+        filingWindows: [
+          { electionDate: '2027-05-01', opensOn: '2027-01-13', closesOn: '2027-02-12' },
+          { electionDate: '2027-11-02', opensOn: '2027-07-17', closesOn: '2027-08-16' },
+        ],
+      },
+      'city',
+      'Oakwood',
+    );
+    expect(tx).toBe(
+      'One of these legal election days: May 1, 2027 or November 2, 2027 (filing: January 13 to February 12, 2027 or July 17 to August 16, 2027)',
+    );
+    expect(tx).not.toMatch(/\bno (?:next )?election|scheduled|planned|don't know|not known/i);
+
+    const sd = text({ reason: 'statutory_days', dates: ['2027-06-08', '2027-11-02'] }, 'city');
+    expect(sd).toBe('One of these legal election days: June 8, 2027 or November 2, 2027');
+
+    const vt = text({ reason: 'statutory_days', dates: ['2027-01-11'] }, 'special_district');
+    expect(vt).toBe('Legal election day: January 11, 2027, unless changed locally');
   });
 
   it('says nothing where the year, or a part of the board, is not known', () => {

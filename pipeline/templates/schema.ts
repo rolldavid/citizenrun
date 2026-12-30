@@ -6,8 +6,11 @@ import {
   PartySchema,
   RefIdSchema,
   SafeUrlSchema,
+  TemplateElectorateSchema,
+  normalizeOfficeElectorate,
   text,
 } from '@citizenrun/shared';
+import type { TemplateElectorate, WireElectorate } from '@citizenrun/shared';
 import { z } from 'zod';
 
 export const TEMPLATE_SCHEMA_VERSION = 1;
@@ -396,6 +399,10 @@ export const OfficeEntrySchema = z.strictObject({
   per_precinct: z
     .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
     .optional(),
+  // Optional statutory electorate override when a specific board's voters are narrower than its
+  // office_type default (for example landowners, water users, members, or farmers). Absent:
+  // inherits the office type's electorate, defaulting to general_voters.
+  electorate: cited(TemplateElectorateSchema).optional(),
   // How the entry's seats are filled where the party block's `selection` is not true of them: its
   // own cited way or its own proof, or null where no source says how they are filled. Only on an
   // entry of a party committee with offices; `primary_ballot` only where the block's is. Absent:
@@ -591,3 +598,17 @@ export type SingleTermStartRule = z.infer<typeof SingleTermStartRuleSchema>;
 export type PerSeatTermStartRule = z.infer<typeof PerSeatTermStartRuleSchema>;
 export type TermStartRule = z.infer<typeof TermStartRuleSchema>;
 export type Retention = NonNullable<z.infer<typeof RetentionSchema>>;
+
+/**
+ * Resolves the effective electorate for a template office entry, falling back to its office type's
+ * electorate and ultimately `general_voters` when omitted.
+ */
+export function effectiveOfficeElectorate(
+  entry: Pick<OfficeEntry, 'electorate'>,
+  officeTypeElectorate?: TemplateElectorate | WireElectorate | null,
+): TemplateElectorate {
+  if (entry.electorate !== undefined) {
+    return entry.electorate.value;
+  }
+  return normalizeOfficeElectorate(officeTypeElectorate);
+}

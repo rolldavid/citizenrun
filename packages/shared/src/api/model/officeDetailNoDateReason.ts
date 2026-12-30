@@ -8,6 +8,7 @@ export type OfficeDetailNoDateReason =
 export const OfficeDetailNoDateReason = {
   set_locally: 'set_locally',
   window: 'window',
+  statutory_days: 'statutory_days',
   year_unknown: 'year_unknown',
   part_unknown: 'part_unknown',
 } as const;

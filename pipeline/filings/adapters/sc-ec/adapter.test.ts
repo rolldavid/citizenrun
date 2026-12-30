@@ -4,6 +4,7 @@ import { AllowedFilingRowSchema, CandidacyStatusFromFilingSchema } from '@citize
 import { parse as parseCsv } from 'csv-parse/sync';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../../env.ts';
+import { loadSpecialElections } from '../../../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../../lib/fetch/test-fakes.ts';
 import type { Scripted } from '../../../lib/fetch/test-fakes.ts';
 import type { TransportRequest } from '../../../lib/fetch/transport.ts';
@@ -23,6 +24,7 @@ import {
   SC_EC_TABLE_COLUMNS,
   combineScList,
   parseScList,
+  reconcileScSpecialElections,
   scCountyOf,
   scDistrictText,
   scEc,
@@ -623,5 +625,31 @@ describe('the South Carolina adapter', () => {
       conditional: false,
       coversLocalOffices: false,
     });
+  });
+
+  it('reconciles the four SC 2027 special primaries and Pageland District 1 against data/special-elections.yaml and flags an unrecorded Primary', async () => {
+    const entries = await loadSpecialElections();
+    const feed = [
+      { id: '22787', date: '2027-01-26', name: 'Berkeley Co Council Dist 2 Primary' },
+      { id: '22781', date: '2027-01-26', name: 'Saluda County Council Dist 2 Primary' },
+      { id: '22791', date: '2027-01-26', name: 'State Senate District 31 Primary' },
+      { id: '22808', date: '2027-02-02', name: 'State Senate District 10 Primary' },
+      { id: '22917', date: '2027-04-06', name: 'Pageland Town Council Dist 1 Spec Elect' },
+      { id: '22789', date: '2027-01-26', name: 'Belton Precinct Zoning Referendum' },
+    ];
+    const clean = reconcileScSpecialElections(feed, entries);
+    expect(clean.missingElectionIds).toEqual([]);
+    expect(clean.missingPrimaryDates).toEqual([]);
+
+    // Adding a feed Primary election that is absent from data/special-elections.yaml must fail reconciliation.
+    const withUnrecorded = reconcileScSpecialElections(
+      [
+        ...feed,
+        { id: '22999', date: '2027-02-16', name: 'Synthetic County Council Dist 4 Primary' },
+      ],
+      entries,
+    );
+    expect(withUnrecorded.missingElectionIds.map((e) => e.id)).toEqual(['22999']);
+    expect(withUnrecorded.missingPrimaryDates.map((e) => e.election.id)).toEqual(['22999']);
   });
 });

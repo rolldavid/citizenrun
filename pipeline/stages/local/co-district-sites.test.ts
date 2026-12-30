@@ -917,4 +917,104 @@ describe('Colorado saved real-page fixtures (PII-redacted with sidecar verificat
       }
     }
   });
+
+  it('reads Colorado front-page statutory disclosures across table, inline, and Nos. 1-8 range forms and probes /board-members first on vendor hosts', () => {
+    // 42 newly added verified boards present, stale Serratoga Falls excluded.
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:250148')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:252322')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:247796')).toBe(true);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:222517' && r.seats === 7)).toBe(
+      true,
+    );
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:218065')).toBe(false);
+    expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:218066')).toBe(false);
+
+    // Direct /board-members path probed first on Streamline and Rural Water Impact hosts.
+    expect(
+      discoverBoardLinks(
+        '<html><body><a href="/about-us">About Us</a></body></html>',
+        'https://examplemd.specialdistrict.net/',
+      )[0],
+    ).toBe('https://examplemd.specialdistrict.net/board-members');
+
+    // Front-page "Nos. 1-8 - Name, post, term expires May 2029" lines bind matching district numbers only.
+    const rangeHtml = `
+      <html>
+        <head><title>Adams Crossing Metropolitan Districts Nos. 1-8</title></head>
+        <body>
+          <main>
+            <h1>Adams Crossing Metropolitan Districts Nos. 1-8</h1>
+            <h2>Board of Directors</h2>
+            <p>Nos. 1-8 - Jordan Avery, President, term expires May 2029</p>
+            <p>Nos. 1-8 - Morgan Ellis, Treasurer, term expires May 2027</p>
+            <p>Nos. 1-8 - Vacant, term expires May 2029</p>
+            <p>Nos. 1-8 - Vacant, term expires May 2027</p>
+            <p>Nos. 1-8 - Vacant, term expires May 2029</p>
+            <p>Adams County, Colorado</p>
+          </main>
+        </body>
+      </html>
+    `;
+    const district3 = makeEntry({
+      censusKey: 'census:247798',
+      district: 'Adams Crossing Metropolitan District #3',
+      county: 'Adams',
+      url: 'https://adamscrossingmd.com/',
+    });
+    const parsedRange = parseCoDistrictSitePage(rangeHtml, district3, DAY, 5);
+    expect(parsedRange.kind).toBe('ok');
+    if (parsedRange.kind === 'ok') {
+      expect(parsedRange.data.members.map((m) => [m.name, m.termEnd])).toEqual([
+        ['Jordan Avery', '2029-05-08'],
+        ['Morgan Ellis', '2027-05-04'],
+      ]);
+      expect(parsedRange.data.vacancies).toBe(3);
+    }
+
+    // Separate tables on one shared front page (District 1 vs District 2).
+    const multiTableHtml = `
+      <html>
+        <head><title>Saddlehorn Ranch Metropolitan Districts Nos. 1-3</title></head>
+        <body>
+          <main>
+            <h1>Saddlehorn Ranch Metropolitan Districts Nos. 1-3</h1>
+            <h2>District No. 1 Board of Directors</h2>
+            <table>
+              <tr><th>Director Name</th><th>Position</th><th>Term</th></tr>
+              <tr><td>Robin Harper</td><td>President</td><td>May 2029</td></tr>
+              <tr><td>Vacant</td><td>Director</td><td>May 2027</td></tr>
+            </table>
+            <h2>District No. 2 Board of Directors</h2>
+            <table>
+              <tr><th>Director Name</th><th>Position</th><th>Term</th></tr>
+              <tr><td>Casey Quinn</td><td>President</td><td>May 2029</td></tr>
+              <tr><td>Drew Parker</td><td>Treasurer</td><td>May 2027</td></tr>
+            </table>
+            <p>El Paso County, Colorado</p>
+          </main>
+        </body>
+      </html>
+    `;
+    const d1 = makeEntry({
+      censusKey: 'census:250148',
+      district: 'Saddlehorn Ranch Metropolitan District No. 1',
+      county: 'El Paso',
+      url: 'https://saddlehornranchmd.colorado.gov/',
+    });
+    const d2 = makeEntry({
+      censusKey: 'census:250149',
+      district: 'Saddlehorn Ranch Metropolitan District No. 2',
+      county: 'El Paso',
+      url: 'https://saddlehornranchmd.colorado.gov/',
+    });
+    const res1 = parseCoDistrictSitePage(multiTableHtml, d1, DAY, 5);
+    const res2 = parseCoDistrictSitePage(multiTableHtml, d2, DAY, 5);
+    expect(res1.kind).toBe('ok');
+    expect(res2.kind).toBe('ok');
+    if (res1.kind === 'ok' && res2.kind === 'ok') {
+      expect(res1.data.members.map((m) => m.name)).toEqual(['Robin Harper']);
+      expect(res1.data.vacancies).toBe(1);
+      expect(res2.data.members.map((m) => m.name)).toEqual(['Casey Quinn', 'Drew Parker']);
+    }
+  });
 });

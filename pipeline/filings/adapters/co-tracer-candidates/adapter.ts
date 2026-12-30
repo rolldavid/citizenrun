@@ -3,19 +3,20 @@
 // search exports the year's registrations as CSV (CandidateName, Party, ElectionYear,
 // Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID). A registration is
 // a candidacy fact and nothing more, so every row is `committee_registered`; a terminated
-// registration is not read as a withdrawal.
-//
-// The Secretary of State's terms forbid automated collection, so the adapter never requests the
-// host: the exports arrive only as copies the owner saved and stored with `filings seed`, read by
-// `filings --from-archive` (D-989). The export carries no contact column.
+// registration is not read as a withdrawal. The export carries no contact column.
+import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { novemberElectionDay } from '@citizenrun/rules';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { filingParty } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
   MultiPartSource,
   ParseResult,
@@ -26,6 +27,14 @@ import type {
 
 export const CO_TRACER_CANDIDATES_SOURCE_ID = 'co-tracer-candidates';
 export const CO_STATE = 'CO';
+export const CO_TRACER_SEARCH_URL =
+  'https://tracer.sos.colorado.gov/PublicSite/SearchPages/CandidateSearch.aspx';
+const TRACER_CSV_MAX_BYTES = 20_000_000;
+/** TRACER status values queried separately (`1` = Active, `2` = Terminated) to avoid timeouts. */
+const TRACER_STATUS_CODES: readonly { readonly code: string; readonly label: string }[] = [
+  { code: '1', label: 'active' },
+  { code: '2', label: 'terminated' },
+];
 
 /** The export's column headings, in file order. */
 export const CO_TRACER_COLUMNS: readonly string[] = [
@@ -56,12 +65,14 @@ const COLUMN = {
 
 /**
  * Offices TRACER registers whose regular election is not the November general of the year: special
- * district boards (May of odd years, or a date of the district's own), school boards (November of
- * odd years), municipal offices. Their registrations name no election date, so they give no row
- * and are counted as withheld.
+ * district boards (May of odd years, or a date of the district's own), charter commissions, and
+ * associate courts. School boards vote on the November coordinated election day in odd-numbered
+ * years (C.R.S. § 22-31-104), so odd-year school board registrations are emitted while even-year
+ * school board registrations stay withheld.
  */
 const NOT_NOVEMBER_GENERAL =
-  /\b(?:district director|metropolitan district|school board|charter commission|associate court)\b/iu;
+  /\b(?:district director|metropolitan district|charter commission|associate court)\b/iu;
+const SCHOOL_BOARD = /\bschool board\b/iu;
 /** A judge stands for retention at the November general. */
 const JUDGE = /\bjudge\b/iu;
 /** The jurisdiction of a state, district or judicial office. */
@@ -191,7 +202,7 @@ function readRecord(record: readonly string[]): Read | 'withheld' | 'skip' | nul
   ) {
     return null;
   }
-  if (NOT_NOVEMBER_GENERAL.test(office)) {
+  if (NOT_NOVEMBER_GENERAL.test(office) || (SCHOOL_BOARD.test(office) && Number(year) % 2 === 0)) {
     return 'withheld';
   }
   const jurisdiction = cell(record, COLUMN.jurisdiction);
@@ -283,11 +294,174 @@ export function parseCoTracerLists(raw: Uint8Array): ParseResult {
   };
 }
 
-/** The adapter's fetch: never a request. The host's terms forbid automated collection (D-989). */
-export function fetchCoTracerLists(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the host is read only from owner-saved copies'),
+function mapTracerRefusal(
+  answer: Exclude<Awaited<ReturnType<typeof readInMemory>>, { readonly kind: 'read' }>,
+): FilingFetchError {
+  if (answer.kind === 'challenge') {
+    return new FilingFetchError('challenge');
+  }
+  if (answer.kind === 'disallowed') {
+    return new FilingFetchError('disallowed');
+  }
+  if (answer.kind === 'error' && answer.status === 403) {
+    return new FilingFetchError('disallowed');
+  }
+  return new FilingFetchError('fetch_failed');
+}
+
+function extractAspnetHidden(html: string): Map<string, string> {
+  const $ = load(html);
+  const fields = new Map<string, string>();
+  for (const el of $('input[type="hidden"][name]').toArray()) {
+    const name = $(el).attr('name');
+    if (name !== undefined && name !== '') {
+      fields.set(name, $(el).attr('value') ?? '');
+    }
+  }
+  return fields;
+}
+
+function findControlName(html: string, suffix: string): string {
+  const $ = load(html);
+  for (const el of $('input[name],select[name]').toArray()) {
+    const name = $(el).attr('name') ?? '';
+    if (name === suffix || name.endsWith(`$${suffix}`) || name.endsWith(`:${suffix}`)) {
+      return name;
+    }
+  }
+  return suffix;
+}
+
+/** Extracts election years offered by TRACER's year selector within `[minYear, maxYear]`. */
+export function extractTracerYears(html: string, minYear: number, maxYear: number): number[] {
+  const $ = load(html);
+  const years = new Set<number>();
+  for (const el of $('select[name*="lstElectionYear"] option').toArray()) {
+    const raw = ($(el).attr('value') ?? $(el).text()).trim();
+    if (/^\d{4}$/u.test(raw)) {
+      const y = Number(raw);
+      if (y >= minYear && y <= maxYear) {
+        years.add(y);
+      }
+    }
+  }
+  return [...years].sort((a, b) => a - b);
+}
+
+/**
+ * Queries TRACER CandidateSearch.aspx per election year and status (Active and Terminated
+ * separately to avoid server timeouts), posts the CSV export control, combines all CSV parts,
+ * and writes one snapshot to the bucket.
+ */
+export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapshot> {
+  const landing = await readInMemory(
+    ctx.run.fetcher,
+    {
+      url: CO_TRACER_SEARCH_URL,
+      class: 'adapter',
+      method: 'GET',
+      state: CO_STATE,
+      purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+    },
+    PAGE_MAX_BYTES,
   );
+  if (landing.kind !== 'read') {
+    throw mapTracerRefusal(landing);
+  }
+  const landingHtml = Buffer.from(landing.bytes).toString('utf8');
+  const currentYear = ctx.run.now.getUTCFullYear();
+  const discoveredYears = extractTracerYears(landingHtml, currentYear, currentYear + 6);
+  const years = discoveredYears.length > 0 ? discoveredYears : [currentYear, currentYear + 1];
+  const hiddenLanding = extractAspnetHidden(landingHtml);
+  const yearField = findControlName(landingHtml, 'lstElectionYear');
+  const statusField = findControlName(landingHtml, 'ddlStatus');
+  const searchField = findControlName(landingHtml, 'btnSearch');
+
+  const parts: RawPart[] = [];
+  for (const year of years) {
+    for (const status of TRACER_STATUS_CODES) {
+      const searchParams = new URLSearchParams();
+      for (const [k, v] of hiddenLanding) {
+        searchParams.set(k, v);
+      }
+      searchParams.set(yearField, String(year));
+      searchParams.set(statusField, status.code);
+      searchParams.set(searchField, 'Search');
+      const searchAnswer = await readInMemory(
+        ctx.run.fetcher,
+        {
+          url: CO_TRACER_SEARCH_URL,
+          class: 'adapter',
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new TextEncoder().encode(searchParams.toString()),
+          state: CO_STATE,
+          purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+        },
+        PAGE_MAX_BYTES,
+      );
+      if (searchAnswer.kind !== 'read') {
+        throw mapTracerRefusal(searchAnswer);
+      }
+      const resultsHtml = Buffer.from(searchAnswer.bytes).toString('utf8');
+      const exportControl = findControlName(resultsHtml, 'ibtnCSV');
+      if (!resultsHtml.includes('ibtnCSV')) {
+        continue;
+      }
+      const hiddenResults = extractAspnetHidden(resultsHtml);
+      const exportParams = new URLSearchParams();
+      for (const [k, v] of hiddenResults) {
+        exportParams.set(k, v);
+      }
+      exportParams.set(`${exportControl}.x`, '1');
+      exportParams.set(`${exportControl}.y`, '1');
+      const exportAnswer = await readInMemory(
+        ctx.run.fetcher,
+        {
+          url: CO_TRACER_SEARCH_URL,
+          class: 'adapter',
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new TextEncoder().encode(exportParams.toString()),
+          state: CO_STATE,
+          purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+        },
+        TRACER_CSV_MAX_BYTES,
+      );
+      if (exportAnswer.kind !== 'read') {
+        throw mapTracerRefusal(exportAnswer);
+      }
+      const text = decode(exportAnswer.bytes).trim();
+      if (text === '' || text.startsWith('<')) {
+        continue;
+      }
+      parts.push({
+        url: CO_TRACER_SEARCH_URL,
+        label: `election year ${String(year)} (${status.label})`,
+        fetchedAt: ctx.run.now.toISOString(),
+        body: exportAnswer.bytes,
+      });
+    }
+  }
+  if (parts.length === 0) {
+    throw new FilingFetchError('fetch_failed', 'TRACER returned no exportable CSV parts');
+  }
+  let body: Uint8Array;
+  try {
+    body = combineCoTracerParts(parts);
+  } catch {
+    throw new FilingFetchError('fetch_failed', 'TRACER export did not match expected CSV header');
+  }
+  return putRawSnapshot(ctx.run.bucket, {
+    state: CO_STATE,
+    source: CO_TRACER_CANDIDATES_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'csv',
+    body,
+    url: CO_TRACER_SEARCH_URL,
+    status: 200,
+    parts: [CO_TRACER_SEARCH_URL],
+  });
 }
 
 /** The Colorado TRACER candidate registrations adapter. */

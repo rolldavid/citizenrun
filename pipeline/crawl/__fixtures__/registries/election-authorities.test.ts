@@ -151,7 +151,14 @@ describe('the election-authority registry', () => {
   });
 
   it('watches only https pages and cites the list each entry was read on', async () => {
-    for (const entry of await entries()) {
+    const list = await entries();
+    const wiCounties = list.filter(
+      (entry) => entry.state === 'WI' && !STATE_OFFICE_KEY.test(entry.key),
+    );
+    expect(wiCounties.length).toBeGreaterThanOrEqual(12);
+    expect(wiCounties.some((entry) => entry.key === 'wi-sauk-county-clerk')).toBe(true);
+    expect(wiCounties.some((entry) => entry.key === 'wi-oneida-county-clerk')).toBe(true);
+    for (const entry of list) {
       expect(entry.site.startsWith('https://')).toBe(true);
       for (const page of entry.pages) {
         expect(page.url.startsWith('https://')).toBe(true);

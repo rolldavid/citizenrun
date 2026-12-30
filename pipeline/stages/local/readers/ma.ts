@@ -20,6 +20,7 @@ import {
   MA_TOWN_BOARDS,
   readMaTownBoards,
 } from '../../../sources/state-local-rosters/ma-town-boards.ts';
+import { MA_MMA_TOWNS, readMaMmaTowns } from '../../../sources/state-local-rosters/ma-mma-towns.ts';
 import {
   MA_MMA_MUNICIPAL,
   readMaMmaMunicipal,
@@ -97,6 +98,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MA_MILFORD_TOWN_MEETING.key, (ctx) => readMilfordTownMeeting(ctx)],
   [MA_NEEDHAM_TOWN_MEETING.key, (ctx) => readNeedhamTownMeeting(ctx)],
   [MA_STOUGHTON_TOWN_MEETING.key, (ctx) => readStoughtonTownMeeting(ctx)],
+  [MA_MMA_TOWNS.key, (ctx) => readMaMmaTowns(ctx)],
   civicPatchVerifiedReader('MA'),
   [MA_WELLESLEY_TOWN_MEETING.key, (ctx) => readWellesleyTownMeeting(ctx)],
   [MA_MILTON_TOWN_MEETING.key, (ctx) => readMiltonTownMeeting(ctx)],
