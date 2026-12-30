@@ -19,6 +19,7 @@ import {
   ExploreItemPageSchema,
   IssuePageSchema,
   DOCUMENT_PAGE_CSS,
+  OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   PUBLIC_HERO_CSS,
   STATE_CODES,
@@ -1114,7 +1115,11 @@ describe('the first page and the public pages', () => {
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html, path).toContain('id="os-hero"');
-      const css = path.startsWith('/c/') ? PAGE_HERO_CSS : PUBLIC_HERO_CSS;
+      const css = path.startsWith('/c/')
+        ? PAGE_HERO_CSS
+        : path.startsWith('/office/')
+          ? OFFICE_HERO_CSS
+          : PUBLIC_HERO_CSS;
       expect(html, path).toContain(`<style>${css}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
@@ -1124,12 +1129,14 @@ describe('the first page and the public pages', () => {
   it('the app starts after the image of a hero, and at once without one', async () => {
     const testApp = await createTestApp();
     const { db } = testApp.deps;
+    const user = await insertUser(db, { avatarKey: 'avatars/fixture-avatar/320.jpg' });
+    const path = `/u/${user.handle ?? ''}`;
     const office = await scoredOffice(testApp, 'ZZ', '10');
     const person = await insertPerson(db);
     const running = `<script src="${CHUNK}" defer></script>`;
     const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
 
-    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const withImage = await send(testApp, 'GET', path);
     const image = await withImage.text();
     expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(image).toContain(held);
@@ -1142,14 +1149,16 @@ describe('the first page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
+    // The first screen of an office's page stands before any image of its summary.
+    const first = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    for (const html of [text, first, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
 
     // With the summary switched off no hero is written, so nothing is waited for.
     summary.on = false;
-    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    const off = await (await send(testApp, 'GET', path)).text();
     summary.on = null;
     expect(off).toContain(running);
     expect(off).not.toContain('data-os-app');
@@ -1158,12 +1167,14 @@ describe('the first page and the public pages', () => {
   it('the app starts after the image of a hero, and at once without one', async () => {
     const testApp = await createTestApp();
     const { db } = testApp.deps;
+    const user = await insertUser(db, { avatarKey: 'avatars/fixture-avatar/320.jpg' });
+    const path = `/u/${user.handle ?? ''}`;
     const office = await scoredOffice(testApp, 'ZZ', '10');
     const person = await insertPerson(db);
     const running = `<script src="${CHUNK}" defer></script>`;
     const held = `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`;
 
-    const withImage = await send(testApp, 'GET', `/office/${office.slug}`);
+    const withImage = await send(testApp, 'GET', path);
     const image = await withImage.text();
     expect(image).toMatch(/<div id="os-hero"[\s\S]*<img /);
     expect(image).toContain(held);
@@ -1176,14 +1187,16 @@ describe('the first page and the public pages', () => {
     const text = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
     expect(text).toContain('id="os-hero"');
     expect(text).not.toMatch(/<div id="os-hero"[\s\S]*<img /);
-    for (const html of [text, await (await send(testApp, 'GET', '/explore')).text()]) {
+    // The first screen of an office's page stands before any image of its summary.
+    const first = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    for (const html of [text, first, await (await send(testApp, 'GET', '/explore')).text()]) {
       expect(html).toContain(running);
       expect(html).not.toContain('data-os-app');
     }
 
     // With the summary switched off no hero is written, so nothing is waited for.
     summary.on = false;
-    const off = await (await send(testApp, 'GET', `/office/${office.slug}`)).text();
+    const off = await (await send(testApp, 'GET', path)).text();
     summary.on = null;
     expect(off).toContain(running);
     expect(off).not.toContain('data-os-app');

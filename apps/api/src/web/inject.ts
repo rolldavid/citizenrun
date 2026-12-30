@@ -3,6 +3,7 @@
 import {
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  OFFICE_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
   PAGE_HERO_CSS,
   PERSON_USER_CONTENT_KEYS,
@@ -164,10 +165,12 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 }
 
 /** Whose stylesheet a page's first view has: `true` is the plain summary's. */
-export type HeroCss = true | 'explore' | 'landing' | 'page';
+export type HeroCss = true | 'explore' | 'landing' | 'office' | 'page';
 
 function heroCssOf(page: HeroCss): string {
   switch (page) {
+    case 'office':
+      return OFFICE_HERO_CSS;
     case 'page':
       return PAGE_HERO_CSS;
     case 'landing':

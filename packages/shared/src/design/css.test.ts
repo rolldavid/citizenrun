@@ -5,6 +5,7 @@ import {
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
@@ -389,6 +390,7 @@ describe('server CSS from tokens', () => {
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
       SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
       PAGE_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
@@ -723,7 +725,13 @@ describe('server CSS from tokens', () => {
   });
 
   it('the views the app draws again keep the space at the end of a line, as its texts do', () => {
-    for (const css of [EXPLORE_HERO_CSS, LANDING_HERO_CSS, SIGN_IN_HERO_CSS, PAGE_HERO_CSS]) {
+    for (const css of [
+      EXPLORE_HERO_CSS,
+      LANDING_HERO_CSS,
+      SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
+      PAGE_HERO_CSS,
+    ]) {
       const view = css.split('\n').find((line) => line.startsWith('#os-hero{box-sizing'));
       expect(declarationValue(view ?? '', 'white-space')).toBe('pre-wrap');
     }

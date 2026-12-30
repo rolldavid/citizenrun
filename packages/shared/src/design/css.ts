@@ -2,6 +2,7 @@
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { frameRules } from './css-frame.ts';
+import { officeHeroRules } from './css-office.ts';
 import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
 import {
@@ -810,6 +811,9 @@ export const SIGN_IN_HERO_CSS: string = tokensCss() + '\n' + signInHeroRules().j
 
 /** The stylesheet of the server-written #os-hero of a person's page (DS-css). */
 export const PAGE_HERO_CSS: string = tokensCss() + '\n' + pageHeroRules().join('\n');
+
+/** The stylesheet of the first view of an office's page. */
+export const OFFICE_HERO_CSS: string = tokensCss() + '\n' + officeHeroRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on the landing (DS-css). */
 export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');

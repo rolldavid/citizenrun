@@ -20,6 +20,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import {
+  OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
@@ -336,13 +337,9 @@ describe('the office page', () => {
     expect(image).not.toBeNull();
     expect(metaContent(result.html, 'property', 'og:image:alt')).toBe(escapeHtml(image?.alt ?? ''));
     expect(head).not.toContain('apple-itunes-app');
-    expect(head).toContain(
-      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" type="image/webp" media="not all and (prefers-color-scheme: dark)" fetchpriority="high">`,
-    );
-    expect(head).toContain(
-      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=dark&amp;v=${image?.shareDarkHash ?? ''}" type="image/webp" media="(prefers-color-scheme: dark)" fetchpriority="high">`,
-    );
-    expect(head).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+    // The card's picture stands in the summary alone, so nobody waits for it on the first screen.
+    expect(head).not.toContain('rel="preload" as="image"');
+    expect(head).toContain(`<style>${OFFICE_HERO_CSS}</style>`);
   });
 
   it(
@@ -410,7 +407,7 @@ describe('the office page', () => {
         `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}"`,
     );
     expect(hero).toContain(
-      `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}" width="1080" height="1350" alt="${escapeHtml(image.alt)}" fetchpriority="high" decoding="async">`,
+      `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}" width="1080" height="1350" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async">`,
     );
     expect([...hero.matchAll(/<dt>([^<]*)<\/dt>/g)].map((match) => match[1])).toEqual(FACT_TERMS);
     const deadline = /<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(hero)?.[1] ?? '';
@@ -1191,9 +1188,17 @@ describe('every page', () => {
       expect(heroOf(shown.html), path).toMatch(
         /^<div id="os-hero" data-app-bar class="os-hero os-hero--/,
       );
-      const css = route === 'person' ? PAGE_HERO_CSS : PUBLIC_HERO_CSS;
+      const css =
+        route === 'person'
+          ? PAGE_HERO_CSS
+          : route === 'office'
+            ? OFFICE_HERO_CSS
+            : PUBLIC_HERO_CSS;
       expect(headOf(shown.html), path).toContain(`<style>${css}</style>`);
-      expect(headOf(shown.html), path).toContain('<link rel="preload" as="image"');
+      // An office's first screen stands before the picture of its summary.
+      expect(headOf(shown.html).includes('<link rel="preload" as="image"'), path).toBe(
+        route !== 'office',
+      );
       expect(dataOf(shown.html).route, path).toBe(route);
     }
   });

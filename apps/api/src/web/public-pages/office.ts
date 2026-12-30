@@ -5,13 +5,15 @@ import { winLineText } from '@citizenrun/shared/win-path';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { loadOfficeDetail, loadPublicCandidates } from '../../services/offices/get-office.ts';
-import { escapeHtml } from '../escape.ts';
+import { escapeHtml, isSafeHref } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { officeImageMeta } from '../og.ts';
 import type { OfficeImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
-import { endedNotice, heroImg, officeFacts, officialLinks } from './hero-format.ts';
+import type { FrameViewer } from './frame-view.ts';
+import { endedNotice, officeFacts, officialLinks } from './hero-format.ts';
+import { officeView } from './office-view.ts';
 import { officeStructuredData } from './structured-data.ts';
 
 const LOCALE = 'en-US';
@@ -28,22 +30,17 @@ function shareSrc(
 }
 
 // The office card in both themes; what it says stands in the facts under it. A browser takes the
-// lossless WebP, about a third of the PNG's bytes, so the hero paints sooner; the PNG stays as the
-// image's own source for one that cannot read WebP.
+// lossless WebP, about a third of the PNG's bytes; the PNG stays as the image's own source for one
+// that cannot read WebP. It is read where the summary is drawn, so the first screen never loads it.
 function cardPicture(id: string, image: OfficeImageMeta): string {
-  const img = heroImg(
-    shareSrc(id, 'light', image.shareLightHash, 'png'),
-    SHARE_WIDTH,
-    SHARE_HEIGHT,
-    image.alt,
-  );
-  return img === null
+  const src = shareSrc(id, 'light', image.shareLightHash, 'png');
+  return !isSafeHref(src)
     ? ''
     : '<picture class="os-hero__media os-hero__media--card">' +
         `<source type="image/webp" media="(prefers-color-scheme: dark)" srcset="${escapeHtml(shareSrc(id, 'dark', image.shareDarkHash, 'webp'))}">` +
         `<source type="image/webp" srcset="${escapeHtml(shareSrc(id, 'light', image.shareLightHash, 'webp'))}">` +
         `<source media="(prefers-color-scheme: dark)" srcset="${escapeHtml(shareSrc(id, 'dark', image.shareDarkHash, 'png'))}">` +
-        `${img}</picture>`;
+        `<img src="${escapeHtml(src)}" width="${String(SHARE_WIDTH)}" height="${String(SHARE_HEIGHT)}" alt="${escapeHtml(image.alt)}" loading="lazy" decoding="async"></picture>`;
 }
 
 /**
@@ -65,12 +62,14 @@ function winLineForms(detail: OfficeDetail, t: TFunction): string[] {
 /**
  * E-WEB-15: a slug with an upper-case letter answers 301 to its lower case; the office is read
  * through E-OFF-01's service with no viewer; an id answers 301 to the slug. The page names
- * officeholders and candidates, people from public records, and never a user (INV-56).
+ * officeholders and candidates, people from public records, and never a user (INV-56). `viewer` chooses
+ * the frame alone.
  */
 export async function officePage(
   deps: Deps,
   env: ApiEnv,
   slugParam: string,
+  viewer: FrameViewer,
   now: Date,
 ): Promise<PublicPageResult> {
   if (hasUpperCase(slugParam)) {
@@ -110,8 +109,10 @@ export async function officePage(
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');
   const links = officialLinks(detail, t);
+  // The page's summary, for whoever reads it without scripts, stands after the app's own first screen.
   const hero =
     '<div id="os-hero" class="os-hero os-hero--office">' +
+    officeView({ viewer, office: detail, now }, ctx) +
     `<h1 class="os-hero__title">${escapeHtml(detail.title)}</h1>` +
     `<p class="os-hero__subtitle">${escapeHtml(officePlace(detail.jurisdiction.name, detail.jurisdiction.state))}</p>` +
     endedNotice(detail, t) +
@@ -126,10 +127,7 @@ export async function officePage(
     meta,
     appName: ctx.appName,
     hero,
-    // The two WebPs, each under the scheme in which a browser takes it from the picture.
-    preloadSrc: image === null ? null : shareSrc(detail.id, 'light', image.shareLightHash, 'webp'),
-    preloadDarkSrc:
-      image === null ? null : shareSrc(detail.id, 'dark', image.shareDarkHash, 'webp'),
+    preloadSrc: null,
     data: buildPublicPageData({ route: 'office', slug: detail.slug, data: detail }),
     structuredData: officeStructuredData(detail, {
       url: meta.canonicalUrl,
@@ -137,5 +135,6 @@ export async function officePage(
       now,
     }),
     noindexHeader: false,
+    heroCss: 'office',
   });
 }

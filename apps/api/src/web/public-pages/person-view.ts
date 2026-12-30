@@ -2,7 +2,6 @@
 // hold or run for, the one date and the closed parts, in the words and the places the app has them in,
 // inside the app's frame. The app takes its place and does what was pressed meanwhile.
 import {
-  FIRST_VIEW,
   PAGE_FIT_FROM,
   pageContent,
   pageFitClass,
@@ -15,11 +14,10 @@ import {
 } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 import { avatarInitials } from '@citizenrun/shared/pages/initials';
-import { keepDates } from '@citizenrun/shared/pages/keep-dates';
 import { photoCreditOf } from '@citizenrun/shared/pages/person-facts';
 import { personPartHeads } from '@citizenrun/shared/pages/person-parts';
 import { presentPersonDuty, presentPersonTop } from '@citizenrun/shared/pages/person-top';
-import type { PersonDate, PersonFacts, PersonLine } from '@citizenrun/shared/pages/person-top';
+import type { PersonFacts, PersonLine } from '@citizenrun/shared/pages/person-top';
 import { fitTitle } from '@citizenrun/shared/pages/title-fit';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
@@ -27,6 +25,7 @@ import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
 import { frameBar, frameRail } from './frame-view.ts';
 import type { FrameViewer } from './frame-view.ts';
+import { control, dateTile } from './page-parts.ts';
 
 /** The lines a name takes beside its plate before the plate gives way to it, as in the app. */
 const NAME_LINES = 3;
@@ -71,11 +70,6 @@ function fitClasses(name: string): string {
   ].join(' ');
 }
 
-/** The attributes of a control the app has too. */
-function control(id: string, group: string | null = null): string {
-  return `${FIRST_VIEW.control}="${escapeHtml(id)}"${group === null ? '' : ` ${FIRST_VIEW.group}="${group}"`}`;
-}
-
 /** The hero: back and share, the name with what is said of the person, and the photo or the initials. */
 function heroOf(person: PersonDetail, lines: readonly string[], ctx: PageContext): string {
   const { t } = ctx;
@@ -106,15 +100,6 @@ function officeRow(line: PersonLine, duty: string | null): string {
     under.map((text) => `<span>${escapeHtml(text)}</span>`).join('') +
     (duty === null ? '' : `<span class="os-page__duty">${escapeHtml(duty)}</span>`) +
     `</div>${serverIcon('chevronRight', size.icon.medium)}</a>`
-  );
-}
-
-function dateTile({ label, value, line }: PersonDate): string {
-  return (
-    `<div class="os-page__date"><p class="os-page__label">${serverIcon('calendar', size.icon.small)}${escapeHtml(label)}</p>` +
-    `<p class="os-page__day">${escapeHtml(value)}</p>` +
-    (line === null ? '' : `<p class="os-page__line">${escapeHtml(keepDates(line))}</p>`) +
-    '</div>'
   );
 }
 

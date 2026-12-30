@@ -59,3 +59,13 @@ export const PERSON_CONTROLS = {
   claim: 'person.claim',
   part: 'person.part',
 } as const;
+
+/** The controls of the first view of an office's page. */
+export const OFFICE_CONTROLS = {
+  bookmark: 'office.bookmark-button',
+  share: 'office.share',
+  heldBy: 'office.held-by',
+  run: 'office.run-button',
+  follow: 'office.follow-button',
+  discuss: 'discuss',
+} as const;

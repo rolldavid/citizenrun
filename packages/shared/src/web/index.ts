@@ -57,6 +57,7 @@ export {
   FIRST_VIEW,
   LANDING_CONTROLS,
   KEPT_PRESS_KEY,
+  OFFICE_CONTROLS,
   PERSON_CONTROLS,
   SIGN_IN_CONTROLS,
 } from './first-view.ts';

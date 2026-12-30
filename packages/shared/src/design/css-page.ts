@@ -50,8 +50,9 @@ const MAP_ROOM =
 /**
  * The rules of the first screen of a page with a hero, one per line: the name on the hero, the office
  * and the date over its edge, the closed parts, and Follow and Discuss in a bar or on a card beside it.
+ * Without `fitted` the plate keeps its side and the title breaks beside it, as an office's does.
  */
-export function pageHeroRules(): string[] {
+export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}): string[] {
   const from = (width: number, rules: string): string =>
     `@media (min-width:${px(width)}){${rules}}`;
   const colors = (theme: ThemeName): string =>
@@ -101,7 +102,7 @@ export function pageHeroRules(): string[] {
     `.os-page__name p{color:var(--on-hero-secondary)}.os-page__name h1+p{margin-top:${px(space.x2)}}`,
     `.os-page__plate{display:flex;flex:none;align-items:center;justify-content:center;width:${px(size.heroPlate.base)};height:${px(size.heroPlate.base)};border-radius:var(--radius-card);overflow:hidden;background:${color.light.surface};color:var(--hero-ink);box-shadow:var(--shadow-featured);${cssRole('initialsLg')}}`,
     '.os-page__plate img{display:block;width:100%;height:100%;object-fit:cover;background:var(--well)}',
-    ...PAGE_FIT_FROM.map((width, index) =>
+    ...(fits ? PAGE_FIT_FROM : []).map((width, index) =>
       fitted(
         index,
         `.${pageFitClass('small', width)} .os-page__plate{width:${px(small)};height:${px(small)}}` +
