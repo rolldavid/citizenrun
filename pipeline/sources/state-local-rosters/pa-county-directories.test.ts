@@ -1,0 +1,306 @@
+import { describe, expect, it } from 'vitest';
+import type { PdfLine } from './batch23-shared.ts';
+import {
+  extractIndianaThreeColumnLines,
+  parsePaCentreAuditorsLines,
+  parsePaDauphinDirectoryLines,
+  parsePaDottedAuditorsLines,
+  parsePaHuntingdonDirectoryLines,
+  parsePaIndianaTaxCollectorLines,
+  parsePaLycomingDirectoryLines,
+  parsePaSomersetDirectoryLines,
+  parseSomersetTermSpec,
+  type PaCountyParseContext,
+} from './pa-county-directories.ts';
+
+function makeCtx(
+  directory: string,
+  county: string,
+  sourceUrl: string,
+  asOf: string | null,
+): PaCountyParseContext {
+  return { directory, county, sourceUrl, readOn: '2026-12-29', asOf };
+}
+
+describe('pa-county-directories', () => {
+  it('parses Dauphin County table, excludes hired CPA firms under Auditors, emits vacant seats, and strips contacts', () => {
+    const lines = [
+      'Royalton Borough\tMayor\tAlex Sample\tR\t2029\t2029',
+      'Royalton Borough\tAuditor\tMaher Duessel CPA LLP\t\t2029\t2029',
+      'Royalton Borough\tAuditor\tVacant\t\t2027\t2027',
+      'Derry Township\tBoard of Supervisors\tMorgan Example\tD\t2031\t2031',
+      'Derry Township\tAuditor\tCasey Fiction\tR\t2029\t2029',
+      'Derry Township\tAuditor\tBoyer & Ritter LLC\t\t2027\t2027',
+      'Derry Township\tAuditor\tDeclined\t\t2027\t2027',
+    ];
+    const rows = parsePaDauphinDirectoryLines(
+      lines,
+      makeCtx(
+        'pa-dauphin-local-directory',
+        'Dauphin',
+        'https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials',
+        '2026-02-17',
+      ),
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full ?? null,
+        r.vacant ?? false,
+        r.termEnd,
+        r.electionYears,
+        r.asOf,
+      ]),
+    ).toEqual([
+      ['Royalton', 'Mayor', 'Alex Sample', false, '2029', [2029], '2026-02-17'],
+      ['Royalton', 'Auditor', null, true, '2027', [2027], '2026-02-17'],
+      ['Derry', 'Board of Supervisors', 'Morgan Example', false, '2031', [2031], '2026-02-17'],
+      ['Derry', 'Auditor', 'Casey Fiction', false, '2029', [2029], '2026-02-17'],
+      ['Derry', 'Auditor', null, true, '2027', [2027], '2026-02-17'],
+    ]);
+  });
+
+  it('parses Somerset County compound years (2029-2027 -> end 2029, voted 2027), nameless vacancies, and election board officers', () => {
+    expect(parseSomersetTermSpec('2029-2027')).toEqual({
+      termEnd: '2029-12-31',
+      electionYears: [2027],
+    });
+    expect(parseSomersetTermSpec('2027')).toEqual({
+      termEnd: '2027-12-31',
+      electionYears: [],
+    });
+
+    const lines = [
+      'Addison Township',
+      'S - Jordan Sample 2029-2027 R',
+      '123 Main St',
+      'Addison, PA 15411',
+      '(814) 555-0100',
+      'A - 2027',
+      'A - Taylor Example 2031-2029 D',
+      'JE - Riley Fiction 2029 R',
+      'MI - Avery Mock 2029 D',
+    ];
+    const rows = parsePaSomersetDirectoryLines(
+      lines,
+      makeCtx(
+        'pa-somerset-local-directory',
+        'Somerset',
+        'https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf',
+        '2026-05-28',
+      ),
+    );
+    expect(
+      rows.map((r) => [
+        r.officeTitle,
+        r.holder?.full ?? null,
+        r.vacant ?? false,
+        r.termEnd,
+        r.electionYears,
+        r.party,
+      ]),
+    ).toEqual([
+      ['Board of Supervisors', 'Jordan Sample', false, '2029-12-31', [2027], 'Republican'],
+      ['Auditor', null, true, '2027-12-31', [], null],
+      ['Auditor', 'Taylor Example', false, '2031-12-31', [2029], 'Democratic'],
+      ['Judge of Election', 'Riley Fiction', false, '2029-12-31', [], 'Republican'],
+      ['Inspector of Election', 'Avery Mock', false, '2029-12-31', [], 'Democratic'],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/123 Main|555-0100|15411/i);
+  });
+
+  it('parses Huntingdon County and stops immediately at Authority headings while stripping contacts', () => {
+    const lines = [
+      'Alexandria Borough',
+      'Mayor: Robin Sample',
+      '123 Main St',
+      'Alexandria, PA 16611',
+      'Council',
+      'Drew Example, President',
+      '100 Oak Ave, Alexandria, PA 16611',
+      '814-555-0123',
+      'Quinn Fiction',
+      'Alexandria Water Authority',
+      'Sam Authority',
+      'Pat Boardmember',
+      'Barree Township',
+      'Supervisors',
+      'Jamie Supervisor',
+    ];
+    const rows = parsePaHuntingdonDirectoryLines(
+      lines,
+      makeCtx(
+        'pa-huntingdon-local-directory',
+        'Huntingdon',
+        'https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf',
+        '2026-09-18',
+      ),
+    );
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Alexandria', 'Mayor', 'Robin Sample'],
+      ['Alexandria', 'Council', 'Drew Example'],
+      ['Alexandria', 'Council', 'Quinn Fiction'],
+      ['Barree', 'Board of Supervisors', 'Jamie Supervisor'],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/123 Main|100 Oak|555-0123|Authority/i);
+  });
+
+  it('parses Lycoming County, excludes Williamsport and County Treasurer collectors, and emits vacant seats', () => {
+    const lines = [
+      'Williamsport City',
+      'Council\tIgnored Citymember\t2029',
+      'Armstrong Township',
+      'Supervisors\tRobin Fixture\t2029',
+      'Supervisors\tTaylor Example\t2031',
+      'Tax Collector\tLycoming County Treasurer\t2029',
+      'Auditor\tVacant\t2027',
+      'Auditor\tVacant\t2029',
+      'Montoursville Borough',
+      'Tax Collector\tRiley Sample\t2029',
+      '123 Main St, Montoursville, PA 17754',
+    ];
+    const rows = parsePaLycomingDirectoryLines(
+      lines,
+      makeCtx(
+        'pa-lycoming-local-directory',
+        'Lycoming',
+        'https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf',
+        '2026-04-22',
+      ),
+    );
+    expect(
+      rows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full ?? null,
+        r.vacant ?? false,
+        r.termEnd,
+        r.asOf,
+      ]),
+    ).toEqual([
+      ['Armstrong', 'Board of Supervisors', 'Robin Fixture', false, '2029', '2026-04-22'],
+      ['Armstrong', 'Board of Supervisors', 'Taylor Example', false, '2031', '2026-04-22'],
+      ['Armstrong', 'Auditor', null, true, '2027', '2026-04-22'],
+      ['Armstrong', 'Auditor', null, true, '2029', '2026-04-22'],
+      ['Montoursville', 'Tax Collector', 'Riley Sample', false, '2029', '2026-04-22'],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/Williamsport|Treasurer|123 Main|17754/i);
+  });
+
+  it('parses Indiana County three-column Tax Collectors PDF and skips County Treasurer rows', () => {
+    const item = (x: number, y: number, str: string) => ({ x, y, width: str.length * 5, str });
+    const page: PdfLine[] = [
+      [
+        item(20, 700, 'Armstrong Township'),
+        item(220, 700, 'Blairsville Borough'),
+        item(410, 700, 'Cherry Tree Borough'),
+      ],
+      [
+        item(20, 685, 'Alex Sample'),
+        item(220, 685, 'Morgan Example'),
+        item(410, 685, 'Indiana County Treasurer'),
+      ],
+      [
+        item(20, 670, '123 Main St'),
+        item(220, 670, '(724) 555-0199'),
+        item(410, 670, '456 Courthouse Sq'),
+      ],
+    ];
+    const colLines = extractIndianaThreeColumnLines([page]);
+    const rows = parsePaIndianaTaxCollectorLines(
+      colLines,
+      makeCtx(
+        'pa-indiana-tax-collectors',
+        'Indiana',
+        'https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf',
+        '2026-10',
+      ),
+    );
+    expect(
+      rows.map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Armstrong', 'township', 'Tax Collector', 'Alex Sample', '2029'],
+      ['Blairsville', 'borough', 'Tax Collector', 'Morgan Example', '2029'],
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/123 Main|555-0199|Treasurer/i);
+  });
+
+  it('parses Centre, Lebanon, and Beaver township auditor blocks, skipping borough/CPA firms and emitting Beaver vacancies', () => {
+    const centreRows = parsePaCentreAuditorsLines(
+      [
+        'Bellefonte Borough',
+        'Auditors: Maher Duessel CPA',
+        'Benner Township',
+        'Auditors: Jane Sample, John Example, Pat Fiction',
+        'Secretary: Ignored Clerk',
+      ],
+      makeCtx(
+        'pa-centre-local-directory',
+        'Centre',
+        'https://www.centrecountypa.gov/DocumentCenter/View/23879/2026-Municipal-Directory-PDF?bidId=',
+        '2026',
+      ),
+    );
+    expect(centreRows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['Benner', 'Jane Sample'],
+      ['Benner', 'John Example'],
+      ['Benner', 'Pat Fiction'],
+    ]);
+
+    const lebanonRows = parsePaDottedAuditorsLines(
+      [
+        'Bethel Township',
+        'Auditors',
+        'Alex Sample ....................... 717-555-0101',
+        'Morgan Example .................... 2029',
+        'Brown Schultz Sheridan & Fritz CPA ........',
+        'Tax Collector',
+        'Ignored Collector',
+      ],
+      makeCtx(
+        'pa-lebanon-local-directory',
+        'Lebanon',
+        'https://www.lebanoncountypa.gov/getmedia/ee7fdabf-5cf1-493f-934f-58c7636af4cb/2026-Public-Officials-Directory-updated-7-20-26.pdf',
+        '2026-07-20',
+      ),
+      { emitVacancies: false },
+    );
+    expect(lebanonRows.map((r) => [r.unit.name, r.holder?.full, r.termEnd])).toEqual([
+      ['Bethel', 'Alex Sample', null],
+      ['Bethel', 'Morgan Example', '2029'],
+    ]);
+
+    const beaverRows = parsePaDottedAuditorsLines(
+      [
+        'Brighton Township',
+        'Elected Auditors',
+        'Casey Fiction ..................... 2029',
+        'Maher Duessel CPA ................. 2027',
+        'Vacant ............................ 2027',
+        'Vacant ............................ 2031',
+      ],
+      makeCtx(
+        'pa-beaver-local-directory',
+        'Beaver',
+        'https://www.beavercountypa.gov/getmedia/504f87a9-f407-434e-88ce-0b120a23cca9/2026-Final-Beaver-County-Government-Directory-(Latest-Rev-3-31-26).pdf',
+        '2026-03-31',
+      ),
+      { emitVacancies: true },
+    );
+    expect(
+      beaverRows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full ?? null,
+        r.vacant ?? false,
+        r.termEnd,
+        r.asOf,
+      ]),
+    ).toEqual([
+      ['Brighton', 'Auditor', 'Casey Fiction', false, '2029', '2026-03-31'],
+      ['Brighton', 'Auditor', null, true, '2027', '2026-03-31'],
+      ['Brighton', 'Auditor', null, true, '2031', '2026-03-31'],
+    ]);
+  });
+});

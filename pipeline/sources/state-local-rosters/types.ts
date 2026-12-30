@@ -285,6 +285,27 @@ export function withoutContact(lines: readonly string[]): string[] {
   return lines.filter((line) => !looksPersonal(line));
 }
 
+/**
+ * True when `termEnd` (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) is strictly more than one year
+ * earlier than `readOn`. Roster readers use this floor to discard multi-year stale archive rows
+ * without directly dropping recently ended terms, leaving term-end turnover decisions to stage 9.
+ */
+export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
+  if (termEnd === null || !/^\d{4}-\d{2}-\d{2}$/u.test(readOn)) return false;
+  const readYear = Number(readOn.slice(0, 4));
+  const floorIso = `${String(readYear - 1)}-${readOn.slice(5, 7)}-${readOn.slice(8, 10)}`;
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) {
+    return termEnd < floorIso;
+  }
+  if (/^\d{4}-\d{2}$/u.test(termEnd)) {
+    return termEnd < floorIso.slice(0, 7);
+  }
+  if (/^\d{4}$/u.test(termEnd)) {
+    return Number(termEnd) < readYear - 1;
+  }
+  return false;
+}
+
 /** How a directory's published terms were read (D-331 rule 6). */
 export type DirectoryTerms = {
   readonly decision: 'allow' | 'refuse' | 'no_terms_found';

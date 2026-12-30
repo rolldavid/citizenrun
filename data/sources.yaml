@@ -80013,3 +80013,321 @@
   notes: 'Daily Oct-Jun scan of Connecticut OPM EARS municipal audit uploads tracking ascending upload IDs; extracts June 30 fiscal-year-end principal officials pages (handling Granby two-column layout, skipping stale lists like Tolland and non-municipal district/regional school audits) as corroboration or fallback only where no newer official paper names the seat.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-may-2026-districts
+  kind: crawl_host
+  name: 'Texas May 2, 2026 County Official District Election Results'
+  publisher: 'Texas County Elections Administrators'
+  url: https://elections.mctx.org/results/2026_May_Cumulative_Report.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official May 2, 2026 county canvass PDFs for Montgomery, Hays, Galveston, Collin, Waller, and Tarrant counties covering 43 special-purpose district director contests.'
+  licence_spdx: null
+  attribution: 'Texas County Elections Administrators'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      elections.mctx.org,
+      www.egovlink.com,
+      galvestonvotes.org,
+      www.collincountytx.gov,
+      brookshiremwd1.org,
+      www.tarrantcountytx.gov,
+    ]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads official May 2, 2026 cumulative and summary canvass PDFs for Texas special-purpose districts; accepts Galveston only when Official Results is present, withholds zero-vote contests (Golden Ranch MUD), and detects Waller image-only scans gracefully. Annual refresh in the third week of May and November.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+- id: tn-scott-town-of-huntsville
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Huntsville Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-huntsville
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Huntsville Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Huntsville municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-town-of-oneida
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Oneida Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-oneida
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Oneida Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Oneida municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-town-of-winfield
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Winfield Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-winfield
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Winfield Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Winfield municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-oneida-special-school-district
+  kind: crawl_host
+  name: 'Scott County Election Commission — Oneida Special School District Board'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/oneida-special-school-district
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Oneida Special School District Board of Education members.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Oneida Special School District Board of Education page; excludes appointed Superintendent standing above the board.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-dauphin-local-directory
+  kind: crawl_host
+  name: 'Dauphin County Municipal Officials Directory'
+  publisher: 'Dauphin County Bureau of Registration and Elections'
+  url: https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Dauphin County municipal officials table (February 17, 2026) listing elected officials, term ends, next ballot years, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Dauphin County Bureau of Registration and Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42043'
+  hosts: [www.dauphincounty.gov]
+  fetch_class: adapter
+  notes: 'Streams Dauphin County municipal officials in memory, strips all home addresses and contact fields, excludes hired CPA/accounting firms under Auditors, and emits explicit vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-somerset-local-directory
+  kind: crawl_host
+  name: 'Somerset County Municipal and Election Officials Directory'
+  publisher: 'Somerset County Office of Voter Registration and Elections'
+  url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Somerset County directory PDF naming municipal boards, councils, mayors, auditors, tax collectors, constables, election-board judges/inspectors, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Somerset County Office of Voter Registration and Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42111'
+  hosts: [www.co.somerset.pa.us]
+  fetch_class: adapter
+  notes: 'Streams Somerset County PDF in memory, interprets 2029-2027 as term end 2029 / next ballot 2027, emits nameless code-year rows as explicit vacant seats, and strips all home addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-huntingdon-local-directory
+  kind: crawl_host
+  name: 'Huntingdon County Municipal Officials Directory'
+  publisher: 'Huntingdon County Office of Elections'
+  url: https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Huntingdon County Municipal Officials PDF (September 18, 2026) listing councils, boards of supervisors, mayors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Huntingdon County Office of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42061'
+  hosts: [www.huntingdoncountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Huntingdon County PDF in memory, stops at Authority headings so water/sewer boards never mix with councils, and strips all addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-lycoming-local-directory
+  kind: crawl_host
+  name: 'Lycoming County Borough and Township Officials Directory'
+  publisher: 'Lycoming County Voter Services'
+  url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Lycoming County Voter Services PDF (April 22, 2026) listing borough and township elected officials, term end years, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Lycoming County Voter Services'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42081'
+  hosts: [lycomingcountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Lycoming County PDF in memory, corroborates statewide DCED rows with county term end years, excludes Williamsport and County Treasurer placeholders, strips addresses, and emits explicit vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-indiana-tax-collectors
+  kind: crawl_host
+  name: 'Indiana County Tax Collectors Directory'
+  publisher: 'Indiana County Office of Elections'
+  url: https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Indiana County Tax Collectors PDF (October 2026, 2026-2029 term) used to corroborate statewide DCED tax collector entries.'
+  licence_spdx: null
+  attribution: 'Indiana County Office of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42063'
+  hosts: [www.indianacountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Indiana County three-column PDF in memory, corroborates statewide DCED tax collector rows with 2029 term end, and strips all home addresses and phones.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-galveston-cad-directory
+  kind: crawl_host
+  name: 'Galveston Central Appraisal District Online Directory'
+  publisher: 'Galveston Central Appraisal District'
+  url: https://galvestoncad.org/wp-content/uploads/2026/01/2026-Online-Directory-file-updated-01-15-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Galveston Central Appraisal District 2026 Online Directory PDF (January 15, 2026) listing Galveston County Drainage District 1 directors.'
+  licence_spdx: null
+  attribution: 'Galveston Central Appraisal District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48167'
+  hosts: [galvestoncad.org]
+  fetch_class: adapter
+  notes: 'Streams Galveston CAD directory PDF in memory while preserving its January 15, 2026 pre-May-election edition date and stripping all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-wharton-tax-districts
+  kind: crawl_host
+  name: 'Wharton County Tax Office — Special District Governing Bodies'
+  publisher: 'Wharton County Tax Assessor-Collector'
+  url: https://www.co.wharton.tx.us/page/wharton.Tax.Rate
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Wharton County Tax Office tax-rate disclosures listing governing bodies of open county special districts under Tex. Tax Code § 26.16.'
+  licence_spdx: null
+  attribution: 'Wharton County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48481'
+  hosts: [www.co.wharton.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Wharton County special-district governing-body PDFs and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-colorado-tax-districts
+  kind: crawl_host
+  name: 'Colorado County Tax Office — Special District Governing Bodies'
+  publisher: 'Colorado County Tax Assessor-Collector'
+  url: https://www.co.colorado.tx.us/page/colorado.TaxRateInformation
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Colorado County Tax Office tax-rate disclosures listing governing bodies of Glidden FWSD 1 and Colorado County WCID 2.'
+  licence_spdx: null
+  attribution: 'Colorado County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48089'
+  hosts: [www.co.colorado.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Colorado County special-district governing-body PDFs and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-lavaca-tax-districts
+  kind: crawl_host
+  name: 'Lavaca County Tax Office — Special District Governing Bodies'
+  publisher: 'Lavaca County Tax Assessor-Collector'
+  url: https://www.co.lavaca.tx.us/page/County.Assessor-Collector
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Lavaca County Tax Assessor-Collector disclosures for Lavaca County Flood Control District 3 and Moulton Community Medical Clinic District.'
+  licence_spdx: null
+  attribution: 'Lavaca County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48285'
+  hosts: [www.co.lavaca.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Lavaca County special-district tax-office PDFs (handling image scans cleanly) and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-coke-tax-districts
+  kind: crawl_host
+  name: 'Coke County Tax Office — Hospital District Hearing Notices'
+  publisher: 'Coke County Tax Assessor-Collector'
+  url: https://www.co.coke.tx.us/page/Tax.Rate
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Coke County Tax Office tax hearing notices listing East Coke and West Coke County Hospital District governing boards.'
+  licence_spdx: null
+  attribution: 'Coke County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48081'
+  hosts: [www.co.coke.tx.us]
+  fetch_class: adapter
+  notes: 'Reads Coke County hospital district tax hearing notices (FOR/AGAINST/ABSENT roll-call lines) and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-open-district-sites
+  kind: crawl_host
+  name: 'Texas Open Special Districts — Additional Verified Own Board Pages'
+  publisher: 'Texas Special-Purpose Districts'
+  url: https://www.lmwd.org/board-of-directors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Texas special-district board pages for Gainesville Hospital District, Laguna Madre Water District, Athens Municipal Water Authority, Willacy County Navigation District, and El Paso County Water Improvement District 1.'
+  licence_spdx: null
+  attribution: 'Texas Special-Purpose Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      sites.google.com,
+      www.lmwd.org,
+      www.athenstxwater.org,
+      www.willacynavigation.gov,
+      www.epcwid1.org,
+    ]
+  fetch_class: adapter
+  notes: 'Reads five verified open Texas special-district own board pages, explicitly excluding Fort Clark MUD (private owners association site) and Mackenzie Municipal Water Authority (unproven board selection method).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

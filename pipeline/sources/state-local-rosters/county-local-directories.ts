@@ -55,12 +55,14 @@ import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import { readMoLocalDirectory } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
+import { readPaCountyDirectory } from './pa-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import { WI_COUNTY_BOARD_IDS } from './wi-county-boards.ts';
 import {
   hasCustomPaNjCountyParser,
   readCustomPaNjCountyDirectory,
 } from './pa-nj-county-directories.ts';
+import { readTxCountyTaxDirectory } from './tx-open-county-tax-boards.ts';
 import {
   directoryRow,
   holderName,
@@ -546,6 +548,10 @@ export const SOURCE_IDS = [
   'tn-humphreys-school-board',
   'tn-scott-local-directory',
   'tn-scott-school-board',
+  'tn-scott-town-of-huntsville',
+  'tn-scott-town-of-oneida',
+  'tn-scott-town-of-winfield',
+  'tn-scott-oneida-special-school-district',
   'tn-van-buren-local-directory',
   'tn-unicoi-local-directory',
   'or-clatsop-local-directory',
@@ -576,6 +582,16 @@ export const SOURCE_IDS = [
   'nj-hunterdon-school-directory',
   'nj-union-local-directory',
   'nj-cumberland-local-directory',
+  'pa-dauphin-local-directory',
+  'pa-somerset-local-directory',
+  'pa-huntingdon-local-directory',
+  'pa-lycoming-local-directory',
+  'pa-indiana-tax-collectors',
+  'tx-galveston-cad-directory',
+  'tx-wharton-tax-districts',
+  'tx-colorado-tax-districts',
+  'tx-lavaca-tax-districts',
+  'tx-coke-tax-districts',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -6063,6 +6079,14 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'wy_county_directory') {
     return readWyCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'pa_county_directory') {
+    return readPaCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'tx_county_tax_directory') {
+    return readTxCountyTaxDirectory(ctx, entry);
   }
 
   let targetUrl = entry.edition_link.direct_url;

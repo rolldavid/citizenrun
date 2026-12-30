@@ -461,6 +461,7 @@ describe('the register files', () => {
       'sd-sos-results-leg',
       'smartresults',
       'tn-sos-results',
+      'tx-may-2026-districts',
       'tx-sos-results',
       'tx-sos-unopposed',
       'tx-tlc-results',
@@ -866,6 +867,7 @@ describe('sourceHostRules', () => {
       'boe.guernseycounty.gov',
       'boe.ottawa.oh.gov',
       'bondcountyil.gov',
+      'brookshiremwd1.org',
       'candidate.texas-election.com',
       'clintonco.illinois.gov',
       'cms2.revize.com',
@@ -902,6 +904,7 @@ describe('sourceHostRules', () => {
       'elections.hawaii.gov',
       'elections.il.gov',
       'elections.maryland.gov',
+      'elections.mctx.org',
       'elections.ny.gov',
       'electionstats.hancockcounty-il.gov',
       'electionstats.sos.nm.gov',
@@ -911,6 +914,7 @@ describe('sourceHostRules', () => {
       'extcontent.stlouisco.com',
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
+      'galvestonvotes.org',
       'gec.guam.gov',
       'greenecountyny.gov',
       'hillsdalecounty.gov',
@@ -982,7 +986,9 @@ describe('sourceHostRules', () => {
       'www.cityofcordova.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
+      'www.collincountytx.gov',
       'www.dupageresults.gov',
+      'www.egovlink.com',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
@@ -1013,6 +1019,8 @@ describe('sourceHostRules', () => {
       'www.sos.nd.gov',
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
+      'www.tarrantcountytx.gov',
+      'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
@@ -4150,7 +4158,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(513);
+    expect(entries).toHaveLength(527);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
@@ -4165,7 +4173,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(oh).toHaveLength(32);
     expect(mo).toHaveLength(17);
     expect(wa).toHaveLength(6);
-    expect(tx).toHaveLength(6);
+    expect(tx).toHaveLength(11);
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(15);
     expect(byState('MT')).toHaveLength(2);
@@ -4183,8 +4191,9 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('KY')).toHaveLength(5);
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
-    expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(513);
+    expect(byState('TN')).toHaveLength(22);
+    expect(byState('PA')).toHaveLength(19);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(527);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4195,7 +4204,9 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.filter((entry) => entry.shape === 'midatlantic_local_directory')).toHaveLength(
       18,
     );
-    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(43);
+    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(47);
+    expect(entries.filter((entry) => entry.shape === 'pa_county_directory')).toHaveLength(8);
+    expect(entries.filter((entry) => entry.shape === 'tx_county_tax_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'id_or_local_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'wy_budget_forms')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'wy_county_directory')).toHaveLength(10);

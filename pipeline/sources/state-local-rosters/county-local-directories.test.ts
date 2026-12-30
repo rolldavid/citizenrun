@@ -133,7 +133,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(513);
+    expect(allEntries).toHaveLength(527);
     expect(caEntries).toHaveLength(17);
     expect(wiEntries).toHaveLength(56);
     expect(nyEntries).toHaveLength(33);
@@ -148,7 +148,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries).toHaveLength(32);
     expect(moEntries).toHaveLength(17);
     expect(waEntries).toHaveLength(6);
-    expect(txEntries).toHaveLength(6);
+    expect(txEntries).toHaveLength(11);
     expect(orEntries).toHaveLength(4);
     expect(countyLocalDirectories('GA')).toHaveLength(15);
     expect(countyLocalDirectories('MT')).toHaveLength(2);
@@ -165,7 +165,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectories('KY')).toHaveLength(5);
     expect(countyLocalDirectories('LA')).toHaveLength(1);
     expect(countyLocalDirectories('MS')).toHaveLength(1);
-    expect(countyLocalDirectories('TN')).toHaveLength(18);
+    expect(countyLocalDirectories('TN')).toHaveLength(22);
+    expect(countyLocalDirectories('PA')).toHaveLength(8);
     expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
     expect(caEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('ca-')),
@@ -200,8 +201,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(513);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(513);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(527);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(527);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -253,7 +254,7 @@ describe('county-local-directories register and reader wiring', () => {
       'Oswego',
     ]);
     expect(countyLocalDirectoryReaders('WA')).toHaveLength(6);
-    expect(countyLocalDirectoryReaders('TX')).toHaveLength(6);
+    expect(countyLocalDirectoryReaders('TX')).toHaveLength(11);
     expect(countyLocalDirectoryReaders('OR')).toHaveLength(4);
     expect(countyLocalDirectoryReaders('ID')).toHaveLength(5);
     expect(countyLocalDirectoryReaders('WY').map(([key]) => key)).toEqual([
@@ -291,7 +292,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('KY')).toHaveLength(5);
     expect(countyLocalDirectoryReaders('LA')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('MS')).toHaveLength(1);
-    expect(countyLocalDirectoryReaders('TN')).toHaveLength(18);
+    expect(countyLocalDirectoryReaders('TN')).toHaveLength(22);
+    expect(countyLocalDirectoryReaders('PA')).toHaveLength(8);
     expect(countyLocalDirectoryReaders('ZZ')).toEqual([]);
   });
 });
@@ -2287,7 +2289,7 @@ describe('Washington county lists including Skagit dike and drainage districts',
 describe('Texas county lists: 57 dual-listed cities keep their mayor and bare years resolve to May', () => {
   it('preserves all 57 primary Texas city mayors when county directories overlap with conflicting names, while seating uncovered special districts', () => {
     const txDirs = countyLocalDirectories('TX').map((e) => e.directory);
-    expect(txDirs).toHaveLength(6);
+    expect(txDirs).toHaveLength(11);
 
     const primaryMayors: RosterHolding[] = [];
     const countyMayors: RosterHolding[] = [];
