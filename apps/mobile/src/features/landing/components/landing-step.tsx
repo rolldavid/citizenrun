@@ -6,11 +6,16 @@ import type { ViewStyle } from 'react-native';
 import { Icon } from '@/ui/components/icon';
 import { Text } from '@/ui/components/text';
 import type { IconName } from '@/ui/icons';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import type { Breakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
+import type { TypeRole } from '@/ui/typography';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
 
 const STEP: ViewStyle = { gap: space.x3 };
+const HEADING = { heading: 2 } as const;
+const CENTERED: ViewStyle = { alignItems: 'center' };
 const LABEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
 const ICONS: Record<LandingStepId, IconName> = {
@@ -21,9 +26,29 @@ const ICONS: Record<LandingStepId, IconName> = {
   activity: 'activity',
 };
 
+const TITLES: Record<Breakpoint, TypeRole> = {
+  compact: 'display',
+  medium: 'displayHero',
+  expanded: 'posterMedium',
+};
+
+export type LandingStepProps = {
+  id: LandingStepId;
+  open: LandingOpen;
+  /** Default false. True: a second copy that only shows, over the moving scene; readers have the first. */
+  isPicture?: boolean;
+  align?: 'start' | 'center';
+};
+
 /** One step in words: its label, a real heading and one sentence. The pictures stand beside it. */
-export function LandingStep({ id, open }: { id: LandingStepId; open: LandingOpen }): JSX.Element {
+export function LandingStep({
+  id,
+  open,
+  isPicture = false,
+  align = 'start',
+}: LandingStepProps): JSX.Element {
   const { t } = useTranslation('landing');
+  const { breakpoint } = useBreakpoint();
   const words = {
     explore: {
       label: t('steps.explore.label'),
@@ -56,17 +81,17 @@ export function LandingStep({ id, open }: { id: LandingStepId; open: LandingOpen
     },
   }[id];
   return (
-    <View style={STEP}>
+    <View style={[STEP, align === 'center' ? CENTERED : null]}>
       <View style={LABEL}>
         <Icon name={ICONS[id]} size="medium" tone="brand" />
         <Text role="eyebrow" tone="brand">
           {words.label}
         </Text>
       </View>
-      <Text role="display" heading={2}>
+      <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align}>
         {words.title}
       </Text>
-      <Text role="lead" tone="secondary">
+      <Text role={breakpoint === 'compact' ? 'leadCompact' : 'lead'} tone="secondary" align={align}>
         {words.line}
       </Text>
     </View>

@@ -11,6 +11,7 @@ export const motion = {
   easing: {
     out: [0.2, 0, 0, 1], // fades and short rises
     entrance: [0.2, 0.8, 0.2, 1], // the entrance rise, the press, the ring and meter fills, the dialog's scale
+    page: [0.32, 0.4, 0.2, 1], // a page coming over another in the landing's scene
     drift: [0.45, 0, 0.55, 1], // the gradient drift and the glow float, played forward then back
   },
   duration: {
@@ -43,6 +44,18 @@ export const motion = {
     drift: 9000,
     glowFloat: 7000,
     glowFloatSlow: 9000,
+    // The landing's moving scene. All of a step but its last touch ends within 400.
+    scene: {
+      move: 320, // the object from one place to the next
+      page: 300, // a page coming over another
+      leave: 70, // what it showed before
+      arrive: 120, // what it shows next
+      tint: 90,
+      words: 200,
+      wordsLeave: 90,
+      camera: 70, // the map behind it follows the scroll with this much give
+      touch: 280, // the last touch of a step, once
+    },
   },
   count: { entranceSteps: 6 }, // the sixth block of an entrance and everything after it arrive together
   scale: {

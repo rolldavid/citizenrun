@@ -1346,10 +1346,15 @@ describe('the announcement bar and the viewer presence', () => {
     resetViewerPresenceForTests();
   });
 
-  it('the bar host shows on the web', async () => {
+  it('the bar host shows on the web, and not over the landing', async () => {
     linksFake.appPromotionSupported = true;
+    setRoute('/explore');
     const { result } = await readyHook();
     expect(result.current.shell.showGetAppBar).toBe(true);
+    act(() => {
+      setRoute('/');
+    });
+    expect(result.current.shell.showGetAppBar).toBe(false);
   });
 
   it('a closed bar leaves no top bar', async () => {
@@ -1404,6 +1409,7 @@ describe('the announcement bar and the viewer presence', () => {
 
   it('no bar and no throw while booting', async () => {
     linksFake.appPromotionSupported = true;
+    setRoute('/explore');
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => {
       release = resolve;

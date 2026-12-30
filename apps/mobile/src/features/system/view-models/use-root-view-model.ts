@@ -1,4 +1,4 @@
-import { BRAND, routeClassOf, START_PATH } from '@citizenrun/shared';
+import { BRAND, LANDING_PATH, routeClassOf, START_PATH } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -165,6 +165,7 @@ export function useRootViewModel(): RootViewModel {
     links.appPromotionSupported &&
     routeClass !== 'dev' &&
     system !== 'update' &&
+    path !== LANDING_PATH && // the landing says it itself, and starts at the top of the window
     (bar.showing || bar.reserveSlot);
   const shell = buildShell({
     path,

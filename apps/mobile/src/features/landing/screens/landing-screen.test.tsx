@@ -25,6 +25,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+/** The pictures are a file of their own. */
+const SCENE_WAIT = { timeout: 5000 };
+
 const VM: LandingViewModel = {
   steps: ['explore', 'offices', 'campaigns', 'chats', 'activity'],
   open: { dms: true, rooms: true, activity: true },
@@ -72,5 +75,35 @@ describe('the landing in words', () => {
     fireEvent.click(screen.getByText('Show offices'));
     expect(onZip).toHaveBeenCalledWith('12');
     expect(screen.getByText('Enter a five-digit ZIP code.')).toBeTruthy();
+  });
+
+  it('has its pictures under the words, hidden from readers and out of the keyboard\u2019s way', async () => {
+    renderWithProviders(<LandingScreenView vm={VM} />, { reducedMotion: true });
+    const names = await screen.findAllByText('School Board, District 3', {}, SCENE_WAIT);
+    expect(names.length).toBeGreaterThan(3);
+    for (const name of names) expect(name.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.getAllByText('Example. Cedar Bend and its people are invented.')).toHaveLength(1);
+    // The bar, the two ways in, the end and the foot: nothing of a picture can be reached.
+    expect(screen.getAllByRole('button', { hidden: true }).length).toBeLessThanOrEqual(5);
+  });
+
+  it('shows no picture of what is closed', async () => {
+    const open = { dms: false, rooms: false, activity: false };
+    renderWithProviders(
+      <LandingScreenView vm={{ ...VM, open, steps: ['explore', 'offices', 'campaigns'] }} />,
+      { reducedMotion: true },
+    );
+    await screen.findAllByText('School Board, District 3', {}, SCENE_WAIT);
+    for (const word of ['Discuss', 'Morgan Vale', 'Neighbors for Cedar Bend', 'now']) {
+      expect(screen.queryByText(word)).toBeNull();
+    }
+  });
+
+  it('shows a direct message where only those are open', async () => {
+    const open = { dms: true, rooms: false, activity: true };
+    renderWithProviders(<LandingScreenView vm={{ ...VM, open }} />, { reducedMotion: true });
+    expect(await screen.findByText('Direct message', {}, SCENE_WAIT)).toBeTruthy();
+    expect(screen.queryByText('Discuss')).toBeNull();
+    expect(screen.queryByText('Discussion \u00b7 Cedar Bend')).toBeNull();
   });
 });
