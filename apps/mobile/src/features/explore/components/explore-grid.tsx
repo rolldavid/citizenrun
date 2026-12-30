@@ -311,8 +311,10 @@ export function ExploreGrid({
 
   // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter. Else it
   // is as wide as the row of tiles, whose list reaches half a gap past them at both sides.
+  const headerRoom = edge ? gutter : space.x1;
+  const reach = (edge ? space.pip : space.x2) / 2;
   const header = (
-    <View style={{ paddingHorizontal: edge ? gutter : space.x1 }}>
+    <View style={{ paddingHorizontal: headerRoom }}>
       <ExploreResultsLine data={data} />
       <GridNotices data={data} />
     </View>
@@ -338,10 +340,17 @@ export function ExploreGrid({
   );
   return (
     <ListUnderContext.Provider value={under}>
-      {/* While its tiles are on their way the line stands where the list will have it. */}
-      {status === 'loading' && above === null ? (
-        <View style={{ paddingHorizontal: edge ? gutter : 0 }}>
+      {/* While its tiles are on their way, what the list begins with stands where the list has it:
+          under what covers the list's top, as far as that has not slid away. */}
+      {status === 'loading' ? (
+        <View
+          style={{
+            paddingHorizontal: headerRoom - reach,
+            paddingTop: above === null ? 0 : above.room - (above.away ?? 0),
+          }}
+        >
           <ExploreResultsLine data={data} />
+          <GridNotices data={data} />
         </View>
       ) : null}
       <MediaGrid
