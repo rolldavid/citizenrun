@@ -566,8 +566,8 @@ describe('a file between two people', () => {
         body: { id: newId(), ...body },
       }),
     );
-  const read = (who: Person, id: string) =>
-    ask(testApp.request.get(`/v1/conversations/${id}/messages`, { auth: who.auth }));
+  const read = (who: Person, id: string, client = 'ios/1.4.0') =>
+    ask(testApp.request.get(`/v1/conversations/${id}/messages`, { auth: who.auth, client }));
 
   it('is shown to both once it has been looked at, with a link for each', async () => {
     const [a, b, c] = people();
@@ -628,11 +628,15 @@ describe('a file between two people', () => {
       const sent = await send(a, id, { attachmentUploadId: await upload(a), body });
       await settle((sent.json as { attachment: { id: string } }).attachment.id);
     }
-    const { items } = (await read(b, id)).json as { items: { body: string | null }[] };
-    expect(items.map((item) => item.body).sort()).toEqual([
+    const bodies = async (client: string) => {
+      const { items } = (await read(b, id, client)).json as { items: { body: string | null }[] };
+      return items.map((item) => item.body).sort();
+    };
+    expect(await bodies('ios/1.0.0')).toEqual([
       'My own words',
       'Sent a video or a file. Update the app to open it.',
     ]);
+    expect(await bodies('ios/1.1.0')).toEqual(['My own words', null]);
   });
 
   it('takes no photo there, no second thing, and nothing in a request', async () => {
