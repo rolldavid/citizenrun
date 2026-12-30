@@ -5,6 +5,7 @@
 // explicitly marked whole-body rows (`replaces_default: true`) to replace default template sizes
 // once effective, guards against double-counting an elected mayor, and removes verified appointed,
 // board-chosen, or duplicate blanks. Pure.
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -155,6 +156,8 @@ export const VerifiedBoardRemovalRowSchema = z.strictObject({
     'office_not_elected',
     'unverified_electorate',
   ]),
+  proof_strength: z.enum(['law_or_register', 'kind_summary']).optional(),
+  citation: z.string().min(1).max(500).optional(),
   source_url: SafeUrlSchema,
   effective_from: IsoDateSchema.optional(),
   remove_sized: z.boolean().optional(),
@@ -221,6 +224,8 @@ export type VerifiedBoardRemovalEntry = {
     | 'landowners_or_members'
     | 'office_not_elected'
     | 'unverified_electorate';
+  readonly proofStrength?: 'law_or_register' | 'kind_summary' | undefined;
+  readonly citation?: string | undefined;
   readonly sourceUrl: string;
   readonly effectiveFrom?: string | undefined;
   readonly removeSized?: boolean | undefined;
@@ -234,6 +239,48 @@ export type StateVerifiedBoardSizes = {
 };
 
 let cachedFile: Promise<VerifiedBoardSizesFile> | null = null;
+let cachedRepoOfficeTypeIds: ReadonlySet<string> | null = null;
+
+const OfficeTypeIdRowsSchema = z.array(z.looseObject({ id: RefIdSchema }));
+
+/** Loads the canonical office-type ids from `<root>/data/office-types.yaml` (falling back to repo root when a scratch test dir omits it). */
+export function loadValidOfficeTypeIdsSync(root: string = repoRoot()): ReadonlySet<string> {
+  const defaultRoot = repoRoot();
+  const targetPath = join(root, 'data', 'office-types.yaml');
+  if (root === defaultRoot || !existsSync(targetPath)) {
+    if (cachedRepoOfficeTypeIds === null) {
+      const repoPath = join(defaultRoot, 'data', 'office-types.yaml');
+      const rows = parseYamlWith(
+        readFileSync(repoPath, 'utf8'),
+        'data/office-types.yaml',
+        OfficeTypeIdRowsSchema,
+      );
+      cachedRepoOfficeTypeIds = new Set(rows.map((row) => row.id));
+    }
+    return cachedRepoOfficeTypeIds;
+  }
+  const rows = parseYamlWith(
+    readFileSync(targetPath, 'utf8'),
+    'data/office-types.yaml',
+    OfficeTypeIdRowsSchema,
+  );
+  return new Set(rows.map((row) => row.id));
+}
+
+function assertKnownOfficeType(
+  officeTypeId: string,
+  validOfficeTypeIds: ReadonlySet<string>,
+  label: string,
+  section: 'sizes' | 'removals',
+  state: string,
+  unitKey: string,
+): void {
+  if (!validOfficeTypeIds.has(officeTypeId)) {
+    throw new Error(
+      `${label}: unknown office_type_id "${officeTypeId}" in ${section} for ${state} ${unitKey} (not in data/office-types.yaml)`,
+    );
+  }
+}
 
 function normalizeStaggerGroups(
   groups: readonly z.infer<typeof VerifiedBoardStaggerGroupSchema>[],
@@ -299,6 +346,7 @@ function resolveOrRegisterSource(
 function normalizeVerifiedBoardSizesFile(
   parsed: VerifiedBoardSizesFileInput,
   label: string,
+  validOfficeTypeIds: ReadonlySet<string> = loadValidOfficeTypeIdsSync(),
 ): VerifiedBoardSizesFile {
   const sources = [...parsed.sources];
   const sourceIndexByExact = new Map<string, number>();
@@ -315,6 +363,14 @@ function normalizeVerifiedBoardSizesFile(
   const seen = new Set<string>();
   const sizes: VerifiedBoardSizeRow[] = [];
   for (const row of parsed.sizes) {
+    assertKnownOfficeType(
+      row.office_type_id,
+      validOfficeTypeIds,
+      label,
+      'sizes',
+      row.state,
+      row.unit_key,
+    );
     let resolvedSource: number;
     if (row.source !== undefined) {
       if (sources[row.source] === undefined) {
@@ -362,6 +418,17 @@ function normalizeVerifiedBoardSizesFile(
     });
   }
 
+  for (const row of parsed.removals) {
+    assertKnownOfficeType(
+      row.office_type_id,
+      validOfficeTypeIds,
+      label,
+      'removals',
+      row.state,
+      row.unit_key,
+    );
+  }
+
   return {
     schema_version: 1,
     sources,
@@ -370,9 +437,13 @@ function normalizeVerifiedBoardSizesFile(
   };
 }
 
-function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoardSizesFile {
+function parseVerifiedBoardSizesFile(
+  text: string,
+  label: string,
+  validOfficeTypeIds: ReadonlySet<string> = loadValidOfficeTypeIdsSync(),
+): VerifiedBoardSizesFile {
   const parsed = parseYamlWith(text, label, VerifiedBoardSizesFileSchema);
-  return normalizeVerifiedBoardSizesFile(parsed, label);
+  return normalizeVerifiedBoardSizesFile(parsed, label, validOfficeTypeIds);
 }
 
 /**
@@ -387,13 +458,22 @@ function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoard
 export function mergeVerifiedBoardSizesFiles(
   baseInput: VerifiedBoardSizesFileInput,
   supplementInputs: readonly VerifiedBoardSizesFileInput[],
+  validOfficeTypeIds: ReadonlySet<string> = loadValidOfficeTypeIdsSync(),
 ): VerifiedBoardSizesFile {
-  const base = normalizeVerifiedBoardSizesFile(baseInput, 'verified-board-sizes');
+  const base = normalizeVerifiedBoardSizesFile(
+    baseInput,
+    'verified-board-sizes',
+    validOfficeTypeIds,
+  );
   if (supplementInputs.length === 0) {
     return base;
   }
   const supplements = supplementInputs.map((file, idx) =>
-    normalizeVerifiedBoardSizesFile(file, `verified-board-sizes:supplement[${String(idx)}]`),
+    normalizeVerifiedBoardSizesFile(
+      file,
+      `verified-board-sizes:supplement[${String(idx)}]`,
+      validOfficeTypeIds,
+    ),
   );
   const sources = [...base.sources];
   const sourceIndex = new Map<string, number>();
@@ -510,7 +590,10 @@ export function mergeVerifiedBoardSizesFiles(
   return { schema_version: 1, sources, sizes, removals };
 }
 
-async function loadRuleFiles(root: string): Promise<VerifiedBoardSizesFile[]> {
+async function loadRuleFiles(
+  root: string,
+  validOfficeTypeIds: ReadonlySet<string>,
+): Promise<VerifiedBoardSizesFile[]> {
   const dir = join(root, 'data', 'board-size-rules');
   let entries: string[];
   try {
@@ -526,7 +609,9 @@ async function loadRuleFiles(root: string): Promise<VerifiedBoardSizesFile[]> {
   const files: VerifiedBoardSizesFile[] = [];
   for (const name of entries) {
     const text = await readFile(join(dir, name), 'utf8');
-    files.push(parseVerifiedBoardSizesFile(text, `data/board-size-rules/${name}`));
+    files.push(
+      parseVerifiedBoardSizesFile(text, `data/board-size-rules/${name}`, validOfficeTypeIds),
+    );
   }
   return files;
 }
@@ -536,13 +621,19 @@ export function loadVerifiedBoardSizes(root: string = repoRoot()): Promise<Verif
   if (root === repoRoot() && cachedFile !== null) {
     return cachedFile;
   }
+  const validOfficeTypeIds = loadValidOfficeTypeIdsSync(root);
   const filePath = join(root, 'data', 'verified-board-sizes.yaml');
-  const promise = Promise.all([readFile(filePath, 'utf8'), loadRuleFiles(root)]).then(
-    ([text, supplements]) => {
-      const base = parseVerifiedBoardSizesFile(text, 'data/verified-board-sizes.yaml');
-      return mergeVerifiedBoardSizesFiles(base, supplements);
-    },
-  );
+  const promise = Promise.all([
+    readFile(filePath, 'utf8'),
+    loadRuleFiles(root, validOfficeTypeIds),
+  ]).then(([text, supplements]) => {
+    const base = parseVerifiedBoardSizesFile(
+      text,
+      'data/verified-board-sizes.yaml',
+      validOfficeTypeIds,
+    );
+    return mergeVerifiedBoardSizesFiles(base, supplements, validOfficeTypeIds);
+  });
   if (root === repoRoot()) {
     cachedFile = promise;
   }
@@ -614,6 +705,8 @@ export function verifiedBoardSizesForState(
       officeTypeId: row.office_type_id,
       ...(row.template_key !== undefined ? { templateKey: row.template_key } : {}),
       reason: row.reason,
+      ...(row.proof_strength !== undefined ? { proofStrength: row.proof_strength } : {}),
+      ...(row.citation !== undefined ? { citation: row.citation } : {}),
       sourceUrl: row.source_url,
       ...(row.effective_from !== undefined ? { effectiveFrom: row.effective_from } : {}),
       ...(row.remove_sized !== undefined ? { removeSized: row.remove_sized } : {}),

@@ -2111,17 +2111,20 @@ describe('verified board sizes', () => {
       expect(iaSeatsByKey.get(unitKey), `IA audit-resolved board: ${unitKey}`).toBe(expectedSeats);
     }
 
-    // Michigan district libraries: 32 appointed boards removed with source URLs; Brighton Area,
-    // Cromaine, Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
-    const miLibraryRemovals = file.removals.filter(
+    // Michigan district libraries: 32 appointed boards removed with source URLs (plus 91 appointed
+    // Michigan special districts in non-elected-special-districts.yaml); Brighton Area, Cromaine,
+    // Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
+    const miAppointedRemovals = file.removals.filter(
       (r) =>
         r.state === 'MI' &&
         r.office_type_id === 'special-district-other' &&
         r.reason === 'appointed_not_elected',
     );
+    const miLibraryRemovals = miAppointedRemovals.filter((r) => r.proof_strength === undefined);
     expect(miLibraryRemovals).toHaveLength(32);
-    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
-    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
+    expect(miAppointedRemovals).toHaveLength(123);
+    expect(miAppointedRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
+    expect(miAppointedRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
     for (const unitKey of [
       'census:149750', // Brighton Area District Library
       'census:128588', // Cromaine District Library
