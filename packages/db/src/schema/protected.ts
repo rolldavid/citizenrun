@@ -223,6 +223,8 @@ export const chatQueues = pgTable(
     period: integer('period').notNull().default(1),
     epoch: bigint('epoch', { mode: 'number' }).notNull().default(0),
     headPlace: bigint('head_place', { mode: 'number' }).notNull().default(0),
+    /** The place of the newest text; 0 while there is none. */
+    lastText: bigint('last_text', { mode: 'number' }).notNull().default(0),
     endedPlace: bigint('ended_place', { mode: 'number' }).notNull().default(0),
     endedChange: bigint('ended_change', { mode: 'number' }).notNull().default(0),
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),
@@ -350,6 +352,35 @@ export const chatCursors = pgTable(
     index('chat_cursors_rejoin')
       .on(table.queueId)
       .where(sql`${table.rejoinPackage} is not null`),
+  ],
+);
+
+/**
+ * What a person has said about a protected chat of two (T-chat_people): up to which message it was read,
+ * and up to which place it was deleted for them.
+ */
+export const chatPeople = pgTable(
+  'chat_people',
+  {
+    queueId: uuid('queue_id').notNull(),
+    accountId: uuid('account_id').notNull(),
+    readMessage: uuid('read_message'),
+    clearedPlace: bigint('cleared_place', { mode: 'number' }).notNull().default(0),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_people_queue_id_fkey',
+      columns: [table.queueId],
+      foreignColumns: [chatQueues.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'chat_people_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    primaryKey({ name: 'chat_people_pkey', columns: [table.queueId, table.accountId] }),
+    check('chat_people_cleared_check', sql`${table.clearedPlace} >= 0`),
+    index('chat_people_account').on(table.accountId),
   ],
 );
 
