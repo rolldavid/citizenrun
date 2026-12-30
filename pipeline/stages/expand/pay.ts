@@ -1121,18 +1121,16 @@ export function officePay(input: OfficePayInput): OfficePay {
   }
 
   // Statutory minimum floor: statute only, never actual pay.
+  // BOfficeSchema requires a pay minimum's field_meta to carry both source_url and quote,
+  // so only grounded statute quotes may populate pay_min_*.
   const minItems: Item<StatedMin>[] = statute.flatMap((row) => {
     const payMin = row.pay_min ?? null;
     if (payMin === null) return [];
     if (!maximumInForce(payMin.source_url, now.toISOString().slice(0, 10))) return [];
-    if (
-      row.applies_to.template_key_pattern !== undefined &&
-      row.grounded.pay_min?.grounded !== true
-    )
-      return [];
+    if (row.grounded.pay_min?.grounded !== true) return [];
     if (payMin.source_url === ARIZONA_JP_STATUTE) {
       const bounds = arizonaJpBounds(row, inputs.statute, now.toISOString().slice(0, 10));
-      if (bounds === null || !row.grounded.pay_min) return [];
+      if (bounds === null) return [];
       const stated: StatedMin = {
         amount_cents: bounds.min_cents,
         period: payMin.period,
@@ -1169,7 +1167,7 @@ export function officePay(input: OfficePayInput): OfficePay {
     ];
   });
   const min = resolveComposite('pay_min_cents', minItems, (stated) => stated, now);
-  if (min !== null) {
+  if (min !== null && min.meta.source_url !== null && min.meta.quote !== null) {
     columns.pay_min_cents = min.stated.amount_cents;
     columns.pay_min_period = min.stated.period;
     columns.pay_min_annual_cents = minAnnual(min.stated);

@@ -1,10 +1,10 @@
-import { filingDay, formatDate } from '@citizenrun/shared';
 import type {
   CandidacyView,
   PublicDeclarationView,
   TFunction,
   UserSummary,
 } from '@citizenrun/shared';
+import { candidateLine } from '@citizenrun/shared/pages/office-running';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { PersonEntry, PersonOffice } from '@/lib/view-models/common.types';
@@ -13,8 +13,6 @@ import type { PartyFacts } from '@/lib/view-models/depth.types';
 import type { PersonRowProps } from '@/ui/components/person-row';
 
 import { personOfficeLine } from './person-office-line';
-import { joinDots } from './present-over-time';
-import { partyWords } from './present-party';
 
 export type PersonRowInput =
   | {
@@ -41,40 +39,6 @@ export type PersonRowInput =
       href: string | null;
       testID: string;
     };
-
-/** How far a filing got, in words: "Filed Nov 12", "Qualified", "Withdrawn". */
-export function candidacyWords(candidacy: CandidacyView, t: TFunction, ctx: CardContext): string {
-  switch (candidacy.status) {
-    case 'committee_registered':
-      // A registered committee is not a filing, and is never worded as one.
-      return t('office:candidate.committee');
-    case 'filed': {
-      const filed = filingDay(candidacy);
-      return filed === null
-        ? t('common:candidacy.filed')
-        : t('office:candidate.filedOn', { date: formatDate(filed, ctx.locale, 'short') });
-    }
-    case 'qualified':
-      return t('common:candidacy.qualified');
-    case 'on_ballot':
-      return t('common:candidacy.onBallot');
-    case 'advanced':
-      return t('common:candidacy.advanced');
-    case 'withdrawn':
-      return t('common:candidacy.withdrawn');
-    case 'disqualified':
-      return t('common:candidacy.disqualified');
-    case 'won':
-      return t('common:candidacy.won');
-    case 'lost':
-      return t('common:candidacy.lost');
-    default: {
-      // A status this build does not know is stored data, shown as it is sent.
-      const sent: string = candidacy.status;
-      return sent.replaceAll('_', ' ');
-    }
-  }
-}
 
 /**
  * C-PersonRow's props for a candidate, a declared runner of an office, a person alone, or an
@@ -122,12 +86,6 @@ export function presentPersonRow(
     input.party ?? (partisan === null ? null : partyFactsOf(input.entry.person, partisan));
   return {
     ...shared,
-    line: joinDots(
-      [
-        candidacyWords(input.candidacy, t, ctx),
-        ...(party === null ? [] : [partyWords(party, t)]),
-      ].filter((part): part is string => part !== null),
-      t,
-    ),
+    line: candidateLine(input.candidacy, party, t, ctx),
   };
 }

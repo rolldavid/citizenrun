@@ -1,9 +1,10 @@
+# engine: step=records
 name: pipeline-records
 
 on:
   schedule:
     - cron: '11 7 * * *' # nightly: reports-pull, then congress, then promote
-    - cron: '19 8 * * 3' # weekly (Wednesday): the states, own words and the monthly audit draw
+    - cron: '19 8 * * 3' # weekly (Wednesday): the states, own words and the monthly audit draw; engine: looks-back
     - cron: '47 16 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
     - cron: '17 6 * * *' # daily: the executive actions' sources, by conditional request; bundled only when one changed
     - cron: '29 9 * * *' # daily: the local bodies (the day's one Legistar process, with the month's discovery), then every planned state's build
@@ -55,6 +56,12 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -75,10 +82,13 @@ concurrency:
 # an artifact. Dispatch inputs reach a script only through env, checked against their pattern first.
 # As for full bundles, records publishers read every jurisdiction and the previous bundle.
 # Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   reports-pull:
     # A dispatch of records-states pulls as the weekly cron does: states-build bundles the exports.
-    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')) }}
+    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && ((github.event_name == 'schedule' || inputs.catch_up) || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-states')) }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
@@ -104,7 +114,7 @@ jobs:
           DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
 
   congress:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '11 7 * * *' }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 7 * * *' || inputs.catch_up == '11 7 * * *') }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -132,7 +142,7 @@ jobs:
     needs: [congress, reports-pull]
     # A failed or timed-out congress ingest or a skipped reports-pull must not skip the US build
     # and bundle, which read the last good Congress output.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '11 7 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 7 * * *' || inputs.catch_up == '11 7 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -176,7 +186,7 @@ jobs:
   states-plan:
     # The weekly cron, or a dispatch of records-states; states-ingest and states-build follow its
     # outputs. The own words and the monthly draw answer the cron only.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '19 8 * * 3' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '19 8 * * 3' || inputs.catch_up == '19 8 * * 3') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-states')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -313,7 +323,7 @@ jobs:
 
   weekly-words:
     needs: states-plan
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '19 8 * * 3' && needs.states-plan.result == 'success' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '19 8 * * 3' || inputs.catch_up == '19 8 * * 3') && needs.states-plan.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -336,7 +346,7 @@ jobs:
       - run: pnpm run pipeline own-words
       # The monthly audit draw runs on the first Wednesday of the month.
       - run: |
-          day=$((10#$(date -u +%d)))
+          day="$(pnpm -s run engine:look-back day-of-month '19 8 * * 3')"
           if [ "$day" -le 7 ]; then
             pnpm run pipeline records-audit --draw monthly
           else
@@ -345,7 +355,7 @@ jobs:
 
   weekly-words-states:
     needs: states-plan
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '19 8 * * 3' && needs.states-plan.result == 'success' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '19 8 * * 3' || inputs.catch_up == '19 8 * * 3') && needs.states-plan.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -381,7 +391,7 @@ jobs:
   # readers never wait on another's; documents-bundle then bundles once. The daily cron and a
   # dispatch of records-documents start the plan.
   documents-plan:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '47 16 * * *' || inputs.catch_up == '47 16 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-documents')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 5
@@ -400,7 +410,7 @@ jobs:
       # Each code is checked against the list and kept once.
       - id: plan
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.catch_up && 'schedule' || github.event_name }}
           SCOPE: ${{ inputs.scope }}
           DOCUMENT_SCOPES: US,WA,NY,WV,SC,OK,KY,NV,NH,ND,AR,DC,VT,TX,CA,FL,GA,IL,MN,CT,NJ,OH,PA,MA,VA
         run: |
@@ -429,7 +439,7 @@ jobs:
 
   documents:
     needs: documents-plan
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.documents-plan.outputs.scopes != '[]' }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '47 16 * * *' || inputs.catch_up == '47 16 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-documents')) && needs.documents-plan.outputs.scopes != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -463,7 +473,7 @@ jobs:
       # keeps its last output and fails its job, and the scopes that changed are still bundled.
       - id: documents
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.catch_up && 'schedule' || github.event_name }}
           SCOPE: ${{ matrix.scope }}
         run: |
           set -o pipefail
@@ -491,7 +501,7 @@ jobs:
     needs: [documents-plan, documents, reports-pull]
     # A failed scope's job must not stop the bundle of the scopes that changed, and a skipped
     # reports-pull (no production yet) must not skip it.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.documents-plan.result == 'success' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '47 16 * * *' || inputs.catch_up == '47 16 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-documents')) && needs.documents-plan.result == 'success' && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -541,7 +551,7 @@ jobs:
   executive-checks:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '17 6 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 6 * * *' || inputs.catch_up == '17 6 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -601,7 +611,7 @@ jobs:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job. A dispatch of records-local
     # runs it as the daily cron does.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 9 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-local')) && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '29 9 * * *' || inputs.catch_up == '29 9 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-local')) && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -662,7 +672,7 @@ jobs:
     # The minutes bodies on the units' own sites (crawl class, inside its business hours); it never
     # requests the Legistar host. A skipped reports-pull (no production yet) must not skip it. A
     # dispatch of records-minutes runs it as the daily cron does.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-minutes')) && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '17 16 * * *' || inputs.catch_up == '17 16 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-minutes')) && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -727,7 +737,7 @@ jobs:
     # Monthly: the Socrata catalog's candidate council vote sets to reports/records/discovery/; it
     # makes no data request to a set, and a verified set is listed by hand. A dispatch of
     # records-socrata-catalog runs it as the monthly cron does.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 9 3 * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-socrata-catalog')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '41 9 3 * *' || inputs.catch_up == '41 9 3 * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-socrata-catalog')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -750,7 +760,7 @@ jobs:
     # scope. A conditional request makes an unchanged file cost one request. A scope whose source
     # fails keeps its last output and fails the job. A dispatch of records-committees runs it alone;
     # records-bundle reads a scope's committees output itself while its records output holds none.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '17 10 * * *' || inputs.catch_up == '17 10 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-committees')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -803,7 +813,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -898,7 +908,7 @@ jobs:
   notice-list:
     # The Environment is the dispatch's; its own ready variable guards it, so a production list is
     # never written by a run that holds only staging's values (D-588).
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command == 'records-notice-list' && ((inputs.environment == 'staging' && vars.RAILWAY_STAGING_READY == 'true') || (inputs.environment == 'production' && vars.RAILWAY_PRODUCTION_READY == 'true')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'records-notice-list' && ((inputs.environment == 'staging' && vars.RAILWAY_STAGING_READY == 'true') || (inputs.environment == 'production' && vars.RAILWAY_PRODUCTION_READY == 'true')) }}
     runs-on: ubuntu-24.04
     environment: ${{ inputs.environment }}
     timeout-minutes: 30

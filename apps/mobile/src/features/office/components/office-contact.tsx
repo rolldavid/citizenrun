@@ -16,7 +16,7 @@ import { size, space } from '@/ui/tokens';
 
 import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import type { OfficialLink } from './present-office';
+import type { OfficialLink } from '@citizenrun/shared/pages/office-parts';
 import { contactIds } from './present-office-contact';
 import type { ContactAction, ContactBlock, ContactRow } from './present-office-contact';
 

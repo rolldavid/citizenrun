@@ -56,7 +56,6 @@ export type PublicPageMeta = z.infer<typeof PublicPageMetaSchema>;
 // `satisfies` fails the typecheck when a user-content key list changes and the mask does not.
 const OFFICE_PUBLIC_OMIT = {
   declaredRunners: true,
-  declaredRunnersCount: true,
 } as const satisfies Record<(typeof OFFICE_USER_CONTENT_KEYS)[number], true>;
 
 const PERSON_PUBLIC_OMIT = { claimedBy: true } as const satisfies Record<

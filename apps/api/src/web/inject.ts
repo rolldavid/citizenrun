@@ -3,6 +3,7 @@
 import {
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  OFFICE_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
   PAGE_HERO_CSS,
   PERSON_USER_CONTENT_KEYS,
@@ -164,10 +165,12 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 }
 
 /** Whose stylesheet a page's first view has: `true` is the plain summary's. */
-export type HeroCss = true | 'explore' | 'landing' | 'page';
+export type HeroCss = true | 'explore' | 'landing' | 'office' | 'page';
 
 function heroCssOf(page: HeroCss): string {
   switch (page) {
+    case 'office':
+      return OFFICE_HERO_CSS;
     case 'page':
       return PAGE_HERO_CSS;
     case 'landing':
@@ -304,9 +307,9 @@ export function publicPageResult(
     kind: 'page',
     head,
     body,
-    // The first screen of a page answers before the app is here, and its photo may come later: the app
-    // waits for the image of a plain summary alone.
-    heroImage: summaryOn && parts.preloadSrc !== null && parts.heroCss !== 'page',
+    // The image is what a visitor waits for longest. An app that starts beside it keeps it off the
+    // screen, so the app starts once it is painted, and in any case after HERO_FIRST_LIMIT_MS.
+    heroImage: summaryOn && parts.preloadSrc !== null,
     noindexHeader: parts.noindexHeader,
   };
 }

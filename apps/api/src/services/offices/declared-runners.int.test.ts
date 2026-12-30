@@ -9,15 +9,12 @@ import {
   insertPerson,
   insertUser,
 } from '@citizenrun/db/testing';
+import { DECLARED_RUNNERS_ON_OFFICE_PAGE } from '@citizenrun/shared/pages/office-running';
 import { eachZone } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import {
-  countDeclaredRunners,
-  DECLARED_RUNNERS_ON_OFFICE_PAGE,
-  listDeclaredRunners,
-} from './declared-runners.ts';
+import { countDeclaredRunners, listDeclaredRunners } from './declared-runners.ts';
 
 // E-OFF-10's listing rule (CTL-47): the SQL prefilter and the exact day count in the
 // jurisdiction's zone. Every civic row is a factory row.
@@ -234,6 +231,41 @@ describe('declared runners', () => {
           expect(await count(office.id, users.b, now), direction).toBe(2);
           expect(await count(office.id, users.c, now), direction).toBe(3);
           expect(await count(office.id, null, now), direction).toBe(3);
+        }
+      });
+    });
+
+    it('nobody with an account counts more than a visitor, not even those who are not listed', async () => {
+      // A public page tells everybody a visitor's number, and zero there is final (D-1201).
+      await eachZone(async () => {
+        const { db } = testApp.deps;
+        const now = testApp.deps.clock.now();
+        const office = await officeIn('America/Chicago');
+        const election = await insertElection(db, { officeId: office.id });
+        const person = await insertPerson(db);
+        const candidacy = await insertCandidacy(db, {
+          electionId: election.id,
+          personId: person.id,
+        });
+        const unlisted = {
+          'hidden by a moderator': { hiddenAt: now },
+          'not public': { public: false },
+          ended: { endedAt: now },
+          'on the ballot': { candidacyId: candidacy.id },
+        };
+        const viewers: { why: string; id: string }[] = [];
+        for (const [why, how] of Object.entries(unlisted)) {
+          const user = await insertUser(db);
+          await listed(office.id, { userId: user.id, ...how });
+          viewers.push({ why, id: user.id });
+        }
+        const suspended = await insertUser(db, { status: 'suspended', suspendedAt: now });
+        await listed(office.id, { userId: suspended.id });
+        viewers.push({ why: 'suspended', id: suspended.id });
+        expect(await count(office.id, null, now)).toBe(0);
+        for (const { why, id } of viewers) {
+          expect(await count(office.id, id, now), why).toBe(0);
+          expect(await pageIds(office.id, id, now), why).toEqual([]);
         }
       });
     });

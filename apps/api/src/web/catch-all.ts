@@ -210,7 +210,7 @@ function publicPageOf(
   const now = deps.clock.now();
   switch (kind) {
     case 'office':
-      return officePage(deps, deps.env, segment, now);
+      return officePage(deps, deps.env, segment, viewer === null ? 'visitor' : 'account', now);
     case 'c':
       return personPage(deps, deps.env, segment, viewer === null ? 'visitor' : 'account', now);
     case 'u':

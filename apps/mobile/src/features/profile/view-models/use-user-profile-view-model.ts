@@ -7,6 +7,7 @@ import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
 import { useShareMenu } from '@/lib/share-menu';
+import { untilSharesSaid } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { useViewerPresence } from '@/lib/viewer';
@@ -85,15 +86,18 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   // "Send in a message" hands this account to the recipient picker; a signed-in viewer only.
   const sendInMessage = signedIn && shown !== undefined ? shown : null;
   const share = useCallback(() => {
-    openShare(
-      { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
-      {
-        extras: {
-          sendInMessage: sendInMessage === null ? null : { type: 'user', user: sendInMessage },
-        },
-      },
-    );
-  }, [openShare, sendInMessage, shareHandle]);
+    const openMenu = (user: UserProfile | null): void => {
+      openShare(
+        { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
+        { extras: { sendInMessage: user === null ? null : { type: 'user', user } } },
+      );
+    };
+    // The menu offers the message only to an account, so an early press waits to know of one.
+    const waits = untilSharesSaid((open) => {
+      openMenu(open ? (shown ?? null) : null);
+    });
+    if (!waits) openMenu(sendInMessage);
+  }, [openShare, sendInMessage, shareHandle, shown]);
 
   // A claimed user's page is the person's: the route is replaced before anything is drawn.
   const redirect = profile.data === undefined || kept !== null ? null : redirectFor(profile.data);

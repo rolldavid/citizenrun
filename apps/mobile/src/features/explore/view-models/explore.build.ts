@@ -37,7 +37,7 @@ import type {
   SearchKind,
 } from './explore.types';
 
-/** The filters on a fact of an office, which a candidate and a post do not have. */
+/** The filters on a fact of an office, which a candidate does not have. */
 const OFFICE_FILTERS = [
   'scope',
   'minPayCents',
@@ -51,7 +51,7 @@ const OFFICE_FILTERS = [
   'level',
 ] as const satisfies readonly (keyof ExploreFilters)[];
 
-export const EXPLORE_KINDS: readonly ExploreKind[] = ['office', 'candidate', 'post'];
+export const EXPLORE_KINDS: readonly ExploreKind[] = ['office', 'candidate'];
 
 function officeFiltersSet(filters: ExploreFilters): number {
   return OFFICE_FILTERS.filter((key) => filters[key] !== DEFAULT_EXPLORE_FILTERS[key]).length;
@@ -73,8 +73,7 @@ export function activeFilterCount(filters: ExploreFilters): number {
 
 /** The mixed grid with no filter and the default sort; the office list otherwise, and for offices alone. */
 export function gridSourceOf(filters: ExploreFilters): 'mix' | 'offices' {
-  const others = filters.show.candidate || filters.show.post;
-  return !listsOfficesOnly(filters) && others ? 'mix' : 'offices';
+  return !listsOfficesOnly(filters) && filters.show.candidate ? 'mix' : 'offices';
 }
 
 /**
@@ -146,10 +145,9 @@ function itemKeyOf(item: ExploreItem): string {
   switch (item.kind) {
     case 'office':
       return `office:${item.office.id}`;
-    case 'post':
-      return `post:${item.post.id}`;
     case 'candidate':
       return `candidate:${item.candidacy.id}`;
+    case 'post':
     default:
       return 'unknown';
   }
@@ -205,21 +203,17 @@ export function exploreParams(selectedIssueId: string | null): ListExploreParams
 }
 
 /**
- * One grid cell for an E-EXP-03 item; null for a kind this build does not know (00 section 1.7), and
- * for a post with no media, since a post cell draws its first media item's thumbnail.
+ * One grid cell for an E-EXP-03 item; null for a post, which the app has no page for (D-1175), and for
+ * a kind this build does not know (00 section 1.7).
  */
 export function toExploreCell(
   item: ExploreItem,
   office: (o: OfficeSummary) => OfficeEntry,
 ): ExploreCell | null {
   const phase = item.phase === undefined ? {} : { phase: item.phase };
-  // A kind this build does not know matches no case and gives null.
   switch (item.kind) {
     case 'office':
       return { kind: 'office', office: office(item.office), ...phase };
-    case 'post':
-      if (item.post.media.length === 0) return null;
-      return { kind: 'post', post: item.post, href: `/p/${item.post.id}`, ...phase };
     case 'candidate':
       return {
         kind: 'candidate',
@@ -228,6 +222,7 @@ export function toExploreCell(
         href: `/c/${item.candidacy.person.slug}`,
         ...phase,
       };
+    case 'post':
     default:
       return null;
   }
@@ -238,17 +233,14 @@ function cellKeyOf(cell: ExploreCell): string {
   switch (cell.kind) {
     case 'office':
       return `office:${cell.office.office.id}`;
-    case 'post':
-      return `post:${cell.post.id}`;
     case 'candidate':
       return `candidacy:${cell.candidacy.id}`;
   }
 }
 
 /**
- * One cell per item, in the API's order: an office, a candidate, or a post with a finished first
- * media item. A repeated item keeps its first place; an item of a kind this build does not draw,
- * and a post with no media, are dropped.
+ * One cell per item, in the API's order: an office or a candidate. A repeated item keeps its first
+ * place; an item of a kind this build does not draw is dropped.
  */
 export function cellsOf(
   items: readonly ExploreItem[],

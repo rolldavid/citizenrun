@@ -153,7 +153,7 @@ const EXPANDED = [1440, 900] as const;
 const PHONE_GRID = 328;
 /** The profile column's grid at its widest. A cell of three holds a canvas. */
 const WIDE_GRID = 899;
-const BIO_HELD = 'Your bio is being reviewed. Only you can see it for now.';
+const BIO_HELD = "Your bio is being reviewed. Others can't see it yet.";
 const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const GRID = 'profile.bookmark-grid';

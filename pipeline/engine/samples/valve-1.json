@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "on": false,
+  "switch_changed_at": "2026-12-02T06:10:00.000Z",
+  "since": "2026-12-02T06:25:00.000Z",
+  "turned_off": [
+    {
+      "file": "a-daily.yml",
+      "since": "2026-12-02T06:25:00.000Z",
+      "timers": [
+        {
+          "cron": "0 6 * * *",
+          "timezone": null,
+          "since": "2026-12-02T06:25:00.000Z"
+        },
+        {
+          "cron": "30 9 * * 1",
+          "timezone": "America/New_York",
+          "since": "2026-12-02T06:25:00.000Z"
+        }
+      ]
+    },
+    {
+      "file": "b-monthly.yml",
+      "since": "2026-12-02T06:25:00.000Z",
+      "timers": [
+        {
+          "cron": "13 4 1 * *",
+          "timezone": null,
+          "since": "2026-12-02T06:25:00.000Z"
+        }
+      ]
+    },
+    {
+      "file": "c-each.yml",
+      "since": "2026-12-02T06:25:00.000Z",
+      "timers": [
+        {
+          "cron": "20 7 * * *",
+          "timezone": null,
+          "since": "2026-12-02T06:25:00.000Z"
+        }
+      ]
+    }
+  ],
+  "cancelled": [
+    {
+      "run_id": 7,
+      "file": "a-daily.yml",
+      "cron": "0 6 * * *",
+      "at": "2026-12-02T06:00:00.000Z"
+    }
+  ],
+  "queue": [
+    {
+      "file": "a-daily.yml",
+      "cron": "0 6 * * *",
+      "timezone": null,
+      "mode": "once",
+      "missed_since": "2026-11-29T06:00:00.000Z",
+      "until": "2026-12-01T06:00:00.000Z",
+      "missed": 2,
+      "queued_at": "2026-12-02T05:15:00.000Z",
+      "state": "waiting",
+      "changed_at": "2026-12-02T05:15:00.000Z",
+      "run_id": null,
+      "tries": 0,
+      "refusals": 0,
+      "failures": 0,
+      "inputs": null
+    },
+    {
+      "file": "a-daily.yml",
+      "cron": "30 9 * * 1",
+      "timezone": "America/New_York",
+      "mode": "once",
+      "missed_since": "2026-11-23T14:30:00.000Z",
+      "until": "2026-11-30T14:30:00.000Z",
+      "missed": 1,
+      "queued_at": "2026-12-02T05:15:00.000Z",
+      "state": "waiting",
+      "changed_at": "2026-12-02T05:15:00.000Z",
+      "run_id": null,
+      "tries": 0,
+      "refusals": 0,
+      "failures": 0,
+      "inputs": null
+    },
+    {
+      "file": "b-monthly.yml",
+      "cron": "13 4 1 * *",
+      "timezone": null,
+      "mode": "once",
+      "missed_since": "2026-11-01T04:13:00.000Z",
+      "until": "2026-12-01T04:13:00.000Z",
+      "missed": 1,
+      "queued_at": "2026-12-02T05:15:00.000Z",
+      "state": "started",
+      "changed_at": "2026-12-02T05:15:00.000Z",
+      "run_id": 5,
+      "tries": 1,
+      "refusals": 0,
+      "failures": 0,
+      "inputs": null
+    },
+    {
+      "file": "c-each.yml",
+      "cron": "20 7 * * *",
+      "timezone": null,
+      "mode": "each",
+      "missed_since": "2026-11-30T07:20:00.000Z",
+      "until": "2026-12-01T07:20:00.000Z",
+      "missed": 2,
+      "queued_at": "2026-12-02T05:15:00.000Z",
+      "state": "waiting",
+      "changed_at": "2026-12-02T05:15:00.000Z",
+      "run_id": null,
+      "tries": 0,
+      "refusals": 0,
+      "failures": 0,
+      "inputs": null
+    }
+  ],
+  "step": {
+    "name": "people",
+    "since": "2026-12-02T05:15:00.000Z"
+  },
+  "look_again_at": "2026-12-02T06:40:00.000Z"
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CronFieldError, nextCronFire } from './cron-next.ts';
+import { CronFieldError, cronFiresBetween, lastCronFire, nextCronFire } from './cron-next.ts';
 
 const at = (iso: string) => new Date(iso);
 const next = (cron: string, after: string) => nextCronFire(cron, at(after))?.toISOString() ?? null;
@@ -52,5 +52,68 @@ describe('nextCronFire', () => {
     expect(() => nextCronFire('0 0 * * 8', now)).toThrow(CronFieldError);
     expect(() => nextCronFire('5-1 0 * * *', now)).toThrow(CronFieldError);
     expect(() => nextCronFire('@daily', now)).toThrow(CronFieldError);
+  });
+});
+
+describe('names and time zones', () => {
+  it('reads the names of months and weekdays in any case', () => {
+    expect(next('5 9 * * MON-FRI', '2026-12-05T12:00:00.000Z')).toBe('2026-12-07T09:05:00.000Z');
+    expect(next('5 9 1 jan,Jul *', '2026-12-05T12:00:00.000Z')).toBe('2027-01-01T09:05:00.000Z');
+    expect(() => nextCronFire('5 MON * * *', at('2026-12-05T12:00:00.000Z'))).toThrow(
+      CronFieldError,
+    );
+  });
+
+  const zone = (after: string) =>
+    nextCronFire('30 2 * * *', at(after), 'America/New_York')?.toISOString();
+
+  it('follows the clock of the zone', () => {
+    expect(zone('2026-12-05T12:00:00.000Z')).toBe('2026-12-06T07:30:00.000Z');
+    expect(zone('2026-07-05T12:00:00.000Z')).toBe('2026-07-06T06:30:00.000Z');
+    expect(() => nextCronFire('30 2 * * *', at('2026-12-05T12:00:00.000Z'), 'Nowhere')).toThrow(
+      CronFieldError,
+    );
+  });
+
+  it('moves a skipped time to the jump and counts a repeated one once', () => {
+    // The clocks jump from 2:00 to 3:00 on 14 March 2027 and go back at 2:00 on 7 November 2027.
+    expect(zone('2027-03-13T12:00:00.000Z')).toBe('2027-03-14T07:00:00.000Z');
+    const night = (from: string, until: string) =>
+      cronFiresBetween('30 1 * * *', at(from), at(until), 'America/New_York');
+    expect(night('2027-11-07T00:00:00.000Z', '2027-11-08T00:00:00.000Z')).toEqual({
+      count: 1,
+      first: at('2027-11-07T05:30:00.000Z'),
+      last: at('2027-11-07T05:30:00.000Z'),
+    });
+  });
+});
+
+describe('cronFiresBetween and lastCronFire', () => {
+  const count = (cron: string, from: string, until: string) =>
+    cronFiresBetween(cron, at(from), at(until)).count;
+
+  it('counts after the first moment and up to the second', () => {
+    expect(count('0 12 * * *', '2026-12-01T12:00:00.000Z', '2026-12-02T12:00:00.000Z')).toBe(1);
+    expect(count('0 12 * * *', '2026-12-01T12:00:00.000Z', '2026-12-02T11:59:59.000Z')).toBe(0);
+    expect(count('0 12 * * *', '2026-12-02T12:00:00.000Z', '2026-12-01T12:00:00.000Z')).toBe(0);
+  });
+
+  it('holds over a month, a year and a leap day', () => {
+    expect(count('*/5 * * * *', '2026-11-30T23:59:00.000Z', '2026-12-31T23:59:00.000Z')).toBe(
+      31 * 288,
+    );
+    expect(count('47 */6 * * *', '2026-01-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z')).toBe(
+      365 * 4,
+    );
+    expect(count('23 6 20 10 *', '2026-01-01T00:00:00.000Z', '2029-01-01T00:00:00.000Z')).toBe(3);
+    expect(count('0 1 29 2 *', '2026-01-01T00:00:00.000Z', '2033-01-01T00:00:00.000Z')).toBe(2);
+  });
+
+  it('finds the last fire, years back when it must', () => {
+    const last = (cron: string, iso: string) => lastCronFire(cron, at(iso))?.toISOString() ?? null;
+    expect(last('0 12 * * *', '2026-12-02T12:00:00.000Z')).toBe('2026-12-02T12:00:00.000Z');
+    expect(last('0 12 * * *', '2026-12-02T11:59:00.000Z')).toBe('2026-12-01T12:00:00.000Z');
+    expect(last('0 1 29 2 *', '2027-12-02T00:00:00.000Z')).toBe('2024-02-29T01:00:00.000Z');
+    expect(last('0 0 30 2 *', '2027-12-02T00:00:00.000Z')).toBeNull();
   });
 });

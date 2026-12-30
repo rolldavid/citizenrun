@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { JOINS_WAIT_MS } from '@/lib/joins-open';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import {
   askForAccount,
@@ -48,6 +49,8 @@ const ID = '01890000-0000-7000-8000-000000009901';
 const PAGE = '/office/wren-county-clerk';
 const RUN: PendingAction = { kind: 'run', officeId: ID, slug: 'wren-county-clerk' };
 const FOLLOW: PendingAction = { kind: 'follow_office', officeId: ID, slug: 'wren-county-clerk' };
+const FOLLOW_PERSON: PendingAction = { kind: 'follow_person', personId: ID, slug: 'dana-okafor' };
+const FOLLOW_ACCOUNT: PendingAction = { kind: 'follow_user', userId: ID, handle: 'test_bell' };
 const SUBJECT: SignUpSubject = {
   kind: 'office',
   title: 'County Clerk',
@@ -81,6 +84,7 @@ afterEach(() => {
   resetSessionPresence();
   resetNavigationState();
   resetRouterMock();
+  queryClient.get().clear();
 });
 
 /** A page with one button that asks, and the host beside it. */
@@ -231,6 +235,37 @@ describe('useSignUpPrompt', () => {
     prepare.mockRestore();
   });
 
+  it.each([
+    ['an office, while discussions let people in', FOLLOW, true, true],
+    ['a person, while discussions let people in', FOLLOW_PERSON, true, true],
+    ['an office, while they let nobody in', FOLLOW, false, false],
+    ['an account, which has no discussion', FOLLOW_ACCOUNT, true, false],
+    ['nothing, as to run is no follow', RUN, true, false],
+  ] as const)(
+    'names the discussion that comes with a follow of %s',
+    async (_of, action, rooms, says) => {
+      const open = { dms: false, rooms, activity: false };
+      stub.use([
+        { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [], strip: [], open }) },
+      ]);
+      setSessionPresence('absent');
+      press(draw(action));
+      const { textContent } = await screen.findByTestId('signup.prompt');
+      expect(textContent.includes('We follow for you and add the discussion to your chats.')).toBe(
+        says,
+      );
+    },
+  );
+
+  it('says nothing of a discussion where the answer does not come in time', async () => {
+    stub.use([{ method: 'GET', path: '/v1/landing', reply: { kind: 'hang' } }]);
+    setSessionPresence('absent');
+    press(draw(FOLLOW));
+    const prompt = await screen.findByTestId('signup.prompt', {}, { timeout: JOINS_WAIT_MS * 5 });
+    expect(prompt.textContent).toContain('We bring you back here and follow for you.');
+    expect(prompt.textContent).not.toContain('discussion');
+  });
+
   it('names a person by the handle where the caller has nothing to show', async () => {
     setSessionPresence('absent');
     press(draw({ kind: 'follow_user', userId: ID, handle: 'test_bell' }, null));
@@ -290,7 +325,7 @@ describe('useSignUpPrompt', () => {
       setSessionCheckFailed(true);
     });
     expect(await screen.findByTestId('signup.prompt')).toBeDefined();
-    expect(stub.requests).toEqual([]);
+    expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
     act(() => {
       setSessionPresence('present');
     });

@@ -1,8 +1,9 @@
-import { dataOwnerUploads, ingestSnapshot, insertRunRecords } from '@citizenrun/db';
-import { captureLogs, getTestDb } from '@citizenrun/db/testing';
+import { appFlags, dataOwnerUploads, ingestSnapshot, insertRunRecords } from '@citizenrun/db';
+import { captureLogs, getTestDb, insertUser } from '@citizenrun/db/testing';
 import { JOB_PAYLOADS, newId } from '@citizenrun/shared';
 import type { Blocker, JobPayload, OpsSnapshot, RunRecord } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
@@ -199,6 +200,40 @@ describe('J-data-ops.digest', () => {
       'completed',
     );
     expect((await digestPayload()).values).toMatchObject({ failures: 0 });
+  });
+
+  it('what did not run while the engine was off was not missed, and one line says so', async () => {
+    await ingest(at('2027-01-10T10:43:00.000Z'), {
+      schedules: [fixtureSchedule({ crons: ['0 6 * * *'], timeout_minutes: 30 })],
+    });
+    await insertRunRecords(getTestDb(), [fixtureRunRecord(at('2027-01-05T06:03:00.000Z'))]);
+    const { id: admin } = await insertUser(getTestDb());
+    const digestOf = async (
+      enabled: boolean,
+      changed: string,
+      updatedBy: string | null = admin,
+    ) => {
+      await getTestDb().execute(sql`delete from pgboss.job where name = 'ops.alert'`);
+      await getTestDb()
+        .update(appFlags)
+        .set({ enabled, updatedAt: at(changed), updatedBy })
+        .where(eq(appFlags.key, 'data_engine_on'));
+      const { outcome } = await runJob(dataOpsDigest, {}, { clock: new FakeClock(NOW) });
+      expect(outcome).toBe('completed');
+      return (await digestPayload()).values;
+    };
+    // Nobody has set the switch yet: whatever its row's date, all six were missed.
+    expect(await digestOf(true, '2027-01-10T00:00:00.000Z', null)).toMatchObject({ failures: 6 });
+    // Off since the 7th: only the 6th and the 7th were missed.
+    expect(await digestOf(false, '2027-01-07T12:00:00.000Z')).toMatchObject({
+      failures: 2,
+      engine: 'off',
+      engineSince: '2027-01-07',
+    });
+    // On again since the 10th: only the 10th and the 11th were missed.
+    const again = await digestOf(true, '2027-01-10T00:00:00.000Z');
+    expect(again).toMatchObject({ failures: 2 });
+    expect(again).not.toHaveProperty('engine');
   });
 
   it('a long line is cut at 100 characters', () => {
