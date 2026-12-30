@@ -152,7 +152,11 @@ function filled(): PersonViewModel {
           officeTitle: seatOffice.title,
           map: {
             ...map,
-            district: { ...map.district, level: 'federal' as const, name: 'Congressional District 6' },
+            district: {
+              ...map.district,
+              level: 'federal' as const,
+              name: 'Congressional District 6',
+            },
           },
         };
   return {

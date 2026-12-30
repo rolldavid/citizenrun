@@ -1,4 +1,3 @@
-
 import type { RecordSectionProps } from '@/ui/components/record-section';
 import {
   presentDocuments,
