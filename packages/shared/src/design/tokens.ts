@@ -198,8 +198,6 @@ export const fixed = {
   doubleTapHeartFill: WHITE, // the heart stamped on media by a double tap
   doubleTapHeartKeyline: INK,
   cropFrame: WHITE, // the 1 px crop frame in the cropper
-  studioLine: WHITE, // the selection frame, the guides and the handles on a slide being made
-  studioLineKey: INK, // the keyline beside every studio line and round every handle
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
@@ -689,7 +687,6 @@ export const size = {
   studioMaxHeight: 880, // the tallest a dialog of the size 'media' is
   studioMediumMax: 648, // its width in the medium shell
   swatch: 36, // a background swatch
-  colorTarget: 39,
   slider: { track: 4, thumb: 20 },
   pageDot: { rest: 6, current: 8, row: 24 }, // the dots under a carousel
   gridBadge: 28, // the mark of several slides or a video on a grid cell
@@ -742,8 +739,6 @@ export const gesture = {
  * number is a token.
  */
 export const mapStyle = {
-  // Width divided by height for a district preview.
-  districtMapAspect: 2,
   districtLine: 1.5,
   levelLine: 1.5,
   faintLine: 1,
