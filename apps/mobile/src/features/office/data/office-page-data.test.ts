@@ -12,9 +12,9 @@ function officeOf(): OfficeDetail {
   return officeReady.data.office;
 }
 
-/** The page's office: every key E-OFF-01 sends but the two that hold user content. */
+/** The page's office: every key E-OFF-01 sends but the one that holds user content. */
 function answerOf(office: OfficeDetail): OfficePageAnswer {
-  const { declaredRunners: _runners, declaredRunnersCount: _count, ...data } = office;
+  const { declaredRunners: _runners, ...data } = office;
   return { v: 1, route: 'office', params: { slug: office.slug }, mode: 'placeholder', data };
 }
 
@@ -27,12 +27,12 @@ describe('officePlaceholderFromPage', () => {
     }
   });
 
-  it('completes only the two user-content keys', () => {
-    const answer = answerOf(officeOf());
+  it('completes only the user-content key, and keeps how many there are', () => {
+    const answer = answerOf({ ...officeOf(), declaredRunnersCount: 3 });
     const result = officePlaceholderFromPage(answer);
     expect(result.declaredRunners).toEqual([]);
-    expect(result.declaredRunnersCount).toBe(0);
-    expect(Object.keys(result)).toHaveLength(Object.keys(answer.data).length + 2);
+    expect(result.declaredRunnersCount).toBe(3);
+    expect(Object.keys(result)).toHaveLength(Object.keys(answer.data).length + 1);
   });
 
   it('does not change the answer', () => {

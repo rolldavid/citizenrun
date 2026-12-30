@@ -154,3 +154,6 @@ export const landingTimes = {
 
 /** The control points of a page coming over another in the scene. */
 export const landingPageEasing = [0.32, 0.4, 0.2, 1] as const;
+
+/** How wide the longest word of the last headline is, in units of its own size, with a little to spare. */
+export const LANDING_CLOSE_WORD = 5.5;

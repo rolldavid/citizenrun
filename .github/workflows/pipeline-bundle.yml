@@ -1,3 +1,4 @@
+# engine: step=bundle
 name: pipeline-bundle
 
 on:
@@ -24,6 +25,12 @@ on:
         type: string
         required: false
         default: ''
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -38,12 +45,15 @@ concurrency:
 # states whose templates name a common host into one job, so each host keeps its two-second spacing
 # in one process. The bundle job then reruns no stage: states that did not complete in the matrix
 # fall back to the last accepted full edition up to the fallback limit (--stages-ran).
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   # For a base map or template repair, after known and before local-bodies. The
   # roster join needs fresh office keys. Use the same writer group as full and
   # reuse grounded sources. The next full still performs every publishing check.
   offices:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.kind == 'offices'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.kind == 'offices'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120

@@ -14,9 +14,6 @@ import { loadUserSummaries } from '../users/user-summary.ts';
 // count in the jurisdiction's zone (D-477). The ballot line, election, plan_state and
 // name_in_alerts are never selected.
 
-/** The declared runners the office page lists before the full list (E-OFF-01). */
-export const DECLARED_RUNNERS_ON_OFFICE_PAGE = 20;
-
 // The earliest US date: every jurisdiction's today is this date or at most two dates later.
 const PREFILTER_ZONE = 'Pacific/Pago_Pago';
 

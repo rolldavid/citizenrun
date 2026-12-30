@@ -1,5 +1,6 @@
 import { formatDate } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
+import { incomingDayText } from '../office/incoming-day.ts';
 import type { OfficeDetail } from '../schemas/index.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
 import { statesTermEnd, termHasRun } from '../time/term.ts';
@@ -181,4 +182,29 @@ export function holderWords(
             }),
     };
   });
+}
+
+type IncomingDay = Omit<NonNullable<OfficeDetail['incomingWinners']>, 'earlier'>;
+
+/**
+ * The winners who do not hold the office yet (D-1134), each with the line that says when the term
+ * begins: the result proves no more. Empty where the answer sends nobody.
+ */
+export function incomingWords(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: PageCtx,
+): { name: string; line: string }[] {
+  const incoming = sentOrNull(office.incomingWinners);
+  if (incoming === null) {
+    return [];
+  }
+  // The seats of a board can be won in the general and in a runoff after it, each on its own day.
+  const days: IncomingDay[] = [incoming, ...(sentOrNull(incoming.earlier) ?? [])];
+  return days.flatMap((day) =>
+    day.names.map((name) => ({
+      name,
+      line: incomingDayText(day, office.jurisdiction.timezone, ctx.now, t, ctx.locale),
+    })),
+  );
 }

@@ -2,7 +2,6 @@
 // hold or run for, the one date and the closed parts, in the words and the places the app has them in,
 // inside the app's frame. The app takes its place and does what was pressed meanwhile.
 import {
-  FIRST_VIEW,
   PAGE_FIT_FROM,
   pageContent,
   pageFitClass,
@@ -15,11 +14,10 @@ import {
 } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 import { avatarInitials } from '@citizenrun/shared/pages/initials';
-import { keepDates } from '@citizenrun/shared/pages/keep-dates';
 import { photoCreditOf } from '@citizenrun/shared/pages/person-facts';
 import { personPartHeads } from '@citizenrun/shared/pages/person-parts';
 import { presentPersonDuty, presentPersonTop } from '@citizenrun/shared/pages/person-top';
-import type { PersonDate, PersonFacts, PersonLine } from '@citizenrun/shared/pages/person-top';
+import type { PersonFacts, PersonLine } from '@citizenrun/shared/pages/person-top';
 import { fitTitle } from '@citizenrun/shared/pages/title-fit';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
@@ -27,6 +25,7 @@ import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
 import { frameBar, frameRail } from './frame-view.ts';
 import type { FrameViewer } from './frame-view.ts';
+import { closedParts, control, dateTile } from './page-parts.ts';
 
 /** The lines a name takes beside its plate before the plate gives way to it, as in the app. */
 const NAME_LINES = 3;
@@ -71,11 +70,6 @@ function fitClasses(name: string): string {
   ].join(' ');
 }
 
-/** The attributes of a control the app has too. */
-function control(id: string, group: string | null = null): string {
-  return `${FIRST_VIEW.control}="${escapeHtml(id)}"${group === null ? '' : ` ${FIRST_VIEW.group}="${group}"`}`;
-}
-
 /** The hero: back and share, the name with what is said of the person, and the photo or the initials. */
 function heroOf(person: PersonDetail, lines: readonly string[], ctx: PageContext): string {
   const { t } = ctx;
@@ -91,8 +85,8 @@ function heroOf(person: PersonDetail, lines: readonly string[], ctx: PageContext
     '<div class="os-page__hero"><div class="os-page__bar">' +
     `<a class="os-page__disc" href="${START_PATH}" aria-label="${escapeHtml(t('common:ui.nav.back'))}">${serverIcon('back', size.icon.standard)}</a>` +
     `<button type="button" class="os-page__disc" ${control(PERSON_CONTROLS.share, 'act')} aria-label="${escapeHtml(t('common:ui.actions.share'))}">${serverIcon('share', size.icon.standard)}</button></div>` +
-    `<div class="${fitClasses(person.name)}"><div class="os-page__name"><h1>${escapeHtml(person.name)}</h1>` +
-    lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('') +
+    `<div class="${fitClasses(person.name)}"><div class="os-page__name"><h1 class="os-page__heading">${escapeHtml(person.name)}</h1>` +
+    lines.map((line) => `<p class="os-page__byline">${escapeHtml(line)}</p>`).join('') +
     `</div><div class="os-page__plate" aria-hidden="true">${picture}</div></div></div>`
   );
 }
@@ -106,15 +100,6 @@ function officeRow(line: PersonLine, duty: string | null): string {
     under.map((text) => `<span>${escapeHtml(text)}</span>`).join('') +
     (duty === null ? '' : `<span class="os-page__duty">${escapeHtml(duty)}</span>`) +
     `</div>${serverIcon('chevronRight', size.icon.medium)}</a>`
-  );
-}
-
-function dateTile({ label, value, line }: PersonDate): string {
-  return (
-    `<div class="os-page__date"><p class="os-page__label">${serverIcon('calendar', size.icon.small)}${escapeHtml(label)}</p>` +
-    `<p class="os-page__day">${escapeHtml(value)}</p>` +
-    (line === null ? '' : `<p class="os-page__line">${escapeHtml(keepDates(line))}</p>`) +
-    '</div>'
   );
 }
 
@@ -132,7 +117,7 @@ function quietWords(person: PersonDetail, { t }: PageContext): string {
 }
 
 /** The parts of the page, each closed, under their heading. */
-function closedParts({ facts, place, now, zone }: PersonViewInput, { t }: PageContext): string {
+function parts({ facts, place, now, zone }: PersonViewInput, { t }: PageContext): string {
   const heads = personPartHeads(
     {
       data: facts,
@@ -143,19 +128,7 @@ function closedParts({ facts, place, now, zone }: PersonViewInput, { t }: PageCo
     t,
     { locale: LOCALE, now, zone },
   );
-  if (heads.length === 0) {
-    return '';
-  }
-  const rows = heads.map(({ id, title, line }) => {
-    const said = line === null ? title : `${title}. ${line}`;
-    return (
-      `<h3${id === 'where' ? ' class="os-page__part--where"' : ''}><button type="button" class="os-page__part" ${control(`${PERSON_CONTROLS.part}-${id}`)} aria-expanded="false" aria-label="${escapeHtml(said)}">` +
-      `<span class="os-page__said"><b>${escapeHtml(title)}</b>${line === null ? '' : `<span>${escapeHtml(line)}</span>`}</span>${serverIcon('chevronDown', size.icon.medium)}</button></h3>`
-    );
-  });
-  // Beside a wide page the place stands on its map, so it is no part of the page there.
-  const alone = heads.every(({ id }) => id === 'where') ? ' os-page__more--where' : '';
-  return `<div class="os-page__more${alone}"><h2>${escapeHtml(t('profile:person.more'))}</h2>${rows.join('')}</div>`;
+  return closedParts(t('profile:person.more'), heads, PERSON_CONTROLS.part);
 }
 
 /** Follow and Discuss, with the line that says what Discuss is. */
@@ -210,7 +183,7 @@ export function personView(input: PersonViewInput, ctx: PageContext): string {
     (over === ''
       ? '<div class="os-page__none"></div>'
       : `<div class="os-page__over">${over}</div>`) +
-    (whole ? quietWords(person, ctx) + closedParts(input, ctx) : '') +
+    (whole ? quietWords(person, ctx) + parts(input, ctx) : '') +
     (claim === '' ? '' : `<div class="os-page__claim">${claim}</div>`) +
     '</div></div>' +
     `<div class="os-page__side">${listed ? actions(person, viewer, ctx) : ''}${beside === '' ? '' : `<div class="os-page__aside">${beside}</div>`}</div>` +

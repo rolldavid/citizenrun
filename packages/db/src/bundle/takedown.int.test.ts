@@ -305,7 +305,7 @@ describe('liftTakedown', () => {
     });
     expect(await left()).toHaveLength(1);
     expect(await lift(request)).toHaveLength(1);
-  }, 20_000);
+  });
 
   it('lifts a candidacy and a seat without making them again', async () => {
     const person = await insertPerson(db);

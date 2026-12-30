@@ -19,16 +19,19 @@ export function signUpWords(
   t: TFunction,
   kind: AccountActionKind,
   name: string,
+  /** Discussions can be joined: following an office or a person then adds its discussion to Chats. */
+  joinsOpen: boolean,
 ): { title: string; body: string } {
+  const follows = joinsOpen ? t('ui.signUp.followChatBody') : t('ui.signUp.followBody');
   switch (kind) {
     case 'run':
       return { title: t('ui.signUp.run'), body: t('ui.signUp.runBody') };
     case 'follow_office':
-      return { title: t('ui.signUp.followOffice'), body: t('ui.signUp.followBody') };
+      return { title: t('ui.signUp.followOffice'), body: follows };
     case 'bookmark_office':
       return { title: t('ui.signUp.saveOffice'), body: t('ui.signUp.saveBody') };
     case 'follow_person':
-      return { title: t('ui.signUp.followCandidate'), body: t('ui.signUp.followBody') };
+      return { title: t('ui.signUp.followCandidate'), body: follows };
     case 'discuss_office':
     case 'discuss_person':
       return { title: t('ui.signUp.discuss'), body: t('ui.signUp.discussBody') };

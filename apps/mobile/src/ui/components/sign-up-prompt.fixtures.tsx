@@ -11,6 +11,7 @@ const PROMPT = {
   onMethod: press,
   onLogIn: press,
   providers: { apple: true, google: true },
+  joinsOpen: false,
 } as const;
 
 const OFFICE = {
@@ -34,6 +35,14 @@ export const STATES = {
     action: 'follow_office',
     subject: OFFICE,
     testID: 'gallery.sign-up-prompt-follow-office',
+  },
+  // Discussions can be joined: the follow brings the office's own.
+  followOfficeChat: {
+    ...PROMPT,
+    action: 'follow_office',
+    subject: OFFICE,
+    joinsOpen: true,
+    testID: 'gallery.sign-up-prompt-follow-office-chat',
   },
   followPerson: {
     ...PROMPT,

@@ -6,7 +6,7 @@ import type { CardContext } from '@citizenrun/cards';
 import type { PositionView } from '@/lib/view-models/win.types';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 
-import { sourceDomain } from './present-sources';
+import { sourceDomain } from '@citizenrun/shared/pages/source-domain';
 
 // A person's position on one issue as C-PositionSummary draws it (D-943, D-948). A model's
 // sentences are data and are drawn as sent; a fixed rule's are the record sentences, rendered from the

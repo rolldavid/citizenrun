@@ -575,6 +575,27 @@ describe('renderOpsAlert', () => {
     }
   });
 
+  it('adds one line to both digests while the data engine is off or catches up', () => {
+    const lines = (
+      kind: 'moderation_digest' | 'data_digest',
+      values: Record<string, string | number>,
+    ) => renderOpsAlert({ kind, values, env: 'staging' }, t).text;
+    for (const kind of ['moderation_digest', 'data_digest'] as const) {
+      expect(lines(kind, { engine: 'off', engineSince: '2027-01-10' })).toContain(
+        'The data engine is off since 2027-01-10. New data stops coming in until it is turned on again.',
+      );
+      expect(
+        lines(kind, {
+          engine: 'catching_up',
+          engineSince: '2027-01-10',
+          engineDone: 3,
+          engineTotal: 8,
+        }),
+      ).toContain('and runs what was missed: 3 of 8 done.');
+      expect(lines(kind, {})).not.toContain('data engine');
+    }
+  });
+
   it('data digest body', () => {
     const rendered = renderOpsAlert(DATA_DIGEST, t);
     expectGolden('ops-alert-data-digest.subject.txt', rendered.subject);

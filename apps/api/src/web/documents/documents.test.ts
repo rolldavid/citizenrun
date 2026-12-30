@@ -1391,7 +1391,7 @@ describe('the information pages', () => {
     const page = loadWith(PAGE_CONTACTS).html['child-safety'];
     expect(page).toContain(APP_NAME);
     expect(page).toContain(
-      'To report, use Report on any profile or message and choose the child safety reason.',
+      'To report, use Report on any message and choose the child safety reason.',
     );
     expect(page).toContain('You can also email support@example.test.');
     expect(page).toContain('<li>Fixture Safety Lead</li>');

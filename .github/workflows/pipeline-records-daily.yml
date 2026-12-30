@@ -3,6 +3,7 @@
 # pipeline-records.yml, so one records publisher runs at a time, and its name is that group's,
 # as the workflow rules require of every scheduled workflow. Both queue the runs that wait
 # (queue: max), so a newer run never replaces a waiting one.
+# engine: step=records
 name: pipeline-records
 
 on:
@@ -17,6 +18,12 @@ on:
         type: choice
         options: [congress, states, local]
         default: congress
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -32,9 +39,12 @@ concurrency:
 # reaches only the step of the states matrix that reads the API, in a header.
 # As for full bundles, records publishers read every jurisdiction and the previous bundle.
 # Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   congress:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1 * * *' || github.event.schedule == '23 3-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 1 * * *' || inputs.catch_up == '23 1 * * *') || (github.event.schedule == '23 3-23/2 * * *' || inputs.catch_up == '23 3-23/2 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'congress')) }}
     runs-on: ubuntu-24.04
     environment: staging
     # Leave room for own words after publication within the two-hour slot.
@@ -87,7 +97,7 @@ jobs:
       # the day after the seat appears and each page every 30 days. A page that needs the browser
       # waits for the weekly run, which has one; the next bundle carries the quotes.
       # A delayed run can cross midnight. Select the scheduled slot, never the runner clock.
-      - if: ${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}
+      - if: ${{ !cancelled() && ((github.event.schedule == '23 1 * * *' || inputs.catch_up == '23 1 * * *') || (github.event_name == 'workflow_dispatch' && !inputs.catch_up)) }}
         run: pnpm run pipeline own-words
       - if: ${{ !cancelled() && steps.today.outputs.alarm == 'true' }}
         run: |
@@ -95,7 +105,7 @@ jobs:
           exit 1
 
   states-plan:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '41 11 * * *' || inputs.catch_up == '41 11 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'states')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -217,7 +227,7 @@ jobs:
     needs: states-build
     # After the states, so one records publisher runs at a time; a failed or skipped states run
     # must not skip it.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'local')) }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '41 11 * * *' || inputs.catch_up == '41 11 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'local')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -239,7 +249,7 @@ jobs:
       - id: local
         shell: bash
         run: |
-          if [ "$(date -u +%u)" = '6' ]; then
+          if [ "$(date -u +%u)" = '6' ]; then # engine: fixed
             echo "Saturday: no daily local run"
             echo "states=[]" >> "$GITHUB_OUTPUT"
             exit 0

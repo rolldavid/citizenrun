@@ -78,6 +78,7 @@ export const OFFICE_TEST_IDS = {
   runningShowAll: 'office.running-show-all',
   /** Around the people who say they are running: their head, their rows and "Show all". */
   declaredRunners: 'office.declared-runners',
+  declaredWaiting: 'office.declared-waiting',
   /** Outside spending in the race; and the base of its parts, one per person by place. */
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',

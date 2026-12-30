@@ -8,6 +8,17 @@ import {
   presentPayFact,
 } from '@citizenrun/shared/pages/office-about';
 import {
+  formatBudgetFigure,
+  presentBoard,
+  presentBudget,
+  presentControls,
+  presentOfficialLinks,
+  presentPay,
+  presentVotes,
+  presentWin,
+} from '@citizenrun/shared/pages/office-parts';
+import { candidatePartyOf } from '@citizenrun/shared/pages/office-running';
+import {
   presentHeldBy,
   presentNextDate,
   presentNotices,
@@ -23,25 +34,16 @@ import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
 
 import {
-  candidatePartyOf,
-  formatBudgetFigure,
-  presentBoard,
-  presentBudget,
   presentCandidateRow,
-  presentControls,
   presentElectoral,
   presentHero,
   presentHolders,
-  presentOfficialLinks,
-  presentPay,
   presentRunning,
   presentSignUpSubject,
-  presentVotes,
 } from './present-office';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
 import { presentResultPeople } from './present-office-scores';
-import { presentWin } from './present-office-win';
 
 // The parts the presenters' index loads draw only on a page or a phone, and this project has neither.
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
