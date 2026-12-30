@@ -293,10 +293,8 @@ describe('Illinois counties fragment', () => {
     }
     // The fragment's county type holds the moved entries, then the added ones, in that order.
     expect([...entries(fragment.government_types, 'county').keys()]).toEqual(COUNTY_KEYS);
-    expect([...entries(fragment.government_types, 'township').keys()]).toEqual([
-      ...MOVED_TOWNSHIP_KEYS,
-      'township-assessor-small',
-    ]);
+    // Townships under 1,000 population cannot elect an individual assessor under 35 ILCS 200/2-5.
+    expect([...entries(fragment.government_types, 'township').keys()]).toEqual(MOVED_TOWNSHIP_KEYS);
   });
 
   it('each saved unit expands to its offices', () => {

@@ -77,7 +77,9 @@ export type PersonRecordSection = { person: RecordSectionPerson } | { model: Rec
 
 export type PersonReadyData = {
   where:
-    { status: 'loading' } | { status: 'ready'; officeTitle: string; map: DistrictMapModel } | null;
+    | { status: 'loading'; name?: string | null }
+    | { status: 'ready'; officeTitle: string; map: DistrictMapModel }
+    | null;
 
   seatPending: boolean; // the current seat's office is on its way: its next election is not known to be unknown
   person: PersonDetail;

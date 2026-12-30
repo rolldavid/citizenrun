@@ -22,8 +22,8 @@ export function usePublicPageChrome(path: string): PublicPageChrome {
         }
       : null,
     qr,
-    onReady: () => {
-      links.removePublicHero();
+    onReady: (screen) => {
+      links.removePublicHero(screen);
     },
   };
 }

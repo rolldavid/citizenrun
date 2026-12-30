@@ -10,7 +10,8 @@ import { AppBar } from '@/ui/shells/app-bar';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Layout } from '@/ui/shells/use-breakpoint';
-import { linesIn } from '@/ui/text-lines';
+import { fitTitle } from '@citizenrun/shared/pages/title-fit';
+import type { TitleFit } from '@citizenrun/shared/pages/title-fit';
 import { useTheme } from '@/ui/theme';
 import { color, radius, size, space, textScale } from '@/ui/tokens';
 
@@ -60,32 +61,6 @@ const LOADING_LINES = 3;
 const LOADING: ViewStyle = { width: '100%', maxWidth: size.actionCard };
 /** The room under the hero's last line. */
 const UNDER_LAST_LINE = space.x8 + space.x3;
-
-/** The plate beside a title, or above it, and the role the title is drawn in. */
-type Fit = { side: number; stacked: boolean; role: 'display' | 'title' | 'heading' };
-
-/**
- * The largest plate that leaves a title its words whole and its lines, on a hero with the given
- * width of content. Above the title it keeps its full side; a word too wide for the hero itself steps
- * the title down.
- */
-function fitTitle(
-  title: string,
-  input: { content: number; gap: number; sides: readonly number[]; role: Fit['role'] },
-  at: { lines: number; scale: number; stacked: boolean },
-): Fit {
-  const { content, gap, sides, role } = input;
-  const [full = 0] = sides;
-  const beside = at.stacked
-    ? undefined
-    : sides.find((side) => {
-        const lines = linesIn(title, content - gap - side, role, at.scale);
-        return lines !== null && lines <= at.lines;
-      });
-  if (beside !== undefined) return { side: beside, stacked: false, role };
-  const whole = linesIn(title, content, role, at.scale) !== null;
-  return { side: full, stacked: true, role: whole ? role : 'heading' };
-}
 
 /** How wide a hero's own content is: the window's on a phone, the page's column from medium up. */
 function contentWidth(layout: Layout, block: boolean): number {
@@ -161,7 +136,7 @@ export function HeroFrame({
   const scale = Math.max(layout.fontScale, theme.textScale);
   const large = scale >= textScale.tightFrom;
   // At large text a plate stands above the title, which then has the whole measure.
-  const fit: Fit =
+  const fit: TitleFit =
     plate === 'fixed' || !hasPlate || title === null
       ? { side: fullSide, stacked: hasPlate && large, role: titleRole }
       : fitTitle(

@@ -212,7 +212,7 @@ function publicPageOf(
     case 'office':
       return officePage(deps, deps.env, segment, now);
     case 'c':
-      return personPage(deps, deps.env, segment, now);
+      return personPage(deps, deps.env, segment, viewer === null ? 'visitor' : 'account', now);
     case 'u':
       return userPage(deps, deps.env, segment, viewer, now);
     default:

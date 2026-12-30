@@ -78,6 +78,13 @@ describe('party primary paperwork', () => {
       reviewed_sha256: '7c9ae6481fb04899165ee14b8ca222392ac2ec7bf20f7ba3f5e63e3e2cb6dd66',
       field_map: null,
     });
+    for (const e of entries) {
+      if (e.source_url.startsWith('https://www.sos.texas.gov/')) {
+        expect(e.source_url).toMatch(
+          /^https:\/\/www\.sos\.texas\.gov\/sites\/default\/files\/form-library\/documents\//,
+        );
+      }
+    }
     for (const party of parties) {
       for (const office of ['us-senate', 'us-house']) {
         expect(matches(office, party)).toEqual(

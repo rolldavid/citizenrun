@@ -442,7 +442,7 @@ describe('South Dakota, the merged template', () => {
       [
         'Pennington County Republican Party Precinct Committeeman and Committeewoman',
         'party-precinct-committee',
-        2,
+        1,
         'primary_ballot',
       ],
     ]);

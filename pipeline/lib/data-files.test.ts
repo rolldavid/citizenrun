@@ -466,6 +466,7 @@ describe('the register files', () => {
       'nh-sos-results',
       'nj-county-results',
       'nj-dos-results',
+      'nj-gloucester-civera',
       'nm-sos-results',
       'nv-clark-results',
       'nv-sos-results',
@@ -921,6 +922,7 @@ describe('sourceHostRules', () => {
       'electionarchive.vermont.gov',
       'electionarchive.washtenaw.org',
       'electionhistory.ct.gov',
+      'electionhistory.gloucestercountynj.gov',
       'electionhistory.madisoncountyil.gov',
       'electionresults.dcboe.org',
       'electionresults.iowa.gov',
@@ -4018,11 +4020,11 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(205);
+    expect(entries).toHaveLength(207);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(89);
-    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(102);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(104);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
   });
 

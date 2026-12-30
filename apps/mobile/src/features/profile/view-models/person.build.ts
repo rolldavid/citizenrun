@@ -1,10 +1,16 @@
 import type { MapMeta, OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
+import {
+  mapOfficeOf,
+  personFactsOf,
+  personHasFunding,
+  personHasRecord,
+} from '@citizenrun/shared/pages/person-facts';
+
 import { newDmPath } from '@/lib/chat-paths';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
-import { factLinesOf, personRoleLines } from '@/lib/view-models/over-time';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 
@@ -21,6 +27,8 @@ export type BuildPersonInput = {
       OfficeDetail,
       'title' | 'slug' | 'state' | 'officeTypeId' | 'outline' | 'district'
     > | null;
+    /** What the district is called, where the page itself says it before the office is here. */
+    name?: string | null;
     meta: MapMeta | null;
     open: (slug: string) => void;
   };
@@ -45,20 +53,12 @@ export type BuildPersonInput = {
 /** The race the person stands in now, as their public page names it too. */
 export { currentRace };
 
-/** The office whose district the page maps: the one run for now, else the one held, else the last run for. */
+/** The office whose district the page maps, by its slug. */
 export function mapOfficeSlug(person: PersonDetail, now: Date): string | null {
-  return (
-    currentRace(person, now)?.office.slug ??
-    person.seats.find((seat) => seat.current)?.office.slug ??
-    person.candidacies[0]?.office.slug ??
-    null
-  );
+  return mapOfficeOf(person, now)?.slug ?? null;
 }
 
-/** Whether the page has a Record block at all: the section sent, and a page still listed. */
-export function personHasRecord(person: PersonDetail): boolean {
-  return person.record !== null && person.retiredAt === null && !person.rosterOnly;
-}
+export { personHasFunding, personHasRecord };
 
 /** Whether the page asks for help: the "I'll help" control, which reads nothing about records or money. */
 function soliciting(person: PersonDetail, help: object | null): boolean {
@@ -92,11 +92,6 @@ export function recordSectionInput(
     focus: null,
     isOwner: person?.viewer.isOwner ?? false,
   };
-}
-
-/** Whether the page has a Funding block at all: the switch on, and a profile still listed. */
-export function personHasFunding(person: PersonDetail): boolean {
-  return person.funding !== null && person.retiredAt === null;
 }
 
 /** Whether the Funding section is drawn inline (and read): a Funding block with no "I'll help". */
@@ -142,14 +137,17 @@ export function buildPerson({
   };
   const soliciting = showsSolicitingControl({ links, help });
   const asked = recordSectionInput(person, help);
+  // What the page says is made of the same facts as the server's first view of it.
+  const depth = personDepthOf(person, seatOffice);
+  const facts = personFactsOf(person, seatOffice, soliciting);
   return {
     person,
-    depth: personDepthOf(person, seatOffice),
+    depth,
     seatPending,
     where: !seatMap
       ? null
       : seatMap.office === null
-        ? { status: 'loading' }
+        ? { status: 'loading', ...(seatMap.name == null ? {} : { name: seatMap.name }) }
         : {
             status: 'ready',
             officeTitle: seatMap.office.title,
@@ -159,29 +157,31 @@ export function buildPerson({
     onToggleFollow: null,
     links,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
-    roles: personRoleLines(person),
-    facts: factLinesOf(person.facts),
+    roles: facts.roles,
+    facts: facts.facts,
     soliciting,
-    record: personHasRecord(person)
-      ? {
-          href: `/c/${person.slug}/record`,
-          section: soliciting
-            ? null
-            : recordSection === undefined
-              ? {
-                  person: {
-                    personId: person.id,
-                    slug: asked.slug,
-                    personName: asked.personName,
-                    isOwner: asked.isOwner,
-                  },
-                }
-              : { model: recordSection },
-        }
-      : null,
-    funding: personHasFunding(person)
-      ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }
-      : null,
+    record:
+      facts.record !== null
+        ? {
+            href: facts.record.href,
+            section: soliciting
+              ? null
+              : recordSection === undefined
+                ? {
+                    person: {
+                      personId: person.id,
+                      slug: asked.slug,
+                      personName: asked.personName,
+                      isOwner: asked.isOwner,
+                    },
+                  }
+                : { model: recordSection },
+          }
+        : null,
+    funding:
+      facts.funding !== null
+        ? { href: facts.funding.href, section: soliciting ? null : { personId: person.id } }
+        : null,
     positions: positionsOf(person.positions, viewerIssues),
     support: supportLinksOf(person),
     onRefresh,

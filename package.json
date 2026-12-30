@@ -52,6 +52,7 @@
     "engine:on": "pnpm --silent --dir pipeline run engine:on",
     "engine:twins": "pnpm --filter @citizenrun/pipeline run engine:twins",
     "pipeline": "pnpm --dir pipeline run cli",
+    "pipeline:ar-counties-local": "pnpm --dir pipeline run cli ar-counties-local",
     "pipeline:second-pass": "pnpm --filter @citizenrun/pipeline run cli second-pass",
     "release:money-guard": "tsx scripts/release/money-guard.ts"
   },

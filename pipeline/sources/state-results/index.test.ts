@@ -620,6 +620,7 @@ describe('the registered sources', () => {
           s.id === 'mt-results' ||
           s.id === 'nh-sos-results' ||
           s.id === 'nj-dos-results' ||
+          s.id === 'nj-gloucester-civera' ||
           s.id === 'ny-nyc-boe-results' ||
           s.id === 'sc-results' ||
           s.id === 'tx-sos-results' ||

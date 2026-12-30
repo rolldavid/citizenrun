@@ -1,53 +1,32 @@
+import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { backgroundLines, personPartHeads } from '@citizenrun/shared/pages/person-parts';
+import type { PersonPartHead } from '@citizenrun/shared/pages/person-parts';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
-import {
-  PERSON_SECTION_PARTS,
-  hasMoney,
-  hasVotes,
-  opensOnPage,
-} from '@/features/profile/view-models/person-parts';
 import type { PersonPartId, PersonSection } from '@/features/profile/view-models/person-parts';
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { QuietRow } from '@/ui/components/quiet-row';
-import { joinDots } from '@/ui/present/present-over-time';
 
 import { CandidacyTimeline } from './candidacy-timeline';
 import { PersonOffices } from './person-offices';
 import { PersonFunding, PersonRecord } from './person-sections';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { PersonWhere } from './person-where';
-import { backgroundLines, filingsLine, moneyLine, officesLine, votesLine } from './present-parts';
 import type { PresentCtx } from './present-person';
 
+export { openedBy } from '@/features/profile/view-models/person-parts';
+
 /** One part of the page behind its row: its name, what it says in one line, and the part itself. */
-export type PersonPart = {
-  id: PersonPartId;
-  title: string;
-  /** Null for a part that says nothing shorter than itself. */
-  line: string | null;
-} & (
-  | { draw: () => JSX.Element }
-  /** The part has a screen of its own, on a page that asks for help for the person (D-948). */
-  | { href: string; testID: string }
-);
+export type PersonPart = Omit<PersonPartHead, 'href'> &
+  (
+    | { draw: () => JSX.Element }
+    /** The part has a screen of its own, on a page that asks for help for the person (D-948). */
+    | { href: string; testID: string }
+  );
 
-/** The parts an address opens on this page; none where the section is not on it. */
-export function openedBy(
-  data: PersonReadyData,
-  section: PersonSection | null,
-): readonly PersonPartId[] {
-  return section === null || !opensOnPage(data, section) ? [] : PERSON_SECTION_PARTS[section];
-}
-
-/**
- * The parts of a person's page, in their one order: votes, money, filings, the offices held, the
- * record of an office that casts no votes, what else is known, and where the office is. A part with
- * nothing in it has no row, and nothing says that it is missing. The part an address names is there
- * whatever it holds: it says so itself.
- */
-export function personParts(input: {
+type PartsInput = {
   data: PersonReadyData;
   section: PersonSection | null;
   /** The record of a person whose office casts no votes was read, and holds something. */
@@ -56,105 +35,56 @@ export function personParts(input: {
   placeBeside: boolean;
   t: TFunction;
   ctx: PresentCtx;
-}): PersonPart[] {
-  const { data, section, holdsRecord, placeBeside, t, ctx } = input;
-  const { record, funding, person, where } = data;
-  const asked = openedBy(data, section);
-  const parts: PersonPart[] = [];
-  const votesPart = hasVotes(data);
-  if (record !== null && (record.section === null ? data.soliciting : votesPart)) {
-    const title = votesPart ? t('profile:person.votes') : t('profile:person.onRecord');
-    const id = votesPart ? ('votes' as const) : ('record' as const);
-    parts.push(
-      record.section === null
-        ? { id, title, line: null, href: record.href, testID: PERSON_TEST_IDS.recordEntry }
-        : {
-            id,
-            title,
-            line: votesLine(data, t),
-            draw: () => <PersonRecord data={data} t={t} />,
-          },
-    );
-  }
-  if (
-    funding !== null &&
-    (hasMoney(data) || asked.includes('money')) &&
-    (funding.section !== null || data.soliciting)
-  ) {
-    const title = t('profile:person.money');
-    parts.push(
-      funding.section === null
-        ? {
-            id: 'money',
-            title,
-            line: null,
-            href: funding.href,
-            testID: PERSON_TEST_IDS.fundingEntry,
-          }
-        : {
-            id: 'money',
-            title,
-            line: moneyLine(data, t, ctx),
-            draw: () => <PersonFunding data={data} t={t} />,
-          },
-    );
-  }
-  if (person.candidacies.length > 0) {
-    parts.push({
-      id: 'filings',
-      title: t('profile:person.tabFilings'),
-      line: filingsLine(data, t, ctx),
-      draw: () => <CandidacyTimeline data={data} t={t} ctx={ctx} />,
-    });
-  }
-  const offices = officesLine(data, t, ctx);
-  if (offices !== null) {
-    parts.push({
-      id: 'offices',
-      title: t('profile:person.seats'),
-      line: offices,
-      draw: () => <PersonOffices data={data} t={t} ctx={ctx} />,
-    });
-  }
-  // An office that casts no votes: what is on file of the person there, once it is known to be something.
-  if (
-    record !== null &&
-    record.section !== null &&
-    !votesPart &&
-    (holdsRecord || asked.includes('record'))
-  ) {
-    parts.push({
-      id: 'record',
-      title: t('profile:person.onRecord'),
-      line: null,
-      draw: () => <PersonRecord data={data} t={t} />,
-    });
-  }
-  const background = backgroundLines(data, t, ctx.locale);
-  if (background.length > 0) {
-    parts.push({
-      id: 'background',
-      title: t('profile:person.background'),
-      line: joinDots(
-        background.map(({ label }) => label),
-        t,
-      ),
-      draw: () => (
+};
+
+function drawPart(id: PersonPartId, { data, t, ctx }: PartsInput): JSX.Element {
+  switch (id) {
+    case 'votes':
+    case 'record':
+      return <PersonRecord data={data} t={t} />;
+    case 'money':
+      return <PersonFunding data={data} t={t} />;
+    case 'filings':
+      return <CandidacyTimeline data={data} t={t} ctx={ctx} />;
+    case 'offices':
+      return <PersonOffices data={data} t={t} ctx={ctx} />;
+    case 'background':
+      return (
         <View testID={PERSON_TEST_IDS.about}>
-          {background.map(({ kind, label, text, testID }) => (
-            <QuietRow key={kind} label={label} text={text} testID={testID} />
+          {backgroundLines(data, t, ctx.locale).map(({ kind, label, text }) => (
+            <QuietRow
+              key={kind}
+              label={label}
+              text={text}
+              testID={`${PERSON_TEST_IDS.about}-${kind}`}
+            />
           ))}
         </View>
-      ),
-    });
+      );
+    case 'where':
+      return <PersonWhere where={data.where} t={t} />;
+    default:
+      return assertNever(id);
   }
-  if (where !== null && !placeBeside) {
-    parts.push({
-      id: 'where',
-      title: t('office:section.whereOffice'),
-      line: where.status === 'ready' ? where.map.district.name : null,
-      draw: () => <PersonWhere where={where} t={t} />,
-    });
-  }
-  return parts;
+}
+
+/** The parts of a person's page in their one order, each with what it draws once it is open. */
+export function personParts(input: PartsInput): PersonPart[] {
+  const { data, section, holdsRecord, placeBeside, t, ctx } = input;
+  const { where } = data;
+  const place =
+    where === null || placeBeside
+      ? null
+      : { name: where.status === 'ready' ? where.map.district.name : (where.name ?? null) };
+  return personPartHeads({ data, section, holdsRecord, where: place }, t, ctx).map(
+    ({ href, ...head }) =>
+      href === null
+        ? { ...head, draw: () => drawPart(head.id, input) }
+        : {
+            ...head,
+            href,
+            testID:
+              head.id === 'money' ? PERSON_TEST_IDS.fundingEntry : PERSON_TEST_IDS.recordEntry,
+          },
+  );
 }

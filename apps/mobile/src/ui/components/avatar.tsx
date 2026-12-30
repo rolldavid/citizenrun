@@ -1,4 +1,5 @@
 import { typeRoles } from '@citizenrun/shared';
+import { avatarInitials } from '@citizenrun/shared/pages/initials';
 import { lazy, Suspense, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { ShownPicture } from '@/lib/server-view';
 import { motion, useFade, useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Breakpoint } from '@/ui/shells/use-breakpoint';
@@ -62,30 +64,12 @@ export function avatarSide(name: AvatarSize, breakpoint: Breakpoint = 'compact')
  */
 const LARGEST_INITIALS_SHARE = typeRoles[INITIALS_ROLE.xs].size / size.avatar.xs;
 
-/** The first character of a string, whole even where it takes two code units. */
-function firstCharacter(text: string): string {
-  return Array.from(text)[0] ?? '';
-}
+export { avatarInitials };
 
 /** The text, trimmed; null when nothing is left. */
 function filled(text: string | null): string | null {
   const trimmed = text === null ? '' : text.trim();
   return trimmed === '' ? null : trimmed;
-}
-
-/**
- * The initials of a person (PC6A-26): the first letter of the first word of the name and, for a
- * name of two words or more, the first letter of its last word; with no name, the first character
- * of the handle; with neither, nothing. The type role draws the capitals.
- */
-export function avatarInitials(name: string | null, handle: string | null): string {
-  const words = (name ?? '').trim().split(/\s+/);
-  const first = words[0] ?? '';
-  if (first !== '') {
-    const last = words.length > 1 ? (words[words.length - 1] ?? '') : '';
-    return firstCharacter(first) + firstCharacter(last);
-  }
-  return firstCharacter(handle ?? '');
 }
 
 /**
@@ -100,7 +84,7 @@ const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as 
 /**
  * The photo of an avatar, filling its disc, or of a portrait, filling its plate. It is drawn once it has loaded, by a fade, and a photo
  * that never loads leaves the disc. Nothing is drawn over it, and no blurred preview stands in for
- * it (D-471).
+ * it (D-471). On a page whose photo the server drew already it stands from the first frame.
  */
 export function AvatarPhoto({ image }: { image: { key: string; url: string } }): JSX.Element {
   const reduced = useReducedMotion();
@@ -112,22 +96,25 @@ export function AvatarPhoto({ image }: { image: { key: string; url: string } }):
     reduced ? motion.duration.fade : motion.duration.photoFade,
   );
   return (
-    <Animated.View style={[COVER, fade]}>
-      <Suspense fallback={null}>
-        <PhotoImage
-          source={{ uri: image.url }}
-          recyclingKey={image.key}
-          contentFit="cover"
-          // The disc carries the person's name, or is hidden: the picture itself says nothing more.
-          alt=""
-          accessibilityLabel=""
-          style={COVER}
-          onLoad={() => {
-            setLoadedKey(image.key);
-          }}
-        />
-      </Suspense>
-    </Animated.View>
+    <>
+      <ShownPicture url={image.url} />
+      <Animated.View style={[COVER, fade]}>
+        <Suspense fallback={null}>
+          <PhotoImage
+            source={{ uri: image.url }}
+            recyclingKey={image.key}
+            contentFit="cover"
+            // The disc carries the person's name, or is hidden: the picture itself says nothing more.
+            alt=""
+            accessibilityLabel=""
+            style={COVER}
+            onLoad={() => {
+              setLoadedKey(image.key);
+            }}
+          />
+        </Suspense>
+      </Animated.View>
+    </>
   );
 }
 

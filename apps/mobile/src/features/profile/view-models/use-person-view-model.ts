@@ -14,13 +14,15 @@ import { askForAccount } from '@/lib/pending-action';
 import { useAssumedPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
-import { openShare } from '@/lib/shares-open';
+import { openShare, sharesOpen } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
+import { usePersonPage } from '../components/person-page-loader';
+import { PERSON_TEST_IDS } from '../components/person-test-ids';
 import { useMapStyle } from '../data/use-map-style';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
@@ -76,6 +78,9 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   // The seat supplies the party and district independently of page readiness. While it
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
+  // The page itself says what its top needs of that office, so nothing at the top waits for it.
+  const pageSeat = seatSlug !== null && answer?.seat?.slug === seatSlug ? answer.seat : null;
+  const seatFacts = seatOffice.data ?? pageSeat ?? null;
   // The map stands on the office the header names, which may be another than the seat held.
   const now = useNow();
   const mapSlug = detail === undefined ? null : mapOfficeSlug(detail, now);
@@ -167,30 +172,38 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   const sendInMessage = signedIn && detail !== undefined ? detail : null;
   const personKey = detail?.id ?? null;
   const share = useCallback(() => {
-    if (
-      personKey !== null &&
-      openShare({
+    const openMenu = (): void => {
+      openShareMenu(
+        {
+          kind: 'link',
+          url: publicPageUrl(`/c/${shareSlug}`),
+          title: shareName ?? shareSlug,
+        },
+        {
+          extras: {
+            sendInMessage:
+              sendInMessage === null ? null : { type: 'person', person: sendInMessage },
+          },
+        },
+      );
+    };
+    if (personKey === null) {
+      openMenu();
+      return;
+    }
+    // A visitor sends no messages. A press that waits to know who is here opens the window only for
+    // somebody with an account.
+    const toSend = sharesOpen() ? sendInMessage : (detail ?? null);
+    openShare(
+      {
         type: 'person',
         key: personKey,
         path: `/c/${shareSlug}`,
-        message: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-      })
-    ) {
-      return;
-    }
-    openShareMenu(
-      {
-        kind: 'link',
-        url: publicPageUrl(`/c/${shareSlug}`),
-        title: shareName ?? shareSlug,
+        message: toSend === null ? null : { type: 'person', person: toSend },
       },
-      {
-        extras: {
-          sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-        },
-      },
+      openMenu,
     );
-  }, [openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
+  }, [openShareMenu, personKey, detail, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
@@ -314,15 +327,15 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
                 ? {
                     seatMap: {
                       office: mapOffice.data ?? null,
+                      name: answer?.place?.slug === mapSlug ? answer.place.name : null,
                       meta: mapStyle.data,
                       open: openExploreOnOffice,
                     },
                   }
                 : {}),
-              seatPartisan: seatOffice.data?.partisan ?? null,
-              seatOffice: seatOffice.data ?? null,
-              seatPending:
-                seatSlug !== null && seatOffice.data === undefined && !seatOffice.isError,
+              seatPartisan: seatFacts?.partisan ?? null,
+              seatOffice: seatFacts,
+              seatPending: seatSlug !== null && seatFacts === null && !seatOffice.isError,
               openExternal: (url) => {
                 void links.openExternal(url);
               },
@@ -352,10 +365,13 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
     // The page's placeholder is shown while its request runs.
     vm = { ...view, data: view.data, refreshing: view.refreshing || person.isPlaceholderData };
   }
+  // The server's view stands until what draws the page is here: loading blocks never replace it.
+  const page = usePersonPage();
   usePublicHeroRemoval({
     tookPageData: answer !== null,
     chromeShown: publicPage !== null,
-    ready: vm.status === 'ready',
+    ...(page.parts === null ? {} : { list: PERSON_TEST_IDS.screen }),
+    ready: vm.status === 'ready' && (page.parts !== null || page.failed),
   });
   return vm;
 }

@@ -85,6 +85,20 @@ describe('New York City Council directory', () => {
     expect(JSON.stringify(read)).not.toMatch(/Unverified|Vacant|123/u);
   });
 
+  it('strips leading legislative titles like Deputy Speaker, Majority Leader, and Speaker from member names', () => {
+    const html = table
+      .replace('Alex <strong>Sampleab</strong>', 'Deputy Speaker Alex <strong>Sampleab</strong>')
+      .replace('Alex <strong>Sampleac</strong>', 'Majority Leader Alex <strong>Sampleac</strong>')
+      .replace('Alex <strong>Samplead</strong>', 'Speaker Alex <strong>Samplead</strong>');
+    const read = parseNycCouncil(html, day);
+    if (read.kind !== 'ok') throw Error(read.kind);
+    expect(read.rows.slice(0, 3).map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['District 1', 'Alex Sampleab'],
+      ['District 2', 'Alex Sampleac'],
+      ['District 3', 'Alex Samplead'],
+    ]);
+  });
+
   it('streams only the official page and never caches it', async () => {
     const bucket = createMemoryBucket();
     const calls: FetchRequest[] = [];

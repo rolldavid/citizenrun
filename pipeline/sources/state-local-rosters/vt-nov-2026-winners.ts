@@ -62,6 +62,7 @@ export const VT_NOV_2026_WINNERS: DirectorySource = {
   hosts: ['static.electionresults.vermont.gov', 'outside.vermont.gov'],
   form: 'json',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://www.vermont.gov/policies',

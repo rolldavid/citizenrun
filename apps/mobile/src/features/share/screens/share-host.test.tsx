@@ -2,7 +2,7 @@ import type { SharePreview } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setSessionPresence } from '@/lib/session-state';
+import { setSessionCheckFailed, setSessionPresence } from '@/lib/session-state';
 import { hideShareWindow, openShare, sharesOpen, showSharesOpen } from '@/lib/shares-open';
 import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -92,5 +92,24 @@ describe('whether sharing is open', () => {
       </WithTestClient>,
     );
     expect(sharesOpen()).toBe(false);
+  });
+});
+
+describe('a press while the page still asks who is here', () => {
+  it("goes a visitor's way once that question gets no answer", () => {
+    act(() => {
+      showSharesOpen(null);
+      setSessionPresence('unknown');
+    });
+    const otherwise = vi.fn();
+    openShare({ type: 'office', key: sharedOffice.key }, otherwise);
+    expect(otherwise).not.toHaveBeenCalled();
+    act(() => {
+      setSessionCheckFailed(true);
+    });
+    expect(otherwise).toHaveBeenCalledTimes(1);
+    act(() => {
+      setSessionCheckFailed(false);
+    });
   });
 });
