@@ -2,6 +2,7 @@
 // family parsers and its sentences by the meeting, pay, hours and benefit readers, every value
 // grounded against the page's main text, the exact text the AI would be sent (PIPE-grounding). A
 // page whose registered purpose code read goes to no model; any other page is extracted by stage 6.
+import { load } from 'cheerio';
 import { extractHtmlText } from '../../text-html.ts';
 import { groundFinding, isQuoteGrounded, textKeys } from '../../../extract/grounding.ts';
 import type { CanonicalValue } from '../../../extract/canonical.ts';
@@ -14,12 +15,27 @@ import type { CmsFamily } from './cms.ts';
 import { schoolList } from './school.ts';
 import { readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
+import { refusesPartialOverVerifiedSize } from './district-cms.ts';
 import { readSentences } from './sentences.ts';
 import type { FindingTarget, SentenceField } from './sentences.ts';
 import { buildBoardPage, readBoardByWinnerKey } from './winner-key.ts';
 import type { BoardGovernmentKind } from './winner-key.ts';
 import { readAndSecondCheckBoard } from './winner-key-scorer.ts';
 
+export {
+  extractWebsiteBuilderRoster,
+  extractWebsiteBuilderScriptUrls,
+  parseWebsiteBuilderJsonPayload,
+  stripWebsiteBuilderAddressSuffix,
+} from './websitebuilder.ts';
+export type {
+  WebsiteBuilderFoundMember,
+  WebsiteBuilderQuarantineReason,
+  WebsiteBuilderRole,
+  WebsiteBuilderRosterMember,
+  WebsiteBuilderRosterResult,
+} from './websitebuilder.ts';
+export { refusesPartialOverVerifiedSize } from './district-cms.ts';
 export type { CmsFamily } from './cms.ts';
 export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
 export {
@@ -219,6 +235,53 @@ export type BodyPageRead = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
+const NOT_SCHOOL_BOARD_CONTEXT_RE =
+  /\b(?:foundation|booster(?:s|\s+club)?|non[- ]?profit|advisory(?:\s+(?:board|committee|council))?|pta\b|pto\b|parent[- ]teacher\s+(?:association|organization))\b/iu;
+
+/**
+ * Classifies a page in a school-board context as `not_school_board` when URL path, `<title>`,
+ * `<h1>`, breadcrumb, or active nav identifies a foundation, booster, nonprofit, advisory, PTA,
+ * or PTO page — evaluated BEFORE stripping nav/header/breadcrumb elements.
+ */
+export function classifySchoolBoardNegativeContext(
+  html: string,
+  url: string,
+): 'not_school_board' | null {
+  try {
+    const path = new URL(url).pathname;
+    if (
+      /\/(?:[a-z0-9_-]*foundation[a-z0-9_-]*|booster[a-z0-9_-]*|pta|pto|nonprofit)\b/iu.test(path)
+    ) {
+      return 'not_school_board';
+    }
+  } catch {
+    // Ignore malformed URL.
+  }
+  const $ = load(html);
+  const titleText = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  if (NOT_SCHOOL_BOARD_CONTEXT_RE.test(titleText)) return 'not_school_board';
+  const spacedText = (el: Parameters<typeof $>[0]): string => {
+    const clone = $(el).clone();
+    clone.find('li, a, span, div, p, h1, h2, h3, h4, h5, h6').each((_, child) => {
+      $(child).prepend(' ').append(' ');
+    });
+    return clone.text().replace(/\s+/gu, ' ').trim();
+  };
+  for (const el of $(
+    'h1, .breadcrumb, .breadcrumbs, [itemtype*="BreadcrumbList"], nav [aria-current="page"], nav .active > a, nav .current-menu-item > a, header .page-title',
+  ).toArray()) {
+    const txt = spacedText(el);
+    if (txt !== '' && NOT_SCHOOL_BOARD_CONTEXT_RE.test(txt)) return 'not_school_board';
+  }
+  for (const el of $('[aria-label]').toArray()) {
+    const aria = $(el).attr('aria-label') ?? '';
+    if (!/breadcrumb/i.test(aria)) continue;
+    const txt = spacedText(el);
+    if (txt !== '' && NOT_SCHOOL_BOARD_CONTEXT_RE.test(txt)) return 'not_school_board';
+  }
+  return null;
+}
+
 /**
  * Reads one HTML page registered for a body in `role`. A finding whose quote is not in the page's
  * main text, or whose value its quote does not state, is dropped (PIPE-grounding), and with it the
@@ -230,6 +293,7 @@ export function readBodyPage(page: {
   readonly role: GoverningBodyRole;
   readonly today: string;
   readonly schoolBoard?: { readonly seats: number; readonly districtNumber: boolean };
+  readonly schoolBoardClassification?: 'school_board' | 'not_school_board';
   readonly districtBoard?: { readonly district: string; readonly recent: boolean };
   readonly winnerKey?: {
     readonly kind: BoardGovernmentKind;
@@ -249,14 +313,36 @@ export function readBodyPage(page: {
   const bumpCms = (reason: string, by = 1) => {
     if (by > 0) bump(`cms_${cmsToken}_${reason}`, by);
   };
-  const list = readMembers(
-    page.html,
-    page.url,
-    keys,
-    page.role === 'members' && page.districtBoard
-      ? { ...page.districtBoard, today: page.today }
-      : undefined,
-  );
+  // Respect negative school-board classifications (`not_school_board` / foundation page/nav/breadcrumb)
+  // through EVERY fallback so neither `council_roster` nor generic `readMembers` emits foundation trustees.
+  const negativeSchoolBoard =
+    page.schoolBoardClassification === 'not_school_board' ||
+    (page.schoolBoard !== undefined &&
+      classifySchoolBoardNegativeContext(page.html, page.url) === 'not_school_board');
+  const list = negativeSchoolBoard
+    ? {
+        family: null as MemberFamily | null,
+        members: [] as readonly BodyMember[],
+        skipped: {
+          unreadable_name: 0,
+          not_a_member: 0,
+          ungrounded: 0,
+          contact_in_quote: 0,
+          duplicate: 0,
+        },
+        tooMany: false,
+      }
+    : readMembers(
+        page.html,
+        page.url,
+        keys,
+        page.role === 'members' && page.districtBoard
+          ? { ...page.districtBoard, today: page.today }
+          : undefined,
+      );
+  if (negativeSchoolBoard) {
+    bump('not_school_board');
+  }
   // A generic table or council roster may already have the same members but fail placement:
   // a number in the school district name looked like an individual seat.
   // Preserve every successful generic reading and all named seat evidence.
@@ -267,13 +353,14 @@ export function readBodyPage(page: {
     page.schoolBoard !== undefined &&
     list.members.length > 0 &&
     list.members.length < page.schoolBoard.seats &&
-    (list.family === 'table' || list.family === 'council_roster');
+    (list.family === 'table' || list.family === 'council_roster' || list.family === 'district_cms');
   const atLargeDistrictCms =
     page.schoolBoard !== undefined &&
     list.family === 'district_cms' &&
     list.members.length > 0 &&
     list.members.every((m) => m.seat === null);
   const candidates =
+    !negativeSchoolBoard &&
     page.schoolBoard &&
     !list.tooMany &&
     (!list.members.length || numberedGeneric || incompleteGeneric || atLargeDistrictCms) &&
@@ -310,9 +397,20 @@ export function readBodyPage(page: {
     }
   }
   if (list.tooMany) bump('member_list_too_long');
-  const primaryMembers = school.length ? school : list.members;
+  // Refuse overwriting an explicitly verified school-board size with a partial district_cms /
+  // parentsquare count when no full-size reading was obtained.
+  const partialDistrictCmsRefused =
+    page.schoolBoard !== undefined &&
+    school.length === 0 &&
+    (list.family === 'district_cms' || list.family === 'parentsquare') &&
+    refusesPartialOverVerifiedSize(list.members.length, page.schoolBoard.seats);
+  const primaryMembers = school.length > 0 ? school : partialDistrictCmsRefused ? [] : list.members;
+  if (partialDistrictCmsRefused) {
+    bump('partial_count_refused');
+  }
   const winnerKeyMembers: BodyMember[] = [];
   if (
+    !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     !list.tooMany &&
     (page.role === 'members' || page.role === 'home') &&
@@ -355,6 +453,7 @@ export function readBodyPage(page: {
   }
   const schoolLineMembers: BodyMember[] = [];
   if (
+    !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     !list.tooMany &&

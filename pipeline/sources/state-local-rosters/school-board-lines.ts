@@ -98,6 +98,31 @@ function titleCaseAllCaps(raw: string): string {
     .join(' ');
 }
 
+const SPLIT_VICE_PREFIX_RE =
+  /^(?:(?:school\s+)?(?:board|governing\s+board|committee)\s+)?vice[- ]?$/iu;
+const SPLIT_CHAIR_OR_PRES_SUFFIX_RE =
+  /^(?:chair(?:person|man|woman)?|president)(?:\s*(?:[,–—|/-].*|\(.*\)))?$/iu;
+
+function recombineSplitOfficerLines(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const cur = lines[i] ?? '';
+    const next = lines[i + 1];
+    if (
+      next !== undefined &&
+      SPLIT_VICE_PREFIX_RE.test(cur) &&
+      SPLIT_CHAIR_OR_PRES_SUFFIX_RE.test(next)
+    ) {
+      const merged = words(`${cur.replace(/-\s*$/u, '').trim()} ${next.trim()}`);
+      out.push(merged);
+      i += 1;
+      continue;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
 function extractRawVisibleLines(html: string): string[] {
   const $ = load(html);
   $(
@@ -128,7 +153,7 @@ function extractRawVisibleLines(html: string): string[] {
       out.push(cleaned);
     }
   }
-  return out;
+  return recombineSplitOfficerLines(out);
 }
 
 /** Extracts visible, deduplicated non-contact text lines from an HTML board page. */

@@ -22,6 +22,7 @@ import {
   bodyFacts,
   bodyOfficeOf,
   canKeepNonLosingIncumbents,
+  classifyMemberCurrency,
   cleanBodyMemberName,
   hasPreTermStartBaseline,
   isUnitDirectionPlaceName,
@@ -2712,6 +2713,130 @@ describe('unit-name seat labels, single-seat executive township guards, and same
       'Clara Benton',
       'David Harper',
       'Fiona Reyes',
+    ]);
+  });
+
+  it('classifies members under the 4-proof currency rule and ignores footer copyright years', () => {
+    // 1. Explicit future term end -> current / future_term_end
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Alice Sample',
+        termEnd: '2028-12-31',
+        termQuote: 'Term expires December 31, 2028',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'future_term_end',
+      seen_on: null,
+    });
+
+    // Footer copyright year must NEVER count as future_term_end or election_year_match.
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Alice Sample',
+        termEnd: '2027',
+        termQuote: 'Copyright © 2027 Sample City. All rights reserved.',
+        memberQuote: 'Alice Sample — Copyright 2026 Sample City',
+        lastRegularElectionYear: 2026,
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'seen_on_day',
+      currency_proof: null,
+      seen_on: '2026-12-29',
+    });
+
+    // 2. Explicit election year match -> current / election_year_match
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Bob Sample',
+        termEnd: null,
+        memberQuote: 'Bob Sample, Elected November 2026',
+        lastRegularElectionYear: 2026,
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'election_year_match',
+      seen_on: null,
+    });
+
+    // 3. Recent meeting minutes within 60 days -> current / recent_minutes_60d (61 days fails)
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Carol Sample',
+        termEnd: null,
+        latestMinutesDate: '2026-11-01',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'recent_minutes_60d',
+      seen_on: null,
+    });
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Carol Sample',
+        termEnd: null,
+        latestMinutesDate: '2026-10-30',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'seen_on_day',
+      currency_proof: null,
+      seen_on: '2026-12-29',
+    });
+
+    // 4. Certified result or state official list match -> current / certified_or_state_list
+    expect(
+      classifyMemberCurrency({
+        memberName: 'David Sample',
+        termEnd: null,
+        certifiedOrStateListNames: ['Sample, David'],
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'certified_or_state_list',
+      seen_on: null,
+    });
+
+    // Individual-member expiry keeps other members intact while tagging currency fields in bodyFacts.
+    const sbUnit = 'census:230902';
+    const sbUrl = 'https://www.fixturehamlet.example.gov/council';
+    const sbBody = body(
+      sbUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.fixturehamlet.example.gov/',
+      [{ url: sbUrl, role: 'members' }],
+    );
+    const sbOffice = office('zz-hamlet-council', sbUnit, 'city-council', 'City Council', 3);
+    const html = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th><th>Term Expires</th></tr>
+      <tr><td>Elena Brooks</td><td>Council Member</td><td>2025-12-31</td></tr>
+      <tr><td>Frank Mercer</td><td>Council Member</td><td>2028-12-31</td></tr>
+      <tr><td>Grace Nolan</td><td>Council Member</td><td></td></tr>
+    </table></main>`;
+    const out = bodyFacts({
+      bodies: [sbBody],
+      offices: [sbOffice],
+      pages: new Map([[sbUrl, { url: sbUrl, html, checkedAt: CHECKED }]]),
+      today: TODAY,
+    });
+    // Elena Brooks expired (2025-12-31 < 2026-12-14), Frank Mercer is current (future_term_end), Grace Nolan is seen_on_day.
+    expect(
+      out.members.map((m) => [m.name, m.currency_status, m.currency_proof, m.seen_on]),
+    ).toEqual([
+      ['Frank Mercer', 'current', 'future_term_end', null],
+      ['Grace Nolan', 'seen_on_day', null, '2026-12-13'],
     ]);
   });
 });

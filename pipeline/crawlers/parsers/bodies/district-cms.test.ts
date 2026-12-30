@@ -508,4 +508,95 @@ describe('school-board and special-district CMS parsers', () => {
     expect(financeCorp.excluded).toBe(true);
     expect(financeCorp.memberVotes).toEqual([]);
   });
+
+  it('recovers Chair and all 8 elected Taunton members after skipping ex-officio Mayor card and refuses overwriting verified size with partial count (CR-46)', () => {
+    const tauntonHtml = `<!doctype html><html><head><title>School Committee | Fixture Public Schools</title></head><body>
+      <main>
+        <h1>School Committee</h1>
+        <div class="board-grid">
+          <div class="board-member-card">
+            <h3 class="member-name">Mayor Morgan Exofficio</h3>
+            <p class="member-role">Mayor (Ex-Officio)</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Avery Quill</h3>
+            <p class="member-role">School Committee Chair</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Blake Marrow</h3>
+            <p class="member-role">Vice Chair</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Casey Vale</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Dana North</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Emery Lane</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Finley Harper</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Gray Mercer</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Hayden Brooks</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+        </div>
+      </main>
+    </body></html>`;
+
+    const res = parse(tauntonHtml, 'https://www.fixture-schools.example.org/school-committee');
+    expect(res.family).toBe('district_cms');
+    expect(res.members).toHaveLength(8);
+    expect(res.members[0]?.name.full).toBe('Avery Quill');
+    expect(res.members.some((m) => m.name.full.includes('Exofficio'))).toBe(false);
+  });
+
+  it('recombines split Vice + Chairperson lines (Brookfield CT), rejects TBD/TBA cards (Tombstone AZ), strips action words (Macomb IL), and keeps last valid member before trailing non-member heading (Mechanicville/Silver Creek NY) (CR-46)', () => {
+    const html = `<!doctype html><html><head><title>Board of Education | Fixture District</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="mailto:aquill@fixture.example.org">Email Avery Quill</a></h3>
+          <p class="member-role">Chairperson</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="/contact/marrow">Blake Marrow Email</a></h3>
+          <p class="member-role"><span>Vice</span><br><span>Chairperson</span></p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name">TBD</h3>
+          <p class="member-role">Board Member</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name">TBA</h3>
+          <p class="member-role">Board Member</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="mailto:cvale@fixture.example.org">Contact Casey Vale</a></h3>
+          <p class="member-role">Board Member</p>
+          <p class="term">Term Expires: 2028</p>
+          <p class="bio">Term ended 2024</p>
+          <p class="bio">Board Committees</p>
+        </div>
+      </main>
+    </body></html>`;
+
+    const res = parse(html);
+    expect(res.family).toBe('district_cms');
+    expect(res.members.map((m) => [m.name.full, m.title, m.memberPage])).toEqual([
+      ['Avery Quill', 'Chairperson', null],
+      ['Blake Marrow', 'Vice Chairperson', null],
+      ['Casey Vale', 'Board Member', null],
+    ]);
+  });
 });

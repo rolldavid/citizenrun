@@ -31,8 +31,7 @@ const PARTY_JURISDICTIONS = [
   ['party:NJ:34037:republican', 'Sussex County Republican Party'],
 ] as const;
 const COUNTY_KEY = 'county-committee-member';
-/** The State committee member: elected by the county committee (N.J.S.A. 19:5-4b), never written. */
-const NOT_ELECTED_KEYS = ['state-committee-member'];
+const STATE_COMMITTEE_KEY = 'state-committee-member';
 
 /**
  * The ids of the sections fragmentTemplateForTest takes from the fixture template, which no New Jersey
@@ -166,6 +165,16 @@ describe('New Jersey party family', () => {
         'N.J.S.A. 19:5-1',
         false,
       ],
+      [
+        STATE_COMMITTEE_KEY,
+        'party-committee',
+        null,
+        4,
+        'nj_party_county_chair',
+        'nj_party_no_filing',
+        'N.J.S.A. 19:5-1; N.J.S.A. 19:5-4',
+        false,
+      ],
     ]);
     expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
       [
@@ -174,15 +183,20 @@ describe('New Jersey party family', () => {
         ['registered_voter', 'N.J.S.A. 19:23-15'],
       ],
       [],
+      [],
     ]);
   });
 
-  it('the State committee member is not elected at the primary and is never written', () => {
-    const keys = committee.offices.map((o) => o.key);
-    for (const key of NOT_ELECTED_KEYS) {
-      expect(keys).not.toContain(key);
-      expect(fragmentText).not.toMatch(new RegExp(`key: '${key}'`));
-    }
+  it('the county-scoped State committee member carries 4-year term and unknown county seat count', () => {
+    const stateCommittee = committee.offices.find((o) => o.key === STATE_COMMITTEE_KEY);
+    expect(stateCommittee).toMatchObject({
+      key: STATE_COMMITTEE_KEY,
+      office_type: 'party-committee',
+      seat_count_known: false,
+      term_years: { value: 4 },
+      schedule: 'nj_party_county_chair',
+      track_set: 'nj_party_no_filing',
+    });
   });
 
   it('each saved unit expands to its offices', () => {
@@ -225,6 +239,15 @@ describe('New Jersey party family', () => {
           `county_approx:${key}`,
           true,
         ],
+        [
+          `${name} State Committee Member`,
+          'party-committee',
+          1,
+          4,
+          'primary_ballot',
+          `county_approx:${key}`,
+          false,
+        ],
       ]);
     }
   });
@@ -234,7 +257,7 @@ describe('New Jersey party family', () => {
     // no office has a derived cycle and none gets an election (D-330, D-923).
     for (const [key] of PARTY_JURISDICTIONS) {
       const offices = officesOf(run, key);
-      expect(offices).toHaveLength(2);
+      expect(offices).toHaveLength(3);
       for (const office of offices) {
         expect(electionsOf(run, office.slug), key).toEqual([]);
       }
@@ -314,16 +337,17 @@ describe('New Jersey statute pass, party', () => {
       merged.template.template.party_committee.offices.map((o) => [
         o.key,
         o.term_start,
-        o.term_years,
+        o.term_years?.value ?? null,
       ]),
     ).toEqual([
       [COUNTY_KEY, null, null],
       ['county-chair', null, null],
+      [STATE_COMMITTEE_KEY, null, 4],
     ]);
 
     // Every party office of the saved counties carries the entry's three rows in the expansion's
     // kind order (residency, registered_voter, party_member); the state writes no common row. The
-    // harness grounds nothing, so each row is low. No office has a term or an election.
+    // harness grounds nothing, so each row is low. No office has an election.
     const source = entry?.eligibility ?? [];
     const rows = [1, 2, 0].map((i) => ({
       kind: source[i]?.kind,
@@ -341,6 +365,7 @@ describe('New Jersey statute pass, party', () => {
       ).toEqual([
         ['party-committee', 'party_meeting', null],
         ['party-precinct-committee', 'primary_ballot', null],
+        ['party-committee', 'primary_ballot', 4],
       ]);
       const committeeMember = offices.find((o) => o.office_type_id === 'party-precinct-committee');
       expect(committeeMember?.eligibility, jurisdiction).toEqual(rows);

@@ -104,6 +104,14 @@ describe('CMS family detection and root-cause failure counters', () => {
       'RuralWaterImpact',
     ],
     [
+      'WebsiteBuilder wzukusers script src',
+      {
+        url: 'https://www.fixturetown.example.gov/council',
+        html: '<head><script src="https://storage.googleapis.com/wzukusers/user-123/documents/page.js"></script></head><main></main>',
+      },
+      'WebsiteBuilder',
+    ],
+    [
       'Explicit platform override',
       { url: 'https://www.fixturetown.example.gov/board', platform: 'legistar' },
       'Granicus',

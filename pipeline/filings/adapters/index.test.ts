@@ -168,6 +168,7 @@ describe('the filing adapter registry', () => {
       'vt-sos-primary-election',
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
+      'wi-local-2027',
       'wv-sos',
       'wy-sos',
       'wy-sos-primary-election',
@@ -328,7 +329,8 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of ['nv-', 'az-', 'or-', 'wi-', 'mi-']) {
+    expect(listIds).not.toContain('wi-elections');
+    for (const prefix of ['nv-', 'az-', 'or-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -397,6 +399,7 @@ describe('the filing adapter registry', () => {
       'de-elections-general': 'fragmented',
       'de-elections-primary': 'fragmented',
       'de-elections-school-board': 'fragmented',
+      'wi-local-2027': 'fragmented',
       ...Object.fromEntries(NOTICE_IDS.map((id) => [id, 'fragmented'])),
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
@@ -446,6 +449,7 @@ describe('the filing adapter registry', () => {
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
     expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
     expect(adapterById('ga-fulton-qualifying')?.coversLocalOffices).toBe(true);
+    expect(adapterById('wi-local-2027')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',

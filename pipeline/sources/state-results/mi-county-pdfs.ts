@@ -972,7 +972,7 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     countyFips: '26117',
     county: 'Montcalm County',
     slug: 'montcalm',
-    clerkUrl: 'https://www.montcalm.us/955/August-4-2026-Election-Results',
+    clerkUrl: 'https://www.montcalm.us/957/November-3-2026-Election-Results',
     format: 'dominion_sov',
     accessStatus: 'open',
     files: {
@@ -2456,7 +2456,8 @@ export type WinnerSelectionResult =
       readonly winners: readonly RankedContestWinner[];
     }
   | {
-      readonly status: 'held_no_vote_for' | 'held_boundary_tie' | 'held_no_votes';
+      readonly status:
+        'held_no_vote_for' | 'held_boundary_tie' | 'held_no_votes' | 'held_unresolved_write_in';
       readonly seats: number | null;
       readonly winners: readonly [];
     };
@@ -2497,7 +2498,9 @@ export function normalizeMiSchoolContestKey(
 /**
  * Selects top-N winners strictly from a complete `ContestTally`.
  * Holds contests lacking a `Vote for N` count (`magnitude === null`), contests with zero votes,
- * and contests with an exact tie at the seat cutoff boundary.
+ * contests where unresolved write-ins (`writeInTotal`) reach or exceed the top candidate's or
+ * seat-cutoff candidate's votes (checking ALL candidates including write-ins), and contests with
+ * an exact tie at the seat cutoff boundary.
  */
 export function selectContestWinners(tally: ContestTally): WinnerSelectionResult {
   if (tally.magnitude === null || tally.magnitude < 1) {
@@ -2510,6 +2513,14 @@ export function selectContestWinners(tally: ContestTally): WinnerSelectionResult
     return { status: 'held_no_votes', seats: tally.magnitude, winners: [] };
   }
   const seats = tally.magnitude;
+  const topCandidateVotes = ranked[0]?.votes ?? 0;
+  const cutoffWinnerVotes = ranked[Math.min(seats, ranked.length) - 1]?.votes ?? 0;
+  if (
+    tally.writeInTotal > 0 &&
+    (tally.writeInTotal >= topCandidateVotes || tally.writeInTotal >= cutoffWinnerVotes)
+  ) {
+    return { status: 'held_unresolved_write_in', seats, winners: [] };
+  }
   if (ranked.length > seats) {
     const lastWinnerVotes = ranked[seats - 1]?.votes ?? 0;
     const firstLoserVotes = ranked[seats]?.votes ?? -1;

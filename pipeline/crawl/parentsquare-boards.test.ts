@@ -194,4 +194,22 @@ describe('parentsquare-boards', () => {
       'Samuel Okafor',
     ]);
   });
+
+  it('rejects Egg Harbor foundation, booster, nonprofit, advisory, PTA, and PTO boards (CR-46)', () => {
+    const foundationPsHtml = `<!doctype html><html><head>
+      <title>Education Foundation Board of Trustees | Oakridge USD</title>
+      <link rel="stylesheet" href="https://cdn.parentsquare.com/smartsites/theme.css">
+    </head><body>
+      <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li>Home</li><li>Education Foundation</li></ol></nav>
+      <main data-ps-component="board-roster">
+        <h1>Board of Trustees</h1>
+        <div class="ps-staff-card"><h3 class="ps-staff-name">Clara Montoya</h3><p class="ps-staff-title">President</p></div>
+        <div class="ps-staff-card"><h3 class="ps-staff-name">Darius Bennett</h3><p class="ps-staff-title">Trustee</p></div>
+      </main>
+    </body></html>`;
+    const res = extractParentSquareBoardMembers(foundationPsHtml, {
+      url: 'https://www.oakridgeusd.example.org/education-foundation',
+    });
+    expect(res.members).toEqual([]);
+  });
 });

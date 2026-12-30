@@ -79271,10 +79271,11 @@
       www.johnsoncowy.gov,
       www.washakiecountywy.gov,
       www.albanycountywy.gov,
+      sos.wyo.gov,
     ]
   results_host: true
   fetch_class: adapter
-  notes: 'Reads official text-layer county canvass PDFs directly instead of OCR scans for Fremont 2026 and Johnson 2026 (rotated landscape precinct tables verified column-by-column against Totals), Washakie 2024 (portrait precinct summary summed across precincts), and Albany 2026 second recount (DocumentCenter 8519 superseding 8518 for County Commissioner).'
+  notes: 'Reads official text-layer county canvass PDFs directly instead of OCR scans for Fremont 2026 and Johnson 2026 (rotated landscape precinct tables verified column-by-column against Totals), Washakie 2024 (portrait precinct summary summed across precincts), Albany 2026 second recount (DocumentCenter 8519 superseding 8518 for County Commissioner), and the 23 Wyoming Secretary of State 2026 County Primary PbP PDFs for precinct committee checks.'
   cadence: on_publication
   publication: { name: 'Wyoming certified county election results', every_days: 730 }
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -83964,3 +83965,22 @@
   notes: 'Monthly link-list reader for California county LAFCO special-district directories keeping special-district websites automatically linked as URLs change while filtering out appointed districts and all contact data.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-local-2027
+  kind: adapter
+  name: 'Wisconsin 2027 Local Municipal Spring Election Candidate Filings'
+  publisher: 'Wisconsin Municipal Clerks (City of Neenah, City of Eau Claire)'
+  url: https://www.ci.neenah.wi.us/departments/clerk/elections-voting/candidate-information/
+  terms_url: https://www.ci.neenah.wi.us/departments/clerk/elections-voting/candidate-information/
+  terms_read_on: 2026-12-30
+  basis: 'Public official municipal clerk candidate filing lists and EL-163 noncandidacy notices for the April 6, 2027 Wisconsin spring election with private address/phone/email columns dropped in memory before snapshot storage.'
+  licence_spdx: null
+  attribution: 'City of Neenah Clerk and City of Eau Claire Clerk (WI)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts: [www.ci.neenah.wi.us, ci.neenah.wi.us, www.eauclairewi.gov, eauclairewi.gov]
+  fetch_class: adapter
+  notes: 'Reads Wisconsin 2027 municipal clerk candidate logs (Neenah coordinate PDF and Eau Claire HTML) with per-clerk isolation, separate declaration and nomination-papers dates, typed noncandidacy notice events, and in-memory private column stripping.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

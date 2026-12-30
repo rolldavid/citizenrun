@@ -22,6 +22,7 @@ import {
   maOcpfCents,
   maOcpfDistrictLabel,
   maOcpfFinance,
+  maOcpfGovernorsCouncilDistrict,
   maOcpfYears,
   readMaOcpfBalances,
   resolveMaOcpfOffice,
@@ -416,6 +417,61 @@ describe('OCPF offices', () => {
     expect(resolveMaOcpfOffice("Governor's Council|1st District", OFFICES)).toBeNull();
     // A district the mapper knows with no office of it in the list.
     expect(resolveMaOcpfOffice('House|9th Suffolk', OFFICES)).toBeNull();
+  });
+
+  it('routes Governor’s Council districts 1st–8th and codes 1101–1108 cleanly without colliding with Governor or municipal council', () => {
+    expect(maOcpfGovernorsCouncilDistrict('1st District')).toBe('District 1');
+    expect(maOcpfGovernorsCouncilDistrict('5th District')).toBe('District 5');
+    expect(maOcpfGovernorsCouncilDistrict('8th District')).toBe('District 8');
+    expect(maOcpfGovernorsCouncilDistrict('1105')).toBe('District 5');
+    expect(maOcpfGovernorsCouncilDistrict('1109')).toBeNull();
+    expect(maOcpfGovernorsCouncilDistrict('9th District')).toBeNull();
+
+    const withCouncil: readonly ContestOffice[] = [
+      ...OFFICES,
+      office(
+        'ma-massachusetts-governor-s-councillor-district-1',
+        "Governor's Councillor, District 1",
+        'statewide-executive-other',
+        'state:MA',
+      ),
+      office(
+        'ma-massachusetts-governor-s-councillor-district-5',
+        "Governor's Councillor, District 5",
+        'statewide-executive-other',
+        'state:MA',
+      ),
+      office(
+        'ma-massachusetts-governor-s-councillor-district-8',
+        "Governor's Councillor, District 8",
+        'statewide-executive-other',
+        'state:MA',
+      ),
+      office(
+        'ma-boston-city-council-district-5',
+        'Boston City Council, District 5',
+        'city-council',
+        'boston:district:5',
+        'tiger:place:2507000',
+      ),
+    ];
+
+    expect(resolveMaOcpfOffice("Governor's Council|1st District", withCouncil)).toBe(
+      'ma-massachusetts-governor-s-councillor-district-1',
+    );
+    expect(resolveMaOcpfOffice("Governor's Council|5th District", withCouncil)).toBe(
+      'ma-massachusetts-governor-s-councillor-district-5',
+    );
+    expect(resolveMaOcpfOffice("Governor's Council||1105", withCouncil)).toBe(
+      'ma-massachusetts-governor-s-councillor-district-5',
+    );
+    expect(resolveMaOcpfOffice("Governor's Council|8th District|1108", withCouncil)).toBe(
+      'ma-massachusetts-governor-s-councillor-district-8',
+    );
+    // Governor and municipal council remain strictly separate.
+    expect(resolveMaOcpfOffice('Statewide|Governor', withCouncil)).toBe('ma-governor');
+    expect(resolveMaOcpfOffice('City Councilor|District 5', withCouncil)).toBeNull();
+    expect(resolveMaOcpfOffice("Governor's Council|9th District", withCouncil)).toBeNull();
   });
 
   it('two offices of one title give none', () => {

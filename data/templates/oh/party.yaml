@@ -183,3 +183,61 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+    # State central committee members: two members (one man, one woman) elected from each of Ohio's
+    # 33 state senatorial districts on the primary ballot (33 × 2 × 2 = 132 seats; R.C. 3517.03
+    # provides 2-year or 4-year terms as determined by party rules).
+    - key: 'state-central-committee-member'
+      office_type: 'party-committee'
+      party_scope: 'sldu'
+      applies_to: null
+      title: '{jurisdiction} State Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 2
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'a state central committee consisting of two members, one a man and one a woman, representing either each congressional district in the state or each senatorial district in the state, as the outgoing committee determines'
+          citation: 'R.C. 3517.03'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+        quote: 'shall be elected for terms of either two or four years, as determined by party rules, by direct vote at the primary held in an even-numbered year'
+        citation: 'R.C. 3517.03 (two- or four-year term as determined by party rules)'
+      term_limit_terms: null
+      term_start: null
+      schedule: 'oh_committee_gubernatorial'
+      track_set: 'oh_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+        quote: 'All the members of such committees shall be members of the party'
+        citation: 'R.C. 3517.03'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a member of the party'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'All the members of such committees shall be members of the party'
+          citation: 'R.C. 3517.03'
+        - kind: 'residency'
+          value: 'resident of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
+        - kind: 'registered_voter'
+          value: 'qualified elector of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

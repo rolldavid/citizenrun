@@ -51,6 +51,20 @@ import {
 export type FallbackRowFn = (key: string, via: readonly BGeometry[]) => Promise<BGeometry>;
 
 const COUNTY_PREFIX = 'tiger:county:';
+const STATE_PREFIX = 'tiger:state:';
+const SLDU_PREFIX = 'tiger:sldu:';
+
+function partyEntryScope(entry: OfficeEntry): 'county' | 'state' | 'sldu' {
+  return entry.party_scope ?? 'county';
+}
+
+function districtPartyTitle(baseTitle: string, districtName: string): string {
+  const trimmed = districtName.trim();
+  if (trimmed === '' || baseTitle.endsWith(trimmed)) {
+    return baseTitle;
+  }
+  return `${baseTitle}, ${trimmed}`;
+}
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -415,6 +429,9 @@ export async function partyCommittees(input: {
         statewide: false,
       };
       committee.offices.forEach((entry, j) => {
+        if (partyEntryScope(entry) !== 'county') {
+          return;
+        }
         const path = `party_committee.offices.${String(j)}`;
         if (!appliesTo(entry, path, name, null)) {
           return;
@@ -480,11 +497,117 @@ export async function partyCommittees(input: {
       });
     }
   }
+  const stateEntries = committee.offices
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ entry }) => partyEntryScope(entry) === 'state');
+  const slduEntries = committee.offices
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ entry }) => partyEntryScope(entry) === 'sldu');
+  if (stateEntries.length > 0 || slduEntries.length > 0) {
+    const stateDistrict =
+      input.districts.find((d) => d.source_key.startsWith(STATE_PREFIX)) ?? null;
+    const slduDistricts = input.districts
+      .filter((d) => d.source_key.startsWith(SLDU_PREFIX))
+      .sort((a, b) => byteOrder(a.source_key, b.source_key));
+    const stateBaseName = stateDistrict?.name ?? input.template.name;
+    for (const party of committee.parties) {
+      const jurisdictionKey = `party:${state}:state:${party}`;
+      const name = `${stateBaseName} ${partyLabel(party)} Party`;
+      const partyDrafts: PartyDraft[] = [];
+
+      if (stateDistrict !== null) {
+        for (const { entry, index } of stateEntries) {
+          const path = `party_committee.offices.${String(index)}`;
+          if (!appliesTo(entry, path, name, stateDistrict.population)) {
+            continue;
+          }
+          const target: EntryTarget = {
+            jurisdictionKey,
+            jurisdictionName: name,
+            jurisdictionKind: 'party',
+            ownDistrictKey: stateDistrict.source_key,
+            exactViaKeys: [stateDistrict.source_key],
+            placeGeoid: null,
+            countyGeoid: null,
+            population: stateDistrict.population,
+            party: { key: party, selection, meta: selectionMeta },
+            statewide: false,
+          };
+          const made = entryOffices(input.template, entry, path, target, input.ctx, {
+            atLargeOnly: true,
+          });
+          partyDrafts.push(...made.drafts);
+        }
+      }
+
+      if (slduDistricts.length > 0) {
+        for (const { entry, index } of slduEntries) {
+          const path = `party_committee.offices.${String(index)}`;
+          if (!appliesTo(entry, path, name, null)) {
+            continue;
+          }
+          for (const sldu of slduDistricts) {
+            const target: EntryTarget = {
+              jurisdictionKey,
+              jurisdictionName: name,
+              jurisdictionKind: 'party',
+              ownDistrictKey: sldu.source_key,
+              exactViaKeys: [sldu.source_key],
+              placeGeoid: null,
+              countyGeoid: null,
+              population: sldu.population,
+              party: { key: party, selection, meta: selectionMeta },
+              statewide: false,
+            };
+            const made = entryOffices(input.template, entry, path, target, input.ctx, {
+              atLargeOnly: true,
+            });
+            partyDrafts.push(
+              ...made.drafts.map((draft): PartyDraft => ({
+                ...draft,
+                office: {
+                  ...draft.office,
+                  title: districtPartyTitle(draft.office.title, sldu.name),
+                },
+              })),
+            );
+          }
+        }
+      }
+
+      if (partyDrafts.length > 0) {
+        out.jurisdictions.push(
+          BJurisdictionSchema.parse({
+            source_key: jurisdictionKey,
+            kind: 'party',
+            name,
+            state,
+            census_id: null,
+            parent_key: null,
+            population: null,
+            website: null,
+            timezone: null,
+            budget_cents: null,
+            budget_year: null,
+            census_active: null,
+            label_lng: null,
+            label_lat: null,
+            field_meta: {},
+          }),
+        );
+        out.drafts.push(...partyDrafts);
+      }
+    }
+  }
   if ((state === 'MA' || state === 'CT') && input.units !== undefined && input.units.length > 0) {
+    const localCommittee: PartyCommittee = {
+      ...committee,
+      offices: committee.offices.filter((entry) => partyEntryScope(entry) === 'county'),
+    };
     const local = await maCtLocalPartyCommittees({
       state,
       template: input.template,
-      committee,
+      committee: localCommittee,
       selection,
       selectionMeta,
       ctx: input.ctx,
