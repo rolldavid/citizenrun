@@ -23,7 +23,7 @@ export type StartFacts = {
 
 const u = alias(users, 'u');
 
-/** The one reading of whether the viewer may start a conversation with a user (INV-26); E-MSG-02, E-MSG-13 and the help thread call it. */
+/** The one reading of whether the viewer may start a conversation with a user (INV-26); E-MSG-02 and E-MSG-13 call it. */
 export async function canStartConversation(
   db: Db | Tx,
   args: { viewerId: string; recipientId: string },

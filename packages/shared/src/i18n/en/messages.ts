@@ -26,5 +26,4 @@ export const messages = {
     announce: 'New message from {{name}}.',
     unverified: 'Not verified as a candidate.',
   },
-  helpOffer: { firstMessage: "I'd like to help with your campaign" },
 } as const;
