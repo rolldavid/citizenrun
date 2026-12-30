@@ -314,10 +314,13 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
 }
 
 /** The office of a person's current seat, as far as the person page reads it. */
-export type SeatOfficeFacts = Pick<
-  OfficeDetail,
-  'partisan' | 'nextElection' | 'nextElectionDetail'
->;
+export type SeatOfficeFacts =
+  | Pick<OfficeDetail, 'partisan' | 'nextElection' | 'nextElectionDetail'>
+  | {
+      partisan: OfficeDetail['partisan'];
+      nextElection: { id: string; electionDate: string } | null;
+      nextElectionDetail: { id: string; electionDateMeta: FieldMeta | null } | null;
+    };
 
 /** The person page's depth facts; `seatOffice` is the current seat's office once it has loaded. */
 export function personDepthOf(

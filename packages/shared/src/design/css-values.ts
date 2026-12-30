@@ -1,0 +1,39 @@
+// How the plain CSS of a page the server writes says a token's value (DS-css).
+import { FONT_CSS, typeRoles } from './type.ts';
+import type { TypeRole } from './type.ts';
+import type { LinearGradientToken } from './tokens.ts';
+
+/** A camelCase token name as a kebab-case custom property name, without the two dashes. */
+export function kebabCase(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+export const px = (n: number): string => `${String(n)}px`;
+
+/** A share from 0 to 1 as a percentage. */
+export const percent = (share: number): string => `${String(Math.round(share * 1000) / 10)}%`;
+
+export function linearGradientCss(token: LinearGradientToken): string {
+  const stops = token.stops.map(([stop, offset]) => `${stop} ${percent(offset)}`);
+  return `linear-gradient(${String(token.angle)}deg,${stops.join(',')})`;
+}
+
+/** A #RRGGBB color at an alpha, as `rgba(r,g,b,a)`. */
+export function rgba(hex: string, alpha: number): string {
+  const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+  return `rgba(${channels.join(',')},${String(alpha)})`;
+}
+
+/** `font` shorthand for a type role: weight, size/line height, and the sans stack's custom property. */
+export function cssFont(role: TypeRole): string {
+  const r = typeRoles[role];
+  return `${String(FONT_CSS[r.face].weight)} ${px(r.size)}/${px(r.lineHeight)} var(--font-sans)`;
+}
+
+/** `font` and `letter-spacing` of a type role. */
+export function cssRole(role: TypeRole): string {
+  return `font:${cssFont(role)};letter-spacing:${String(typeRoles[role].tracking)}em`;
+}
+
+/** How far a link's underline sits under the baseline: the one size here that no token holds. */
+export const LINK_UNDERLINE_OFFSET = '0.18em';

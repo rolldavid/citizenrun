@@ -76,6 +76,9 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   // The seat supplies the party and district independently of page readiness. While it
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
+  // The page itself says what its top needs of that office, so nothing at the top waits for it.
+  const pageSeat = seatSlug !== null && answer?.seat?.slug === seatSlug ? answer.seat : null;
+  const seatFacts = seatOffice.data ?? pageSeat ?? null;
   // The map stands on the office the header names, which may be another than the seat held.
   const now = useNow();
   const mapSlug = detail === undefined ? null : mapOfficeSlug(detail, now);
@@ -314,15 +317,15 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
                 ? {
                     seatMap: {
                       office: mapOffice.data ?? null,
+                      name: answer?.place?.slug === mapSlug ? (answer.place?.name ?? null) : null,
                       meta: mapStyle.data,
                       open: openExploreOnOffice,
                     },
                   }
                 : {}),
-              seatPartisan: seatOffice.data?.partisan ?? null,
-              seatOffice: seatOffice.data ?? null,
-              seatPending:
-                seatSlug !== null && seatOffice.data === undefined && !seatOffice.isError,
+              seatPartisan: seatFacts?.partisan ?? null,
+              seatOffice: seatFacts,
+              seatPending: seatSlug !== null && seatFacts === null && !seatOffice.isError,
               openExternal: (url) => {
                 void links.openExternal(url);
               },

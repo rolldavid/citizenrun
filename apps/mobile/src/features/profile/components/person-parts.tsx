@@ -75,7 +75,7 @@ export function personParts(input: PartsInput): PersonPart[] {
   const place =
     where === null || placeBeside
       ? null
-      : { name: where.status === 'ready' ? where.map.district.name : null };
+      : { name: where.status === 'ready' ? where.map.district.name : (where.name ?? null) };
   return personPartHeads({ data, section, holdsRecord, where: place }, t, ctx).map(
     ({ href, ...head }) =>
       href === null
