@@ -343,16 +343,20 @@ async function save(
   );
 }
 
-/** Ends the run that is going as `paused` or `failed`; both can be resumed from the place reached. */
+/**
+ * Ends the run that is going as `paused` or `failed`; both can be resumed from the place reached. With
+ * `mode`, only a run of that kind.
+ */
 export async function stopFill(
   db: Db | Tx,
-  input: { status: 'paused' | 'failed'; now: Date },
+  input: { status: 'paused' | 'failed'; now: Date; mode?: 'dry' | 'run' },
 ): Promise<string | null> {
+  const ofMode = input.mode === undefined ? sql`` : sql` and mode = ${input.mode}`;
   // index: room_backfills_one
   const [run] = await db.execute<{ id: string }>(
     sql`update room_backfills
         set status = ${input.status}, updated_at = ${input.now.toISOString()}::timestamptz
-        where status = 'running' returning id`,
+        where status = 'running'${ofMode} returning id`,
     'objects',
   );
   return run?.id ?? null;
