@@ -545,6 +545,8 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
       sessionIds: SessionIds,
     })
     .strict(),
+  // Something waits in a protected chat. It names no chat, so that no job says who wrote to whom.
+  z.object({ kind: z.literal('waiting'), userId: Id, sessionIds: SessionIds }).strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 

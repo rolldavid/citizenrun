@@ -15,6 +15,8 @@ export const notifications = {
     pushMany_one: 'New replies to you in {{count, number}} chat.',
     pushMany_other: 'New replies to you in {{count, number}} chats.',
   },
+  // Of a protected chat: neither from whom nor what.
+  waiting: 'New message',
   groupActive: {
     single: 'New messages in {{group}}.',
     generic: 'New messages in a group chat.',

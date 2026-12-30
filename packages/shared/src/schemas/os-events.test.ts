@@ -45,6 +45,14 @@ describe('OsEvent', () => {
     );
   });
 
+  it('a place in a protected chat names two people at most', () => {
+    const event = { h: 7, q: M, u: [U, C], t: 'chat_queue', text: 'x' };
+    expect(JSON.stringify(OsEventSchema.parse(event))).toBe(
+      `{"u":["${U}","${C}"],"t":"chat_queue","q":"${M}","h":7}`,
+    );
+    expect(OsEventSchema.safeParse({ ...event, u: [U, C, S] }).success).toBe(false);
+  });
+
   it('the largest payload is under 160 bytes', () => {
     const events = [
       { u: U, t: 'message', c: C, m: M },
@@ -58,6 +66,9 @@ describe('OsEvent', () => {
       { u: U, t: 'room_out', r: C },
       { t: 'room_shut', r: C },
       { u: U, t: 'rooms_reset' },
+      { u: null, t: 'chat_queue', q: M, h: Number.MAX_SAFE_INTEGER },
+      { u: U, t: 'chat_devices' },
+      { u: U, t: 'chat_out', q: C },
     ];
     for (const event of events) {
       const bytes = new TextEncoder().encode(JSON.stringify(OsEventSchema.parse(event))).length;

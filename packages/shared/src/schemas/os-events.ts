@@ -14,6 +14,9 @@ export const OS_EVENT_TYPES = [
   'room_out',
   'room_shut',
   'rooms_reset',
+  'chat_queue',
+  'chat_devices',
+  'chat_out',
 ] as const;
 /** The event family of the NOTIFY payload. */
 export const OsEventTypeSchema = z.enum(OS_EVENT_TYPES);
@@ -51,6 +54,16 @@ export const OsEventSchema = z
     z.object({ u: z.uuid(), t: z.literal(os.room_out), r: z.uuid() }),
     z.object({ t: z.literal(os.room_shut), r: z.uuid() }),
     z.object({ u: z.uuid(), t: z.literal(os.rooms_reset) }),
+    // A protected chat `q` has something at the place `h`, for the one or two people `u`. Null: it is a
+    // group, and whoever holds a socket looks who is in it.
+    z.object({
+      u: z.array(z.uuid()).max(2).nullable(),
+      t: z.literal(os.chat_queue),
+      q: z.uuid(),
+      h: z.number().int().min(0),
+    }),
+    z.object({ u: z.uuid(), t: z.literal(os.chat_devices) }),
+    z.object({ u: z.uuid(), t: z.literal(os.chat_out), q: z.uuid() }),
   ])
   .meta({ id: 'OsEvent' });
 
