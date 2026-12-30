@@ -12,7 +12,7 @@ import { useHeroPage } from '@/ui/shells/use-hero-page';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { QUIET_BLOCK } from './header-loading';
+import { QUIET_BLOCK } from './quiet-block';
 import { PERSON_TEST_IDS } from './person-test-ids';
 
 /** The rows of the page's parts while it loads. */

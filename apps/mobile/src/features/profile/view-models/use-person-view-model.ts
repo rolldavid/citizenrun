@@ -35,7 +35,7 @@ import { useTogglePersonFollow } from '../data/use-person-follow';
 import { useSavePersonLinks } from '../data/use-person-links';
 import { usePersonPhoto } from '../data/use-person-photo';
 import { useSeatOffice } from '../data/use-seat-office';
-import { useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import {
   buildPerson,

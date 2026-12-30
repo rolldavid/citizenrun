@@ -17,7 +17,8 @@ import {
   useFollowerPages,
   useFollowingPages,
 } from './follow-list-queries';
-import { USER_POSTS_PAGE_SIZE, useUserPostPages, useUserProfileQuery } from './user-queries';
+import { USER_POSTS_PAGE_SIZE, useUserPostPages } from './user-queries';
+import { useUserProfileQuery } from './use-user-profile';
 
 const HANDLE = 'test_ames';
 const PROFILE_PATH = `/v1/users/${HANDLE}`;

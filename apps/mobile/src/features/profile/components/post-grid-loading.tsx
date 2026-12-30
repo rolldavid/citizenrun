@@ -8,7 +8,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { radius, size } from '@/ui/tokens';
 
-import { QUIET_BLOCK } from './header-loading';
+import { QUIET_BLOCK } from './quiet-block';
 
 /** The columns of a grid of posts, at every width. */
 export const POST_GRID_COLUMNS = 3;

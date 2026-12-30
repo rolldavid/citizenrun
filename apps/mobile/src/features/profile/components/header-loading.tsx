@@ -6,12 +6,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { radius, size, space } from '@/ui/tokens';
 
-/** Out of a screen reader's way: every loading block after the first, which says nothing new. */
-export const QUIET_BLOCK = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
+import { QUIET_BLOCK } from './quiet-block';
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 // The steps C-ProfileHeader keeps round its words from medium up.

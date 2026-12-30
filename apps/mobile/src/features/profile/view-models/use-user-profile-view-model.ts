@@ -17,7 +17,8 @@ import { useHelpOffer } from '../data/use-help-offer';
 import { useMessageHref } from '../data/use-message-href';
 import { useUserPageAnswer } from '../data/use-user-page-answer';
 import { useUserFollowToggle } from '../data/user-follow';
-import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
+import { useUserPostPages } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';

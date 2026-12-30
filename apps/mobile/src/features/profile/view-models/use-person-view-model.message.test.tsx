@@ -35,7 +35,7 @@ vi.mock('../data/use-person', () => ({
     refetch: () => Promise.resolve(),
   }),
 }));
-vi.mock('../data/user-queries', async (importOriginal) => ({
+vi.mock('../data/use-user-profile', async (importOriginal) => ({
   ...(await importOriginal<UserQueries>()),
   useUserProfileQuery: (handle: string | null) =>
     handle === null || reads.owner === undefined
