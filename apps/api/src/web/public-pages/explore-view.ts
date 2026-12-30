@@ -28,6 +28,7 @@ import {
   START_PATH,
 } from '@citizenrun/shared';
 import type { ColorToken, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { landingScene } from '@citizenrun/shared/landing';
 import { brandMark } from '../brand-header.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
@@ -130,7 +131,7 @@ export function landingCard(office: OfficeSummary | null, { t }: PageContext, no
   }
   const { model, href, alt } = tileOf({ kind: 'office', office }, t, { locale: 'en', now });
   const drawn = renderTiles([model], exploreTileColors(), {
-    width: size.landing.scene.tile.expanded,
+    width: landingScene.tile.expanded,
     prefix: 'os-first',
   });
   return `<a class="os-landing__card" href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[0] ?? ''}</a>`;
