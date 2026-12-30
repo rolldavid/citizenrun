@@ -11,6 +11,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  fakeSignatureChecks,
   getTestBucket,
   getTestDb,
   insertAdminAction,
@@ -28,7 +29,7 @@ import {
 import { createLogger, newId } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
@@ -208,6 +209,7 @@ async function reconcile(
         db: getTestDb(),
         boss: testBoss,
         enqueue: createEnqueue(testBoss),
+        checks: fakeSignatureChecks,
       }),
       objects: createReconcileObjects({
         backups: await getTestBucket('backups'),
@@ -258,11 +260,17 @@ async function jobState(id: string): Promise<string | undefined> {
   return rows[0]?.state;
 }
 
+/** Of the entries. That the chats were settled is one row a run writes in any case. */
 async function auditRows() {
   return getTestDb()
     .select({ adminId: adminActions.adminId, target: adminActions.target })
     .from(adminActions)
-    .where(eq(adminActions.action, 'restore.reconcile'))
+    .where(
+      and(
+        eq(adminActions.action, 'restore.reconcile'),
+        sql`${adminActions.target} ->> 'type' <> 'chats'`,
+      ),
+    )
     .orderBy(asc(adminActions.id));
 }
 

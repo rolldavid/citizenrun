@@ -4,6 +4,7 @@ import type { Db, Enqueue } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
+  fakeSignatureChecks,
   getTestBucket,
   getTestDatabaseUrl,
   registerScanSource,
@@ -35,7 +36,6 @@ import { FakeIdentityProviders } from './fakes/identity.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
 import { createFakeOutbound } from './fakes/outbound.ts';
 import type { FakeOutbound } from './fakes/outbound.ts';
-import { fakeSignatureChecks } from './fakes/signature-checks.ts';
 import { testApiEnv } from './env.ts';
 import { createTestClient } from './request.ts';
 import type { TestClient } from './request.ts';

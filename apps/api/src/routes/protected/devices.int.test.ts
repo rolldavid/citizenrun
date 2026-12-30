@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { insertBlock } from '@citizenrun/db/testing';
+import { fakeProof, insertBlock } from '@citizenrun/db/testing';
 import { databaseProblems } from '@citizenrun/messaging/server/store';
 import { PROTECTED_STORE_TABLES } from '@citizenrun/messaging/server/protected';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
-import { fakeProof } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, openProtected, refused, two } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';

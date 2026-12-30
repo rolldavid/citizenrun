@@ -14,6 +14,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
@@ -25,6 +26,7 @@ import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry, SessionReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
+import { replayLists, settleChats } from './reconcile-chats.ts';
 import { applyRoomEntry } from './reconcile-rooms.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
@@ -105,9 +107,10 @@ export function createReconcileStore(deps: {
   db: Db;
   boss: PgBoss;
   enqueue: Enqueue;
+  checks: SignatureChecks;
   now?: () => Date;
 }): ReconcileStore {
-  const { db, boss, enqueue, now = () => new Date() } = deps;
+  const { db, boss, enqueue, checks, now = () => new Date() } = deps;
 
   // Runs `work` in one transaction; without `apply` the transaction is rolled back.
   async function inTransaction<T>(apply: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -593,6 +596,11 @@ export function createReconcileStore(deps: {
         return (done?.n ?? 0) > 0 ? 'applied' : 'unchanged';
       });
     },
+
+    replayDeviceLists: (entries, apply) =>
+      inTransaction(apply, (tx) => replayLists(tx, checks, entries, now())),
+
+    settleChats: (since, apply) => inTransaction(apply, (tx) => settleChats(tx, since, now())),
 
     async scanLiveMedia(
       after: string | null,
