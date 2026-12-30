@@ -106,14 +106,13 @@ function hostOf(deps: Deps): ProtectedHost {
       sendsOpen: isOpen('protected_send_open'),
       emit: async (tx, note) => {
         // Of what is told of readable chats only these can come from a protected one.
-        switch (note.t) {
-          case 'request':
-            return emitEvent(tx, { u: note.u, t: note.t, c: note.c });
-          case 'unread':
-            return emitEvent(tx, { u: note.u, t: note.t });
-          default:
-            throw new Error('A protected chat told what it cannot know.');
+        if (note.t === 'request') {
+          return emitEvent(tx, { u: note.u, t: note.t, c: note.c });
         }
+        if (note.t === 'unread') {
+          return emitEvent(tx, { u: note.u, t: note.t });
+        }
+        throw new Error('A protected chat told what it cannot know.');
       },
       notify: async (notice, { tx }) => {
         if (notice.event !== 'chat_started' || tx === undefined) {
