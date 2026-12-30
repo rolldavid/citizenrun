@@ -113,6 +113,18 @@ function bubble(page: Page, text: string): Locator {
   return seen(page, messages.bubble).filter({ hasText: text });
 }
 
+/** The texts of the chat in view, from the top down as they are drawn. */
+async function inOrder(page: Page): Promise<string[]> {
+  const drawn = await seen(page, messages.bubble).all();
+  const found = await Promise.all(
+    drawn.map(async (one) => ({
+      y: (await one.boundingBox())?.y ?? 0,
+      text: await one.innerText(),
+    })),
+  );
+  return found.sort((a, b) => a.y - b.y).map(({ text }) => text.trim());
+}
+
 async function say(page: Page, text: string): Promise<void> {
   await seen(page, messages.composer).fill(text);
   await seen(page, messages.send).click();
@@ -399,6 +411,90 @@ async function sessions(browser: Browser): Promise<void> {
   for (const { context } of [a, b, c]) await context.close();
 }
 
+/** What is written with the arrow, and where the keyboard is then; in the end somebody is reported. */
+async function writesOn(browser: Browser): Promise<void> {
+  const other = await somebody(browser, []);
+  const writer = await somebody(browser, []);
+  const third = await somebody(browser, []);
+  // Whom one follows stands in the list at once. The device knows nobody yet, and asks all the same.
+  for (const { id } of [writer, third]) {
+    const followed = await other.context.request.post(pathOf('followUser', id), {
+      headers: await apiHeaders(other.page),
+    });
+    expect(followed.ok(), 'the writer is followed').toBe(true);
+  }
+  for (const { page } of [other, writer, third]) await openHere(page);
+  await writeTo(third.page, other);
+  await say(third.page, HELLO);
+  const { page } = writer;
+  const isMouse = isWide(page);
+  const send = async (from: Page, text: string): Promise<void> => {
+    await from.keyboard.type(text);
+    await seen(from, messages.send).click();
+    await expect(bubble(from, text)).toHaveCount(1);
+  };
+
+  await test.step('the next words need no press, also after the first message', async () => {
+    await writeTo(page, other);
+    const field = seen(page, messages.composer);
+    await field.click();
+    for (const text of ['First', 'Second']) {
+      await send(page, text);
+      await expect(field).toBeFocused();
+    }
+    // Whoever put the keyboard away before the press does not get it back; a mouse has none.
+    await page.keyboard.type('Third');
+    await field.blur();
+    await seen(page, messages.send).click();
+    await expect(bubble(page, 'Third')).toHaveCount(1);
+    await (isMouse ? expect(field) : expect(field).not).toBeFocused();
+  });
+
+  await test.step('it brings no keyboard up in the next chat that is opened', async () => {
+    await other.page.goto('/chats');
+    const rows = seen(other.page, messages.row);
+    await rows.filter({ hasText: 'Third' }).click();
+    await expect(bubble(other.page, 'Third')).toBeVisible();
+    expect(await inOrder(other.page), 'in the order they were written').toEqual([
+      'First',
+      'Second',
+      'Third',
+    ]);
+    await seen(other.page, messages.requestAccept).click();
+    await seen(other.page, messages.composer).click();
+    await send(other.page, 'Fourth');
+    if (isMouse) return;
+    await other.page.goBack();
+    await rows.filter({ hasText: HELLO }).click();
+    await expect(bubble(other.page, HELLO)).toBeVisible();
+    await seen(other.page, messages.requestAccept).click();
+    await expect(seen(other.page, messages.composer)).toBeVisible();
+    await expect(seen(other.page, messages.composer)).not.toBeFocused();
+  });
+
+  await test.step('a report names the account and nothing else, and blocks it as well', async () => {
+    const reported = page.waitForRequest(
+      (request) => new URL(request.url()).pathname === operationPath('reportFromProtectedChat'),
+    );
+    const blocked = page.waitForRequest(
+      (request) =>
+        request.method() !== 'DELETE' &&
+        new URL(request.url()).pathname === pathOf('blockUser', other.id),
+    );
+    // With the first message the two have a conversation, and its page offers all that one does.
+    await expect(page).toHaveURL(/\/chats\/dm\/[0-9a-f-]+$/u);
+    await openMenuItem(page, t('sealed:report.report'));
+    await page.getByTestId(sealed.reportConfirm).click();
+    const said = (await reported).postDataJSON() as Record<string, unknown>;
+    expect(Object.keys(said).sort()).toEqual(['id', 'person']);
+    expect(said['person']).toBe(other.id);
+    expect((await (await blocked).response())?.ok()).toBe(true);
+    await expect(page).toHaveURL(/\/chats$/u);
+    await expect(seen(page, messages.row)).toHaveCount(0);
+  });
+  for (const { context } of [other, writer, third]) await context.close();
+}
+
 /** Somebody lost the browser their chats were in, and begins anew in another one. */
 async function freshStart(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
@@ -509,8 +605,11 @@ async function mixedUp(browser: Browser): Promise<void> {
     });
     await page.goto('/chats');
     await seen(page, messages.newMessage).first().click();
-    // Groups are not open here, so the sheet begins with the people.
-    await seen(page, messages.pickerSearch).fill(c.handle);
+    // Pressed before the page knows that groups are closed here, the sheet asks for the kind first.
+    const [direct, find] = [seen(page, messages.newDirect), seen(page, messages.pickerSearch)];
+    await expect(direct.or(find)).toBeVisible();
+    if (await direct.isVisible()) await direct.click();
+    await find.fill(c.handle);
     const row = seen(page, messages.pickerRow).filter({ hasText: b.handle });
     await expect(row).toHaveCount(1);
     await row.click();
@@ -598,6 +697,66 @@ async function sameMoment(browser: Browser): Promise<void> {
         timeout: OPENED_MS,
       });
     }
+  });
+  for (const { context } of [a, b]) await context.close();
+}
+
+/** The server says once that a change of a chat was lost, while a request waits in it. */
+async function lostWhileAsked(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const told: string[] = [];
+  b.context.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (request.method() === 'POST' && /\/(read|accept)$/u.test(pathname)) told.push(pathname);
+  });
+  await openHere(b.page);
+  await openHere(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats/requests');
+  await seen(b.page, messages.row).click();
+  await expect(bubble(b.page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+  await expect(seen(b.page, messages.requestAccept)).toBeVisible();
+
+  let lies = 0;
+  const waiting = `**${operationPath('readChatEnvelopes')}`;
+  await b.page.route(waiting, async (route) => {
+    const answer = await route.fetch();
+    if (!answer.ok()) return route.fulfill({ response: answer });
+    const said = (await answer.json()) as { queues: { head: number }[] };
+    if (lies > 0 || said.queues.length === 0) return route.fulfill({ response: answer });
+    lies += 1;
+    const queues = said.queues.map((one) => ({ ...one, ended: one.head, lostChange: true }));
+    return route.fulfill({ response: answer, json: { ...said, queues } });
+  });
+  await say(a.page, WHILE_AWAY);
+  await expect.poll(() => lies, { timeout: OPENED_MS }).toBe(1);
+
+  await test.step('it is still a request, and nobody is told otherwise', async () => {
+    // Each start of the page is a round of its own, in which the device would mend the chat.
+    for (let round = 0; round < 3; round += 1) {
+      await b.page.reload();
+      await expect(bubble(b.page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+      await b.page.waitForTimeout(LIVE_MS / 3);
+      await expect(seen(b.page, messages.requestAccept)).toBeVisible();
+      await expect(seen(b.page, messages.composer)).toHaveCount(0);
+    }
+    expect(told).toEqual([]);
+    await expect(seen(a.page, messages.seen)).toHaveCount(0);
+  });
+
+  await test.step('once it is accepted the gap has its line, and what is written then arrives', async () => {
+    // Nobody can say any more what the keys of the lost change were for: the text is not shown as good.
+    await expect(b.page.getByText(/did not reach this device$/u)).toBeVisible();
+    await seen(b.page, messages.requestAccept).click();
+    await say(b.page, ANSWER);
+    await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: OPENED_MS });
+    await say(a.page, AFTER);
+    await expect(bubble(b.page, AFTER)).toBeVisible({ timeout: OPENED_MS });
+    await expect(bubble(b.page, HELLO)).toBeVisible();
+    await expect(b.page.getByText(t('sealed:line.restarted'))).toBeVisible();
+    await expect(bubble(b.page, WHILE_AWAY)).toHaveCount(0);
   });
   for (const { context } of [a, b]) await context.close();
 }
@@ -760,6 +919,25 @@ test('a private chat is shown with its own person or not at all', async ({ brows
 test('two people who begin at the same moment have one chat', async ({ browser }) => {
   test.setTimeout(JOURNEY_MS);
   await sameMoment(browser);
+});
+
+for (const [size, use] of Object.entries(SIZES)) {
+  test.describe(`${size}, writing on`, () => {
+    test.use({ ...use, actionTimeout: OPENED_MS });
+    test('who sends with the arrow goes on writing, and reports the account alone', async ({
+      browser,
+    }) => {
+      test.setTimeout(JOURNEY_MS);
+      await writesOn(browser);
+    });
+  });
+}
+
+test('a request keeps its Accept, and the chat goes on, when the server says that a change was lost', async ({
+  browser,
+}) => {
+  test.setTimeout(JOURNEY_MS);
+  await lostWhileAsked(browser);
 });
 
 test('who turned a request away can write later, and nobody is told', async ({ browser }) => {

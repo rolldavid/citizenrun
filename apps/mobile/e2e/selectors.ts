@@ -400,6 +400,8 @@ export const SELECTORS = {
     fresh: 'sealed.fresh',
     // The question before a sign-out takes them away.
     signOutConfirm: 'sealed.sign-out-confirm',
+    // The one press that tells of an account and blocks it.
+    reportConfirm: 'sealed.report-confirm',
   },
   profile: {
     screen: 'profile.screen',

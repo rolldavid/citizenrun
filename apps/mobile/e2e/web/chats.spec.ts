@@ -642,6 +642,27 @@ test('what is written stands at the end at once, and once', async ({ page }) => 
   ).toHaveLength(2);
 });
 
+test('who sends with the arrow goes on writing', async ({ page }) => {
+  await serve(page);
+  await page.goto(`/chats/discussion/${ROOM}`);
+  const field = page.getByTestId(messages.composer);
+  await field.click();
+  // The next words need no press.
+  for (const words of ['First of mine', 'Second of mine']) {
+    await page.keyboard.type(words);
+    await page.getByTestId(messages.send).click();
+    await expect(page.getByText(words, { exact: true })).toBeInViewport();
+    await expect(field).toBeFocused();
+  }
+  // Whoever put the keyboard away before the press does not get it back; a mouse has none.
+  await page.keyboard.type('Third of mine');
+  await field.blur();
+  await page.getByTestId(messages.send).click();
+  await expect(page.getByText('Third of mine', { exact: true })).toBeInViewport();
+  const isMouse = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+  await (isMouse ? expect(field) : expect(field).not).toBeFocused();
+});
+
 test('the socket says that something is new, and what was missed without it is read afterwards', async ({
   page,
 }) => {
