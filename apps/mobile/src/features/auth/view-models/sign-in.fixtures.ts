@@ -20,6 +20,7 @@ const CODE = {
 export const signInMethods = {
   stage: 'methods',
   reason: null,
+  joinsOpen: null,
   signingUp: false,
   chosenMethod: null,
   providersBusy: false,
@@ -54,6 +55,7 @@ export const signInForCampaigns = {
 export const signInForDiscussion = {
   ...signInMethods,
   reason: 'discussion',
+  joinsOpen: true,
   canLeave: true,
 } satisfies SignInViewModel;
 
@@ -61,6 +63,7 @@ export const signInForDiscussion = {
 export const signInForDiscuss = {
   ...signInMethods,
   reason: 'discuss',
+  joinsOpen: true,
   canLeave: true,
 } satisfies SignInViewModel;
 

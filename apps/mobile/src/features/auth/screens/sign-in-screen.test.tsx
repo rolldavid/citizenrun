@@ -210,6 +210,24 @@ describe('SignInScreenView', () => {
     ).toBeTruthy();
   });
 
+  it('promises that anyone can join only while that is so', () => {
+    const plain = 'Sign in to see this discussion.';
+    for (const [fixture, joinsOpen] of [
+      [fixtures.signInForDiscussion, false],
+      // An address says nothing by itself; a press on Discuss was let through.
+      [fixtures.signInForDiscussion, null],
+      [fixtures.signInForDiscuss, false],
+    ] as const) {
+      const root = draw({ ...fixture, joinsOpen });
+      expect(within(root).getByText(plain)).toBeTruthy();
+      expect(within(root).queryByText(/can join/)).toBeNull();
+      cleanup();
+    }
+    expect(
+      within(draw({ ...fixtures.signInForDiscuss, joinsOpen: null })).getByText(/can join/),
+    ).toBeTruthy();
+  });
+
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
     expect(title()).toBe('Sign up or sign in');

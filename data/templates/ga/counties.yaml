@@ -45,6 +45,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -109,6 +118,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -173,6 +191,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_clec
         track_set: ga_county_clec
         partisan:
@@ -237,6 +264,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -306,6 +342,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_clec
         track_set: ga_county_clec
         partisan:
@@ -375,6 +420,15 @@ government_types:
           quote: Coroners are elected, commissioned, and removed as are clerks of the superior courts; and coroners shall hold their offices for four years.
           citation: O.C.G.A. § 45-16-1(a) (release 86, 2022)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -444,6 +498,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -541,6 +604,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -638,6 +710,15 @@ government_types:
           quote: Members of the board of commissioners shall serve four-year terms of office and until their successors are elected and qualified.
           citation: Ga. L. 2026, HB 1090, § 1
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -703,6 +784,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -800,6 +890,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -897,6 +996,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -994,6 +1102,15 @@ government_types:
           quote: Members are part-time and serve four-year terms.
           citation: Fulton County, Governance
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1076,6 +1193,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1247,6 +1373,15 @@ government_types:
           quote: Except as otherwise provided in this article, there shall be a solicitor-general of each state court who shall be elected for a four-year term and commissioned by the Governor as provided by law.
           citation: O.C.G.A. § 15-18-60(a)(1) (release 86, 2022)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_clec
         track_set: ga_county_clec
         partisan:
@@ -1311,6 +1446,15 @@ government_types:
           quote: Except as otherwise provided in this article, there shall be a solicitor-general of each state court who shall be elected for a four-year term and commissioned by the Governor as provided by law.
           citation: O.C.G.A. § 15-18-60(a)(1) (release 86, 2022)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1375,6 +1519,15 @@ government_types:
           quote: County surveyors shall be elected, commissioned, qualified, and removed as are clerks of the superior courts and shall hold their offices for four years.
           citation: O.C.G.A. § 36-7-2(a) (release 86, 2022)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_clec
         track_set: ga_county_clec
         partisan:
@@ -1439,6 +1592,15 @@ government_types:
           quote: County surveyors shall be elected, commissioned, qualified, and removed as are clerks of the superior courts and shall hold their offices for four years.
           citation: O.C.G.A. § 36-7-2(a) (release 86, 2022)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1510,6 +1672,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1574,6 +1745,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:
@@ -1638,6 +1818,15 @@ government_types:
           quote: The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years
           citation: Ga. Const. art. IX, § I, ¶ III(a)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.georgia.gov/opinions/2000-3
+          quote: The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.
+          citation: Op. Att’y Gen. 2000-3
         schedule: ga_county_partisan
         track_set: ga_county_partisan
         partisan:

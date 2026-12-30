@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { withoutTwins } from './engine/twins.ts';
 import { compareEffectiveCronSlots, parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
 import { readSources, scheduleBelowTarget } from './lib/freshness.ts';
@@ -68,8 +69,9 @@ const WorkflowSchema = z.looseObject({
 
 type Workflow = z.infer<typeof WorkflowSchema>;
 
+/** The file without the twins of the engine's switch, which pipeline/engine/twins.test.ts checks. */
 function text(file: string): string {
-  return readFileSync(join(repoRoot(), '.github', 'workflows', file), 'utf8');
+  return withoutTwins(readFileSync(join(repoRoot(), '.github', 'workflows', file), 'utf8'));
 }
 
 function workflow(file: string): Workflow {
@@ -100,7 +102,7 @@ const PG_CLIENT = [
 const YEARLY = '23 6 20 10 *';
 const DAILY = '41 5 * * *';
 /** The step that gives housekeeping the UTC weekday, so it keeps running on Mondays only. */
-const WEEKDAY_STEP = 'echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"';
+const WEEKDAY_STEP = 'echo "weekday=$(pnpm -s run engine:look-back weekday 1)" >> "$GITHUB_OUTPUT"';
 const MONTHLY = '13 4 1 * *';
 /** The daily pay check, before the nightly bundle at 09:07 (D-945). */
 const PAY_DAILY = '29 7 * * *';
@@ -2078,7 +2080,7 @@ describe('the stage 6 workflows', () => {
       { uses: CHECKOUT },
       { uses: './.github/actions/setup' },
       {
-        run: 'pnpm run pipeline field-reports pull --since-days 2 --out "$RUNNER_TEMP/field-reports-production"',
+        run: 'pnpm run pipeline field-reports pull --since-days "$(pnpm -s run engine:look-back days 2 31)" --out "$RUNNER_TEMP/field-reports-production"',
         env: data,
       },
       {
@@ -3207,7 +3209,7 @@ describe('pipeline-results.yml', () => {
     expect(job(results, 'plan').steps[2]?.env).toEqual({
       EVENT: '${{ github.event_name }}',
       SCHEDULE: '${{ github.event.schedule }}',
-      COMMAND: '${{ inputs.command }}',
+      COMMAND: "${{ inputs.command || 'all' }}",
       FROM_YEAR: "${{ inputs.from_year || '2018' }}",
     });
     const planned = '[{"state":"NC","mode":"canvass"}]';
@@ -3860,6 +3862,7 @@ describe('pipeline-ops.yml', () => {
     });
     expect(Object.keys(ops.jobs)).toEqual([
       'ops',
+      'daily-exception-report',
       'coverage-diff',
       'office-coverage',
       'results-rekey',
@@ -3867,7 +3870,7 @@ describe('pipeline-ops.yml', () => {
     ]);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -3880,6 +3883,7 @@ describe('pipeline-ops.yml', () => {
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
       'pnpm run pipeline ops-reconcile',
+      'pnpm run pipeline daily-exception-report --summary',
     ]);
     expect(steps[3]?.env).toEqual({
       GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
@@ -3908,6 +3912,7 @@ describe('pipeline-ops.yml', () => {
         options: [
           'ops-snapshot',
           'ops-reconcile',
+          'daily-exception-report',
           'coverage-diff',
           'office-coverage',
           'results-rekey',
@@ -3991,6 +3996,34 @@ describe('pipeline-ops.yml', () => {
     };
     expect(holds(diffIf, notReady)).toBe(false);
     expect(holds(snapshotIf, { 'github.event_name': 'schedule' })).toBe(false);
+    // Daily exception report runs alone on dispatch and inside ops on schedule.
+    const exceptionIf = ops.jobs['daily-exception-report']?.if ?? '';
+    expect(holds(exceptionIf, SCHEDULE)).toBe(false);
+    expect(holds(exceptionIf, dispatch({ 'inputs.command': 'daily-exception-report' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'daily-exception-report' }))).toBe(false);
+  });
+
+  it('site-health.yml runs nightly DNS checks against repo hosts with staging bucket snapshot persistence', () => {
+    const siteHealthBody = text('site-health.yml');
+    const siteHealth = WorkflowSchema.parse(parse(siteHealthBody));
+    expect(siteHealth.name).toBe('site-health');
+    expect(siteHealth.on.schedule).toEqual([{ cron: '27 4 * * *' }]);
+    const entry = siteHealth.jobs['site-health'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(45);
+    expect(entry?.if).toBe("vars.RAILWAY_STAGING_READY == 'true'");
+    expect(entry?.env).toMatchObject({
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+      S3_FORCE_PATH_STYLE: 'false',
+    });
+    const runStep = (entry?.steps ?? []).find((s) => s.run?.includes('site-health-cli.ts'));
+    expect(runStep?.run).toContain('--from-repo --bucket --rate 6');
+    expect(siteHealthBody).not.toContain('upload-artifact');
   });
 
   it('results-rekey runs the one-time move of the shared results exports on staging', () => {
@@ -5187,11 +5220,10 @@ describe('the jobs that run the GitHub CLI', () => {
       missing.push(...found.missing);
     }
     expect(missing).toEqual([]);
-    // The job that re-enables schedules, the money chain's hand-off and the Railway config jobs of both
+    // The job that re-enables schedules and the Railway config jobs of both
     // environments, each on the runner.
     expect(calls).toEqual([
       'keepalive.yml enable',
-      'pipeline-money.yml hand-off',
       'railway-config.yml plan-staging',
       'railway-config.yml plan-production',
       'railway-config.yml apply-staging',
@@ -5294,7 +5326,7 @@ describe('pipeline-local.yml', () => {
       PERIOD: "${{ inputs.period || '' }}",
     });
     expect(job(local, 'snapshot-rosters').steps[2]?.run).toContain(
-      `period="\${PERIOD:-$(date -u -d '12 hours ago' +%Y)-12-31}"`,
+      `period="\${PERIOD:-$(pnpm -s run engine:look-back last '17 23 31 12 *')}"`,
     );
     expect(job(local, 'snapshot-rosters').steps[2]?.run).toContain(
       'pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"',

@@ -15,7 +15,7 @@ import { shot } from './helpers/shot.ts';
 // The share window over a vote shows the vote's card and copies the link to its page; over an office it
 // also leads on to a message that carries the office.
 
-const { office, share, votes } = SELECTORS;
+const { messages, office, share, votes } = SELECTORS;
 const SHARER = 'seed_user_05';
 /** How long the server may keep the switch it read before. */
 const SWITCH_WAIT_MS = 45_000;
@@ -139,6 +139,8 @@ test('an office is shared in a message', async ({ browser }) => {
     await expect(page).toHaveURL(
       (url) => url.pathname === '/chats' && url.searchParams.has('share'),
     );
+    // The address is there before the window: it fades in once its page is, and names who can get it.
+    await expect(page.getByTestId(messages.pickerRow).first()).toBeVisible();
     await expectNoA11yViolations(page);
   } finally {
     await sharer.context.close();

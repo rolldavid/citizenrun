@@ -1,0 +1,85 @@
+# Verified statutory local election cycles for CT (Conn. Gen. Stat. § 9-164(a)).
+- state: CT
+  unit_key: census:161448
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:161448
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:183887
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:183887
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:161515
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:161493
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)(1)(A)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years, except that such municipal election may be held on the first Monday of May of the odd-numbered years if the legislative body of such municipality so determines by a three-fourths vote.
+  read_on: 2026-12-30
+- state: CT
+  unit_key: census:124142
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Conn. Gen. Stat. § 9-164(a)
+  source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+  quote: On and after January 1, 2022, and notwithstanding any contrary provision of law, there shall be held in each municipality, biennially, a municipal election on the Tuesday after the first Monday of November of the odd-numbered years
+  read_on: 2026-12-30

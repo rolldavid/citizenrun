@@ -1,0 +1,487 @@
+{
+  "schema_version": 1,
+  "county_papers": [
+    {
+      "state": "IL",
+      "county": "Alexander",
+      "county_geoid": "17003",
+      "url": "https://results.gbsvote.com/locations/county_results.asp?id=7031",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 0,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Calhoun",
+      "county_geoid": "17013",
+      "url": "https://results.gbsvote.com/locations/county_results.asp?id=7038",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 1,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Champaign",
+      "county_geoid": "17019",
+      "url": "https://ccco-results.s3.us-east-2.amazonaws.com/modern/2025CG_summary.txt",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 43,
+      "open_seats_reached": 148
+    },
+    {
+      "state": "IL",
+      "county": "Clay",
+      "county_geoid": "17025",
+      "url": "https://claycounty.illinois.gov/county-clerk/elections/",
+      "opened": true,
+      "paper_year": 2027,
+      "bodies_named": 16,
+      "open_seats_reached": 1
+    },
+    {
+      "state": "IL",
+      "county": "Crawford",
+      "county_geoid": "17033",
+      "url": "https://crawfordcounty.illinois.gov/elections/april-1-2025-consolidated-election/",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 13,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Edwards",
+      "county_geoid": "17047",
+      "url": "https://www.platinumelectionresults.com/history/raceprecincts/2025_ce/14/419",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 1,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Jackson",
+      "county_geoid": "17077",
+      "url": "https://jacksoncounty-il.gov/DocumentCenter/View/1140/Consolidated-Election-Cumulative-Results---4-1-2025",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 37,
+      "open_seats_reached": 75
+    },
+    {
+      "state": "IL",
+      "county": "Jersey",
+      "county_geoid": "17083",
+      "url": "https://www.jerseycountyclerk-il.com/wp-content/2025-elections/25CILJER_Results.HTML",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 16,
+      "open_seats_reached": 56
+    },
+    {
+      "state": "IL",
+      "county": "Kendall",
+      "county_geoid": "17093",
+      "url": "https://results.gbsvote.com/locations/county_results.asp?id=7026",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 3,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Lawrence",
+      "county_geoid": "17101",
+      "url": "https://results.gbsvote.com/locations/county_results.asp?id=7039",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 1,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Menard",
+      "county_geoid": "17129",
+      "url": "https://www.menardcountyil.gov/files/6217/4472/8217/FINAL_04-01-2025.pdf",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 7,
+      "open_seats_reached": 8
+    },
+    {
+      "state": "IL",
+      "county": "Richland",
+      "county_geoid": "17159",
+      "url": "https://richlandcounty.illinois.gov/wp-content/uploads/2025/04/Consolidated-Election-Results-2025.pdf",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 0,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "IL",
+      "county": "Stark",
+      "county_geoid": "17175",
+      "url": "https://www.starkco.illinois.gov/file/486/Stark%20County%20Yearbook.pdf",
+      "opened": true,
+      "paper_year": 2027,
+      "bodies_named": 16,
+      "open_seats_reached": 14
+    },
+    {
+      "state": "IL",
+      "county": "Whiteside",
+      "county_geoid": "17195",
+      "url": "https://www.whitesidecountyil.gov/ArchiveCenter/ViewFile/Item/110",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 49,
+      "open_seats_reached": 38
+    },
+    {
+      "state": "IL",
+      "county": "Woodford",
+      "county_geoid": "17203",
+      "url": "https://woodfordcountyil.gov/DocumentCenter/View/9452/Woodford-Co-Yearbook-2023-2024",
+      "opened": true,
+      "paper_year": 2027,
+      "bodies_named": 57,
+      "open_seats_reached": 70
+    },
+    {
+      "state": "MO",
+      "county": "Buchanan",
+      "county_geoid": "29021",
+      "url": "https://www.livevoterturnout.com/ENR/buchananmoenr/25/en/Index_25.html",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 5,
+      "open_seats_reached": 4
+    },
+    {
+      "state": "MO",
+      "county": "Cape Girardeau",
+      "county_geoid": "29031",
+      "url": "https://www.capecounty.us/wp-content/uploads/2026/04/Combined-Results.pdf",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "MO",
+      "county": "Cooper",
+      "county_geoid": "29053",
+      "url": "https://www.livevoterturnout.com/ENR/coopermoenr/13/en/Index_13.html",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 16,
+      "open_seats_reached": 8
+    },
+    {
+      "state": "MO",
+      "county": "Gentry",
+      "county_geoid": "29075",
+      "url": "https://www.gentrycounty.net/index.php/election-results/",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "MO",
+      "county": "Hickory",
+      "county_geoid": "29085",
+      "url": "https://hickorycomo.net/election-results-2/",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "MO",
+      "county": "Johnson",
+      "county_geoid": "29101",
+      "url": "https://www.jocomo.gov/ArchiveCenter/ViewFile/Item/254",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "MO",
+      "county": "Macon",
+      "county_geoid": "29121",
+      "url": "https://mtrcog-54dg.squarespace.com/macon-county-local-officials",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 13,
+      "open_seats_reached": 14
+    },
+    {
+      "state": "MO",
+      "county": "Montgomery",
+      "county_geoid": "29139",
+      "url": "http://mcmo.us/election-results-archive/",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 2,
+      "open_seats_reached": 1
+    },
+    {
+      "state": "MO",
+      "county": "Ralls",
+      "county_geoid": "29173",
+      "url": "https://www.marktwaincog.com/ralls-county-local-officials",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 4,
+      "open_seats_reached": 12
+    },
+    {
+      "state": "MO",
+      "county": "Stoddard",
+      "county_geoid": "29207",
+      "url": "https://stoddardcountyclerk.gov/election-results/",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "NY",
+      "county": "Allegany",
+      "county_geoid": "36003",
+      "url": "https://www.alleganyco.gov/wp-content/uploads/GE25OfficialResults.pdf",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "NY",
+      "county": "Cortland",
+      "county_geoid": "36023",
+      "url": "https://www.cortlandcountyny.gov/DocumentCenter/View/5680/Elected-Officials-2025",
+      "opened": true,
+      "paper_year": 2027,
+      "bodies_named": 20,
+      "open_seats_reached": 53
+    },
+    {
+      "state": "NY",
+      "county": "Essex",
+      "county_geoid": "36031",
+      "url": "https://www.co.essex.ny.us/downloads/enight.html",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "NY",
+      "county": "Schoharie",
+      "county_geoid": "36095",
+      "url": "https://www4.schohariecounty-ny.gov/PdfFiles/BOE/2025GEResults.HTML",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "NY",
+      "county": "Schuyler",
+      "county_geoid": "36097",
+      "url": "https://www.schuylercountyny.gov/DocumentCenter/View/15178/2025-General-Election-Results",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 0,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "NY",
+      "county": "Wayne",
+      "county_geoid": "36117",
+      "url": "https://www.waynecountyny.gov/DocumentCenter/View/19474/Wayne_Official_112825?bidId=",
+      "opened": true,
+      "paper_year": 2025,
+      "bodies_named": 26,
+      "open_seats_reached": 39
+    },
+    {
+      "state": "PA",
+      "county": "Montgomery",
+      "county_geoid": "42091",
+      "url": "https://webapp07.montcopa.org/election/2025UnofficialGeneralElectionSummaryReport.pdf",
+      "opened": false,
+      "paper_year": null,
+      "bodies_named": null,
+      "open_seats_reached": null
+    },
+    {
+      "state": "WI",
+      "county": "Dane",
+      "county_geoid": "55025",
+      "url": "https://elections.countyofdane.com/Election-Result/190",
+      "opened": true,
+      "paper_year": 2027,
+      "bodies_named": 54,
+      "open_seats_reached": 8
+    },
+    {
+      "state": "WI",
+      "county": "Douglas",
+      "county_geoid": "55031",
+      "url": "https://www.douglascountywi.gov/ArchiveCenter/ViewFile/Item/3823",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 21,
+      "open_seats_reached": 41
+    },
+    {
+      "state": "WI",
+      "county": "Florence",
+      "county_geoid": "55037",
+      "url": "https://www.florencecountywi.com/i/f/files/04_07_26%20Nonpartisan%20Spring%20Election%20-%20Unofficial%20Results(2).pdf",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 8,
+      "open_seats_reached": 5
+    },
+    {
+      "state": "WI",
+      "county": "Lincoln",
+      "county_geoid": "55069",
+      "url": "https://www.co.lincoln.wi.us/departments/county-clerk/election-information/election-results/",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 4,
+      "open_seats_reached": 0
+    },
+    {
+      "state": "WI",
+      "county": "St. Croix",
+      "county_geoid": "55109",
+      "url": "https://www.sccwi.gov/DocumentCenter/View/11050/Precinct-Report---Unofficial-Results",
+      "opened": true,
+      "paper_year": 2026,
+      "bodies_named": 39,
+      "open_seats_reached": 25
+    },
+    {
+      "state": "WI",
+      "county": "Taylor",
+      "county_geoid": "55119",
+      "url": "https://co.taylor.wi.us/election/april26.pdf",
+      "opened": true,
+      "paper_year": null,
+      "bodies_named": 0,
+      "open_seats_reached": 0
+    }
+  ],
+  "multi_board_directories": [
+    {
+      "state": "IL",
+      "county": "LaSalle",
+      "kind": "city council",
+      "description": "summary of results",
+      "url": "https://www.lasallecountyil.gov/DocumentCenter/View/4295/Election-Summary-Detail-Report",
+      "open_bodies_named": 2,
+      "seats_covered": null,
+      "recurring_free_read": true
+    },
+    {
+      "state": "MO",
+      "county": "whole state",
+      "kind": "all",
+      "description": "spreadsheet of the state auditor: 4,541 public bodies",
+      "url": "https://auditor.mo.gov/SunshineLaw/ViewPostingFile/1442",
+      "open_bodies_named": null,
+      "seats_covered": null,
+      "recurring_free_read": true
+    },
+    {
+      "state": "OK",
+      "county": "Beckham, Custer, Greer, Harmon, Jackson, Kiowa, Roger Mills, Washita",
+      "kind": "town and city council",
+      "description": "directory of local officials of a regional council (SWODA), 89 pages, filed with the state library",
+      "url": "https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/699102/download",
+      "open_bodies_named": 32,
+      "seats_covered": null,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Clarion",
+      "kind": "township",
+      "description": "22 county pages, one per township, with terms",
+      "url": "https://www.clarioncountyato.org/",
+      "open_bodies_named": 21,
+      "seats_covered": 168,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Fulton",
+      "kind": "township",
+      "description": "county pages municipalities-<name>-township.php",
+      "url": "https://www.co.fulton.pa.us/municipalities-wells-township.php",
+      "open_bodies_named": 4,
+      "seats_covered": 32,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Luzerne",
+      "kind": "township",
+      "description": "directory of the League of Women Voters, Wilkes-Barre area",
+      "url": "https://www.lwvwba.org/Docs/2026_Directory.pdf",
+      "open_bodies_named": 24,
+      "seats_covered": 191,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Northumberland",
+      "kind": "township",
+      "description": "county pages, one per township",
+      "url": "https://northumberlandcountypa.gov/category/municipality/",
+      "open_bodies_named": 7,
+      "seats_covered": 56,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Potter",
+      "kind": "township",
+      "description": "county pages business_detail_T15_R*.php and a county map with the same names",
+      "url": "https://pottercountypa.gov/business_detail_T15_R22.php",
+      "open_bodies_named": 7,
+      "seats_covered": 56,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Warren",
+      "kind": "township",
+      "description": "handbook of officials 2026",
+      "url": "https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook",
+      "open_bodies_named": 21,
+      "seats_covered": 168,
+      "recurring_free_read": true
+    },
+    {
+      "state": "PA",
+      "county": "Wayne",
+      "kind": "township",
+      "description": "municipal index of the planning office",
+      "url": "https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index",
+      "open_bodies_named": 18,
+      "seats_covered": 144,
+      "recurring_free_read": true
+    }
+  ]
+}

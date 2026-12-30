@@ -257,17 +257,12 @@ export function utcDateDaysAgo(at: Date, days: number): string {
   return new Date(at.getTime() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-function isCivicClerkPortalHost(host: string): boolean {
-  const lower = host.toLowerCase().replace(/\.$/, '');
-  return lower.endsWith('.portal.civicclerk.com');
-}
-
 /**
  * Evaluates a single Exa candidate URL against all pre-fetch hygiene guards:
  *   1. safeHttpsUrl (https, valid URL, no credentials, no personal data)
  *   2. isSuspiciousDomain / isKnownParkedHost
- *   3. forbiddenPlatformOfUrl / isForbiddenHost (BoardDocs always rejected; CivicClerk portals
- *      never crawled directly and only recorded as metadata-only leads in directory_gis_portal)
+ *   3. forbiddenPlatformOfUrl / isForbiddenHost (BoardDocs always rejected; CivicClerk tenant
+ *      portals are unlocked public meeting portals)
  *   4. isStaticNonRosterUrl (applied to missing_site and directory_gis_portal)
  */
 export function evaluateCandidateUrl(
@@ -290,13 +285,6 @@ export function evaluateCandidateUrl(
 
   const forbiddenPlatform = forbiddenPlatformOfUrl(normalizedUrl);
   if (forbiddenPlatform !== null) {
-    if (
-      gapClass === 'directory_gis_portal' &&
-      forbiddenPlatform === 'civicclerk' &&
-      isCivicClerkPortalHost(host)
-    ) {
-      return { accepted: true, normalizedUrl, crawlable: false, portalOnly: true };
-    }
     return { accepted: false, reason: 'forbidden_platform' };
   }
 

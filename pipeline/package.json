@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "cli": "tsx --env-file-if-exists=.env cli.ts",
+    "engine:hand-on": "tsx engine/hand-on.ts",
+    "engine:look-back": "tsx engine/look-back.ts",
+    "engine:on": "tsx --env-file-if-exists=.env engine/ask.ts",
+    "engine:twins": "tsx engine/write-twins.ts",
     "typecheck": "export NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=10240\" && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.int.config.ts"

@@ -21,7 +21,11 @@ import {
 } from '../derive/moved-seats.ts';
 import type { SeatWin } from '../derive/moved-seats.ts';
 import { addDays, byteOrder } from '../derive/output.ts';
-import { UNCONFIRMED_HOLDOVER_DAYS } from '../shared/turnover.ts';
+import {
+  UNCONFIRMED_HOLDOVER_DAYS,
+  isDynamicPrintedDate,
+  isFutureRunningTermEnd,
+} from '../shared/turnover.ts';
 import type { LaterVoteRow, ListDayRow, ListNamesRow } from './later-vote-rows.ts';
 import { listedNameParts, namedBefore } from './same-on-list.ts';
 
@@ -152,8 +156,12 @@ export function listDays(
     const written = { names: names?.names ?? list.map((reading) => reading.name) };
     for (const reading of list) {
       const found = days.get(`${reading.officeKey}|${reading.nameKey}`) ?? [];
-      if (reading.listedOn !== null) {
-        found.push({ day: reading.listedOn, kind: 'stated', ...written });
+      const trustedListedOn =
+        reading.listedOn !== null && !isDynamicPrintedDate(reading.listedOn, reading.readOn)
+          ? reading.listedOn
+          : null;
+      if (trustedListedOn !== null) {
+        found.push({ day: trustedListedOn, kind: 'stated', ...written });
       }
       if (names?.changed === true) {
         const { added, left } = names;
@@ -162,7 +170,7 @@ export function listDays(
           ...(left === undefined ? {} : { left }),
         };
         found.push({ day: names.since, kind: 'changed', ...written, ...came });
-      } else if (reading.listedOn === null) {
+      } else if (trustedListedOn === null) {
         found.push({ day: names?.since ?? reading.readOn, kind: 'read', ...written });
       }
       days.set(`${reading.officeKey}|${reading.nameKey}`, found);
@@ -184,13 +192,16 @@ type VoteView = {
 
 /**
  * Whether one of the lists behind a name shows the term that began on `firstDay`. A board's list
- * does when it names every winner. Else its own day decides, or the day it named somebody new whom
- * the vote had not replaced, or anybody new after a winner of that vote had left it. A first reading proves nothing while the list names somebody the vote
- * replaced, whatever the day; with other names it does when the term was well under way.
+ * does when it names every winner. A printed date on or after `firstDay` counts when the member
+ * is not a replaced prior holder or losing candidate (preserving genuinely new post-handover
+ * appointees while preventing a stale page edited for another reason from beating a certified
+ * winner). A first reading proves nothing while the list names somebody the vote replaced,
+ * whatever the day; with other names it does when the term was well under way.
  */
 function showsTerm(
   days: readonly ListDay[],
   { firstDay, winners, board, lost, replaced }: VoteView,
+  memberName?: NameParts,
 ): boolean {
   const underWay = addDays(firstDay, UNCONFIRMED_HOLDOVER_DAYS);
   return days.some(({ day, kind, names = [], added, left = [] }) => {
@@ -198,7 +209,15 @@ function showsTerm(
     const sitting = parts.filter((name) => !lost(name));
     if (board.length > 0 && board.every((winner) => namedAmong(winner, board, sitting)))
       return true;
-    if (kind === 'stated') return day >= firstDay;
+    if (kind === 'stated') {
+      if (day < firstDay) return false;
+      if (memberName !== undefined) {
+        if (lost(memberName) || replaced(memberName)) return false;
+      } else if (parts.some(replaced)) {
+        return false;
+      }
+      return true;
+    }
     if (kind === 'read') return day >= underWay && !parts.some(replaced);
     if (day < firstDay) return false;
     if (added === undefined || added.some((name) => !replaced(listedNameParts(name)))) return true;
@@ -363,7 +382,7 @@ function replacedBy(
           (!isOneOf(name, running) &&
             (isOneOf(name, over) || input.heldBefore?.(office.slug, name, firstDay) === true)))),
   };
-  const later = members.filter((member) => showsTerm(member.days, view));
+  const later = members.filter((member) => showsTerm(member.days, view, member.name));
   // A list that still names the winner shows no later vote.
   const since = names.some((name) => namedAmong(name, names, winners) && !onlyLost(name))
     ? []
@@ -401,13 +420,13 @@ function replacedBy(
     const { term_end: termEnd, since } = member.row;
     const termEndedOn = member.row.term_ended_on ?? null;
     const heldPastEnd = termEndedOn !== null && termEndedOn <= input.today;
-    // Whose own first day is in this term sits by it, elected or not. A printed end day after
-    // the first day of the running term also protects the sitting member (an old page printing
-    // the old term's end day is not after firstDay).
+    // Whose own first day is in this term sits by it, elected or not. A printed end day strictly
+    // beyond the 31-day outgoing-term grace window also protects the sitting member (an old page
+    // printing an outgoing term end up to 31 days after firstDay is the end of the old term).
     if (
       hasWon ||
       (since !== null && since >= firstDay) ||
-      (!heldPastEnd && termEnd !== null && termEnd > firstDay)
+      (!heldPastEnd && isFutureRunningTermEnd(termEnd, firstDay))
     ) {
       staying += 1;
     } else if (seats === 1 || isIn(lost)) gone.push(member);

@@ -27,10 +27,44 @@ afterEach(() => {
   resetSessionPresence();
   resetNavigationState();
   resetRouterMock();
+  queryClient.get().clear();
 });
 
 describe('openDiscussion', () => {
+  /** Answers what is open today, and everything else with an error. */
+  function landingSays(rooms: boolean): ApiStub {
+    configureTestApiClient();
+    const open = { dms: false, rooms, activity: false };
+    return installApiStub([
+      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [], strip: [], open }) },
+    ]);
+  }
+
+  it('sends no visitor to sign in for a chat that lets nobody in', async () => {
+    landingSays(false);
+    setSessionPresence('absent');
+    await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'unavailable' });
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+  });
+
+  it('opens sign-in where nobody says in time whether chats are open', async () => {
+    configureTestApiClient();
+    installApiStub([]);
+    setSessionPresence('absent');
+    await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'signIn' });
+  });
+
+  it('opens nothing for a visitor who has gone to another page meanwhile', async () => {
+    landingSays(true);
+    setSessionPresence('absent');
+    await openDiscussion(OFFICE, { isWanted: () => false });
+    expect(routerCalls).toEqual([]);
+    expect(takePendingAction()).toBeNull();
+  });
+
   it("keeps a visitor's press and opens sign-in, and joins nothing", async () => {
+    const { requests } = landingSays(true);
     setSessionPresence('absent');
     await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'signIn' });
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Foffice%2Fone' }]);
@@ -45,6 +79,8 @@ describe('openDiscussion', () => {
       personId: ID,
       slug: 'one',
     });
+    // One answer serves every press of the next minutes.
+    expect(requests.map(({ method, path }) => `${method} ${path}`)).toEqual(['GET /v1/landing']);
   });
 
   describe('for a person who is signed in', () => {

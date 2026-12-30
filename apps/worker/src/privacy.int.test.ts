@@ -2537,6 +2537,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: dataOpsDigestPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
+  'data-engine.sync': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads and writes the engine's switch and report, which hold job names, counts and times`,
+  },
   'records.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the records pointer and bundle rows only`,

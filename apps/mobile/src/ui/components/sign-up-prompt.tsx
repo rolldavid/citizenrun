@@ -28,6 +28,8 @@ export type SignUpPromptProps = {
   subject: SignUpSubject | null;
   /** The providers this build offers. One with no key set is left out. */
   providers: { apple: boolean; google: boolean };
+  /** True while discussions can be joined: a follow then brings the subject's own. */
+  joinsOpen: boolean;
   /** A way to sign up was chosen: the caller keeps the action and opens sign-in with that way. */
   onMethod: (method: SignUpMethod) => void;
   onLogIn: () => void;
@@ -62,13 +64,14 @@ export function SignUpPrompt({
   action,
   subject,
   providers,
+  joinsOpen,
   onMethod,
   onLogIn,
   testID = 'signup.prompt',
 }: SignUpPromptProps): JSX.Element {
   const { t } = useTranslation(['common', 'auth']);
   const isSheet = useKeptForm(open);
-  const words = signUpWords(t, action, subject?.title ?? '');
+  const words = signUpWords(t, action, subject?.title ?? '', joinsOpen);
   return (
     <Sheet
       open={open}

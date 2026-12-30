@@ -6,6 +6,15 @@ import { TUESDAY, novemberElectionDay, nthWeekdayOfMonth } from '@citizenrun/rul
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import { ContestAccumulator, cleanCell, decodeText, fetchPage, sortTallies } from './read.ts';
+import {
+  joinPaWriteInAcceptanceStatus,
+  parsePaAcceptanceStatusCsv,
+} from './pa-writein-acceptance.ts';
+import type {
+  PaAcceptanceStatusRow,
+  PaWriteInAcceptanceJoinResult,
+  PaWriteInAwardInput,
+} from './pa-writein-acceptance.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -458,5 +467,28 @@ export const SOURCE: StateResultsSource = {
     return Promise.resolve(isValidFirstRow(splitCsvLine(firstLine), stored.date.slice(0, 4)));
   },
 };
+
+/**
+ * Gates Pennsylvania county election-board write-in awards (e.g. Judge/Inspector of Elections)
+ * against an independent county acceptance/declination status table so declined, unverified, or
+ * duplicate-role conflicted write-ins are never seated as serving officeholders.
+ */
+export function applyPaWriteInAcceptanceGate(input: {
+  readonly awards: readonly PaWriteInAwardInput[];
+  readonly statusCsv?: string | undefined;
+  readonly statusRows?: readonly PaAcceptanceStatusRow[] | undefined;
+  readonly allowPlusOneLineOffset?: boolean | undefined;
+}): PaWriteInAcceptanceJoinResult {
+  const statusRows =
+    input.statusRows ??
+    (input.statusCsv !== undefined ? parsePaAcceptanceStatusCsv(input.statusCsv) : []);
+  return joinPaWriteInAcceptanceStatus({
+    awards: input.awards,
+    statusRows,
+    ...(input.allowPlusOneLineOffset === undefined
+      ? {}
+      : { allowPlusOneLineOffset: input.allowPlusOneLineOffset }),
+  });
+}
 
 export const paResults: StateResultsSource = SOURCE;

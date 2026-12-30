@@ -68,7 +68,10 @@ function Or({ shown }: { shown: boolean }): JSX.Element {
 }
 
 /** The first stage's heading and sentence: what was asked for that needs an account, or a plain welcome. */
-function wordsFor(reason: SignInViewModel['reason'], t: AuthT): { title: string; body: string } {
+function wordsFor(
+  { reason, joinsOpen }: Pick<SignInViewModel, 'reason' | 'joinsOpen'>,
+  t: AuthT,
+): { title: string; body: string } {
   const title = t('auth:methods.title');
   switch (reason) {
     case null:
@@ -84,9 +87,23 @@ function wordsFor(reason: SignInViewModel['reason'], t: AuthT): { title: string;
     case 'settings':
       return { title, body: t('auth:methods.reason.settings') };
     case 'discussion':
-      return { title: t('auth:methods.chatTitle'), body: t('auth:methods.reason.discussion') };
+      // An address says nothing of who may join, so the page promises it only where it is known.
+      return {
+        title: t('auth:methods.chatTitle'),
+        body:
+          joinsOpen === true
+            ? t('auth:methods.reason.discussion')
+            : t('auth:methods.reason.seeDiscussion'),
+      };
     case 'discuss':
-      return { title: t('auth:methods.chatTitle'), body: t('auth:methods.reason.discuss') };
+      // A press on Discuss comes here only where joining was not known to be paused.
+      return {
+        title: t('auth:methods.chatTitle'),
+        body:
+          joinsOpen === false
+            ? t('auth:methods.reason.seeDiscussion')
+            : t('auth:methods.reason.discuss'),
+      };
     default:
       return assertNever(reason);
   }
@@ -178,7 +195,7 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
     ...frameOf(vm),
     first: true,
     onBack: vm.canLeave ? vm.onBack : null,
-    ...wordsFor(vm.reason, t),
+    ...wordsFor(vm, t),
     notice,
     // Where a provider was chosen its button takes the focus; the field takes it by itself.
     controlTakesFocus: lead !== null || chosenMethod !== null || breakpoint !== 'compact',

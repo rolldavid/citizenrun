@@ -13,10 +13,12 @@ import { toDayNumber } from '@citizenrun/rules';
 import { BResultSchema, IsoInstantSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
+import { missedSince } from '../env.ts';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
+  FetcherUnavailableError,
   StageOutputMismatchError,
   StageOutputMissingError,
   readStageMeta,
@@ -46,7 +48,7 @@ import {
   readListing,
 } from '../sources/state-results/store.ts';
 import type { StateResultsSource, StoredExport } from '../sources/state-results/types.ts';
-import { ResultsFormatError } from '../sources/state-results/types.ts';
+import { ResultsFetchError, ResultsFormatError } from '../sources/state-results/types.ts';
 import { termStartDate } from '../templates/term-start.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -330,9 +332,10 @@ function canvassRun(state: ResultsPlanState, now: Date): boolean {
 /**
  * True on Mondays from 11:00 UTC onward, and across Tuesday UTC if Monday's weekly (`--part all`)
  * run was missed, until a weekly (`--part all`) finish occurs on or after that Monday's 11:00 UTC
- * anchor. A canvass-only (`--part state`) finish never suppresses the weekly run.
+ * anchor. A canvass-only (`--part state`) finish never suppresses the weekly run. On a run that
+ * catches up, a Monday anchor that was missed carries over to any later day.
  */
-function weeklyRun(state: ResultsPlanState, now: Date): boolean {
+function weeklyRun(state: ResultsPlanState, now: Date, missedSince: Date | null): boolean {
   const utcDay = now.getUTCDay();
   let windowStartMs: number;
   if (utcDay === WEEKLY_UTC_DAY) {
@@ -354,7 +357,13 @@ function weeklyRun(state: ResultsPlanState, now: Date): boolean {
       WEEKLY_UTC_HOUR,
     );
   } else {
-    return false;
+    windowStartMs = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() - ((utcDay - WEEKLY_UTC_DAY + 7) % 7),
+      WEEKLY_UTC_HOUR,
+    );
+    if (missedSince === null || missedSince.getTime() >= windowStartMs) return false;
   }
   const last = parseFinishedAt(weeklyFinishedAt(state));
   if (last === null) return true;
@@ -382,6 +391,8 @@ const MODE_PRIORITY: Readonly<Record<ResultsMode, number>> = {
 export function resultsDue(input: {
   readonly states: readonly ResultsPlanState[];
   readonly now: Date;
+  /** When the plan last ran, on a run that catches up. */
+  readonly missedSince?: Date | null;
 }): readonly ResultsPlanEntry[] {
   const out: ResultsPlanEntry[] = [];
   for (const state of input.states) {
@@ -406,7 +417,7 @@ export function resultsDue(input: {
       });
     } else if (canvassRun(state, input.now)) {
       out.push({ state: state.state, mode: 'canvass' });
-    } else if (weeklyRun(state, input.now)) {
+    } else if (weeklyRun(state, input.now, input.missedSince ?? null)) {
       out.push({ state: state.state, mode: 'weekly' });
     }
   }
@@ -883,8 +894,27 @@ export async function resultsPlanStates(
     if (state === 'NC') {
       for (const date of (await readListing(ctx, state))?.dates ?? []) dates.add(date);
     } else {
+      // Every source but North Carolina's lists its dates without a request (the Clarity sites
+      // of data/clarity-elections.yaml) or not at all. If a live-listing source still tries to
+      // fetch under the no-outside-requests planner stub, skip its dates rather than aborting
+      // the 50-state plan.
       for (const source of sources) {
-        for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        try {
+          for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        } catch (error) {
+          if (
+            !(error instanceof ResultsFetchError) &&
+            !(error instanceof FetcherUnavailableError) &&
+            !(error instanceof Error && error.message.includes('makes no outside request'))
+          ) {
+            throw error;
+          }
+          ctx.log.warn('results_plan.list_dates_skipped', {
+            state,
+            source: source.id,
+            error: error instanceof Error ? error.name : 'unknown',
+          });
+        }
       }
     }
     const reader = sources
@@ -1245,5 +1275,9 @@ export async function planResults(
 ): Promise<readonly ResultsPlanEntry[]> {
   const planStates = await resultsPlanStates(ctx, states);
   await auditVoteDayResults(ctx, planStates, opts);
-  return resultsDue({ states: planStates, now: ctx.now });
+  return resultsDue({
+    states: planStates,
+    now: ctx.now,
+    missedSince: missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }),
+  });
 }

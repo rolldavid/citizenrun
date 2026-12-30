@@ -28,6 +28,7 @@ import {
   extensionForYearEnd,
   extractFollowLinks,
   failedYearEndEntries,
+  lostYearEndEntries,
   loadYearEndSaves,
   runYearEndSaves,
   urlPartId,
@@ -434,5 +435,64 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     ];
     expect(failedYearEndEntries(manyTopLevelFailures)).toEqual(['pa-county-results']);
     expect(yearEndExitCode(manyTopLevelFailures)).toBe(1);
+  });
+
+  describe('caught up after a time in which it did not run', () => {
+    const entry = (name: string, from: string, to: string, paths = ['a']): YearEndSaveEntry => ({
+      entry: name,
+      state: 'NM',
+      windows: [{ from, to }],
+      recipe: {
+        kind: 'get_list',
+        urls: paths.map((path) => `https://${name}.example.gov/${path}`),
+      },
+    });
+    const entries = [
+      entry('ended-before', '2026-12-26', '2026-12-31'),
+      entry('ended-meanwhile', '2026-12-26', '2027-01-16', ['a', 'b']),
+      entry('ended-and-gone', '2027-01-05', '2027-01-31', ['a', 'gone']),
+      entry('open', '2026-12-26', '2027-02-28', ['a', 'gone']),
+      entry('not-yet', '2027-02-10', '2027-02-28'),
+    ];
+    const run = async (missedSince?: Date | null) => {
+      const bucket = createMemoryBucket();
+      const ctx = createRunContext({
+        env: { ...TEST_ENV, PIPELINE_RUN_ID: 'run-late' },
+        bucket,
+        fetcher: makeStubFetcher(bucket, (url) =>
+          url.endsWith('/gone')
+            ? { kind: 'error', status: 404, reason: 'http_status' }
+            : { kind: 'ok', body: url, contentType: 'text/html' },
+        ),
+        log: captureLogger().log,
+        now: new Date('2027-02-02T09:00:00.000Z'),
+      });
+      const outcomes = await runYearEndSaves(ctx, entries, {
+        states: 'all',
+        ...(missedSince === undefined ? {} : { missedSince }),
+      });
+      return {
+        tried: [...new Set(outcomes.map((one) => one.entry))],
+        failed: failedYearEndEntries(outcomes),
+        lost: lostYearEndEntries(outcomes),
+        code: yearEndExitCode(outcomes),
+      };
+    };
+
+    it('still saves what a window was for that ended meanwhile, and names what is gone', async () => {
+      expect(await run(new Date('2026-12-31T06:13:00.000Z'))).toEqual({
+        tried: ['ended-meanwhile', 'ended-and-gone', 'open'],
+        // One page of several is no failure while the window is open, for the next day tries again.
+        failed: ['ended-and-gone'],
+        lost: ['ended-and-gone'],
+        code: 1,
+      });
+    });
+
+    it('does on a regular day only what is due', async () => {
+      const regular = { tried: ['open'], failed: [], lost: [], code: 0 };
+      expect(await run()).toEqual(regular);
+      expect(await run(null)).toEqual(regular);
+    });
   });
 });

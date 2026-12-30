@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for GA (O.C.G.A. § 21-2-9(c); § 21-2-2(15)).
+- state: GA
+  unit_key: census:240468
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: O.C.G.A. § 21-2-9(c)
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+  quote: All general municipal elections to fill municipal offices shall be held on the Tuesday next following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-30
+- state: GA
+  unit_key: census:161807
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: O.C.G.A. § 21-2-9(c)
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+  quote: All general municipal elections to fill municipal offices shall be held on the Tuesday next following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-30
+- state: GA
+  unit_key: census:161866
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: O.C.G.A. § 21-2-9(c)
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+  quote: All general municipal elections to fill municipal offices shall be held on the Tuesday next following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-30
+- state: GA
+  unit_key: census:102117
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: O.C.G.A. § 21-2-2(15)
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-pdf.pdf
+  quote: “November election” means the general election held on the Tuesday next following the first Monday in November in each even-numbered year.
+  read_on: 2026-12-30
+- state: GA
+  unit_key: census:124401
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: O.C.G.A. § 21-2-2(15)
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-pdf.pdf
+  quote: “November election” means the general election held on the Tuesday next following the first Monday in November in each even-numbered year.
+  read_on: 2026-12-30

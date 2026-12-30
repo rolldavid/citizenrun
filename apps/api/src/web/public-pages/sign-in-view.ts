@@ -61,7 +61,9 @@ export function signInView(
 ): string {
   const words = (key: string): string => escapeHtml(ctx.t(key));
   const title = place === 'discussion' ? 'auth:methods.chatTitle' : 'auth:methods.title';
-  const line = place === null ? 'auth:methods.body' : `auth:methods.reason.${place}`;
+  // Whether a discussion can be joined is the app's to say, which asks for it.
+  const reason = place === 'discussion' ? 'seeDiscussion' : place;
+  const line = reason === null ? 'auth:methods.body' : `auth:methods.reason.${reason}`;
   // Hidden where nobody was sent here: a press on Discuss that this tab keeps shows it.
   const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
   const kept =

@@ -146,6 +146,9 @@ const PipelineEnvFields = z.object({
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_REPOSITORY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_REF_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // When the job last ran, on a run that catches up; see pipeline/engine/missed.ts.
+  MISSED_SINCE: z.iso.datetime().optional(),
   GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -155,6 +158,8 @@ const PipelineEnvFields = z.object({
     .optional(),
   // PIPE-owner-saves: the owner's folder of files saved by hand; absent on GitHub Actions.
   OWNER_SAVES_DIR: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed.
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH: z.string().max(MAX_VALUE_LENGTH).optional(),
   // D-996: requests to one host in one UTC day; 0 means no cap, unset keeps the fetcher's default.
   PIPELINE_HOST_DAILY_CAP: z
     .string()
@@ -309,6 +314,10 @@ export type PipelineEnv = Readonly<{
   /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
+  /** The branch of the run. */
+  GITHUB_REF_NAME?: string | undefined;
+  /** When the job last ran, on a run that catches up. */
+  MISSED_SINCE?: string | undefined;
   GITHUB_JOB?: string | undefined;
   GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
@@ -317,6 +326,8 @@ export type PipelineEnv = Readonly<{
   GITHUB_RUN_ATTEMPT?: number | undefined;
   /** An absolute path outside the repository: the folder `owner-saves load --from dir` reads (PIPE-owner-saves). */
   OWNER_SAVES_DIR?: string | undefined;
+  /** Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed. */
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH?: string | undefined;
   /** Requests to one host in one UTC day (D-996): 0 means no cap; unset keeps DAILY_CAP. */
   PIPELINE_HOST_DAILY_CAP?: number | undefined;
   /** True in a job that has a browser (PIPELINE_BROWSER=1, D-1005). */
@@ -407,12 +418,15 @@ export function loadEnv(
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_REPOSITORY: parsed.GITHUB_REPOSITORY,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
+    GITHUB_REF_NAME: parsed.GITHUB_REF_NAME,
+    MISSED_SINCE: parsed.MISSED_SINCE,
     GITHUB_JOB: parsed.GITHUB_JOB,
     GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
     OWNER_SAVES_DIR: parsed.OWNER_SAVES_DIR,
+    TX_SOS_UNOPPOSED_SNAPSHOT_PATH: parsed.TX_SOS_UNOPPOSED_SNAPSHOT_PATH,
     PIPELINE_HOST_DAILY_CAP:
       parsed.PIPELINE_HOST_DAILY_CAP === undefined
         ? undefined
@@ -497,4 +511,12 @@ export function publicSitePolicy(
     source['PIPELINE_HOST_DAILY_CAP'] || undefined,
   );
   return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
+}
+
+/** When the job last ran, on a run that catches up; null on a regular one. Throws when it is no time. */
+export function missedSince(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): Date | null {
+  const value = PipelineEnvFields.shape.MISSED_SINCE.parse(source['MISSED_SINCE'] || undefined);
+  return value === undefined ? null : new Date(value);
 }

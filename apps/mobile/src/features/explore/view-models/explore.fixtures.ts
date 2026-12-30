@@ -8,7 +8,6 @@ import type {
   OfficeRef,
   OfficeSummary,
   PersonSummary,
-  PostView,
   UserSummary,
   ZipPlace,
 } from '@citizenrun/shared';
@@ -110,54 +109,29 @@ function cellsOf(offices: readonly OfficeSummary[]): ExploreCell[] {
   return offices.map((office) => ({ kind: 'office', office: entryOf(office) }));
 }
 
-/** An invented post by Ames Fixture with one media item; `n` picks its id and its test pattern. */
-function post(n: number, video = false): PostView {
-  return fixturePost({
-    id: `01890000-0000-7000-8000-${String(1800 + n).padStart(12, '0')}`,
-    media: [video ? fixtureVideoMedia() : fixturePhotoMedia(n)],
-  });
-}
-
-function postCell(value: PostView): ExploreCell {
-  return { kind: 'post', post: value, href: `/p/${value.id}` };
-}
-
 /** The candidate cells of the mixed grid. */
 type CandidateCell = Extract<ExploreCell, { kind: 'candidate' }>;
 
 /**
- * The order of the mixed grid: four offices, a candidate, then a post. A slot whose list has run out
- * goes to the next office; once the offices run out, to the candidates, then the posts.
+ * The order of the mixed grid: four offices, then a candidate. A slot whose list has run out goes to the
+ * other list.
  */
 function mixed(
   offices: readonly OfficeSummary[],
-  posts: readonly PostView[],
-  candidates: readonly CandidateCell[] = [],
+  candidates: readonly CandidateCell[],
 ): ExploreCell[] {
   const cells: ExploreCell[] = [];
   let o = 0;
   let c = 0;
-  let p = 0;
-  const left = (): boolean => o < offices.length || c < candidates.length || p < posts.length;
-  for (let slot = 0; left(); slot = (slot + 1) % 6) {
+  for (let slot = 0; o < offices.length || c < candidates.length; slot = (slot + 1) % 5) {
     const office = offices[o];
     const candidate = candidates[c];
-    const next = posts[p];
-    if (slot === 4 && candidate !== undefined) {
+    if (candidate !== undefined && (slot === 4 || office === undefined)) {
       cells.push(candidate);
       c += 1;
-    } else if (slot === 5 && next !== undefined) {
-      cells.push(postCell(next));
-      p += 1;
     } else if (office !== undefined) {
       cells.push({ kind: 'office', office: entryOf(office) });
       o += 1;
-    } else if (candidate !== undefined) {
-      cells.push(candidate);
-      c += 1;
-    } else if (next !== undefined) {
-      cells.push(postCell(next));
-      p += 1;
     }
   }
   return cells;
@@ -291,12 +265,6 @@ const PEOPLE: readonly FoundPerson[] = [
   foundPerson(LEE, COUNCIL && { office: officeRefOf(COUNCIL), status: 'holds' }),
   foundPerson(ORTIZ, TREASURER && { office: officeRefOf(TREASURER), status: 'runs' }),
 ];
-
-/** Three posts for the mixed grid, the second a clip drawn by its poster. */
-const GRID_POSTS: readonly PostView[] = [post(1), post(2, true), post(3)];
-
-/** Six posts for the grid of offices and posts. */
-const MORE_POSTS: readonly PostView[] = [1, 2, 3, 4, 5, 6].map((n) => post(10 + n, n === 3));
 
 /** The accounts of a search: one followed, one who owns a person, and the viewer (fixtureMe). */
 const ACCOUNTS: readonly UserSummary[] = [
@@ -600,20 +568,15 @@ export const exploreLoading = { status: 'loading' } satisfies ExploreViewModel;
 
 export const exploreGrid = ready({
   ...GRID_DATA,
-  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS, CANDIDATES) },
+  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES, CANDIDATES) },
 }) satisfies ExploreViewModel;
 
 export const exploreGridCandidateUnknown = ready({
   ...GRID_DATA,
   grid: {
     ...GRID_DATA.grid,
-    items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS, CANDIDATES_UNKNOWN),
+    items: mixed(FIXTURE_EXPLORE_OFFICES, CANDIDATES_UNKNOWN),
   },
-}) satisfies ExploreViewModel;
-
-export const exploreGridPosts = ready({
-  ...GRID_DATA,
-  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES.slice(0, 6), MORE_POSTS) },
 }) satisfies ExploreViewModel;
 
 export const exploreGridFiltered = ready({
@@ -828,20 +791,6 @@ function longUser(user: UserSummary): UserSummary {
   return { ...user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
 }
 
-/** The post with its author, caption and counts at their longest. */
-function longPost(value: PostView): PostView {
-  return {
-    ...value,
-    author: longUser(value.author),
-    caption: LONG_TEXT.caption,
-    counts: {
-      likes: LONG_NUMBERS.count,
-      comments: LONG_NUMBERS.count,
-      reposts: LONG_NUMBERS.count,
-    },
-  };
-}
-
 function longCandidate(cell: CandidateCell): CandidateCell {
   const { candidacy } = cell;
   return {
@@ -863,11 +812,7 @@ export const exploreLongText = ready({
   ...GRID_DATA,
   grid: {
     ...GRID_DATA.grid,
-    items: mixed(
-      FIXTURE_EXPLORE_OFFICES.map(longOffice),
-      GRID_POSTS.map(longPost),
-      CANDIDATES.map(longCandidate),
-    ),
+    items: mixed(FIXTURE_EXPLORE_OFFICES.map(longOffice), CANDIDATES.map(longCandidate)),
   },
 }) satisfies ExploreViewModel;
 

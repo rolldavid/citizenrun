@@ -8,7 +8,6 @@ import type {
   Level,
   OfficeSort,
   OfficeSummary,
-  PostView,
   ZipPlace,
 } from '@citizenrun/shared';
 
@@ -44,7 +43,7 @@ export type ExploreFilters = {
 };
 
 /** What a tile of the grid is about. */
-export type ExploreKind = 'office' | 'candidate' | 'post';
+export type ExploreKind = 'office' | 'candidate';
 
 export type ExploreSort = ExploreFilters['sort'];
 
@@ -59,14 +58,13 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   minImpact: null,
   minEase: null,
   level: null,
-  show: { office: true, candidate: true, post: true },
+  show: { office: true, candidate: true },
   sort: 'opportunity',
 };
 
 /** `phase`: the part of the list the cell stands in; left out where the answer does not say it. */
 export type ExploreCell = { phase?: ExplorePhase } & (
   | { kind: 'office'; office: OfficeEntry } // SCR-explore
-  | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href } // SCR-explore: '/c/<slug>'
 );
 

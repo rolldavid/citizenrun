@@ -26,6 +26,14 @@ import {
 import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import {
+  TURNOVER_WINDOWS_FILE,
+  TurnoverWindowSchema,
+  TurnoverWindowsFileSchema,
+  loadTurnoverWindows,
+  loadTurnoverWindowsSync,
+} from '../ops/collection/engine-spine.ts';
+import type { TurnoverWindow, TurnoverWindowsFile } from '../ops/collection/engine-spine.ts';
+import {
   PHRASES_MAX,
   PHRASES_MIN,
   SEED_PHRASES,
@@ -3614,7 +3622,17 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
+    turnoverWindows: loadTurnoverWindows,
   });
+
+export {
+  TURNOVER_WINDOWS_FILE,
+  TurnoverWindowSchema,
+  TurnoverWindowsFileSchema,
+  loadTurnoverWindows,
+  loadTurnoverWindowsSync,
+};
+export type { TurnoverWindow, TurnoverWindowsFile };
 
 export {
   ADDED_UNITS_FILE,

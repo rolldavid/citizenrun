@@ -216,13 +216,11 @@ const LEE: PersonSummary = {
   viewer: { following: false },
 };
 
-/** The office id of an office cell, the post id of a post cell, the candidacy id of a candidate cell. */
+/** The office id of an office cell, the candidacy id of a candidate cell. */
 function idOf(cell: ExploreCell): string {
   switch (cell.kind) {
     case 'office':
       return cell.office.office.id;
-    case 'post':
-      return cell.post.id;
     case 'candidate':
       return cell.candidacy.id;
   }
@@ -548,7 +546,7 @@ describe('useExploreViewModel', () => {
     ]);
   });
 
-  it('posts alone are read from the mixed grid until pages hold none', async () => {
+  it('candidates alone are read from the mixed grid until pages hold none', async () => {
     useRoutes({
       'GET /v1/explore': (_request, index) =>
         json(200, { ...MIX_PAGE, nextCursor: `c${String(index)}` }),
@@ -557,11 +555,11 @@ describe('useExploreViewModel', () => {
     act(() => {
       dataOf(hook).onApplyFilters({
         ...DEFAULT_EXPLORE_FILTERS,
-        show: { office: false, candidate: false, post: true },
+        show: { office: false, candidate: true },
       });
     });
     await until(() => dataOf(hook).grid.status === 'end');
-    // Three pages in a row held no post: the list ends, and asks for no page after them.
+    // Three pages in a row held no candidate: the list ends, and asks for no page after them.
     const asked = requests('GET', '/v1/explore').length;
     expect(asked).toBe(3);
     act(() => {
@@ -569,7 +567,7 @@ describe('useExploreViewModel', () => {
     });
     await tick(50);
     expect(requests('GET', '/v1/explore')).toHaveLength(asked);
-    expect(dataOf(hook).grid.items.every((cell) => cell.kind === 'post')).toBe(true);
+    expect(dataOf(hook).grid.items.every((cell) => cell.kind === 'candidate')).toBe(true);
     expect(dataOf(hook).total).toBeNull();
   });
 
