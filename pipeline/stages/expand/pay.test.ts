@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { BOfficeSchema } from '@citizenrun/shared';
 import { laRules } from '@citizenrun/rules/states/la';
 import { ncRules } from '@citizenrun/rules/states/nc';
 import { txRules } from '@citizenrun/rules/states/tx';
@@ -7,6 +8,7 @@ import { vaRules } from '@citizenrun/rules/states/va';
 import { waRules } from '@citizenrun/rules/states/wa';
 import type { StateRules } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
+import { office as officeFixture } from '../../bundle/testing/rows.ts';
 import { canonicalJson } from '../../lib/confidence.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { PayRegisterRow, StatuteMark, StatutePayRow } from '../../pay/schema.ts';
@@ -295,6 +297,36 @@ describe('officePay', () => {
       pay_min_cents: 1_000_000,
     });
     expect(aboveFloor.conflicts).toEqual([]);
+  });
+
+  it('omits an ungrounded pay_min so the expanded office row satisfies BOfficeSchema', () => {
+    for (const grounded of [{ pay_min: UNGROUNDED }, {}] as const) {
+      const ungroundedFloor = statuteRow({
+        key: 'zz-council-floor-ungrounded',
+        pay_min: {
+          amount_cents: 11_010_800,
+          period: 'year',
+          annual_floor_cents: 11_010_800,
+          source_url: STATUTE_URL,
+          quote: 'Fixture text: minimum annual salary.',
+          citation: 'ZZ Code § 202',
+        },
+        grounded,
+      });
+      const out = run({ register: [], statute: [ungroundedFloor] });
+      expect(out.columns.pay_min_cents).toBeUndefined();
+      expect(out.columns.pay_min_period).toBeUndefined();
+      expect(out.columns.pay_min_annual_cents).toBeUndefined();
+      expect(out.meta['pay_min_cents']).toBeUndefined();
+      expect(out.counts['pay_min_known']).toBe(0);
+      const parsed = BOfficeSchema.parse(
+        officeFixture(OFFICE.source_key, {
+          ...out.columns,
+          field_meta: out.meta,
+        }),
+      );
+      expect(parsed.pay_min_cents ?? null).toBeNull();
+    }
   });
 
   it('monthly against yearly', () => {
