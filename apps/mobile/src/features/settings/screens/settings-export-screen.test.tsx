@@ -120,7 +120,7 @@ describe('SettingsExportScreenView', () => {
     const waiting = vi.fn();
     const queued = draw(withData(fixtures.exportQueued, { onRequest: waiting }));
     expect(within(queued).getByRole('status').textContent).toBe(
-      'We are building your file. This can take a few minutes. We will tell you in Activity.',
+      'We will tell you in Activity when it is ready.',
     );
     const building = screen.getByTestId('settings.export-request');
     expect(building.textContent).toBe('Building your file');

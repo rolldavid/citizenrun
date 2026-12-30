@@ -5,7 +5,7 @@ import { errorText } from '@/features/settings/components/error-text';
 import { NotificationSwitches } from '@/features/settings/components/notification-switches';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
-import { ThisDeviceGroup } from '@/features/settings/components/this-device-group';
+import { ThisDeviceGroup, getsPush } from '@/features/settings/components/this-device-group';
 import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsNotificationsViewModel } from '@/features/settings/view-models/settings-notifications.types';
 import { useSettingsNotificationsViewModel } from '@/features/settings/view-models/use-settings-notifications-view-model';
@@ -13,7 +13,7 @@ import { head } from '@/platform/head';
 import { SectionHeader } from '@/ui/components/section-header';
 
 /**
- * SCR-settings-notifications: whether this device gets notifications, then one switch per kind,
+ * SCR-settings-notifications: that this device gets no notifications, if so, then one switch per kind,
  * the email switches and message previews. A change that could not be saved leaves its switch as
  * it was and says so once.
  */
@@ -35,18 +35,22 @@ export function SettingsNotificationsScreenView({
       state={vm}
       title={t('settings:row.notifications')}
       parentHref="/settings"
-      firstGroup={t('settings:notifications.groupDevice')}
+      firstGroup={null}
       testID="settings.notifications"
     >
       {(data, stale) => (
         <>
-          <SectionHeader label={t('settings:notifications.groupDevice')} level={2} />
-          <ThisDeviceGroup
-            push={data.push}
-            onEnablePush={data.onEnablePush}
-            onOpenSettings={data.onOpenSettings}
-          />
-          <NotificationSwitches data={data} stale={stale} />
+          {getsPush(data.push) ? null : (
+            <>
+              <SectionHeader label={t('settings:notifications.groupDevice')} level={2} />
+              <ThisDeviceGroup
+                push={data.push}
+                onEnablePush={data.onEnablePush}
+                onOpenSettings={data.onOpenSettings}
+              />
+            </>
+          )}
+          <NotificationSwitches data={data} stale={stale} first={getsPush(data.push)} />
         </>
       )}
     </SettingsFrame>

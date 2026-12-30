@@ -121,7 +121,6 @@ export const common = {
     push: {
       enable: 'Turn on notifications',
       blocked: 'Notifications are off for this app. Turn them on in Settings.',
-      thisDeviceOn: 'This device gets notifications.',
       thisDeviceOff: "This device doesn't get notifications.",
       webAlternative:
         'Push notifications come to the phone app. On the web, get deadline reminders by email.',
