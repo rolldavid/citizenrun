@@ -506,12 +506,13 @@ async function objectDeletedAt(uploadId: string): Promise<Date | null | undefine
  * An open report by the other user on the user's active conversation, written as E-SAFE-01 writes
  * it: a `conversation` report names the conversation's newest sent message (the user's photo; the
  * blocked photo after it is never an anchor), a `message` report names the message, and the
- * context is attached in the same transaction.
+ * context is attached in the same transaction. `beforeCommit` runs while that is still open.
  */
 async function reportActiveConversation(
   kind: EveryKind,
   targetType: 'conversation' | 'message',
   status: 'open' | 'actioned' = 'open',
+  beforeCommit: () => Promise<void> = () => Promise.resolve(),
 ): Promise<string> {
   return getTestDb().transaction(async (tx) => {
     const [row] = await tx
@@ -537,8 +538,24 @@ async function reportActiveConversation(
       anchorMessageId: kind.social.userPhotoMessageId,
       kind: targetType,
     });
+    await beforeCommit();
     return row.id;
   });
+}
+
+// Until a statement of another connection waits for a row.
+async function untilSomebodyWaits(): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const [row] = await getTestDb().execute<{ waiting: boolean }>(
+        sql`select exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid
+              where not l.granted and a.datname = current_database()) as waiting`,
+        'objects',
+      );
+      expect(row?.waiting).toBe(true);
+    },
+    { timeout: 15_000, interval: 25 },
+  );
 }
 
 // Every column that references users and still names the user, with its rows; `{}` when none does.
@@ -3390,6 +3407,119 @@ describe('J-account.delete', () => {
     ).toBe('completed');
     expect(await userCount(outside.user.id)).toBe(0);
     expect(await queuedDeletionsOf(outside.user.id)).toEqual([]);
+  });
+
+  it('a report or a legal hold that comes while a run is under way makes it start over', async () => {
+    const clock = new FakeClock();
+    // With nothing kept, and with a report that was already known.
+    for (const known of [false, true]) {
+      for (const what of ['report', 'hold'] as const) {
+        const kind = await scenario(clock);
+        if (known) {
+          await insertReport(getTestDb(), {
+            reporterId: kind.social.friendId,
+            targetType: 'post',
+            targetId: kind.social.postIds[0] ?? '',
+          });
+        }
+        await markDeleting(kind.user.id);
+        const mailer = new CaptureMailer();
+        // The confirmation is the last step before the rows go.
+        vi.spyOn(mailer, 'sendEmail').mockImplementationOnce(async () => {
+          await (what === 'report'
+            ? reportActiveConversation(kind, 'message')
+            : createEnqueue(await createTestBoss())('legal.hold', {
+                holdId: newId(),
+                reason: 'ncmec_report',
+                targetType: 'message',
+                targetId: kind.social.otherMessageId,
+                adminId: null,
+              }));
+        });
+        const payload = { userId: kind.user.id, skipDeferral: false };
+        expect((await runJob(accountDelete, payload, { clock, mailer })).outcome).toBe('completed');
+
+        const kept =
+          what === 'report' ? kind.social.userPhotoMessageId : kind.social.otherMessageId;
+        expect(await rowsHolding('messages', 'id', kept)).toBe(1);
+        expect(await userCount(kind.user.id)).toBe(1);
+        expect((await queuedDeletionsOf(kind.user.id)).map((job) => job.data)).toEqual([payload]);
+
+        if (what === 'hold') {
+          await runQueued({ queues: ['legal.hold'], clock });
+          const [hold] = await getTestDb()
+            .select()
+            .from(legalHolds)
+            .where(eq(legalHolds.targetId, kept));
+          expect(hold?.userSnapshot).toMatchObject({
+            content: { body: expect.any(String) as unknown },
+          });
+        }
+        await run(kind.user.id, clock);
+        expect(await userCount(kind.user.id)).toBe(known || what === 'report' ? 1 : 0);
+        expect(await rowsHolding('messages', 'id', kept)).toBe(what === 'report' ? 1 : 0);
+      }
+    }
+    expect(lines('account.delete.skipped')).toHaveLength(4);
+  });
+
+  it('a report that comes before the files go keeps the photo', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+    const running: Promise<{ outcome: string }>[] = [];
+    await getTestDb().transaction(async (tx) => {
+      // The run has read the reports when it clears what the user set on their person.
+      await tx.execute(
+        sql`select id from people where claimed_by = ${kind.user.id}::uuid for update`,
+      );
+      running.push(runJob(accountDelete, payload, { clock }));
+      await untilSomebodyWaits();
+      await reportActiveConversation(kind, 'message');
+    });
+    expect((await Promise.all(running)).map(({ outcome }) => outcome)).toEqual(['completed']);
+    expect(await conversationObjectsOf([kind.social.activeConversationId])).toEqual(
+      expect.arrayContaining([...kind.social.userPhotoKeys]),
+    );
+
+    await run(kind.user.id, clock);
+    expect(await conversationObjectsOf([kind.social.activeConversationId])).toEqual(
+      [...kind.social.userPhotoKeys].sort(),
+    );
+    expect(await rowsHolding('messages', 'id', kind.social.userPhotoMessageId)).toBe(1);
+  });
+
+  it('waits for a report that is being stored before the chats go', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+    const mailer = new CaptureMailer();
+    let goOn = (): void => undefined;
+    const stored = new Promise<void>((resolve) => {
+      goOn = resolve;
+    });
+    const sending = vi.spyOn(mailer, 'sendEmail').mockImplementationOnce(() => stored);
+    const running = runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock, mailer },
+    );
+    await vi.waitFor(
+      () => {
+        expect(sending).toHaveBeenCalledOnce();
+      },
+      { timeout: 15_000, interval: 25 },
+    );
+    await reportActiveConversation(kind, 'message', 'open', async () => {
+      goOn();
+      await untilSomebodyWaits();
+    });
+    expect((await running).outcome).toBe('completed');
+
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await rowsHolding('messages', 'id', kind.social.userPhotoMessageId)).toBe(1);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
   });
 
   it('a decided report does not defer', async () => {

@@ -17,6 +17,7 @@ import {
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
   selectStillPurgeable,
+  selectStillPurgeableRemoved,
   unmadeLegalHoldTargets,
   selectUnsettledAttachments,
   UPLOAD_SETTLED_MS,
@@ -449,7 +450,7 @@ const H11: RetentionRule = {
 
 // J-cleanup.retention H8: the objects of photos blocked a day ago, and the originals of
 // their uploads; then media_key and media cleared through the message-body module, so the row
-// leaves messages_media_unsettled. A photo under an active legal hold is never selected.
+// leaves messages_media_unsettled. A photo a legal hold needs, or is asked for, is never selected.
 const H8: RetentionRule = {
   id: 'H8',
   scope: 'hourly',
@@ -471,6 +472,8 @@ const H8: RetentionRule = {
               and not exists (select 1 from legal_holds h
                               where h.target_type = 'message' and h.target_id = m.id
                                 and h.status = 'active')
+              and not exists (select 1 from (${unmadeLegalHoldTargets()}) asked
+                              where asked.id = m.id::text)
             order by m.id
             limit ${RETENTION_BATCH_MAX}`,
         'objects',
@@ -1321,8 +1324,8 @@ const N19: RetentionRule = {
 };
 
 // J-cleanup.retention N28: the text and photo of a message removed fourteen days ago. The
-// message-body module selects the rows and applies the report window; the objects go first, then
-// the content is cleared in one short transaction.
+// message-body module selects the rows and says what a report or a legal hold keeps; the objects go
+// first, then the content is cleared in one short transaction.
 const N28: RetentionRule = {
   id: 'N28',
   scope: 'nightly',
@@ -1330,10 +1333,16 @@ const N28: RetentionRule = {
   run: (ctx, now) => {
     const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
     return runBatches(async () => {
-      const rows = await selectPurgeableRemovedMessages(ctx.db, {
+      const read = await selectPurgeableRemovedMessages(ctx.db, {
         removedBefore,
-        limit: RETENTION_BATCH_MAX,
+        limit: MESSAGE_BATCH,
       });
+      // Asked right before the files go: a report or a hold that came since keeps them as well.
+      const still = await selectStillPurgeableRemoved(ctx.db, {
+        removedBefore,
+        ids: read.map((row) => row.id),
+      });
+      const rows = read.filter((row) => still.has(row.id));
       if (rows.length === 0) {
         return 0;
       }
@@ -1362,10 +1371,7 @@ const N28: RetentionRule = {
         now,
       );
       return ctx.db.transaction((tx) =>
-        clearRemovedMessageContent(
-          tx,
-          rows.map((row) => row.id),
-        ),
+        clearRemovedMessageContent(tx, { removedBefore, ids: rows.map((row) => row.id) }),
       );
     }, ctx);
   },
@@ -1988,12 +1994,13 @@ const N43: RetentionRule = {
   tables: ['chat_attachments'],
   run: (ctx, now) => {
     const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
-    return runBatches(async () => {
-      const held = await idsBeingHeld(ctx);
-      return ctx.db.transaction((tx) =>
-        clearRefusedAttachments(tx, { removedBefore, held, limit: RETENTION_BATCH_MAX }),
-      );
-    }, ctx);
+    return runBatches(
+      () =>
+        ctx.db.transaction((tx) =>
+          clearRefusedAttachments(tx, { removedBefore, limit: RETENTION_BATCH_MAX }),
+        ),
+      ctx,
+    );
   },
 };
 
@@ -2129,9 +2136,9 @@ const W1: RetentionRule = {
   },
 };
 
-/** Closed groups read at once, and messages of rooms cleared or deleted in one transaction. */
+/** Closed groups read at once, and messages of chats cleared or deleted in one transaction. */
 const ROOM_BATCH = 100;
-const ROOM_MESSAGE_BATCH = 500;
+const MESSAGE_BATCH = 500;
 
 // What a legal hold is asked for on and not made, also when its job failed for good: nothing goes under
 // its copies, or before they can be made.
@@ -2156,7 +2163,7 @@ async function endGroup(
     const messages = await selectGroupMessages(ctx.db, {
       ...which,
       held: await idsBeingHeld(ctx),
-      limit: ROOM_MESSAGE_BATCH,
+      limit: MESSAGE_BATCH,
     });
     if (messages === null) {
       return false;
@@ -2222,7 +2229,7 @@ const N42: RetentionRule = {
       const rooms = await selectPurgeableRoomMessages(ctx.db, {
         ...which,
         held: await idsBeingHeld(ctx),
-        limit: ROOM_MESSAGE_BATCH,
+        limit: MESSAGE_BATCH,
       });
       let purged = 0;
       for (const { roomId, messages: read } of rooms) {

@@ -13,6 +13,7 @@ import {
   isHeldIdentity,
   isHeldIdentitySql,
   isInAnyRoom,
+  lockConversationsWith,
   postTags,
   posts,
   rateLimits,
@@ -29,7 +30,7 @@ import {
   users,
   withdrawKeptRoomMessages,
 } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import { BRAND, HANDLE_HOLD_DAYS, createI18n } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { decryptRefreshToken, keyedHash } from '@citizenrun/shared/crypto';
@@ -243,9 +244,9 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
 // True while a legal hold on anything this deletion removes, the user's or another person's, is asked
 // for and not made: its snapshot reads the account and the text and its copies read the objects, so
 // nothing is deleted under it.
-async function legalHoldUnmade(ctx: JobContext, userId: string): Promise<boolean> {
+async function legalHoldUnmade(db: Db | Tx, userId: string): Promise<boolean> {
   // With none unmade the items are not read.
-  const [row] = await ctx.db.execute<{ unmade: boolean }>(
+  const [row] = await db.execute<{ unmade: boolean }>(
     sql`with asked as materialized (${unmadeLegalHoldTargets()})
         select exists (select 1 from asked where asked.id::uuid in ${removedItems(userId)}) as unmade`,
     'objects',
@@ -259,7 +260,7 @@ async function waitsForLegalHold(
   ctx: JobContext,
   payload: JobPayload<'account.delete'>,
 ): Promise<boolean> {
-  if (!(await legalHoldUnmade(ctx, payload.userId))) {
+  if (!(await legalHoldUnmade(ctx.db, payload.userId))) {
     return false;
   }
   await ctx.db.transaction((tx) => enqueueNextRun(ctx, tx, payload, LEGAL_HOLD_WAIT_SECONDS));
@@ -267,7 +268,58 @@ async function waitsForLegalHold(
   return true;
 }
 
-type RunSkipped = { skipped: 'gone' | 'finished_elsewhere' };
+/** What one run found when it looked at the reports. */
+type Seen = {
+  payload: JobPayload<'account.delete'>;
+  requestedAt: Date | null;
+  hold: ReportHold | null;
+};
+
+// True when something has come since the run looked that needs what it is about to delete: an open
+// report about the user that the hold does not know, or a legal hold asked for.
+async function neededSince(ctx: JobContext, db: Db | Tx, seen: Seen): Promise<boolean> {
+  const { payload, requestedAt, hold } = seen;
+  if (await legalHoldUnmade(db, payload.userId)) {
+    return true;
+  }
+  const now = ctx.now();
+  if (payload.skipDeferral || holdSecondsLeft(requestedAt, now) === 0) {
+    return false;
+  }
+  const found = await findReportHold(db, payload.userId, now);
+  return found !== null && !found.reportIds.every((id) => hold?.reportIds.includes(id) === true);
+}
+
+/** The next run starts at once when something came while this one was under way. */
+const LOOK_AGAIN_SECONDS = 1;
+
+// Asked right before the objects go: true, with a new run queued, when something came that needs them.
+async function startsOver(ctx: JobContext, seen: Seen): Promise<boolean> {
+  if (!(await neededSince(ctx, ctx.db, seen))) {
+    return false;
+  }
+  await ctx.db.transaction((tx) => enqueueNextRun(ctx, tx, seen.payload, LOOK_AGAIN_SECONDS));
+  ctx.log.info('account.delete.skipped', { reason: 'needed_since' });
+  return true;
+}
+
+type RunSkipped = { skipped: 'gone' | 'finished_elsewhere' | 'needed_since' };
+
+// In the last transaction, after the reports are locked: asked once more while no report on a
+// conversation of the user can be stored. One that waits finds the conversation gone. Nothing of this
+// run is written when something came, but its successor.
+async function lockConversationsAndAsk(
+  ctx: JobContext,
+  tx: Tx,
+  seen: Seen,
+): Promise<RunSkipped | null> {
+  await lockConversationsWith(tx, seen.payload.userId);
+  if (!(await neededSince(ctx, tx, seen))) {
+    return null;
+  }
+  await enqueueNextRun(ctx, tx, seen.payload, LOOK_AGAIN_SECONDS);
+  return { skipped: 'needed_since' };
+}
 
 // The first statement of the last transaction: one run of an account at a time. Two can overlap (a
 // restarted one and the one it replaces), and the second would lower the counters again from the
@@ -846,6 +898,10 @@ async function finishWithHold(
     }
     // Before lowerCounters, which locks other people's posts.
     await lockHoldReports(tx, hold);
+    const needed = await lockConversationsAndAsk(ctx, tx, { payload, requestedAt, hold });
+    if (needed !== null) {
+      return needed;
+    }
     const lowered = await lowerCounters(tx, userId);
     const bans = await banIdentities(ctx, tx, userId);
     if (!(await deleteAllButHold(tx, userId, hold, now))) {
@@ -887,7 +943,8 @@ async function finishWithHold(
  * While a report about the user's content is open, that content alone stays, under a user row that
  * holds nothing else (D-407), but the identity a child-safety report needs (D-1079): the same steps
  * run around it, and the job runs again every hour until the report is decided or the request is 30
- * days old. Logs counts only, never an id, address or
+ * days old. What comes while a run is under way is asked for again before the objects and before the
+ * rows go, and the run starts over. Logs counts only, never an id, address or
  * handle.
  */
 export const accountDelete: JobDefinition<'account.delete'> = {
@@ -926,6 +983,10 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const profile = await clearClaimedProfile(ctx, userId);
     await checkpoint(ctx);
 
+    const seen: Seen = { payload, requestedAt: user.deletionRequestedAt, hold };
+    if (await startsOver(ctx, seen)) {
+      return;
+    }
     const objects = await deleteObjects(ctx, userId, hold);
     const conversationObjectsDeleted = await deleteConversationObjects(ctx, userId, hold);
     const personObjectsDeleted = await deletePersonObjects(ctx, profile);
@@ -978,7 +1039,9 @@ export const accountDelete: JobDefinition<'account.delete'> = {
 
     // Steps 3 and 7's bans run before the cascades of step 9, in their transaction.
     const counted = await ctx.db.transaction(async (tx) => {
-      const stopped = await lockLastStep(tx, payload, emptied);
+      const stopped =
+        (await lockLastStep(tx, payload, emptied)) ??
+        (await lockConversationsAndAsk(ctx, tx, seen));
       if (stopped !== null) {
         return stopped;
       }
