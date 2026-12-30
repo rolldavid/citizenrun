@@ -51,10 +51,6 @@ export type DiscoveryUnit = {
   readonly name: string;
   /** The unit's Census kind when known; used to prevent cross-type registry collisions. */
   readonly kind?: UnitKind;
-  /** Optional city/county/ZIP metadata from the listing for strict site-identity confirmation. */
-  readonly city?: string | null;
-  readonly county?: string | null;
-  readonly zip?: string | null;
   /** The TIGER feature the unit owns, or null (special districts, unmatched units). */
   readonly feature: UnitFeature | null;
   /**

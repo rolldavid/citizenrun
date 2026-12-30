@@ -29,22 +29,30 @@ function makeStreamFetcher(handler: StreamHandler): {
   readonly requests: FetchRequest[];
 } {
   const requests: FetchRequest[] = [];
+  const unused = (): Promise<FetchResult> =>
+    Promise.resolve({ kind: 'error', status: null, reason: 'network' });
   const fetcher: Fetcher = {
-    fetch: () => Promise.resolve({ kind: 'error', reason: 'not_used' } as FetchResult),
+    fetch: unused,
+    download: unused,
     stream: async (req, consume) => {
       requests.push(req);
       const outcome = handler(req);
       if ('kind' in outcome) return outcome;
+      const bytes = Buffer.byteLength(outcome.body, 'utf8');
       const body = Readable.from([Buffer.from(outcome.body, 'utf8')]);
-      const done = await consume(body);
+      const done = await consume(body, {
+        status: outcome.status,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes,
+      });
       return {
         kind: 'streamed',
         status: outcome.status,
         finalUrl: req.url,
-        contentType: 'application/json',
-        etag: null,
-        lastModified: null,
-        bytes: Buffer.byteLength(outcome.body, 'utf8'),
+        bytes,
         aborted: done === 'abort',
       };
     },

@@ -233,9 +233,6 @@ export type ListingFacts = {
   readonly web_address: string | null;
   readonly function_name: string | null;
   readonly school_level_description: string | null;
-  readonly city?: string | null;
-  readonly county?: string | null;
-  readonly zip?: string | null;
   readonly school?: SchoolSite;
   readonly city?: string | null;
   readonly county?: string | null;

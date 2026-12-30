@@ -978,7 +978,7 @@ function officeOf(
                   unit !== undefined &&
                   (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
                 ) {
-                  return office.slug;
+                  return { officeSlug: office.slug, seatLabel: null };
                 }
               }
             }
@@ -1030,7 +1030,7 @@ function officeOf(
                 unit !== undefined &&
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
-                return office.slug;
+                return { officeSlug: office.slug, seatLabel: null };
               }
             }
           }
@@ -1060,7 +1060,7 @@ function officeOf(
                 unit !== undefined &&
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
-                return office.slug;
+                return { officeSlug: office.slug, seatLabel: null };
               }
             }
           }

@@ -827,21 +827,29 @@ function makeApiStreamFetcher(
   ) => { status: number; body: string } | Exclude<StreamResult, { kind: 'streamed' }>,
 ): { readonly fetcher: Fetcher; readonly requests: FetchRequest[] } {
   const requests: FetchRequest[] = [];
+  const unused = (): Promise<FetchResult> =>
+    Promise.resolve({ kind: 'error', status: null, reason: 'network' });
   const fetcher: Fetcher = {
-    fetch: () => Promise.resolve({ kind: 'error', reason: 'not_used' } as FetchResult),
+    fetch: unused,
+    download: unused,
     stream: async (req, consume) => {
       requests.push(req);
       const res = handler(req);
       if ('kind' in res) return res;
-      const done = await consume(Readable.from([Buffer.from(res.body, 'utf8')]));
+      const bytes = Buffer.byteLength(res.body, 'utf8');
+      const done = await consume(Readable.from([Buffer.from(res.body, 'utf8')]), {
+        status: res.status,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes,
+      });
       return {
         kind: 'streamed',
         status: res.status,
         finalUrl: req.url,
-        contentType: 'application/json',
-        etag: null,
-        lastModified: null,
-        bytes: Buffer.byteLength(res.body, 'utf8'),
+        bytes,
         aborted: done === 'abort',
       };
     },

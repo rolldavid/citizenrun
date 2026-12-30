@@ -15,7 +15,7 @@ import {
   makeDocumentsStage,
 } from '../records/documents.ts';
 import { buildPeopleFacts } from '../records/own-words-people.ts';
-import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import type { FakeAnswer, FakeFetcher } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { SC_SEI_POSITIONS_URL, SC_SEI_REPORTS_URL } from './ethics-batch3.ts';
@@ -569,26 +569,28 @@ describe('the documents stage reads the second batch through the state reader ta
       ]),
       [SC_SEI_REPORTS_URL]: JSON.stringify({ result: [] }),
     };
-    const withScSeiStream = (base: ReturnType<typeof fakeFetcher>) => ({
+    const withScSeiStream = (base: ReturnType<typeof fakeFetcher>): FakeFetcher => ({
       ...base,
-      stream: async (
-        req: Parameters<typeof base.stream>[0],
-        consume: Parameters<typeof base.stream>[1],
-      ) => {
+      stream: async (req, consume) => {
         base.requests.push(req);
         const bodyText = scSeiAnswers[req.url];
         if (bodyText === undefined) {
-          return { kind: 'error' as const, status: null, reason: 'network' };
+          return { kind: 'error' as const, status: null, reason: 'network' as const };
         }
-        const done = await consume(Readable.from([Buffer.from(bodyText, 'utf8')]));
+        const bytes = Buffer.byteLength(bodyText, 'utf8');
+        const done = await consume(Readable.from([Buffer.from(bodyText, 'utf8')]), {
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes,
+        });
         return {
           kind: 'streamed' as const,
           status: 200,
           finalUrl: req.url,
-          contentType: 'application/json',
-          etag: null,
-          lastModified: null,
-          bytes: Buffer.byteLength(bodyText, 'utf8'),
+          bytes,
           aborted: done === 'abort',
         };
       },

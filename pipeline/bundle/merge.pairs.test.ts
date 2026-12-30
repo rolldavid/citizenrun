@@ -459,7 +459,6 @@ describe('bundle pair-of-facts schema consistency', () => {
       {
         offices: 100,
         states: new Set(),
-        washingtonMap: false,
       },
       undefined,
       undefined,
