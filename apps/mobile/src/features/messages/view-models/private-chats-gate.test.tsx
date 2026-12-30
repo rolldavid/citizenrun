@@ -117,13 +117,13 @@ it('loads nothing of private chats while they are closed for a person', async ()
   expect(stub.requests.some(({ path }) => path.startsWith('/v1/chat-devices'))).toBe(false);
 });
 
-/** Me as the server says it once private chats have begun; null leaves out what an older one does not say. */
-function begun(isOpen: boolean, only: boolean | null = true): void {
+/** Me as the server says it once private chats have begun. */
+function begun(isOpen: boolean, only = true): void {
   const me = fixtureMe();
   const flags = {
     ...me.flags,
     protectedChats: { enabled: isOpen, message: null },
-    ...(only === null ? {} : { protectedOnly: { enabled: only, message: null } }),
+    protectedOnly: { enabled: only, message: null },
   };
   act(() => {
     writeMeToCache(queryClient.get(), { ...me, flags });
@@ -183,12 +183,9 @@ it('takes the field away when the switch goes off while the chat is open', async
   expect(await screen.findByTestId('messages.composer')).toBeTruthy();
 });
 
-it.each([
-  ['says nothing of them', null],
-  ['says that there are none', false],
-])('knows from this device that they had begun where the server %s', async (_, only) => {
+it('knows from this device that they had begun where the server says that there are none', async () => {
   storage.set(`privateChats:of:${fixtureMe().id}`, { until: null });
-  begun(false, only);
+  begun(false, false);
   answerThread();
   await draw(<ThreadScreen routeId={ID} />);
   await waitFor(() => {

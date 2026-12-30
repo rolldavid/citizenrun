@@ -52,13 +52,12 @@ export type PrivateChats =
  */
 export type PrivateStanding = 'none' | 'open' | 'paused';
 
-type Flags = Partial<Me['flags']> & { protectedOnly?: Me['flags']['protectedChats'] };
-
 /** The server refused ordinary words in this session, so they have begun, whatever Me said before. */
 let hasRefused = false;
 
 export function privateStandingOf(me: Me): PrivateStanding {
-  const flags: Flags = me.flags;
+  // A server from before says neither.
+  const flags: Partial<Me['flags']> = me.flags;
   if (flags.protectedChats?.enabled === true) return 'open';
   // What the server does not say, or takes back, this device knows by its own note.
   const hasBegun = flags.protectedOnly?.enabled === true || isNoted(me.id);
