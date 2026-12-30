@@ -39,7 +39,7 @@ function freshStart(contacts: EmailContacts = NO_CONTACTS): ReturnType<typeof re
 describe('user emails', () => {
   it('says when private chats were started fresh, and what to do if it was somebody else', () => {
     const email = freshStart(FIXTURE_CONTACTS);
-    expect(email.subject).toBe('Your private chats were started fresh on another device');
+    expect(email.subject).toBe('Your private chats were started fresh');
     expect(email.text).toBe(
       [
         email.subject,

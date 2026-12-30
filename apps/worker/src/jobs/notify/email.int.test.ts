@@ -278,7 +278,7 @@ describe('J-notify.email', () => {
 
 describe('J-notify.email after a fresh start of private chats', () => {
   const freshStart = (userId: string) => ({ template: 'chats_fresh_start', userId }) as const;
-  const SUBJECT = 'Your private chats were started fresh on another device';
+  const SUBJECT = 'Your private chats were started fresh';
   // Everything a person can turn off is off.
   const ALL_OFF = {
     account_notice: { push: false, email: false },

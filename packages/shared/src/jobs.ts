@@ -692,7 +692,7 @@ export const JOB_PAYLOADS = {
         provider: z.enum(['email', 'apple', 'google']),
       })
       .strict(),
-    // Private chats began anew on another device, and those that were there are out (D-1208).
+    // Private chats began anew, and the devices that were there are out (D-1208).
     z.object({ template: z.literal('chats_fresh_start'), userId: Id }).strict(),
     z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
     z
