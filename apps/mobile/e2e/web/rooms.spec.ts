@@ -271,7 +271,7 @@ async function journey(browser: Browser): Promise<void> {
     await expect(bubble(b.page, question)).toBeVisible();
     await b.page.goto('/settings');
     await b.page.getByTestId(settings.logout).click();
-    await expect(b.page).toHaveURL(/\/explore$/u);
+    await expect(b.page).toHaveURL(/^https?:\/\/[^/]+\/$/u);
     await b.page.goto(`/sign-in?next=${roomPath}`);
     await signIn(b.page, c.email);
     // The address of the discussion is open to everybody who signs in; what was said there is not.
