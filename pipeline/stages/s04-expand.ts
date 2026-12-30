@@ -67,6 +67,7 @@ import {
   applyVerifiedBoardSizes,
   computeDistrictLineCoverage,
   loadVerifiedBoardSizes,
+  preserveStaggeredNextVoteAfterBoardSizes,
   verifiedBoardSizesForState,
 } from './expand/board-sizes.ts';
 import type { StateVerifiedBoardSizes, VerifiedBoardSizesFile } from './expand/board-sizes.ts';
@@ -1392,13 +1393,29 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           skippedInvalid: boardSized.skippedInvalid,
         });
       }
+      let boardSizedOfficeRefs = boardSized.officeRefs;
       if (boardSized.updatedSlugs.size > 0 && rules !== null) {
+        const preserved = preserveStaggeredNextVoteAfterBoardSizes({
+          state,
+          rules,
+          today: ctx.today,
+          beforeRefs: chartered.output.officeRefs,
+          afterRefs: boardSizedOfficeRefs,
+          updatedSlugs: boardSized.updatedSlugs,
+        });
+        boardSizedOfficeRefs = preserved.officeRefs;
+        if (preserved.preservedSlugs.size > 0) {
+          ctx.log.info('expand.board_size_preserved_staggered_next_vote', {
+            state,
+            preservedCount: preserved.preservedSlugs.size,
+          });
+        }
         const lostNextVotes = findLostNextVotesAfterBoardSizes({
           state,
           rules,
           today: ctx.today,
           beforeRefs: chartered.output.officeRefs,
-          afterRefs: boardSized.officeRefs,
+          afterRefs: boardSizedOfficeRefs,
           removedSlugs: boardSized.removedSlugs,
         });
         if (lostNextVotes.length > 0) {
@@ -1433,7 +1450,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           : {
               ...chartered.output,
               offices: boardSized.offices,
-              officeRefs: boardSized.officeRefs,
+              officeRefs: boardSizedOfficeRefs,
               officePowers: boardSized.officePowers,
               officePayYears:
                 boardSized.removed === 0

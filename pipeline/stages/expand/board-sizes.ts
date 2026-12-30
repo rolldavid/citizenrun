@@ -8,6 +8,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { StateRules } from '@citizenrun/rules';
 import {
   BOfficeSchema,
   FieldMetaRowSchema,
@@ -27,6 +28,7 @@ import type { OfficeEntry, StaggerGroup } from '../../templates/schema.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { resolveLocalNextVote } from './local-cycle-next-votes.ts';
 
 export const VerifiedBoardSourceSchema = z.strictObject({
   url: SafeUrlSchema,
@@ -1782,6 +1784,97 @@ export function applyVerifiedBoardSizes(
     skippedInvalid,
     arrangementWired,
     byDistrictBoundarySearch,
+  };
+}
+
+/**
+ * Preserves statutory next-vote dates when `applyVerifiedBoardSizes` graduates a multi-seat
+ * placeholder or unsized board and inherits or applies a `term_years` longer than its schedule's
+ * regular election interval without explicit per-seat stagger groups.
+ *
+ * Only updates refs in `updatedSlugs` where `seats > 1`, `stagger.length === 0`,
+ * `elected_in_part !== true`, `resolveLocalNextVote` returned a date before graduation and `null`
+ * after, and setting `elected_in_part: true` restores a statutory next vote date (keeping
+ * `seatsUp: null` without fabricating seat counts). Single-seat offices, non-staggered boards that
+ * already retain a next vote date, and broken schedules are left untouched so
+ * `findLostNextVotesAfterBoardSizes` continues to fail loudly on genuine regressions.
+ */
+export function preserveStaggeredNextVoteAfterBoardSizes(input: {
+  readonly state: string;
+  readonly rules: StateRules;
+  readonly today: string;
+  readonly beforeRefs: readonly OfficeRefRow[];
+  readonly afterRefs: readonly OfficeRefRow[];
+  readonly updatedSlugs: ReadonlySet<string>;
+}): {
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly preservedSlugs: ReadonlySet<string>;
+} {
+  if (input.updatedSlugs.size === 0) {
+    return { officeRefs: input.afterRefs, preservedSlugs: new Set<string>() };
+  }
+  const beforeBySlug = new Map(input.beforeRefs.map((ref) => [ref.slug, ref]));
+  const preservedSlugs = new Set<string>();
+  const nextRefs: OfficeRefRow[] = [];
+  for (const afterRef of input.afterRefs) {
+    if (
+      !input.updatedSlugs.has(afterRef.slug) ||
+      afterRef.seats <= 1 ||
+      afterRef.stagger.length > 0 ||
+      afterRef.elected_in_part === true
+    ) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    const beforeRef = beforeBySlug.get(afterRef.slug);
+    if (beforeRef === undefined) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    const beforeVote = resolveLocalNextVote({
+      ref: beforeRef,
+      state: input.state,
+      rules: input.rules,
+      today: input.today,
+    }).nextVoteDate;
+    if (beforeVote === null) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    const afterVote = resolveLocalNextVote({
+      ref: afterRef,
+      state: input.state,
+      rules: input.rules,
+      today: input.today,
+    }).nextVoteDate;
+    if (afterVote !== null) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    const parsed = OfficeRefRowSchema.safeParse({
+      ...afterRef,
+      elected_in_part: true as const,
+    });
+    if (!parsed.success) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    const restoredVote = resolveLocalNextVote({
+      ref: parsed.data,
+      state: input.state,
+      rules: input.rules,
+      today: input.today,
+    }).nextVoteDate;
+    if (restoredVote === null) {
+      nextRefs.push(afterRef);
+      continue;
+    }
+    preservedSlugs.add(afterRef.slug);
+    nextRefs.push(parsed.data);
+  }
+  return {
+    officeRefs: preservedSlugs.size === 0 ? input.afterRefs : nextRefs,
+    preservedSlugs,
   };
 }
 
