@@ -1,3 +1,4 @@
+import { BRAND } from '@citizenrun/shared';
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -88,6 +89,22 @@ describe('the landing in words', () => {
       expect(onPress).toHaveBeenCalledOnce();
     },
   );
+
+  it.each([360, 430, 820, 1440])('has all three ways on in its bar at %i', (width) => {
+    setViewport(width, 900);
+    renderWithProviders(<LandingScreenView vm={VM} />);
+    for (const [id, name, href] of [
+      ['landing.sign-in', 'Sign in', '/sign-in'],
+      ['landing.sign-up', 'Sign up', '/welcome'],
+      ['landing.nav-explore', 'Explore', '/explore'],
+    ] as const) {
+      const link = screen.getByRole('link', { name });
+      expect(link.getAttribute('data-testid')).toBe(id);
+      expect(link.getAttribute('href')).toBe(href);
+    }
+    // The name is said where the mark stands alone, too.
+    expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
+  });
 
   it('gets Explore ready when a press on one of them is near', () => {
     const onNearExplore = vi.fn();

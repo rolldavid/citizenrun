@@ -123,8 +123,9 @@ export function LandingHero({
       }}
     >
       <View style={[BAR, stage === null ? null : { minHeight: landingWide.header }]}>
+        {/* On a phone the three ways on take the row, so the mark stands without the name. */}
         <Lockup
-          form="full"
+          form={breakpoint === 'compact' ? 'mark' : 'full'}
           capHeight={stage === null ? size.wordmarkCap.appBar : landingWide.mark}
         />
         <View style={NAV}>
@@ -152,15 +153,13 @@ export function LandingHero({
                 href={vm.signInHref}
                 testID={LANDING_TEST_IDS.signIn}
               />
-              {breakpoint === 'compact' ? null : (
-                <Button
-                  variant="onHero"
-                  size="sm"
-                  label={t('landing:nav.signUp')}
-                  href={vm.signUpHref}
-                  testID={LANDING_TEST_IDS.signUp}
-                />
-              )}
+              <Button
+                variant="onHero"
+                size="sm"
+                label={t('landing:nav.signUp')}
+                href={vm.signUpHref}
+                testID={LANDING_TEST_IDS.signUp}
+              />
             </>
           )}
           <WayIn
