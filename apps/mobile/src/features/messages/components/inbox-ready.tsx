@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
-import { NudgeSlot } from '@/features/nudges';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
@@ -50,9 +49,6 @@ const HEAD: ViewStyle = { paddingTop: space.x3 };
 const HEAD_UNDER_TABS: ViewStyle = { paddingTop: space.x2 - TABS_OVERHANG };
 const UNDER_BANNER: ViewStyle = { paddingBottom: space.x3 };
 const REQUESTS_ROW: ViewStyle = { paddingBottom: space.x2 };
-// The nudge is a row card over the first chat, the row gap between them. The gap stands only
-// between what is drawn, so the stack keeps no height while there is no nudge.
-const OVER_ROWS: ViewStyle = { gap: space.x2 };
 const STALE: ViewStyle = { paddingTop: space.x2 };
 const END_ROOM: ViewStyle = { height: space.x6 };
 
@@ -209,13 +205,6 @@ function Loaded({
               />
             </View>
           )}
-          {chats.filter === 'all' ? (
-            <View style={[cell, OVER_ROWS]}>
-              <NudgeSlot slot="messages_inbox" eligible={true} />
-              {/* Stands for the first row: it takes no room, and the gap falls between the nudge and it. */}
-              <View />
-            </View>
-          ) : null}
         </>
       ) : null}
       {invitations === null ? null : (

@@ -108,7 +108,6 @@ export * from './repost-header';
 // The feed's chrome and the right column's modules: each file also exports the cap it draws to
 // for its own test; `@/ui` takes the components alone.
 export * from './new-posts-pill';
-export * from './get-app-card';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
 export { MediaGrid } from './media-grid';

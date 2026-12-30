@@ -1,5 +1,5 @@
 import type { GetAppBarViewModel } from '../../view-models/get-app-bar.types';
-import type { GetAppCardViewModel, NudgeViewModel } from '../../view-models/nudge.types';
+import type { NudgeViewModel } from '../../view-models/nudge.types';
 import type { PublicPageChrome, QrPopoverState } from '../../view-models/public-page.types';
 import type { NudgesSpecimen } from '../nudges-specimen-screen';
 
@@ -29,13 +29,14 @@ const qrOpen: QrPopoverState = {
 
 const BUTTON = 'Get the app';
 
-function nudge(
-  id: NonNullable<NudgeViewModel>['id'],
-  text: string,
-  qr: QrPopoverState = qrClosed,
-): NonNullable<NudgeViewModel> {
-  return { id, text, buttonLabel: BUTTON, onPress: noop, onDismiss: noop, qr };
-}
+const afterRun: NonNullable<NudgeViewModel> = {
+  id: 'after_run',
+  text: 'Get deadline alerts on your phone.',
+  buttonLabel: BUTTON,
+  onPress: noop,
+  onDismiss: noop,
+  qr: qrClosed,
+};
 
 function bar(overrides: Partial<GetAppBarViewModel> = {}): GetAppBarViewModel {
   return {
@@ -51,15 +52,6 @@ function bar(overrides: Partial<GetAppBarViewModel> = {}): GetAppBarViewModel {
   };
 }
 
-const card: GetAppCardViewModel = {
-  show: true,
-  text: 'Scan to get the app on your phone.',
-  buttonLabel: BUTTON,
-  onPress: noop,
-  onShown: noop,
-  qr: qrClosed,
-};
-
 const footer: PublicPageChrome = {
   signUpHref: '/sign-in?next=%2Foffice%2Fwren-county-clerk',
   onOpenInApp: noop,
@@ -67,32 +59,12 @@ const footer: PublicPageChrome = {
   onReady: noop,
 };
 
-const NOTHING: NudgesSpecimen = { bar: null, nudge: null, card: null, footer: null };
-
-const afterRun = nudge('after_run', 'Get deadline alerts on your phone.');
+const NOTHING: NudgesSpecimen = { bar: null, nudge: null, footer: null };
 
 export const nudgeAfterRun: NudgesSpecimen = { ...NOTHING, nudge: afterRun };
 
-export const nudgeAfterFollowOffice: NudgesSpecimen = {
-  ...NOTHING,
-  nudge: nudge('after_follow_office', 'Hear the moment someone files.'),
-};
-
-export const nudgeMessagesInbox: NudgesSpecimen = {
-  ...NOTHING,
-  nudge: nudge('messages_inbox', 'Get replies the moment they arrive.'),
-};
-
-export const nudgeActivityEmpty: NudgesSpecimen = {
-  ...NOTHING,
-  nudge: nudge('activity_empty', 'Turn on alerts in the app.'),
-};
-
 /** The public footer alone: "Open in app" before "Sign up". */
 export const nudgePublicPage: NudgesSpecimen = { ...NOTHING, footer };
-
-/** The get-the-app card alone, at the width of Home's right column. */
-export const nudgeRightRail: NudgesSpecimen = { ...NOTHING, card };
 
 /** The bar showing and an empty slot: while the bar shows, it holds the inline nudge. */
 export const nudgeHeldByBar: NudgesSpecimen = { ...NOTHING, bar: bar() };
@@ -101,10 +73,7 @@ export const nudgeHeldByBar: NudgesSpecimen = { ...NOTHING, bar: bar() };
 export const nudgeDismissed: NudgesSpecimen = NOTHING;
 
 /** A desktop browser after a press: the popover stands by the nudge's button. */
-export const nudgeQrOpen: NudgesSpecimen = {
-  ...NOTHING,
-  nudge: nudge('after_run', afterRun.text, qrOpen),
-};
+export const nudgeQrOpen: NudgesSpecimen = { ...NOTHING, nudge: { ...afterRun, qr: qrOpen } };
 
 /** A phone browser: the button follows a link, and no popover opens. */
 export const nudgePhoneBrowser: NudgesSpecimen = { ...NOTHING, nudge: afterRun };

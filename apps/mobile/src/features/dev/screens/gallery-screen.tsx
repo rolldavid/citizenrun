@@ -56,7 +56,6 @@ import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
 import { FollowButton } from '@/ui/components/follow-button';
 import { GetAppBar } from '@/ui/components/get-app-bar';
-import { GetAppCard } from '@/ui/components/get-app-card';
 import { Nudge } from '@/ui/components/nudge';
 import type { QrCodeProps } from '@/ui/components/qr-code';
 import { QrPopover } from '@/ui/components/qr-popover';
@@ -281,7 +280,6 @@ import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
-import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
 import * as nudgeFixtures from '@/ui/components/nudge.fixtures';
 import * as qrCodeFixtures from '@/ui/components/qr-code.fixtures';
 import * as qrPopoverFixtures from '@/ui/components/qr-popover.fixtures';
@@ -2659,7 +2657,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     StoreBadges,
     storeBadgesFixtures,
   ),
-  section('C-GetAppCard', 'get-app-card', 'wide', GetAppCard, getAppCardFixtures),
   // A banner runs from edge to edge of what holds it.
   section('C-Banner', 'banner', 'full', Banner, bannerFixtures),
   section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),

@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useFilingNow } from '@/lib/filing-clock';
-import { NudgeSlot } from '@/features/nudges';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FollowButton } from '@/ui/components/follow-button';
 import { List } from '@/ui/components/list';
@@ -47,9 +46,6 @@ const DAY_AFTER: ViewStyle = { paddingTop: space.x4 };
 // The first head keeps the room of the button beside it, so nothing moves as the button goes.
 const FIRST_DAY: ViewStyle = { minHeight: size.buttonSmall + space.x2, justifyContent: 'center' };
 const END_ROOM: ViewStyle = { height: space.x6 };
-// The empty state, then the nudge a section under it. The stack is laid out from the top and the
-// gap stands only between what is drawn, so the empty state keeps its place with or without one.
-const EMPTY: ViewStyle = { gap: space.x6 };
 
 function keyOf(item: Item): string {
   switch (item.kind) {
@@ -199,23 +195,17 @@ export function ActivityList({
           <View style={cell}>
             {title}
             <View style={TOP}>{notice}</View>
-            <View style={EMPTY}>
-              <EmptyState
-                kind="empty"
-                art="chair"
-                title={t('activity:empty.title')}
-                action={{
-                  label: t('activity:empty.action'),
-                  href: data.exploreHref,
-                  variant: 'primary',
-                  testID: 'activity.empty-explore',
-                }}
-              />
-              <NudgeSlot
-                slot="activity_empty"
-                eligible={data.pinned.length === 0 && data.days.length === 0}
-              />
-            </View>
+            <EmptyState
+              kind="empty"
+              art="chair"
+              title={t('activity:empty.title')}
+              action={{
+                label: t('activity:empty.action'),
+                href: data.exploreHref,
+                variant: 'primary',
+                testID: 'activity.empty-explore',
+              }}
+            />
           </View>
         }
         end={<View style={END_ROOM} />}

@@ -80,7 +80,6 @@ import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
-import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
@@ -484,7 +483,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'store-badges',
     states: Object.keys(storeBadgesFixtures.STATES),
   },
-  { id: 'C-GetAppCard', slug: 'get-app-card', states: Object.keys(getAppCardFixtures.STATES) },
   { id: 'C-Banner', slug: 'banner', states: Object.keys(bannerFixtures.STATES) },
   { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
   { id: 'C-SwipeRow', slug: 'swipe-row', states: Object.keys(swipeRowFixtures.STATES) },
@@ -871,7 +869,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-QrCode',
       'C-QrPopover',
       'C-StoreBadges (no artwork committed)',
-      'C-GetAppCard',
       'C-Banner',
       'C-HeldMedia',
       'C-SwipeRow',
