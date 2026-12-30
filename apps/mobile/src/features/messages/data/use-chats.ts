@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
+import { COUNTS_FRESH_MS } from '@/lib/realtime/chats-reads';
 import { holdLive } from '@/lib/realtime/live-session';
 import { liveKeys } from '@/lib/realtime/query-keys';
 
@@ -168,6 +169,7 @@ export function useChatsUnread(
     {
       queryKey: chatsKeys.unread(),
       queryFn: ({ signal }) => roomRequests.unread(signal),
+      staleTime: COUNTS_FRESH_MS,
       refetchInterval: ({ state }) => askAgainAfter(state),
       enabled: options.enabled ?? true,
       ...ASK_RULES,

@@ -16,6 +16,7 @@ import { liveKeys } from '@/lib/realtime/query-keys';
 import {
   refreshConversation,
   refreshConversationLists,
+  refreshCounts,
   refreshThread,
 } from '@/lib/realtime/refresh';
 
@@ -164,7 +165,9 @@ export function useConversationActions(conversationId: string | null): Conversat
         if (readsConversation) refreshConversation(client, id);
         if (readsLists) refreshConversationLists(client, id);
         changeChat(client, 'dm', id, { unread: false });
-        readCountsAgain(client);
+        markStale(client, liveKeys.unreadCounts());
+        // While the socket is open the mark's own event has the counts read.
+        if (!liveSocket.isOpen()) refreshCounts(client);
       },
     };
   }, [client, conversationId]);

@@ -18,7 +18,7 @@ import type {
 } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { refreshChats } from '@/lib/realtime/refresh';
+import { refreshChatsNow } from '@/lib/realtime/refresh';
 import { whenFree } from '@/lib/when-free';
 
 import { groupRequests } from './group-requests';
@@ -110,7 +110,7 @@ export function useGroupActions(): GroupActions {
     /** A room this person is in now, known before its screen opens. */
     const entered = (room: RoomView): RoomView => {
       client.setQueryData<RoomAccess>(roomKeys.access(room.id), () => ({ access: 'member', room }));
-      refreshChats(client);
+      refreshChatsNow(client);
       return room;
     };
     const dropInvitation = (invitationId: string): void => {
