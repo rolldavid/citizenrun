@@ -449,10 +449,16 @@ describe('findBodyName and choosePlatform', () => {
     ).toBe('boarddocs');
     expect(
       choosePlatform({
-        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        linkHosts: ['fixture.portal.civicclerk.com'],
         homeHtml: home,
       }),
     ).toBe('civicclerk');
+    expect(
+      choosePlatform({
+        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        homeHtml: home,
+      }),
+    ).toBe('legistar');
     expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
     expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
     expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');

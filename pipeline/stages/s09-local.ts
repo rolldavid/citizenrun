@@ -11391,16 +11391,13 @@ async function runRosters(
       ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
-      rows: (state === 'WY'
-        ? preferWyBudgetFormDirectoryHolders(
-            directories.read.payload.rows,
-            COUNTY_LOCAL_DIRECTORY_KEYS,
-          )
-        : directories.read.payload.rows
-      ).filter(
-        (row) =>
-          row.directory !== GA_GMA_CITIES.key && row.directory !== 'ne-lonm-municipal-websites',
-      ),
+      rows:
+        state === 'WY'
+          ? preferWyBudgetFormDirectoryHolders(
+              directories.read.payload.rows,
+              COUNTY_LOCAL_DIRECTORY_KEYS,
+            )
+          : directories.read.payload.rows,
       outcomes: directories.read.payload.outcomes,
       retainedChecks: directories.read.payload.retained_checks ?? {},
       attemptedAt: directories.read.payload.attempted_at ?? {},

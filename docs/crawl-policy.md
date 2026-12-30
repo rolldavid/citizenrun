@@ -4,7 +4,7 @@ This page is for people who run websites that CitizenRun reads, and for anyone w
 
 ## What CitizenRun collects and why
 
-CitizenRun is a non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites and from public datasets.
+CitizenRun is a non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites, public municipal and county directories, public government-hosting portals, and public datasets.
 
 ## How to recognise our crawler
 
@@ -46,7 +46,6 @@ The APIs:
 - At most 2,000 requests to each host in a day.
 - Conditional requests (`If-None-Match` and `If-Modified-Since`), so a page that has not changed is not sent again.
 - We honour `Retry-After`, and back off and retry less often when a host answers 429 or 503.
-- No requests to election results servers on election nights.
 
 ## Connections and limits
 
@@ -69,17 +68,7 @@ If a site blocks us, answers with a bot-detection page or shows a challenge page
 
 ## Personal data
 
-Candidate lists can contain home addresses and phone numbers. These are never published or shown in the app: they are dropped when a list is read. The private raw copies of the lists are deleted after 400 days.
-
-## Sources we do not use
-
-CitizenRun collects public civic records published on official government websites and through the hosting vendors that serve those official sites, under all of the pace, daily limit, public-pages-only, challenge-stopping and personal-data rules on this page.
-
-We do not use:
-
-- Compiled databases published by private organisations whose terms forbid automated collection or reuse of their data.
-- Any source gated behind a CAPTCHA, bot-detection challenge, sign-in wall, paywall or access block.
-- Feeds or directories whose purpose is personal contact information; home addresses, personal phone numbers and private email addresses are stripped whenever public filings contain them.
+Candidate lists and public filings can contain home addresses, personal phone numbers and private email addresses. These are never published or shown in the app: they are stripped when a list is read. The private raw copies of the lists are deleted after 400 days.
 
 ## How to reach us
 

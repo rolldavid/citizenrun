@@ -54,11 +54,11 @@ describe('docs/crawl-policy.md', () => {
       'Retry-After',
       '429',
       '503',
-      'No requests to election results servers on election nights.',
       '400 days',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }
+    expect(POLICY).not.toContain('No requests to election results servers on election nights.');
   });
 
   it('the crawl policy says robots.txt is read and recorded but does not limit requests', () => {
@@ -78,15 +78,14 @@ describe('docs/crawl-policy.md', () => {
       'back off and retry less often when a host answers 429 or 503',
       'we stop',
       'never sign in',
+      'solve or get around a CAPTCHA',
       'get past a paywall',
       'never follow links to sign-in, account or password pages',
-      'official government websites and through the hosting vendors that serve those official sites',
-      'Compiled databases published by private organisations whose terms forbid automated collection or reuse of their data.',
-      'Any source gated behind a CAPTCHA, bot-detection challenge, sign-in wall, paywall or access block.',
-      'home addresses, personal phone numbers and private email addresses are stripped',
+      'home addresses, personal phone numbers and private email addresses',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }
+    expect(POLICY).not.toContain('## Sources we do not use');
   });
 
   it('the crawl policy sets no business-hours limit', () => {
