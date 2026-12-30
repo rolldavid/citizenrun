@@ -45,7 +45,7 @@ async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
 }
 
 /** Two people who follow each other in nothing; `policy`: from whom the second takes messages. */
-async function two(policy: 'everyone' | 'followers' = 'everyone') {
+async function two(policy: 'everyone' | 'following' = 'everyone') {
   const ann = await TestPhone.ready(testApp);
   const ben = await TestPhone.ready(testApp, { dmPolicy: policy });
   return { ann, ben };
@@ -333,7 +333,7 @@ describe('a chat of two people', () => {
   });
 
   it('follows the rules of who may write to whom', async () => {
-    const { ann, ben } = await two('followers');
+    const { ann, ben } = await two('following');
     await refused(
       await ann.post('/protected-chats', ann.chatWith(ben).chat),
       'messages_not_allowed',

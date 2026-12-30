@@ -45,10 +45,21 @@ import type {
 const PageCursorSchema = z.strictObject({ after: z.uuid() });
 
 function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
-  const { id, rejoins, ...rest } = queue;
+  const { id: chat, kind, conversationId, roomId, period, epoch, head, ended, lists } = queue;
+  const { fetched, invitedAt, isRequest, rejoins } = queue;
   return {
-    chat: id,
-    ...rest,
+    chat,
+    kind,
+    conversationId,
+    roomId,
+    period,
+    epoch,
+    head,
+    ended,
+    fetched,
+    invitedAt,
+    isRequest,
+    lists,
     rejoins: rejoins.map((one) => ({ ...one, package: textOf(one.package) })),
   };
 }
