@@ -4433,6 +4433,7 @@
                   "unavailable",
                   "signature_invalid",
                   "unauthenticated",
+                  "session_closed",
                   "forbidden",
                   "origin_rejected",
                   "account_suspended",

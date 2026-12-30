@@ -65,6 +65,39 @@ async function chatting() {
   return { ann, ben, chat: chat.chat, conversationId: chat.conversationId, text, token };
 }
 
+/** Another phone of a person that asks to be let in, and what the first one says to it. */
+async function asking(ann: TestPhone) {
+  const tablet = await ann.another();
+  const [request, offer] = [randomUUID(), some()];
+  await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
+  const path = `/chat-devices/pairings/${request}`;
+  const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
+  const [own] = queues;
+  const answer = {
+    entry: ann.entry({
+      number: 2,
+      previous: hashOfText(ann.firstEntry().entry),
+      action: 'add',
+      device: tablet.device,
+      request,
+    }),
+    expected: 1,
+    answer: some(),
+    ownChange: {
+      period: 1,
+      epoch: 0,
+      change: some(),
+      removed: [],
+      invitation: ann.startOf([tablet]).invitation,
+      isRenewal: false,
+      sendNumber: 1,
+      // The number of before: the entry above moves it.
+      lists: own?.lists ?? 0,
+    },
+  };
+  return { tablet, path, offer, own, answer };
+}
+
 type Envelopes = {
   queues: { chat: string; head: number; envelopes: { place: number; bytes: string | null }[] }[];
 };
@@ -140,35 +173,8 @@ describe('devices', () => {
 
   it('come onto the list by a code, together with their place in the own chat', async () => {
     const ann = await TestPhone.ready(testApp);
-    const tablet = await ann.another();
-    const [request, offer] = [randomUUID(), some()];
-    await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
-    const path = `/chat-devices/pairings/${request}`;
+    const { tablet, path, offer, own, answer } = await asking(ann);
     expect(await ann.took(await ann.get(path))).toMatchObject({ offer, answer: null, place: null });
-    const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
-    const [own] = queues;
-    const answer = {
-      entry: ann.entry({
-        number: 2,
-        previous: hashOfText(ann.firstEntry().entry),
-        action: 'add',
-        device: tablet.device,
-        request,
-      }),
-      expected: 1,
-      answer: some(),
-      ownChange: {
-        period: 1,
-        epoch: 0,
-        change: some(),
-        removed: [],
-        invitation: ann.startOf([tablet]).invitation,
-        isRenewal: false,
-        sendNumber: 1,
-        // The number of before: the entry above moves it.
-        lists: own?.lists ?? 0,
-      },
-    };
     const late = { ...answer, ownChange: { ...answer.ownChange, lists: 0 } };
     await refused(await ann.post(path, late), 'list_changed');
     expect(await ann.took(await ann.post(path, answer))).toEqual({ place: 2 });
@@ -184,6 +190,23 @@ describe('devices', () => {
       queues: [{ chat: own?.chat, kind: 'own', epoch: 1, invitedAt: 2 }],
     });
     await refused(await ann.post(path, answer), 'not_found');
+  });
+
+  it('are signed out when they are taken off the list, and learn it', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { tablet, path, answer } = await asking(ann);
+    await ann.took(await ann.post(path, answer));
+    await tablet.took(await tablet.get('/chat-devices'));
+    const removed = ann.entry({
+      number: 3,
+      previous: hashOfText(answer.entry),
+      action: 'remove',
+      device: tablet.device,
+    });
+    const body = { entry: removed, expected: 2, device: null };
+    await ann.took(await ann.post('/chat-devices/entries', body));
+    await refused(await tablet.get('/chat-devices'), 'session_closed');
+    await ann.took(await ann.get('/chat-devices'));
   });
 
   it('are tied to a new session by a signature, once for each value', async () => {

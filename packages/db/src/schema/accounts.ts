@@ -205,6 +205,19 @@ export const sessions = pgTable(
   ],
 );
 
+/**
+ * The hash of the token of a session that was ended on purpose, until it would have run out
+ * (T-closed_sessions). It names no account and outlives a deleted one.
+ */
+export const closedSessions = pgTable(
+  'closed_sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+  },
+  (table) => [index('closed_sessions_expires').on(table.expiresAt)],
+);
+
 export type SessionRow = typeof sessions.$inferSelect;
 export type NewSessionRow = typeof sessions.$inferInsert;
 

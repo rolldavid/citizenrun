@@ -17,6 +17,7 @@ export const ErrorEnvelopeErrorCode = {
   unavailable: 'unavailable',
   signature_invalid: 'signature_invalid',
   unauthenticated: 'unauthenticated',
+  session_closed: 'session_closed',
   forbidden: 'forbidden',
   origin_rejected: 'origin_rejected',
   account_suspended: 'account_suspended',
