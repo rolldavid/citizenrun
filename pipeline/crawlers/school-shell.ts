@@ -3,7 +3,13 @@ import { load } from 'cheerio';
 import type { GoverningBodyRow, GoverningBodyRole } from '../crawl/registry-schema.ts';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
 import { bucketKeys, type DataBucket } from '../lib/bucket.ts';
-import { schoolAsset, schoolPageUrl } from '../lib/fetch/school-page.ts';
+import {
+  hasCurrentSchoolPageContent,
+  isDatedSchoolPagePath,
+  schoolAsset,
+  schoolPageUrl,
+} from '../lib/fetch/school-page.ts';
+import type { SchoolPageUrlOptions } from '../lib/fetch/school-page.ts';
 import { isSignInUrl } from '../crawl/bounds.ts';
 import { extractHtmlText } from './text-html.ts';
 import { textSha256 } from './text-store.ts';
@@ -24,8 +30,10 @@ export function approvedSchoolPage(
   url: string,
   prior: PageIndexRow | undefined,
   today: string,
+  urlOptions?: SchoolPageUrlOptions,
 ): prior is PageIndexRow {
-  if (!prior || !schoolPageUrl(url) || isSignInUrl(url) || isSignInUrl(body.site)) return false;
+  if (!prior || !schoolPageUrl(url, urlOptions) || isSignInUrl(url) || isSignInUrl(body.site))
+    return false;
   const target = new URL(url),
     site = new URL(body.site);
   return (
@@ -78,6 +86,7 @@ export function renderedSchoolPage(
   url: string,
   page: FetchedPage | null,
   html: string | null,
+  today?: string,
 ): boolean {
   if (
     !page ||
@@ -91,18 +100,45 @@ export function renderedSchoolPage(
     page.rawSha256 !== createHash('sha256').update(html).digest('hex')
   )
     return false;
-  return boardText(extractHtmlText(html));
+  const text = extractHtmlText(html);
+  if (!boardText(text)) return false;
+  if (
+    isDatedSchoolPagePath(url) &&
+    today !== undefined &&
+    !hasCurrentSchoolPageContent(text, today)
+  ) {
+    return false;
+  }
+  return true;
 }
 
-export function visibleSchoolPage(html: string, visible: string): boolean {
+export function visibleSchoolPage(
+  html: string,
+  visible: string,
+  opts?: { readonly url?: string; readonly today?: string },
+): boolean {
   const main = extractHtmlText(html);
   const compact = (v: string) => v.normalize('NFC').replace(/\s+/gu, ' ').trim();
-  return boardText(main) && compact(visible).includes(compact(main.replaceAll(' | ', ' ')));
+  if (!boardText(main) || !compact(visible).includes(compact(main.replaceAll(' | ', ' ')))) {
+    return false;
+  }
+  if (
+    opts?.url !== undefined &&
+    opts.today !== undefined &&
+    isDatedSchoolPagePath(opts.url) &&
+    !hasCurrentSchoolPageContent(main, opts.today)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function boardText(text: string) {
+  const hasBoardOrCommittee =
+    /\b(?:school board|school committee|board|boe)\b/i.test(text) &&
+    !/\b(?:sub-?committee|advisory committee)\b/i.test(text.replace(/\bschool committee\b/gi, ''));
   return (
-    /\b(?:school board|board|boe)\b/i.test(text) &&
-    /\b(?:members?|directors?|trustees?|president|chair|chairperson)\b/i.test(text)
+    hasBoardOrCommittee &&
+    /\b(?:members?|directors?|trustees?|president|chair|chairperson|vice chair)\b/i.test(text)
   );
 }

@@ -183,8 +183,12 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
-        # One, two and two directors are elected in turn each April, and no source gives a
-        # district's turn (D-993 item 1).
+        # One, two and two directors are elected in turn each April, and no statewide source gives
+        # every district's turn (D-993 item 1). Under RSMo 247.060 and 247.180.2, individual
+        # director subdistricts 1-5 are evaluated separately once bound by decree, JCEB odd-page
+        # printed cycles, or direct district filing notices (CR-40 / CR-45; see
+        # pipeline/sources/state-local-rosters/mo-pwsd-filings.ts). Landowner-only, private co-op,
+        # and unknown-electorate water bodies remain on hold and are never admitted here.
         elected_in_part:
           value: true
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'

@@ -943,3 +943,24 @@ export const ilCounty2027: FilingAdapter = {
   fetch: fetchIlCounty2027,
   parse: parseIlCounty2027,
 };
+
+export {
+  IL_GENERAL_2027_DATE,
+  IL_PRIMARY_2027_DATE,
+  classifyDeKalbAttachment,
+  parseDeKalbSpatialRequirements,
+  parseIlSectionedWriteInSheet,
+  parseIlSpecimenBallotChoices,
+  trackIlAttachmentEdition,
+  validateSequentialSigPair,
+  type DeKalbAttachmentClassification,
+  type DeKalbRequirementCategory,
+  type DeKalbRequirementRow,
+  type IlAttachmentEditionRecord,
+  type IlBallotChoiceRef,
+  type IlEmptyWriteInSection,
+  type IlQuarantinedDateSection,
+  type IlSectionedWriteInParseResult,
+  type PdfGlyphToken,
+  type SequentialPairValidation,
+} from './attachments.ts';

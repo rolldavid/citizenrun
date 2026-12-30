@@ -5242,6 +5242,7 @@ export type MnTownshipFilingNoticeInput = {
   readonly noticeId?: string | null;
   readonly newspaper?: string | null;
   readonly countyHint?: string | null;
+  readonly townshipHint?: string | null;
   readonly publishedDate?: IsoDate | null;
   readonly text: string;
   readonly sourceUrl?: string | null;
@@ -5259,6 +5260,8 @@ export type MnTownshipSeatConflict = {
   readonly details: string;
 };
 
+export type MnTownshipCanvassOrder = 'immediate' | 'before_annual_meeting' | 'after_annual_meeting';
+
 export type MnTownshipFilingNotice = {
   readonly townshipName: string;
   readonly county: string | null;
@@ -5267,12 +5270,21 @@ export type MnTownshipFilingNotice = {
   /** Statutory second Tuesday in March for `targetElectionYear` (Minn. Stat. § 205.075, subd. 1). */
   readonly statutoryElectionDate: IsoDate;
   readonly filingOpenDate: IsoDate | null;
+  readonly filingOpenTime24?: string | null;
   readonly filingCloseDate: IsoDate | null;
+  readonly filingCloseTime24?: string | null;
+  readonly withdrawalDeadlineDate?: IsoDate | null;
+  readonly withdrawalDeadlineTime24?: string | null;
+  readonly filingFeeUsd?: number | null;
+  readonly weatherContingencyDate?: IsoDate | null;
+  readonly canvassOrder?: MnTownshipCanvassOrder | null;
   /** Statutory filing open date, 70 days prior (Minn. Stat. § 205.13, subd. 1a). */
   readonly statutoryFilingOpenDate: IsoDate;
   /** Statutory filing close date, 56 days prior (Minn. Stat. § 205.13, subd. 1a). */
   readonly statutoryFilingCloseDate: IsoDate;
+  readonly hasPrintedDates?: boolean;
   readonly printedDatesMatchStatute: boolean;
+  readonly dateHoldReasons?: readonly string[];
   readonly seats: readonly MnTownshipSeatUp[];
   /** Sanitized institutional filing place (`Town Clerk`, `Town Hall`, `County Auditor`) — never a home address. */
   readonly placeToFile: string | null;
@@ -5405,7 +5417,7 @@ const MN_NON_ELECTION_RE =
   /\b(?:mortgage\s+foreclosure|notice\s+of\s+mortgage|sheriff['’]?s\s+sale|deed\s+of\s+trust|probate\s+court|letters\s+testamentary|estate\s+of|sealed\s+bids?|advertisement\s+for\s+bids?)\b/iu;
 
 const MN_TOWNSHIP_FILING_SIGNAL_RE =
-  /\b(?:aff?i[cd]avits?\s+of\s+candidacy|annual\s+filing|filing\s+(?:notice|for\s+town(?:ship)?\s+offic(?:e|ers?)|period|dates?)|notice\s+of\s+filing|town(?:ship)?\s+election|candidate\s+affidavits?)\b/iu;
+  /\b(?:aff?i[cd]avits?\s+of\s+candidacy|annual\s+filing|filing\s+(?:notice|for\s+(?:town(?:ship)?\s+)?offic(?:e|ers?)|period|dates?)|notice\s+of\s+(?:filing|expiration\s+of\s+office)|expiration\s+of\s+(?:town(?:ship)?\s+)?offices?|candidacy\s+for\s+town|offices?\s+to\s+be\s+elected|town(?:ship)?\s+election|candidate\s+affidavits?)\b/iu;
 
 const MN_HOME_PII_RE =
   /\bat\s+(?:the\s+)?(?:(?:town|township)\s+)?(?:clerk['’]s|her|his)\s+home(?:(?!(?:,\s*)?\b(?:from|between|starting|beginning|opening|for\s+the\s+following|filing\s+period)\b)[^.;\n]){0,90}/giu;
@@ -5434,6 +5446,9 @@ const MN_TOWNSHIP_PREFIX_STOP: ReadonlySet<string> = new Set([
   'PUBLIC',
   'LEGAL',
   'CLERK',
+  'OFFICE',
+  'OFFICES',
+  'EXPIRATION',
   'BE',
   'ELECTED',
   'FOLLOWING',
@@ -5535,6 +5550,81 @@ function extractMnTownshipName(text: string): string | null {
   return null;
 }
 
+const MN_WEEKDAY_TO_NUM: Readonly<Record<string, number>> = {
+  sunday: 0,
+  sun: 0,
+  monday: 1,
+  mon: 1,
+  tuesday: 2,
+  tue: 2,
+  tues: 2,
+  wednesday: 3,
+  wed: 3,
+  thursday: 4,
+  thu: 4,
+  thur: 4,
+  thurs: 4,
+  friday: 5,
+  fri: 5,
+  saturday: 6,
+  sat: 6,
+};
+
+function parseMnClockTime24(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/\s+/gu, ' ').trim().toLowerCase();
+  if (cleaned === 'noon' || cleaned === '12 noon') return '12:00';
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)$/u.exec(cleaned);
+  if (!m?.[1] || !m[3]) return null;
+  let hour = Number(m[1]);
+  const minute = m[2] ? Number(m[2]) : 0;
+  if (!Number.isInteger(hour) || hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+  const isPm = m[3].startsWith('p');
+  if (isPm && hour < 12) hour += 12;
+  if (!isPm && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+function hasWeekdayCalendarMismatch(
+  weekdayToken: string | undefined,
+  isoDate: IsoDate | null,
+): boolean {
+  if (!weekdayToken || !isoDate) return false;
+  const expected = MN_WEEKDAY_TO_NUM[weekdayToken.replace(/[.,\s]+/gu, '').toLowerCase()];
+  if (expected === undefined) return false;
+  const ms = Date.parse(`${isoDate}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return false;
+  return new Date(ms).getUTCDay() !== expected;
+}
+
+/**
+ * Isolates the local township filing/election block from whole municipal webpages so unrelated
+ * board meeting calendars or federal/congressional special-election blocks (e.g., Cokato's
+ * January 4 board meeting / federal special election or Homer's March 9 board calendar) do not
+ * pollute township election dates or open-seat extraction.
+ */
+export function isolateMnTownshipNoticeBlock(rawText: string): string {
+  const blocks = rawText
+    .split(/\r?\n\s*\r?\n/u)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  if (blocks.length <= 1) return rawText;
+
+  const isUnrelatedBlock = (b: string): boolean => {
+    const hasTownFilingSignal =
+      /\b(?:aff?i[cd]avits?\s+of\s+candidacy|notice\s+of\s+(?:filing|expiration)|filing\s+(?:period|for\s+(?:town(?:ship)?\s+)?office|opens?|closes?)|town(?:ship)?\s+(?:general\s+)?election|annual\s+town(?:ship)?\s+election|board\s+of\s+canvass|supervisor|treasurer|clerk\s*\/\s*treasurer)\b/iu.test(
+        b,
+      );
+    if (hasTownFilingSignal) return false;
+    return /\b(?:federal\s+special|congressional|u\.?s\.?\s+(?:house|senate|representative)|regular\s+board\s+meeting|monthly\s+board\s+meeting|town\s+board\s+meets|board\s+meeting\s+(?:calendar|schedule)|transfer\s+station|minutes\s+archive)\b/iu.test(
+      b,
+    );
+  };
+
+  const kept = blocks.filter((b) => !isUnrelatedBlock(b));
+  return kept.length > 0 ? kept.join('\n\n') : rawText;
+}
+
 function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
   const seats: MnTownshipSeatUp[] = [];
   const seen = new Set<string>();
@@ -5545,75 +5635,200 @@ function extractMnTownshipSeats(text: string): readonly MnTownshipSeatUp[] {
     seats.push(seat);
   };
 
-  const seatRe =
-    /\b(?:(?<count>one|two|three|[1-3])\s*(?:\(\s*\d\s*\)\s*)?)?(?:town(?:ship)?\s+)?(?<role>clerk\s*[/-]\s*treasurer|supervisors?|treasurer|clerk)\b(?:\s*[,:\-–—]?\s*(?:(?<explicitSeat>seat|position|pos\.?)\s*#?\s*)?(?:["'“”‘’]\s*(?<labelQ>[A-E]|[1-5])\s*["'“”‘’]|\(\s*(?<labelP>[A-E]|[1-5])\s*\)|(?<label>[A-E]|[1-5])\b(?!\s*(?:one|two|three|four|five|six|\d)\s*[-\s]*year\b)))?(?:[^.;\n]{0,55}?(?:\(\s*)?(?<term>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?[-\s]*year\s*(?<unexp>unexpired\s+|short\s+|remaining\s+|partial\s+)?term|\(\s*(?<termParen>[1-6])\s*[-\s]*year\s*(?<unexpParen>unexpired\s+|short\s+)?term\s*\))?/giu;
+  // Strip narrative board-composition sentences (e.g., "The town board consists of three supervisors")
+  // so they never inflate advertised openings (such as Palmer Township's 1 opening).
+  const withoutComposition = text
+    .replace(
+      /\b(?:the\s+)?(?:town(?:ship)?\s+)?board\s+(?:consists\s+of|is\s+composed\s+of|has)\s+(?:three|five|3|5)\s+supervisors?\b[^.;\n]*/giu,
+      ' ',
+    )
+    .replace(/\b(?:three|five)[-\s]+member\s+(?:town(?:ship)?\s+)?board\b/giu, ' ');
 
-  for (const m of text.matchAll(seatRe)) {
-    const rawRole = (m.groups?.['role'] ?? '').toLowerCase();
-    const idx = m.index;
-    const before = text.slice(Math.max(0, idx - 42), idx).toLowerCase();
-    // Skip filing-place mentions like "filed with the Town Clerk" or "at the Clerk's office".
+  // Split into role-bounded clauses so a term length on Treasurer (e.g. "2-year term") can NEVER
+  // bleed onto the preceding Supervisor (Glenwood / Moose Lake bug) and combined "Clerk/Treasurer"
+  // stays a single contest (Isle Harbor).
+  const clauses = withoutComposition
+    .split(
+      /\r?\n|[;•·|]|(?<=\.)\s+(?=[A-Z0-9])|\b(?:and\s+)(?=(?:one|two|three|[1-3])(?:\s*\(\s*\d\s*\))?\s+(?:town(?:ship)?\s+)?(?:clerk\s*(?:\/|-|and|&)\s*treasurer|supervisors?|treasurer|clerk)\b)|,\s*(?=(?:one|two|three|[1-3])(?:\s*\(\s*\d\s*\))?\s+(?:town(?:ship)?\s+)?(?:clerk\s*(?:\/|-|and|&)\s*treasurer|supervisors?|treasurer|clerk)\b)/giu,
+    )
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  const seatRe =
+    /\b(?:(?<count>one|two|three|[1-3])\s*(?:\(\s*\d\s*\)\s*)?)?(?:town(?:ship)?\s+)?(?<role>clerk\s*(?:\/|-|&|\band\b)\s*treasurer|supervisors?|treasurer|clerk)\b(?:\s*[,:\-–—]?\s*(?:(?<explicitSeat>seat|position|pos\.?|office)\s*#?\s*)?(?:["'“”‘’]\s*(?<labelQ>[A-E]|[1-5])\s*["'“”‘’]|\(\s*(?<labelP>[A-E]|[1-5])\s*\)|(?<labelExplicit>[A-E]|[1-5])\b(?!\s*(?:[-\s]*(?:years?|yrs?)\b|\(\s*\d\s*\)\s*[-\s]*years?\b))))?/giu;
+
+  const termForwardRe =
+    /(?:\(\s*)?(?<term>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?[-\s]*years?\s*(?<unexp>unexpired\s+|short\s+|remaining\s+|partial\s+)?(?:term\b)?|\bterm\s+of\s+(?<termOf>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?years?\b|\b(?<unexpOnly>unexpired|short|remaining|partial)\s+term(?:\s+(?:of\s+(?<termUnexp>one|two|three|four|five|six|[1-6])\s*(?:\(\s*\d\s*\)\s*)?years?|(?:ending|through|to)\s+[A-Za-z]+\s+20\d{2}))?/iu;
+
+  const nextOfficeRe =
+    /\b(?:clerk\s*(?:\/|-|&|\band\b)\s*treasurer|supervisors?|treasurer|clerk)\b/iu;
+
+  for (const clause of clauses) {
+    // Skip non-filing clauses mentioning current board contacts or election judges.
     if (
-      /clerk/u.test(rawRole) &&
-      !/clerk\s*[/-]\s*treasurer/u.test(rawRole) &&
-      /\b(?:with\s+(?:the\s+)?(?:town(?:ship)?\s+)?|office\s+of\s+(?:the\s+)?|contact\s+(?:the\s+)?|at\s+(?:the\s+)?|to\s+(?:the\s+)?)$/u.test(
-        before,
+      /\b(?:board\s+members?\s+are|current\s+(?:officers|board)|contact\s+the\s+(?:town\s+)?clerk)\b/iu.test(
+        clause,
       )
     ) {
       continue;
     }
-    const after = text.slice(idx, idx + m[0].length + 24).toLowerCase();
-    if (/clerk/u.test(rawRole) && /^clerk['’]s\s+(?:home|office)/u.test(after)) {
-      continue;
+
+    for (const m of clause.matchAll(seatRe)) {
+      const rawRole = (m.groups?.['role'] ?? '').toLowerCase();
+      const idx = m.index;
+      const before = clause.slice(Math.max(0, idx - 48), idx).toLowerCase();
+      const afterFull = clause.slice(idx + m[0].length);
+
+      // Skip filing-place mentions like "filed with the Town Clerk" or "at the Clerk's office".
+      if (
+        /clerk/u.test(rawRole) &&
+        !/clerk\s*(?:\/|-|&|\band\b)\s*treasurer/u.test(rawRole) &&
+        /\b(?:with\s+(?:the\s+)?(?:town(?:ship)?\s+)?|office\s+of\s+(?:the\s+)?|contact\s+(?:the\s+)?|at\s+(?:the\s+)?|to\s+(?:the\s+)?|call\s+(?:the\s+)?|from\s+(?:the\s+)?)$/u.test(
+          before,
+        )
+      ) {
+        continue;
+      }
+      const afterRole = clause.slice(idx, idx + m[0].length + 24).toLowerCase();
+      if (/clerk/u.test(rawRole) && /^clerk['’]s\s+(?:home|office|phone|email)/u.test(afterRole)) {
+        continue;
+      }
+      if (/\b(?:deputy|assistant|appointed)\s*$/u.test(before)) {
+        continue;
+      }
+
+      // Bound the term scan strictly BEFORE any subsequent office keyword in the same clause!
+      const nextOfficeHit = nextOfficeRe.exec(afterFull);
+      const localTail =
+        nextOfficeHit !== null ? afterFull.slice(0, nextOfficeHit.index) : afterFull.slice(0, 75);
+      // Also check a short preceding modifier like "3-year Supervisor" or "one-year partial Supervisor"
+      const termMatch = termForwardRe.exec(localTail) ?? termForwardRe.exec(before.slice(-30));
+
+      const rawCount = m.groups?.['count']?.toLowerCase();
+      const seatCount = rawCount ? (WORD_TO_SMALL_INT[rawCount] ?? Number(rawCount)) : 1;
+      const rawTerm = (
+        termMatch?.groups?.['term'] ??
+        termMatch?.groups?.['termOf'] ??
+        termMatch?.groups?.['termUnexp']
+      )?.toLowerCase();
+      const termYears = rawTerm ? (WORD_TO_SMALL_INT[rawTerm] ?? Number(rawTerm)) : null;
+      const hasExplicitUnexpired = Boolean(
+        termMatch?.groups?.['unexp'] || termMatch?.groups?.['unexpOnly'],
+      );
+
+      const hasExplicitSeatToken = m.groups?.['explicitSeat'] !== undefined;
+      const rawBareLabel = m.groups?.['labelExplicit'];
+      // Only accept a bare numeric label when explicitly introduced by Seat/Position/Pos. (or
+      // quoted/parenthesized), NEVER from an adjacent "3-year" / "2 year" duration!
+      const rawLabel =
+        m.groups?.['labelQ'] ??
+        m.groups?.['labelP'] ??
+        (rawBareLabel !== undefined && (hasExplicitSeatToken || /^[A-E]$/u.test(rawBareLabel))
+          ? rawBareLabel
+          : undefined);
+
+      // Avoid matching generic prose like "Clerk or Treasurer" without a seat/term/count/context qualifier.
+      if (
+        termYears === null &&
+        !hasExplicitUnexpired &&
+        rawCount === undefined &&
+        rawLabel === undefined &&
+        !/\b(?:positions?\s+of|offices?\s+(?:of|open\s+are|to\s+be\s+elected)|elect(?:ing|ed)?\s+(?:a\s+)?)\b/iu.test(
+          before,
+        ) &&
+        !/\b(?:to\s+be\s+elected|for\s+election|is\s+open|up\s+for\s+election)\b/iu.test(localTail)
+      ) {
+        continue;
+      }
+
+      let office: MnTownshipSeatOffice;
+      if (/clerk\s*(?:\/|-|&|\band\b)\s*treasurer/u.test(rawRole)) office = 'Clerk-Treasurer';
+      else if (/supervisor/u.test(rawRole)) office = 'Supervisor';
+      else if (/treasurer/u.test(rawRole)) office = 'Treasurer';
+      else office = 'Clerk';
+
+      // Under Minn. Stat. § 367.03, regular March town terms are 3 years for Supervisor and 2 years
+      // for Clerk/Treasurer (so a 1- or 2-year Supervisor term or 1-year Clerk/Treasurer term is a short term).
+      const isShortTerm =
+        hasExplicitUnexpired ||
+        (office === 'Supervisor' && termYears !== null && termYears < 3) ||
+        (office !== 'Supervisor' && termYears !== null && termYears < 2);
+
+      const seatLabel = rawLabel !== undefined ? `Seat ${rawLabel.toUpperCase()}` : null;
+      addSeat({
+        office,
+        seatCount: Number.isInteger(seatCount) && seatCount >= 1 ? seatCount : 1,
+        seatLabel,
+        termYears: termYears !== null && Number.isInteger(termYears) ? termYears : null,
+        isShortTerm,
+      });
     }
-
-    const rawCount = m.groups?.['count']?.toLowerCase();
-    const seatCount = rawCount ? (WORD_TO_SMALL_INT[rawCount] ?? Number(rawCount)) : 1;
-    const rawTerm = (m.groups?.['term'] ?? m.groups?.['termParen'])?.toLowerCase();
-    const termYears = rawTerm ? (WORD_TO_SMALL_INT[rawTerm] ?? Number(rawTerm)) : null;
-    const hasExplicitUnexpired = Boolean(m.groups?.['unexp'] || m.groups?.['unexpParen']);
-    const rawBareLabel = m.groups?.['label'];
-    const rawLabel =
-      m.groups?.['labelQ'] ??
-      m.groups?.['labelP'] ??
-      (rawBareLabel !== undefined &&
-      (m.groups?.['explicitSeat'] !== undefined || /^[A-E1-5]$/u.test(rawBareLabel))
-        ? rawBareLabel
-        : undefined);
-    // Avoid matching generic prose like "Clerk or Treasurer" without a seat/term qualifier unless preceded by count or "positions of".
-    if (
-      termYears === null &&
-      rawCount === undefined &&
-      rawLabel === undefined &&
-      !/\b(?:positions?\s+of|offices?\s+(?:of|open\s+are))\b/iu.test(before)
-    ) {
-      continue;
-    }
-
-    let office: MnTownshipSeatOffice;
-    if (/clerk\s*[/-]\s*treasurer/u.test(rawRole)) office = 'Clerk-Treasurer';
-    else if (/supervisor/u.test(rawRole)) office = 'Supervisor';
-    else if (/treasurer/u.test(rawRole)) office = 'Treasurer';
-    else office = 'Clerk';
-
-    // Under Minn. Stat. § 367.03, regular March town terms are 3 years for Supervisor and 2 years
-    // for Clerk/Treasurer (so a 1- or 2-year Supervisor term or 1-year Clerk/Treasurer term is a short term).
-    const isShortTerm =
-      hasExplicitUnexpired ||
-      (office === 'Supervisor' && termYears !== null && termYears < 3) ||
-      (office !== 'Supervisor' && termYears !== null && termYears < 2);
-
-    const seatLabel = rawLabel !== undefined ? `Seat ${rawLabel.toUpperCase()}` : null;
-    addSeat({
-      office,
-      seatCount: Number.isInteger(seatCount) && seatCount >= 1 ? seatCount : 1,
-      seatLabel,
-      termYears: termYears !== null && Number.isInteger(termYears) ? termYears : null,
-      isShortTerm,
-    });
   }
 
   return seats;
+}
+
+function extractMnWithdrawalDeadline(text: string): {
+  readonly withdrawalDeadlineDate: IsoDate | null;
+  readonly withdrawalDeadlineTime24: string | null;
+} {
+  const dateTok = '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*20\\d{2})';
+  const timeTok = '(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)|noon)';
+  const patterns = [
+    new RegExp(
+      `\\b(?:withdraw(?:al|s|n)?|last\\s+day\\s+to\\s+withdraw)[^.;\\n]{0,80}?\\b(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${dateTok}(?:[^.;\\n]{0,35}?(?:at|by|until)\\s+${timeTok})?`,
+      'iu',
+    ),
+    new RegExp(
+      `\\b(?:withdraw(?:al|s|n)?|last\\s+day\\s+to\\s+withdraw)[^.;\\n]{0,60}?(?:at|by|until)\\s+${timeTok}[^.;\\n]{0,30}?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${dateTok}`,
+      'iu',
+    ),
+  ];
+
+  const m1 = patterns[0]?.exec(text);
+  if (m1?.[1]) {
+    return {
+      withdrawalDeadlineDate: parseNoticeMonthDayYear(m1[1]),
+      withdrawalDeadlineTime24: parseMnClockTime24(m1[2]),
+    };
+  }
+  const m2 = patterns[1]?.exec(text);
+  if (m2?.[2]) {
+    return {
+      withdrawalDeadlineDate: parseNoticeMonthDayYear(m2[2]),
+      withdrawalDeadlineTime24: parseMnClockTime24(m2[1]),
+    };
+  }
+  return { withdrawalDeadlineDate: null, withdrawalDeadlineTime24: null };
+}
+
+function extractMnCanvassOrder(text: string): MnTownshipCanvassOrder | null {
+  if (
+    /\bcanvass(?:es|ing)?\s+(?:immediately|right\s+after\s+(?:the\s+)?(?:polls|tally))\b/iu.test(
+      text,
+    ) ||
+    /\bimmediate\s+canvass\b/iu.test(text)
+  ) {
+    return 'immediate';
+  }
+  if (/\bcanvass[^.;\n]{0,60}?\bbefore\s+(?:the\s+)?annual\s+(?:town\s+)?meeting\b/iu.test(text)) {
+    return 'before_annual_meeting';
+  }
+  if (/\bcanvass[^.;\n]{0,60}?\bafter\s+(?:the\s+)?annual\s+(?:town\s+)?meeting\b/iu.test(text)) {
+    return 'after_annual_meeting';
+  }
+  return null;
+}
+
+function extractMnFilingFeeUsd(text: string): number | null {
+  const m =
+    /\b(?:filing\s+fee|fee\s+(?:for\s+filing|of|is))\s*(?:is|of|:)?\s*\$\s*(\d+(?:\.\d{2})?)\b|\$\s*(\d+(?:\.\d{2})?)\s*(?:filing\s+fee|non-?refundable\s+fee)\b/iu.exec(
+      text,
+    );
+  const raw = m?.[1] ?? m?.[2];
+  if (!raw) return null;
+  const val = Number(raw);
+  return Number.isFinite(val) ? val : null;
 }
 
 function extractMnPlaceToFile(text: string): {
@@ -5659,7 +5874,8 @@ export function extractMnTownshipFilingNotice(
   const statutoryElectionDate = mnTownshipMarchElectionDate(targetYear);
   const statutoryWindow = mnTownshipMarchFilingWindow(statutoryElectionDate);
 
-  const scrubbed = stripNoticePii(input.text);
+  const isolatedRaw = isolateMnTownshipNoticeBlock(input.text);
+  const scrubbed = stripNoticePii(isolatedRaw);
   let homeStripped = 0;
   const withoutHome = scrubbed.cleaned.replace(MN_HOME_PII_RE, () => {
     homeStripped += 1;
@@ -5672,46 +5888,93 @@ export function extractMnTownshipFilingNotice(
     return null;
   }
 
-  const townshipName = extractMnTownshipName(cleaned);
+  const hintedTownship =
+    input.townshipHint && normalizeMnTownshipName(input.townshipHint).length >= 2
+      ? `${toTitleCase(normalizeMnTownshipName(input.townshipHint))} Township`
+      : null;
+  const townshipName = extractMnTownshipName(cleaned) ?? hintedTownship;
   if (townshipName === null) {
     return null;
   }
 
-  // Election date check: reject stale prior-year notices AND reject future-cycle notices from
-  // entering target-year output unless the caller explicitly requests future-cycle routing.
+  const dateHoldReasons: string[] = [];
+
+  // Filing open & close dates (covers "opens/starts/beginning/from/between ... through/thru/to/until/and ending/and continues through ...")
+  const timeCap =
+    '(?:(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|am|pm)|noon),?\\s*(?:on\\s+)?)?';
+  const weekdayCap = '(?:((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day),?\\s+)?';
+  const dateTok = '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*20\\d{2})';
+  const rangeRe = new RegExp(
+    `\\b(?:filing(?:\\s+(?:opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|runs?|is|from|period(?:\\s+(?:is|runs?|from))?))?|from|opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|starting(?:\\s+(?:at|on))?|beginning(?:\\s+(?:at|on))?|are|between)\\s+${timeCap}${weekdayCap}${dateTok}(?:\\s+(?:at\\s+)?(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|am|pm)))?\\s*,?\\s*(?:and\\s+(?:runs?\\s+through|continues?\\s+through|ends?(?:\\s+(?:at|on))?|ending(?:\\s+(?:at|on))?|closes?(?:\\s+(?:at|on))?)|through|thru|to|until|and|[-–—])\\s*(?:(?:at|on)\\s+)?${timeCap}(?:on\\s+)?${weekdayCap}${dateTok}(?:\\s+(?:at\\s+)?(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|am|pm)))?\\b`,
+    'iu',
+  );
+  const rangeMatch = rangeRe.exec(cleaned);
+  let filingOpenDate = parseNoticeMonthDayYear(rangeMatch?.[3]);
+  let filingCloseDate = parseNoticeMonthDayYear(rangeMatch?.[7]);
+  const filingOpenTime24 = parseMnClockTime24(rangeMatch?.[1] ?? rangeMatch?.[4]);
+  const filingCloseTime24 = parseMnClockTime24(rangeMatch?.[5] ?? rangeMatch?.[8]);
+
+  // Check weekday-vs-calendar conflict on printed open/close dates (e.g. Rock Dell "Tuesday, January 13, 2027" where Jan 13 is Wednesday).
+  if (hasWeekdayCalendarMismatch(rangeMatch?.[2], filingOpenDate)) {
+    dateHoldReasons.push(
+      `filing_open_weekday_mismatch:${rangeMatch?.[2] ?? ''}:${filingOpenDate ?? ''}`,
+    );
+    filingOpenDate = null;
+  }
+  if (hasWeekdayCalendarMismatch(rangeMatch?.[6], filingCloseDate)) {
+    dateHoldReasons.push(
+      `filing_close_weekday_mismatch:${rangeMatch?.[6] ?? ''}:${filingCloseDate ?? ''}`,
+    );
+    filingCloseDate = null;
+  }
+
+  // Election date check: extract local township election date (avoiding unrelated board meetings).
   const elecMatch =
-    /\b(?:for\s+the\s+|at\s+the\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2}),?\s+(?:[A-Za-z'.-]+\s+){0,4}(?:town(?:ship)?\s+)?election\b/iu.exec(
+    /\b(?:for\s+the\s+|at\s+the\s+)?(?:((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day),?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2}),?\s+(?:[A-Za-z'.-]+\s+){0,4}(?:town(?:ship)?\s+)?election\b/iu.exec(
       cleaned,
     ) ??
-    /\b(?:town(?:ship)?\s+election|general\s+election|election\s+of\s+town\s+officers|the\s+election)\b[^.;]{0,120}?\b(?:will\s+be\s+held|to\s+be\s+held|be\s+held|held|on)\b[^.;]{0,60}?\b(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2})\b/iu.exec(
+    /\b(?:town(?:ship)?\s+election|general\s+election|election\s+of\s+town\s+officers|annual\s+town(?:ship)?\s+election|the\s+election)\b[^.;]{0,120}?\b(?:will\s+be\s+held|to\s+be\s+held|be\s+held|held|on)\b[^.;]{0,60}?\b(?:((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day),?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2})\b/iu.exec(
       cleaned,
     );
-  const electionDate = parseNoticeMonthDayYear(elecMatch?.[1]);
+  let electionDate = parseNoticeMonthDayYear(elecMatch?.[2]);
+  if (hasWeekdayCalendarMismatch(elecMatch?.[1], electionDate)) {
+    dateHoldReasons.push(`election_weekday_mismatch:${elecMatch?.[1] ?? ''}:${electionDate ?? ''}`);
+    electionDate = null;
+  }
+
+  const hasTargetYearFiling =
+    (filingCloseDate !== null && Number(filingCloseDate.slice(0, 4)) === targetYear) ||
+    (filingOpenDate !== null &&
+      Number(filingOpenDate.slice(0, 4)) >= targetYear - 1 &&
+      cleaned.includes(String(targetYear)));
+
   const electionYear = electionDate !== null ? Number(electionDate.slice(0, 4)) : null;
   if (electionYear !== null && electionYear < targetYear) {
-    return null;
+    // Money Creek guard: if the notice clearly carries target-year filing dates beside a stale
+    // prior-year body election date, keep the parsed seats & filing dates and hold electionDate!
+    if (hasTargetYearFiling && electionDate !== null) {
+      dateHoldReasons.push(`mixed_cycle_body_election_date_hold:${electionDate}`);
+      electionDate = null;
+    } else {
+      return null;
+    }
   }
   if (electionYear !== null && electionYear > targetYear && opts.allowFutureCycle !== true) {
     return null;
   }
-
-  // Filing open & close dates (covers "opens/starts/beginning/from/between ... through/thru/to/until/and ending/and continues through ...")
-  const timeOpt = '(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|am|pm),?\\s*(?:on\\s+)?)?';
-  const weekdayOpt = '(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?';
-  const dateTok = '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*20\\d{2})';
-  const rangeRe = new RegExp(
-    `\\b(?:filing(?:\\s+(?:opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|runs?|is|from|period(?:\\s+(?:is|runs?|from))?))?|from|opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|starting(?:\\s+(?:at|on))?|beginning(?:\\s+(?:at|on))?|are|between)\\s+${timeOpt}${weekdayOpt}${dateTok}\\s*,?\\s*(?:and\\s+(?:runs?\\s+through|continues?\\s+through|ends?(?:\\s+(?:at|on))?|ending(?:\\s+(?:at|on))?|closes?(?:\\s+(?:at|on))?)|through|thru|to|until|and|[-–—])\\s*(?:(?:at|on)\\s+)?${timeOpt}(?:on\\s+)?${weekdayOpt}${dateTok}\\b`,
-    'iu',
-  );
-  const rangeMatch = rangeRe.exec(cleaned);
-  const filingOpenDate = parseNoticeMonthDayYear(rangeMatch?.[1]);
-  const filingCloseDate = parseNoticeMonthDayYear(rangeMatch?.[2]);
 
   // Quarantine internally inconsistent dates (open after close, or filing after election) so they
   // can never override current target-year records.
   if (hasMnTownshipInconsistentDates(filingOpenDate, filingCloseDate, electionDate)) {
     return null;
   }
+
+  // Weather contingency date (e.g., Canosia March 16, 2027 only if weather triggers postponement)
+  const weatherMatch =
+    /\b(?:weather|inclement\s+weather|bad\s+weather|postponed)[^.;\n]{0,80}?\b([A-Za-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2})\b/iu.exec(
+      cleaned,
+    );
+  const weatherContingencyDate = parseNoticeMonthDayYear(weatherMatch?.[1]);
 
   // County resolution: notice text ALWAYS takes priority over newspaper/metadata!
   const textCounty = extractMnCountyFromText(cleaned);
@@ -5737,9 +6000,17 @@ export function extractMnTownshipFilingNotice(
       ? mnTownshipMarchFilingWindow(effectiveStatutoryElectionDate)
       : statutoryWindow;
 
-  const seats = extractMnTownshipSeats(cleaned);
+  const seats = extractMnTownshipSeats(isolatedRaw);
   const { placeToFile, filingHours } = extractMnPlaceToFile(cleaned);
+  const { withdrawalDeadlineDate, withdrawalDeadlineTime24 } = extractMnWithdrawalDeadline(cleaned);
+  const filingFeeUsd = extractMnFilingFeeUsd(cleaned);
+  const canvassOrder = extractMnCanvassOrder(cleaned);
+
+  const hasPrintedDates =
+    filingOpenDate !== null || filingCloseDate !== null || electionDate !== null;
   const printedDatesMatchStatute =
+    hasPrintedDates &&
+    dateHoldReasons.length === 0 &&
     (filingOpenDate === null || filingOpenDate === effectiveStatutoryWindow.opensOn) &&
     (filingCloseDate === null || filingCloseDate === effectiveStatutoryWindow.closesOn) &&
     (electionDate === null || electionDate === effectiveStatutoryElectionDate);
@@ -5751,10 +6022,19 @@ export function extractMnTownshipFilingNotice(
     electionDate,
     statutoryElectionDate: effectiveStatutoryElectionDate,
     filingOpenDate,
+    ...(filingOpenTime24 !== null ? { filingOpenTime24 } : {}),
     filingCloseDate,
+    ...(filingCloseTime24 !== null ? { filingCloseTime24 } : {}),
+    ...(withdrawalDeadlineDate !== null ? { withdrawalDeadlineDate } : {}),
+    ...(withdrawalDeadlineTime24 !== null ? { withdrawalDeadlineTime24 } : {}),
+    ...(filingFeeUsd !== null ? { filingFeeUsd } : {}),
+    ...(weatherContingencyDate !== null ? { weatherContingencyDate } : {}),
+    ...(canvassOrder !== null ? { canvassOrder } : {}),
     statutoryFilingOpenDate: effectiveStatutoryWindow.opensOn,
     statutoryFilingCloseDate: effectiveStatutoryWindow.closesOn,
+    hasPrintedDates,
     printedDatesMatchStatute,
+    ...(dateHoldReasons.length > 0 ? { dateHoldReasons } : {}),
     seats,
     placeToFile,
     filingHours,
@@ -5763,6 +6043,67 @@ export function extractMnTownshipFilingNotice(
     noticeId: input.noticeId ?? null,
     sourceUrl: input.sourceUrl ?? null,
     piiTokensStripped,
+  };
+}
+
+export type MnTownshipBoardRoleMethod =
+  'elected' | 'appointed' | 'interim_appointed_facing_election';
+
+export type MnTownshipBoardRoleAssessment = {
+  readonly role: string;
+  readonly currentServiceMethod: MnTownshipBoardRoleMethod;
+  readonly seatRemainsElective: boolean;
+  readonly generatesCandidacyFromRoster: false;
+  readonly seatAssignmentAllowed: boolean;
+  readonly reason: string;
+};
+
+/**
+ * Evaluates a Minnesota township board roster line so the engine tracks BOTH the seat's
+ * elective status AND the current incumbent's method of service (e.g., Hayland's appointed
+ * treasurer facing a 2027 election, interim Supervisor 2 through March 2027, appointed clerk;
+ * Birchdale & Forest appointed clerk/treasurer). Enforces that a town officer listing is NEVER
+ * treated as a list of candidacies, and unlabeled 5-member boards (Ten Lake) or chair expiries
+ * (Kandota) never guess seat letters without an explicit printed seat link.
+ */
+export function classifyMnTownshipBoardRole(input: {
+  readonly role: string;
+  readonly isAppointedPosition: boolean;
+  readonly isInterimOrFacingUpcomingElection?: boolean;
+  readonly hasPrintedSeatLabel?: boolean;
+  readonly targetSeatLetter?: string | null;
+}): MnTownshipBoardRoleAssessment {
+  if (input.isAppointedPosition && !input.isInterimOrFacingUpcomingElection) {
+    return {
+      role: input.role,
+      currentServiceMethod: 'appointed',
+      seatRemainsElective: false,
+      generatesCandidacyFromRoster: false,
+      seatAssignmentAllowed: false,
+      reason: 'Statutory appointed office (not elected).',
+    };
+  }
+  if (input.isInterimOrFacingUpcomingElection) {
+    return {
+      role: input.role,
+      currentServiceMethod: 'interim_appointed_facing_election',
+      seatRemainsElective: true,
+      generatesCandidacyFromRoster: false,
+      seatAssignmentAllowed: input.targetSeatLetter ? Boolean(input.hasPrintedSeatLabel) : true,
+      reason:
+        'Seat is elected but currently filled by interim/2026 appointment facing upcoming election.',
+    };
+  }
+  return {
+    role: input.role,
+    currentServiceMethod: 'elected',
+    seatRemainsElective: true,
+    generatesCandidacyFromRoster: false,
+    seatAssignmentAllowed: input.targetSeatLetter ? Boolean(input.hasPrintedSeatLabel) : true,
+    reason:
+      input.targetSeatLetter && !input.hasPrintedSeatLabel
+        ? 'Require an explicit printed seat label before linking an incumbent to a lettered seat.'
+        : 'Elected seat on current board roster (never treated as a 2027 candidacy).',
   };
 }
 

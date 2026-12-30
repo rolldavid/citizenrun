@@ -154,3 +154,5 @@ export const GATED_READERS: readonly string[] = [
   MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key,
   MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key,
 ];
+
+export * from '../../../sources/state-local-rosters/mo-pwsd-filings.ts';

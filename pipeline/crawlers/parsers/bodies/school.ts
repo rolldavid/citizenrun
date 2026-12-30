@@ -5,7 +5,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { isQuoteGrounded, type TextKeys } from '../../../extract/grounding.ts';
 import { holderName } from '../../../sources/state-local-rosters/types.ts';
 import type { BodyMember } from './members.ts';
-import { termFromText, WRITTEN_DATE, writtenDate } from './terms.ts';
+import { normalizeTermLabelText, termFromText, WRITTEN_DATE, writtenDate } from './terms.ts';
 
 const heading =
   /^(?:(?:current|20\d\d(?:\s*[-–—/]\s*(?:20)?\d\d)?|meet (?:the|your|our)) )?(?:(?:members of the )?(?:school board(?: of (?:education|directors|trustees))?|board of (?:education|school directors|school trustees|school commissioners|school committee|trustees|directors)|governing board|school committee|boe)|board members|school board (?:trustees|directors|roster)|board (?:trustees|directors|roster)|(?:school board|board of (?:education|school directors|school trustees|school commissioners|trustees|directors)|governing board|school committee|boe) (?:members|trustees|directors|roster)|meet (?:the|your|our) board):?$/i;
@@ -77,13 +77,14 @@ function currentSchoolStartYear(today: string): number {
  * school year) or any other non-current four-digit year outside the active school year.
  */
 export function hasStaleOrNonCurrentSchoolYear(text: string, today: string): boolean {
+  const cleaned = normalizeTermLabelText(text);
   const activeStart = currentSchoolStartYear(today);
-  for (const match of text.matchAll(SCHOOL_YEAR_RANGE)) {
+  for (const match of cleaned.matchAll(SCHOOL_YEAR_RANGE)) {
     const start = Number(match[1]);
     const endYear = match[2] ? Number(match[2]) : Math.floor(start / 100) * 100 + Number(match[3]);
     if (endYear === start + 1 && start !== activeStart) return true;
   }
-  const stripped = text.replace(
+  const stripped = cleaned.replace(
     SCHOOL_YEAR_RANGE,
     (full, y1: string, y2Full?: string, y2Short?: string) => {
       const start = Number(y1);

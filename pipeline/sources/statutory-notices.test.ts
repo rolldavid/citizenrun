@@ -17,6 +17,7 @@ import {
   WI_SPRING_2027_PRIMARY_DATE,
   WI_SPRING_2027_SCHOOL_TERM_END,
   WI_SPRING_2027_WRITE_IN_DEADLINE,
+  classifyMnTownshipBoardRole,
   classifyStatutoryNotice,
   extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
@@ -36,6 +37,7 @@ import {
   inferMnCountyFromNewspaper,
   isSchoolBoardNotice,
   isStaffRollCallPrefix,
+  isolateMnTownshipNoticeBlock,
   matchMnTownshipFilingNotice,
   matchNyFireDistrictUnit,
   mergeMnTownshipFilingNotices,
@@ -1728,5 +1730,164 @@ describe('New York fire district annual election notices (Column API)', () => {
     ]) {
       if (ev.candidateName !== null) expect(looksPersonal(ev.candidateName)).toBe(false);
     }
+  });
+});
+
+describe('CR-78: Direct Minnesota township filing notices, withdrawals, block isolation, combined roles, and board-method guards', () => {
+  it('keeps role numbers, counts, and terms distinct (Glenwood / Moose Lake / Forest / Palmer) and recognizes Expiration of Office + Clerk/Treasurer (Isle Harbor)', () => {
+    // Glenwood & Moose Lake: Supervisor 3-year + Treasurer 2-year MUST NOT become Supervisor:1:2:3!
+    const glenwood = extractMnTownshipFilingNotice({
+      countyHint: 'Pope',
+      text: 'NOTICE OF FILING FOR GLENWOOD TOWNSHIP ELECTION. Affidavits of candidacy open December 29, 2026 through January 12, 2027 at 5:00 p.m. Filing fee $2. Election March 9, 2027. Offices open: one (1) Supervisor for a 3-year term and one (1) Treasurer for a 2-year term.',
+    });
+    expect(glenwood).not.toBeNull();
+    expect(glenwood?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      { office: 'Treasurer', seatCount: 1, seatLabel: null, termYears: 2, isShortTerm: false },
+    ]);
+    expect(glenwood?.filingCloseTime24).toBe('17:00');
+    expect(glenwood?.filingFeeUsd).toBe(2);
+    expect(glenwood?.hasPrintedDates).toBe(true);
+    expect(glenwood?.printedDatesMatchStatute).toBe(true);
+
+    // Forest Township: regular 3-year supervisor + 1-year partial-term supervisor ("term of three years")
+    const forest = extractMnTownshipFilingNotice({
+      countyHint: 'Rice',
+      text: 'Notice of Filing for Town Offices to be Elected - Forest Township. Filing opens December 29, 2026 through January 12, 2027 at 5:00 p.m. for the March 9, 2027 election: one (1) Supervisor for a term of three (3) years and one (1) Supervisor for a term of one (1) year (partial term ending March 2028).',
+    });
+    expect(forest?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 1, isShortTerm: true },
+    ]);
+
+    // Isle Harbor: Notice of Expiration of Office + slash-separated Clerk/Treasurer -> ONE combined contest!
+    const isleHarbor = extractMnTownshipFilingNotice({
+      countyHint: 'Mille Lacs',
+      townshipHint: 'Isle Harbor',
+      text: 'NOTICE OF EXPIRATION OF OFFICE. Isle Harbor Township annual election March 9, 2027. Filing December 29, 2026 through January 12, 2027 at 5:00 p.m. Filing fee is $2.00. Offices: one Supervisor for a 3-year term; one Clerk/Treasurer for a 2-year term.',
+    });
+    expect(isleHarbor?.townshipName).toBe('Isle Harbor Township');
+    expect(isleHarbor?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      {
+        office: 'Clerk-Treasurer',
+        seatCount: 1,
+        seatLabel: null,
+        termYears: 2,
+        isShortTerm: false,
+      },
+    ]);
+
+    // Palmer: narrative board-composition prose ("board consists of three supervisors") MUST NOT inflate 1 advertised opening to 4!
+    const palmer = extractMnTownshipFilingNotice({
+      countyHint: 'Sherburne',
+      text: 'Palmer Township Election Notice. The town board consists of three supervisors. Affidavits of candidacy open December 29, 2026 through January 12, 2027 at 5:00 p.m. for the March 9, 2027 election. Position open: one Supervisor for a 3-year term.',
+    });
+    expect(palmer?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+    ]);
+  });
+
+  it('isolates township filing blocks from unrelated board meetings/federal specials, captures Jan 14 withdrawals, and holds weekday/mixed-cycle date conflicts', () => {
+    // Cokato: unrelated Jan 4 board meeting and federal special block stripped before parsing
+    const cokatoRaw = `
+      Regular Board Meeting Calendar: The town board meets Monday, January 4, 2027 at 7:00 p.m.
+
+      Federal Special Congressional Election will be held February 2, 2027.
+
+      Cokato Township Election Notice: Annual township election will be held March 9, 2027. Filing opens December 29, 2026 through January 12, 2027. Offices to be elected: one Supervisor for a 3-year term and one Treasurer for a 2-year term.
+    `;
+    expect(isolateMnTownshipNoticeBlock(cokatoRaw)).not.toContain('January 4, 2027');
+    const cokato = extractMnTownshipFilingNotice({ countyHint: 'Wright', text: cokatoRaw });
+    expect(cokato?.electionDate).toBe('2027-03-09');
+    expect(cokato?.seats).toHaveLength(2);
+
+    // Ten Lake / Hayland / Canosia: Jan 14 at 5 p.m. withdrawal deadline + Canosia weather contingency & canvass order
+    const canosia = extractMnTownshipFilingNotice({
+      countyHint: 'St. Louis',
+      text: 'Canosia Township Candidacy for Town Supervisor opens December 29, 2026 through January 12, 2027 at 5:00 p.m. Last day to withdraw is January 14, 2027 at 5:00 p.m. Filing fee $2. Annual township election March 9, 2027 (inclement weather contingency March 16, 2027). Board of Canvass meets before the annual meeting. One Supervisor for a 3-year term.',
+    });
+    expect(canosia?.withdrawalDeadlineDate).toBe('2027-01-14');
+    expect(canosia?.withdrawalDeadlineTime24).toBe('17:00');
+    expect(canosia?.weatherContingencyDate).toBe('2027-03-16');
+    expect(canosia?.canvassOrder).toBe('before_annual_meeting');
+
+    // Bradford: Jan 14 withdrawal WITHOUT an hour -> withdrawalDeadlineTime24 stays undefined/null (never fabricated!)
+    const bradford = extractMnTownshipFilingNotice({
+      countyHint: 'Isanti',
+      text: 'Bradford Township Filing for Office Notice. Filing period December 29, 2026 through January 12, 2027 at 5:00 p.m. Withdrawal deadline is January 14, 2027. Offices: one Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(bradford?.withdrawalDeadlineDate).toBe('2027-01-14');
+    expect(bradford?.withdrawalDeadlineTime24).toBeUndefined();
+
+    // Rock Dell: printed "Tuesday, January 13, 2027" conflicts with calendar (Jan 13, 2027 is Wednesday) -> held!
+    const rockDell = extractMnTownshipFilingNotice({
+      countyHint: 'Olmsted',
+      text: 'Rock Dell Township Notice of Filing. Filing opens December 29, 2026 through Tuesday, January 13, 2027 for the March 9, 2027 election. One Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(rockDell?.filingCloseDate).toBeNull();
+    expect(rockDell?.printedDatesMatchStatute).toBe(false);
+    expect(
+      rockDell?.dateHoldReasons?.some((r) => r.startsWith('filing_close_weekday_mismatch')),
+    ).toBe(true);
+
+    // Money Creek: 2027 filing header beside stale March 10, 2026 body date -> preserve roles, hold election date!
+    const moneyCreek = extractMnTownshipFilingNotice({
+      countyHint: 'Houston',
+      text: 'Money Creek Township 2027 Notice of Filing. Filing opens December 29, 2026 through January 12, 2027 at 5:00 p.m. Annual town election will be held March 10, 2026. Offices: one Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(moneyCreek).not.toBeNull();
+    expect(moneyCreek?.seats).toHaveLength(2);
+    expect(moneyCreek?.electionDate).toBeNull();
+    expect(moneyCreek?.printedDatesMatchStatute).toBe(false);
+    expect(
+      moneyCreek?.dateHoldReasons?.some((r) => r.startsWith('mixed_cycle_body_election_date_hold')),
+    ).toBe(true);
+
+    // Zero printed dates MUST NOT return printedDatesMatchStatute === true!
+    const undated = extractMnTownshipFilingNotice({
+      countyHint: 'Todd',
+      text: 'Kandota Township Notice of Filing for Town Offices: Supervisor Seat A for a 3-year term.',
+    });
+    expect(undated?.hasPrintedDates).toBe(false);
+    expect(undated?.printedDatesMatchStatute).toBe(false);
+  });
+
+  it('tracks elected, appointed, and interim-facing-election board roles without converting board rosters into candidacies or guessing unlabeled seats', () => {
+    // Hayland: Treasurer appointed 2026 facing 2027 election; Supervisor 2 interim through March 2027; Clerk appointed
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Treasurer',
+        isAppointedPosition: false,
+        isInterimOrFacingUpcomingElection: true,
+      }),
+    ).toMatchObject({
+      currentServiceMethod: 'interim_appointed_facing_election',
+      seatRemainsElective: true,
+      generatesCandidacyFromRoster: false,
+    });
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Clerk',
+        isAppointedPosition: true,
+      }),
+    ).toMatchObject({
+      currentServiceMethod: 'appointed',
+      seatRemainsElective: false,
+      generatesCandidacyFromRoster: false,
+    });
+    // Ten Lake unlabeled 5-member roster -> cannot assign a person to Seat E without explicit label
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Supervisor',
+        isAppointedPosition: false,
+        hasPrintedSeatLabel: false,
+        targetSeatLetter: 'E',
+      }),
+    ).toMatchObject({
+      seatRemainsElective: true,
+      generatesCandidacyFromRoster: false,
+      seatAssignmentAllowed: false,
+    });
   });
 });
