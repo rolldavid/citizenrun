@@ -27,6 +27,7 @@ import type {
   ProtectedIdentities,
   ProtectedIdentitiesBody,
 } from './wire.ts';
+import { DeviceListSchema } from './wire.ts';
 
 // What one person's device may ask about the devices of others.
 
@@ -130,7 +131,7 @@ export async function readIdentities(
     }
   }
   const lists = found.map((list) => listAnswer(list, said.get(list.account)));
-  return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };
+  return { lists: await sayable(deps, 'person', DeviceListSchema, lists) };
 }
 
 /** Of these people those whose devices the viewer may bring into the chat, or into a new one. */

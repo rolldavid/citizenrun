@@ -163,7 +163,7 @@ export async function readOwnLog(
   return { account: proofOf(account), handle: ofHandle === null ? null : proofOf(ofHandle) };
 }
 
-type Proofs = Pick<ProtectedDeviceList, 'proof' | 'handleProof'>;
+type Proofs = Pick<ProtectedDeviceList, 'proof' | 'handleProof' | 'provenHandle'>;
 
 /** What the proofs of so many people take in an answer. */
 export async function proofBytesOf(deps: Deps, people: number): Promise<number> {
@@ -206,10 +206,10 @@ export async function proofsOf(
       };
       for (const account of accounts) {
         const handle = handleOf.get(account);
-        said.set(account, {
-          proof: await look({ type: 'account', account }),
-          handleProof: handle === undefined ? null : await look({ type: 'handle', handle }),
-        });
+        const proof = await look({ type: 'account', account });
+        const handleProof = handle === undefined ? null : await look({ type: 'handle', handle });
+        const isProven = handle !== undefined && handleProof !== null;
+        said.set(account, { proof, handleProof, ...(isProven && { provenHandle: handle }) });
       }
     });
   } catch (error) {

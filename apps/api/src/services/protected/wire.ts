@@ -7,12 +7,12 @@ export type ProtectedChangeBody = z.infer<typeof wire.ProtectedChangeBodySchema>
 export type ProtectedChatBody = z.infer<typeof wire.ProtectedChatBodySchema>;
 export type ProtectedClaimBody = z.infer<typeof wire.ProtectedClaimBodySchema>;
 export type ProtectedClaimed = z.infer<typeof wire.ProtectedClaimedSchema>;
-export type ProtectedDeviceList = z.infer<typeof wire.ProtectedDeviceListSchema>;
+export type ProtectedDeviceList = z.infer<typeof DeviceListSchema>;
 export type ProtectedDevices = z.infer<typeof wire.ProtectedDevicesSchema>;
 export type ProtectedEnvelopes = z.infer<typeof wire.ProtectedEnvelopesSchema>;
 export type ProtectedFetchBody = z.infer<typeof wire.ProtectedFetchBodySchema>;
 export type ProtectedFetchedBody = z.infer<typeof wire.ProtectedFetchedBodySchema>;
-export type ProtectedIdentities = z.infer<typeof wire.ProtectedIdentitiesSchema>;
+export type ProtectedIdentities = z.infer<typeof IdentitiesSchema>;
 export type ProtectedIdentitiesBody = z.infer<typeof IdentitiesBodySchema>;
 export type ProtectedInvitation = z.infer<typeof wire.ProtectedInvitationSchema>;
 export type ProtectedMessageState = z.infer<typeof wire.ProtectedMessageStateSchema>;
@@ -34,6 +34,14 @@ export type ProtectedTextBody = z.infer<typeof wire.ProtectedTextBodySchema>;
 export const IdentitiesBodySchema = wire.ProtectedIdentitiesBodySchema.extend({
   proofs: z.boolean().optional(),
 }).meta({ id: 'ProtectedIdentitiesBody' });
+
+/** Beside a proof of a handle stands which handle it is for: the one the account had at that moment. */
+export const DeviceListSchema = wire.ProtectedDeviceListSchema.extend({
+  provenHandle: z.string().optional(),
+}).meta({ id: 'ProtectedDeviceList' });
+export const IdentitiesSchema = z
+  .object({ lists: z.array(DeviceListSchema) })
+  .meta({ id: 'ProtectedIdentities' });
 
 // Of the key log. The package has a schema for its proofs, and none yet for these three answers.
 const LogProofSchema = wire.ProtectedDeviceListSchema.shape.proof.unwrap();

@@ -14,4 +14,5 @@ export interface ProtectedDeviceList {
   entries: string[];
   proof: ProtectedLogProof | null;
   handleProof: ProtectedLogProof | null;
+  provenHandle?: string;
 }

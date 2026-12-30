@@ -16,7 +16,7 @@ import {
   signInDevice,
 } from '../../services/protected/devices.ts';
 import { claim, readIdentities } from '../../services/protected/people.ts';
-import { IdentitiesBodySchema } from '../../services/protected/wire.ts';
+import { IdentitiesBodySchema, IdentitiesSchema } from '../../services/protected/wire.ts';
 import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
 
 // The devices of protected chats: the own ones, and what others need of them.
@@ -305,7 +305,7 @@ const readChatIdentitiesRoute = protectedRoute({
   says: 'The lists from the entry that is known on. Who has none is left out.',
   rateLimit: 'protected.read',
   body: IdentitiesBodySchema,
-  answer: wire.ProtectedIdentitiesSchema,
+  answer: IdentitiesSchema,
   errors: [],
 });
 
@@ -323,7 +323,7 @@ const readChatIdentitiesHandler =
   async (c) => {
     const viewer = await openTo(deps, c);
     const body = c.req.valid('json');
-    return respond(c, wire.ProtectedIdentitiesSchema, await readIdentities(deps, viewer, body));
+    return respond(c, IdentitiesSchema, await readIdentities(deps, viewer, body));
   };
 
 /** `POST /v1/chat-packages`: packages of the devices that are to be brought into a chat. */

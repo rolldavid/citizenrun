@@ -125,7 +125,9 @@ describe('the key log beside the lists of devices', () => {
         )
       ).lists[0];
     // Not logged yet, a minute at most: the list comes all the same.
-    expect(await lists(true)).toMatchObject({ proof: null, handleProof: null });
+    const early = await lists(true);
+    expect(early).toMatchObject({ proof: null, handleProof: null });
+    expect(early).not.toHaveProperty('provenHandle');
 
     await at.put({ type: 'account', account: ben.account }, { type: 'handle', handle });
     const list = await lists(true);
@@ -138,8 +140,12 @@ describe('the key log beside the lists of devices', () => {
     expect(
       (await checkLookup(keys, { type: 'handle', handle }, read(list.handleProof))).value,
     ).toEqual({ type: 'handle', account: ben.account });
+    // Which handle that is stands beside it, as the account may have another by now.
+    expect(list.provenHandle).toBe(handle);
     // Only who asks for handles gets them, and nobody a proof of somebody whose list is not theirs to see.
-    expect(await lists(false)).toMatchObject({ handleProof: null, proof: { type: 'lookup' } });
+    const without = await lists(false);
+    expect(without).toMatchObject({ handleProof: null, proof: { type: 'lookup' } });
+    expect(without).not.toHaveProperty('provenHandle');
   });
 
   it('gives no proof to an app that does not ask for one, for it would refuse the list with it', async () => {

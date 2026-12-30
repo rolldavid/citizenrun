@@ -45,7 +45,10 @@ export async function requireDevice(tx: Tx, viewer: Viewer): Promise<ActiveDevic
 /** `proofs`: what the key log says of a contact. Of the own list a device asks the log itself. */
 export function listAnswer(
   list: StoredList,
-  proofs: Pick<ProtectedDeviceList, 'proof' | 'handleProof'> = { proof: null, handleProof: null },
+  proofs: Omit<ProtectedDeviceList, 'account' | 'identity' | 'entries'> = {
+    proof: null,
+    handleProof: null,
+  },
 ): ProtectedDeviceList {
   const { account, identity, entries } = list;
   return { account, identity, entries: entries.map(textOf), ...proofs };

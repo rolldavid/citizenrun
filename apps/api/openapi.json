@@ -20133,6 +20133,9 @@
           },
           "handleProof": {
             "$ref": "#/components/schemas/ProtectedLogProof"
+          },
+          "provenHandle": {
+            "type": "string"
           }
         },
         "required": [
