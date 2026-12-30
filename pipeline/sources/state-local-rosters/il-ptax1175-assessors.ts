@@ -28,6 +28,13 @@ export const SOURCE_IDS = ['il-dor-ptax1175-assessors'] as const;
 export const IL_PTAX1175_URL =
   'https://tax.illinois.gov/content/dam/soi/en/web/tax/autopublish/AES/ptax1175twp.pdf';
 
+/** Minimum entries expected in a full annual Illinois DOR PTAX-1175 PDF. */
+export const PTAX1175_MIN_FULL_PDF_ENTRIES = 500;
+
+export type ParsePtax1175Options = {
+  readonly minEntries?: number;
+};
+
 export type Ptax1175CertifiedEntry = {
   readonly county: string;
   readonly assessmentDistrict: string;
@@ -49,20 +56,35 @@ export type Ptax1175CorroborationResult = {
 
 function normalizeCounty(raw: string): string {
   const cleaned = words(raw.replace(/\bcounty\b/giu, ''));
-  if (cleaned === '') return '';
+  if (cleaned === '' || cleaned.length > 40 || /[\d*:;]/u.test(cleaned)) return '';
   return cleaned === cleaned.toUpperCase() && /[A-Z]{2}/u.test(cleaned)
     ? normalizeCase(cleaned)
     : cleaned;
 }
 
+/**
+ * Extracts the certificate expiration date as ISO `YYYY-MM-DD`.
+ * PTAX-1175 prints date spans (`MM/DD/YYYY - MM/DD/YYYY`), so when multiple dates appear on a
+ * row the last date (end of certification window) is returned.
+ */
 function parseExpirationIso(raw: string): string | null {
-  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(raw);
-  if (iso?.[1] && iso[2] && iso[3]) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const us = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(raw);
-  if (us?.[1] && us[2] && us[3]) {
-    return `${us[3]}-${us[1].padStart(2, '0')}-${us[2].padStart(2, '0')}`;
+  const matches: { readonly index: number; readonly iso: string }[] = [];
+  for (const m of raw.matchAll(/\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/gu)) {
+    if (m[1] && m[2] && m[3]) {
+      matches.push({ index: m.index, iso: `${m[1]}-${m[2]}-${m[3]}` });
+    }
   }
-  return null;
+  for (const m of raw.matchAll(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/gu)) {
+    if (m[1] && m[2] && m[3]) {
+      matches.push({
+        index: m.index,
+        iso: `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`,
+      });
+    }
+  }
+  if (matches.length === 0) return null;
+  matches.sort((a, b) => a.index - b.index);
+  return matches.at(-1)?.iso ?? null;
 }
 
 function parseCandidateName(raw: string): HolderName | null {
@@ -86,49 +108,134 @@ function parseCandidateName(raw: string): HolderName | null {
   return holder;
 }
 
+const PTAX_HEADER_FOOTER_RE =
+  /ptax-?1175|illinois\s+department\s+of\s+revenue|certificates?\s+of\s+educational|assessor\s+candidates\s+with|page\s+\d+\s+of|printed\s+by\s+authority|^\*\s*this\s+report\s+reflects|education\s+requirements\s+as\s+provided|qualification\s+at\s+the\s+time\s+of\s+filing|contract\s+to\s+hold\s+office|pre-appointment\/pre-election\s+certification/iu;
+
+const PTAX_COL_HEADER_RE = /^county\s+(?:jurisdiction|township|assessment\s+district)\b/iu;
+
+const WRAPPED_DISTRICT_MAX_DY = 15;
+const ALIGN_Y_SLACK = 2;
+
 /**
  * Parses Illinois Department of Revenue PTAX-1175 PDF pages into certified candidate entries.
+ * Handles the multi-line coordinate layout where county prints once per group, district
+ * (x ~ 157) prints above and may wrap across multiple lines, and each candidate row prints at
+ * name (x ~ 340), position (x ~ 520), and certified date span (x ~ 645).
  * Never returns contact details and never emits officeholder rows directly.
  */
 export function parsePtax1175Pages(
   pages: readonly (readonly PdfLine[])[],
+  options: ParsePtax1175Options = {},
 ): readonly Ptax1175CertifiedEntry[] {
   const entries: Ptax1175CertifiedEntry[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
+
+  let carryCounty = '';
+  let carryDistrict = '';
 
   for (const page of pages) {
+    const countyMarkers: { readonly y: number; readonly county: string }[] = [];
+    const districtFragments: {
+      readonly y: number;
+      readonly text: string;
+      readonly hasCountyOnLine: boolean;
+    }[] = [];
+    const candidateRows: {
+      readonly y: number;
+      readonly nameRaw: string;
+      readonly tailRaw: string;
+      readonly full: string;
+    }[] = [];
+
     for (const line of page) {
-      const full = words(line.map((it) => it.str).join(' '));
-      if (full === '') continue;
-      if (
-        /ptax-?1175|illinois\s+department\s+of\s+revenue|certificates?\s+of\s+educational|page\s+\d+\s+of/iu.test(
-          full,
-        )
-      ) {
+      const items = [...line].sort((a, b) => a.x - b.x);
+      const full = words(items.map((it) => it.str).join(' '));
+      if (full === '' || PTAX_HEADER_FOOTER_RE.test(full) || PTAX_COL_HEADER_RE.test(full)) {
         continue;
       }
-      if (/^county\s+(?:township|assessment\s+district)/iu.test(full)) continue;
 
-      const items = [...line].sort((a, b) => a.x - b.x);
-      if (items.length < 3) continue;
+      const countyItems = items.filter((it) => it.x < 100);
+      const districtItems = items.filter((it) => it.x >= 100 && it.x < 300);
+      const nameItems = items.filter((it) => it.x >= 300 && it.x < 500);
+      const tailItems = items.filter((it) => it.x >= 500);
 
-      const county = normalizeCounty(items[0]?.str ?? '');
-      const districtRaw = words(items[1]?.str ?? '');
-      const nameRaw = words(items[2]?.str ?? '');
-      const tail = items
-        .slice(3)
-        .map((it) => words(it.str))
-        .join(' ');
+      let hasCountyOnLine = false;
+      if (countyItems.length > 0) {
+        const county = normalizeCounty(countyItems.map((it) => it.str).join(' '));
+        const y = countyItems[0]?.y ?? 0;
+        if (county !== '') {
+          countyMarkers.push({ y, county });
+          hasCountyOnLine = true;
+        }
+      }
 
-      if (county === '' || districtRaw === '' || nameRaw === '') continue;
+      if (districtItems.length > 0) {
+        const text = words(districtItems.map((it) => it.str).join(' '));
+        const y = districtItems[0]?.y ?? 0;
+        if (text !== '') {
+          districtFragments.push({ y, text, hasCountyOnLine });
+        }
+      }
+
+      if (nameItems.length > 0) {
+        const nameRaw = words(nameItems.map((it) => it.str).join(' '));
+        const tailRaw = words(tailItems.map((it) => it.str).join(' '));
+        const y = nameItems[0]?.y ?? 0;
+        if (nameRaw !== '') {
+          candidateRows.push({ y, nameRaw, tailRaw, full });
+        }
+      }
+    }
+
+    // Merge wrapped multi-line district labels before assigning candidates so every candidate
+    // under a wrapped district receives all member townships.
+    const districtBlocks: { readonly topY: number; lastY: number; text: string }[] = [];
+    for (const frag of districtFragments) {
+      const prev = districtBlocks.at(-1);
+      const dy = prev !== undefined ? prev.lastY - frag.y : Number.POSITIVE_INFINITY;
+      if (prev !== undefined && !frag.hasCountyOnLine && dy >= 0 && dy <= WRAPPED_DISTRICT_MAX_DY) {
+        prev.text = words(`${prev.text} ${frag.text}`);
+        prev.lastY = frag.y;
+      } else {
+        districtBlocks.push({ topY: frag.y, lastY: frag.y, text: frag.text });
+      }
+    }
+
+    for (const row of candidateRows) {
+      let county = carryCounty;
+      for (const marker of countyMarkers) {
+        if (marker.y >= row.y - ALIGN_Y_SLACK) {
+          county = marker.county;
+        }
+      }
+
+      let districtRaw = carryDistrict;
+      for (const block of districtBlocks) {
+        if (block.topY >= row.y - ALIGN_Y_SLACK) {
+          districtRaw = block.text;
+        }
+      }
+
+      if (county === '' || districtRaw === '') continue;
       const memberTownships = splitExplicitMultiTownships(districtRaw);
-      const candidate = parseCandidateName(nameRaw);
+      const candidate = parseCandidateName(row.nameRaw);
       if (memberTownships.length === 0 || candidate === null) continue;
 
-      const certificateExpires = parseExpirationIso(tail) ?? parseExpirationIso(full);
+      const certificateExpires = parseExpirationIso(row.tailRaw) ?? parseExpirationIso(row.full);
       const key = `${county.toLowerCase()}|${memberTownships.join(',').toLowerCase()}|${candidate.full.toLowerCase()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const existingIndex = seen.get(key);
+      if (existingIndex !== undefined) {
+        const existing = entries[existingIndex];
+        if (
+          existing !== undefined &&
+          certificateExpires !== null &&
+          (existing.certificateExpires === null || certificateExpires > existing.certificateExpires)
+        ) {
+          entries[existingIndex] = { ...existing, certificateExpires };
+        }
+        continue;
+      }
+      seen.set(key, entries.length);
 
       entries.push({
         county,
@@ -138,6 +245,17 @@ export function parsePtax1175Pages(
         certificateExpires,
       });
     }
+
+    const lastCounty = countyMarkers.at(-1);
+    if (lastCounty !== undefined) carryCounty = lastCounty.county;
+    const lastDistrict = districtBlocks.at(-1);
+    if (lastDistrict !== undefined) carryDistrict = lastDistrict.text;
+  }
+
+  if (options.minEntries !== undefined && entries.length < options.minEntries) {
+    throw new Error(
+      `Illinois DOR PTAX-1175 parser extracted ${String(entries.length)} entries, below the minimum ${String(options.minEntries)} expected for a full PDF`,
+    );
   }
 
   return entries;
@@ -219,5 +337,5 @@ export async function fetchPtax1175Certificates(
   const fetched = await streamTransient(ctx, IL_PTAX1175_URL, 'IL');
   if (fetched.kind !== 'ok' || !isPdfBytes(fetched.bytes)) return null;
   const pages = await pdfPageLines(fetched.bytes);
-  return parsePtax1175Pages(pages);
+  return parsePtax1175Pages(pages, { minEntries: PTAX1175_MIN_FULL_PDF_ENTRIES });
 }
