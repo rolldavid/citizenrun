@@ -570,13 +570,51 @@ export function rowCarriesContact(row: DirectoryRow): boolean {
   return [row.unit.name, row.unit.county].some((v) => v !== null && looksPersonal(v));
 }
 
-/** The rows with no contact data, and how many were dropped for carrying some (D-084). */
+/**
+ * True when a row belongs to a landowner-only or taxpaying-only electorate held under the
+ * owner's temporary landowner electorate hold. Such rows are withheld from publication and
+ * never added or activated while on hold.
+ */
+export function rowIsLandownerElectorateHeld(row: DirectoryRow): boolean {
+  if (
+    row.restrictedElectorate === 'landowner' ||
+    row.restrictedElectorate === 'taxpaying_elector'
+  ) {
+    return true;
+  }
+  if (URL.canParse(row.sourceUrl)) {
+    const host = new URL(row.sourceUrl).hostname.toLowerCase().replace(/^www\./u, '');
+    if (host === 'verdeglendwid.com' || host === 'brdwid.org') return true;
+  }
+  return false;
+}
+
+/**
+ * The rows with no contact data (D-084) and not held under the landowner-only electorate hold,
+ * plus how many were dropped for carrying contact data.
+ */
 export function cleanRows(rows: readonly DirectoryRow[]): {
   readonly rows: DirectoryRow[];
   readonly droppedContact: number;
+  readonly heldLandowner?: number;
 } {
-  const kept = rows.filter((row) => !rowCarriesContact(row));
-  return { rows: kept, droppedContact: rows.length - kept.length };
+  let droppedContact = 0;
+  let heldLandowner = 0;
+  const kept: DirectoryRow[] = [];
+  for (const row of rows) {
+    if (rowCarriesContact(row)) {
+      droppedContact += 1;
+      continue;
+    }
+    if (rowIsLandownerElectorateHeld(row)) {
+      heldLandowner += 1;
+      continue;
+    }
+    kept.push(row);
+  }
+  return heldLandowner > 0
+    ? { rows: kept, droppedContact, heldLandowner }
+    : { rows: kept, droppedContact };
 }
 
 /** The lines with no contact data in them, for a report of what could not be read. */

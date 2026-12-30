@@ -36,6 +36,20 @@ export type ContestTally = {
     readonly votes: number;
     readonly writeIn: boolean;
     readonly isWinner?: boolean | undefined;
+    /**
+     * Raw publisher ballot lines preserved prior to fusion-vote reduction (e.g. CTEMS cross-endorsed
+     * party lines). Carries publisher candidate ID, party code/name, and per-line vote count
+     * without implying personal civic party affiliation.
+     */
+    readonly ballotLines?:
+      | readonly {
+          readonly candidateId: string;
+          readonly partyCode: string | null;
+          readonly partyName: string | null;
+          readonly votes: number;
+          readonly writeIn: boolean;
+        }[]
+      | undefined;
   }[]; // summed over precincts and voting modes; writeIn true for a named write-in candidate
   readonly writeInTotal: number; // votes of the export's aggregated write-in lines, summed; never a candidate
   /** True when the numbers the export prints for the contest contradict each other: it is left out. */
