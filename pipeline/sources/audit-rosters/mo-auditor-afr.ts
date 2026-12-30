@@ -37,6 +37,7 @@ import {
 export const SOURCE_IDS = ['mo-afr-audit'] as const;
 
 export const MO_AUDITOR_AFR_KEY = 'mo-auditor-afr';
+export const MO_MUNICIPAL_POLY_TYPE_CODE = '09';
 export const MO_AUDITOR_SEARCH_URL = 'https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports';
 export const MO_AUDITOR_JSON_SEARCH_URL =
   'https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000';
@@ -61,7 +62,7 @@ export const MO_AUDITOR_AFR: DirectorySource = {
   },
   fields: ['officeTitle', 'bodyName', 'holder', 'role', 'termEnd', 'asOf'],
   notes:
-    'Reads the Missouri State Auditor LocalGov JSON index (including Type 19 county 911/emergency services boards), enforces the statutory appointed-vs-elected guard for Type 19 counties, resolves report PDF/XLSX files via ViewReportFilesData, and strips contact fields in memory.',
+    'Reads the Missouri State Auditor LocalGov JSON index for Type 09 municipalities (~984 cities/villages) and Type 19 county 911/emergency services boards, enforces the statutory appointed-vs-elected guard for Type 19 counties and strict elected-only filtering for municipal officers, resolves report PDF/XLSX files via ViewReportFilesData, and strips contact fields in memory.',
 };
 
 const ALLOWED_MO_HOSTS: ReadonlySet<string> = new Set(['auditor.mo.gov', 'www.auditor.mo.gov']);
@@ -213,6 +214,13 @@ export function classifyMoDistrictType(
 } {
   if (polyTypeCode !== undefined && polyTypeCode !== null && polyTypeCode.trim() === '19') {
     return { unitKind: 'special_district', districtSubtype: 'e911' };
+  }
+  if (
+    polyTypeCode !== undefined &&
+    polyTypeCode !== null &&
+    polyTypeCode.trim() === MO_MUNICIPAL_POLY_TYPE_CODE
+  ) {
+    return { unitKind: 'municipality', districtSubtype: null };
   }
 
   const combined = `${rawEntityType ?? ''} ${entityName}`.toLowerCase();
@@ -402,9 +410,42 @@ export type MoAuditorReportFile = {
   readonly fileName: string;
 };
 
+const MO_MUNICIPAL_STAFF_EXCLUDE_RE =
+  /\b(?:clerk|city\s+administrator|administrator|city\s+manager|manager|finance|cfo|cao|ceo|treasurer|collector|attorney|counsel|solicitor|engineer|police|fire\s+chief|marshal|superintendent|public\s+works|accountant|auditor|cpa|bookkeeper|preparer|secretary|staff|deputy|assistant|interim|acting|appointed|ex[-\s]?officio)\b/iu;
+
+const MO_MUNICIPAL_ELECTED_TITLE_RE =
+  /\b(?:mayor(?:\s+pro\s+tem(?:pore)?)?|vice\s+mayor|alder(?:man|woman|person)|council\s*(?:member|man|woman|person)|councilmember|council(?:l)?or|trustee|board\s+member|chair(?:man|woman|person)?|president)\b/iu;
+
+/**
+ * True when an AFR entry represents a Missouri municipality (`PolyTypeCode: "09"` or municipal
+ * `unitKind` `municipality` / `city` / `village` / `town`).
+ */
+export function isMoMunicipalEntry(entry: MoAuditorAfrEntry): boolean {
+  return (
+    entry.polyTypeCode?.trim() === MO_MUNICIPAL_POLY_TYPE_CODE ||
+    entry.unitKind === 'municipality' ||
+    entry.unitKind === 'city' ||
+    entry.unitKind === 'village' ||
+    entry.unitKind === 'town'
+  );
+}
+
+/**
+ * Strict elected-only filter for Missouri municipal AFRs (RSMo ch. 77 / 79 / 80): keeps Mayor,
+ * Mayor Pro Tem, Aldermen/Alderpersons, Council Members, and Village Board of Trustees members
+ * while strictly discarding appointed municipal staff (City Clerk, Finance Director, City
+ * Administrator, Treasurer, Collector, City Attorney, Police/Fire Chief, etc.).
+ */
+export function isMoMunicipalElectedTitle(title: string): boolean {
+  const clean = words(title);
+  if (clean === '' || MO_MUNICIPAL_STAFF_EXCLUDE_RE.test(clean)) return false;
+  return MO_MUNICIPAL_ELECTED_TITLE_RE.test(clean);
+}
+
 /**
  * Parses JSON from `https://auditor.mo.gov/LocalGov/ViewReportFilesData?reportId=<id>` and picks
  * the primary public PDF/XLSX financial report while skipping SAO acknowledgment letters.
+ * Prefers full financial statements / audits (`FINST`, `ACFR`, `Audit`) over 1-page addenda (`MADDM`).
  */
 export function parseMoAuditorReportFilesJson(
   jsonText: string,
@@ -436,8 +477,13 @@ export function parseMoAuditorReportFilesJson(
     candidates.push({ reportUrl: resolved, reportFormat: format, fileName });
   }
 
+  const isAddendum = (c: MoAuditorReportFile): boolean =>
+    /(?:^|[_-])maddm(?:[_-]|$)|\(add\)/iu.test(c.fileName);
+  const primary = candidates.filter((c) => !isAddendum(c));
+  const pool = primary.length > 0 ? primary : candidates;
+
   // Prefer PDF financial statements/audits over spreadsheets when both exist, else first candidate.
-  return candidates.find((c) => c.reportFormat === 'pdf') ?? candidates[0] ?? null;
+  return pool.find((c) => c.reportFormat === 'pdf') ?? pool[0] ?? null;
 }
 
 /**
@@ -550,6 +596,10 @@ export type ReadMoAuditorAfrsOptions = {
   readonly indexUrl?: string;
   /** When true (default), focuses strictly on Missouri special districts (fire, ambulance, road, water, sewer, nursing home, 911, etc.). */
   readonly specialDistrictsOnly?: boolean;
+  /** When true, also reads Missouri Type 09 municipalities with strict elected-only filtering (Mayor, Aldermen, Council, Trustees). */
+  readonly includeMunicipalities?: boolean;
+  /** Optional allowlist of MO Auditor `PolyTypeCode` values (e.g. `['09']`, `['09', '19']`). */
+  readonly polyTypeCodes?: readonly string[];
   /** Optional allowlist of Missouri special-district subtypes. */
   readonly districtSubtypes?: readonly MoSpecialDistrictSubtype[];
   /**
@@ -651,12 +701,30 @@ export async function readMoAuditorAfrs(
     }
   }
 
-  const specialOnly = options.specialDistrictsOnly ?? true;
+  const includeMunicipalities =
+    options.includeMunicipalities === true ||
+    options.polyTypeCodes?.includes(MO_MUNICIPAL_POLY_TYPE_CODE) === true;
+  const polyTypeFilter =
+    options.polyTypeCodes !== undefined
+      ? new Set(options.polyTypeCodes.map((c) => c.trim()))
+      : null;
+  const specialOnly =
+    options.specialDistrictsOnly ?? (polyTypeFilter === null && !includeMunicipalities);
   const enforceGuard = options.enforceElectedE911Guard ?? true;
   const subtypeFilter =
     options.districtSubtypes !== undefined ? new Set(options.districtSubtypes) : null;
 
   const filtered = entries.filter((entry) => {
+    if (polyTypeFilter !== null) {
+      const code = entry.polyTypeCode?.trim() ?? '';
+      if (!polyTypeFilter.has(code)) return false;
+    }
+    const isMunicipal = isMoMunicipalEntry(entry);
+    if (isMunicipal) {
+      if (includeMunicipalities) return true;
+      if (specialOnly || subtypeFilter !== null) return false;
+      return true;
+    }
     if (specialOnly && entry.unitKind !== 'special_district') return false;
     if (subtypeFilter !== null) {
       if (entry.districtSubtype === null || !subtypeFilter.has(entry.districtSubtype)) return false;
@@ -750,6 +818,7 @@ export async function readMoAuditorAfrs(
     }
 
     documents += 1;
+    const isMunicipal = isMoMunicipalEntry(entry);
     const isElectedCountyE911 =
       enforceGuard &&
       entry.districtSubtype === 'e911' &&
@@ -766,16 +835,24 @@ export async function readMoAuditorAfrs(
               kind: 'county',
               county: null,
             }
-          : {
-              state: 'MO',
-              name: entry.entityName,
-              kind: entry.unitKind,
-              county: entry.county,
-            },
+          : isMunicipal
+            ? {
+                state: 'MO',
+                name: entry.entityName,
+                kind: 'municipality',
+                county: entry.county,
+              }
+            : {
+                state: 'MO',
+                name: entry.entityName,
+                kind: entry.unitKind,
+                county: entry.county,
+              },
       sourceUrl: reportUrl,
       today: ctx.today,
       asOfDate: entry.filedDate ?? entry.fyEndDate,
       lastElectionDate: resolveLastElection(entry),
+      ...(isMunicipal ? { allowedOfficeTitle: isMoMunicipalElectedTitle } : {}),
     };
 
     const extracted =

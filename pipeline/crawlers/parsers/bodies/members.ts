@@ -52,7 +52,12 @@ const GENERIC_FAMILIES = [
   'streamline',
   'district_cms',
 ] as const;
-export const MEMBER_FAMILIES = [...GENERIC_FAMILIES, 'school_board', 'winner_key'] as const;
+export const MEMBER_FAMILIES = [
+  ...GENERIC_FAMILIES,
+  'school_board',
+  'winner_key',
+  'minutes_rollcall',
+] as const;
 export type MemberFamily = (typeof MEMBER_FAMILIES)[number];
 
 /** What a member's title makes them: a seat on the body, the mayor, or the county executive. */

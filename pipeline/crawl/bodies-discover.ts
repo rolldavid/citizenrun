@@ -25,7 +25,11 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
-import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
+import {
+  MUNICIPAL_GOVERNANCE_SLUG_VARIANTS,
+  isBlankRosterPage,
+  routeContentPages,
+} from '../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
 import type { SiteIdentityUnit } from '../crawlers/website-confirm.ts';
@@ -1081,11 +1085,11 @@ const BODY_NOUN = /\b(?:council|board|commission)\b/i;
 const NOT_THE_BODY =
   /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
 const MEMBERSHIP =
-  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members?|council(?:l)?ors?|alder(?:m[ae]n|wom[ae]n|persons?)|board\s+members?|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const BODY_DIRECTORY =
   /\b(?:board|council|commission|trustee|regent|supervisor|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?|board)|governing\s+body)\s+(?:directory|bios|biographies|profiles)\b/i;
 const TITLE_PLURALS =
-  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons?)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
   /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
 const NOT_CURRENT_OFFICIALS =
@@ -1839,6 +1843,81 @@ async function walkSite(
           await open({ url: safeUrl, anchor: '', depth: 1 });
         }
       }
+    }
+  }
+  // When a municipal site still has no members/home board page (or every discovered roster page
+  // is blank of names), probe singular/plural municipal governance slug variants and `/agendas-minutes/`
+  // within spare request budget strictly on the same site.
+  const hasBoardPage = pages.some((p) => {
+    const role = classifyPage(p, unitKind)?.role;
+    return role === 'members' || role === 'home';
+  });
+  const hasBlankBoardPage =
+    hasBoardPage &&
+    pages.some((p) => {
+      const role = classifyPage(p, unitKind)?.role;
+      return (
+        (role === 'members' || role === 'home') &&
+        p.html !== undefined &&
+        isBlankRosterPage(p.html, p.url)
+      );
+    });
+  if (
+    unitKind === 'city' &&
+    directory === undefined &&
+    !directoryOnly &&
+    !walk.stopped &&
+    budget.remaining >= 1 &&
+    !hasBoardPage
+  ) {
+    let probedVariants = 0;
+    const isWalkStopped = (): boolean => walk.stopped;
+    for (const slug of MUNICIPAL_GOVERNANCE_SLUG_VARIANTS) {
+      if (budget.remaining < 1 || isWalkStopped() || probedVariants >= 3) break;
+      let candidateUrl: string | null = null;
+      try {
+        candidateUrl = safeHttpsUrl(new URL(slug, home.url).href);
+      } catch {
+        candidateUrl = null;
+      }
+      if (
+        candidateUrl === null ||
+        seen.has(candidateUrl) ||
+        attempted.has(candidateUrl) ||
+        !follow(candidateUrl) ||
+        !crawlable(candidateUrl)
+      ) {
+        continue;
+      }
+      seen.add(candidateUrl);
+      probedVariants += 1;
+      const opened = await open({ url: candidateUrl, anchor: '', depth: 1 });
+      if (opened !== null) break;
+    }
+  }
+  if (
+    unitKind === 'city' &&
+    !directoryOnly &&
+    !walk.stopped &&
+    budget.remaining >= 1 &&
+    hasBlankBoardPage &&
+    !pages.some((p) => classifyPage(p, unitKind)?.role === 'meetings')
+  ) {
+    let minutesUrl: string | null = null;
+    try {
+      minutesUrl = safeHttpsUrl(new URL('/agendas-minutes/', home.url).href);
+    } catch {
+      minutesUrl = null;
+    }
+    if (
+      minutesUrl !== null &&
+      !seen.has(minutesUrl) &&
+      !attempted.has(minutesUrl) &&
+      follow(minutesUrl) &&
+      crawlable(minutesUrl)
+    ) {
+      seen.add(minutesUrl);
+      await open({ url: minutesUrl, anchor: 'Agendas & Minutes', depth: 1 });
     }
   }
   return {
