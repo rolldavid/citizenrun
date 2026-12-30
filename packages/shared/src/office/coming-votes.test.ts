@@ -6,6 +6,7 @@ import {
   closingDayNotKnown,
   comingVoteLine,
   comingVotesOf,
+  raceVoteOf,
   whereToVoteUrl,
 } from './coming-votes.ts';
 import { nextVoteOf } from './next-vote.ts';
@@ -200,5 +201,42 @@ describe('candidatesExpected', () => {
     expect(
       candidatesExpected(office({ ...open, retiredAt: '2027-01-01T00:00:00.000Z' }), NOW),
     ).toBe(false);
+  });
+});
+
+describe('raceVoteOf', () => {
+  const of = (
+    elections: ReturnType<typeof vote>[],
+    filed: ReturnType<typeof vote>,
+  ): (string | null)[] => {
+    const race = raceVoteOf(comingVotesOf(elections, TODAY), filed);
+    return [race.vote, race.before].map((each) => each?.election.electionDate ?? null);
+  };
+  const april = vote('2027-04-06', 'general');
+  const primary = vote('2028-03-07', 'primary');
+  const runoff = vote('2028-05-02', 'primary_runoff');
+  const general = vote('2028-11-07', 'general');
+
+  it('is the first vote of the race that is filed for, its primary before its own day', () => {
+    expect(of([general], general)).toEqual(['2028-11-07', null]);
+    expect(of([primary, runoff, general], general)).toEqual(['2028-03-07', null]);
+    expect(of([primary, runoff, general], primary)).toEqual(['2028-03-07', null]);
+  });
+
+  it('is never a vote that settles another race first, which stands before it', () => {
+    expect(of([april, primary, general], general)).toEqual(['2028-03-07', '2027-04-06']);
+    expect(of([april, primary, general], primary)).toEqual(['2028-03-07', '2027-04-06']);
+    const other = vote('2027-03-16', 'primary');
+    expect(of([other, april, general], general)).toEqual(['2028-11-07', '2027-03-16']);
+    expect(of([vote('2027-04-06', 'general_runoff'), general], general)).toEqual([
+      '2028-11-07',
+      '2027-04-06',
+    ]);
+  });
+
+  it('is none where the day of the race that is filed for is not known', () => {
+    expect(of([], general)).toEqual([null, null]);
+    expect(of([april], general)).toEqual([null, '2027-04-06']);
+    expect(of([april], vote('2027-03-30', 'special'))).toEqual([null, null]);
   });
 });

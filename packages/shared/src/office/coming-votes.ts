@@ -66,6 +66,42 @@ export function comingVotesOf<E extends VoteFacts>(
   );
 }
 
+/** The vote a filing is for: the first of its race, or none, and the votes of other races before it. */
+export type RaceVote<E extends VoteFacts = ElectionView> = {
+  vote: ComingVote<E> | null;
+  /** The first vote of another race that comes sooner; null where there is none. */
+  before: ComingVote<E> | null;
+};
+
+/**
+ * Which of the coming votes, the soonest first, belongs to the race that `filed` is of: its own day,
+ * or the primary that comes before it. A vote that settles a race ends it, so what is filed for after
+ * it is another one.
+ */
+export function raceVoteOf<E extends VoteFacts>(
+  votes: readonly ComingVote<E>[],
+  filed: Pick<ElectionView, 'electionDate' | 'kind'>,
+): RaceVote<E> {
+  let vote: ComingVote<E> | null = null;
+  let before: ComingVote<E> | null = null;
+  for (const each of votes) {
+    const { electionDate, kind } = each.election;
+    if (electionDate > filed.electionDate) {
+      break;
+    }
+    if (electionDate === filed.electionDate && kind === filed.kind) {
+      return { vote: vote ?? each, before };
+    }
+    if (kind === 'primary' || kind === 'primary_runoff') {
+      vote ??= each;
+    } else {
+      before ??= vote ?? each;
+      vote = null;
+    }
+  }
+  return { vote, before };
+}
+
 /**
  * Whether people can be expected among the candidates of an office: while somebody can file, or a
  * vote between people is coming. Only then does a page say that no candidate is listed yet. Not

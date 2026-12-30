@@ -7,9 +7,10 @@ import {
   comingVoteDay,
   comingVoteKind,
   comingVoteLine,
+  raceVoteOf,
   whereToVoteUrl,
 } from '../office/coming-votes.ts';
-import type { OfficeDetail } from '../schemas/index.ts';
+import type { ElectionView, OfficeDetail } from '../schemas/index.ts';
 import { noDateText } from '../text/no-date.ts';
 import { partyLabel } from '../text/party-label.ts';
 import { standingWindow } from '../text/disputed-window.ts';
@@ -114,7 +115,8 @@ export type NextDate = {
 
 /**
  * The one date a person needs next (D-1175): the day filing closes while it can still be filed, or
- * the day it opens, and after that the next vote. Where sources differ on the closing day, that the
+ * the day it opens, with the vote it is for, and after that the next vote. A vote of another race
+ * that comes sooner stands in its place. Where sources differ on the closing day, that the
  * date is unavailable, with the vote under it; where none is on file, the same under the vote. Null
  * where there is no date.
  */
@@ -122,8 +124,23 @@ export function presentNextDate(office: OfficeDetail, t: TFunction, ctx: PageCtx
   if (sentOrNull(office.endedOn) !== null || office.retiredAt !== null) {
     return null;
   }
-  const [vote] = officeComingVotes(office, ctx.now);
-  const { days, state, date, time } = closingOf(office, t, ctx);
+  const votes = officeComingVotes(office, ctx.now);
+  const filed = office.nextElectionDetail;
+  const { days, state, date, day, time } = closingOf(office, t, ctx);
+  const race = filed === null ? null : raceVoteOf(votes, filed);
+  const sooner = race?.before ?? null;
+  // A vote of another race that comes before the day to file is the next date, with its own window.
+  if (sooner !== null && (day === null || day >= sooner.election.electionDate)) {
+    const own = windowOf(sooner.election, office, t, ctx);
+    return {
+      label: comingVoteKind(sooner, t),
+      value: comingVoteDay(sooner, t, ctx.locale, 'weekday'),
+      line: own.state === 'closed' ? closedText(own.date, t) : null,
+      daysLeft: null,
+      testID: OFFICE_TEST_IDS.nextDate,
+    };
+  }
+  const vote = race === null ? votes[0] : (race.vote ?? undefined);
   const notKnown = closingDayNotKnown(office, ctx.now);
   const voteLine = vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium');
   if (date !== null && (state === 'open' || state === 'closes' || state === 'opens')) {
@@ -155,9 +172,7 @@ export function presentNextDate(office: OfficeDetail, t: TFunction, ctx: PageCtx
           ? notKnown
             ? t('common:ui.closingRow.unknown')
             : null
-          : date === null
-            ? t('common:ui.closingRow.closedNoDay')
-            : t('common:ui.closing.closed', { date }),
+          : closedText(date, t),
       daysLeft: null,
       testID: OFFICE_TEST_IDS.nextDate,
     };
@@ -173,6 +188,13 @@ export function presentNextDate(office: OfficeDetail, t: TFunction, ctx: PageCtx
     daysLeft: null,
     testID: OFFICE_TEST_IDS.nextDate,
   };
+}
+
+/** That filing has closed, with its day where it is known. */
+function closedText(date: string | null, t: TFunction): string {
+  return date === null
+    ? t('common:ui.closingRow.closedNoDay')
+    : t('common:ui.closing.closed', { date });
 }
 
 export type OpenSeat = { title: string; line: string | null; testID: string };
@@ -326,11 +348,13 @@ type Closing = {
   days: DaysLeft | null;
   /** The day filing opens while it is not open yet, else the day it closes or closed. */
   date: string | null;
+  /** The same day as it is counted, also where sources differ on it and it is not said. */
+  day: string | null;
   /** The closing hour with its zone, only where a source states one. */
   time: string | null;
 };
 
-const NO_CLOSING: Closing = { state: 'none', days: null, date: null, time: null };
+const NO_CLOSING: Closing = { state: 'none', days: null, date: null, day: null, time: null };
 
 /** Where filing stands, by the day count while it is open and the dates a source gives. */
 function closingOf(office: OfficeDetail, t: TFunction, ctx: PageCtx): Closing {
@@ -339,9 +363,24 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: PageCtx): Closing {
     // Closed for an election to come, with no day to say it of.
     return office.filingStatus === 'closed' ? { ...NO_CLOSING, state: 'closed' } : NO_CLOSING;
   }
-  const { window, dispute } = deadlineInputOfElection(election, office);
   // The office can have closed since its answer was read, and the election's own status not know it.
-  const status = office.filingStatus === 'closed' ? 'closed' : window.status;
+  return windowOf(
+    office.filingStatus === 'closed' ? { ...election, filingStatus: 'closed' } : election,
+    office,
+    t,
+    ctx,
+  );
+}
+
+/** Where the filing for one election stands. */
+function windowOf(
+  election: ElectionView,
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: PageCtx,
+): Closing {
+  const { window, dispute } = deadlineInputOfElection(election, office);
+  const { status } = window;
   // Closed only once the last day a source gives has passed.
   const standing = filingStanding({ ...standingWindow(window, dispute), status }, ctx.now);
   if (window.closesOn === null || standing.state === 'none' || standing.state === 'unknown') {
@@ -349,18 +388,19 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: PageCtx): Closing {
   }
   if (standing.state === 'closed') {
     const date = dispute.closes !== null ? null : deadlineDate(window.closesOn, window.zone, ctx);
-    return { ...NO_CLOSING, state: 'closed', date };
+    return { ...NO_CLOSING, state: 'closed', date, day: window.closesOn };
   }
   if (standing.state === 'opens') {
     const opensOn = dispute.opens ? null : window.opensOn;
     return {
       ...NO_CLOSING,
       state: 'opens',
+      day: window.opensOn,
       date: opensOn === null ? null : deadlineDate(opensOn, window.zone, ctx),
     };
   }
   if (dispute.closes !== null) {
-    return { ...NO_CLOSING, state: 'disputed' };
+    return { ...NO_CLOSING, state: 'disputed', day: window.closesOn };
   }
   const time =
     dispute.hour || window.closesTime === null
@@ -384,6 +424,7 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: PageCtx): Closing {
     state: standing.state,
     days,
     date: deadlineDate(window.closesOn, window.zone, ctx),
+    day: window.closesOn,
     time,
   };
 }
