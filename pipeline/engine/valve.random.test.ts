@@ -1,9 +1,11 @@
 // Time is what goes wrong with the valve: a run that is made late, a switch that is set twice in ten
 // minutes, a machine that is lost between two steps. So this throws random timers, random delays,
-// random switching and random losses at it, and then asks of every due time what became of it.
+// random switching and random losses at it, and then asks of every due time what became of it. The
+// workflow files of this repository go through the same, so a new kind of timer does so too.
 import { ENGINE_REPORT_KEY, ENGINE_SWITCH_KEY } from '@citizenrun/shared';
 import { EngineReportSchema, EngineSwitchFileSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { repoRoot } from '../lib/paths.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { dueTimes } from './due.ts';
 import { VALVE_STATE_KEY } from './files.ts';
@@ -11,13 +13,19 @@ import { ValveStateSchema } from './plan.ts';
 import { FakeGitHub } from './testing.ts';
 import type { FakeRun } from './testing.ts';
 import { runValve } from './valve.ts';
-import { STEPS } from './workflows.ts';
+import { STEPS, readEngineWorkflows } from './workflows.ts';
 import type { EngineWorkflow, Timer } from './workflows.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const START = Date.parse('2026-12-20T00:00:00.000Z');
+/** Moments with many yearly, quarterly and monthly timers in the weeks after them. */
+const STARTS = [
+  '2026-12-20T00:00:00.000Z',
+  '2027-10-05T00:00:00.000Z',
+  '2027-03-10T00:00:00.000Z',
+  '2027-06-25T00:00:00.000Z',
+] as const;
 /** How long the engine is on at the end, so that everything can be caught up. */
 const TAIL = 9 * DAY;
 
@@ -64,11 +72,11 @@ function cronOf(dice: Random, day: Date): string {
   ]);
 }
 
-function workflowsOf(dice: Random, days: number): EngineWorkflow[] {
+function workflowsOf(dice: Random, start: number, days: number): EngineWorkflow[] {
   return Array.from({ length: dice.int(2, 5) }, (_, index) => {
     const timers = new Map<string, Timer>();
     for (let count = dice.int(1, 4); count > 0; count -= 1) {
-      const cron = cronOf(dice, new Date(START + dice.int(0, days) * DAY));
+      const cron = cronOf(dice, new Date(start + dice.int(0, days) * DAY));
       const often = cron.split(' ')[1]?.startsWith('*') === true;
       timers.set(cron, {
         cron,
@@ -121,6 +129,7 @@ function fragile<T extends object>(target: T, names: readonly string[], step: ()
 type Scenario = {
   github: FakeGitHub;
   workflows: readonly EngineWorkflow[];
+  start: number;
   /** When the switch was turned on for good. */
   on: number;
   says: string[];
@@ -128,10 +137,11 @@ type Scenario = {
   left: string[];
 };
 
-async function play(seed: number): Promise<Scenario> {
+async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise<Scenario> {
   const dice = random(seed);
+  const start = Date.parse(STARTS[seed % STARTS.length] ?? STARTS[0]);
   const flips: number[] = [];
-  let at = START + dice.int(60, 2400) * MINUTE;
+  let at = start + dice.int(60, 2400) * MINUTE;
   for (let pauses = dice.int(1, 3); pauses > 0; pauses -= 1) {
     const off = dice.pick<Span>([
       [2, 50],
@@ -146,14 +156,15 @@ async function play(seed: number): Promise<Scenario> {
     flips.push(at, at + dice.int(...off) * MINUTE);
     at = (flips.at(-1) ?? at) + dice.int(...on) * MINUTE;
   }
-  const on = flips.at(-1) ?? START;
+  const on = flips.at(-1) ?? start;
   const end = on + TAIL;
-  const workflows = workflowsOf(dice, Math.ceil((on - START) / DAY));
-  const github = new FakeGitHub(workflows, new Date(START));
+  const workflows =
+    real.length > 0 ? real : workflowsOf(dice, start, Math.ceil((on - start) / DAY));
+  const github = new FakeGitHub(workflows, new Date(start));
   const slow = dice.pick([20, 90, 240] as const);
   // One that runs often is through before the next: otherwise its group would never be free.
   github.minutes = (run) =>
-    2 + ((run.id * 7919 + seed) % (run.cron.split(' ')[1]?.startsWith('*') === true ? 10 : slow));
+    2 + ((run.id * 7919 + seed) % (/[*,-]/.test(run.cron.split(' ')[1] ?? '') ? 10 : slow));
   const late = random(seed + 1);
   github.late = () => (late.chance(0.7) ? late.int(0, 13) : late.int(0, 44));
   const bucket = createMemoryBucket({ now: () => github.now });
@@ -191,7 +202,7 @@ async function play(seed: number): Promise<Scenario> {
 
   await set(true);
   let value = true;
-  let look = START;
+  let look = start;
   while (github.now.getTime() < end) {
     const flip = flips[0] ?? Infinity;
     github.advance(new Date(Math.min(flip, look, end)));
@@ -239,12 +250,12 @@ async function play(seed: number): Promise<Scenario> {
   if (report?.state !== 'on' || report.turned_off !== 0 || report.off_elsewhere.length !== 0) {
     left.push('the report does not say that all is on');
   }
-  return { github, workflows, on, says, left };
+  return { github, workflows, start, on, says, left };
 }
 
 /** What is wrong with the runs a timer got: a time that nothing ran for, or one that ran twice. */
 function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): string[] {
-  const { github, on } = scenario;
+  const { github, start, on } = scenario;
   const end = github.now.getTime();
   const mine = github.runs.filter((run) => run.file === workflow.file && run.cron === timer.cron);
   const did = (run: FakeRun): boolean => run.conclusion === 'success' || run.conclusion === null;
@@ -259,7 +270,7 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
   const settled = (at: number): boolean =>
     ran(at) || (regular.get(at)?.replacedBy ?? null) !== null;
   const caughtUp = mine.filter((run) => run.event === 'workflow_dispatch' && did(run));
-  const due = dueTimes(timer, START, end - 2 * DAY);
+  const due = dueTimes(timer, start, end - 2 * DAY);
   const found: string[] = [];
   const say = (what: string, at: number): void => {
     found.push(`${what}: ${workflow.file} ${timer.cron} at ${new Date(at).toISOString()}`);
@@ -292,11 +303,11 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
   if (timer.catchUp === 'once') {
     caughtUp.forEach((run, index) => {
       const at = run.createdAt.getTime();
-      const from = Math.max(caughtUp[index - 1]?.createdAt.getTime() ?? 0, START - 400 * DAY);
+      const from = Math.max(caughtUp[index - 1]?.createdAt.getTime() ?? 0, start - 400 * DAY);
       // A time that came while the look was about to start the run is not held against it.
       const before = dueTimes(timer, from, at - 5 * MINUTE);
       const times = timer.looksBack ? before : before.slice(-1);
-      if (times.every((time) => time > START && ran(time))) {
+      if (times.every((time) => time > start && ran(time))) {
         say('ran twice', at);
       }
     });
@@ -320,23 +331,41 @@ function story({ github, workflows, says }: Scenario, found: readonly string[]):
 }
 
 const FIRST = 1;
-const SEEDS = 25;
+const SEEDS = 20;
+/** Each part of the repository's workflows is played from every start. */
+const PARTS = 5;
+const REAL_SEEDS = PARTS * STARTS.length;
 
-describe('whatever happens to the engine', () => {
+function check(scenario: Scenario): void {
+  const found = [
+    ...scenario.left,
+    ...scenario.workflows.flatMap((workflow) =>
+      workflow.timers.flatMap((timer) => wrongs(scenario, workflow, timer)),
+    ),
+  ];
+  expect(found, story(scenario, found)).toEqual([]);
+  expect(
+    scenario.github.runs.filter((run) => run.replacedBy?.event === 'workflow_dispatch'),
+  ).toEqual([]);
+}
+
+describe('every due time has run or was replaced by a newer one, and none ran twice', () => {
   it.each(Array.from({ length: SEEDS }, (_, index) => FIRST + index))(
-    'every due time has run or was replaced by a newer one, and none ran twice (%i)',
+    'with random timers (%i)',
     async (seed) => {
-      const scenario = await play(seed);
-      const found = [
-        ...scenario.left,
-        ...scenario.workflows.flatMap((workflow) =>
-          workflow.timers.flatMap((timer) => wrongs(scenario, workflow, timer)),
-        ),
-      ];
-      expect(found, story(scenario, found)).toEqual([]);
-      expect(
-        scenario.github.runs.filter((run) => run.replacedBy?.event === 'workflow_dispatch'),
-      ).toEqual([]);
+      check(await play(seed));
+    },
+    60_000,
+  );
+
+  it.each(Array.from({ length: REAL_SEEDS }, (_, index) => FIRST + index))(
+    'with the workflows of this repository (%i)',
+    async (seed) => {
+      const { workflows } = await readEngineWorkflows(repoRoot());
+      // A part of them each time, all of them in the end.
+      const part = workflows.filter((_, index) => (index + seed) % PARTS === 0);
+      expect(part.length).toBeGreaterThan(0);
+      check(await play(seed, part));
     },
     60_000,
   );
