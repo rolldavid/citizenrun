@@ -131,10 +131,13 @@ export function unitDomains(
 ) {
   const byName = new Map<string, string | null>();
   const domains = new Map<string, string | null>();
-  const taken = new Set<string>();
+  const taken = new Map<string, string | null>();
   const available = new Set<string>();
   for (const j of jurisdictions) {
-    if (j.website) taken.add(new URL(j.website).hostname.split('.').slice(-2).join('.'));
+    if (j.website) {
+      const domain = new URL(j.website).hostname.split('.').slice(-2).join('.');
+      claim(taken, domain, j.source_key);
+    }
     const type = family(j.kind);
     if (j.state !== state || !type) continue;
     const id = key(type, j.name);
@@ -143,7 +146,6 @@ export function unitDomains(
     // participate in collision checks, but never get an extra visit.
     claim(byName, id, j.source_key);
     if (
-      !j.website &&
       j.census_active &&
       j.census_id !== null &&
       /^\d{6}$/u.test(j.census_id) &&

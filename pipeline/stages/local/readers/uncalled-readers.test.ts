@@ -48,6 +48,8 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/registers/or-voting-districts.ts':
     'Oregon voting districts register loader awaiting base-stage hook',
   // State local roster helpers and non-seating lookup tables
+  'sources/state-local-rosters/az-pima-schools.ts':
+    'AZ Pima County school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/ca-alameda-yolo.ts':
     'CA Alameda and Yolo registrar roster parser awaiting live runner hook',
   'sources/state-local-rosters/fl-cdd-sites.ts':
@@ -58,6 +60,10 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
     'non-seating IL county party lookup feeder',
   'sources/state-local-rosters/il-lrseis-filers.ts':
     'IL LRSEIS filer roster parser awaiting live runner hook',
+  'sources/state-local-rosters/il-ptax1175-assessors.ts':
+    'IL PTAX-1175 township assessor corroboration helper awaiting live runner hook',
+  'sources/state-local-rosters/in-gateway-100r.ts':
+    'IN Gateway 100R township roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
   'sources/state-local-rosters/ma-town-meeting-natick-chelmsford.ts':

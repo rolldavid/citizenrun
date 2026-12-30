@@ -1,0 +1,337 @@
+# Missouri April 6, 2027 general municipal election live candidate-filing lists and snapshot config.
+# Standalone catalog compatible with `year-end-saves` (projected via `toYearEndSaveEntries()` so
+# `data/year-end-saves.yaml` remains conflict-free).
+#
+# Statutory baseline: RSMo 115.127.5 sets filing close on Tuesday, January 5, 2027 at 17:00 CT
+# (even where a county page such as Daviess prints an outdated December 31 date). Local charter
+# exceptions: Raymore closes Tuesday, December 29, 2026 at 17:00 CT; Kansas City closes Tuesday,
+# January 12, 2027 at 17:00 CT; Springfield closes Tuesday, January 19, 2027.
+# Certified candidate lists are due to county election authorities by Tuesday, January 26, 2027
+# under RSMo 115.125.
+
+# --- Charter city closing earliest (Tuesday, December 29, 2026 at 17:00 CT) ---
+
+- entry: mo-raymore-april-2027-filing
+  state: MO
+  jurisdiction: 'City of Raymore'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2026-12-29
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: charter
+  printed_close_date: null
+  cadence_tier: charter_clerk
+  online_list_available: false
+  windows:
+    - { from: '2026-12-28', to: '2026-12-30' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe: null
+  notes: 'Charter city with earlier closing day (Tuesday 2026-12-29 at 17:00 CT). No public online filing list was found and www.raymore.com returned 403; request candidate list from the City Clerk and follow up on certified list after 2027-01-26.'
+
+# --- Daily weekday live filing lists (2026-12-28 to 2027-01-06, plus 2027-01-26 certified) ---
+
+- entry: mo-laclede-filing-list
+  state: MO
+  jurisdiction: 'Laclede County'
+  census_key: 'census:168744'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://lacledecountyclerk.org/candidate-filings/
+  notes: 'Live April 6, 2027 filing list (7 fire and road districts, 9 seats); page is overwritten on each update.'
+
+- entry: mo-jefferson-filing-list
+  state: MO
+  jurisdiction: 'Jefferson County'
+  census_key: 'census:107559'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.jeffcomo.gov/DocumentCenter/View/23147/April-6-2027-General-Municipal-Election-Candidate-Filings-PDF
+      - https://www.jeffcomo.gov/238/County-Clerk-Election-Authority
+  notes: 'Live April 6, 2027 text PDF (9 bodies, 17 seats) replaced in place at the same URL. Contains home addresses and phone numbers: strip in memory and never persist contact fields into structured tables.'
+
+- entry: mo-stlouis-city-filing-list
+  state: MO
+  jurisdiction: 'City of St. Louis'
+  census_key: 'census:169159'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  holds_home_addresses: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/index.cfm
+    follow: 'List-of-Candidates.*\.pdf(?:\?|$)'
+    max_follow: 20
+  notes: 'St. Louis City Board of Election Commissioners publishes each school board and municipal revision under a new filename (e.g. List-of-Candidates-General-Rev-26-12-24.pdf). Contains home addresses and phone numbers: strip in memory.'
+
+- entry: mo-boone-filing-list
+  state: MO
+  jurisdiction: 'Boone County'
+  census_key: 'census:129424'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.boonemo.gov/clerk/elections/candidate-filing.asp
+  notes: 'Open offices for April 2027 (hospital and road districts); candidate names added as filings post.'
+
+- entry: mo-daviess-filing-list
+  state: MO
+  jurisdiction: 'Daviess County'
+  census_key: 'census:129428'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: 2026-12-31
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://daviesscoelections.com/resources-for-candidates/offices-up-for-election/
+  notes: 'County page prints an outdated closing date (2026-12-31); Missouri law (RSMo 115.127.5) sets the true filing deadline on Tuesday, 2027-01-05 at 17:00 CT.'
+
+- entry: mo-kceb-tdd-filing-list
+  state: MO
+  jurisdiction: 'Kansas City Main Street Rail Transportation Development District'
+  census_key: 'census:251031'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://kceb.org/tdd-candidate-filing
+      - https://kceb.org/wp/wp-content/uploads/2026/12/Notice-of-Candidate-Filing-Period-April-2027-Election-01013237.pdf
+  notes: 'Kansas City Board of Election Commissioners notice for Main Street Rail TDD (3 directors, closes 2027-01-05 17:00 CT; office closes at noon on Dec 31). Distinct from Kansas City municipal offices.'
+
+- entry: mo-johnson-filing-list
+  state: MO
+  jurisdiction: 'Johnson County'
+  census_key: 'census:129434'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.jocomo.gov/CivicAlerts.aspx?AID=70
+  notes: 'April 2027 dates and offices; candidate lists are posted as county news alerts.'
+
+- entry: mo-mcdonald-filing-list
+  state: MO
+  jurisdiction: 'McDonald County'
+  census_key: 'census:168748'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://mcdonaldcountymo.gov/local-candidate-filing-information/
+  notes: 'Local candidate filing dates and instructions; individual subdivisions take filings and certify to the county by 2027-01-26.'
+
+- entry: mo-perry-filing-list
+  state: MO
+  jurisdiction: 'Perry County'
+  census_key: 'census:186216'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://perrycountymo.us/521/Candidate-Information
+  notes: 'April 2027 candidate filing information page.'
+
+- entry: mo-pettis-filing-list
+  state: MO
+  jurisdiction: 'Pettis County'
+  census_key: 'census:168759'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-28', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://pettisclerk.gov/
+  notes: 'New Pettis County Clerk site posting April 2027 election dates and updates.'
+
+# --- Later charter city closing deadlines (Kansas City Jan 12, Springfield Jan 19) ---
+
+- entry: mo-kceb-city-filing-list
+  state: MO
+  jurisdiction: 'Kansas City Board of Election Commissioners'
+  census_key: 'census:186236'
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-12
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: charter
+  printed_close_date: null
+  cadence_tier: charter_live
+  online_list_available: true
+  windows:
+    - { from: '2027-01-06', to: '2027-01-13' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://kceb.org/candidates/
+  notes: 'Kansas City municipal charter filing closes Tuesday 2027-01-12 at 17:00 CT; certified list due 2027-01-26.'
+
+- entry: mo-springfield-april-2027-filing
+  state: MO
+  jurisdiction: 'City of Springfield'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-19
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: charter
+  printed_close_date: null
+  cadence_tier: charter_clerk
+  online_list_available: false
+  windows:
+    - { from: '2027-01-18', to: '2027-01-20' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe: null
+  notes: 'Charter city closing Tuesday 2027-01-19; Greene County candidate page is saved separately in the post-close county batch.'
+
+# --- Post-close & certification batch for the remaining 25 verified county candidate pages ---
+
+- entry: mo-county-candidate-pages-april-2027
+  state: MO
+  jurisdiction: 'Missouri County Election Authorities (25 post-close candidate pages)'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: post_close_batch
+  online_list_available: true
+  windows:
+    - { from: '2027-01-06', to: '2027-01-07' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://adaircountymissouri.com/departments/clerk/
+      - https://www.barrycoclerk.com/general-9
+      - https://callawaycountyclerk.com/?p=14274
+      - https://camdencountymo.gov/departments/county-clerk/
+      - https://www.carrollcountymo.gov/candidate-file-information/
+      - https://www.cedarcountymo.gov/county-clerk
+      - https://www.voteclaycountymo.gov/candidates
+      - https://clerk.coopercountymo.gov/candidates.html
+      - https://www.salemmo.com/dent/offices/county_clerk/elections.php
+      - https://vote.greenecountymo.gov/run-for-office/
+      - https://holtcountymo.gov/wp-content/uploads/2025/12/Notice-of-Offices-for-Candidates.pdf
+      - https://howardcountyvotes.org/resources-for-candidates/run-for-office/
+      - https://jcebmo.org/
+      - https://www.lafayettecountymo.gov/services/county_clerk/
+      - https://www.lawrencecountymo.org/county-clerk
+      - https://www.ncclerk.org/wp-content/uploads/2024/12/Open-positions-for-April-8th-2025-election.pdf
+      - https://nodawaycountymo.us/
+      - https://www.osagecountygov.com/county_offices/county_clerk/candidate_filing_information.php
+      - https://pikemocountyclerk.org/election-results/
+      - https://www.randolphcountyclerkmo.com/candidate-filing
+      - https://www.sccmo.org/2391/Candidate-Filing-Information
+      - https://www.stegencounty.gov/elections
+      - https://stfrancoiscounty.gov/county-elections/
+      - https://www.scottcountymo.com/elections.php
+      - https://www.washcoclerkmo.gov/candidate-information/
+      - https://www.wrightcountymo.gov/
+  notes: 'All remaining verified county candidate pages from the 36-office Missouri election desk, saved after the 2027-01-05 statutory close and again after the 2027-01-26 RSMo 115.125 certification deadline.'

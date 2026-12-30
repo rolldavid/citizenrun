@@ -541,6 +541,8 @@ describe('the registered sources', () => {
       'ca-ceda-school-results',
       'ca-county-results',
       'enhanced-voting',
+      'civera-archives',
+      'ca-county-files',
       'county-archive-official',
     ]);
     // California county sources backfill listed past dates (such as the June 2026 primary) during scheduled runs.
@@ -629,6 +631,8 @@ describe('the registered sources', () => {
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||
+          s.id === 'civera-archives' ||
+          s.id === 'ca-county-files' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }
@@ -3728,5 +3732,261 @@ describe('results stage winner guard and shared-district guard', () => {
       ],
     });
     expect(fetchedDates).toEqual(['2022-11-08', '2023-11-07', '2024-11-05']);
+  });
+
+  it('holds colliding same-office same-date contests as sharedKey while the database key is 4-part', async () => {
+    const bucket = createMemoryBucket();
+    const date = '2023-11-07';
+    const boardSlug = 'va-spotsylvania-county-board-of-supervisors';
+    const councilSlug = 'va-fixtureville-city-council';
+    const spotsylvaniaKey = 'census:114530';
+    const cityKey = 'census:114540';
+    const sourceUrl = 'https://historical.elections.virginia.gov/download_search.csv';
+    const objectKey = exportKey(
+      { id: 'va-results', state: 'VA' },
+      date,
+      '2024-01-10',
+      'download_search.csv',
+    );
+    const written = await bucket.putBytes(objectKey, Buffer.from('fixture', 'utf8'), 'text/csv');
+    await bucket.putJson(
+      `${objectKey}.json`,
+      {
+        url: sourceUrl,
+        fetched_at: '2024-01-10T12:00:00.000Z',
+        sha256: written.sha256,
+        bytes: written.bytes,
+        etag: null,
+        last_modified: null,
+      },
+      ExportSidecarSchema,
+    );
+
+    const districts = [
+      ['Battlefield', 'Alice Mercer'],
+      ['Berkeley', 'Brian Carter'],
+      ['Chancellor', 'Carla Hayes'],
+      ['Courtland', 'David Morales'],
+      ['Lee Hill', 'Elena Brooks'],
+      ['Livingston', 'Frank Foster'],
+      ['Salem', 'Grace Kim'],
+    ] as const;
+
+    const vaMockSource: StateResultsSource = {
+      id: 'va-results',
+      state: 'VA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          // Seven distinct Spotsylvania districts on one board & date -> all 7 kept.
+          ...districts.map(([district, winner]) => ({
+            contestName: 'Board of Supervisors',
+            jurisdictionText: 'Spotsylvania County',
+            districtText: district,
+            partyText: null,
+            electionLabel: 'General',
+            magnitude: 1,
+            candidates: [
+              { name: winner, partyText: null, votes: 4200, writeIn: false },
+              { name: `${winner} Opponent`, partyText: null, votes: 3100, writeIn: false },
+            ],
+            writeInTotal: 15,
+          })),
+          // Regular (4 Year Term) + comparative short (2 Year Term) on one board & date -> both kept.
+          {
+            contestName: 'City Council (4 Year Term)',
+            jurisdictionText: 'Fixtureville',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General',
+            magnitude: 2,
+            candidates: [
+              { name: 'Hannah Price', partyText: null, votes: 1800, writeIn: false },
+              { name: 'Ian Shaw', partyText: null, votes: 1650, writeIn: false },
+              { name: 'Jules Reed', partyText: null, votes: 900, writeIn: false },
+            ],
+            writeInTotal: 5,
+          },
+          {
+            contestName: 'City Council (2 Year Term)',
+            jurisdictionText: 'Fixtureville',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General',
+            magnitude: 1,
+            candidates: [
+              { name: 'Kara Bell', partyText: null, votes: 1500, writeIn: false },
+              { name: 'Liam West', partyText: null, votes: 1200, writeIn: false },
+            ],
+            writeInTotal: 3,
+          },
+          // Two unlabelled same-term contests on a second board -> both still dropped.
+          {
+            contestName: 'Town Council',
+            jurisdictionText: 'Twinville',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General',
+            magnitude: 1,
+            candidates: [{ name: 'Mia Cole', partyText: null, votes: 500, writeIn: false }],
+            writeInTotal: 0,
+          },
+          {
+            contestName: 'Town Council',
+            jurisdictionText: 'Twinville',
+            districtText: null,
+            partyText: null,
+            electionLabel: 'General',
+            magnitude: 1,
+            candidates: [{ name: 'Noah Grant', partyText: null, votes: 450, writeIn: false }],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    const twinKey = 'census:114541';
+    const twinSlug = 'va-twinville-town-council';
+    const vaParse: ParseContext = {
+      state: 'VA',
+      today: '2026-12-14',
+      checkedAt: NOW,
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: boardSlug,
+          title: 'Spotsylvania County Board of Supervisors',
+          jurisdictionKey: spotsylvaniaKey,
+          districtKey: 'tiger:county:51177',
+          officeTypeId: 'county-commission',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: councilSlug,
+          title: 'Fixtureville city Council',
+          jurisdictionKey: cityKey,
+          districtKey: 'tiger:place:5199001',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: twinSlug,
+          title: 'Twinville town Council',
+          jurisdictionKey: twinKey,
+          districtKey: 'tiger:place:5199002',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const vaInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'VA',
+          source: 'va-results',
+          office_pattern: '^Board of Supervisors$',
+          office_type_id: 'county-commission',
+          unit_kind: 'county',
+          unit_from: 'jurisdiction_name',
+          strip_words: ['county'],
+          district_from: 'none',
+          title: 'Board of Supervisors',
+        },
+        {
+          state: 'VA',
+          source: 'va-results',
+          office_pattern: '^(?:City|Town) Council$',
+          office_type_id: 'city-council',
+          unit_kind: 'city',
+          unit_from: 'jurisdiction_name',
+          strip_words: ['city', 'town'],
+          district_from: 'none',
+          title: 'Council',
+        },
+      ],
+      units: [
+        {
+          key: spotsylvaniaKey,
+          kind: 'county',
+          name: 'Spotsylvania County',
+          folded: foldUnitName('Spotsylvania County', []),
+          countyGeoids: ['51177'],
+          active: true,
+        },
+        {
+          key: cityKey,
+          kind: 'city',
+          name: 'Fixtureville city',
+          folded: foldUnitName('Fixtureville city', []),
+          countyGeoids: ['51177'],
+          active: true,
+        },
+        {
+          key: twinKey,
+          kind: 'city',
+          name: 'Twinville town',
+          folded: foldUnitName('Twinville town', []),
+          countyGeoids: ['51177'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: boardSlug,
+          identity: `${spotsylvaniaKey}|board-of-supervisors|tiger:county:51177`,
+          jurisdiction_key: spotsylvaniaKey,
+          office_type_id: 'county-commission',
+          district_key: 'tiger:county:51177',
+          title: 'Spotsylvania County Board of Supervisors',
+          seats: 7,
+        },
+        {
+          slug: councilSlug,
+          identity: `${cityKey}|council|tiger:place:5199001`,
+          jurisdiction_key: cityKey,
+          office_type_id: 'city-council',
+          district_key: 'tiger:place:5199001',
+          title: 'Fixtureville city Council',
+          seats: 5,
+        },
+        {
+          slug: twinSlug,
+          identity: `${twinKey}|council|tiger:place:5199002`,
+          jurisdiction_key: twinKey,
+          office_type_id: 'city-council',
+          district_key: 'tiger:place:5199002',
+          title: 'Twinville town Council',
+          seats: 5,
+        },
+      ],
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'VA', {
+      parseContext: vaParse,
+      certificationByElectionKey: new Map(),
+      archivedCertification: () => '2023-12-04',
+      inventory: vaInventory,
+      sources: [vaMockSource],
+    });
+
+    // Every contest on the same (office, date, kind, party) shares the 4-part database contest key
+    // and is held back as sharedKey until a seat column is added to the results table.
+    expect(outcome.rows).toEqual([]);
+    const checkDetail = JSON.parse(outcome.checks?.[0]?.detail ?? '{}') as {
+      reasons?: { sharedKey?: number };
+    };
+    expect(checkDetail.reasons?.sharedKey).toBe(11);
   });
 });

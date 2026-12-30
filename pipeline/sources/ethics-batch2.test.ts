@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
 import { BPersonDocumentSchema } from '@citizenrun/shared/kinds';
 import type { BPersonDocument } from '@citizenrun/shared/kinds';
@@ -14,9 +15,10 @@ import {
   makeDocumentsStage,
 } from '../records/documents.ts';
 import { buildPeopleFacts } from '../records/own-words-people.ts';
-import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import type { FakeAnswer, FakeFetcher } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { SC_SEI_POSITIONS_URL, SC_SEI_REPORTS_URL } from './ethics-batch3.ts';
 import { storedText } from './house-ethics.ts';
 import {
   KY_READERS,
@@ -522,11 +524,11 @@ describe('the reader table', () => {
     expect(STATE_READERS.OK).toBe(OK_READERS);
     expect(STATE_READERS.KY).toBe(KY_READERS);
     expect(STATE_READERS.NV).toBe(NV_READERS);
-    expect(SCOPE_STATES.SC).toEqual(['sc-ethics-orders']);
+    expect(SCOPE_STATES.SC).toEqual(['sc-ethics-orders', 'sc-ethics-sei']);
     expect(SCOPE_STATES.OK).toEqual(['ok-ethics-settlements']);
     expect(SCOPE_STATES.KY).toEqual(['ky-klec-fds']);
     expect(SCOPE_STATES.NV).toEqual(['nv-ethics-opinions']);
-    expect(SC_READERS.statements).toBeUndefined();
+    expect(SC_READERS.statements?.id).toBe('sc-ethics-sei');
     expect(KY_READERS.ethics).toBeUndefined();
   });
 });
@@ -561,7 +563,39 @@ describe('the documents stage reads the second batch through the state reader ta
       ...(await nvAnswers()),
       [KY_STATEMENTS_URL]: html(KY_PAGE),
     };
-    const fetcher = fakeFetcher(bucket, table);
+    const scSeiAnswers: Record<string, string> = {
+      [SC_SEI_POSITIONS_URL]: JSON.stringify([
+        { id: 1, officeName: 'SC Senate District 12', governmentEntity: 'SC Senate' },
+      ]),
+      [SC_SEI_REPORTS_URL]: JSON.stringify({ result: [] }),
+    };
+    const withScSeiStream = (base: ReturnType<typeof fakeFetcher>): FakeFetcher => ({
+      ...base,
+      stream: async (req, consume) => {
+        base.requests.push(req);
+        const bodyText = scSeiAnswers[req.url];
+        if (bodyText === undefined) {
+          return { kind: 'error' as const, status: null, reason: 'network' as const };
+        }
+        const bytes = Buffer.byteLength(bodyText, 'utf8');
+        const done = await consume(Readable.from([Buffer.from(bodyText, 'utf8')]), {
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes,
+        });
+        return {
+          kind: 'streamed' as const,
+          status: 200,
+          finalUrl: req.url,
+          bytes,
+          aborted: done === 'abort',
+        };
+      },
+    });
+    const fetcher = withScSeiStream(fakeFetcher(bucket, table));
     const people = [
       [TWO, 'Fixture Member Two', 'Two'],
       [THREE, 'Fixture Member Three', 'Three'],
@@ -700,8 +734,8 @@ describe('the documents stage reads the second batch through the state reader ta
       expect(out).not.toContain(word);
     }
 
-    // The next day nothing changed: each scope reads only its one listing page and is skipped.
-    const again = fakeFetcher(bucket, table);
+    // The next day nothing changed: each scope reads only its listing/change-test endpoints and is skipped.
+    const again = withScSeiStream(fakeFetcher(bucket, table));
     const later = fixtureContext({
       bucket,
       fetcher: again,
@@ -719,6 +753,8 @@ describe('the documents stage reads the second batch through the state reader ta
     ]);
     expect(again.requests.map((req) => req.url)).toEqual([
       SC_RESOLVED_URL,
+      SC_SEI_POSITIONS_URL,
+      SC_SEI_REPORTS_URL,
       OK_ENFORCEMENT_URL,
       KY_STATEMENTS_URL,
       NV_OPINIONS_URL,

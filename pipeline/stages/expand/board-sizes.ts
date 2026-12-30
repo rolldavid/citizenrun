@@ -20,10 +20,12 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { checkSeats } from '../../lib/plausibility.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
 import type { StaggerGroup } from '../../templates/schema.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { indexTemplateEntries, templateEntryTerm } from './offices.ts';
 
 export const VerifiedBoardSourceSchema = z.strictObject({
   url: SafeUrlSchema,
@@ -833,6 +835,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly today?: string | undefined;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
+  /** State template output used to restore cited `term_years` when graduating placeholder offices. */
+  readonly template?: TemplateOutput | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -846,6 +850,7 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly removed: number;
   readonly skippedMayorOverlap: number;
   readonly skippedBoardChosenMayor: number;
+  readonly skippedInvalid: number;
 };
 
 type RefPatch = {
@@ -889,17 +894,18 @@ function isRefusedBoardChosenMayorRemoval(
   );
 }
 
-function fieldMetaFromEntry(
+function safeFieldMetaFromEntry(
   sourceUrl: string,
   quote: string | null,
   checkedAt: string,
-): FieldMetaRow {
-  return FieldMetaRowSchema.parse({
+): FieldMetaRow | null {
+  const parsed = FieldMetaRowSchema.safeParse({
     source_url: sourceUrl,
     quote,
     confidence: quote === null ? 'low' : 'medium',
     checked_at: checkedAt,
   });
+  return parsed.success ? parsed.data : null;
 }
 
 /**
@@ -940,6 +946,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap: 0,
       skippedBoardChosenMayor: 0,
+      skippedInvalid: 0,
     };
   }
 
@@ -966,6 +973,8 @@ export function applyVerifiedBoardSizes(
   }
 
   const refBySlug = new Map<string, OfficeRefRow>(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const templateEntries =
+    input.template === undefined ? null : indexTemplateEntries(input.template);
   const removedSlugs = new Set<string>();
   const updatedSlugs = new Set<string>();
   const refPatchBySlug = new Map<string, RefPatch>();
@@ -980,6 +989,7 @@ export function applyVerifiedBoardSizes(
   let planned = 0;
   let skippedMayorOverlap = 0;
   let skippedBoardChosenMayor = 0;
+  let skippedInvalid = 0;
 
   for (const office of input.offices) {
     const unsized =
@@ -1058,12 +1068,16 @@ export function applyVerifiedBoardSizes(
           seats_up_next: effectiveSeatsUpNext,
         }) === null
       ) {
-        const meta: FieldMetaRow = FieldMetaRowSchema.parse({
-          source_url: templateEntry.sourceUrl,
-          quote: templateEntry.quote,
-          confidence: templateEntry.quote === null ? 'low' : 'medium',
-          checked_at: input.checkedAt,
-        });
+        const meta = safeFieldMetaFromEntry(
+          templateEntry.sourceUrl,
+          templateEntry.quote,
+          input.checkedAt,
+        );
+        if (meta === null) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -1076,7 +1090,7 @@ export function applyVerifiedBoardSizes(
           delete nextFieldMeta.seats_up_next;
           clearStaggerSlugs.add(office.slug);
         }
-        const next = BOfficeSchema.parse({
+        const parsedTemplate = BOfficeSchema.safeParse({
           ...rest,
           placeholder: false,
           seats: targetSeats,
@@ -1084,6 +1098,12 @@ export function applyVerifiedBoardSizes(
           ...(staggerInvalidated ? { seats_up_next: null } : {}),
           field_meta: nextFieldMeta,
         });
+        if (!parsedTemplate.success) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
+        const next = parsedTemplate.data;
         refPatchBySlug.set(next.slug, {
           seats: next.seats,
           body_size: next.body_size,
@@ -1149,12 +1169,17 @@ export function applyVerifiedBoardSizes(
 
     const planMeta =
       entry.termYears !== undefined
-        ? fieldMetaFromEntry(
+        ? safeFieldMetaFromEntry(
             entry.seatPlanSourceUrl ?? entry.sourceUrl,
             entry.seatPlanSourceUrl !== undefined ? (entry.seatPlanQuote ?? null) : entry.quote,
             input.checkedAt,
           )
         : null;
+    if (entry.termYears !== undefined && planMeta === null) {
+      skippedInvalid += 1;
+      nextOffices.push(office);
+      continue;
+    }
 
     if (shouldSize && targetSeats !== null) {
       const targetBodySize = entry.bodySize ?? targetSeats;
@@ -1179,7 +1204,21 @@ export function applyVerifiedBoardSizes(
           seats_up_next: nextSeatsUpNext,
         }) === null
       ) {
-        const sizeMeta = fieldMetaFromEntry(entry.sourceUrl, entry.quote, input.checkedAt);
+        const sizeMeta = safeFieldMetaFromEntry(entry.sourceUrl, entry.quote, input.checkedAt);
+        if (sizeMeta === null) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
+        const inheritedTerm =
+          entry.termYears === undefined &&
+          office.term_years === null &&
+          input.template !== undefined &&
+          templateEntries !== null
+            ? templateEntryTerm(input.template, templateEntries, officeRef?.template_key)
+            : null;
+        const resolvedTermYears = entry.termYears ?? inheritedTerm?.value;
+        const resolvedTermMeta = planMeta ?? inheritedTerm?.meta ?? null;
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -1187,21 +1226,27 @@ export function applyVerifiedBoardSizes(
           ...office.field_meta,
           seats: sizeMeta,
           body_size: sizeMeta,
-          ...(planMeta !== null ? { term_years: planMeta } : {}),
+          ...(resolvedTermMeta !== null ? { term_years: resolvedTermMeta } : {}),
         };
         if (staggerInvalidated) {
           delete fieldMeta.seats_up_next;
           clearStaggerSlugs.add(office.slug);
         }
-        const next = BOfficeSchema.parse({
+        const parsed = BOfficeSchema.safeParse({
           ...rest,
           placeholder: false,
           seats: targetSeats,
           body_size: targetBodySize,
           seats_up_next: nextSeatsUpNext,
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
           field_meta: fieldMeta,
         });
+        if (!parsed.success) {
+          skippedInvalid += 1;
+          nextOffices.push(office);
+          continue;
+        }
+        const next = parsed.data;
         const appliedPlan =
           appliedGroups !== undefined ||
           entry.schedule !== undefined ||
@@ -1214,7 +1259,7 @@ export function applyVerifiedBoardSizes(
           ...(appliedGroups !== undefined ? { stagger: appliedGroups } : {}),
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -1245,15 +1290,21 @@ export function applyVerifiedBoardSizes(
         const nextSeatsUpNext = appliedGroups !== undefined ? null : office.seats_up_next;
         const fieldMeta: Record<string, FieldMetaRow> =
           planMeta !== null ? { ...office.field_meta, term_years: planMeta } : office.field_meta;
-        const next =
-          entry.termYears !== undefined || nextSeatsUpNext !== office.seats_up_next
-            ? BOfficeSchema.parse({
-                ...office,
-                seats_up_next: nextSeatsUpNext,
-                ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
-                field_meta: fieldMeta,
-              })
-            : office;
+        let next = office;
+        if (entry.termYears !== undefined || nextSeatsUpNext !== office.seats_up_next) {
+          const parsedPlan = BOfficeSchema.safeParse({
+            ...office,
+            seats_up_next: nextSeatsUpNext,
+            ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+            field_meta: fieldMeta,
+          });
+          if (!parsedPlan.success) {
+            skippedInvalid += 1;
+            nextOffices.push(office);
+            continue;
+          }
+          next = parsedPlan.data;
+        }
         refPatchBySlug.set(next.slug, {
           ...(appliedGroups !== undefined ? { stagger: appliedGroups } : {}),
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
@@ -1281,6 +1332,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap,
       skippedBoardChosenMayor,
+      skippedInvalid,
     };
   }
 
@@ -1296,24 +1348,28 @@ export function applyVerifiedBoardSizes(
     if (patch.clearSeatCountKnown === true) {
       delete restRef.seat_count_known;
     }
-    nextRefs.push(
-      OfficeRefRowSchema.parse({
-        ...restRef,
-        ...(patch.seats !== undefined ? { seats: patch.seats } : {}),
-        ...(patch.body_size !== undefined ? { body_size: patch.body_size } : {}),
-        ...(patch.stagger !== undefined
-          ? { stagger: [...patch.stagger] }
-          : clearStaggerSlugs.has(ref.slug)
-            ? { stagger: [] }
-            : {}),
-        ...(patch.schedule !== undefined ? { schedule: patch.schedule } : {}),
-        ...(patch.track_set !== undefined ? { track_set: patch.track_set } : {}),
-        ...(patch.term_years !== undefined ? { term_years: patch.term_years } : {}),
-        ...(ref.template_seats !== null && patch.seats !== undefined
-          ? { template_seats: patch.seats }
+    const parsedRef = OfficeRefRowSchema.safeParse({
+      ...restRef,
+      ...(patch.seats !== undefined ? { seats: patch.seats } : {}),
+      ...(patch.body_size !== undefined ? { body_size: patch.body_size } : {}),
+      ...(patch.stagger !== undefined
+        ? { stagger: [...patch.stagger] }
+        : clearStaggerSlugs.has(ref.slug)
+          ? { stagger: [] }
           : {}),
-      }),
-    );
+      ...(patch.schedule !== undefined ? { schedule: patch.schedule } : {}),
+      ...(patch.track_set !== undefined ? { track_set: patch.track_set } : {}),
+      ...(patch.term_years !== undefined ? { term_years: patch.term_years } : {}),
+      ...(ref.template_seats !== null && patch.seats !== undefined
+        ? { template_seats: patch.seats }
+        : {}),
+    });
+    if (!parsedRef.success) {
+      skippedInvalid += 1;
+      nextRefs.push(ref);
+      continue;
+    }
+    nextRefs.push(parsedRef.data);
   }
 
   const nextPowers =
@@ -1332,5 +1388,6 @@ export function applyVerifiedBoardSizes(
     removed: removedSlugs.size,
     skippedMayorOverlap,
     skippedBoardChosenMayor,
+    skippedInvalid,
   };
 }
