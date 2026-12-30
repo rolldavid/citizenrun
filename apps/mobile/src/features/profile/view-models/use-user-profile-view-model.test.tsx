@@ -9,6 +9,7 @@ import { takePendingAction } from '@/lib/pending-action';
 import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
+import { setSharesOpen } from '@/lib/shares-open';
 import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
@@ -419,6 +420,24 @@ describe('useUserProfileViewModel', () => {
       });
       expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
       expect(dataOf(hook.result.current).shareMenu.open).toBe(false);
+    });
+
+    it('pressed before it is known who is here, the menu waits and then offers it', async () => {
+      stub.use(profileRoutes());
+      setSharesOpen(null);
+      const hook = await mount({ signedIn: false });
+      act(() => {
+        dataOf(hook.result.current).share();
+      });
+      await settle();
+      expect(dataOf(hook.result.current).shareMenu.open).toBe(false);
+      act(() => {
+        setSharesOpen(true);
+      });
+      await settle();
+      const { shareMenu } = dataOf(hook.result.current);
+      expect(shareMenu.open).toBe(true);
+      expect(shareMenu.extraItems.map((item) => item.id)).toEqual(['sendInMessage']);
     });
 
     it('logged out, no Send in a message', async () => {

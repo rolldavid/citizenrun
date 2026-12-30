@@ -15,8 +15,8 @@ let account: boolean | null = null;
 // The development screens draw every control either way, with no account to ask.
 let shown: boolean | null = null;
 const listeners = new Set<() => void>();
-/** A press that came before it was said whether somebody is here, and what it does for a visitor. */
-let asked: { target: ShareTarget; otherwise: () => void } | null = null;
+/** What a press does that came before it was said whether somebody is here. */
+let asked: ((open: boolean) => void) | null = null;
 
 function notify(): void {
   for (const listener of [...listeners]) listener();
@@ -37,9 +37,9 @@ function change(next: { account?: boolean | null; shown?: boolean | null }): voi
   shown = next.shown === undefined ? shown : next.shown;
   if (sharesOpen() !== before) notify();
   if (asked === null || !sharesOpenSaid()) return;
-  const { target, otherwise } = asked;
+  const press = asked;
   asked = null;
-  openShare(target, otherwise);
+  press(sharesOpen());
 }
 
 /** Whether a person with an account is here; null while a session waits for that answer. */
@@ -127,8 +127,12 @@ export function useShareWindow(): Shown {
  */
 export function openShare(target: ShareTarget, otherwise?: () => void): boolean {
   if (!sharesOpen()) {
-    if (otherwise !== undefined && !sharesOpenSaid()) {
-      asked = { target, otherwise };
+    if (
+      otherwise !== undefined &&
+      untilSharesSaid(() => {
+        openShare(target, otherwise);
+      })
+    ) {
       return true;
     }
     otherwise?.();
@@ -140,6 +144,16 @@ export function openShare(target: ShareTarget, otherwise?: () => void): boolean 
     shownNow = { opening: { seq: lastSeq, target }, open: true };
     notify();
   }
+  return true;
+}
+
+/**
+ * Holds a press until it is known who is here, and then tells it whether that is somebody with an
+ * account. False, and nothing is held, where that is known already.
+ */
+export function untilSharesSaid(press: (open: boolean) => void): boolean {
+  if (sharesOpenSaid()) return false;
+  asked = press;
   return true;
 }
 
