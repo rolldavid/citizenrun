@@ -1,0 +1,33 @@
+# Verified elected board sizes and staggered seat plans for Texas groundwater conservation
+# districts and emergency services districts outside the base special-district sizes file.
+schema_version: 1
+sources:
+  - url: https://www.pgcd.us/board-of-directors
+    quote: Panhandle Groundwater Conservation District is governed by a nine-member elected Board of Directors representing director precincts 1 through 9.
+  - url: https://www.pgcd.us/election-information
+    quote: General election for Director Precincts 2, 4, 6, and 8 scheduled for May 1, 2027; Director Precincts 1, 3, 5, 7, and 9 serve four-year terms from the May 2025 cycle.
+sizes:
+  - state: TX
+    unit_key: census:135353
+    office_type_id: special-district-other
+    seats: 9
+    body_size: 9
+    basis: official_source
+    source: 0
+    seat_plan_source: 1
+    derived_from: Panhandle Groundwater Conservation District official board roster, approved minutes, and May 2025 / May 1, 2027 precinct election notices (Precincts 1, 3, 5, 7, 9 and Precincts 2, 4, 6, 8)
+    arrangement: district
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2025
+      - group: B
+        seats: 4
+        every: 4
+        first: 2027
+    schedule: tx_district_may_odd
+    track_set: tx_local
+    term_years: 4
+removals: []

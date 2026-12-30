@@ -1240,9 +1240,12 @@ const TITLE_FURNITURE_PATTERNS: readonly RegExp[] = [
     'giu',
   ),
   // Column header words leaked onto the end of a title
-  /\s*\b(?:Candidate|Choice)\s+(?:Party\s+)?(?:TOTAL|Election\s+Day|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?|Question(?:ed)?|Vote\s*%|Total)(?:\b|$).*$/giu,
-  /\s*\bTOTAL\s+(?:VOTE\s*%|(?:Election(?:\s+Day)?|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?)\b).*$/giu,
-  /\s*\bVOTE\s*%\s+(?:Election(?:\s+Day)?|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?)\b.*$/giu,
+  /\s*\b(?:Candidate|Choice)\s+(?:Party\s+)?(?:TOTAL|Election\s+Day|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?|Provisional|Question(?:ed)?|Vote\s*%|Total)(?:\b|$).*$/giu,
+  /\s*\bTOTAL\s+(?:VOTE\s*%|(?:Election(?:\s+Day)?|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?|Provisional)\b).*$/giu,
+  /\s*\bVOTE\s*%\s+(?:Election(?:\s+Day)?|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?|Provisional)\b.*$/giu,
+  /\s*\b(?:Early(?:\s+Voting)?|Absentee|Election\s+Day|Provisional)\s+(?:Early(?:\s+Voting)?|Absentee|Election\s+Day|Provisional|TOTAL|VOTE\s*%)\b.*$/giu,
+  // Running Hart/county page headers leaked onto the first contest of a page
+  /^(?:State\s+(?:and\s+Federal\s+)?Primary\s+and\s+County\s+General|Official\s+Precinct\s+Results|Cumulative\s+Results\s+Report)\s+/giu,
   // Continued / trailing bare Write-in
   /\s*(?:\(\s*Continued\s*\)|-\s*Continued\b|\bContinued\b|\bCont\.)\s*/giu,
   /\s+Write-?in\s*$/giu,

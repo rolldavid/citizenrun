@@ -62,6 +62,7 @@ import {
   parseTnJohnsonLocalDirectory,
   parseTnMonroeLocalDirectoryPdf,
   parseTnMontgomeryLocalDirectoryPdf,
+  parseTnPickettLocalDirectoryPdf,
   parseTnScottLocalDirectory,
   parseTnScottOneidaSchoolBoard,
   parseTnScottSchoolBoard,
@@ -161,6 +162,9 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-unicoi-local-directory':
         rows = parseTnUnicoiLocalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'tn-pickett-local-directory':
+        rows = parseTnPickettLocalDirectoryPdf(pages, parseCtx);
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
