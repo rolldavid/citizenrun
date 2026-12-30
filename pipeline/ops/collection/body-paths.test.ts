@@ -696,7 +696,7 @@ describe('navigation paths for active government sites', () => {
     const nyEntries = [...index.values()].filter(([state]) => state === 'NY');
     const nySchoolEntries = nyEntries.filter(([, , kind]) => kind === 'school_district');
 
-    expect(nySchoolEntries).toHaveLength(99);
+    expect(nySchoolEntries).toHaveLength(171);
     // Every NY school district entry stays strictly tagged as school_district, never town/township.
     for (const [, key, kind, name, url] of nySchoolEntries) {
       expect(key).toMatch(/^census:\d+$/u);

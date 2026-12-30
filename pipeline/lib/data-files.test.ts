@@ -1012,7 +1012,6 @@ describe('sourceHostRules', () => {
       'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.logancountyil.gov',
-      'www.mackinaccounty.net',
       'www.maine.gov',
       'www.menomineecountymi.gov',
       'www.michigan.gov',
@@ -1037,7 +1036,6 @@ describe('sourceHostRules', () => {
       'www.sos.nh.gov',
       'www.stclaircountyil.gov',
       'www.tarrantcountytx.gov',
-      'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
@@ -4355,7 +4353,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
       true,
     );
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(45);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(46);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);
@@ -4979,8 +4977,6 @@ describe('data/municipal-partisan.yaml', () => {
     expect(problemsOf(dup, MunicipalPartisanFileSchema)).not.toEqual([]);
   });
 });
-  });
-});
 
 describe('data/non-census-units.yaml', () => {
   it('loads data/non-census-units.yaml cleanly and is registered in DATA_FILE_LOADERS', async () => {
@@ -5034,7 +5030,10 @@ describe('data/non-census-units.yaml', () => {
 
     // Reject non-HTTPS source_url.
     expect(
-      problemsOf(valid.replace('https://www.irs.gov', 'http://www.irs.gov'), NonCensusUnitsFileSchema),
+      problemsOf(
+        valid.replace('https://www.irs.gov', 'http://www.irs.gov'),
+        NonCensusUnitsFileSchema,
+      ),
     ).not.toEqual([]);
 
     // Reject bare body names as keys (must be namespaced stable source ID).

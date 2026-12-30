@@ -341,7 +341,7 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(39);
+    expect(offices).toHaveLength(40);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([
       PA_COUNTY_PARTISAN,

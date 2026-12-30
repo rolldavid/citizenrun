@@ -361,7 +361,7 @@ describe('il-liberty-txt parser', () => {
     });
 
     // Wired StateResultsSource handles stored Clark County export cleanly.
-    expect(IL_LIBERTY_TXT_COUNTIES).toHaveLength(8);
+    expect(IL_LIBERTY_TXT_COUNTIES).toHaveLength(9);
     expect(await ilLibertyTxtResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
     const stored = {
       date: '2025-04-01',

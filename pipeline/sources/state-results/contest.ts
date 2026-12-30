@@ -1785,7 +1785,7 @@ function resolveResultContestUnchecked(
     if (chosen.kind === 'primary' || chosen.kind === 'primary_runoff') {
       return withSeatKey(
         { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
-        combineSeatKey(seatLabel, shortOrVacancy),
+        combineSeatKey(seatLabel, shortOrVacancy && !isNdPrimaryContest),
       );
     }
     return withSeatKey(
@@ -1806,6 +1806,6 @@ function resolveResultContestUnchecked(
       party: partyKind && state !== 'WA' ? party : null,
       electionKey: null,
     },
-    combineSeatKey(seatLabel, shortOrVacancy),
+    combineSeatKey(seatLabel, shortOrVacancy && !isNdPrimaryContest),
   );
 }

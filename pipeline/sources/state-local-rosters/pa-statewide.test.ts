@@ -953,7 +953,8 @@ it('keeps rows edited on 2027-12-02 whose terms still run when the clock is set 
         'Casey Expired',
         2028,
       ),
-      // 4-year Tax Collector ending 2032 edited 2027-12-02 (pre-swear-in next-cycle): must wait until 2028-01-03 edit.
+      // 4-year Tax Collector ending 2032 edited 2027-12-02 (after Nov 2027 election): held before
+      // first Monday of January 2028, then accepted on swear-in day (2028-01-03).
       rowWith(
         '010015',
         'SAMPLE TWP',
@@ -971,7 +972,24 @@ it('keeps rows edited on 2027-12-02 whose terms still run when the clock is set 
     ['Morgan Birch', '2030', '2027-12-02'],
     ['Avery Cedar', '2030', '2027-12-02'],
     ['Quinn Elm', '2032', '2027-12-02'],
+    ['Jamie Incoming', '2032', '2027-12-02'],
   ]);
+  expect(
+    paSheet(
+      report([
+        rowWith(
+          '010015',
+          'SAMPLE TWP',
+          'Second Class Townships',
+          '20',
+          'Tax Collector',
+          'Jamie Incoming',
+          2032,
+        ),
+      ]),
+      '2028-01-02',
+    ),
+  ).toBeNull();
 });
 
 it('does not refuse a person for a wrong or empty end year alone and rejects tax collection firms', () => {

@@ -4,7 +4,7 @@
 // (for example, a 6-seat city council or 5-seat school board without per-ward rows in the template)
 // and a results export reports individual ward/district/position/seat/at-large contests, this
 // helper places the contest on that sole board while carrying the canonical `seatLabel` through
-// the RS-06.1 result key so each seat winner is stored independently.
+// the seat-keyed result key so each seat winner is stored independently.
 //
 // Strictly refuses mismatched boards:
 // - If multiple offices exist for the unit and board type (e.g. an at-large office beside ward
@@ -58,7 +58,7 @@ function cleanSeatToken(raw: string | number): string {
   return str.replace(/[^a-z0-9]+/gu, '-').replace(/^-+|-+$/gu, '');
 }
 
-/** Formats a canonical lowercase kebab seat label for RS-06.1 result keys. */
+/** Formats a canonical lowercase kebab seat label for seat-keyed result keys. */
 export function formatSeatLabel(spec: SeatLabelSpec): string {
   if (spec.kind === 'at-large') return 'at-large';
   const mainVal = cleanSeatToken(spec.value);

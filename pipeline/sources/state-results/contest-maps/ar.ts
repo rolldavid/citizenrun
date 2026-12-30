@@ -390,7 +390,7 @@ function arCouncilSeatSpec(parsed: ArCouncilContest): SeatLabelSpec | null {
 /**
  * True when a single-seat `city-council` office matches the exact ward/district/position of a
  * parsed council contest. Sole multi-seat council boards are resolved separately via
- * `resolveBoardSeat` with an explicit RS-06.1 seat label.
+ * `resolveBoardSeat` with an explicit seat label.
  */
 function officeMatchesCouncilSeat(
   office: ContestOffice,
@@ -769,7 +769,7 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
     // Single-seat municipal council contests (`City Council Ward 1 Position 2`, `Alderman`,
     // `Council Member`, `C.M.`, `CC`, `City Director`, `W1 P2`). Maps to an exact single-seat
     // office when present, or falls back to the city's sole multi-seat council board with an
-    // explicit RS-06.1 seat label (never crossing onto a mismatched board).
+    // explicit seat label (never crossing onto a mismatched board).
     id: 'municipal-council',
     test: /^(?=.*\b(?:ward|district|dist\.?|position|pos\.?|po\.?|seat|w-?\d{1,2}\s+p-?\d{1,2})).+$/u,
     resolve: (_m, row, parse) => {

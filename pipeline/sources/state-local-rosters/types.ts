@@ -172,20 +172,6 @@ export function readerTermFloorDate(readOn: string): string {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
 }
 
-/**
- * True when a printed `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended strictly more than one
- * year before `readOn`. Roster readers drop only rows older than this one-year floor so stage 9
- * decides the 60-day past-term hold and turnover placement for recently ended terms.
- */
-export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
-  const floor = readerTermFloorDate(readOn);
-  if (termEnd.length === 10) return termEnd < floor;
-  if (termEnd.length === 7) return termEnd < floor.slice(0, 7);
-  if (termEnd.length === 4) return termEnd < floor.slice(0, 4);
-  return false;
-}
-
 const NAME_WORD =
   /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
 
@@ -285,27 +271,6 @@ export function cleanRows(rows: readonly DirectoryRow[]): {
 /** The lines with no contact data in them, for a report of what could not be read. */
 export function withoutContact(lines: readonly string[]): string[] {
   return lines.filter((line) => !looksPersonal(line));
-}
-
-/**
- * True when `termEnd` (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`) is strictly more than one year
- * earlier than `readOn`. Roster readers use this floor to discard multi-year stale archive rows
- * without directly dropping recently ended terms, leaving term-end turnover decisions to stage 9.
- */
-export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null || !/^\d{4}-\d{2}-\d{2}$/u.test(readOn)) return false;
-  const readYear = Number(readOn.slice(0, 4));
-  const floorIso = `${String(readYear - 1)}-${readOn.slice(5, 7)}-${readOn.slice(8, 10)}`;
-  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) {
-    return termEnd < floorIso;
-  }
-  if (/^\d{4}-\d{2}$/u.test(termEnd)) {
-    return termEnd < floorIso.slice(0, 7);
-  }
-  if (/^\d{4}$/u.test(termEnd)) {
-    return Number(termEnd) < readYear - 1;
-  }
-  return false;
 }
 
 /** How a directory's published terms were read (D-331 rule 6). */

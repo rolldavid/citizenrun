@@ -178,7 +178,7 @@ export function utCouncilFullName(schoolName: string): string {
 }
 
 /** Converts a Utah district school into a validated `data/added-units.yaml` entry. */
-export function utSccNonCensusUnitEntry(
+export function utSccAddedUnitEntry(
   school: {
     readonly id: number;
     readonly name: string;

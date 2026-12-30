@@ -3241,6 +3241,14 @@
       "state": "CT",
       "status": "review",
       "notes": "Connecticut 2026-2028 town committee statutory term end (first Monday after March 7, 2028 primary)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Illinois 105th General Assembly 2027 regular session start date."
     }
   ]
 }

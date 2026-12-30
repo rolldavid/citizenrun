@@ -1169,7 +1169,7 @@ describe('ar contest map', () => {
     ).toBe('fixture-clarksville-d2-p2');
 
     // 1. A ward/position contest for a city whose sole council office is a multi-seat board
-    //    resolves onto that board while carrying its canonical seat label (`RS-06.1`).
+    //    resolves onto that board while carrying its canonical seat label.
     expect(
       resolveOfficeWithSeat(
         row('Morrilton City Council Ward 1 Position 1', 'Conway', DATE_2026),

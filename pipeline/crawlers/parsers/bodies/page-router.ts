@@ -2947,7 +2947,12 @@ export function extractRosterRows(
     ) {
       currentGroupLabel = line.replace(/[:\s]+$/, '').trim();
       continue;
-    } else if (line.length <= 60 && headingHasBodyOrOther && !headingHasPeople && !isRoleCardHeading) {
+    } else if (
+      line.length <= 60 &&
+      headingHasBodyOrOther &&
+      !headingHasPeople &&
+      !isRoleCardHeading
+    ) {
       heading = strippedHeading;
       headingLevelNum = 0;
       realHeading = false;

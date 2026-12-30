@@ -171,7 +171,7 @@ export function laCouncilFullName(name: string): string {
 }
 
 /** Converts a Los Angeles Neighborhood Council into a validated `data/added-units.yaml` entry. */
-export function laNcNonCensusUnitEntry(
+export function laNcAddedUnitEntry(
   council: {
     readonly name: string;
     readonly slug?: string;

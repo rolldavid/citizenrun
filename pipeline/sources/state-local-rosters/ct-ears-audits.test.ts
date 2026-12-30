@@ -150,7 +150,7 @@ describe('CT OPM EARS municipal audit register', () => {
     const parsed = parseCtEarsAuditOfficials([twoColPage], granbyEntry, { readOn: '2026-12-29' });
     expect(parsed.staleReason).toBeNull();
     expect(parsed.twoColumnDetected).toBe(true);
-    expect(parsed.rows.map((r) => [r.officeTitle, r.holder.full, r.asOf])).toEqual([
+    expect(parsed.rows.map((r) => [r.officeTitle, r.holder?.full, r.asOf])).toEqual([
       ['First Selectman', 'Alice Example', '2026-06-30'],
       ['Selectman', 'Brian Sample', '2026-06-30'],
       ['Selectman', 'Clara Fixture', '2026-06-30'],
@@ -162,7 +162,9 @@ describe('CT OPM EARS municipal audit register', () => {
     // Appointed officials never appear.
     expect(
       parsed.rows.some(
-        (r) => r.holder.full.includes('Appointed') || r.holder.full.includes('Staffer'),
+        (r) =>
+          (r.holder?.full ?? '').includes('Appointed') ||
+          (r.holder?.full ?? '').includes('Staffer'),
       ),
     ).toBe(false);
   });
@@ -255,7 +257,7 @@ describe('CT OPM EARS municipal audit register', () => {
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
     expect(result.directory).toBe(CT_EARS_AUDITS.key);
-    expect(result.rows.map((r) => [r.unit.name, r.officeTitle, r.holder.full, r.asOf])).toEqual([
+    expect(result.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.asOf])).toEqual([
       ['Granby', 'Town Clerk', 'Robin Example', '2026-06-30'],
       ['Granby', 'Tax Collector', 'Casey Sample', '2026-06-30'],
     ]);

@@ -202,7 +202,7 @@ export function akCouncilFullName(name: string): string {
 }
 
 /** Converts an Anchorage community council into a validated `data/added-units.yaml` entry. */
-export function akCcNonCensusUnitEntry(
+export function akCcAddedUnitEntry(
   council: { readonly name: string; readonly slug?: string; readonly sourceUrl?: string },
   opts: { readonly verifiedOn?: string; readonly parent?: string } = {},
 ): NonCensusUnitEntry {
