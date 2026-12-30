@@ -2522,6 +2522,44 @@ describe('a window that changes its width', () => {
     }
   });
 
+  it("keeps a visitor's row in its place while a ZIP code is looked up, and says so", () => {
+    const { data } = readyOf(fixtures.exploreVisitor);
+    if (data.visitor === null) throw new Error('the fixture has no visitor');
+    const looking = withData(readyOf(fixtures.exploreVisitor), {
+      visitor: { ...data.visitor, zip: { ...data.visitor.zip, status: 'looking', code: '00000' } },
+      grid: { ...data.grid, status: 'loading', items: [] },
+    });
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      const name = String(viewport[0]);
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      const at = (vm: ExploreViewModel): ReactElement => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      );
+      const { rerender } = renderWithProviders(at(fixtures.exploreVisitor));
+      gridAt(viewport[0]);
+      const field = (): HTMLInputElement => screen.getByTestId(EXPLORE_TEST_IDS.zipField);
+      fireEvent.change(field(), { target: { value: '00000' } });
+      act(() => {
+        field().focus();
+      });
+      for (const vm of [looking, fixtures.exploreVisitorZipUnknown]) {
+        rerender(at(vm));
+        expect(screen.getAllByTestId(EXPLORE_TEST_IDS.zipCard), name).toHaveLength(1);
+        expect(field().value, name).toBe('00000');
+        expect(document.activeElement, name).toBe(field());
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.zipNear), name).toBeTruthy();
+        expect(
+          screen.getByTestId(`${EXPLORE_TEST_IDS.zipField}-submit`).getAttribute('aria-busy') ===
+            'true',
+          name,
+        ).toBe(vm === looking);
+      }
+    }
+  });
+
   it("starts a visitor's ZIP field empty once the last code was used", () => {
     const at = (vm: ExploreViewModel): ReactElement => (
       <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
