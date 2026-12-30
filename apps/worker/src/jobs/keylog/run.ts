@@ -5,6 +5,7 @@ import type { OpsAlertKind } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { openKeyLog } from '../../lib/key-log.ts';
+import { wantChanged } from '../../lib/key-log-source.ts';
 import type { WorkerKeyLog } from '../../lib/key-log.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
@@ -14,6 +15,10 @@ export const STATE_LATE_SECONDS = 2 * 3600;
 /** How long a changed name may wait before somebody is told. */
 export const NAME_LATE_SECONDS = 3600;
 const MINUTE = 60;
+/** The minute of the day (UTC) in which what changed lately is compared once more, 04:17. */
+const AGAIN_AT = 4 * 60 + 17;
+/** Three days, so that a day on which that minute was missed is made good on the next. */
+const AGAIN_MS = 3 * 86_400_000;
 // The first two repeat while the fault stands, the others once a day.
 const THROTTLE_SECONDS = {
   key_log_stopped: 6 * 3600,
@@ -101,6 +106,10 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
         ...{ db: ctx.db, backups: ctx.storage.backups },
         now: () => ctx.now(),
       });
+      const now = ctx.now();
+      if (now.getUTCHours() * 60 + now.getUTCMinutes() === AGAIN_AT) {
+        await wantChanged(ctx.db, new Date(now.getTime() - AGAIN_MS));
+      }
       run = await runLog(writer);
     } catch (error) {
       // Another secret than the one the log was begun with, or a damaged one: no retry mends it.

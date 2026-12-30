@@ -124,6 +124,41 @@ export function createLogSource(db: Db): LogSource {
   };
 }
 
+const PEOPLE_PER_BATCH = 500;
+
+/**
+ * Wants the names again of everybody whose list or handle changed since, and says of how many people. A
+ * note that got lost on its way is made good by it, and a name that stands in the log as it is makes no
+ * epoch. What the log refused stays refused.
+ */
+export async function wantChanged(db: Db, since: Date): Promise<number> {
+  // index: none, once a day it reads both tables from end to end
+  const people = await db.execute<{ id: string }>(
+    sql`select i.account_id as id from chat_identities i join users u on u.id = i.account_id
+        where i.state = 'current' and (u.handle_changed_at >= ${since} or i.account_id in
+          (select account_id from chat_device_lists where created_at >= ${since}))
+        order by i.account_id`,
+    'objects',
+  );
+  for (let at = 0; at < people.length; at += PEOPLE_PER_BATCH) {
+    const ids = people.slice(at, at + PEOPLE_PER_BATCH).map(({ id }) => id);
+    // The account before the handle, as the triggers do it: two that wait for each other cannot come about.
+    // index: users_pkey, chat_log_names_pkey
+    await db.execute(
+      sql`select chat_log_want(n.kind, n.name) from (
+            select u.id, 1 as place, 'account' as kind, u.id::text as name from users u
+              where u.id = any(${sql.param(ids)}::uuid[])
+            union all
+            select u.id, 2, 'handle', lower(u.handle::text) from users u
+              where u.id = any(${sql.param(ids)}::uuid[]) and u.handle is not null
+            order by id, place) n
+          where not exists (select 1 from chat_log_names l
+            where l.kind = n.kind and l.name = n.name and l.refused is not null)`,
+    );
+  }
+  return people.length;
+}
+
 /** Wants these names again, with what is true of them now: after a restore (contracts/09 section 5.5). */
 export async function wantAgain(db: Db, names: readonly LogName[]): Promise<void> {
   const kinds = names.map(({ type }) => type);

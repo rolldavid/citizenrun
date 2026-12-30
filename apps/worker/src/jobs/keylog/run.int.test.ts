@@ -117,6 +117,33 @@ describe('J-keylog.run', () => {
     expect(await alerts()).toEqual([]);
   });
 
+  it('makes a lost note of a change good within a day, and wants nothing that the log refused', async () => {
+    const id = await person();
+    await run();
+    await db().update(chatIdentities).set({ listNumber: 2 });
+    await db().execute(sql`delete from chat_log_names where kind = 'account'`);
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ entries: 0 }]);
+
+    const next = new Date(clock.now().getTime() + 86_400_000);
+    next.setUTCHours(4, 17, 30);
+    clock.set(next);
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ epochs: 1, waiting: 0 }]);
+    expect(await new KeyLog(keyLog).lookup({ type: 'account', account: id })).not.toBeNull();
+    // A minute later, and the same minute again with nothing to do.
+    clock.advance(60_000);
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ epochs: 0 }]);
+    clock.set(next);
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ epochs: 0, entries: 0 }]);
+
+    await db().update(chatIdentities).set({ listNumber: 1 });
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ refused: 1 }]);
+    const refusedAt = () =>
+      db().select({ at: chatLogNames.refusedAt }).from(chatLogNames).orderBy(chatLogNames.kind);
+    const before = await refusedAt();
+    await run();
+    expect(await refusedAt()).toEqual(before);
+  });
+
   it('signs again every hour without a change, so that a state is never old', async () => {
     await run();
     clock.advance(50 * 60_000);
