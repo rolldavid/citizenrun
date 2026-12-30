@@ -133,8 +133,12 @@ async function chatOf(
     mode,
     inTurn: () => countInTurn(tx, viewerId),
     mayStart: async () => {
-      await refuseTurnedAway(tx, viewerId, now);
-      return decideNewPair(tx, { viewer, facts: { policy, recipientFollowsSender }, now });
+      const facts = { policy, recipientFollowsSender };
+      const begins = await decideNewPair(tx, { viewer, facts, now });
+      if (begins === 'request') {
+        await refuseTurnedAway(tx, viewerId, now);
+      }
+      return begins;
     },
   };
 }

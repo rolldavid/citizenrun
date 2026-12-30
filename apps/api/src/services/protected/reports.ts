@@ -8,8 +8,8 @@ import { storeReport } from '../safety/create-report.ts';
 // Reports from protected chats, and what they and other refusals do to somebody who writes to strangers.
 // A report says which account it is about. Nothing of a chat can come with it, and none is named.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-/** People who turned the same person away within a day, before that person may begin no new chat. */
+const DAY_SECONDS = 24 * 60 * 60;
+/** So many people turn the same person away within a day until that person may write to nobody new. */
 const TURNED_AWAY_MAX = 3;
 
 /**
@@ -41,30 +41,40 @@ export async function reportPerson(deps: Deps, viewer: Viewer, person: string): 
 }
 
 /**
- * 429 daily_limit_reached for a new chat after three people declined, blocked or reported this person
- * within a day of being written to first: with texts nobody else can read, that is what is left to see.
+ * 429 daily_limit_reached for a request to somebody new, for a day from the third person who turned this
+ * one away. Only people count whom this person wrote to first, in the day before; each counts once, with
+ * the first of what they did. Nothing is stored for it, and the answer is that of every daily limit: it
+ * names no time from which somebody could tell when they were declined.
  */
 export async function refuseTurnedAway(tx: Tx, viewerId: string, now: Date): Promise<void> {
   const v = sql`${viewerId}::uuid`;
-  const since = sql`${new Date(now.getTime() - DAY_MS).toISOString()}::timestamptz`;
-  // index: conversations_requested_by, blocks_pkey, reports_reporter_target_key
-  const [found] = await tx.execute<{ third: string | null }>(
-    sql`select to_char((array_agg(away.at order by away.at desc))[${TURNED_AWAY_MAX}::int]
-                         at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as third
-        from (
-          select greatest(case when c.status = 'declined' then c.declined_at end, b.created_at,
-                          r.created_at) as at
+  const at = sql`${now.toISOString()}::timestamptz`;
+  // index: conversations_requested_by, chat_queues_conversation, blocks_pkey, reports_reporter_target_key
+  const rows = await tx.execute<never>(
+    sql`with met as materialized (
+          select q.id, q.created_at as met_at,
+                 least(case when c.status = 'declined' and c.declined_at >= q.created_at
+                            then c.declined_at end,
+                       case when b.created_at >= q.created_at then b.created_at end,
+                       case when r.created_at >= q.created_at then r.created_at end) as away_at
           from (select c.*, case when c.user_a = ${v} then c.user_b else c.user_a end as other
                 from conversations c where c.requested_by = ${v}) c
+          join chat_queues q on q.conversation_id = c.id
+               and q.created_at > ${at} - interval '48 hours'
           left join blocks b on b.blocker_id = c.other and b.blocked_id = ${v}
           left join reports r on r.reporter_id = c.other and r.target_type = 'user' and r.target_id = ${v}
-        ) away
-        where away.at > ${since}`,
+        ), away as (
+          select * from met where away_at < met_at + interval '24 hours'
+        )
+        select 1 from away last
+        where last.away_at > ${at} - interval '24 hours'
+          and (select count(*) from away one
+               where (one.away_at, one.id) <= (last.away_at, last.id)
+                 and one.met_at > last.away_at - interval '24 hours') = ${TURNED_AWAY_MAX}
+        limit 1`,
     'objects',
   );
-  const third = found?.third ?? null;
-  if (third !== null) {
-    const wait = new Date(third).getTime() + DAY_MS - now.getTime();
-    throw new ApiError('daily_limit_reached', { retryAfterSeconds: Math.ceil(wait / 1000) });
+  if (rows.length > 0) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: DAY_SECONDS });
   }
 }
