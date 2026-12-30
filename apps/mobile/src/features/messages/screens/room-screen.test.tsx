@@ -254,7 +254,7 @@ describe('a room', () => {
     );
     await draw(fixtures.roomGroup);
     const strip = screen.getByTestId('messages.audience');
-    expect(strip.textContent).toBe('Only the people in this group can read it.');
+    expect(strip.textContent).toBe('Everyone in this group can read it.');
     expect(strip.textContent).not.toMatch(/\d/u);
     expect(screen.queryByTestId('messages.record')).toBeNull();
   });
@@ -461,9 +461,9 @@ describe('a room', () => {
     }
   });
 
-  it('says of a message that waits for review that only its author sees it', async () => {
+  it('says of a message that waits for review that the other members do not see it yet', async () => {
     await draw(fixtures.roomMessages);
-    expect(screen.getByText('Waiting for review. Only you can see it.')).toBeTruthy();
+    expect(screen.getByText("Waiting for review. Other members can't see it yet.")).toBeTruthy();
   });
 
   it('has a way to the newest message only for a reader who is further up', async () => {
