@@ -7,6 +7,7 @@ import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
 import { contestRow, kindFromLabel } from './contest.ts';
+import { parseContestTerm } from './contest-term.ts';
 import type {
   InventoryResolveContext,
   ResolvedResultContest,
@@ -534,6 +535,23 @@ function resolveWhollyContainedCountyContest(
     (e) => e.officeSlug === officeSlug && e.date === electionDate,
   );
   const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
+  if (
+    chosen !== undefined &&
+    (chosen.kind === 'primary' ||
+      chosen.kind === 'primary_runoff' ||
+      chosen.kind === 'general_runoff')
+  ) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  if (parseContestTerm(tally.contestName, { electionDate })?.kind === 'short') {
+    const specialMatches = calendar.filter((e) => e.kind === 'special');
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+    };
+  }
   if (chosen !== undefined) {
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
@@ -599,6 +617,23 @@ export function resolveEnhancedCounty(
       (e) => e.officeSlug === officeSlug && e.date === electionDate,
     );
     const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
+    if (
+      chosen !== undefined &&
+      (chosen.kind === 'primary' ||
+        chosen.kind === 'primary_runoff' ||
+        chosen.kind === 'general_runoff')
+    ) {
+      return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+    }
+    if (parseContestTerm(tally.contestName, { electionDate })?.kind === 'short') {
+      const specialMatches = calendar.filter((e) => e.kind === 'special');
+      return {
+        officeSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+      };
+    }
     if (chosen !== undefined) {
       return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
     }
@@ -687,6 +722,29 @@ export function resolveEnhancedCounty(
     const calendar = parse.elections.filter(
       (e) => e.officeSlug === localSlug && e.date === electionDate && e.party === null,
     );
+    if (
+      calendar.length === 1 &&
+      calendar[0] !== undefined &&
+      (calendar[0].kind === 'primary' ||
+        calendar[0].kind === 'primary_runoff' ||
+        calendar[0].kind === 'general_runoff')
+    ) {
+      return {
+        officeSlug: localSlug,
+        kind: calendar[0].kind,
+        party: null,
+        electionKey: calendar[0].key,
+      };
+    }
+    if (parseContestTerm(tally.contestName, { electionDate })?.kind === 'short') {
+      const specialMatches = calendar.filter((e) => e.kind === 'special');
+      return {
+        officeSlug: localSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+      };
+    }
     if (calendar.length === 1 && calendar[0] !== undefined) {
       return {
         officeSlug: localSlug,
