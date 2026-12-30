@@ -555,6 +555,8 @@ describe('GET /v1/me notifications', () => {
     const on = { enabled: true, message: null };
     // Sharing and protected chats start switched off.
     const sharesOpen = { enabled: false, message: null };
+    // Not a switch: whether protected chats are the only private ones, which nobody can turn back.
+    const noSwitch = { protectedOnly: { enabled: false, message: null } };
     expect((await readMe(auth)).flags).toEqual({
       signupsOpen: on,
       postingOpen: on,
@@ -563,6 +565,7 @@ describe('GET /v1/me notifications', () => {
       dmsOpen: on,
       sharesOpen,
       protectedChats: sharesOpen,
+      ...noSwitch,
     });
     await testApp.deps.db.execute(
       sql`update app_flags set enabled = false, message = 'Fixture pause message.'
@@ -578,10 +581,11 @@ describe('GET /v1/me notifications', () => {
       dmsOpen: on,
       sharesOpen,
       protectedChats: sharesOpen,
+      ...noSwitch,
     });
   });
 
-  it('the seven user-facing flags are present and ai_screening_on is not', async () => {
+  it('the seven user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
     const { auth } = await newUser();
     const hidden = 'Fixture message of a switch never sent';
     await testApp.deps.db.execute(
@@ -595,7 +599,10 @@ describe('GET /v1/me notifications', () => {
     const text = await response.text();
     const body = JSON.parse(text) as { flags: Record<string, unknown> }; // checked against the schema below
     MeSchema.parse(body);
-    expect(Object.keys(body.flags)).toEqual([
+    // `protectedOnly` has no switch behind it: it says that somebody has a protected chat already.
+    const { protectedOnly, ...switches } = body.flags;
+    expect(protectedOnly).toEqual({ enabled: false, message: null });
+    expect(Object.keys(switches)).toEqual([
       'signupsOpen',
       'postingOpen',
       'uploadsOpen',

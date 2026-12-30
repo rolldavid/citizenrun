@@ -16,7 +16,7 @@ import {
   signInDevice,
 } from '../../services/protected/devices.ts';
 import { claim, readIdentities } from '../../services/protected/people.ts';
-import { CHANGE_BODY_BYTES, openTo, protectedRoute } from './define.ts';
+import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
 
 // The devices of protected chats: the own ones, and what others need of them.
 

@@ -1,122 +1,45 @@
 import { randomUUID } from 'node:crypto';
-import { conversations, moderationFlags, reports } from '@citizenrun/db';
+import { conversations } from '@citizenrun/db';
 import {
   captureOsEvents,
   getTestDb,
   idAt,
   insertConversation,
   insertBlock,
-  insertFollow,
   insertMessage,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
-import { ERROR_CODES } from '@citizenrun/shared';
-import type { ErrorCode } from '@citizenrun/shared';
-import { databaseProblems } from '@citizenrun/messaging/server/store';
-import { PROTECTED_STORE_TABLES } from '@citizenrun/messaging/server/protected';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ProtectedQueue } from '../../services/protected/wire.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { signIn } from '../../testing/auth.ts';
-import { fakeProof } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
-import type { TestResponse } from '../../testing/request.ts';
+import {
+  asking,
+  chatting,
+  openProtected,
+  refused,
+  two,
+  waiting,
+} from '../../testing/protected-chats.ts';
+import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
 
-// Protected chats over their routes: two people, their devices and what waits for them.
+// Protected chats over their routes: two people, and what waits for them.
 
 let testApp: TestApp;
 let capture: OsEventCapture;
 
-const open = (enabled: boolean) =>
-  getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = 'protected_chats'`);
-
 beforeEach(async () => {
-  await open(true);
+  await openProtected(true);
   testApp = await createTestApp();
   capture = await captureOsEvents(testApp.deps.db);
 });
 afterEach(() => capture.stop());
 
-async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
-  const body = await response.json<{ error?: { code: string } }>();
-  expect(body.error?.code).toBe(code);
-  expect(response.status).toBe(ERROR_CODES[code].status);
-}
-
-/** Two people who follow each other in nothing; `policy`: from whom the second takes messages. */
-async function two(policy: 'everyone' | 'following' = 'everyone') {
-  const ann = await TestPhone.ready(testApp);
-  const ben = await TestPhone.ready(testApp, { dmPolicy: policy });
-  return { ann, ben };
-}
-
-/** The two in a chat with one text, which the second has entered. */
-async function chatting() {
-  const { ann, ben } = await two();
-  const { chat: body, text, token } = ann.chatWith(ben);
-  const chat = await ann.took<{ chat: string; conversationId: string }>(
-    await ann.post('/protected-chats', body),
-  );
-  // Nobody follows anybody here, so it may begin as a request.
-  await ben.took(await ben.post(`/conversations/${chat.conversationId}/accept`));
-  return { ann, ben, chat: chat.chat, conversationId: chat.conversationId, text, token };
-}
-
-/** Another phone of a person that asks to be let in, and what the first one says to it. */
-async function asking(ann: TestPhone) {
-  const tablet = await ann.another();
-  const [request, offer] = [randomUUID(), some()];
-  await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
-  const path = `/chat-devices/pairings/${request}`;
-  const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
-  const [own] = queues;
-  const answer = {
-    entry: ann.entry({
-      number: 2,
-      previous: hashOfText(ann.firstEntry().entry),
-      action: 'add',
-      device: tablet.device,
-      request,
-    }),
-    expected: 1,
-    answer: some(),
-    ownChange: {
-      period: 1,
-      epoch: 0,
-      change: some(),
-      removed: [],
-      invitation: ann.startOf([tablet]).invitation,
-      isRenewal: false,
-      sendNumber: 1,
-      // The number of before: the entry above moves it.
-      lists: own?.lists ?? 0,
-    },
-  };
-  return { tablet, path, offer, own, answer };
-}
-
-type Envelopes = {
-  queues: { chat: string; head: number; envelopes: { place: number; bytes: string | null }[] }[];
-};
-const waiting = async (phone: TestPhone, chat: string, after: number) => {
-  const body = { queues: [{ chat, after }] };
-  const { queues } = await phone.took<Envelopes>(await phone.post('/chat-queues/envelopes', body));
-  return queues[0]?.envelopes ?? null;
-};
-
-describe('the tables of protected chats', () => {
-  it('are what the package needs', async () => {
-    expect(await databaseProblems(testApp.deps.db, PROTECTED_STORE_TABLES)).toEqual([]);
-  });
-});
-
 describe('the switch', () => {
   it('closes every route while it is off, and readable messages go on', async () => {
-    await open(false);
+    await openProtected(false);
     const [ann, ben] = [await TestPhone.signedIn(testApp), await TestPhone.signedIn(testApp)];
     await refused(await ann.get('/chat-devices'), 'protected_paused');
     await refused(await ann.post('/chat-devices/entries', ann.firstEntry()), 'protected_paused');
@@ -143,19 +66,19 @@ describe('the switch', () => {
       const me = await phone.took<{ flags: { protectedOnly: unknown } }>(await phone.get('/me'));
       return me.flags.protectedOnly;
     };
-    await open(false);
+    await openProtected(false);
     const cid = await TestPhone.signedIn(testApp);
     expect(await only(cid)).toEqual({ enabled: false, message: null });
-    await open(true);
+    await openProtected(true);
     expect(await only(cid)).toEqual({ enabled: true, message: null });
     testApp = await createTestApp();
-    await chatting();
-    await open(false);
+    await chatting(testApp);
+    await openProtected(false);
     expect(await only(await TestPhone.signedIn(testApp))).toEqual({ enabled: true, message: null });
   });
 
   it('is held by the database too, whoever writes the message', async () => {
-    const { ann, conversationId } = await chatting();
+    const { ann, conversationId } = await chatting(testApp);
     const { db } = testApp.deps;
     await expect(
       insertMessage(db, { conversationId, senderId: ann.account, body: 'Hello there' }),
@@ -163,126 +86,9 @@ describe('the switch', () => {
   });
 });
 
-describe('devices', () => {
-  it('begin with a list of one, and nobody has any before', async () => {
-    const ann = await TestPhone.signedIn(testApp);
-    await refused(await ann.get('/chat-devices'), 'not_found');
-    await refused(await ann.get('/chat-queues'), 'device_not_active');
-    const first = ann.firstEntry();
-    expect(await ann.took(await ann.post('/chat-devices/entries', first))).toEqual({ number: 1 });
-    expect(await ann.took(await ann.post('/chat-devices/packages', ann.packages(2)))).toEqual({
-      left: 2,
-    });
-    expect(await ann.took(await ann.get('/chat-devices'))).toMatchObject({
-      account: ann.account,
-      entries: [first.entry],
-      packagesLeft: 2,
-      devices: [{ device: ann.device, deviceClass: 'ios', isThis: true }],
-    });
-  });
-
-  it('refuse an entry that does not follow, or is not theirs', async () => {
-    const [ann, ben] = [await TestPhone.ready(testApp), await TestPhone.signedIn(testApp)];
-    await refused(
-      await ann.post('/chat-devices/entries', { ...ann.firstEntry(), expected: 0 }),
-      'list_changed',
-    );
-    await refused(
-      await ben.post('/chat-devices/entries', {
-        ...ben.firstEntry(),
-        entry: ann.firstEntry().entry,
-      }),
-      'signature_invalid',
-    );
-  });
-
-  it('come onto the list by a code, together with their place in the own chat', async () => {
-    const ann = await TestPhone.ready(testApp);
-    const { tablet, path, offer, own, answer } = await asking(ann);
-    expect(await ann.took(await ann.get(path))).toMatchObject({ offer, answer: null, place: null });
-    const late = { ...answer, ownChange: { ...answer.ownChange, lists: 0 } };
-    await refused(await ann.post(path, late), 'list_changed');
-    expect(await ann.took(await ann.post(path, answer))).toEqual({ place: 2 });
-    const found = await tablet.took<{ entries: string[] }>(await tablet.get(path));
-    expect(found).toMatchObject({ answer: answer.answer, place: 2 });
-    expect(found.entries).toHaveLength(2);
-    const { devices } = await tablet.took<{ devices: { device: string; isThis: boolean }[] }>(
-      await tablet.get('/chat-devices'),
-    );
-    expect(devices.find(({ isThis }) => isThis)?.device).toBe(tablet.device);
-    expect(devices).toHaveLength(2);
-    expect(await tablet.took(await tablet.get('/chat-queues'))).toMatchObject({
-      queues: [{ chat: own?.chat, kind: 'own', epoch: 1, invitedAt: 2 }],
-    });
-    await refused(await ann.post(path, answer), 'not_found');
-  });
-
-  it('are signed out when they are taken off the list, and learn it', async () => {
-    const ann = await TestPhone.ready(testApp);
-    const { tablet, path, answer } = await asking(ann);
-    await ann.took(await ann.post(path, answer));
-    await tablet.took(await tablet.get('/chat-devices'));
-    const removed = ann.entry({
-      number: 3,
-      previous: hashOfText(answer.entry),
-      action: 'remove',
-      device: tablet.device,
-    });
-    const body = { entry: removed, expected: 2, device: null };
-    await ann.took(await ann.post('/chat-devices/entries', body));
-    await refused(await tablet.get('/chat-devices'), 'session_closed');
-    await ann.took(await ann.get('/chat-devices'));
-  });
-
-  it('are tied to a new session by a signature, once for each value', async () => {
-    const ann = await TestPhone.ready(testApp);
-    const auth = await signIn(testApp.deps.db, { id: ann.account }, 'bearer');
-    const post = (path: string, body?: unknown) =>
-      testApp.request.post(`/v1${path}`, { auth, body });
-    await refused(await post('/chat-devices/packages', ann.packages(1)), 'device_not_active');
-    const given = await ann.took<{ value: string; session: string }>(
-      await post('/chat-devices/proofs'),
-    );
-    const { value, session } = given;
-    const answer = (signature: Buffer) =>
-      post('/chat-devices/proofs/answer', {
-        device: ann.device,
-        value,
-        signature: wire(signature),
-      });
-    // One of another device uses the value up.
-    await refused(await answer(fakeProof(randomUUID(), session, value)), 'proof_invalid');
-    await refused(await answer(fakeProof(ann.device, session, value)), 'proof_invalid');
-    const next = await ann.took<typeof given>(await post('/chat-devices/proofs'));
-    const done = await post('/chat-devices/proofs/answer', {
-      device: ann.device,
-      value: next.value,
-      signature: wire(fakeProof(ann.device, next.session, next.value)),
-    });
-    expect(done.status).toBe(204);
-    expect((await post('/chat-devices/packages', ann.packages(1))).status).toBe(200);
-  });
-
-  it('are shown to who may see the person, and to nobody who is blocked', async () => {
-    const { ann, ben } = await two();
-    const ask = (phone: TestPhone, account: string) =>
-      phone.post('/chat-identities', {
-        people: [{ account, known: 0, identity: null }],
-        handles: false,
-      });
-    expect(await ann.took(await ask(ann, ben.account))).toMatchObject({
-      lists: [{ account: ben.account }],
-    });
-    await insertBlock(testApp.deps.db, { blockerId: ben.account, blockedId: ann.account });
-    expect(await ann.took(await ask(ann, ben.account))).toEqual({ lists: [] });
-    const devices = [{ account: ben.account, device: ben.device }];
-    await refused(await ann.post('/chat-packages', { chat: null, devices }), 'not_found');
-  });
-});
-
 describe('a chat of two people', () => {
   it('goes from the first text to the answer, and the server knows no text and no sender', async () => {
-    const { ann, ben } = await two();
+    const { ann, ben } = await two(testApp);
     const devices = [{ account: ben.account, device: ben.device }];
     const claimed = await ann.took<{ packages: unknown[] }>(
       await ann.post('/chat-packages', { chat: null, devices }),
@@ -331,7 +137,7 @@ describe('a chat of two people', () => {
   });
 
   it('tells open apps the place alone, and wakes a person without naming the chat', async () => {
-    const { ann, ben, chat } = await chatting();
+    const { ann, ben, chat } = await chatting(testApp);
     await capture.flush();
     capture.clear();
     const before = (await queuedJobs(testApp.deps.db, 'notify.push')).length;
@@ -349,7 +155,7 @@ describe('a chat of two people', () => {
   });
 
   it('writes nothing of a text, a chat beside a person, or a signature into the logs', async () => {
-    const { ann, chat, text } = await chatting();
+    const { ann, chat, text } = await chatting(testApp);
     const sent = ann.text().body;
     await ann.took(await ann.post(`/chat-queues/${chat}/texts`, sent));
     const logs = testApp.logs.map(({ raw }) => raw).join('\n');
@@ -359,7 +165,7 @@ describe('a chat of two people', () => {
   });
 
   it('refuses what is out of date with the code that says what to do', async () => {
-    const { ann, chat } = await chatting();
+    const { ann, chat } = await chatting(testApp);
     const path = `/chat-queues/${chat}/texts`;
     const { body } = ann.text();
     await refused(await ann.post(path, { ...body, epoch: 7 }), 'epoch_over');
@@ -375,7 +181,7 @@ describe('a chat of two people', () => {
   });
 
   it('answers with the chat that is there when both begin one', async () => {
-    const { ann, ben, chat } = await chatting();
+    const { ann, ben, chat } = await chatting(testApp);
     const again = await ben.took<{ chat: string }>(
       await ben.post('/protected-chats', ben.chatWith(ann).chat),
     );
@@ -383,7 +189,7 @@ describe('a chat of two people', () => {
   });
 
   it('takes a text back for who has not fetched it, with the token of its device alone', async () => {
-    const { ann, ben, chat, text, token } = await chatting();
+    const { ann, ben, chat, text, token } = await chatting(testApp);
     const path = `/chat-queues/${chat}/removals`;
     expect(hashOfText(token)).toBe(text.removeHash);
     const wrong = { message: text.message, token: some(32) };
@@ -394,7 +200,7 @@ describe('a chat of two people', () => {
   });
 
   it('shows who is in it, whether a text is stored, and notes what was fetched', async () => {
-    const { ann, ben, chat, text } = await chatting();
+    const { ann, ben, chat, text } = await chatting(testApp);
     const people = await ann.took<{ lists: number }>(await ann.get(`/chat-queues/${chat}/people`));
     expect(people).toMatchObject({
       people: [ann, ben]
@@ -414,7 +220,7 @@ describe('a chat of two people', () => {
   });
 
   it('says to both how far somebody has read, and to nobody who is blocked', async () => {
-    const { ann, ben, chat, text } = await chatting();
+    const { ann, ben, chat, text } = await chatting(testApp);
     const [path, body] = [`/chat-queues/${chat}/read`, { message: text.message }];
     await capture.flush();
     capture.clear();
@@ -440,7 +246,7 @@ describe('a chat of two people', () => {
   });
 
   it('is deleted for one person, and comes back with the next text', async () => {
-    const { ann, ben, chat, text } = await chatting();
+    const { ann, ben, chat, text } = await chatting(testApp);
     await capture.flush();
     capture.clear();
     expect((await ben.post(`/chat-queues/${chat}/cleared`, { place: 2 })).status).toBe(204);
@@ -458,7 +264,7 @@ describe('a chat of two people', () => {
   });
 
   it('says to an own device that it is not in the chat, and to others that there is none', async () => {
-    const { ann, chat } = await chatting();
+    const { ann, chat } = await chatting(testApp);
     const { tablet, path, answer } = await asking(ann);
     const ask = async (phone: TestPhone, id: string) => {
       const { packages } = phone.packages(1);
@@ -481,7 +287,7 @@ describe('a chat of two people', () => {
   });
 
   it('is nothing to anybody else', async () => {
-    const { ann, chat } = await chatting();
+    const { ann, chat } = await chatting(testApp);
     const cat = await TestPhone.ready(testApp);
     await refused(await cat.get(`/chat-queues/${chat}/people`), 'not_found');
     await refused(await cat.post(`/chat-queues/${chat}/texts`, cat.text().body), 'not_found');
@@ -499,7 +305,7 @@ describe('a chat of two people', () => {
   });
 
   it('follows the rules of who may write to whom', async () => {
-    const { ann, ben } = await two('following');
+    const { ann, ben } = await two(testApp, 'following');
     await refused(
       await ann.post('/protected-chats', ann.chatWith(ben).chat),
       'messages_not_allowed',
@@ -549,7 +355,7 @@ describe('the lists of a protected chat', () => {
 
   /** A chat that begins as a request, with its first text. */
   async function asked() {
-    const { ann, ben } = await two();
+    const { ann, ben } = await two(testApp);
     const begun = await ann.took<{ chat: string; conversationId: string }>(
       await ann.post('/protected-chats', ann.chatWith(ben).chat),
     );
@@ -583,7 +389,7 @@ describe('the lists of a protected chat', () => {
   });
 
   it('leave it out for who deleted it, until the next text', async () => {
-    const { ann, ben, chat, conversationId } = await chatting();
+    const { ann, ben, chat, conversationId } = await chatting(testApp);
     await clear(ben, chat, 2);
     expect(await found(ben, conversationId)).toEqual(NOWHERE);
     expect(await found(ann, conversationId)).toEqual(LISTED);
@@ -592,7 +398,7 @@ describe('the lists of a protected chat', () => {
   });
 
   it('keep it when a text came after what was deleted', async () => {
-    const { ann, ben, chat, conversationId } = await chatting();
+    const { ann, ben, chat, conversationId } = await chatting(testApp);
     await send(ann, chat);
     await clear(ben, chat, 2);
     expect(await found(ben, conversationId)).toEqual(LISTED);
@@ -601,7 +407,7 @@ describe('the lists of a protected chat', () => {
   });
 
   it('move for a new period with a text, and not for one without or for a text sent again', async () => {
-    const { ann, ben, chat, conversationId } = await chatting();
+    const { ann, ben, chat, conversationId } = await chatting(testApp);
     const time = async () => {
       const [row] = await getTestDb()
         .select({ at: conversations.lastMessageAt })
@@ -625,7 +431,7 @@ describe('the lists of a protected chat', () => {
   });
 
   it('never bring back the words of an old readable message', async () => {
-    const { ann, ben } = await two();
+    const { ann, ben } = await two(testApp);
     const db = getTestDb();
     const old = await insertConversation(db, {
       users: [ann.account, ben.account],
@@ -660,7 +466,7 @@ describe('the lists of a protected chat', () => {
   it.each(['the one who wrote', 'the one who was asked'])(
     'hide it everywhere after a block by %s',
     async (who) => {
-      for (const { ann, ben, conversationId } of [await asked(), await chatting()]) {
+      for (const { ann, ben, conversationId } of [await asked(), await chatting(testApp)]) {
         const [blocker, blocked] = who === 'the one who wrote' ? [ann, ben] : [ben, ann];
         await insertBlock(getTestDb(), {
           blockerId: blocker.account,
@@ -686,7 +492,7 @@ describe('the mark of what waits', () => {
   };
 
   it('is lit for a device until that device has fetched the text', async () => {
-    const { ann, ben, chat } = await chatting();
+    const { ann, ben, chat } = await chatting(testApp);
     expect(await waits(ben)).toBe(true);
     await fetched(ben, chat, 2);
     expect(await waits(ben)).toBe(false);
@@ -700,10 +506,10 @@ describe('the mark of what waits', () => {
   });
 
   it('is not lit by a request, a muted chat, a deleted one, one of the blocked, or while closed', async () => {
-    const { ann: cat, ben: dan } = await two();
+    const { ann: cat, ben: dan } = await two(testApp);
     await cat.took(await cat.post('/protected-chats', cat.chatWith(dan).chat));
     expect(await waits(dan)).toBe(false);
-    const { ann, ben, chat, conversationId } = await chatting();
+    const { ann, ben, chat, conversationId } = await chatting(testApp);
     const mute = async (muted: boolean) => {
       const path = `/v1/conversations/${conversationId}`;
       await ben.took(await testApp.request.patch(path, { auth: ben.auth, body: { muted } }));
@@ -713,7 +519,7 @@ describe('the mark of what waits', () => {
     await mute(false);
     expect(await waits(ben)).toBe(true);
     const turn = async (on: boolean) => {
-      await open(on);
+      await openProtected(on);
       // The switches are read anew after this time.
       testApp.deps.clock.advance(60_000);
     };
@@ -726,141 +532,5 @@ describe('the mark of what waits', () => {
     expect(await waits(ben)).toBe(true);
     await insertBlock(getTestDb(), { blockerId: ben.account, blockedId: ann.account });
     expect(await waits(ben)).toBe(false);
-  });
-});
-
-describe('a report', () => {
-  const report = (from: TestPhone, person: string) =>
-    from.post('/protected-reports', { id: randomUUID(), person });
-
-  it('says which account it is about, once, and nothing of the chat', async () => {
-    const { ann, ben, chat } = await chatting();
-    for (let time = 0; time < 2; time += 1) {
-      expect(await ben.took(await report(ben, ann.account))).toEqual({ received: true });
-    }
-    const stored = await getTestDb().select().from(reports);
-    expect(stored).toMatchObject([
-      {
-        reporterId: ben.account,
-        targetType: 'user',
-        targetId: ann.account,
-        reason: 'other',
-        note: null,
-        context: null,
-        reporterAddrHash: null,
-        status: 'open',
-      },
-    ]);
-    expect(JSON.stringify(stored)).not.toContain(chat);
-    for (const more of [{ chat }, { note: 'words' }]) {
-      const body = { id: randomUUID(), person: ann.account, ...more };
-      await refused(await ben.post('/protected-reports', body), 'invalid_request');
-    }
-  });
-
-  it('is taken after a block too, and only about somebody one has a chat with', async () => {
-    const { ann, ben } = await chatting();
-    await insertBlock(testApp.deps.db, { blockerId: ben.account, blockedId: ann.account });
-    expect((await report(ben, ann.account)).status).toBe(200);
-    const cat = await TestPhone.ready(testApp);
-    await refused(await report(cat, ann.account), 'not_found');
-    await refused(await report(ann, ann.account), 'cannot_report_self');
-    expect(await getTestDb().$count(reports)).toBe(1);
-  });
-});
-
-describe('after three people turned somebody away', () => {
-  const HOUR_MS = 3_600_000;
-  const report = (from: TestPhone, person: string) =>
-    from.post('/protected-reports', { id: randomUUID(), person });
-  const writeTo = (from: TestPhone, to: TestPhone) =>
-    from.post('/protected-chats', from.chatWith(to).chat);
-  const block = (from: TestPhone, who: TestPhone) =>
-    insertBlock(testApp.deps.db, {
-      blockerId: from.account,
-      blockedId: who.account,
-      createdAt: testApp.deps.clock.now(),
-    });
-  /** Writes to somebody new, who declines. */
-  const declined = async (from: TestPhone) => {
-    const other = await TestPhone.ready(testApp);
-    const begun = await from.took<{ conversationId: string }>(await writeTo(from, other));
-    await other.took(await other.post(`/conversations/${begun.conversationId}/decline`));
-    return other;
-  };
-
-  it('counts whom that person wrote to first within a day, and each of them once', async () => {
-    const { clock } = testApp.deps;
-    const ann = await TestPhone.ready(testApp);
-    // Written to more than a day before.
-    const late = await TestPhone.ready(testApp);
-    await ann.took(await writeTo(ann, late));
-    clock.advance(25 * HOUR_MS);
-    await block(late, ann);
-    // One who does all three.
-    const ben = await declined(ann);
-    await ben.took(await report(ben, ann.account));
-    clock.advance(1_000);
-    await block(ben, ann);
-    await declined(ann);
-    // Strangers, and somebody who wrote first themselves.
-    for (let stranger = 0; stranger < 3; stranger += 1) {
-      await block(await TestPhone.signedIn(testApp), ann);
-    }
-    const first = await TestPhone.ready(testApp);
-    await first.took(await writeTo(first, ann));
-    await first.took(await report(first, ann.account));
-    await block(first, ann);
-    expect((await writeTo(ann, await TestPhone.ready(testApp))).status).toBe(200);
-  });
-
-  it('stops new requests alone, for a day from the third, and says no more than any limit', async () => {
-    const { clock, db } = testApp.deps;
-    const { ann, chat } = await chatting();
-    const asking = await TestPhone.ready(testApp);
-    const asked = await asking.took<{ chat: string; conversationId: string }>(
-      await writeTo(asking, ann),
-    );
-    const turned = [await declined(ann)];
-    clock.advance(HOUR_MS);
-    turned.push(await declined(ann));
-    clock.advance(HOUR_MS);
-    const third = await TestPhone.ready(testApp);
-    await ann.took(await writeTo(ann, third));
-    await third.took(await report(third, ann.account));
-    turned.push(third);
-
-    const other = await TestPhone.ready(testApp);
-    const refusal = await writeTo(ann, other);
-    // No time from which the hour of a refusal could be told.
-    expect(refusal.headers.get('retry-after')).toBe('86400');
-    const said = await refusal.text();
-    expect(said).not.toMatch(/declin|block|report/i);
-    for (const { account } of turned) {
-      expect(said).not.toContain(account);
-    }
-    await refused(await writeTo(ann, other), 'daily_limit_reached');
-
-    // Open chats, answers and somebody who follows this person go on.
-    expect((await ann.post(`/chat-queues/${chat}/texts`, ann.text().body)).status).toBe(200);
-    await ann.took(await ann.post(`/conversations/${asked.conversationId}/accept`));
-    expect((await ann.post(`/chat-queues/${asked.chat}/texts`, ann.text().body)).status).toBe(200);
-    const follower = await TestPhone.ready(testApp);
-    await insertFollow(db, {
-      followerId: follower.account,
-      targetType: 'user',
-      targetId: ann.account,
-    });
-    expect((await writeTo(ann, follower)).status).toBe(200);
-
-    // Nothing but the report that somebody made reaches those who review.
-    expect(await db.$count(reports)).toBe(1);
-    expect(await db.$count(moderationFlags)).toBe(0);
-
-    // The first two are more than a day ago by then; the day of the third counts.
-    clock.advance(24 * HOUR_MS - 1_000);
-    await refused(await writeTo(ann, other), 'daily_limit_reached');
-    clock.advance(1_000);
-    expect((await writeTo(ann, other)).status).toBe(200);
   });
 });

@@ -21,7 +21,7 @@ import {
   takeBack,
   takeInvitation,
 } from '../../services/protected/chats.ts';
-import { CHANGE_BODY_BYTES, openTo, protectedRoute } from './define.ts';
+import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
 
 // Protected chats of two people and of the own devices. The server can read nothing of what they carry.
 

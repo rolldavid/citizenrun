@@ -3,12 +3,12 @@ import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Context } from 'hono';
 import type { z } from 'zod';
-import type { RateLimitPolicyName } from '../../config/rate-limits.ts';
-import type { Deps } from '../../deps.ts';
-import type { Viewer } from '../../middleware/session.ts';
-import { defineRoute } from '../../router.ts';
-import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
-import { requireProtected } from '../../services/protected/host.ts';
+import type { RateLimitPolicyName } from '../config/rate-limits.ts';
+import type { Deps } from '../deps.ts';
+import type { Viewer } from '../middleware/session.ts';
+import { defineRoute } from '../router.ts';
+import type { ApiEnv as RouterEnv, ApiRoute } from '../router.ts';
+import { requireProtected } from '../services/protected/host.ts';
 
 // What all routes of protected chats have in common: a person who has finished onboarding, the switch,
 // and an answer that is a value or nothing.
