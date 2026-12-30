@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { shutOf, useAccountReport, useChatDetails } from '@/features/sealed';
+import { useAccountReport, useChatDetails } from '@/features/sealed';
 import type { ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
@@ -53,7 +53,7 @@ import {
   refusalCode,
   refusedFor,
   refusedEntry,
-  refusedHere,
+  shutHere,
   sealedLines,
   seenText,
 } from './sealed-thread.build';
@@ -74,18 +74,12 @@ const FRESH: Local = { openedAt: null, sentHere: new Set(), answering: null, toa
 type Latest = {
   chat: ChatView | null;
   lines: readonly LineView[];
-  otherId: string | null;
-  mode: ThreadReady['composer']['mode'];
-  isShut: boolean;
   appFocused: boolean;
 };
 
 const NOT_YET: Latest = {
   chat: null,
   lines: [],
-  otherId: null,
-  mode: 'closed',
-  isShut: false,
   appFocused: false,
 };
 
@@ -269,15 +263,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     ? 'paused'
     : isUnsure
       ? 'unsure'
-      : device.data === undefined
-        ? null
-        : (shutOf({
-            // The first round with the server makes it a device; nothing is in the way of writing.
-            device:
-              device.data.state === 'new' && !device.data.hasOthers ? 'active' : device.data.state,
-            chat,
-            isTooOld: place === 'nextVersion' || chat?.isTooOld === true,
-          }) ?? refusedHere(lines));
+      : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
   const onSync = useCallback(() => {
     const path: string = CHATS_PATH;
     assertRouterPath(path);
@@ -315,23 +301,20 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     latest.current = {
       chat,
       lines,
-      otherId,
-      mode: composer.mode,
-      isShut: shut !== null,
       appFocused,
     };
   });
 
+  const canSend = composer.mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
-      const { chat: own, otherId: to, mode, isShut } = latest.current;
       const body = text.trim();
-      if (mode !== 'open' || isShut || to === null || body === '') return;
+      if (!canSend || otherId === null || body === '') return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const message = newId(); // once for a press: the same id again changes nothing
       setLocal((now) => ({ ...now, sentHere: new Set([...now.sentHere, message]) }));
       const send = async (): Promise<void> => {
-        const into = own?.chat ?? (await chats.chatWith({ person: to }));
+        const into = chatId ?? (await chats.chatWith({ person: otherId }));
         await chats.send({
           chat: into,
           message,
@@ -342,16 +325,15 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       };
       send().catch(showFailure);
     },
-    [chats, client, showFailure],
+    [canSend, chatId, chats, client, otherId, showFailure],
   );
 
   const ordinary = refusedSends(useLocalSends({ conversationId, recipientId: otherId }));
-  const canSendAgain = composer.mode === 'open' && shut === null;
   const unsent = ordinary.map((send) =>
     refusedEntry(send, {
       viewerId: me?.id ?? '',
       conversationId: conversationId ?? '',
-      retry: canSendAgain
+      retry: canSend
         ? ({ variables: { input } }) => {
             discardRefused(client, input.id);
             onSend(input.body ?? '');

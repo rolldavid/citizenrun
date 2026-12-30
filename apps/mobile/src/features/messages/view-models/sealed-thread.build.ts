@@ -1,13 +1,14 @@
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode, MessageView } from '@citizenrun/shared';
 
-import { newDeviceNote, outgoingOf } from '@/features/sealed';
+import { newDeviceNote, outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
 import type {
   ChatView,
   LineView,
   PersonView,
   ProtectedContent,
+  ThisDevice,
   ThreadView,
 } from '@/lib/protected-chats';
 
@@ -290,10 +291,33 @@ export function refusedFor(lines: readonly LineView[]): 'not_allowed' | 'awaitin
 }
 
 /** What is in the way on this device alone, as the same text says it. */
-export function refusedHere(lines: readonly LineView[]): 'notLinked' | 'notInChat' | null {
+function refusedHere(lines: readonly LineView[]): 'notLinked' | 'notInChat' | null {
   const refusal = newestRefusal(lines);
   if (refusal === 'device_not_active') return 'notLinked';
   return refusal === 'device_not_in_chat' ? 'notInChat' : null;
+}
+
+/** Why this device cannot write in a chat; null where it can, and while it is not known. */
+export function shutHere({
+  device,
+  chat,
+  lines,
+  isOld,
+}: {
+  device: ThisDevice | undefined;
+  chat: ChatView | null;
+  lines: readonly LineView[];
+  isOld: boolean;
+}): ReturnType<typeof shutOf> {
+  if (device === undefined) return null;
+  // The first round with the server makes it a device; nothing is in the way of writing.
+  const isFirst = device.state === 'new' && !device.hasOthers;
+  const shut = shutOf({
+    device: isFirst ? 'active' : device.state,
+    chat,
+    isTooOld: isOld || chat?.isTooOld === true,
+  });
+  return shut ?? refusedHere(lines);
 }
 
 /** "Seen": the newest own text that was read, unless something came back after it. */

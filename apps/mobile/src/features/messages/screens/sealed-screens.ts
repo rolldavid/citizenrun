@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { onDemand } from '@/lib/on-demand';
 
 // The code of open private chats, asked for by the screens of Chats where this device has any.
@@ -14,6 +16,10 @@ type SealedScreens =
 /** The screens of open private chats, or how their code stands. */
 export function useSealedScreens(): SealedScreens {
   const { parts, failed, retry } = code.useParts();
-  if (parts !== null) return { status: 'ready', parts };
-  return failed ? { status: 'error', code: 'unavailable', onRetry: retry } : { status: 'loading' };
+  return useMemo(() => {
+    if (parts !== null) return { status: 'ready', parts };
+    return failed
+      ? { status: 'error', code: 'unavailable', onRetry: retry }
+      : { status: 'loading' };
+  }, [parts, failed, retry]);
 }

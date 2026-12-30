@@ -14,21 +14,46 @@ export const tabKeyName = (account: string): string => `${SESSION_STORE_NAME}/${
 export const KEYS_DATABASE = 'protected-core';
 export const KEYS_TABLE = 'keys';
 
-function dropKey(account: string): void {
+/** Resolves once what was asked of the browser is done; rejects where it refuses. */
+function done(asked: IDBRequest): Promise<void> {
+  return new Promise((resolve, reject) => {
+    asked.onsuccess = () => {
+      resolve();
+    };
+    asked.onerror = () => {
+      reject(new Error('refused'));
+    };
+  });
+}
+
+async function dropDatabase(name: string): Promise<void> {
+  await done(globalThis.indexedDB.deleteDatabase(name));
+}
+
+async function dropKey(account: string): Promise<void> {
   const opening = globalThis.indexedDB.open(KEYS_DATABASE);
+  let isNone = false;
   // There was none: the opening is taken back, and none is made.
-  opening.onupgradeneeded = () => opening.transaction?.abort();
-  opening.onsuccess = () => {
-    const database = opening.result;
-    try {
-      if (database.objectStoreNames.contains(KEYS_TABLE)) {
-        database.transaction(KEYS_TABLE, 'readwrite').objectStore(KEYS_TABLE).delete(account);
-      }
-    } finally {
-      // It closes once the entry is gone.
-      database.close();
-    }
+  opening.onupgradeneeded = () => {
+    isNone = true;
+    opening.transaction?.abort();
   };
+  try {
+    await done(opening);
+  } catch (error) {
+    if (isNone) return;
+    throw error;
+  }
+  const database = opening.result;
+  try {
+    if (database.objectStoreNames.contains(KEYS_TABLE)) {
+      await done(
+        database.transaction(KEYS_TABLE, 'readwrite').objectStore(KEYS_TABLE).delete(account),
+      );
+    }
+  } finally {
+    database.close();
+  }
 }
 
 const quietly = (work: () => void): void => {
@@ -46,31 +71,31 @@ export function dropTabKey(account: string): void {
   });
 }
 
-function dropAll(account: string): void {
+/** Whether all of it is gone. Each part goes by itself: one the browser refuses keeps no other. */
+async function dropAll(account: string, isAlone: boolean): Promise<boolean> {
   dropTabKey(account);
-  quietly(() => {
-    globalThis.indexedDB.deleteDatabase(privateStoreName(account));
-  });
-  quietly(() => {
-    globalThis.indexedDB.deleteDatabase(SESSION_STORE_NAME);
-  });
-  quietly(() => {
-    dropKey(account);
-  });
+  const parts = [
+    () => dropDatabase(privateStoreName(account)),
+    ...(isAlone ? [() => dropDatabase(SESSION_STORE_NAME)] : []),
+    () => dropKey(account),
+  ];
+  const ends = await Promise.allSettled(parts.map(async (part) => part()));
+  return ends.every(({ status }) => status === 'fulfilled');
 }
 
 /**
  * Takes the private chats of an account out of this browser: at once, and again when every page that
  * had them open has let go, for what one of them still wrote on its way out. The browser grants the
  * name in turn, so whoever opens private chats after this waits for the second time and loses nothing.
+ * Answers whether all of it is gone. `isAlone`: chats kept for now are nobody else's either.
  */
-export function forgetPrivateChats(account: string): void {
-  dropAll(account);
-  quietly(() => {
-    globalThis.navigator.locks
-      .request(privateStoreName(account), () => {
-        dropAll(account);
-      })
-      .catch(() => undefined);
-  });
+export async function forgetPrivateChats(account: string, isAlone = true): Promise<boolean> {
+  const first = dropAll(account, isAlone);
+  try {
+    return await globalThis.navigator.locks.request(privateStoreName(account), () =>
+      dropAll(account, isAlone),
+    );
+  } catch {
+    return first;
+  }
 }

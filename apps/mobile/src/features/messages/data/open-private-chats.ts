@@ -23,6 +23,7 @@ import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import { isPrivateOnly, privateStandingOf, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
+import { noteOpen } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -81,7 +82,9 @@ const connection: HttpPostHost = {
     return new Uint8Array(await answer.arrayBuffer());
   },
   accept: async (conversation) => {
-    if (conversation !== null) await acceptConversation(conversation);
+    // Without its conversation the server has not heard of it: it is not accepted.
+    if (conversation === null) throw new Error('no_conversation');
+    await acceptConversation(conversation);
   },
   block: async (person, isBlocked) => {
     await (isBlocked ? blockUser(person) : unblockUser(person));
@@ -238,7 +241,7 @@ const NEVER = (): (() => void) => () => undefined;
 function run(account: string, keep: Keep, isFresh: boolean): void {
   stop();
   showPrivateChats({ status: 'opening' });
-  storage.notePrivateChatsOf(account);
+  noteOpen(account);
   const parts = privateCore.parts(account, keep);
   const listeners = new Set<() => void>();
   let isOver = false;

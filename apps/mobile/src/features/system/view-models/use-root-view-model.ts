@@ -24,6 +24,7 @@ import {
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
+import { followPrivateStanding } from '@/lib/protected-chats';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
 import { holdSession } from '@/lib/session-generation';
@@ -95,6 +96,11 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (personId !== null || g.presence === 'absent') storage.dropOthersData();
   }, [personId, g.presence]);
+
+  // Once private chats have begun for somebody, this device knows it whatever a later Me says.
+  useEffect(() => {
+    if (me !== null) followPrivateStanding(me);
+  }, [me]);
 
   const { checkFailed } = g;
   useEffect(() => {

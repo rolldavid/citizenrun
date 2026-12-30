@@ -32,6 +32,7 @@ describe('storage keys', () => {
       'explore.topicsUsed',
       'nudge:dismissed:<nudge id>',
       'privateChats.askedAt',
+      'privateChats:of:<uuid>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
       'session.ending',
@@ -48,6 +49,7 @@ describe('storage keys', () => {
       | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
+      | `privateChats:of:${string}`
       | 'appBar.closedAt'
       | 'chats.addedSeen'
       | 'privateChats.askedAt'
@@ -124,6 +126,16 @@ describe('storage keys', () => {
       new Date(NOW.getTime() - days * 86_400_000).toISOString();
     expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS - 1), NOW)).toBe(false);
     expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS + 1), NOW)).toBe(true);
+  });
+
+  it('the note on private chats names one person, and until when they stay', () => {
+    const rule = ruleFor(`privateChats:of:${CONVERSATION_ID}`);
+    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
+    expect(rule?.isValid({ until: null })).toBe(true);
+    expect(rule?.isValid({ until: NOW.toISOString() })).toBe(true);
+    for (const value of [null, {}, { until: 'soon' }, true])
+      expect(rule?.isValid(value)).toBe(false);
+    expect(isStorageKey('privateChats:of:somebody')).toBe(false);
   });
 
   it('a message draft needs a conversation id', () => {

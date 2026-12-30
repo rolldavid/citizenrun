@@ -134,7 +134,7 @@ describe('session on the web', () => {
     vi.stubGlobal('navigator', {});
     const onUnauthorized = vi.fn();
     const announceSession = vi.spyOn(storage, 'announceSession');
-    const noted = vi.spyOn(storage, 'privateChatsOf');
+    const noted = vi.spyOn(storage, 'privateChatsNotes');
     const elsewhere = vi.spyOn(storage, 'isSessionElsewhere');
     session.configure({ onUnauthorized, onUpgradeRequired: vi.fn() });
     const refuse = (code: shared.ErrorCode): void => {
@@ -142,7 +142,7 @@ describe('session on the web', () => {
     };
     try {
       // A page that has just started: the browser alone knows whose session it had.
-      noted.mockReturnValue('an-account');
+      noted.mockReturnValue([{ person: 'an-account', until: null }]);
       refuse('unauthenticated');
       elsewhere.mockReturnValue(true);
       refuse('session_closed');
@@ -156,7 +156,7 @@ describe('session on the web', () => {
       ]);
       // Somebody who has none here: there is nothing to take away.
       deleteDatabase.mockClear();
-      noted.mockReturnValue(null);
+      noted.mockReturnValue([]);
       refuse('session_closed');
       expect(deleteDatabase).not.toHaveBeenCalled();
       expect(onUnauthorized).toHaveBeenCalledTimes(4);

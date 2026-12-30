@@ -195,4 +195,109 @@ describe('the session of a browser over its tabs', () => {
     page.dispatchEvent(new Event('focus'));
     expect(visitor.storage.get('action.pending')).toEqual(waiting);
   });
+
+  describe('with private chats', () => {
+    const DAY_MS = 86_400_000;
+    const nameOf = (person: string): string => `private-chats/${person}`;
+    let databases: Set<string>;
+    /** False: the tab ends before the browser has done what it was asked. */
+    let isDone: boolean;
+    const until = (tab: Tab, person: string): string | null | undefined =>
+      tab.storage.privateChatsNotes().find((note) => note.person === person)?.until;
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
+    async function begin(person: { id: string; signedInAt: string }): Promise<Tab> {
+      const tab = await openTab(person);
+      const { noteOpen } = await import('@/lib/private-chats-note');
+      noteOpen(person.id);
+      databases.add(nameOf(person.id));
+      return tab;
+    }
+
+    beforeEach(() => {
+      databases = new Set();
+      isDone = true;
+      const ask = (work: () => void) => {
+        const request = { onsuccess: null as (() => void) | null, onerror: null };
+        if (isDone) {
+          work();
+          setTimeout(() => request.onsuccess?.(), 0);
+        }
+        return request;
+      };
+      // A tab that has ended holds no lock.
+      vi.stubGlobal('navigator', {});
+      vi.stubGlobal('indexedDB', {
+        deleteDatabase: (name: string) => ask(() => databases.delete(name)),
+        open: () =>
+          Object.assign(
+            ask(() => undefined),
+            {
+              result: { objectStoreNames: { contains: () => false }, close: vi.fn() },
+            },
+          ),
+      });
+    });
+
+    it('a sign-out that was cut short is finished at the next start', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      isDone = false;
+      await tab.session.endLocal('logout');
+      expect(databases).toEqual(new Set([nameOf(A)]));
+
+      isDone = true;
+      const reloaded = await openTab();
+      expect(until(reloaded, A)).toBeTypeOf('string');
+      await reloaded.session.hydrate();
+      await settled();
+      expect(databases.size).toBe(0);
+      expect(until(reloaded, A)).toBeUndefined();
+    });
+
+    it('a sign-out before it is known who is here takes them away as well', async () => {
+      await begin({ id: A, signedInAt: A_SIGNED_IN });
+      const starting = await openTab();
+      await starting.session.endLocal('logout');
+      expect(databases.size).toBe(0);
+    });
+
+    it('a session that ran out leaves them for thirty days, for the same person', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await tab.session.endLocal('unauthorized');
+      const last = until(tab, A);
+      const days = (Date.parse(last ?? '') - Date.now()) / DAY_MS;
+      expect(days).toBeGreaterThan(29);
+      expect(days).toBeLessThanOrEqual(30);
+
+      // Starting again and again makes it no longer.
+      const again = await openTab();
+      await again.session.hydrate();
+      again.api.onUnauthorized('unauthenticated');
+      expect(until(again, A)).toBe(last);
+      expect(databases).toEqual(new Set([nameOf(A)]));
+
+      // The same person comes back: they stay again.
+      await signIn(again, { id: A, signedInAt: B_SIGNED_IN });
+      const { noteOpen } = await import('@/lib/private-chats-note');
+      noteOpen(A);
+      expect(until(again, A)).toBeNull();
+      await again.session.endLocal('unauthorized');
+
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 31 * DAY_MS);
+      try {
+        await (await openTab()).session.hydrate();
+        expect(databases.size).toBe(0);
+      } finally {
+        vi.restoreAllMocks();
+      }
+    });
+
+    it('somebody else who signs in lets those of the person before run out', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+      const { noteOnlyHere } = await import('@/lib/private-chats-note');
+      noteOnlyHere(B);
+      expect(until(tab, A)).toBeTypeOf('string');
+      expect(databases).toEqual(new Set([nameOf(A)]));
+    });
+  });
 });

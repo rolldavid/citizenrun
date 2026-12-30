@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+import { noteGone } from '@/lib/private-chats-note';
 import { advanceSession, endSession, sessionGeneration } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
@@ -305,6 +306,7 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   void push.clearDelivered();
   try {
     storage.clearUserData();
+    if (reason === 'logout') noteGone();
   } catch {
     // dropped
   }

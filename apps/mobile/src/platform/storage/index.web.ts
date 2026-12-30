@@ -2,7 +2,15 @@ import { sessionOwner } from '@/lib/session-generation';
 import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
-import { hasOwner, isOwnedValue, isSessionEpoch, ruleFor, WEB_KEY_PREFIX } from './keys';
+import {
+  hasOwner,
+  isOwnedValue,
+  isSessionEpoch,
+  PRIVATE_CHATS_OF,
+  privateChatsNotesIn,
+  ruleFor,
+  WEB_KEY_PREFIX,
+} from './keys';
 import type { StorageKeyRule, StorageScope } from './keys';
 import type { AppStorage, SessionEpoch, StorageEntries, StorageKey, Unsubscribe } from './types';
 
@@ -139,6 +147,25 @@ function onSessionChangedElsewhere(listener: () => void): Unsubscribe {
   for (const name of windowEvents) window.addEventListener(name, check);
   document.addEventListener('visibilitychange', check);
   return stop;
+}
+
+function privateChatsNotes(): ReturnType<AppStorage['privateChatsNotes']> {
+  try {
+    const area = browserArea('persistent');
+    if (area !== null) {
+      return privateChatsNotesIn(
+        namesIn(area)
+          .filter((name) => name.startsWith(WEB_KEY_PREFIX + PRIVATE_CHATS_OF))
+          .map((name) => [
+            name.slice(WEB_KEY_PREFIX.length),
+            JSON.parse(area.getItem(name) ?? 'null'),
+          ]),
+      );
+    }
+  } catch {
+    // what this tab knows
+  }
+  return privateChatsNotesIn(core.entries('persistent'));
 }
 
 /** Written and removed at once: the write itself is the word to the other tabs. */
@@ -285,15 +312,11 @@ export const storage: AppStorage = {
   },
   isSessionElsewhere,
   announceSession: (signedInAt, isSamePerson = false) => {
-    const { id, owner = null } = isSamePerson ? storedEpoch() : { id: newMark() };
-    storage.set(EPOCH_KEY, { id, signedInAt, ...(owner === null ? {} : { owner }) });
+    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newMark(), signedInAt });
     knownEpoch = storedEpoch().id;
   },
   lastSignIn: () => storedEpoch().signedInAt,
-  notePrivateChatsOf: (owner) => {
-    if (!isSessionElsewhere()) storage.set(EPOCH_KEY, { ...storedEpoch(), owner });
-  },
-  privateChatsOf: () => storedEpoch().owner ?? null,
+  privateChatsNotes,
   announceChatsSeen,
   onChatsSeenElsewhere,
   onSessionChangedElsewhere,

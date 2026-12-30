@@ -181,14 +181,18 @@ it('takes the field away when the switch goes off while the chat is open', async
   expect(await screen.findByTestId('messages.composer')).toBeTruthy();
 });
 
-it('knows from this device that they had begun where the server does not say it', async () => {
-  vi.spyOn(storage, 'privateChatsOf').mockReturnValue(fixtureMe().id);
-  begun(false, null);
+it.each([
+  ['says nothing of them', null],
+  ['says that there are none', false],
+])('knows from this device that they had begun where the server %s', async (_, only) => {
+  storage.set(`privateChats:of:${fixtureMe().id}`, { until: null });
+  begun(false, only);
   answerThread();
   await draw(<ThreadScreen routeId={ID} />);
   await waitFor(() => {
     expect(text()).toContain(PAUSED);
   });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
 });
 
 it('draws no ordinary chat before it is known who is here', async () => {

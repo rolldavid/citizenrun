@@ -34,8 +34,10 @@ export type PendingActionRecord = {
 export type SessionEpoch = {
   id: string | null; // a new random one whenever somebody else, or nobody, is here
   signedInAt: string | null; // ISO 8601 UTC instant of the last sign-in in this browser; null after a logout
-  owner?: string | null; // whose session it is, noted only once that person has private chats in this browser
 };
+
+/** Until when the private chats of a person stay on this device; null while their session lasts. */
+export type PrivateChatsNote = { until: string | null };
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
@@ -54,6 +56,7 @@ export type StorageEntries = {
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
   'privateChats.askedAt': string; // web; when the line that asks what this browser keeps was closed, an ISO instant
+  [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'session.epoch': SessionEpoch; // web; what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
@@ -93,12 +96,8 @@ export interface AppStorage {
   /** Web: the last sign-in in this browser, whichever tab it was in; null after a logout and when none is
    *  known. Phones: null. */
   lastSignIn(): string | null;
-  /** Web: notes that the person of this session has private chats in this browser. The note goes with the
-   *  session. Phones: does nothing. */
-  notePrivateChatsOf(person: string): void;
-  /** Web: whose private chats go with the session of this browser, also before the server has said who is
-   *  here; null when nothing is noted. Phones: null. */
-  privateChatsOf(): string | null;
+  /** The notes on private chats as the device holds them now, whichever tab wrote them. */
+  privateChatsNotes(): readonly (PrivateChatsNote & { person: string })[];
   /** Web: `listener` runs once when another tab has changed the session, at once or, in a tab that slept,
    *  as it is shown again. Phones: never. */
   onSessionChangedElsewhere(listener: () => void): Unsubscribe;

@@ -937,6 +937,31 @@ describe('useRootViewModel', () => {
     drop.mockRestore();
   });
 
+  it('notes that private chats have begun as soon as the server says it once', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(storage.privateChatsNotes()).toEqual([]);
+    const client = queryClient.get();
+    const me = fixtureMe();
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
+    act(() => {
+      writeMeToCache(client, { ...me, flags });
+    });
+    const noted = [{ person: me.id, until: null }];
+    await waitFor(() => {
+      expect(storage.privateChatsNotes()).toEqual(noted);
+    });
+    // Taking it back changes nothing.
+    act(() => {
+      writeMeToCache(client, me);
+    });
+    expect(storage.privateChatsNotes()).toEqual(noted);
+  });
+
   it('says it where the code of Log out does not arrive, and the next press logs out', async () => {
     sessionFake.scriptPresence('present');
     stub.use([

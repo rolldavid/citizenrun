@@ -5,6 +5,7 @@ import type {
   EndingSession,
   PendingAction,
   PendingActionRecord,
+  PrivateChatsNote,
   SessionEpoch,
   StorageKey,
   ThemeChoice,
@@ -221,11 +222,28 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
     return false;
   }
   const { id, signedInAt } = value;
-  const owner = 'owner' in value ? value.owner : null;
   return (
-    (id === null || isMatch(id, SESSION_MARK)) &&
-    (signedInAt === null || isIsoInstant(signedInAt)) &&
-    (owner === null || isMatch(owner, UUID))
+    (id === null || isMatch(id, SESSION_MARK)) && (signedInAt === null || isIsoInstant(signedInAt))
+  );
+}
+
+function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'until' in value &&
+    (value.until === null || isIsoInstant(value.until))
+  );
+}
+
+/** The notes among a store's entries, each with the person its key names. */
+export function privateChatsNotesIn(
+  entries: readonly (readonly [string, unknown])[],
+): (PrivateChatsNote & { person: string })[] {
+  return entries.flatMap(([key, value]) =>
+    isStorageKey(key) && key.startsWith(PRIVATE_CHATS_OF) && isPrivateChatsNote(value)
+      ? [{ person: key.slice(PRIVATE_CHATS_OF.length), until: value.until }]
+      : [],
   );
 }
 
@@ -241,11 +259,16 @@ function isEndingSession(value: unknown): value is EndingSession {
 /** The key of a message draft; the suffix is a conversation id. */
 type MessageDraftKey = `draft:message:${string}`;
 
+export const PRIVATE_CHATS_OF = 'privateChats:of:';
+
+/** The key of the note on a person's private chats; the suffix is the person's id. */
+type PrivateChatsKey = `privateChats:of:${string}`;
+
 /** The key of a dismissed nudge; the suffix is a nudge id. */
 type NudgeDismissedKey = `nudge:dismissed:${string}`;
 
 /** The keys with no variable part. */
-type FixedStorageKey = Exclude<StorageKey, MessageDraftKey | NudgeDismissedKey>;
+type FixedStorageKey = Exclude<StorageKey, MessageDraftKey | PrivateChatsKey | NudgeDismissedKey>;
 
 /** PM-storage's key table: the fixed keys. */
 export const STORAGE_KEY_RULES = {
@@ -357,6 +380,18 @@ export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
       isValid: isDraftText,
       isExpired: draftExpired,
       normalize: cutMessage,
+    },
+  },
+  {
+    pattern: 'privateChats:of:<uuid>',
+    prefix: PRIVATE_CHATS_OF,
+    suffix: UUID,
+    rule: {
+      scope: 'persistent',
+      userData: false,
+      isValid: isPrivateChatsNote,
+      isExpired: neverExpires,
+      normalize: asIs,
     },
   },
   {

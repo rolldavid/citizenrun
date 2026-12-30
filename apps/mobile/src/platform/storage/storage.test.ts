@@ -1053,27 +1053,18 @@ describe('what a person wrote is theirs', () => {
     expect(everythingStored()).not.toContain('fixture private words');
   });
 
-  it('a browser knows whose private chats go with its session, and forgets it with the session', async () => {
-    const owner = '01890000-0000-7000-8000-0000000000f1';
-    const at = '2026-11-16T12:00:00.000Z';
+  it('every tab reads the notes on private chats as the browser holds them now', async () => {
+    const person = '01890000-0000-7000-8000-0000000000f1';
     const first = await freshWeb();
-    await first.hydrate();
-    first.announceSession(at);
-    expect(first.privateChatsOf()).toBeNull();
-    first.notePrivateChatsOf(owner);
-    // A page that starts knows it before it knows who is here, and nobody takes it for a new session.
     const second = await freshWeb();
+    await first.hydrate();
     await second.hydrate();
-    expect(second.privateChatsOf()).toBe(owner);
-    expect(second.lastSignIn()).toBe(at);
-    expect(first.isSessionElsewhere()).toBe(false);
-    first.announceSession(at, true);
-    expect(first.privateChatsOf()).toBe(owner);
-    first.announceSession(null);
-    expect(first.privateChatsOf()).toBeNull();
-    // A page left behind notes nothing in the session of the next.
-    second.notePrivateChatsOf(owner);
-    expect(first.privateChatsOf()).toBeNull();
+    first.set(`privateChats:of:${person}`, { until: null });
+    expect(second.privateChatsNotes()).toEqual([{ person, until: null }]);
+    first.clearUserData();
+    expect(second.privateChatsNotes()).toHaveLength(1);
+    second.remove(`privateChats:of:${person}`);
+    expect(first.privateChatsNotes()).toEqual([]);
   });
 
   it('a tab hears of the change once, at once or when it is shown again', async () => {

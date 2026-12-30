@@ -22,32 +22,57 @@ const [worker = ''] = Object.values<string>(
 /** A browser's databases, as far as signing out asks for them. */
 function browserWith(databases: Record<string, Record<string, Set<string>>>) {
   const kept = new Map(Object.entries(databases));
+  const soon = (settle: () => void): void => {
+    setTimeout(settle, 0);
+  };
+  const asked = () => ({
+    onsuccess: null as (() => void) | null,
+    onerror: null as (() => void) | null,
+  });
   const open = (name: string) => {
     const isNew = !kept.has(name);
     const tables = kept.get(name) ?? {};
     if (isNew) kept.set(name, tables);
     const request = {
+      ...asked(),
       result: {
         objectStoreNames: { contains: (table: string) => Object.hasOwn(tables, table) },
         transaction: (table: string) => ({
-          objectStore: () => ({ delete: (key: string) => tables[table]?.delete(key) }),
+          objectStore: () => ({
+            delete: (key: string) => {
+              tables[table]?.delete(key);
+              const removal = asked();
+              soon(() => removal.onsuccess?.());
+              return removal;
+            },
+          }),
         }),
         close: vi.fn(),
       },
       transaction: { abort: () => kept.delete(name) },
       onupgradeneeded: null as (() => void) | null,
-      onsuccess: null as (() => void) | null,
     };
-    queueMicrotask(() => {
+    soon(() => {
       if (isNew) request.onupgradeneeded?.();
       if (kept.has(name)) request.onsuccess?.();
+      else request.onerror?.();
     });
     return request;
   };
-  return { kept, indexedDB: { open, deleteDatabase: (name: string) => kept.delete(name) } };
+  const refused = new Set<string>();
+  const deleteDatabase = (name: string) => {
+    const request = asked();
+    if (!refused.has(name)) kept.delete(name);
+    soon(() => {
+      if (refused.has(name)) request.onerror?.();
+      else request.onsuccess?.();
+    });
+    return request;
+  };
+  return { kept, refused, indexedDB: { open, deleteDatabase } };
 }
 
-let granted: (() => void)[] = [];
+let granted: (() => Promise<boolean>)[] = [];
 const removeItem = vi.fn();
 
 function install({ indexedDB }: ReturnType<typeof browserWith>): void {
@@ -55,15 +80,20 @@ function install({ indexedDB }: ReturnType<typeof browserWith>): void {
   vi.stubGlobal('sessionStorage', { removeItem });
   vi.stubGlobal('navigator', {
     locks: {
-      request: (name: string, held: () => void) => {
+      request: (name: string, held: () => Promise<boolean>) => {
         expect(name).toBe(privateStoreName(ACCOUNT));
-        granted.push(held);
-        return Promise.resolve();
+        return new Promise((resolve) => {
+          granted.push(() => {
+            const work = held();
+            resolve(work);
+            return work;
+          });
+        });
       },
     },
   });
 }
-const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 beforeEach(() => {
   granted = [];
@@ -81,7 +111,7 @@ it('takes the chats, those kept for now and the key of one account away, and nob
     [KEYS_DATABASE]: { [KEYS_TABLE]: new Set([ACCOUNT, 'another']) },
   });
   install(browser);
-  forgetPrivateChats(ACCOUNT);
+  void forgetPrivateChats(ACCOUNT);
   await settled();
   expect([...browser.kept.keys()].sort()).toEqual([privateStoreName('another'), KEYS_DATABASE]);
   expect(browser.kept.get(KEYS_DATABASE)?.[KEYS_TABLE]).toEqual(new Set(['another']));
@@ -91,32 +121,60 @@ it('takes the chats, those kept for now and the key of one account away, and nob
 it('does it again once every page has let go, for what one of them wrote on its way out', async () => {
   const browser = browserWith({});
   install(browser);
-  forgetPrivateChats(ACCOUNT);
+  void forgetPrivateChats(ACCOUNT);
   await settled();
   browser.kept.set(privateStoreName(ACCOUNT), {});
   browser.kept.set(KEYS_DATABASE, { [KEYS_TABLE]: new Set([ACCOUNT]) });
-  granted[0]?.();
-  await settled();
+  await granted[0]?.();
   expect(browser.kept).toEqual(new Map([[KEYS_DATABASE, { [KEYS_TABLE]: new Set() }]]));
 });
 
 it('makes no database where there was none', async () => {
   const browser = browserWith({});
   install(browser);
-  forgetPrivateChats(ACCOUNT);
+  void forgetPrivateChats(ACCOUNT);
   await settled();
   expect(browser.kept.size).toBe(0);
 });
 
-it('stands a browser that refuses all of it', () => {
+it('says that all of it is gone once it is, and not before', async () => {
+  const browser = browserWith({
+    [privateStoreName(ACCOUNT)]: { texts: new Set(['a']) },
+    [KEYS_DATABASE]: { [KEYS_TABLE]: new Set([ACCOUNT]) },
+  });
+  install(browser);
+  const said = vi.fn();
+  const forgotten = forgetPrivateChats(ACCOUNT).then(said);
+  await settled();
+  // Another page has them open still.
+  expect(said).not.toHaveBeenCalled();
+  await granted[0]?.();
+  await forgotten;
+  expect(said).toHaveBeenCalledWith(true);
+
+  browser.refused.add(privateStoreName(ACCOUNT));
+  const again = forgetPrivateChats(ACCOUNT);
+  await granted[1]?.();
+  expect(await again).toBe(false);
+});
+
+it('leaves chats kept for now to somebody else who is here', async () => {
+  const browser = browserWith({ [SESSION_STORE_NAME]: { texts: new Set(['c']) } });
+  install(browser);
+  void forgetPrivateChats(ACCOUNT, false);
+  await granted[0]?.();
+  expect([...browser.kept.keys()]).toEqual([SESSION_STORE_NAME]);
+});
+
+it('stands a browser that refuses all of it', async () => {
   const refuse = (): never => {
     throw new Error('refused');
   };
   vi.stubGlobal('indexedDB', { open: refuse, deleteDatabase: refuse });
   vi.stubGlobal('sessionStorage', { removeItem: refuse });
   vi.stubGlobal('navigator', {});
+  expect(await forgetPrivateChats(ACCOUNT)).toBe(false);
   expect(() => {
-    forgetPrivateChats(ACCOUNT);
     dropTabKey(ACCOUNT);
   }).not.toThrow();
 });

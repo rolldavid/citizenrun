@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
-import { DRAFTS_FILE_NAME, ruleFor, STORAGE_FILE_NAME } from './keys';
+import { DRAFTS_FILE_NAME, privateChatsNotesIn, ruleFor, STORAGE_FILE_NAME } from './keys';
 import type { AppStorage, StorageEntries, StorageKey } from './types';
 
 const core = createStorageCore();
@@ -175,8 +175,7 @@ export const storage: AppStorage = {
   isSessionElsewhere: () => false,
   announceSession: () => undefined,
   lastSignIn: () => null,
-  notePrivateChatsOf: () => undefined,
-  privateChatsOf: () => null,
+  privateChatsNotes: () => privateChatsNotesIn(core.entries('persistent')),
   announceChatsSeen: () => undefined,
   onChatsSeenElsewhere: () => () => undefined,
   onSessionChangedElsewhere: () => () => undefined,

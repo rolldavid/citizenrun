@@ -3,8 +3,8 @@ import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
+import { isNoted, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
 import { onSessionEnd } from '@/lib/session-generation';
-import { storage } from '@/platform/storage';
 
 // The private chats of this device, as the messaging package's client answers for them. Every page may
 // read here how they stand; the code that runs them loads with the pages of Chats, once they are open.
@@ -60,9 +60,15 @@ let hasRefused = false;
 export function privateStandingOf(me: Me): PrivateStanding {
   const flags: Flags = me.flags;
   if (flags.protectedChats?.enabled === true) return 'open';
-  // A server from before does not say it; this device knows whether it had them.
-  const hasBegun = flags.protectedOnly?.enabled ?? storage.privateChatsOf() === me.id;
+  // What the server does not say, or takes back, this device knows by its own note.
+  const hasBegun = flags.protectedOnly?.enabled === true || isNoted(me.id);
   return hasBegun || hasRefused ? 'paused' : 'none';
+}
+
+/** Notes on this device that they have begun, as soon as the server says it once. */
+export function followPrivateStanding(me: Me): void {
+  if (privateStandingOf(me) === 'none') noteOnlyHere(me.id);
+  else noteOpen(me.id);
 }
 
 /** Whether the server refused something because words between two people are taken encrypted alone. */

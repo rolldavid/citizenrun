@@ -1,3 +1,5 @@
+import { httpPost } from '@citizenrun/messaging/protected/client';
+import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,6 +29,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+
+vi.mock('@citizenrun/messaging/protected/client', async (importActual) => {
+  const actual = await importActual<typeof clientPackage>();
+  return { ...actual, httpPost: vi.fn(actual.httpPost) };
+});
 
 const OTHER_ID = '01890000-0000-7000-8000-0000000066a2';
 const CONVERSATION_ID = '01890000-0000-7000-8000-0000000066a3';
@@ -199,6 +206,15 @@ describe('opening the private chats', () => {
     openPrivateChats(FIXTURE_USER_ID);
     await until('failed');
     expect(client.getQueryState(liveKeys.me())?.isInvalidated).toBe(true);
+  });
+
+  it('accepts no request whose conversation the server has not named', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const [host] = vi.mocked(httpPost).mock.lastCall ?? [];
+    await expect(host?.accept(null, FIXTURE_USER_ID)).rejects.toThrow('no_conversation');
+    expect(stub.requests.some(({ path }) => path.endsWith('/accept'))).toBe(false);
   });
 
   it('says that it failed, and tries again', async () => {
