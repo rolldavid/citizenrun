@@ -86,6 +86,8 @@ export const ChatsUnreadSchema = z
     invitations: CountSchema,
     /** Direct messages, groups and discussions together. */
     threads: CountSchema,
+    /** A text of a protected chat waits for the device that asks. Not how many, and not in which. */
+    waiting: z.boolean(),
     refreshSeconds: RefreshSecondsSchema,
   })
   .meta({ id: 'ChatsUnread' });

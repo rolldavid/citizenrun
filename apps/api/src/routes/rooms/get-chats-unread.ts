@@ -55,7 +55,6 @@ export function getChatsUnreadHandler(deps: Deps): Handler<RouterEnv> {
       throw new Error('The middleware chain set no viewer.');
     }
     const now = deps.clock.now();
-    const viewerId = viewer.userId;
-    return respond(c, ChatsUnreadSchema, await countChatsUnread(deps, { viewerId, now }));
+    return respond(c, ChatsUnreadSchema, await countChatsUnread(deps, { viewer, now }));
   };
 }

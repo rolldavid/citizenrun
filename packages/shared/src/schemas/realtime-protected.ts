@@ -1,11 +1,17 @@
 import type { ProtectedFrame } from '@citizenrun/messaging/protected';
 import { z } from 'zod';
 
-// The frames about protected chats. They name a chat and a place, and neither a sender nor a size.
+// The frames about protected chats. They name a chat and a place, and neither a size nor who sent it.
 
 export const WsProtectedFrameSchema = z
   .discriminatedUnion('type', [
-    z.object({ type: z.literal('chat_queue'), chat: z.uuid(), head: z.number().int().min(0) }),
+    /** `own`: this person did it, here or on another device, so that nothing is lit for it. */
+    z.object({
+      type: z.literal('chat_queue'),
+      chat: z.uuid(),
+      head: z.number().int().min(0),
+      own: z.literal(true).optional(),
+    }),
     /** The own list, a pairing or a new identity changed. */
     z.object({ type: z.literal('chat_devices') }),
     z.object({ type: z.literal('chat_out'), chat: z.uuid() }),

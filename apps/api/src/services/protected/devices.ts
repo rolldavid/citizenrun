@@ -198,7 +198,7 @@ export async function answerPairing(
   request: string,
   body: ProtectedPairingAnswerBody,
 ): Promise<{ place: number }> {
-  const store = protectedOf(deps);
+  const store = protectedOf(deps, viewer.userId);
   const id = idOf(request);
   return writeProtected(deps, async (tx, now) => {
     const change = await changeIn(tx, deps, body.ownChange, now);

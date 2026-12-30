@@ -1,5 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import {
   bookmarks,
+  chatEnvelopes,
+  chatPairings,
   declarations,
   enterDiscussion,
   issues,
@@ -10,11 +13,14 @@ import {
   roomMessages,
   roomSeats,
   rooms,
+  sessions,
   userDistricts,
   users,
 } from '@citizenrun/db';
 import {
   insertBookmark,
+  insertChatDevice,
+  insertChatQueue,
   insertComment,
   insertConsents,
   insertConversation,
@@ -40,9 +46,9 @@ import {
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import { randomToken } from '@citizenrun/shared/crypto';
+import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
 import { calendarTokenHash } from '../services/calendar/calendar-token.ts';
@@ -51,12 +57,21 @@ import { insertBallotShape } from '../services/run/__fixtures__/ballot-shapes.fi
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { signIn, signInAdmin } from '../testing/auth.ts';
-import { insertIdentity } from '../testing/factories.ts';
+import { insertIdentity, insertSession } from '../testing/factories.ts';
 import type { TestAuth } from '../testing/request.ts';
 
 // TEST-privacy-markers: a user with a marker in every private column that exists so far is read
 // through every GET operation of the document, logged out and by a second user; no body holds it.
 // The operations come from the document, so a later route is covered by adding nothing.
+
+/** What B's device is told of the protected chat, the pairing and the message of others. */
+const SEALED_ANSWERS: Readonly<Record<string, number>> = {
+  getChatPairing: 404,
+  listChatQueues: 200,
+  getChatInvitation: 404,
+  listChatPeople: 404,
+  getMessageState: 200,
+};
 
 /**
  * One call of an operation. `reads` names a body that may hold some of A's values by design:
@@ -173,6 +188,12 @@ function explicitParameters(
     listConversations: [{ query: {} }, { query: { box: 'requests' } }],
     getConversation: [{ path: { id: target.conversationId }, query: {} }],
     listMessages: [{ path: { id: target.conversationId }, query: {} }],
+    // The protected chat of the same two, which B's device is not in.
+    getChatPairing: [{ path: { id: target.pairingId }, query: {} }],
+    listChatQueues: [{ query: {} }],
+    getChatInvitation: [{ path: { id: target.queueId }, query: { place: '1' } }],
+    listChatPeople: [{ path: { id: target.queueId }, query: {} }],
+    getMessageState: [{ path: { id: target.sealedMessageId }, query: {} }],
     lookupConversation: [{ path: { userId: target.userId }, query: {} }],
     // The discussion of the office A saved, which A is in, and A's own group.
     getDiscussion: [{ path: { kind: 'office', id: target.officeId }, query: {} }],
@@ -329,6 +350,9 @@ type Target = {
   publicOfficeSlug: string;
   feedToken: string;
   conversationId: string;
+  queueId: string;
+  sealedMessageId: string;
+  pairingId: string;
   discussionId: string;
   groupId: string;
 };
@@ -485,8 +509,33 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
   const conversation = await insertConversation(db, { users: [user.id, partner.id] });
   const message = await insertMessage(db, { conversationId: conversation.id, senderId: user.id });
   expect(message.body).toContain(value);
-  // A's chats: in the discussion of the office, with a message, and in a group with A's own name.
+  // The protected chat of the two, and a device of A that asks to be let in: their bytes are the marker.
   const now = testApp.deps.clock.now();
+  const { row: session } = await insertSession(db, { userId: user.id });
+  const devices = [
+    await insertChatDevice(db, { userId: user.id, sessionId: session.id, now }),
+    await insertChatDevice(db, { userId: partner.id, now }),
+  ];
+  const { id: queueId, messageIds } = await insertChatQueue(db, {
+    of: { conversationId: conversation.id },
+    devices: devices.map((id) => ({ id, fetched: 0 })),
+    texts: 1,
+    now,
+  });
+  const bytes = Buffer.from(value, 'utf8');
+  await db
+    .update(chatEnvelopes)
+    .set({ bytes })
+    .where(and(eq(chatEnvelopes.queueId, queueId), eq(chatEnvelopes.kind, 'text')));
+  const pairingId = randomUUID();
+  await db.insert(chatPairings).values({
+    id: pairingId,
+    sessionId: session.id,
+    accountId: user.id,
+    offer: bytes,
+    expiresAt: new Date(now.getTime() + 600_000),
+  });
+  // A's chats: in the discussion of the office, with a message, and in a group with A's own name.
   const entered = await db.transaction((tx) =>
     enterDiscussion(tx, {
       subject: { kind: 'office', id: office.id },
@@ -534,6 +583,9 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     publicOfficeSlug: publicOffice.slug,
     feedToken,
     conversationId: conversation.id,
+    queueId,
+    sealedMessageId: messageIds[0] ?? '',
+    pairingId,
     discussionId,
     groupId,
   };
@@ -553,7 +605,18 @@ async function insertViewer(testApp: TestApp, issueIds: readonly string[]): Prom
     user.id,
     B_PICK_POSITIONS.map((position) => ({ issueId: issueIds[position] ?? '', starred: false })),
   );
-  return signIn(db, user, 'bearer');
+  const auth = await signIn(db, user, 'bearer');
+  // B's own device, so that the protected chats answer B and not only refuse a session without one.
+  const [session] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
+  await insertChatDevice(db, {
+    userId: user.id,
+    sessionId: session?.id ?? null,
+    now: testApp.deps.clock.now(),
+  });
+  return auth;
 }
 
 /** The texts no body may hold, compared lower-cased. */
@@ -596,6 +659,9 @@ function feedForbiddenTexts(target: Target): string[] {
 describe('the private columns', () => {
   it('private columns stay private', async () => {
     const testApp = await createTestApp();
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = true where key = 'protected_chats'`,
+    );
     const issueRows = await testApp.deps.db
       .select({ id: issues.id })
       .from(issues)
@@ -704,6 +770,10 @@ describe('the private columns', () => {
             for (const key of OWNER_ONLY_KEYS) {
               expect(body, label).not.toContain(key);
             }
+          }
+          const sealed = SEALED_ANSWERS[operation.operationId];
+          if (sealed !== undefined && auth === viewer) {
+            expect(response.status, label).toBe(sealed);
           }
           if (operation.operationId === 'getOffice') {
             // INV-06: the office A saved is not saved for anyone else.

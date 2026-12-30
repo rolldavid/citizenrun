@@ -314,7 +314,7 @@ describe('a chat of two people', () => {
     await ann.took(await ann.post(`/chat-queues/${chat}/texts`, ann.text().body));
     await capture.flush();
     expect(capture.events).toEqual([
-      { u: [ann.account, ben.account].sort(), t: 'chat_queue', q: chat, h: 3 },
+      { u: [ann.account, ben.account].sort(), t: 'chat_queue', q: chat, h: 3, o: ann.account },
     ]);
     const jobs = (await queuedJobs(testApp.deps.db, 'notify.push')).slice(before);
     expect(jobs.map(({ data }) => data)).toEqual([
@@ -648,6 +648,61 @@ describe('the lists of a protected chat', () => {
       }
     },
   );
+});
+
+describe('the mark of what waits', () => {
+  const waits = async (phone: TestPhone) =>
+    (await phone.took<{ waiting: boolean }>(await phone.get('/chats/unread'))).waiting;
+  const send = async (phone: TestPhone, chat: string) => {
+    await phone.took(await phone.post(`/chat-queues/${chat}/texts`, phone.text().body));
+  };
+  const fetched = async (phone: TestPhone, chat: string, place: number) => {
+    const queues = [{ chat, place }];
+    expect((await phone.post('/chat-queues/fetched', { queues })).status).toBe(204);
+  };
+
+  it('is lit for a device until that device has fetched the text', async () => {
+    const { ann, ben, chat } = await chatting();
+    expect(await waits(ben)).toBe(true);
+    await fetched(ben, chat, 2);
+    expect(await waits(ben)).toBe(false);
+    // What moved the keys alone is no text.
+    const path = `/chat-queues/${chat}/periods`;
+    const start = { ...ann.startOf([ben]), period: 2, previousPlace: 2, text: null };
+    await ann.took(await ann.post(path, start));
+    expect(await waits(ben)).toBe(false);
+    // Another session of the same person has no device, so nothing waits for it.
+    expect(await waits(await ben.another())).toBe(false);
+  });
+
+  it('is not lit by a request, a muted chat, a deleted one, one of the blocked, or while closed', async () => {
+    const { ann: cat, ben: dan } = await two();
+    await cat.took(await cat.post('/protected-chats', cat.chatWith(dan).chat));
+    expect(await waits(dan)).toBe(false);
+    const { ann, ben, chat, conversationId } = await chatting();
+    const mute = async (muted: boolean) => {
+      const path = `/v1/conversations/${conversationId}`;
+      await ben.took(await testApp.request.patch(path, { auth: ben.auth, body: { muted } }));
+    };
+    await mute(true);
+    expect(await waits(ben)).toBe(false);
+    await mute(false);
+    expect(await waits(ben)).toBe(true);
+    const turn = async (on: boolean) => {
+      await open(on);
+      // The switches are read anew after this time.
+      testApp.deps.clock.advance(60_000);
+    };
+    await turn(false);
+    expect(await waits(ben)).toBe(false);
+    await turn(true);
+    expect((await ben.post(`/chat-queues/${chat}/cleared`, { place: 2 })).status).toBe(204);
+    expect(await waits(ben)).toBe(false);
+    await send(ann, chat);
+    expect(await waits(ben)).toBe(true);
+    await insertBlock(getTestDb(), { blockerId: ben.account, blockedId: ann.account });
+    expect(await waits(ben)).toBe(false);
+  });
 });
 
 describe('a report', () => {

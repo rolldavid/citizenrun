@@ -51,6 +51,13 @@ describe('OsEvent', () => {
       `{"u":["${U}","${C}"],"t":"chat_queue","q":"${M}","h":7}`,
     );
     expect(OsEventSchema.safeParse({ ...event, u: [U, C, S] }).success).toBe(false);
+    expect(OsEventSchema.parse({ ...event, o: U })).toEqual({
+      u: [U, C],
+      t: 'chat_queue',
+      q: M,
+      h: 7,
+      o: U,
+    });
   });
 
   it('the largest payload is under 160 bytes', () => {
@@ -66,7 +73,7 @@ describe('OsEvent', () => {
       { u: U, t: 'room_out', r: C },
       { t: 'room_shut', r: C },
       { u: U, t: 'rooms_reset' },
-      { u: null, t: 'chat_queue', q: M, h: Number.MAX_SAFE_INTEGER },
+      { u: null, t: 'chat_queue', q: M, h: Number.MAX_SAFE_INTEGER, o: U },
       { u: U, t: 'chat_devices' },
       { u: U, t: 'chat_out', q: C },
       { u: U, t: 'chat_read', q: C, m: M, o: false },

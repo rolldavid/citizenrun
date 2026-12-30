@@ -1585,6 +1585,9 @@
             "minimum": 0,
             "maximum": 100
           },
+          "waiting": {
+            "type": "boolean"
+          },
           "refreshSeconds": {
             "type": "integer",
             "minimum": 1
@@ -1597,6 +1600,7 @@
           "requests",
           "invitations",
           "threads",
+          "waiting",
           "refreshSeconds"
         ]
       },

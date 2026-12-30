@@ -17,6 +17,7 @@ import type { ActiveDevice, ChatOf, QueueOfDevice } from '@citizenrun/messaging/
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -189,7 +190,13 @@ export async function startChat(
     const of = await chatOf(tx, viewer, body, now);
     const start = await startIn(tx, deps, body.start, now);
     const { chat } = body;
-    const started = await protectedOf(deps).startChat(tx, { chat, of, device, start, now });
+    const started = await protectedOf(deps, viewer.userId).startChat(tx, {
+      chat,
+      of,
+      device,
+      start,
+      now,
+    });
     if (!started.ok && started.code !== 'exists') {
       throw refusedInChat(started.code, now);
     }
@@ -208,7 +215,12 @@ export async function startPeriod(
   return writeProtected(deps, async (tx, now) => {
     const device = await requireDevice(tx, viewer);
     const start = await startIn(tx, deps, body, now);
-    const started = await protectedOf(deps).startPeriod(tx, { queueId, device, start, now });
+    const started = await protectedOf(deps, viewer.userId).startPeriod(tx, {
+      queueId,
+      device,
+      start,
+      now,
+    });
     if (!started.ok) {
       throw refusedInChat(started.code, now);
     }
@@ -227,7 +239,12 @@ export async function sendText(
   return writeProtected(deps, async (tx, now) => {
     const device = await requireDevice(tx, viewer);
     const text = textIn(body);
-    const stored = await protectedOf(deps).storeText(tx, { queueId, device, text, now });
+    const stored = await protectedOf(deps, viewer.userId).storeText(tx, {
+      queueId,
+      device,
+      text,
+      now,
+    });
     if (!stored.ok) {
       throw refusedInChat(stored.code, now);
     }
@@ -246,7 +263,12 @@ export async function sendChange(
   return writeProtected(deps, async (tx, now) => {
     const device = await requireDevice(tx, viewer);
     const change = await changeIn(tx, deps, body, now);
-    const stored = await protectedOf(deps).storeChange(tx, { queueId, device, change, now });
+    const stored = await protectedOf(deps, viewer.userId).storeChange(tx, {
+      queueId,
+      device,
+      change,
+      now,
+    });
     if (!stored.ok) {
       throw refusedInChat(stored.code, now);
     }
@@ -288,6 +310,42 @@ export async function readWaiting(
     })),
     more: waiting.more,
   };
+}
+
+/**
+ * Whether a text waits for the device of this session, by the rules of the push: in a chat that is
+ * accepted, neither muted nor with somebody blocked, and after what this person deleted.
+ */
+export async function hasWaiting(deps: Deps, viewer: Viewer): Promise<boolean> {
+  if (!(await flagsOf(deps).isOn('protected_chats'))) {
+    return false;
+  }
+  const a = sql`${viewer.userId}::uuid`;
+  const other = sql`case when c.user_a = ${a} then c.user_b else c.user_a end`;
+  // index: chat_devices_session, chat_cursors_device, chat_queues_pkey, conversations_pkey,
+  // conversation_members_pkey, chat_people_pkey, room_members_pkey, chat_envelopes_pkey
+  const [row] = await deps.db.execute<{ waits: boolean }>(
+    sql`select exists (
+          select 1 from chat_devices d
+          join chat_cursors k on k.device_id = d.id and k.status = 'active'
+          join chat_queues q on q.id = k.queue_id and q.last_text > k.fetched_place
+          left join chat_people p on p.queue_id = q.id and p.account_id = ${a}
+          where d.session_id = ${viewer.sessionId}::uuid and d.account_id = ${a}
+            and d.status = 'active' and q.last_text > coalesce(p.cleared_place, 0)
+            and (exists (select 1 from conversations c
+                         join conversation_members m on m.conversation_id = c.id and m.user_id = ${a}
+                         where c.id = q.conversation_id and c.status = 'active' and not m.muted
+                           and ${visibleTo(viewer.userId, other)})
+                 or exists (select 1 from room_members m
+                            where m.room_id = q.room_id and m.user_id = ${a}
+                              and m.status = 'active' and not m.muted))
+            and exists (select 1 from chat_envelopes e
+                        where e.queue_id = q.id and e.kind = 'text' and e.bytes is not null
+                          and e.place > greatest(k.fetched_place, p.cleared_place)
+                          and not e.place <@ k.skipped)) as waits`,
+    'objects',
+  );
+  return row?.waits === true;
 }
 
 export async function markFetched(
@@ -402,7 +460,7 @@ export async function askAgain(
   await writeProtected(deps, async (tx, now) => {
     const device = await requireDevice(tx, viewer);
     const input = { queueId, device, package: bytesOf(body.package) };
-    const asked = await protectedOf(deps).askAgain(tx, input);
+    const asked = await protectedOf(deps, viewer.userId).askAgain(tx, input);
     if (!asked.ok) {
       const people = [viewer.userId];
       // Of a chat of others nothing is told, and one that is not there answers the same.

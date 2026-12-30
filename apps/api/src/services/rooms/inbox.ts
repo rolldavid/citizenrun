@@ -21,10 +21,12 @@ import { z } from 'zod';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
+import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { inboxPage } from '../messages/queries.ts';
 import { buildConversationViews, loadConversationRows } from '../messages/read.ts';
 import { countUnreadMessages } from '../messages/unread.ts';
+import { hasWaiting } from '../protected/chats.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { refreshSecondsOf } from './pace.ts';
 import { roomSubjects } from './subjects.ts';
@@ -280,9 +282,10 @@ async function newestDm(deps: Deps, viewerId: string): Promise<string | null> {
 /** How many threads hold something new. A muted room shows its mark in the list and is not counted. */
 export async function countChatsUnread(
   deps: Deps,
-  input: { viewerId: string; now: Date },
+  input: { viewer: Viewer; now: Date },
 ): Promise<ChatsUnread> {
-  const { viewerId, now } = input;
+  const { viewer, now } = input;
+  const { userId: viewerId } = viewer;
   const cap = (count: number): number => Math.min(UNREAD_COUNT_CAP, count);
   const { messages, requests } = await countUnreadMessages(deps.db, viewerId);
   const rooms = (await readInboxRooms(deps.db, { viewerId, kind: null, now })).filter(
@@ -301,6 +304,7 @@ export async function countChatsUnread(
       cap: UNREAD_COUNT_CAP,
     }),
     threads: cap(messages + rooms.length),
+    waiting: await hasWaiting(deps, viewer),
     refreshSeconds: refreshSecondsOf(deps.db, now),
   };
 }

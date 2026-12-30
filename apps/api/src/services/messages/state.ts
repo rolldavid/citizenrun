@@ -101,7 +101,7 @@ export async function acceptConversation(
     await emitEvent(tx, { u: row.requestedBy, t: 'request', c: row.id });
     await emitEvent(tx, { u: viewerId, t: 'unread' });
     // Of a protected chat no notice says who is in it.
-    if (!(await tellAccepted(tx, row.id))) {
+    if (!(await tellAccepted(tx, row.id, viewerId))) {
       await enqueueOf(deps)(
         'notify.event',
         { event: 'chat_started', conversationId: row.id, userId: row.requestedBy },
