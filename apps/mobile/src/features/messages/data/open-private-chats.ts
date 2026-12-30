@@ -19,6 +19,7 @@ import {
 import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { reportStaticCode } from '@/lib/client-errors';
+import { getI18n } from '@/lib/i18n';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
 import { isCount, isId } from '@/lib/realtime/frame';
@@ -26,7 +27,7 @@ import { liveRooms } from '@/lib/realtime/live-rooms';
 import { refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
-import type { Keep } from '@/platform/private-core';
+import type { Keep, PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -120,6 +121,9 @@ function take(raw: unknown, chats: ProtectedChats): void {
       refreshConversationLists(queryClient.get(), null);
       return;
     case 'chat_devices':
+      tell(chats.heardDevices(null));
+      refreshConversationLists(queryClient.get(), null);
+      return;
     case 'chat_out':
       tell(chats.sync(null));
       refreshConversationLists(queryClient.get(), null);
@@ -150,7 +154,7 @@ function chatsElsewhere(
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
   return {
     device: () =>
-      Promise.resolve({ account, state, hasOthers: state === 'new', round: 'ready' as const }),
+      Promise.resolve({ account, state, hasOthers: state === 'new', hasCodeFailed: false, round: 'ready' as const }),
     list: () => Promise.resolve([]),
     thread: () => Promise.resolve(null),
     sync: () => Promise.resolve(null),
@@ -172,7 +176,19 @@ function chatsElsewhere(
     heard: refuse,
     heardRead: refuse,
     heardCleared: refuse,
+    heardDevices: refuse,
+    showCode: refuse,
+    readCode: refuse,
+    connect: refuse,
+    devices: () => Promise.resolve([]),
+    removeDevice: refuse,
   };
+}
+
+/** What the person's other devices call this one. The words go to them alone, encrypted. */
+function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
+  const { t } = getI18n();
+  return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
 }
 
 const NEVER = (): (() => void) => () => undefined;
@@ -191,6 +207,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
   const pages = oneOfMany({
     host: { locks: parts.locks, openChannel: parts.openChannel, newId },
     name: parts.name,
+    ...(parts.shared === undefined ? {} : { shared: parts.shared }),
     open: async (tell) => {
       try {
         if (!isStillHere()) throw new AskedError('closed');
@@ -208,12 +225,13 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
             later,
             newId,
             newMessageId: newId,
+            deviceName: deviceNameOf(parts.runsIn),
             // Its words may hold what a person wrote: the static code alone is told.
             onUnforeseen: () => {
               reportStaticCode(null, 'private_core.unforeseen');
             },
           },
-          { account, deviceClass: parts.deviceClass, keep, onNews: tell },
+          { account, deviceClass: parts.deviceClass, onNews: tell },
         );
         return askedEngine(engine);
       } catch (error) {
@@ -344,8 +362,9 @@ export function openPrivateChats(account: string): void {
   }
   showPrivateChats({ status: 'opening' });
   const look = async (): Promise<void> => {
-    if (await privateCore.isKept(account)) {
-      if (isHere()) run(account, 'trusted', false);
+    const kept = await privateCore.kept(account);
+    if (kept !== null) {
+      if (isHere()) run(account, kept, false);
       return;
     }
     const hasDevices = await hasOwnDevices();

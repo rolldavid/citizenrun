@@ -4,8 +4,11 @@
 /** The browser's database of one account's private chats, and the name under which one engine runs. */
 export const privateStoreName = (account: string): string => `private-chats/${account}`;
 
-/** Chats that are kept for now alone: their database, and the name of its key in the tab's storage. */
+/** Chats that are kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';
+
+/** The name in the tab's storage of the key to them. It holds the account: nobody else finds it. */
+export const tabKeyName = (account: string): string => `${SESSION_STORE_NAME}/${account}`;
 
 /** Where the worker keeps the wrapped key of the records, one entry for an account. */
 export const KEYS_DATABASE = 'protected-core';
@@ -37,14 +40,14 @@ const quietly = (work: () => void): void => {
 };
 
 /** The key of chats kept for now. Without it the rows of that session cannot be read by anybody. */
-export function dropTabKey(): void {
+export function dropTabKey(account: string): void {
   quietly(() => {
-    globalThis.sessionStorage.removeItem(SESSION_STORE_NAME);
+    globalThis.sessionStorage.removeItem(tabKeyName(account));
   });
 }
 
 function dropAll(account: string): void {
-  dropTabKey();
+  dropTabKey(account);
   quietly(() => {
     globalThis.indexedDB.deleteDatabase(privateStoreName(account));
   });

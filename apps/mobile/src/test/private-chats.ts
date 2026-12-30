@@ -20,7 +20,7 @@ const done = () => Promise.resolve(null);
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
   const listeners = new Set<() => void>();
   const now: PrivateChatsStub['now'] = {
-    device: { account, state: 'active', hasOthers: false, round: 'ready' },
+    device: { account, state: 'active', hasOthers: false, hasCodeFailed: false, round: 'ready' },
     chats: [],
     lines: [],
     people: [],
@@ -68,6 +68,14 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     heard: vi.fn<OpenChats['chats']['heard']>(done),
     heardRead: vi.fn<OpenChats['chats']['heardRead']>(done),
     heardCleared: vi.fn<OpenChats['chats']['heardCleared']>(done),
+    heardDevices: vi.fn<OpenChats['chats']['heardDevices']>(done),
+    showCode: vi.fn<OpenChats['chats']['showCode']>(() =>
+      Promise.resolve({ text: 'a-code', expiresAt: 1_795_000_300 }),
+    ),
+    readCode: vi.fn<OpenChats['chats']['readCode']>(),
+    connect: vi.fn<OpenChats['chats']['connect']>(done),
+    devices: vi.fn<OpenChats['chats']['devices']>(() => Promise.resolve([])),
+    removeDevice: vi.fn<OpenChats['chats']['removeDevice']>(done),
     scan: vi.fn<OpenChats['chats']['scan']>(({ person }) =>
       Promise.resolve({
         matches: true,

@@ -122,12 +122,12 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
 
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
 function startOver(): void {
-  const wasSignedIn = sessionOwner() !== null;
+  const before = sessionOwner();
   advanceSession();
   // A press or a share that waits for an account is a visitor's and goes on.
-  if (wasSignedIn) {
+  if (before !== null) {
     storage.clearUserData();
-    dropTabKey();
+    dropTabKey(before);
   }
   window.location.reload();
 }

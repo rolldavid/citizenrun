@@ -86,7 +86,7 @@ beforeEach(() => {
   const me = fixtureMe();
   writeMeToCache(queryClient.get(), {
     ...me,
-    flags: { ...me.flags, protectedChats: { enabled: true } },
+    flags: { ...me.flags, protectedChats: { enabled: true, message: null } },
   });
 });
 afterEach(() => {

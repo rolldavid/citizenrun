@@ -138,7 +138,7 @@ describe('useSettingsViewModel', () => {
 
   it('asks first where signing out removes the private chats of this browser', async () => {
     const me = fixtureMe();
-    const flags = { ...me.flags, protectedChats: { enabled: true } };
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
     writeMeToCache(queryClient.get(), { ...me, flags });
     const hook = renderHookWithClient(() => useSettingsViewModel());
     const loses = () => dataOf(hook.result.current).loses;

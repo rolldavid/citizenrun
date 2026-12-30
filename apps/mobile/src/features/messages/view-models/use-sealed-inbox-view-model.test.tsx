@@ -113,6 +113,13 @@ afterEach(() => {
   resetRouterMock();
 });
 
+/** Presses what the line over the list offers. */
+function press(data: Awaited<ReturnType<typeof render>>): void {
+  const card = data().seal?.card;
+  if (card === null || card === undefined || card.kind === 'keep') throw new Error('no line');
+  act(card.onGo);
+}
+
 describe('the chats with what this device holds', () => {
   it('draws a new text as soon as it is stored', async () => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...KNOWN, last: said('Hello') }] });
@@ -151,7 +158,7 @@ describe('the chats with what this device holds', () => {
     });
     await flush();
     expect(data().seal?.card?.kind).toBe('sync');
-    act(() => data().seal?.card?.onGo());
+    press(data);
     expect(onSync).toHaveBeenCalledOnce();
   });
 
@@ -159,7 +166,7 @@ describe('the chats with what this device holds', () => {
     const open = privateChats(FIXTURE_USER_ID);
     open.now.device = { ...open.now.device, state: 'replaced' };
     const data = await render(open);
-    act(() => data().seal?.card?.onGo());
+    press(data);
     expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
     act(() => data().seal?.card?.onClose());
     expect(data().seal?.card).toBeNull();

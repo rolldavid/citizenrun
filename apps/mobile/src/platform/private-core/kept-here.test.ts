@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
@@ -9,10 +7,17 @@ import {
   KEYS_TABLE,
   privateStoreName,
   SESSION_STORE_NAME,
+  tabKeyName,
 } from './kept-here';
 
 const ACCOUNT = 'an-account';
-const WORKER = new URL('../../../../../vendor/protected-core-web/worker.mjs', import.meta.url);
+const [worker = ''] = Object.values<string>(
+  import.meta.glob('../../../../../vendor/protected-core-web/worker.mjs', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
 
 /** A browser's databases, as far as signing out asks for them. */
 function browserWith(databases: Record<string, Record<string, Set<string>>>) {
@@ -80,7 +85,7 @@ it('takes the chats, those kept for now and the key of one account away, and nob
   await settled();
   expect([...browser.kept.keys()].sort()).toEqual([privateStoreName('another'), KEYS_DATABASE]);
   expect(browser.kept.get(KEYS_DATABASE)?.[KEYS_TABLE]).toEqual(new Set(['another']));
-  expect(removeItem).toHaveBeenCalledWith(SESSION_STORE_NAME);
+  expect(removeItem).toHaveBeenCalledWith(tabKeyName(ACCOUNT));
 });
 
 it('does it again once every page has let go, for what one of them wrote on its way out', async () => {
@@ -112,12 +117,11 @@ it('stands a browser that refuses all of it', () => {
   vi.stubGlobal('navigator', {});
   expect(() => {
     forgetPrivateChats(ACCOUNT);
-    dropTabKey();
+    dropTabKey(ACCOUNT);
   }).not.toThrow();
 });
 
 it('names the key as the worker that writes it does', () => {
-  const worker = readFileSync(WORKER, 'utf8');
   expect(worker).toContain(`indexedDB.open('${KEYS_DATABASE}'`);
   expect(worker).toContain(`createObjectStore('${KEYS_TABLE}')`);
   expect(worker).toContain('store.delete(account)');

@@ -15,5 +15,5 @@ export async function losesPrivateChats(account: string): Promise<boolean> {
       return true; // it cannot say, and a question too many loses nothing
     }
   }
-  return privateCore.isKept(account);
+  return (await privateCore.kept(account)) !== null;
 }

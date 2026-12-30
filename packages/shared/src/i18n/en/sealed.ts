@@ -6,6 +6,7 @@ export const sealed = {
     apple: 'iPhone or iPad',
     android: 'Android device',
     web: 'Browser',
+    browserOn: '{{browser}} on {{system}}',
     recovery: 'Passkey',
   },
   line: {

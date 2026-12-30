@@ -114,6 +114,25 @@ describe('opening the private chats', () => {
     expect(thread?.lines[0]).toMatchObject({ isOwn: true, content });
   });
 
+  it('goes on after a reload with chats that are kept for now, without a question', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID, 'session');
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    expect(privateCoreFake.opened).toEqual(['session']);
+  });
+
+  it('shows somebody else at this device nothing of the chats that are kept here', async () => {
+    privateCoreFake.keep(OTHER_ID);
+    answer(apiError(404, 'not_found'));
+    openPrivateChats(FIXTURE_USER_ID);
+    const asked = await until('asking');
+    expect(privateCoreFake.stores()).toBe(0);
+    asked.onKeep('trusted');
+    const { chats } = await opened();
+    expect(await chats.device(null)).toMatchObject({ account: FIXTURE_USER_ID });
+    expect(await chats.list(null)).toEqual([]);
+  });
+
   it('starts fresh where the account has them on other devices, after the same question', async () => {
     answer(devices(['an-entry']));
     openPrivateChats(FIXTURE_USER_ID);

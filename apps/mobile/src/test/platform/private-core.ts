@@ -3,9 +3,9 @@ import { coresThatProtectNothing } from '@citizenrun/messaging/protected/testing
 
 import type { Keep, PrivateCoreModule } from '@/platform/private-core/types';
 
-const state: { supported: boolean; kept: Set<string>; opened: Keep[]; stores: number } = {
+const state: { supported: boolean; kept: Map<string, Keep>; opened: Keep[]; stores: number } = {
   supported: true,
-  kept: new Set(),
+  kept: new Map(),
   opened: [],
   stores: 0,
 };
@@ -14,12 +14,13 @@ export const privateCore: PrivateCoreModule = {
   get supported() {
     return state.supported;
   },
-  isKept: (account) => Promise.resolve(state.kept.has(account)),
+  kept: (account) => Promise.resolve(state.kept.get(account) ?? null),
   parts: (account, keep) => {
     state.opened.push(keep);
     return {
       name: account,
       deviceClass: 'web',
+      runsIn: { browser: 'Chrome', system: 'Mac' },
       openCore: coresThatProtectNothing(),
       openStore: () => {
         state.stores += 1;
@@ -39,8 +40,8 @@ export const privateCoreFake = {
   setSupported: (value: boolean): void => {
     state.supported = value;
   },
-  keep: (account: string): void => {
-    state.kept.add(account);
+  keep: (account: string, keep: Keep = 'trusted'): void => {
+    state.kept.set(account, keep);
   },
   reset: (): void => {
     state.supported = true;
