@@ -27,6 +27,8 @@ import {
   parseFreeListLines,
 } from './adapters/table/parse.ts';
 import { foldHeading } from './adapters/table/config.ts';
+import { discoveredFilingWatchUrls } from '../sources/other-lane-registry.ts';
+import type { OtherLaneUrlEntry } from '../lib/held-discoveries.ts';
 import type { ParseContext } from './types.ts';
 
 /** The page kinds whose changes are reported publicly as registration page changes. */
@@ -1418,4 +1420,12 @@ export function reconcileCandidateListAgainstResult(input: {
   }
 
   return { items, counts };
+}
+
+/**
+ * Returns verified official candidate & election-notice watch URLs (`candidates_and_notices`)
+ * from `data/discovered/other-lane-urls.json` for `state` (or nationwide when omitted).
+ */
+export function watchedDiscoveredFilingUrls(state?: string): readonly OtherLaneUrlEntry[] {
+  return discoveredFilingWatchUrls(state !== undefined ? { state } : {});
 }

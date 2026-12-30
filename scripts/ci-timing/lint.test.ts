@@ -34,13 +34,13 @@ function repoEslintSteps(): EslintStep[] {
 
 describe('cached parallel lint runner', () => {
   describe('script parsing', () => {
-    it('parses the repository package.json into all 9 eslint buckets plus prettier', () => {
+    it('parses the repository package.json into all 11 eslint buckets plus prettier', () => {
       const steps = lintSteps(ROOT);
       expect(steps).not.toBeNull();
       const list = steps ?? [];
       const eslint = list.filter((step) => step.kind === 'eslint');
       const prettier = list.filter((step) => step.kind === 'prettier');
-      expect(eslint).toHaveLength(9);
+      expect(eslint).toHaveLength(11);
       expect(prettier).toHaveLength(1);
       expect(eslint.map((step) => step.slug)).toEqual([
         'apps-mobile',
@@ -50,6 +50,8 @@ describe('cached parallel lint runner', () => {
         'pipeline-sources-state-results',
         'pipeline-stages',
         'pipeline-money-pipeline-records',
+        'pipeline-filings-pipeline-crawl-pipeline-crawlers',
+        'pipeline-ops-pipeline-lib-pipeline-templates',
         'pipeline',
         'root',
       ]);
@@ -139,7 +141,12 @@ describe('cached parallel lint runner', () => {
       expect(owners('pipeline/sources/state-local-rosters/mo.ts')).toEqual([
         'pipeline-sources-state-local-rosters',
       ]);
-      expect(owners('pipeline/lib/http.ts')).toEqual(['pipeline']);
+      expect(owners('pipeline/lib/http.ts')).toEqual([
+        'pipeline-ops-pipeline-lib-pipeline-templates',
+      ]);
+      expect(owners('pipeline/filings/index.ts')).toEqual([
+        'pipeline-filings-pipeline-crawl-pipeline-crawlers',
+      ]);
       expect(owners('pipeline/cli.ts')).toEqual(['pipeline']);
       expect(owners('scripts/ci-timing/lint.ts')).toEqual(['root']);
     });
@@ -171,7 +178,9 @@ describe('cached parallel lint runner', () => {
         'apps-api-apps-worker',
         'packages',
         'pipeline',
+        'pipeline-filings-pipeline-crawl-pipeline-crawlers',
         'pipeline-money-pipeline-records',
+        'pipeline-ops-pipeline-lib-pipeline-templates',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',
         'pipeline-stages',
@@ -181,7 +190,9 @@ describe('cached parallel lint runner', () => {
         'apps-api-apps-worker',
         'packages',
         'pipeline',
+        'pipeline-filings-pipeline-crawl-pipeline-crawlers',
         'pipeline-money-pipeline-records',
+        'pipeline-ops-pipeline-lib-pipeline-templates',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',
         'pipeline-stages',
@@ -200,7 +211,9 @@ describe('cached parallel lint runner', () => {
       ]);
       expect(invalidated(['pipeline/sources/state-local-rosters/mo.ts'])).toEqual([
         'pipeline',
+        'pipeline-filings-pipeline-crawl-pipeline-crawlers',
         'pipeline-money-pipeline-records',
+        'pipeline-ops-pipeline-lib-pipeline-templates',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',
         'pipeline-stages',
