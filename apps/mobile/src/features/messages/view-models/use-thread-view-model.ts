@@ -28,6 +28,7 @@ import { useConversationLookup } from '../data/use-conversation-lookup';
 import { useConversation } from '../data/use-thread';
 
 import { userEntryFor } from './inbox.build';
+import { mayLearnOfMe } from './may-learn';
 import {
   closedComposer,
   parseThreadRoute,
@@ -115,8 +116,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     conversationId,
     conversation,
     actions,
-    // The server alone says here who has accepted whom.
-    mayLearn: true,
+    mayLearn: mayLearnOfMe({ chat: null, isUnsure: false, state: conversation?.state ?? null }),
     onReport: report.onOpen,
     onNotice: showToast,
     onFailed: showFailure,

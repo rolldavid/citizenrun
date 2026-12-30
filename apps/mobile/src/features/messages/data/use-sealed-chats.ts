@@ -25,8 +25,9 @@ const keys = {
 
 const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as const;
 
-export function refreshSealed(client: QueryClient): void {
-  void client.invalidateQueries({ queryKey: keys.all });
+/** Resolves once what is on screen was read again. */
+export function refreshSealed(client: QueryClient): Promise<void> {
+  return client.invalidateQueries({ queryKey: keys.all });
 }
 
 /** Reads again whenever something of the chats was stored. */
@@ -34,9 +35,9 @@ export function useSealedNews({ onNews }: OpenChats): void {
   const client = useQueryClient();
   useEffect(() => {
     // Whatever happened while nobody listened.
-    refreshSealed(client);
+    void refreshSealed(client);
     return onNews(() => {
-      refreshSealed(client);
+      void refreshSealed(client);
     });
   }, [client, onNews]);
 }
@@ -105,7 +106,7 @@ export function useSeenNames(
     if (isReading || seen.length === 0) return;
     chats.sawNames({ people: seen }).then(
       () => {
-        refreshSealed(client);
+        void refreshSealed(client);
       },
       () => undefined,
     );

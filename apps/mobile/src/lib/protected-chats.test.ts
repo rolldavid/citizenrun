@@ -91,6 +91,7 @@ it('holds nothing of a session in the next one', () => {
   showPrivateChats({ status: 'opening' });
   held.wasPaused = true;
   held.drafts.set('a-chat', 'not sent');
+  held.meant.set('a-conversation', ADA);
   // Each of its values was changed: one that is added has to be named here.
   for (const name of Object.keys(atStart) as (keyof typeof atStart)[]) {
     expect(held[name], name).not.toEqual(atStart[name]);

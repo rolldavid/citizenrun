@@ -257,6 +257,85 @@ describe('a private chat on this device', () => {
     expect(routerCalls[0]).toEqual({ op: 'replace', path: `/chats/dm/${ID}` });
   });
 
+  it('says that another account has this name before the first text, and asks the server nothing for it', async () => {
+    rememberRecipient(OTHER);
+    const open = privateChats(FIXTURE_USER_ID);
+    const order: string[] = [];
+    open.chats.sawNames.mockImplementation(() => {
+      order.push('names');
+      return Promise.resolve(null);
+    });
+    open.chats.chatWith.mockImplementation(({ person }) => {
+      order.push('begun');
+      open.now.chats = [privateChat({ chat: 'a-new-chat', other: person })];
+      open.now.people = [privatePerson(person, { alsoNamed: true })];
+      return Promise.resolve('a-new-chat');
+    });
+    const { data } = await render(open, `to-${OTHER_ID}`);
+    expect(order.indexOf('names')).toBeLessThan(order.indexOf('begun'));
+    expect(data().seal?.notes.map(({ kind }) => kind)).toEqual(['alsoNamed']);
+    expect(open.chats.send).not.toHaveBeenCalled();
+    expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
+  });
+
+  it('takes no words before the device was asked about the name', async () => {
+    rememberRecipient(OTHER);
+    const open = privateChats(FIXTURE_USER_ID);
+    let answerNow = (_chat: string): void => undefined;
+    open.chats.chatWith.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerNow = resolve;
+      }),
+    );
+    const { result } = await render(open, `to-${OTHER_ID}`);
+    expect(result.current.status).toBe('loading');
+    await run(() => {
+      answerNow('a-new-chat');
+    });
+    expect(result.current.status).toBe('ready');
+  });
+
+  it('takes the words also where the device cannot say anything about the name', async () => {
+    rememberRecipient(OTHER);
+    const open = privateChats(FIXTURE_USER_ID);
+    open.chats.chatWith.mockRejectedValueOnce(new Error('full'));
+    const { data } = await render(open, `to-${OTHER_ID}`);
+    expect(data().composer.mode).toBe('open');
+  });
+
+  it('stays shut where the conversation of the person who was pressed on turns out to be with somebody else', async () => {
+    const lookup = { conversation: conversation(), startMode: null };
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/conversations/${ID}`,
+        reply: json(200, conversation({ other: STRANGER })),
+      },
+      {
+        method: 'GET',
+        path: `/v1/conversations/with/${OTHER_ID}`,
+        reply: json(200, lookup),
+      },
+    ]);
+    rememberRecipient(OTHER);
+    const open = privateChats(FIXTURE_USER_ID);
+    const { data, rerender } = await render(open, `to-${OTHER_ID}`);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
+    open.chats.chatWith.mockClear();
+    rerender(ID);
+    await flush();
+    await run(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    expect(data().other.user).toMatchObject({ name: 'Dana Okafor' });
+    expect(data().seal?.shut?.reason).toBe('unsure');
+    await run(() => {
+      data().composer.onSend('For Dana alone');
+    });
+    expect(open.chats.chatWith).not.toHaveBeenCalled();
+    expect(open.chats.send).not.toHaveBeenCalled();
+  });
+
   it('finds the chat again by its person alone, as after a reload', async () => {
     const lookup = { conversation: conversation(), startMode: null };
     stub.use([
@@ -502,6 +581,19 @@ describe('a private chat on this device', () => {
     // The server takes its conversation away with the texts.
     expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes what was written before with a chat that was only begun here', async () => {
+    const begun = privateChat({ chat: CHAT, conversation: null, other: OTHER_ID });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [begun] });
+    const { data } = await render(open);
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: CHAT });
+    expect(
+      stub.requests.filter(({ method }) => method === 'DELETE').map(({ path }) => path),
+    ).toEqual([`/v1/conversations/${ID}`]);
   });
 
   it('compares the numbers, each half to whom it belongs', async () => {

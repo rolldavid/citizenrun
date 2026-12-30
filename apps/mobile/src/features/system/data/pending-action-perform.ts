@@ -14,7 +14,7 @@ import {
 } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { dmPath, newDmPath } from '@/lib/chat-paths';
+import { newDmPath } from '@/lib/chat-paths';
 import { discussionPath, openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject } from '@/lib/discuss';
 import { currentPath } from '@/lib/navigation';
@@ -150,7 +150,7 @@ async function sendHelp(userId: string, client: QueryClient): Promise<PerformOut
   await client.invalidateQueries();
   return {
     ok: true,
-    opens: conversationId === null ? null : dmPath(conversationId),
+    opens: conversationId === null ? null : newDmPath(userId),
   };
 }
 

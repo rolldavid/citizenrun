@@ -111,10 +111,17 @@ type Held = {
   wasPaused: boolean;
   /** What is typed and not sent, by its chat. It is written nowhere: there it would not be encrypted. */
   drafts: Map<string, string>;
+  /** Whom the person pressed on, by the conversation the server gave for them. */
+  meant: Map<string, string>;
 };
 
 const CLOSED: PrivateChats = { status: 'closed' };
-const nothingHeld = (): Held => ({ chats: CLOSED, wasPaused: false, drafts: new Map() });
+const nothingHeld = (): Held => ({
+  chats: CLOSED,
+  wasPaused: false,
+  drafts: new Map(),
+  meant: new Map(),
+});
 let held = nothingHeld();
 const listeners = new Set<() => void>();
 

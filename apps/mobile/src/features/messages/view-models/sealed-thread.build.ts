@@ -38,20 +38,13 @@ export function chatFor(
   const named = ofTwo.filter(
     ({ chat, conversation }) => id !== null && (conversation === id || chat === id),
   );
-  const own = person === null ? undefined : ofTwo.find(({ other }) => other === person);
+  // One that was only begun here gives way to one the server knows.
+  const theirs = person === null ? [] : ofTwo.filter(({ other }) => other === person);
+  const own = theirs.find(({ conversation }) => conversation !== null) ?? theirs[0];
   const isElsewhere =
     id !== null && own !== undefined && own.conversation !== null && !named.includes(own);
   const isUnsure = isElsewhere || named.some((chat) => chat !== own);
   return { chat: isUnsure ? null : (own ?? null), isUnsure };
-}
-
-/**
- * May this chat learn something about me? Whatever goes out by itself, with nobody pressing anything,
- * asks here first: earlier messages that were read, pictures that load, and links that can be followed.
- * Nothing does before the person has answered a request.
- */
-export function mayLearnOfMe(chat: Pick<ChatView, 'isRequest'> | null): boolean {
-  return chat?.isRequest !== true;
 }
 
 /** The lines read so far, each once, oldest first (pages come newest first). */

@@ -63,17 +63,17 @@ afterEach(() => {
 });
 
 describe('the Supporters list', () => {
-  it('a supporter with no conversation is remembered as a recipient', async () => {
+  it('every supporter is remembered as a recipient, with a conversation or without', async () => {
     const page = offersOfFixture();
     reads.page = page;
     renderHookWithClient(() => useOwnProfileViewModel());
-    const newPairs = page.items.filter((offer) => offer.conversationId === null);
-    const withThread = page.items.filter((offer) => offer.conversationId !== null);
-    expect(newPairs).toHaveLength(2);
-    expect(withThread).toHaveLength(1);
+    expect(page.items.map((offer) => offer.conversationId === null).sort()).toEqual([
+      false,
+      true,
+      true,
+    ]);
     await waitFor(() => {
-      for (const offer of newPairs) expect(recipientFor(offer.user.id)).toEqual(offer.user);
+      for (const offer of page.items) expect(recipientFor(offer.user.id)).toEqual(offer.user);
     });
-    for (const offer of withThread) expect(recipientFor(offer.user.id)).toBeNull();
   });
 });

@@ -2,7 +2,12 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-import { ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
+import {
+  ChatsPageSchema,
+  ConversationViewSchema,
+  MeSchema,
+  UserProfileSchema,
+} from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
@@ -498,6 +503,24 @@ async function mixedUp(browser: Browser): Promise<void> {
     await expect(seen(page, messages.composer)).toHaveCount(0);
     await expect(page.getByText(HELLO)).toHaveCount(0);
     await expectNoA11yViolations(page);
+  });
+
+  await test.step('another account under a known name is told of before the first word', async () => {
+    const theirs = `**${pathOf('getUser', c.handle)}`;
+    await page.route(theirs, async (route) => {
+      const answer = await route.fetch();
+      const said = UserProfileSchema.parse(await answer.json());
+      await route.fulfill({
+        response: answer,
+        json: { ...said, handle: b.handle, name: b.handle },
+      });
+    });
+    await writeTo(page, c);
+    await expect(seen(page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+    await expect(page.getByText(t('sealed:line.alsoNamed', { handle: b.handle }))).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/chats/dm/to-${c.id}$`, 'u'));
+    await expect(seen(page, messages.bubble)).toHaveCount(0);
+    await page.unroute(theirs);
   });
 
   await test.step('a Me that names somebody who did not sign in opens no field', async () => {

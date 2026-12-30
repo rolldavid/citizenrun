@@ -62,7 +62,7 @@ export function useHelpOffer(input: {
           reread();
           // An offer writes no message. Two who have a chat already are led to it; otherwise the page
           // stays and reads the offered state.
-          const next = afterOffer(answer.conversationId);
+          const next = afterOffer(candidateUserId, answer.conversationId);
           if (next !== null) navigateTo(next);
         },
         ...settled,
