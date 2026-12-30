@@ -10,7 +10,13 @@ import {
   OpsSnapshotSchema,
   OwnerSavesIndexSchema,
 } from '@citizenrun/shared';
-import type { BlockerKind, OpsSnapshot, SourceFreshnessRow } from '@citizenrun/shared';
+import type {
+  BlockerKind,
+  OpsSnapshot,
+  SourceDispositionCategory,
+  SourceDispositionRow,
+  SourceFreshnessRow,
+} from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
 import type { CoverageStats } from '../bundle/coverage.ts';
 import { SHARD_KEY } from '../crawl/change-events.ts';
@@ -21,7 +27,8 @@ import type { CrawlReport } from '../crawl/report.ts';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadOwnerSaves } from '../lib/data-files-owner-saves.ts';
-import { loadSnapshotSources, loadSources } from '../lib/data-files.ts';
+import { isReadSource, loadSnapshotSources, loadSources } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
 import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
 import { HostRegistrySchema, readQueue } from '../lib/fetch/hosts.ts';
 import type { HostRegistryFile } from '../lib/fetch/hosts.ts';
@@ -143,6 +150,123 @@ function staleSources(report: FreshnessReport): SourceFreshnessRow[] {
         'workflow' in row.schedule ? `${row.schedule.workflow}#${row.schedule.job}` : null,
     });
   }
+  return rows.sort((a, b) => byteOrder(a.id, b.id));
+}
+
+const RESTRICTED_SIGNAL =
+  /\b(?:terms forbid|forbid automated|robots disallow|not fetched:\s*the terms|refuses automated|access denied|cloudflare challenge|cloudfront|captcha|login required)\b/iu;
+const DELEGATED_PARENT_SIGNAL =
+  /\b(?:part of|component of|second part of|child of|covered by|delegated to)\b/iu;
+const PARENT_ADAPTER_ID = /\bthe ([a-z][a-z0-9-]+) adapter\b/iu;
+const MISSING_ROUTE_SIGNAL =
+  /\b(?:no (?:snapshot entry|filing adapter|adapter|reader)|uncovered)\b/iu;
+
+function truncateReason(text: string): string {
+  const cleaned = text.replace(/\s+/gu, ' ').trim();
+  return cleaned.length <= 300 ? cleaned : `${cleaned.slice(0, 297)}...`;
+}
+
+/**
+ * Classifies every non-cron read source and every filtered source register row (those excluded by
+ * `readSources()`) into a parallel disposition section without ever counting forbidden, restricted,
+ * or inapplicable sources as failed fetches.
+ */
+export function classifySourceRegister(input: {
+  readonly allSources: readonly SourceEntry[];
+  readonly freshnessReport?: FreshnessReport | null;
+}): SourceDispositionRow[] {
+  const lastFetchById = new Map<string, string | null>(
+    (input.freshnessReport?.sources ?? []).map((row) => [row.id, row.last_fetch] as const),
+  );
+  const rows: SourceDispositionRow[] = [];
+
+  for (const entry of input.allSources) {
+    const readEligible = isReadSource(entry);
+
+    if (!readEligible || entry.cadence === undefined || entry.schedule === undefined) {
+      const filterReason: NonNullable<SourceDispositionRow['filter_reason']> = entry.forbidden
+        ? 'forbidden'
+        : entry.link_only === true
+          ? 'link_only'
+          : entry.adapter === 'none'
+            ? 'adapter_none'
+            : entry.cadence === undefined
+              ? 'missing_cadence'
+              : 'missing_schedule';
+      const restricted =
+        entry.forbidden ||
+        entry.link_only === true ||
+        entry.reason === 'terms' ||
+        entry.reason === 'robots' ||
+        entry.reason === 'login_required' ||
+        entry.reason === 'blocked' ||
+        RESTRICTED_SIGNAL.test(`${entry.basis} ${entry.notes ?? ''}`);
+      const detail =
+        filterReason === 'adapter_none'
+          ? `no adapter (${entry.reason ?? 'unspecified'}): ${entry.basis}`
+          : filterReason === 'forbidden'
+            ? `forbidden: ${entry.basis}`
+            : filterReason === 'link_only'
+              ? `link only: ${entry.basis}`
+              : `${filterReason}: ${entry.basis}`;
+      rows.push({
+        id: entry.id,
+        cadence: entry.cadence ?? null,
+        category: 'filtered',
+        reason: truncateReason(detail),
+        filter_reason: filterReason,
+        restricted,
+        automated_fetch_allowed: false,
+        parent_source_id: null,
+        owner_item: entry.owner_item ?? null,
+        last_fetch: lastFetchById.get(entry.id) ?? null,
+      });
+      continue;
+    }
+
+    const { schedule } = entry;
+    if ('cron' in schedule) {
+      continue;
+    }
+
+    const scheduleText = 'by_hand' in schedule ? schedule.by_hand : schedule.none;
+    const combinedText = `${entry.basis} ${scheduleText} ${entry.notes ?? ''}`;
+    const restricted =
+      entry.forbidden || entry.link_only === true || RESTRICTED_SIGNAL.test(combinedText);
+
+    let category: SourceDispositionCategory;
+    let parentSourceId: string | null = null;
+
+    if ('by_hand' in schedule) {
+      category = 'manual';
+    } else if (DELEGATED_PARENT_SIGNAL.test(`${schedule.none} ${entry.notes ?? ''}`)) {
+      category = 'delegated_to_parent';
+      parentSourceId = PARENT_ADAPTER_ID.exec(`${schedule.none} ${entry.notes ?? ''}`)?.[1] ?? null;
+    } else if (MISSING_ROUTE_SIGNAL.test(schedule.none)) {
+      category = 'missing_route';
+    } else if (restricted) {
+      category = 'restricted';
+    } else {
+      category = 'applicable_unassigned';
+    }
+
+    const automatedFetchAllowed =
+      !restricted && category !== 'manual' && category !== 'delegated_to_parent';
+
+    rows.push({
+      id: entry.id,
+      cadence: entry.cadence,
+      category,
+      reason: truncateReason(scheduleText),
+      filter_reason: null,
+      restricted,
+      automated_fetch_allowed: automatedFetchAllowed,
+      parent_source_id: parentSourceId,
+      owner_item: entry.owner_item ?? null,
+      last_fetch: lastFetchById.get(entry.id) ?? null,
+    });
+  }
+
   return rows.sort((a, b) => byteOrder(a.id, b.id));
 }
 
@@ -306,6 +430,10 @@ export async function buildOpsSnapshot(
     git_sha: checkoutSha(),
     schedules,
     sources: freshness === null ? null : staleSources(freshness),
+    source_dispositions: classifySourceRegister({
+      allSources: sources,
+      freshnessReport: freshness,
+    }),
     blockers,
     coverage:
       coverage === null

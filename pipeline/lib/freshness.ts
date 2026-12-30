@@ -22,7 +22,7 @@ import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
 import { BucketJsonError, RECORDS_PREFIXES, bucketKeys } from './bucket.ts';
-import { CronError, firesEvery, parseCron } from './cron.ts';
+import { CronError, combinedCronsFireEvery, firesEvery, parseCron } from './cron.ts';
 import type { Cron, CronPeriod } from './cron.ts';
 import {
   CADENCES,
@@ -207,9 +207,31 @@ function intradayGapTooLong(cron: Cron): boolean {
   return first + 24 - previous > INTRADAY_WINDOW_HOURS;
 }
 
-/** True when the schedule's job runs less often than the cadence needs. */
+/** True when a combined set of crons leaves a gap > INTRADAY_WINDOW_HOURS between firing hours. */
+function combinedIntradayGapTooLong(crons: readonly Cron[]): boolean {
+  const hourSet = new Set<number>();
+  for (const cron of crons) {
+    for (const h of cron.hours) hourSet.add(h);
+  }
+  const hours = [...hourSet].sort((a, b) => a - b);
+  const first = hours[0];
+  if (first === undefined) return true;
+  let previous = first;
+  for (const hour of hours.slice(1)) {
+    if (hour - previous > INTRADAY_WINDOW_HOURS) return true;
+    previous = hour;
+  }
+  return first + 24 - previous > INTRADAY_WINDOW_HOURS;
+}
+
+/**
+ * True when the schedule's job runs less often than the cadence needs.
+ * When `effectiveCrons` is provided (e.g. a workflow split across multiple cron lines), evaluates
+ * the combined effective firing slots rather than a single cron string.
+ */
 export function scheduleBelowTarget(
   entry: Pick<SourceEntry, 'cadence' | 'schedule' | 'publication'>,
+  effectiveCrons?: readonly string[],
 ): boolean {
   const { cadence, schedule } = entry;
   if (cadence === undefined || schedule === undefined || !('cron' in schedule)) {
@@ -218,8 +240,15 @@ export function scheduleBelowTarget(
   const needed = neededPeriod(cadence, entry.publication?.every_days ?? null);
   let fires: boolean;
   try {
-    const cron = parseCron(schedule.cron);
-    fires = firesEvery(cron, needed) && (cadence !== 'intraday' || !intradayGapTooLong(cron));
+    if (effectiveCrons !== undefined && effectiveCrons.length > 0) {
+      const parsed = effectiveCrons.map((text) => parseCron(text));
+      fires =
+        combinedCronsFireEvery(effectiveCrons, needed) &&
+        (cadence !== 'intraday' || !combinedIntradayGapTooLong(parsed));
+    } else {
+      const cron = parseCron(schedule.cron);
+      fires = firesEvery(cron, needed) && (cadence !== 'intraday' || !intradayGapTooLong(cron));
+    }
   } catch (error) {
     if (error instanceof CronError) {
       return true;
@@ -249,7 +278,15 @@ export function sourceStatus(
   if (lastFetch === null) {
     return 'never_fetched';
   }
-  const age = now.getTime() - Date.parse(lastFetch);
+  const fetchedMs = Date.parse(lastFetch);
+  if (Number.isNaN(fetchedMs)) {
+    return 'stale';
+  }
+  const age = now.getTime() - fetchedMs;
+  // Reject implausible future timestamps rather than treating them as fresh.
+  if (age < 0) {
+    return 'stale';
+  }
   const window = cadenceWindowMs(cadence, entry.publication?.every_days ?? null, windowOpen);
   return age <= window ? 'fresh' : 'stale';
 }
@@ -498,6 +535,167 @@ export async function lastFetch(
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }
 
+/**
+ * Scope-separated freshness timestamps that keep host/people reachability diagnostics strictly
+ * separate from exact document, complete scope, source effective date, comparable field evidence,
+ * publication, and serving timestamps.
+ */
+export type SourceFreshnessTimestamps = {
+  /** Reachability diagnostics only; never sufficient on their own to refresh a board or photo source. */
+  readonly reachability: {
+    readonly hostLastSeen: string | null;
+    readonly peopleStageLastSeen: string | null;
+    readonly localPhotosLastSeen: string | null;
+    readonly crawlIndexLastSeen: string | null;
+  };
+  /** Exact document / source-specific fetch timestamp (dataset, snapshot, or per-source poll). */
+  readonly exactDocumentAt: string | null;
+  /** Oldest timestamp across every required item in the declared scope (null if any item is missing). */
+  readonly completeScopeAt: string | null;
+  /** Source's published effective / as-of date, when known. */
+  readonly sourceEffectiveDate: string | null;
+  /** Comparable field-level evidence timestamp for this scope. */
+  readonly comparableFieldEvidenceAt: string | null;
+  /** Bundle publication timestamp. */
+  readonly publishedAt: string | null;
+  /** Public serving / readback timestamp. */
+  readonly servedAt: string | null;
+};
+
+export type ScopeCoverageInput = {
+  /** Expected unit/page/item keys that must all be fresh for the scope to count as complete. */
+  readonly requiredItems?: readonly string[];
+  /** Observed per-item check instants keyed by item id. */
+  readonly observedItems?: ReadonlyMap<string, string | null>;
+  readonly sourceEffectiveDate?: string | null;
+  readonly comparableFieldEvidenceAt?: string | null;
+  readonly publishedAt?: string | null;
+  readonly servedAt?: string | null;
+};
+
+function newestOf(values: readonly (string | null | undefined)[]): string | null {
+  let best: string | null = null;
+  let bestMs = Number.NEGATIVE_INFINITY;
+  for (const value of values) {
+    if (value === null || value === undefined) continue;
+    const ms = Date.parse(value);
+    if (!Number.isNaN(ms) && ms > bestMs) {
+      best = value;
+      bestMs = ms;
+    }
+  }
+  return best;
+}
+
+/**
+ * Resolves scope-separated freshness timestamps for `entry`.
+ * - A `people` stage timestamp populates `reachability.peopleStageLastSeen`, NOT `exactDocumentAt`
+ *   or `completeScopeAt` for a `photo_source` whose own dataset/snapshot map is empty.
+ * - A single fresh page on a host populates `reachability.hostLastSeen`, NOT `completeScopeAt`
+ *   when `requiredItems` contains unchecked or stale board pages.
+ */
+export function resolveSourceTimestamps(
+  entry: Pick<SourceEntry, 'id' | 'kind' | 'url' | 'hosts'>,
+  evidence: FetchEvidence,
+  scope?: ScopeCoverageInput,
+): SourceFreshnessTimestamps {
+  const hostLastSeen =
+    entry.kind === 'crawl_host'
+      ? newestOf(sourceHosts(entry).map((host) => evidence.hosts.get(host)))
+      : null;
+  const peopleStageLastSeen = entry.kind === 'photo_source' ? evidence.people : null;
+  const localPhotosLastSeen = entry.id === COMMONS_SOURCE ? evidence.localPhotos : null;
+  const crawlIndexLastSeen = entry.id === CRAWL_DAILY_SOURCE ? evidence.crawl : null;
+
+  const exactDocumentAt = newestOf([
+    evidence.datasets.get(entry.id),
+    evidence.snapshots.get(entry.id),
+    entry.id === CAMPAIGN_LINKS_SOURCE ? evidence.campaignLinks : null,
+  ]);
+
+  let completeScopeAt: string | null = null;
+  if (scope?.requiredItems !== undefined && scope.requiredItems.length > 0) {
+    let oldestIso: string | null = null;
+    let oldestMs = Number.POSITIVE_INFINITY;
+    let allPresent = true;
+    for (const item of scope.requiredItems) {
+      const observed = scope.observedItems?.get(item) ?? null;
+      if (observed === null) {
+        allPresent = false;
+        break;
+      }
+      const ms = Date.parse(observed);
+      if (Number.isNaN(ms)) {
+        allPresent = false;
+        break;
+      }
+      if (ms < oldestMs) {
+        oldestMs = ms;
+        oldestIso = observed;
+      }
+    }
+    completeScopeAt = allPresent ? oldestIso : null;
+  } else {
+    completeScopeAt = exactDocumentAt;
+  }
+
+  return {
+    reachability: {
+      hostLastSeen,
+      peopleStageLastSeen,
+      localPhotosLastSeen,
+      crawlIndexLastSeen,
+    },
+    exactDocumentAt,
+    completeScopeAt,
+    sourceEffectiveDate: scope?.sourceEffectiveDate ?? null,
+    comparableFieldEvidenceAt: scope?.comparableFieldEvidenceAt ?? null,
+    publishedAt: scope?.publishedAt ?? null,
+    servedAt: scope?.servedAt ?? null,
+  };
+}
+
+export type ScopeFreshnessVerdict = {
+  readonly status: SourceStatus | 'incomplete_scope';
+  readonly timestamps: SourceFreshnessTimestamps;
+  readonly diagnosticReachable: boolean;
+};
+
+/**
+ * Evaluates source freshness strictly from `completeScopeAt` (never from host or people-stage
+ * reachability alone), so a single fresh page or people heartbeat cannot falsely mark an entire
+ * board or photo source fresh.
+ */
+export function evaluateScopeFreshness(input: {
+  readonly entry: Pick<
+    SourceEntry,
+    'id' | 'kind' | 'url' | 'hosts' | 'cadence' | 'schedule' | 'publication'
+  >;
+  readonly evidence: FetchEvidence;
+  readonly now: Date;
+  readonly windowOpen: boolean;
+  readonly scope?: ScopeCoverageInput;
+}): ScopeFreshnessVerdict {
+  const timestamps = resolveSourceTimestamps(input.entry, input.evidence, input.scope);
+  const diagnosticReachable =
+    timestamps.reachability.hostLastSeen !== null ||
+    timestamps.reachability.peopleStageLastSeen !== null ||
+    timestamps.reachability.localPhotosLastSeen !== null ||
+    timestamps.reachability.crawlIndexLastSeen !== null;
+
+  const hasPartialScope =
+    input.scope?.requiredItems !== undefined &&
+    input.scope.requiredItems.length > 0 &&
+    timestamps.completeScopeAt === null &&
+    (input.scope.observedItems?.size ?? 0) > 0;
+
+  if (hasPartialScope) {
+    return { status: 'incomplete_scope', timestamps, diagnosticReachable };
+  }
+  const status = sourceStatus(input.entry, timestamps.completeScopeAt, input.now, input.windowOpen);
+  return { status, timestamps, diagnosticReachable };
+}
+
 const STATE_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
 
 /** The state a source serves: its snapshot entry's, else its id's `<st>-` prefix; null when national. */
@@ -537,7 +735,7 @@ export type FreshnessRow = {
   readonly electionDate?: string;
 };
 
-/** The tables whose stage files are read, by file name. */
+/** The core bundle tables whose stage files are read, by file name. */
 export const FRESHNESS_TABLES: readonly FreshnessTable[] = [
   'jurisdictions',
   'districts',
@@ -547,6 +745,22 @@ export const FRESHNESS_TABLES: readonly FreshnessTable[] = [
   'officeholders',
   'results',
   'people',
+];
+
+/** Additional domain tables covered by extended field-level readback freshness checks. */
+export const EXTENDED_READBACK_TABLES: readonly FreshnessTable[] = [
+  'candidates',
+  'filings',
+  'money',
+  'disclosures',
+  'votes',
+  'meetings',
+];
+
+/** All 14 tables covered by core + extended field-level readback freshness checks. */
+export const ALL_READBACK_TABLES: readonly FreshnessTable[] = [
+  ...FRESHNESS_TABLES,
+  ...EXTENDED_READBACK_TABLES,
 ];
 
 /**
@@ -662,6 +876,20 @@ const FIELD_STAGES = [
   's09-people',
 ] as const satisfies readonly StageId[];
 
+/** Extended stages contributing candidates, filings, money, disclosures, votes, and meetings readback. */
+export const EXTENDED_FIELD_STAGES = [
+  ...FIELD_STAGES,
+  's08-filings',
+  's07-money',
+  's07-money-state',
+  's09-local',
+  's13-records-congress',
+  's13-records-openstates',
+  's13-records-local',
+  's13-records-minutes',
+  's13-records-documents',
+] as const satisfies readonly StageId[];
+
 const MetaEntrySchema = z.looseObject({
   checked_at: z.string(),
   source_url: z.string().nullable().optional(),
@@ -680,12 +908,14 @@ async function stateRows(
   ctx: RunContext,
   state: string,
   scope: { hosts: ReadonlySet<string>; ids: ReadonlySet<string> } | null,
+  tables: readonly FreshnessTable[] = ALL_READBACK_TABLES,
+  stages: readonly StageId[] = EXTENDED_FIELD_STAGES,
 ): Promise<FreshnessRow[]> {
   const rows: FreshnessRow[] = [];
-  for (const stage of FIELD_STAGES) {
+  for (const stage of stages) {
     const meta = await readStageMeta(ctx.bucket, stage, state);
     if (meta === null) continue;
-    for (const table of FRESHNESS_TABLES) {
+    for (const table of tables) {
       if (!meta.files.some((file) => file.name === table)) continue;
       try {
         for await (const row of readStageRows(ctx.bucket, stage, state, table, LooseRowSchema)) {
@@ -833,7 +1063,7 @@ export async function runFreshness(
       ? null
       : { hosts: new Set(entries.flatMap((entry) => sourceHosts(entry))), ids: named };
   const outputStates = new Set<string>();
-  for (const stage of FIELD_STAGES) {
+  for (const stage of EXTENDED_FIELD_STAGES) {
     for (const state of await listStageStates(ctx, stage)) outputStates.add(state);
   }
   const wanted = opts.states;

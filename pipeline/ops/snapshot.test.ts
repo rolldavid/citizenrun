@@ -2,6 +2,8 @@ import { OpsSnapshotSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
+import { loadSources } from '../lib/data-files.ts';
+import { readSources } from '../lib/freshness.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -13,7 +15,7 @@ import {
   writeCrawlAndFreshness,
 } from './__fixtures__/zz-home.ts';
 import { NEXT_CRAWL, NOW } from './__fixtures__/zz-inputs.ts';
-import { buildOpsSnapshot, opsStamp, snapshotLines } from './snapshot.ts';
+import { buildOpsSnapshot, classifySourceRegister, opsStamp, snapshotLines } from './snapshot.ts';
 
 describe('the ops snapshot', () => {
   it('opsStamp is the UTC second of the instant', () => {
@@ -134,5 +136,57 @@ describe('the ops snapshot', () => {
     expect(snapshot.coverage).toBeNull();
     expect(snapshot.owner_saves).toBeNull();
     expect(snapshot.schedules.length).toBeGreaterThan(20);
+    expect(snapshot.source_dispositions?.length).toBeGreaterThan(300);
+  });
+
+  it('classifies every non-cron and filtered source register row including the 6 unscheduled hourly entries without counting forbidden sources as failed fetches', async () => {
+    const allSources = await loadSources();
+    const readEligible = await readSources();
+    const cronCount = readEligible.filter((entry) => 'cron' in entry.schedule).length;
+
+    const dispositions = classifySourceRegister({ allSources });
+    // Every row outside active cron sources (non-cron read rows + filtered rows) is accounted for.
+    expect(dispositions.length).toBe(allSources.length - cronCount);
+
+    const byId = new Map(dispositions.map((row) => [row.id, row]));
+
+    // Explicitly verify all 6 unscheduled hourly entries.
+    for (const manualId of ['tx-sos', 'tx-2027-05-01', 'nh-sos', 'tn-sos']) {
+      expect(byId.get(manualId), manualId).toMatchObject({
+        id: manualId,
+        cadence: 'hourly_in_filing_window',
+        category: 'manual',
+        automated_fetch_allowed: false,
+      });
+    }
+    expect(byId.get('co-sos-primary')).toMatchObject({
+      id: 'co-sos-primary',
+      cadence: 'hourly_in_filing_window',
+      category: 'delegated_to_parent',
+      parent_source_id: 'co-sos',
+      automated_fetch_allowed: false,
+    });
+    expect(byId.get('in-sos')).toMatchObject({
+      id: 'in-sos',
+      cadence: 'hourly_in_filing_window',
+      category: 'missing_route',
+      restricted: true,
+      automated_fetch_allowed: false,
+    });
+
+    // Filtered rows (forbidden, link_only, adapter_none) carry explicit filter_reason and never allow automated fetches.
+    const filtered = dispositions.filter((row) => row.category === 'filtered');
+    expect(filtered.length).toBe(allSources.length - readEligible.length);
+    for (const row of filtered) {
+      expect(row.filter_reason).not.toBeNull();
+      expect(row.automated_fetch_allowed).toBe(false);
+    }
+
+    // No restricted or manual entry is ever marked automated_fetch_allowed.
+    for (const row of dispositions) {
+      if (row.restricted || row.category === 'manual' || row.category === 'restricted') {
+        expect(row.automated_fetch_allowed, row.id).toBe(false);
+      }
+    }
   });
 });
