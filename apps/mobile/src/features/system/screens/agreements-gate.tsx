@@ -21,9 +21,18 @@ export type AgreementsGate = {
   overlay: ReactElement | null;
 };
 
-/** The code did not come. Nobody goes on without the answer, so all there is to do is to ask again. */
-function NotHere({ onRetry }: { onRetry: () => void }): JSX.Element {
-  const { t } = useTranslation(['common', 'errors']);
+/**
+ * The code did not come. Nobody goes on without the answer: it is asked for again, or a person who
+ * does not agree leaves.
+ */
+function NotHere({
+  onRetry,
+  onLogOut,
+}: {
+  onRetry: () => void;
+  onLogOut: () => void;
+}): JSX.Element {
+  const { t } = useTranslation(['common', 'errors', 'settings']);
   return (
     <SystemScreen
       testID="system.agreements-gone"
@@ -35,6 +44,11 @@ function NotHere({ onRetry }: { onRetry: () => void }): JSX.Element {
         variant: 'primary',
         testID: 'system.agreements-again',
       }}
+      secondaryAction={{
+        label: t('settings:logout'),
+        onPress: onLogOut,
+        testID: 'system.agreements-log-out',
+      }}
     />
   );
 }
@@ -43,14 +57,14 @@ function NotHere({ onRetry }: { onRetry: () => void }): JSX.Element {
  * SCR-system-agreements for as long as an answer is needed. From the first frame on nobody reaches
  * what is under it (CTL-77): an empty screen stands in the navigator's place until the sheet is here.
  */
-export function useAgreementsGate(isNeeded: boolean): AgreementsGate {
+export function useAgreementsGate(isNeeded: boolean, onLogOut: () => void): AgreementsGate {
   const { parts, failed, retry } = hostCode.useParts(isNeeded);
   hostCode.useAhead(useViewerPresence() === 'signedIn');
   if (!isNeeded) return { screen: null, overlay: null };
   if (parts !== null) return { screen: null, overlay: <parts.AgreementsHost /> };
   return {
     screen: failed ? (
-      <NotHere onRetry={retry} />
+      <NotHere onRetry={retry} onLogOut={onLogOut} />
     ) : (
       <View style={ROOM} aria-busy={true} testID="system.agreements-coming" />
     ),

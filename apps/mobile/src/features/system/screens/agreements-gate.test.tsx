@@ -39,8 +39,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+const onLogOut = vi.fn();
+
 function Root({ isNeeded }: { isNeeded: boolean }): JSX.Element {
-  const { screen: cover, overlay } = useAgreementsGate(isNeeded);
+  const { screen: cover, overlay } = useAgreementsGate(isNeeded, onLogOut);
   return (
     <>
       <div data-testid="covers">{cover}</div>
@@ -64,7 +66,10 @@ it('covers the app until the sheet is here, asks again where it does not come, t
     code.asked[0]?.fail();
     await Promise.resolve();
   });
-  fireEvent.click(await screen.findByTestId('system.agreements-again'));
+  // Whoever does not agree can leave.
+  fireEvent.click(await screen.findByTestId('system.agreements-log-out'));
+  expect(onLogOut).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByTestId('system.agreements-again'));
   expect(code.asked).toHaveLength(2);
   expect(isEmpty('covers')).toBe(false);
 
