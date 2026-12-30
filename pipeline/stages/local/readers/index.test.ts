@@ -887,6 +887,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-st-charles-democratic-committee',
     'mo-extension-councils',
     'rural-water-impact-boards',
+    'mo-nwmorcog-municipal-directory',
+    'mo-marktwaincog-municipal-directory',
+    'mo-ofrpc-municipal-directory',
   ],
   MS: [
     'ms-sos-county-officials',
