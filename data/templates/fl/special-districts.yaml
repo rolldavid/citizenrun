@@ -2664,7 +2664,12 @@ special_districts:
             source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
             quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
             citation: 's. 189.04(1), F.S.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null

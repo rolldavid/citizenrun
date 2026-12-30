@@ -1231,7 +1231,18 @@ government_types:
           quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
           citation: 'AS 29.20.150(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
         schedule: 'ak_muni_north_pole'
         track_set: 'ak_muni_local'
         partisan:

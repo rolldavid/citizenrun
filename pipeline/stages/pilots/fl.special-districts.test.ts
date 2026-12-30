@@ -189,6 +189,8 @@ describe('Florida special districts', () => {
       ['elected-special-district-5-cycle-2026', true],
       ['elected-special-district-3-stagger-1-2', true],
       ['elected-special-district-2-stagger-1-1', true],
+      ['county-water-and-sewer-district', true],
+      ['community-redevelopment-agency', false],
     ]);
   });
 
