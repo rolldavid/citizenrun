@@ -469,12 +469,22 @@ describe('the command line', () => {
           { state: 'WA', mode: 'weekly' },
         ],
       });
-      // Before 06:00 local in WA on Tuesday (13:37 UTC = 05:37 PST): no mode is due.
+      // Tuesday carries over Monday's missed weekly run when no weekly finish is recorded yet.
       vi.setSystemTime(new Date('2026-12-08T13:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+        states: ['NC', 'WA'],
+        modes: [
+          { state: 'NC', mode: 'weekly' },
+          { state: 'WA', mode: 'weekly' },
+        ],
+      });
+      // Before 06:00 local in WA on Wednesday (13:37 UTC = 05:37 PST): no mode is due.
+      vi.setSystemTime(new Date('2026-12-09T13:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'], modes: [] });
       // At 07:37 local in WA (15:37 UTC), WA's uncertified 2026-11-03 election still needs today's canvass run.
-      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      vi.setSystemTime(new Date('2026-12-09T15:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
         states: ['NC', 'WA'],
