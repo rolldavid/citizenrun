@@ -51,9 +51,7 @@ describe('the deadline reminder email', () => {
   it('a day that is not settled is said so, with no day, hour, count or source', () => {
     const email = reminder(NAMED, 14, true);
     expect(email.subject).toBe('The filing day for Fixture Board of Education is not settled');
-    expect(email.text).toContain(
-      'The filing day for this office is not settled. Ask the election office before you plan.',
-    );
+    expect(email.text).toContain(`${email.subject}\n\nAsk the election office before you plan.\n`);
     expect(email.text).toContain('/office/fixture-board-of-education/run');
     expect(`${email.subject} ${email.text}`).not.toMatch(
       /April|2027|5:00|\b14\b|days?:? left|Confidence|Source:/u,
@@ -80,6 +78,10 @@ describe('the deadline reminder email', () => {
     for (const gone of GONE) {
       expect(email.text, gone).not.toContain(gone);
     }
+    // Why it came stands beside the link that ends it.
+    expect(email.text).toContain(
+      'You get this because you turned on deadline emails.\n\nUnsubscribe from these emails\n',
+    );
     const runUrl = `${PUBLIC_URL}/office/fixture-board-of-education/run`;
     expect(email.text).toContain(`Open your run plan\n${runUrl}\n`);
     expect(email.html).toContain(`href="${escapeHtml(runUrl)}"`);
@@ -125,7 +127,8 @@ describe('the deadline reminder email', () => {
     for (const gone of GONE) {
       expect(email.text, gone).not.toContain(gone);
     }
-    expect(email.text).toContain(`Open your run plan\n${PUBLIC_URL}/profile\n`);
+    // Nothing between the headline, which says it all, and the button.
+    expect(email.text).toContain(`${email.subject}\n\nOpen your run plan\n${PUBLIC_URL}/profile\n`);
     expect(email.html).toContain(`href="${PUBLIC_URL}/profile"`);
   });
 

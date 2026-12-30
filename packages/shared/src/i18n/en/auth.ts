@@ -51,7 +51,9 @@ export const auth = {
     needAddress: 'Enter your email',
     code: {
       subject: 'Your {{appName}} sign-in code',
-      body: 'Your sign-in code is {{code}}. It expires in {{minutes}} minutes. If you did not ask for this code, you can ignore this email.',
+      // The plain text only: the page of the email shows the code alone, large.
+      said: 'Your sign-in code is {{code}}.',
+      body: 'It expires in {{minutes}} minutes. If you did not ask for this code, you can ignore this email.',
     },
   },
   code: {

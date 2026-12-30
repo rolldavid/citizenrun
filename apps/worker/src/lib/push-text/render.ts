@@ -375,11 +375,17 @@ function publicDeclarationText(rows: readonly PublicDeclarationRow[], t: Notific
   };
 }
 
+// The office a push is about is its title, and the sentence under it says the news alone. A push that
+// may not name the office has the sentence only: a phone shows the app's name over it.
+function officeTitle(row: { generic: boolean; office: PushOfficeFacts }): string | null {
+  return row.generic ? null : row.office.title;
+}
+
 function deadlineReminderBody(row: DeadlineReminderRow, count: number, t: NotificationsT): string {
   if (row.unsettled) {
     return row.generic
       ? t('notifications:deadlineReminder.genericUnsettled', PLAIN_TEXT)
-      : t('notifications:deadlineReminder.unsettled', { office: row.office.title, ...PLAIN_TEXT });
+      : t('notifications:deadlineReminder.unsettled', PLAIN_TEXT);
   }
   if (row.generic && !row.declared) {
     return count === 0
@@ -391,10 +397,9 @@ function deadlineReminderBody(row: DeadlineReminderRow, count: number, t: Notifi
       ? t('notifications:deadlineReminder.genericToday', PLAIN_TEXT)
       : t('notifications:deadlineReminder.generic', { count, ...PLAIN_TEXT });
   }
-  const office = row.office.title;
   return count === 0
-    ? t('notifications:deadlineReminder.bodyToday', { office, ...PLAIN_TEXT })
-    : t('notifications:deadlineReminder.body', { office, count, ...PLAIN_TEXT });
+    ? t('notifications:deadlineReminder.bodyToday', PLAIN_TEXT)
+    : t('notifications:deadlineReminder.body', { count, ...PLAIN_TEXT });
 }
 
 function deadlineReminderText(row: DeadlineReminderRow, ctx: RenderContext): PushText {
@@ -404,7 +409,7 @@ function deadlineReminderText(row: DeadlineReminderRow, ctx: RenderContext): Pus
     throw new RangeError('The deadline has passed.');
   }
   return {
-    title: ctx.t('notifications:deadlineReminder.title', PLAIN_TEXT),
+    title: officeTitle(row),
     body: deadlineReminderBody(row, count, ctx.t),
     url: notificationDeepLink({
       type: 'deadline_reminder',
@@ -417,10 +422,10 @@ function deadlineReminderText(row: DeadlineReminderRow, ctx: RenderContext): Pus
 
 function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushText {
   return {
-    title: t('notifications:deadlineChanged.title', PLAIN_TEXT),
+    title: officeTitle(row),
     body: row.generic
       ? t('notifications:deadlineChanged.generic', PLAIN_TEXT)
-      : t('notifications:deadlineChanged.body', { office: row.office.title, ...PLAIN_TEXT }),
+      : t('notifications:deadlineChanged.single', PLAIN_TEXT),
     url: notificationDeepLink({
       type: 'deadline_changed',
       officeSlug: row.office.slug,
@@ -432,7 +437,6 @@ function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushTe
 // A government has ended from its last day on, in the zone of the office (D-1111).
 function governmentEndsText(row: GovernmentEndsRow, ctx: RenderContext): PushText {
   const values = {
-    office: row.office.title,
     date: formatDate(row.endsOn, ctx.locale ?? 'en', 'long'),
     ...PLAIN_TEXT,
   };
@@ -441,7 +445,7 @@ function governmentEndsText(row: GovernmentEndsRow, ctx: RenderContext): PushTex
       ? ctx.t('notifications:governmentEnds.ended', values)
       : ctx.t('notifications:governmentEnds.ends', values);
   return {
-    title: ctx.t('notifications:governmentEnds.title', PLAIN_TEXT),
+    title: officeTitle(row),
     body: row.generic ? ctx.t('notifications:governmentEnds.generic', PLAIN_TEXT) : named,
     url: notificationDeepLink({
       type: 'government_ends',
@@ -700,19 +704,17 @@ function resultCertifiedText(rows: readonly ResultCertifiedRow[], ctx: RenderCon
   if (newest === undefined) {
     throw new RangeError('A push needs at least one row.');
   }
-  const title = ctx.t('notifications:resultCertified.title', PLAIN_TEXT);
   const count = newsOfficeCount(rows);
   if (count > 1) {
     return {
-      title,
+      title: null,
       body: ctx.t('notifications:resultCertified.grouped', { count, ...PLAIN_TEXT }),
       url: MANY_OFFICES_PATH,
     };
   }
   return {
-    title,
+    title: newest.office.title,
     body: ctx.t('notifications:resultCertified.single', {
-      office: newest.office.title,
       date: formatDate(newest.electionDate, localeOf(ctx), 'medium'),
       ...PLAIN_TEXT,
     }),
@@ -726,22 +728,21 @@ function holderChangedText(rows: readonly HolderChangedRow[], ctx: RenderContext
   if (newest === undefined) {
     throw new RangeError('A push needs at least one row.');
   }
-  const title = ctx.t('notifications:holderChanged.title', PLAIN_TEXT);
   const offices = newsOfficeCount(rows);
   if (offices > 1) {
     return {
-      title,
+      title: null,
       body: ctx.t('notifications:holderChanged.grouped', { count: offices, ...PLAIN_TEXT }),
       url: MANY_OFFICES_PATH,
     };
   }
-  const values = { person: newest.personName, office: newest.office.title, ...PLAIN_TEXT };
+  const values = { person: newest.personName, ...PLAIN_TEXT };
   return {
-    title,
+    title: newest.office.title,
     body:
       newest.moreCount === 0
-        ? ctx.t('notifications:holderChanged.single', values)
-        : ctx.t('notifications:holderChanged.more', { ...values, count: newest.moreCount }),
+        ? ctx.t('notifications:holderChanged.row', values)
+        : ctx.t('notifications:holderChanged.rowMore', { ...values, count: newest.moreCount }),
     url: notificationDeepLink({ type: 'holder_changed', officeSlug: newest.office.slug }),
   };
 }
