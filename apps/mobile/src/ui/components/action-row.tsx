@@ -45,8 +45,8 @@ export type ActionRowProps = {
   onToggleFollow: (() => void) | null;
   onToggleBookmark: (() => void) | null;
   /**
-   * The way into the office's conversation, beside Follow, drawn in the
-   * form asked for. Left out, or null, its place is not kept.
+   * The way into the office's conversation, beside Follow, drawn in the form asked for. Left out,
+   * or null, its place is not kept.
    */
   discuss?: ((form: DiscussForm) => ReactNode) | null;
   /** The item the row acts on: a done state stamps once for each press on it. */
@@ -366,10 +366,10 @@ function OfficeActions({
 
 /**
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
- * places in the office page's bar and in the desktop action card. A done state is the
- * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
- * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
- * is a disabled button that says why.
+ * places in the office page's bar and in the desktop action card. A done state is the brand button
+ * with its check inside a slot that keeps its size, so no neighbour ever moves; turning on stamps
+ * once, and turning off cuts back. Run is always in its slot: where it cannot be taken it is a
+ * disabled button that says why.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
   // A row handed another item starts again, so a done state it arrives with never stamps.

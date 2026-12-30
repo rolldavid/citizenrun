@@ -64,9 +64,9 @@ function GrowingFill({ style, children }: { style: ViewStyle[]; children: JSX.El
 }
 
 /**
- * One round bar of the track color filled from the left to a share. The fill is the meter gradient, or the accent. It grows once per item
- * (MO-meter-fill); a later value is drawn in one frame, and under reduced motion it stands at its
- * value. It carries no name: the element that holds it does.
+ * One round bar of the track color filled from the left to a share. The fill is the meter gradient,
+ * or the accent. It grows once per item (MO-meter-fill); a later value is drawn in one frame, and
+ * under reduced motion it stands at its value. It carries no name: the element that holds it does.
  */
 function AmountBar({ share, height, fill, itemKey }: AmountBarProps): JSX.Element {
   const theme = useTheme();

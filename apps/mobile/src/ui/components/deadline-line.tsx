@@ -38,7 +38,11 @@ function dateOf(input: ClosingInput): string {
   return input.date;
 }
 
-/** The closing text a list row shows on a line of its own; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day to come has no date; a closing that has passed may have none. */
+/**
+ * The closing text a list row shows on a line of its own; `date` and `time` arrive formatted
+ * (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day to
+ * come has no date; a closing that has passed may have none.
+ */
 export function closingRowText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
@@ -101,9 +105,9 @@ const FLAGGED: ViewStyle = {
 };
 const DATE: ViewStyle = { flexShrink: 1 };
 /**
- * C-DeadlineLine: the closing line in native text, in a row, so the date
- * grows with the text size and survives a crop. A date a person acts on is set in the text
- * color: never grey, never meta, and never a day count without its date.
+ * C-DeadlineLine: the closing line of a row in native text, so the date grows with the text size.
+ * A date a person acts on is set in the text color: never grey, never meta, and never a day count
+ * without its date.
  */
 export function DeadlineLine({ text, flagLabel = null, testID }: DeadlineLineProps): JSX.Element {
   const id = testID === undefined ? {} : { testID };
