@@ -507,7 +507,7 @@ async function streamArSiteHtml(
   | { readonly kind: 'ok'; readonly url: string; readonly html: string }
   | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
   | { readonly kind: 'deferred' }
-  | { readonly kind: 'fetch_error'; readonly url: string }
+  | { readonly kind: 'fetch_error'; readonly url: string; readonly networkError?: boolean }
 > {
   if (isBlockedArStatePortalUrl(url)) return { kind: 'fetch_error', url };
   const chunks: Uint8Array[] = [];
@@ -528,7 +528,13 @@ async function streamArSiteHtml(
       return 'done';
     },
   );
-  if (res.kind !== 'streamed') return failureOf(url, res);
+  if (res.kind !== 'streamed') {
+    const fail = failureOf(url, res);
+    if (fail.kind === 'fetch_error' && res.kind === 'error' && res.reason === 'network') {
+      return { ...fail, networkError: true };
+    }
+    return fail;
+  }
   if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
   if (isBlockedArStatePortalUrl(res.finalUrl)) return { kind: 'fetch_error', url: res.finalUrl };
   return {
@@ -581,18 +587,40 @@ export async function readArLocalSites(
   let documents = 0;
   let droppedPii = 0;
   let requests = 0;
+  let consecutiveNetworkErrors = 0;
+  let lastWasNetworkError = false;
+  let networkOffline = false;
 
   const pace = async (): Promise<void> => {
-    if (requests > 0 && paceMs > 0) await sleep(paceMs);
+    if (requests > 0 && paceMs > 0 && !lastWasNetworkError) await sleep(paceMs);
     requests += 1;
+  };
+
+  const recordOutcome = (
+    outcome:
+      | { readonly kind: 'ok' }
+      | { readonly kind: 'refused' }
+      | { readonly kind: 'deferred' }
+      | { readonly kind: 'fetch_error'; readonly networkError?: boolean },
+  ): boolean => {
+    if (outcome.kind === 'fetch_error' && outcome.networkError === true) {
+      lastWasNetworkError = true;
+      consecutiveNetworkErrors += 1;
+      return documents === 0 && consecutiveNetworkErrors >= 3;
+    }
+    lastWasNetworkError = false;
+    consecutiveNetworkErrors = 0;
+    return false;
   };
 
   for (const county of counties) {
     await pace();
     let res = await streamArSiteHtml(ctx, county.url);
-    if (res.kind === 'fetch_error' && county.fallbackUrl !== county.url) {
+    networkOffline = recordOutcome(res);
+    if (!networkOffline && res.kind === 'fetch_error' && county.fallbackUrl !== county.url) {
       await pace();
       res = await streamArSiteHtml(ctx, county.fallbackUrl);
+      networkOffline = recordOutcome(res);
     }
     if (res.kind === 'deferred') break;
     if (res.kind === 'refused') {
@@ -601,6 +629,7 @@ export async function readArLocalSites(
     }
     if (res.kind !== 'ok') {
       failed.push(county.url);
+      if (networkOffline) break;
       continue;
     }
 
@@ -620,8 +649,10 @@ export async function readArLocalSites(
   }
 
   for (const city of cities) {
+    if (networkOffline) break;
     await pace();
     const homeRes = await streamArSiteHtml(ctx, city.url);
+    networkOffline = recordOutcome(homeRes);
     if (homeRes.kind === 'deferred') break;
     if (homeRes.kind === 'refused') {
       refused.push(homeRes.url);
@@ -629,6 +660,7 @@ export async function readArLocalSites(
     }
     if (homeRes.kind !== 'ok') {
       failed.push(city.url);
+      if (networkOffline) break;
       continue;
     }
 

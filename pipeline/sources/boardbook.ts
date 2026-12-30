@@ -716,7 +716,7 @@ async function streamBoardBookBytes(
   | { readonly kind: 'ok'; readonly url: string; readonly bytes: Uint8Array }
   | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
   | { readonly kind: 'deferred' }
-  | { readonly kind: 'fetch_error'; readonly url: string }
+  | { readonly kind: 'fetch_error'; readonly url: string; readonly networkError?: boolean }
 > {
   if (!isAllowedBoardBookUrl(url)) {
     return { kind: 'fetch_error', url };
@@ -739,7 +739,13 @@ async function streamBoardBookBytes(
       return 'done';
     },
   );
-  if (res.kind !== 'streamed') return failureOf(url, res);
+  if (res.kind !== 'streamed') {
+    const fail = failureOf(url, res);
+    if (fail.kind === 'fetch_error' && res.kind === 'error' && res.reason === 'network') {
+      return { ...fail, networkError: true };
+    }
+    return fail;
+  }
   if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
   return {
     kind: 'ok',
@@ -822,9 +828,11 @@ export async function readBoardBookStateRosters(
   let documents = 0;
   let droppedPii = 0;
   let requestCount = 0;
+  let consecutiveNetworkErrors = 0;
+  let lastWasNetworkError = false;
 
   const pace = async (): Promise<void> => {
-    if (requestCount > 0 && paceMs > 0) await sleep(paceMs);
+    if (requestCount > 0 && paceMs > 0 && !lastWasNetworkError) await sleep(paceMs);
     requestCount += 1;
   };
 
@@ -838,9 +846,15 @@ export async function readBoardBookStateRosters(
       break;
     }
     if (orgRes.kind !== 'ok') {
+      const isNetworkError = orgRes.networkError === true;
+      lastWasNetworkError = isNetworkError;
+      consecutiveNetworkErrors = isNetworkError ? consecutiveNetworkErrors + 1 : 0;
       failed.push(orgUrl);
+      if (documents === 0 && consecutiveNetworkErrors >= 3) break;
       continue;
     }
+    lastWasNetworkError = false;
+    consecutiveNetworkErrors = 0;
 
     const orgHtml = Buffer.from(orgRes.bytes).toString('utf8');
     const meetings = parseBoardBookMeetingList(orgHtml, board.orgId);

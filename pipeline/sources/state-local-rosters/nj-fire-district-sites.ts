@@ -534,6 +534,8 @@ export async function readNjFireDistrictSites(
   let documents = 0;
   let droppedPii = 0;
   let requestCount = 0;
+  let consecutiveNetworkErrors = 0;
+  let lastWasNetworkError = false;
 
   for (const district of allDistricts.slice(0, Math.max(0, limit))) {
     if (isNjFirePlaceholderUrl(district.url)) {
@@ -544,7 +546,7 @@ export async function readNjFireDistrictSites(
       // PDF budget/audit links require document-specific extraction rather than HTML page parsing.
       continue;
     }
-    if (requestCount > 0 && paceMs > 0) await sleep(paceMs);
+    if (requestCount > 0 && paceMs > 0 && !lastWasNetworkError) await sleep(paceMs);
     requestCount += 1;
 
     const chunks: Uint8Array[] = [];
@@ -566,12 +568,18 @@ export async function readNjFireDistrictSites(
     );
 
     if (res.kind !== 'streamed') {
+      const isNetworkError = res.kind === 'error' && res.reason === 'network';
+      lastWasNetworkError = isNetworkError;
+      consecutiveNetworkErrors = isNetworkError ? consecutiveNetworkErrors + 1 : 0;
       const fail = failureOf(district.url, res);
       if (fail.kind === 'deferred') break;
       if (fail.kind === 'refused') refused.push(fail.url);
       else failed.push(district.url);
+      if (documents === 0 && consecutiveNetworkErrors >= 3) break;
       continue;
     }
+    lastWasNetworkError = false;
+    consecutiveNetworkErrors = 0;
     if (res.aborted || res.status !== 200) {
       failed.push(district.url);
       continue;

@@ -835,7 +835,7 @@ async function streamKsBudgetBytes(
   | { readonly kind: 'ok'; readonly url: string; readonly bytes: Uint8Array }
   | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
   | { readonly kind: 'deferred' }
-  | { readonly kind: 'fetch_error'; readonly url: string }
+  | { readonly kind: 'fetch_error'; readonly url: string; readonly networkError?: boolean }
 > {
   if (!isAllowedKsUrl(url)) return { kind: 'fetch_error', url };
   const chunks: Uint8Array[] = [];
@@ -856,7 +856,13 @@ async function streamKsBudgetBytes(
       return 'done';
     },
   );
-  if (res.kind !== 'streamed') return failureOf(url, res);
+  if (res.kind !== 'streamed') {
+    const fail = failureOf(url, res);
+    if (fail.kind === 'fetch_error' && res.kind === 'error' && res.reason === 'network') {
+      return { ...fail, networkError: true };
+    }
+    return fail;
+  }
   if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
   return { kind: 'ok', url: res.finalUrl, bytes: Buffer.concat(chunks) };
 }
@@ -986,9 +992,11 @@ export async function readKsBudgetFiles(
 
   let documents = 0;
   let requestCount = 0;
+  let consecutiveNetworkErrors = 0;
+  let lastWasNetworkError = false;
 
   for (const entry of targetEntries.slice(0, Math.max(0, limit))) {
-    if (requestCount > 0 && crawlDelayMs > 0) await sleep(crawlDelayMs);
+    if (requestCount > 0 && crawlDelayMs > 0 && !lastWasNetworkError) await sleep(crawlDelayMs);
     requestCount += 1;
 
     const fileRes = await streamKsBudgetBytes(ctx, entry.url, MAX_FILE_BYTES);
@@ -998,9 +1006,15 @@ export async function readKsBudgetFiles(
       break;
     }
     if (fileRes.kind !== 'ok') {
+      const isNetworkError = fileRes.networkError === true;
+      lastWasNetworkError = isNetworkError;
+      consecutiveNetworkErrors = isNetworkError ? consecutiveNetworkErrors + 1 : 0;
       failed.push(entry.url);
+      if (documents === 0 && consecutiveNetworkErrors >= 3) break;
       continue;
     }
+    lastWasNetworkError = false;
+    consecutiveNetworkErrors = 0;
 
     documents += 1;
     const extracted = await extractKsFileText(fileRes.bytes, options.readEmbeddedImage);
