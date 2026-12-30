@@ -28,12 +28,23 @@ export function notedHere(): string | null {
   return storage.privateChatsNotes().find(({ until }) => until === null)?.person ?? null;
 }
 
+/** Whether the session of that person ended without anybody ending it. A sign-in alone opens them again. */
+export function hasRunOut(person: string): boolean {
+  return typeof noteOf(person)?.until === 'string';
+}
+
 /** They are open for this person, who is here. Those of anybody else are not any more. */
 export function noteOpen(person: string): void {
   noteOnlyHere(person);
-  if (!storage.isSessionElsewhere() && noteOf(person)?.until !== null) {
+  if (!storage.isSessionElsewhere() && noteOf(person) === null) {
     storage.set(keyOf(person), { until: null });
   }
+}
+
+/** Somebody signed in: theirs are open again, unless their days are over, and nobody else's are. */
+export function noteSignedIn(person: string | null): void {
+  noteOnlyHere(person);
+  if (person !== null && isNoted(person)) storage.set(keyOf(person), { until: null });
 }
 
 /** Who is here now: what stands for somebody else has only run out. */

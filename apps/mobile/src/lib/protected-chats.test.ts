@@ -36,6 +36,7 @@ afterEach(() => {
 });
 
 it('pauses them and starts the page over when Me names somebody who did not sign in', () => {
+  advanceSession(ADA);
   expect(hears(me(ADA, true))).toBe('open');
   expect(hears(me(X))).toBe('paused');
   expect(hears(me(X, true))).toBe('paused');
@@ -66,4 +67,12 @@ it('takes another person after a sign-in', () => {
   expect(hears(me(X))).toBe('none');
   expect(hears(me(ADA))).toBe('paused');
   expect(linksFake.calls).toEqual([RELOADED]);
+});
+
+it('notes nobody by the word of the server alone, so the next one it names goes on', () => {
+  expect(hears(me(X, true))).toBe('open');
+  expect(storage.privateChatsNotes()).toEqual([]);
+  // The page is loaded again, and the server is honest.
+  endSession();
+  expect(hears(me(ADA, true))).toBe('open');
 });

@@ -46,6 +46,7 @@ export const storage: AppStorage = {
   isSessionElsewhere: () => false,
   announceSession: () => undefined,
   lastSignIn: () => null,
+  signedInPerson: () => null,
   privateChatsNotes: () => privateChatsNotesIn([...values]),
   announceChatsSeen: () => undefined,
   onChatsSeenElsewhere: () => () => undefined,

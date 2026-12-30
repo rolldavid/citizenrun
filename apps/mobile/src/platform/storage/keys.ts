@@ -222,8 +222,11 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
     return false;
   }
   const { id, signedInAt } = value;
+  const person = 'person' in value ? value.person : null;
   return (
-    (id === null || isMatch(id, SESSION_MARK)) && (signedInAt === null || isIsoInstant(signedInAt))
+    (id === null || isMatch(id, SESSION_MARK)) &&
+    (signedInAt === null || isIsoInstant(signedInAt)) &&
+    (person === null || isMatch(person, UUID))
   );
 }
 

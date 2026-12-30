@@ -173,8 +173,12 @@ export const storage: AppStorage = {
   },
   // A phone has one window.
   isSessionElsewhere: () => false,
-  announceSession: () => undefined,
+  announceSession: (signIn) => {
+    const { id: person, signedInAt } = signIn ?? { id: null, signedInAt: null };
+    storage.set('session.epoch', { id: null, signedInAt, person });
+  },
   lastSignIn: () => null,
+  signedInPerson: () => storage.get('session.epoch')?.person ?? null,
   privateChatsNotes: () => privateChatsNotesIn(core.entries('persistent')),
   announceChatsSeen: () => undefined,
   onChatsSeenElsewhere: () => () => undefined,

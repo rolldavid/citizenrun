@@ -3,8 +3,8 @@ import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
-import { isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
-import { nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
+import { hasRunOut, isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
+import { hasSignedIn, nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
 import { links } from '@/platform/links';
 
 // The private chats of this device, as the messaging package's client answers for them. Every page may
@@ -54,11 +54,14 @@ export type PrivateChats =
 export type PrivateStanding = 'none' | 'open' | 'paused';
 
 /**
- * Whether the server names somebody who is not here. A person changes by a sign-in alone, so this is
- * neither the one of this session nor the one whose private chats this device has in it.
+ * Whether the server names somebody who is not here. A person changes by a sign-in alone, and this
+ * device keeps whose it was. Where it does not know, it goes by whose private chats it has: neither
+ * anybody beside them is here, nor somebody whose session has run out.
  */
 export function isStranger(person: string): boolean {
-  return [namedPerson(), notedHere()].some((here) => here !== null && here !== person);
+  if (hasSignedIn(person)) return false;
+  const here = namedPerson() ?? notedHere();
+  return (here !== null && here !== person) || hasRunOut(person);
 }
 
 /** 'none' says no more than that they are not offered: ordinary words are not taken there either. */
@@ -83,7 +86,8 @@ export function followPrivateStanding(me: Me): void {
   }
   nameSession(me.id);
   if (privateStandingOf(me) === 'none') noteOnlyHere(me.id);
-  else noteOpen(me.id);
+  // The word of the server alone notes nobody: it may be another one tomorrow.
+  else if (hasSignedIn(me.id)) noteOpen(me.id);
 }
 
 /** Whether the server refused something because words between two people are taken encrypted alone. */

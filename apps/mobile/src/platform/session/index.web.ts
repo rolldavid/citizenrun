@@ -5,14 +5,16 @@ import Constants from 'expo-constants';
 import { wsOrigin } from '@/lib/env';
 import {
   noteLeaving,
-  noteOnlyHere,
   noteRunOut,
+  noteSignedIn,
   notedHere,
   notedToGo,
 } from '@/lib/private-chats-note';
 import {
   advanceSession,
   endSession,
+  namedPerson,
+  resumeSession,
   sessionGeneration,
   sessionOwner,
   sessionPerson,
@@ -70,15 +72,18 @@ function takeAway(person: string, isAlone = true): void {
 }
 
 /**
- * The session is over, of whom the server named and of whom this browser has noted: these are one, as
- * long as the server says the truth. Where nobody ended it, their private chats stay closed for a while.
+ * Whose session this is: who signed in, or else whose private chats this browser has noted. Who the
+ * server names counts only where neither is known.
  */
-function letGo(people: readonly (string | null)[], isEnded: boolean): void {
-  for (const person of new Set(people)) {
-    if (person === null) continue;
-    if (isEnded) takeAway(person);
-    else noteRunOut(person);
-  }
+function whoIsHere(): string | null {
+  return namedPerson() ?? (storage.isSessionElsewhere() ? null : notedHere()) ?? sessionOwner();
+}
+
+/** The session of that person is over. Where nobody ended it, their private chats stay closed for a while. */
+function letGo(person: string | null, isEnded: boolean): void {
+  if (person === null) return;
+  if (isEnded) takeAway(person);
+  else noteRunOut(person);
 }
 
 // CTL-11: the HttpOnly cookie is cleared by the server; the page clears drafts, the query cache and provider
@@ -86,6 +91,7 @@ function letGo(people: readonly (string | null)[], isEnded: boolean): void {
 async function endLocal(reason: SessionEndReason): Promise<void> {
   const signedIn = signedInAt();
   const person = sessionPerson();
+  const here = whoIsHere();
   leaving = person === null || signedIn === null ? null : { id: person.id, signedInAt: signedIn };
   endSession();
   // A tab whose session another tab has replaced says nothing about the one that is here now.
@@ -110,7 +116,7 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   // The private chats of this browser stay until the person signs out, and no longer. After the other
   // tabs have been told: one that takes the chats over sees that the session is not its own any more.
   const isOver = reason === 'unauthorized' || reason === 'replaced';
-  letGo([person?.id ?? null, isOurs ? notedHere() : null], !isOver);
+  letGo(here, !isOver);
   try {
     queryClient.clear();
   } catch {
@@ -130,9 +136,9 @@ function adopt({ person }: { person?: SessionPerson }): Promise<void> {
   try {
     // The sign-in took the place of whatever session the cookie named before.
     if (isEnding()) storage.remove(ENDING_KEY);
-    storage.announceSession(person?.signedInAt ?? null, isSamePerson);
+    storage.announceSession(person ?? null, isSamePerson);
     // Those of anybody else have only run out: who is here now is known by the sign-in, not by a later Me.
-    noteOnlyHere(person?.id ?? null);
+    noteSignedIn(person?.id ?? null);
   } catch {
     // dropped: the cookie is set
   }
@@ -169,17 +175,16 @@ function refused(code: ErrorCode): void {
     return;
   }
   // Of a page that has just started nobody knows yet who was here, but the browser.
-  const noted = notedHere();
-  const person = sessionOwner();
+  const person = whoIsHere();
   const isClosed = code === 'session_closed';
   callbacks?.onUnauthorized();
   try {
     // A page that had not seen the session does not end it: the others here hear of it all the same.
-    if (isClosed && noted !== null) storage.announceSession(null);
+    if (isClosed && person !== null) storage.announceSession(null);
   } catch {
     // dropped
   }
-  letGo([person, noted], isClosed);
+  letGo(person, isClosed);
 }
 
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
@@ -233,7 +238,9 @@ export const session: Session = {
   hydrate: () => {
     const here = notedHere();
     for (const person of notedToGo()) takeAway(person, here === null);
-    return Promise.resolve(isEnding() || isNobodyHere() ? 'absent' : 'unknown');
+    if (isEnding() || isNobodyHere()) return Promise.resolve('absent');
+    resumeSession(storage.signedInPerson());
+    return Promise.resolve('unknown');
   },
   adopt,
   endLocal,

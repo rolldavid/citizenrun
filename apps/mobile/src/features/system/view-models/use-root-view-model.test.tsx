@@ -22,6 +22,7 @@ import { resetPushWiring } from '@/lib/push-wiring';
 import { clearRetiredPage, useRetiredPage } from '@/lib/retired-page';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { getViewerPresence, resetViewerPresenceForTests } from '@/lib/viewer';
+import { advanceSession } from '@/lib/session-generation';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -968,7 +969,22 @@ describe('useRootViewModel', () => {
     drop.mockRestore();
   });
 
-  it('notes that private chats have begun as soon as the server says it once', async () => {
+  it('takes nothing of anybody off the device where the server names somebody who did not sign in', async () => {
+    const drop = vi.spyOn(storage, 'dropOthersData');
+    advanceSession('01890000-0000-7000-8000-0000000071b1');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(drop).not.toHaveBeenCalled();
+    drop.mockRestore();
+    advanceSession();
+  });
+
+  it('notes that private chats have begun for who signed in as soon as the server says it once', async () => {
+    advanceSession(fixtureMe().id);
     sessionFake.scriptPresence('present');
     stub.use([meRoute()]);
     const { result } = await readyHook();

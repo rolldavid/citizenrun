@@ -225,6 +225,19 @@ function hydrateScope(scope: StorageScope, now: Date): void {
   }
 }
 
+/**
+ * Who was here is not left standing where the browser takes no other word for it: a store that is full,
+ * or has refused a write earlier, still lets go of what it holds.
+ */
+function dropPersonIn(key: StorageKey): void {
+  if (key !== EPOCH_KEY && !key.startsWith(PRIVATE_CHATS_OF)) return;
+  try {
+    browserArea('persistent')?.removeItem(WEB_KEY_PREFIX + key);
+  } catch {
+    // the browser gives nothing back
+  }
+}
+
 function writeThrough(key: StorageKey, value: unknown): void {
   const rule = ruleFor(key);
   if (rule === null) {
@@ -233,6 +246,7 @@ function writeThrough(key: StorageKey, value: unknown): void {
   onDevice.delete(key);
   const area = areaOf(rule.scope);
   if (area === null) {
+    dropPersonIn(key);
     return;
   }
   try {
@@ -245,6 +259,7 @@ function writeThrough(key: StorageKey, value: unknown): void {
     lastWriteError = null;
   } catch {
     unavailable.add(rule.scope);
+    dropPersonIn(key);
     lastWriteError = new PlatformError('storage', 'storage.write_failed');
   }
 }
@@ -311,11 +326,16 @@ export const storage: AppStorage = {
     }
   },
   isSessionElsewhere,
-  announceSession: (signedInAt, isSamePerson = false) => {
-    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newMark(), signedInAt });
+  announceSession: (signIn, isSamePerson = false) => {
+    storage.set(EPOCH_KEY, {
+      id: isSamePerson ? storedEpoch().id : newMark(),
+      signedInAt: signIn?.signedInAt ?? null,
+      person: signIn?.id ?? null,
+    });
     knownEpoch = storedEpoch().id;
   },
   lastSignIn: () => storedEpoch().signedInAt,
+  signedInPerson: () => storedEpoch().person ?? null,
   privateChatsNotes,
   announceChatsSeen,
   onChatsSeenElsewhere,

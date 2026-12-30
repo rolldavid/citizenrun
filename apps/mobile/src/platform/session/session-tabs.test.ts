@@ -299,8 +299,6 @@ describe('the session of a browser over its tabs', () => {
 
       // The same person comes back: they stay again.
       await signIn(again, { id: A, signedInAt: B_SIGNED_IN });
-      const { noteOpen } = await import('@/lib/private-chats-note');
-      noteOpen(A);
       expect(until(again, A)).toBeNull();
       await again.session.endLocal('unauthorized');
 
@@ -318,6 +316,89 @@ describe('the session of a browser over its tabs', () => {
       await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
       expect(until(tab, A)).toBeTypeOf('string');
       expect(databases).toEqual(new Set([nameOf(A)]));
+    });
+
+    /** What the app does with each Me, in the tab that was opened last. */
+    async function hears(id: string, isOpen = false): Promise<string> {
+      const { followPrivateStanding, privateStandingOf } = await import('@/lib/protected-chats');
+      const { fixtureMe } = await import('@/lib/view-models/__fixtures__/common');
+      const said = fixtureMe();
+      const protectedChats = { enabled: isOpen, message: null };
+      const me = { ...said, id, flags: { ...said.flags, protectedChats } };
+      const standing = privateStandingOf(me);
+      followPrivateStanding(me);
+      return standing;
+    }
+
+    it('a wrong name at a page start opens, erases and notes nothing, and the right one goes on', async () => {
+      await signIn(await openTab(), { id: A, signedInAt: A_SIGNED_IN });
+      const reloaded = await openTab();
+      await reloaded.session.hydrate();
+      expect(await hears(B, true)).toBe('paused');
+      expect(reloaded.storage.privateChatsNotes()).toEqual([]);
+      const next = await openTab();
+      await next.session.hydrate();
+      expect(await hears(A, true)).toBe('open');
+      expect(until(next, A)).toBeNull();
+    });
+
+    it('those of a session that ran out open for a sign-in alone, whoever the server names', async () => {
+      const tab = await begin({ id: B, signedInAt: A_SIGNED_IN });
+      await tab.session.endLocal('unauthorized');
+      const last = until(tab, B);
+      expect(last).toBeTypeOf('string');
+
+      // Somebody else is here, without private chats of their own.
+      await signIn(await openTab(), { id: A, signedInAt: B_SIGNED_IN });
+      const reloaded = await openTab();
+      await reloaded.session.hydrate();
+      expect(await hears(B, true)).toBe('paused');
+      expect(until(reloaded, B)).toBe(last);
+
+      // Nobody is known to be here: an earlier version of the app kept no name.
+      local.map.delete('s1:session.epoch');
+      const unknown = await openTab();
+      await unknown.session.hydrate();
+      expect(await hears(B, true)).toBe('paused');
+      expect(until(unknown, B)).toBe(last);
+
+      await signIn(unknown, { id: B, signedInAt: B_SIGNED_IN });
+      expect(await hears(B, true)).toBe('open');
+      expect(until(unknown, B)).toBeNull();
+    });
+
+    it.each(['a sign-out', 'a session closed elsewhere'])(
+      '%s takes away those of who signed in, and nobody else is touched by a wrong name',
+      async (how) => {
+        const before = await begin({ id: B, signedInAt: A_SIGNED_IN });
+        await before.session.endLocal('unauthorized');
+        const last = until(before, B);
+        const tab = await openTab();
+        await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+        databases.add(nameOf(A));
+        tab.person = { id: B, signedInAt: B_SIGNED_IN };
+        if (how === 'a sign-out') await tab.session.endLocal('logout');
+        else tab.api.onUnauthorized('session_closed');
+        await settled();
+        expect(databases).toEqual(new Set([nameOf(B)]));
+        expect(until(tab, B)).toBe(last);
+        expect(tab.storage.signedInPerson()).toBeNull();
+      },
+    );
+
+    it('a full browser store shuts nobody out: what it cannot change it lets go', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+      const isFull = vi.spyOn(local, 'setItem').mockImplementation(() => {
+        throw new Error('fixture: full');
+      });
+      await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+      expect(tab.storage.privateChatsNotes()).toEqual([]);
+      expect(await hears(B, true)).toBe('open');
+      isFull.mockRestore();
+      const reloaded = await openTab();
+      await reloaded.session.hydrate();
+      expect(await hears(B, true)).toBe('open');
     });
 
     it('a sign-out takes them away also where the server names somebody else', async () => {

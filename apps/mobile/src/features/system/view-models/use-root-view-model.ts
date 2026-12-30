@@ -24,7 +24,7 @@ import {
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
-import { followPrivateStanding, privateStandingOf } from '@/lib/protected-chats';
+import { followPrivateStanding, isStranger, privateStandingOf } from '@/lib/protected-chats';
 import { holdSession } from '@/lib/session-generation';
 import {
   getSessionPresence,
@@ -89,10 +89,11 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
-  // What somebody else wrote does not stay on the device (CTL-11).
+  // What somebody else wrote does not stay on the device (CTL-11), and only a sign-in makes one of them.
   const personId = me?.id ?? null;
   useEffect(() => {
-    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+    const isKnown = personId === null ? g.presence === 'absent' : !isStranger(personId);
+    if (isKnown) storage.dropOthersData();
   }, [personId, g.presence]);
 
   // Once private chats have begun for somebody, this device knows it whatever a later Me says.
