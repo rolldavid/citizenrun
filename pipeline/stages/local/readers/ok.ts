@@ -46,6 +46,10 @@ import {
   readOkOpaBudgetNotices,
   readOkSaiTownBudgets,
 } from '../../../sources/state-local-rosters/ok-town-budgets.ts';
+import {
+  OK_SWODA_DIRECTORY,
+  readOkSwodaDirectory,
+} from '../../../sources/state-local-rosters/ok-swoda-directory.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [OK_OKC_COUNCIL.key, readOkcCouncil],
@@ -61,6 +65,7 @@ export const READERS: readonly DirectoryReader[] = [
   [OK_SEB_JUDGES.key, (ctx) => readOkSebJudges(ctx)],
   [OK_SAI_TOWN_BUDGETS.key, (ctx) => readOkSaiTownBudgets(ctx)],
   [OK_OPA_BUDGET_NOTICES.key, (ctx) => readOkOpaBudgetNotices(ctx)],
+  [OK_SWODA_DIRECTORY.key, (ctx) => readOkSwodaDirectory(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...okCounties.map((s) => s.key)];

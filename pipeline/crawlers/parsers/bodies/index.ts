@@ -21,6 +21,13 @@ import type { FindingTarget, SentenceField } from './sentences.ts';
 import { buildBoardPage, readBoardByWinnerKey } from './winner-key.ts';
 import type { BoardGovernmentKind } from './winner-key.ts';
 import { readAndSecondCheckBoard } from './winner-key-scorer.ts';
+import {
+  evaluateBoardFreshness,
+  extractPlainLineBoardBlock,
+  isDiligentCommunityMembersUrl,
+  parseDiligentCommunityMembers,
+} from './held-block.ts';
+import type { HeldBlockMember } from './held-block.ts';
 
 export {
   extractWebsiteBuilderRoster,
@@ -160,7 +167,9 @@ export {
   extractPlainLineBoardBlock,
   hasHeldAddressCountyProof,
   inferBoardSizeFromProvedBlock,
+  isDiligentCommunityMembersUrl,
   isRefusalRedirectUrl,
+  parseDiligentCommunityMembers,
 } from './held-block.ts';
 export type {
   BoardFreshnessInput,
@@ -368,6 +377,12 @@ export function readBodyPage(page: {
     readonly winners: readonly string[];
     readonly losers?: readonly string[];
     readonly left?: readonly string[];
+  };
+  readonly heldBlock?: {
+    readonly expectedSeats?: number | null;
+    readonly allowMayorPlusCouncil?: boolean;
+    readonly lastChangeDate?: string | null;
+    readonly newestMinutes?: { readonly date: string; readonly text: string } | null;
   };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
@@ -578,12 +593,97 @@ export function readBodyPage(page: {
       }
     }
   }
+  const heldFallbackMembers: BodyMember[] = [];
+  let heldFallbackFamily: MemberFamily | null = null;
+  if (
+    primaryMembers.length === 0 &&
+    winnerKeyMembers.length === 0 &&
+    schoolLineMembers.length === 0 &&
+    !list.tooMany &&
+    (page.role === 'members' || page.role === 'home')
+  ) {
+    const expectedSeats = page.heldBlock?.expectedSeats ?? page.schoolBoard?.seats ?? null;
+    const blockOptions = {
+      expectedSeats,
+      ...(page.heldBlock?.allowMayorPlusCouncil === undefined
+        ? {}
+        : { allowMayorPlusCouncil: page.heldBlock.allowMayorPlusCouncil }),
+    };
+    const isDiligent = isDiligentCommunityMembersUrl(page.url);
+    const block = isDiligent
+      ? parseDiligentCommunityMembers(page.html, page.url, blockOptions)
+      : extractPlainLineBoardBlock(page.html, blockOptions);
+
+    if (block.status === 'size_mismatch') {
+      bump('held_block_size_mismatch');
+    } else if (block.status === 'ok') {
+      const freshness = evaluateBoardFreshness({
+        today: page.today,
+        lastChangeDate: page.heldBlock?.lastChangeDate ?? null,
+        members: block.members,
+        pageHtmlOrText: page.html,
+        newestMinutes: page.heldBlock?.newestMinutes ?? null,
+      });
+      if (freshness.status === 'hold_expired') {
+        bump('held_block_expired');
+      } else if (!isDiligent && freshness.status !== 'proved_current') {
+        bump('held_block_unproved');
+      } else {
+        const fallbackFamily: MemberFamily =
+          page.schoolBoard !== undefined ? 'school_board' : 'council_roster';
+        const pickGroundedQuote = (member: HeldBlockMember): string | null => {
+          const splitPipe =
+            member.name.first !== null && member.name.last !== null
+              ? `${member.name.first} | ${member.name.last}`
+              : null;
+          const candidates = [member.quote, member.name.full, splitPipe].filter(
+            (v): v is string => v !== null && v.trim() !== '',
+          );
+          for (const cand of candidates) {
+            if (!looksPersonal(cand) && isQuoteGrounded(cand, keys)) return cand;
+          }
+          return null;
+        };
+        const grounded: BodyMember[] = [];
+        for (const member of block.members) {
+          const quote = pickGroundedQuote(member);
+          if (quote === null) continue;
+          const title = member.role ?? member.duty ?? null;
+          const termQuote =
+            member.termEnd !== null &&
+            !looksPersonal(member.quote) &&
+            isQuoteGrounded(member.quote, keys)
+              ? member.quote
+              : null;
+          grounded.push({
+            family: fallbackFamily,
+            name: member.name,
+            role: roleOfTitle(title, member.seat) ?? 'member',
+            title,
+            seat: member.seat,
+            termStart: member.termStart,
+            termEnd: member.termEnd,
+            memberPage: null,
+            quote,
+            termQuote,
+          });
+        }
+        // Only seat when every member in the size-verified block grounded cleanly.
+        if (grounded.length === block.members.length && grounded.length > 0) {
+          heldFallbackMembers.push(...grounded);
+          heldFallbackFamily = fallbackFamily;
+        }
+      }
+    }
+  }
   const resolvedMembers =
     winnerKeyMembers.length > 0
       ? winnerKeyMembers
       : schoolLineMembers.length > 0
         ? schoolLineMembers
-        : primaryMembers;
+        : heldFallbackMembers.length > 0
+          ? heldFallbackMembers
+          : primaryMembers;
   if (page.role === 'members' && resolvedMembers.length === 0 && !list.tooMany) {
     bump('body_no_members');
     bumpCms('body_no_members');
@@ -628,7 +728,9 @@ export function readBodyPage(page: {
         ? 'winner_key'
         : school.length > 0 || schoolLineMembers.length > 0
           ? 'school_board'
-          : list.family,
+          : heldFallbackFamily !== null
+            ? heldFallbackFamily
+            : list.family,
     members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     counts,

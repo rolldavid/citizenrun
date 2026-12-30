@@ -236,6 +236,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-coe-school-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
+    'ca-cdiac-bond-statements',
   ],
   CO: [
     'co-courts',
@@ -335,6 +336,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-ethics-special-districts',
     'fl-dos-elected',
     'fl-enr-party-rosters',
+    'fl-auditor-municipal',
   ],
   GA: [
     'ga-gsa-sheriffs',
@@ -862,6 +864,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-osa-local-roster',
     'mn-town-results',
     'mn-rice-town-candidates',
+    'mn-dotgov-town-pages',
   ],
   MO: [
     'mo-sos-county-officials',
@@ -890,6 +893,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-nwmorcog-municipal-directory',
     'mo-marktwaincog-municipal-directory',
     'mo-ofrpc-municipal-directory',
+    'mo-oath-news',
   ],
   MS: [
     'ms-sos-county-officials',
@@ -948,6 +952,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nd-mountrail-townships',
     ...countyLocalDirectoryReaders('ND').map(([key]) => key),
     'civicpatch-verified-nd',
+    'nd-newspaper-notices',
   ],
   NE: [
     'ne-dor-county-assessors',
@@ -1006,6 +1011,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-njsba',
     ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
     'civicpatch-verified-nj',
+    'nj-munihub-bonds',
   ],
   NM: [
     'nm-sos-county-clerks',
@@ -1033,6 +1039,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nv-douglas-unopposed-2026',
     'nv-douglas-oath-and-canvass',
     'nv-douglas-oath-2027',
+    'nv-mcgill-ruth-water',
   ],
   NY: [
     'ny-dos-local-government-handbook',
@@ -1068,6 +1075,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-boces-school-boards',
     ...countyLocalDirectoryReaders('NY').map(([key]) => key),
     'ny-town-highways',
+    'ny-lwv-east-nassau',
   ],
   OH: [
     'oh-judicial-conference',
@@ -1224,6 +1232,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ok-seb-judges',
     'ok-sai-town-budgets',
     'ok-opa-budget-notices',
+    'ok-swoda-directory',
   ],
   OR: [
     'or-portland-council',
@@ -1359,6 +1368,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sc-sic-school-councils',
     ...countyLocalDirectoryReaders('SC').map(([key]) => key),
     'civicpatch-verified-sc',
+    'sc-scsba-board-facts',
   ],
   SD: [
     'sd-sos-county-officials',
@@ -1376,6 +1386,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-vacancy-notices',
     'sd-grant-county-review-minutes',
     'sd-clark-county-courier-minutes',
+    'sd-public-notice-minutes',
+    'sd-charles-mix-townships',
   ],
   TN: [
     'tn-comptroller-assessors-trustees',
@@ -1610,6 +1622,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
     'wi-type-a-spring-notices',
     'wi-cesa-school-boards',
+    'wi-psc-utility-reports',
   ],
   WV: [
     'wv-county-courts',
@@ -1624,6 +1637,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wv-republican-state-executive-committee',
     'wv-democratic-district-executive-committees',
     'wv-republican-district-executive-committees',
+    'wv-municipal-vote-articles',
   ],
   WY: [
     'wy-sos-county-clerks',

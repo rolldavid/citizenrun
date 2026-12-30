@@ -158,6 +158,10 @@ import {
   FL_DOS_ELECTED,
   readFlDosElected,
 } from '../../../sources/state-local-rosters/fl-dos-elected.ts';
+import {
+  FL_AUDITOR_MUNICIPAL,
+  readFlAuditorMunicipal,
+} from '../../../sources/audit-rosters/fl-auditor-municipal.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -201,6 +205,7 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],
   [FL_DOS_ELECTED.key, (ctx) => readFlDosElected(ctx)],
   [FL_ENR_PARTY_ROSTERS.key, (ctx) => readFlEnrPartyRosters(ctx)],
+  [FL_AUDITOR_MUNICIPAL.key, (ctx) => readFlAuditorMunicipal(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
