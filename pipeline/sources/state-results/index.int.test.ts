@@ -501,6 +501,7 @@ describe('runStateResults', () => {
       'al-sos-results',
       'ar-results',
       'as-eo',
+      'az-enhanced-county-results',
       'az-sos-results',
       'ca-ceda-city-results',
       'ca-ceda-school-results',

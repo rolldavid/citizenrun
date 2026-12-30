@@ -84141,8 +84141,8 @@
   hosts: [services1.arcgis.com]
   fetch_class: dataset
   notes: 'Covers verified county tax map special district layers on services1.arcgis.com.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: county-tax-map-boundaries-services2
@@ -84161,8 +84161,8 @@
   hosts: [services2.arcgis.com]
   fetch_class: dataset
   notes: 'Covers verified county and regional tax map special district layers on services2.arcgis.com.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: ny-saratoga-fire-areas-map
@@ -84181,8 +84181,8 @@
   hosts: [services8.arcgis.com]
   fetch_class: dataset
   notes: 'Saratoga County NY fire response areas layer 51.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: il-rock-island-tax-districts-map
@@ -84201,8 +84201,8 @@
   hosts: [services9.arcgis.com]
   fetch_class: dataset
   notes: 'Rock Island County IL tax district layers 2, 5, and 8.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: il-peoria-tax-districts-map
@@ -84221,8 +84221,8 @@
   hosts: [gis.peoriacounty.gov]
   fetch_class: dataset
   notes: 'Peoria County IL 2024 tax district boundary layer.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: ny-westchester-fire-districts-map
@@ -84241,8 +84241,8 @@
   hosts: [giswww.westchestergov.com]
   fetch_class: dataset
   notes: 'Westchester County NY fire districts layer 153.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: ca-ventura-lafco-districts-map
@@ -84261,8 +84261,8 @@
   hosts: [maps.venturacounty.gov]
   fetch_class: dataset
   notes: 'Ventura County CA LAFCo special district boundaries.'
-  cadence: monthly
-  schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   credit: false
 
 - id: pa-warren-local-directory

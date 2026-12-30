@@ -609,12 +609,6 @@ export const SOURCE_IDS = [
   'pa-wyoming-tax-collectors',
   'pa-venango-tax-collectors',
   'pa-monroe-local-directory',
-  'pa-warren-local-directory',
-  'pa-wayne-local-directory',
-  'pa-potter-local-directory',
-  'pa-northumberland-local-directory',
-  'pa-fulton-local-directory',
-  'pa-luzerne-lwv-directory',
   'nj-ocean-school-directory',
   'nj-ocean-local-directory',
   'nj-cape-may-local-directory',
@@ -628,6 +622,12 @@ export const SOURCE_IDS = [
   'mt-beaverhead-local-directory',
   'mt-gardiner-resort-directory',
   'mt-petroleum-winnett-directory',
+  'pa-warren-local-directory',
+  'pa-wayne-local-directory',
+  'pa-potter-local-directory',
+  'pa-northumberland-local-directory',
+  'pa-fulton-local-directory',
+  'pa-luzerne-lwv-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
