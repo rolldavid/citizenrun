@@ -128,7 +128,8 @@ export interface Links {
    *  sign-in, who is not asked for. Phones: null. */
   pageViewer(): PageViewer | null;
   /** Web: removes #os-hero, and gives the focus a link in it had to the same link of the app, or else to the
-   *  list whose test id is given. Idempotent. Phones: does nothing. */
+   *  list whose test id is given. With a list, what was pressed and typed on it is done on the app's own
+   *  controls, and it stays a moment until those are drawn. Idempotent. Phones: does nothing. */
   removePublicHero(list?: string): void;
   /** Web: until the returned function is called, what the router writes over the current history entry
    *  leaves the address as it stands; for the time the navigator is gone and starts again on its first
