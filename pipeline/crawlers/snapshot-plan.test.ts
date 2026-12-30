@@ -179,7 +179,13 @@ describe('split snapshot archive inventory, acquisition, disposition and taxonom
 
     const now = new Date('2026-12-29T05:53:00.000Z');
     const planId = 'snapshots-fixture-1';
-    const ctx = createRunContext({ env: ENV, now, bucket, fetcher, log, runId: planId });
+    const ctx = createRunContext({
+      env: { ...ENV, PIPELINE_RUN_ID: planId },
+      now,
+      bucket,
+      fetcher,
+      log,
+    });
 
     // Phase 1: Inventory splits blocked/restricted from eligible shards.
     const plan = buildSnapshotInventory(sources, {

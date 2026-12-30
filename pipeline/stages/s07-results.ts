@@ -1263,7 +1263,9 @@ export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
       const key = `${ctx.runId}:${state}`;
       const part = pendingPartByRun.get(key) ?? 'all';
       pendingPartByRun.delete(key);
-      await writeResultsPartCompletion(ctx, state, part, ctx.now.toISOString());
+      if (part === 'state' || part === 'all' || part === 'medsl') {
+        await writeResultsPartCompletion(ctx, state, part, ctx.now.toISOString());
+      }
     },
     withFrom(fromYear: number): StageModule {
       return makeS07Results({ ...deps, fromYear });

@@ -258,7 +258,7 @@ export type ReportClockAlarm = {
  */
 export function evaluateReportClockAlarm(input: {
   readonly now: Date;
-  readonly thresholdHours?: number;
+  readonly thresholdHours?: number | undefined;
   readonly latestReportAt: string | null;
   readonly latestReportStateCount: number | null;
   readonly priorNonEmptyReportSeen: boolean;
@@ -327,7 +327,7 @@ export function evaluateReportClockAlarm(input: {
 export async function checkReportClockFromBucket(
   bucket: DataBucket,
   now: Date,
-  opts: { readonly thresholdHours?: number; readonly clock?: () => Date } = {},
+  opts: { readonly thresholdHours?: number | undefined; readonly clock?: () => Date } = {},
 ): Promise<ReportClockAlarm> {
   const latestOps = await bucket.readIndexFile(bucketKeys.opsLatest(), OpsSnapshotSchema);
   const latestReadback = await readLatestReadback(bucket);
@@ -352,7 +352,7 @@ export async function checkReportClockFromBucket(
 
   return evaluateReportClockAlarm({
     now,
-    thresholdHours: opts.thresholdHours,
+    ...(opts.thresholdHours === undefined ? {} : { thresholdHours: opts.thresholdHours }),
     latestReportAt: latestOps?.generated_at ?? null,
     latestReportStateCount: latestOps?.coverage?.states.length ?? null,
     priorNonEmptyReportSeen: priorNonEmpty,

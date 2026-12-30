@@ -1256,6 +1256,10 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(runs(filingsFlow, id).join('\n'), id).not.toContain('--artifact-dir');
     }
   });
+
+  it('runs the daily special-election watch check in the filings workflow plan job', () => {
+    expect(runs(filingsFlow, 'plan')).toContain('pnpm run pipeline filings special-watch');
+  });
 });
 
 describe('every pipeline workflow', () => {

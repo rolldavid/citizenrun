@@ -225,7 +225,10 @@ export async function runForms(
   }
   const previous = await readFormsState(ctx, state);
   const previousById = new Map((previous?.forms ?? []).map((record) => [record.id, record]));
-  const orderedEntries = orderFormEntries(activeEntries, previousById, opts.closeByFormId);
+  const orderedEntries =
+    opts.planId !== undefined || opts.formIds !== undefined || opts.closeByFormId !== undefined
+      ? orderFormEntries(activeEntries, previousById, opts.closeByFormId)
+      : activeEntries;
   const priorCheckpoint: FormCheckpoint | null =
     opts.planId !== undefined ? await readFormCheckpoint(ctx.bucket, state, opts.planId) : null;
   const checkpointEntries: Record<string, FormCheckpointEntry> = {
@@ -520,17 +523,15 @@ export function makeS12Forms(deps: {
     blockingChecks: [FORMS_VALID],
     states: deps.states,
     run(ctx, state, opts) {
+      const formIds = deps.formIdsByState?.get(state);
+      const closeByFormId = deps.closeByState?.get(state);
       return runForms(ctx, state, deps.library(state), {
         dryRun: opts.dryRun,
         out: opts.out,
         refusals: deps.refusals,
         ...(deps.planId === undefined ? {} : { planId: deps.planId }),
-        ...(deps.formIdsByState?.get(state) === undefined
-          ? {}
-          : { formIds: deps.formIdsByState.get(state) }),
-        ...(deps.closeByState?.get(state) === undefined
-          ? {}
-          : { closeByFormId: deps.closeByState.get(state) }),
+        ...(formIds === undefined ? {} : { formIds }),
+        ...(closeByFormId === undefined ? {} : { closeByFormId }),
         ...(deps.onFormCheckpoint === undefined
           ? {}
           : {

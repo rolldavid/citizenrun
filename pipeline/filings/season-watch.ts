@@ -207,6 +207,8 @@ export const CalendarLinkRoleSchema = z.enum([
 ]);
 export type CalendarLinkRole = z.infer<typeof CalendarLinkRoleSchema>;
 
+export type SeasonCalendarElectionKind = ElectionKind | 'runoff';
+
 /** Authority-scoped season expectation including separate general, runoff, and remainder-term links. */
 export type AuthoritySeasonExpectation = {
   readonly id: string;
@@ -214,7 +216,7 @@ export type AuthoritySeasonExpectation = {
   readonly authority: string;
   readonly place: string;
   readonly office: string;
-  readonly electionKind: ElectionKind;
+  readonly electionKind: SeasonCalendarElectionKind;
   readonly electionDate: string;
   readonly generalDate?: string | null;
   readonly runoffDate?: string | null;
@@ -226,7 +228,7 @@ export type AuthorityCalendarContest = {
   readonly state: string;
   readonly authority: string;
   readonly office: string;
-  readonly electionKind: ElectionKind;
+  readonly electionKind: SeasonCalendarElectionKind;
   readonly electionDate: string;
   readonly termKind?: 'regular' | 'remainder' | null;
 };
@@ -237,7 +239,7 @@ export type AuthoritySeasonCalendarGap = {
   readonly authority: string;
   readonly place: string;
   readonly office: string;
-  readonly electionKind: ElectionKind;
+  readonly electionKind: SeasonCalendarElectionKind;
   readonly electionDate: string;
   readonly role: CalendarLinkRole;
 };
@@ -277,7 +279,7 @@ export function findAuthorityScopedCalendarGaps(
   const hasMatch = (query: {
     readonly authority: string;
     readonly office: string;
-    readonly electionKind: ElectionKind;
+    readonly electionKind: SeasonCalendarElectionKind;
     readonly electionDate: string;
     readonly requireRemainderTerm?: boolean;
   }): boolean =>

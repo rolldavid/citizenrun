@@ -24,6 +24,7 @@ function stageMeta(
     run_id: runId,
     started_at: finishedAt,
     finished_at: finishedAt,
+    git_sha: null,
     files: [{ name: 'units', sha256: sha, rows: 42 }],
     checks: [{ name: stage, passed: true, detail: 'ok' }],
     datasets: {},

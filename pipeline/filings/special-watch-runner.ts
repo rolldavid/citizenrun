@@ -20,7 +20,7 @@ import {
   TrackSchema,
   localDateTimeIn,
 } from '@citizenrun/shared';
-import type { Track } from '@citizenrun/shared';
+import type { TrackKind } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
 import { SpecialElectionEntrySchema, loadSpecialWatchList } from '../lib/data-files.ts';
@@ -144,7 +144,7 @@ export type SpecialOrderObligations = {
     readonly state: string;
     readonly authority: string;
     readonly electionDate: string;
-    readonly track: Track;
+    readonly track: TrackKind;
     readonly opensOn: string;
     readonly closesOn: string;
   };

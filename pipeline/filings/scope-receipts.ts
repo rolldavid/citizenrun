@@ -12,8 +12,15 @@
 //    matches both the receipt and obligation revision.
 // 3. When the reader revision bumps, unchanged bytes (304) MUST trigger a reparse of the stored
 //    body rather than silently closing the obligation.
-import { Hex64Schema, IsoInstantSchema, SlugSchema } from '@citizenrun/shared';
+import { Hex64Schema, IsoInstantSchema, SlugSchema, StateCodeSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import type { DataBucket } from '../lib/bucket.ts';
+
+/** Default reader revision when an adapter or caller does not specify one explicitly. */
+export const DEFAULT_READER_REVISION = 'reader-v1';
+
+const SCOPE_RECEIPTS_PREFIX = 'pipeline-state/filings/scope-receipts/';
+const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 
 const ShortText = (max: number) => z.string().min(1).max(max);
 
@@ -369,4 +376,118 @@ export function reconcileScopeReceipts(input: {
     open: open.sort((a, b) => byteOrder(a.key, b.key)),
     reparseRequired: reparseRequired.sort((a, b) => byteOrder(a.key, b.key)),
   };
+}
+
+/** Per-state scope receipts persisted for one filings run. */
+export const RunScopeReceiptsFileSchema = z.strictObject({
+  version: z.literal(1),
+  run_id: RunIdSchema,
+  state: StateCodeSchema,
+  updated_at: IsoInstantSchema,
+  receipts: z.array(ScopeReceiptSchema),
+});
+export type RunScopeReceiptsFile = z.infer<typeof RunScopeReceiptsFileSchema>;
+
+/** `pipeline-state/filings/scope-receipts/bodies/<source>.json`. */
+export function storedBodyKey(source: string): string {
+  return `${SCOPE_RECEIPTS_PREFIX}bodies/${SlugSchema.parse(source)}.json`;
+}
+
+/** `pipeline-state/filings/scope-receipts/runs/<runId>/<ST>.json`. */
+export function runScopeReceiptsKey(runId: string, state: string): string {
+  return `${SCOPE_RECEIPTS_PREFIX}runs/${RunIdSchema.parse(runId)}/${StateCodeSchema.parse(state)}.json`;
+}
+
+/** Builds a canonical 7-tuple scope obligation record for a filing source observation. */
+export function buildSourceScopeObligation(input: {
+  readonly state: string;
+  readonly source: string;
+  readonly jurisdictionKey?: string | null;
+  readonly expectedPublicationDay: string;
+  readonly track: string;
+  readonly revision?: string;
+}): ScopeObligationRecord {
+  const revision = input.revision ?? DEFAULT_READER_REVISION;
+  const authority =
+    input.jurisdictionKey ?? (input.state === 'US' ? 'federal:US' : `state:${input.state}`);
+  return ScopeObligationRecordSchema.parse({
+    source: input.source,
+    obligation: {
+      authority,
+      electionId: input.expectedPublicationDay,
+      office: 'all_filed_offices',
+      subdistrictOrPool: input.jurisdictionKey ?? 'statewide',
+      track: input.track,
+      term: 'regular',
+      revision,
+    },
+    requiredReaderRevision: revision,
+  });
+}
+
+/** Reads the last stored body record for `source`, or null when absent. */
+export async function readStoredBodyRecord(
+  bucket: DataBucket,
+  source: string,
+): Promise<StoredBodyRecord | null> {
+  return bucket.readIndexFile(storedBodyKey(source), StoredBodyRecordSchema);
+}
+
+/** Persists a stored body record for conditional 304 revision and scope validation. */
+export async function writeStoredBodyRecord(
+  bucket: DataBucket,
+  record: StoredBodyRecord,
+): Promise<void> {
+  await bucket.putJson(
+    storedBodyKey(record.source),
+    StoredBodyRecordSchema.parse(record),
+    StoredBodyRecordSchema,
+  );
+}
+
+/** Persists per-state scope receipts for one filings run. */
+export async function writeRunScopeReceipts(
+  bucket: DataBucket,
+  runId: string,
+  state: string,
+  receipts: readonly ScopeReceipt[],
+  updatedAt: string,
+): Promise<void> {
+  const file: RunScopeReceiptsFile = RunScopeReceiptsFileSchema.parse({
+    version: 1,
+    run_id: runId,
+    state,
+    updated_at: updatedAt,
+    receipts: [...receipts].sort(
+      (a, b) => byteOrder(a.source, b.source) || byteOrder(a.receiptId, b.receiptId),
+    ),
+  });
+  await bucket.putJson(runScopeReceiptsKey(runId, state), file, RunScopeReceiptsFileSchema);
+}
+
+/** Reads every persisted scope receipt across all states for `runId`. */
+export async function readRunScopeReceipts(
+  bucket: DataBucket,
+  runId: string,
+): Promise<ScopeReceipt[]> {
+  const validRunId = RunIdSchema.parse(runId);
+  const prefix = `${SCOPE_RECEIPTS_PREFIX}runs/${validRunId}/`;
+  const states: string[] = [];
+  for await (const info of bucket.list(prefix)) {
+    const match = /^([A-Z]{2})\.json$/.exec(info.key.slice(prefix.length));
+    if (match?.[1] !== undefined) states.push(match[1]);
+  }
+  const receipts: ScopeReceipt[] = [];
+  for (const state of states.sort(byteOrder)) {
+    const file = await bucket.readIndexFile(
+      runScopeReceiptsKey(validRunId, state),
+      RunScopeReceiptsFileSchema,
+    );
+    if (file !== null && file.run_id === validRunId) {
+      receipts.push(...file.receipts);
+    }
+  }
+  return receipts.sort(
+    (a, b) => byteOrder(a.source, b.source) || byteOrder(a.receiptId, b.receiptId),
+  );
 }

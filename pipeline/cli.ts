@@ -79,6 +79,7 @@ import {
   runFilings,
 } from './filings/run.ts';
 import { localOnlySources } from './filings/local-only.ts';
+import { reconcileFilingAuthorityCoverage } from './filings/coverage-reconcile.ts';
 import { openWindows } from './filings/windows.ts';
 import { runSpecialWatchChecks } from './filings/special-watch-runner.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
@@ -202,7 +203,10 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { rekeySharedExports } from './sources/state-results/rekey.ts';
+import { reconcileResultsRoutes } from './sources/state-results/route-audit.ts';
+import { listStageStates } from './stages/shared/stage-io.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
@@ -4737,6 +4741,31 @@ const opsReconcileCommand: Command = {
         await writeLateArrivalReport(ctx.bucket, report);
       }
     }
+    const [tableConfigs, snapshots, crawlRegistries, sources, recordedHostModes, stage2States] =
+      await Promise.all([
+        loadTableAdapterConfigs(),
+        loadSnapshotSources(),
+        loadCrawlRegistries(),
+        loadSources(),
+        readRecordedHostModes(ctx.bucket),
+        listStageStates(ctx, 's02-known'),
+      ]);
+    const filingRegistry = buildFilingRegistry(tableConfigs);
+    const electionAuthorities = crawlRegistries.entries
+      .filter((item) => item.category === 'election_authority')
+      .map((item) => item.entry);
+    const localOnly = localOnlySources(filingRegistry.adapters, sources, recordedHostModes);
+    const filingCoverage = reconcileFilingAuthorityCoverage({
+      adapters: filingRegistry.adapters,
+      snapshots,
+      electionAuthorities,
+      sources,
+      localOnly,
+    });
+    const resultsRoutes = reconcileResultsRoutes({
+      stage2States,
+      sourcesByState: STATE_RESULTS_SOURCES,
+    });
     ctx.log.info('ops.reconcile', {
       readbackPassed: readback?.passed ?? null,
       readbackEdition: readback?.loaded_edition ?? null,
@@ -4744,9 +4773,16 @@ const opsReconcileCommand: Command = {
       clockAlarmReasons: clockAlarm.reasons,
       lateScopes,
       lateSuperseded,
+      filingMissingElectionAuthorities: filingCoverage.missingElectionAuthorityStates,
+      filingUncoveredDirectStates: filingCoverage.uncoveredDirectAdapterJurisdictions,
+      filingUnscheduledHourlySources: filingCoverage.unscheduledHourlySources.map((g) => g.id),
+      resultsRobotsOnlyStates: resultsRoutes.robotsOnlyStates,
+      resultsTermsOnlyStates: resultsRoutes.termsOnlyStates,
+      resultsMissingRouteStates: resultsRoutes.missingRouteStates,
+      resultsMissingStage2States: resultsRoutes.missingStage2States,
     });
     console.log(
-      `ops_reconcile readback=${readback === null ? 'none' : readback.passed ? 'ok' : 'failed'} clock_alarm=${clockAlarm.ok ? 'ok' : clockAlarm.reasons.join(',')} late_scopes=${String(lateScopes)} superseded=${String(lateSuperseded)}`,
+      `ops_reconcile readback=${readback === null ? 'none' : readback.passed ? 'ok' : 'failed'} clock_alarm=${clockAlarm.ok ? 'ok' : clockAlarm.reasons.join(',')} late_scopes=${String(lateScopes)} superseded=${String(lateSuperseded)} filing_uncovered=${String(filingCoverage.uncoveredDirectAdapterJurisdictions.length)} results_robots_only=${resultsRoutes.robotsOnlyStates.join(',') || 'none'}`,
     );
     return 0;
   },
