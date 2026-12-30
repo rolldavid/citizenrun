@@ -241,8 +241,9 @@ special_districts:
         partisan:
           value: false
           source_url: https://www.kslegislature.gov/li/b2025_26/statute/024_000_0000_chapter/024_012_0000_article/024_012_0011_section/024_012_0011_k/
-          quote: Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).
+          quote: null
           citation: K.S.A. §§ 24-1211, 25-202
+          note: Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).
         powers: []
         pay: null
         pay_range: null
@@ -403,8 +404,9 @@ special_districts:
         partisan:
           value: false
           source_url: https://www.kslegislature.gov/li/b2025_26/statute/017_000_0000_chapter/017_013_0000_article/017_013_0031_section/017_013_0031_k/
-          quote: Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).
+          quote: null
           citation: K.S.A. §§ 17-1331, 25-202
+          note: Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).
         powers:
           - power: public-fund-investment
             relevance: 1
@@ -711,7 +713,12 @@ special_districts:
         term_limit_terms: null
         schedule: ks_district_conservation_meeting
         track_set: ks_district_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ksrevisor.gov/statutes/chapters/ch24/024_005_0006.html'
+          quote: null
+          citation: 'K.S.A. 24-409, 24-506; K.S.A. 25-202'
+          note: 'Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).'
         powers: []
         pay: null
         pay_range: null
@@ -796,7 +803,12 @@ special_districts:
         term_limit_terms: null
         schedule: ks_district_conservation_meeting
         track_set: ks_district_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ksrevisor.gov/statutes/chapters/ch19/019_027_0060.html'
+          quote: null
+          citation: 'K.S.A. 19-2760; K.S.A. 25-202'
+          note: 'Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).'
         powers: []
         pay: null
         pay_range: null
@@ -859,7 +871,12 @@ special_districts:
         term_limit_terms: null
         schedule: ks_district_conservation_meeting
         track_set: ks_district_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ksrevisor.gov/statutes/chapters/ch12/012_012_0039.html'
+          quote: null
+          citation: 'K.S.A. 12-1236 to 12-1241; K.S.A. 25-202'
+          note: 'Elected at the annual district meeting without political party nomination (party nomination under K.S.A. 25-202 applies only to national, state, county, and township offices).'
         powers: []
         pay: null
         pay_range: null

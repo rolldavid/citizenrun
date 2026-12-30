@@ -558,7 +558,12 @@ statewide:
       citation: '40 ILCS 5/16-165(a)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: null
+      citation: '40 ILCS 5/16-165(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -607,7 +612,12 @@ statewide:
       citation: '40 ILCS 5/16-165(b)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: null
+      citation: '40 ILCS 5/16-165(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -656,7 +666,12 @@ statewide:
       citation: '40 ILCS 5/15-159(e)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: null
+      citation: '40 ILCS 5/15-159(e)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -705,7 +720,12 @@ statewide:
       citation: '40 ILCS 5/15-159(e)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: null
+      citation: '40 ILCS 5/15-159(e)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -754,7 +774,12 @@ statewide:
       citation: '40 ILCS 5/14-134.1'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: null
+      citation: '40 ILCS 5/14-134.1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -803,7 +828,12 @@ statewide:
       citation: '40 ILCS 5/14-134.1'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: null
+      citation: '40 ILCS 5/14-134.1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -852,7 +882,12 @@ statewide:
       citation: '40 ILCS 5/7-174(d)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: null
+      citation: '40 ILCS 5/7-174(d)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -901,7 +936,12 @@ statewide:
       citation: '40 ILCS 5/7-174(d)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: null
+      citation: '40 ILCS 5/7-174(d)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -950,7 +990,12 @@ statewide:
       citation: '40 ILCS 5/2-127'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-127.htm'
+      quote: null
+      citation: '40 ILCS 5/2-127'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1000,7 +1045,12 @@ statewide:
     term_limit_terms: null
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+      quote: null
+      citation: '40 ILCS 5/22B-115(b)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1040,7 +1090,12 @@ statewide:
     term_limit_terms: null
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+      quote: null
+      citation: '40 ILCS 5/22B-115(b)(3)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1080,7 +1135,12 @@ statewide:
     term_limit_terms: null
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+      quote: null
+      citation: '40 ILCS 5/22C-115(b)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1120,7 +1180,12 @@ statewide:
     term_limit_terms: null
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+      quote: null
+      citation: '40 ILCS 5/22C-115(b)(3)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

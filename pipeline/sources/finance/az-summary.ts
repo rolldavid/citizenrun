@@ -10,26 +10,29 @@
 //   transfers are dropped; personal contact fields are never read, stored, or logged.
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import type { FinanceBalance } from '../finance.ts';
+import type { FinanceAdapter, FinanceBalance, FinanceEdition } from '../finance.ts';
 import {
   datedCashBalance,
+  ensureSummaryEdition,
   formatCandidateName,
   isTransferText,
   normaliseDistrictToken,
   oneSpace,
   parseIsoDate,
   parseMoneyCents,
+  readStoredSummaryBalances,
   resolveSummaryOffice,
   stringField,
   validElectionCycleYear,
   withholdNegative,
 } from './common.ts';
-import type { FinanceSummaryCounts, FinanceSummaryRow } from './types.ts';
+import type { FinanceSummaryCounts, FinanceSummaryRow, StoredSummaryPayload } from './types.ts';
 import { emptySummaryCounts } from './types.ts';
 import { postJsonText, sortSummaryRows } from './vendor-portal.ts';
 
 export const SOURCE_IDS = ['az-sos-cf'] as const;
 export const AZ_SUMMARY_SOURCE_ID = 'az-sos-cf';
+export const AZ_SUMMARY_DATASET = 'az-sos-cf-summary';
 export const AZ_SEARCH_PAGE = 'https://seethemoney.az.gov/Reporting/AdvancedSearch/';
 export const AZ_TABLE_BASE_URL = 'https://seethemoney.az.gov/Reporting/GetNEWTableData/';
 
@@ -269,3 +272,43 @@ export async function fetchAzSummaries(
   ctx.log.info('az_finance.summary', { ...counts });
   return rows;
 }
+
+async function fetchAzSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+  const currentYear = Number(ctx.today.slice(0, 4));
+  const summaries = await fetchAzSummaries(ctx, Math.max(2020, currentYear - 2), currentYear);
+  if (summaries === null) {
+    return null;
+  }
+  const balances = extractAzDatedBalances(summaries, ctx.today);
+  return {
+    sourceId: AZ_SUMMARY_SOURCE_ID,
+    state: 'AZ',
+    fetchedOn: ctx.today,
+    balances,
+    summaries,
+  };
+}
+
+export function ensureAzFinanceEdition(ctx: RunContext): Promise<FinanceEdition | null> {
+  return ensureSummaryEdition({
+    ctx,
+    dataset: AZ_SUMMARY_DATASET,
+    sourceUrl: AZ_SEARCH_PAGE,
+    freshDays: 1,
+    fetchPayload: () => fetchAzSummaryPayload(ctx),
+  });
+}
+
+export function createAzSosFinance(): FinanceAdapter {
+  return {
+    id: AZ_SUMMARY_SOURCE_ID,
+    state: 'AZ',
+    async *balances(ctx) {
+      const edition = await ensureAzFinanceEdition(ctx);
+      yield* readStoredSummaryBalances(ctx, edition);
+    },
+    async *registrations() {},
+  };
+}
+
+export const azSosFinance: FinanceAdapter = createAzSosFinance();

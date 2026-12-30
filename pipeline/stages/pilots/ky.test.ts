@@ -587,12 +587,16 @@ describe('Kentucky, the merged template', () => {
       ['2030-05-21', 'primary', 'republican', [['party_primary', '2029-11-07', '2030-01-11']]],
       ['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]],
     ]);
-    // A general-form city's two-year legislative body (partisan status is set per city by
-    // ordinance under KRS 83A.050(1)), in 2026 and 2028; the June deadline (KRS 83A.045(1)(b)).
+    // A general-form city's two-year legislative body (statutory partisan default under
+    // KRS 83A.045(1) unless nonpartisan ordinance adopted), in 2026 and 2028.
     expect(
       elections(capture('municipal'), JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'),
     ).toEqual([
+      ['2026-05-19', 'primary', 'democratic', [['party_primary', '2025-11-05', '2026-01-09']]],
+      ['2026-05-19', 'primary', 'republican', [['party_primary', '2025-11-05', '2026-01-09']]],
       ['2026-11-03', 'general', null, [['independent', '2025-11-05', '2026-06-02']]],
+      ['2028-05-16', 'primary', 'democratic', [['party_primary', '2027-11-03', '2028-01-07']]],
+      ['2028-05-16', 'primary', 'republican', [['party_primary', '2027-11-03', '2028-01-07']]],
       ['2028-11-07', 'general', null, [['independent', '2027-11-03', '2028-06-06']]],
     ]);
     // A judge on the nonpartisan ballot: the primary with no party, the write-in on the general.

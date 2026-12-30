@@ -229,10 +229,20 @@ describe('Florida municipal family', () => {
       ['st-petersburg-council', 4, 2],
       ['municipal-mayor', null, null],
     ]);
-    // Pay is each city's (set by its charter or ordinance); partisanship is not stated by a source
-    // read. The powers the statute pass quotes are asserted in its own block below.
+    // Pay is each city's (set by its charter or ordinance); Jacksonville consolidated city-county
+    // elections are unitary partisan elections, the other four named charters are nonpartisan, and
+    // the generic municipal-mayor entry holds partisan as null.
     for (const o of offices) {
-      expect([o.key, o.pay, o.partisan], o.key).toEqual([o.key, { local: true }, null]);
+      const expectedPartisan = o.key.startsWith('jacksonville-')
+        ? true
+        : o.key === 'municipal-mayor'
+          ? null
+          : false;
+      expect([o.key, o.pay, o.partisan?.value ?? null], o.key).toEqual([
+        o.key,
+        { local: true },
+        expectedPartisan,
+      ]);
     }
   });
 
@@ -287,7 +297,7 @@ describe('Florida municipal family', () => {
       ]),
     );
     const mayor = officesOf(run, JACKSONVILLE).find((o) => o.office_type_id === 'mayor');
-    expect([mayor?.term_years, mayor?.term_limit_terms, mayor?.partisan]).toEqual([4, 2, null]);
+    expect([mayor?.term_years, mayor?.term_limit_terms, mayor?.partisan]).toEqual([4, 2, true]);
   });
 
   it('Miami takes its mayor and five district commissioners', () => {

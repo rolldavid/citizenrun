@@ -179,7 +179,7 @@ describe('Oklahoma municipal family', () => {
 
   it('the cited city values reach the offices', () => {
     const okcWard = officeTitled(OKLAHOMA_CITY, 'Oklahoma City Council, Ward 3');
-    expect([okcWard?.term_years, okcWard?.body_size, okcWard?.partisan]).toEqual([4, 9, null]);
+    expect([okcWard?.term_years, okcWard?.body_size, okcWard?.partisan]).toEqual([4, 9, false]);
     const tulsaDistrict = officeTitled(TULSA, 'Tulsa city Council, District 5');
     expect([tulsaDistrict?.term_years, tulsaDistrict?.body_size, tulsaDistrict?.partisan]).toEqual([
       2,

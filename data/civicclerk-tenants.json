@@ -1,0 +1,3861 @@
+{
+  "schemaVersion": 1,
+  "tenants": [
+    {
+      "slug": "abbevillela",
+      "jurisdiction": "City of Abbeville",
+      "state": "LA",
+      "unitKind": "municipal",
+      "primaryBody": "Regular City Council",
+      "censusPid6": "208195"
+    },
+    {
+      "slug": "abingtonpa",
+      "jurisdiction": "Township of Abington",
+      "state": "PA",
+      "unitKind": "township",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "174627"
+    },
+    {
+      "slug": "adamscowa",
+      "jurisdiction": "Adams County",
+      "state": "WA",
+      "unitKind": "county",
+      "primaryBody": "Adams County Commissioners",
+      "censusPid6": "194179"
+    },
+    {
+      "slug": "adaok",
+      "jurisdiction": "City of Ada",
+      "state": "OK",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173561"
+    },
+    {
+      "slug": "aftonwy",
+      "jurisdiction": "Town of Afton",
+      "state": "WY",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "205727"
+    },
+    {
+      "slug": "albertvilleal",
+      "jurisdiction": "City of Albertville",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "160679"
+    },
+    {
+      "slug": "algonquinil",
+      "jurisdiction": "Village of Algonquin",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "102755"
+    },
+    {
+      "slug": "alpharettaga",
+      "jurisdiction": "City of Alpharetta",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council-Regular",
+      "censusPid6": "161874"
+    },
+    {
+      "slug": "alvintx",
+      "jurisdiction": "City of Alvin",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135094"
+    },
+    {
+      "slug": "amarillotx",
+      "jurisdiction": "City of Amarillo",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "Amarillo City Council",
+      "censusPid6": "194809"
+    },
+    {
+      "slug": "antigowi",
+      "jurisdiction": "City of Antigo",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "136557"
+    },
+    {
+      "slug": "arcolatx",
+      "jurisdiction": "City of Arcola",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176134"
+    },
+    {
+      "slug": "arlingtonheightsil",
+      "jurisdiction": "Village of Arlington Heights",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board of Trustees",
+      "censusPid6": "162229"
+    },
+    {
+      "slug": "arvadaco",
+      "jurisdiction": "City of Arvada",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161374"
+    },
+    {
+      "slug": "austellga",
+      "jurisdiction": "City of Austell",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "Regular Council",
+      "censusPid6": "184810"
+    },
+    {
+      "slug": "austinmn",
+      "jurisdiction": "City of Austin",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193555"
+    },
+    {
+      "slug": "aydennc",
+      "jurisdiction": "Town of Ayden",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Governing Board",
+      "censusPid6": "171261"
+    },
+    {
+      "slug": "bainbridgeislandwa",
+      "jurisdiction": "City of Bainbridge Island",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176847"
+    },
+    {
+      "slug": "baldwinparkca",
+      "jurisdiction": "City of Baldwin Park",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161164"
+    },
+    {
+      "slug": "bankscoga",
+      "jurisdiction": "Banks County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Banks County Board of Commissioners",
+      "censusPid6": "161730"
+    },
+    {
+      "slug": "baycitytx",
+      "jurisdiction": "City of Bay City",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176292"
+    },
+    {
+      "slug": "beachwoodoh",
+      "jurisdiction": "City of Beachwood",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172351"
+    },
+    {
+      "slug": "bellavistaar",
+      "jurisdiction": "City of Bella Vista",
+      "state": "AR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "220399"
+    },
+    {
+      "slug": "bemidjimn",
+      "jurisdiction": "City of Bemidji",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "190532"
+    },
+    {
+      "slug": "berkleymi",
+      "jurisdiction": "City of Berkley",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "166758"
+    },
+    {
+      "slug": "berryvilleva",
+      "jurisdiction": "Town of Berryville",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "136027"
+    },
+    {
+      "slug": "berthoudco",
+      "jurisdiction": "Town of Berthoud",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "123746"
+    },
+    {
+      "slug": "beverlyhillsmi",
+      "jurisdiction": "Village of Beverly Hills",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Council",
+      "censusPid6": "193494"
+    },
+    {
+      "slug": "biddefordme",
+      "jurisdiction": "City of Biddeford",
+      "state": "ME",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208202"
+    },
+    {
+      "slug": "bigspringtx",
+      "jurisdiction": "City of Big Spring",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176220"
+    },
+    {
+      "slug": "birminghammi",
+      "jurisdiction": "City of Birmingham",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Commission",
+      "censusPid6": "166759"
+    },
+    {
+      "slug": "blackmountainnc",
+      "jurisdiction": "Town of Black Mountain",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "171150"
+    },
+    {
+      "slug": "blainemn",
+      "jurisdiction": "City of Blaine",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council Workshop",
+      "censusPid6": "167389"
+    },
+    {
+      "slug": "bloomingtonil",
+      "jurisdiction": "City of Bloomington",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "124994"
+    },
+    {
+      "slug": "blufftonsc",
+      "jurisdiction": "Town of Bluffton",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "174885"
+    },
+    {
+      "slug": "bondurantia",
+      "jurisdiction": "City of Bondurant",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "104456"
+    },
+    {
+      "slug": "boonenc",
+      "jurisdiction": "Town of Boone",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "191056"
+    },
+    {
+      "slug": "boonvillemo",
+      "jurisdiction": "City of Boonville",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "129488"
+    },
+    {
+      "slug": "boroughofoceanportnj",
+      "jurisdiction": "Borough of Oceanport",
+      "state": "NJ",
+      "unitKind": "municipal",
+      "primaryBody": "Borough Council",
+      "censusPid6": "170202"
+    },
+    {
+      "slug": "brandonms",
+      "jurisdiction": "Town of Brandon",
+      "state": "MS",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen and Mayor",
+      "censusPid6": "129320"
+    },
+    {
+      "slug": "brecksvilleoh",
+      "jurisdiction": "City of Brecksville",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172354"
+    },
+    {
+      "slug": "brenhamtx",
+      "jurisdiction": "City of Brenham",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194813"
+    },
+    {
+      "slug": "brentwoodmd",
+      "jurisdiction": "Town of Brentwood",
+      "state": "MD",
+      "unitKind": "municipal",
+      "primaryBody": "Mayor & Town Council",
+      "censusPid6": "166407"
+    },
+    {
+      "slug": "bridgewaterma",
+      "jurisdiction": "Town of Bridgewater",
+      "state": "MA",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "166545"
+    },
+    {
+      "slug": "bristolct",
+      "jurisdiction": "City of Bristol",
+      "state": "CT",
+      "unitKind": "municipal",
+      "primaryBody": "Joint Meeting of the City Council and Board of Finance",
+      "censusPid6": "161440"
+    },
+    {
+      "slug": "brookhavenny",
+      "jurisdiction": "Town of Brookhaven",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "171023"
+    },
+    {
+      "slug": "brooklinema",
+      "jurisdiction": "Town of Brookline",
+      "state": "MA",
+      "unitKind": "township",
+      "primaryBody": "Select Board",
+      "censusPid6": "166534"
+    },
+    {
+      "slug": "brooklyncentermn",
+      "jurisdiction": "City of Brooklyn Center",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167483"
+    },
+    {
+      "slug": "brooklynct",
+      "jurisdiction": "Town of Brooklyn",
+      "state": "CT",
+      "unitKind": "township",
+      "primaryBody": "Board of Selectmen",
+      "censusPid6": "184679"
+    },
+    {
+      "slug": "brunswickconc",
+      "jurisdiction": "Brunswick County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "194502"
+    },
+    {
+      "slug": "buffalogroveil",
+      "jurisdiction": "Village of Buffalo Grove",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "207784"
+    },
+    {
+      "slug": "buffalony",
+      "jurisdiction": "City of Buffalo",
+      "state": "NY",
+      "unitKind": "municipal",
+      "primaryBody": "COMMON COUNCIL",
+      "censusPid6": "186634"
+    },
+    {
+      "slug": "buncombeconc",
+      "jurisdiction": "Buncombe County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "131677"
+    },
+    {
+      "slug": "burgawnc",
+      "jurisdiction": "Town of Burgaw",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "208982"
+    },
+    {
+      "slug": "burkeconc",
+      "jurisdiction": "Burke County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Pre-Agenda",
+      "censusPid6": "109978"
+    },
+    {
+      "slug": "burlingtonvt",
+      "jurisdiction": "City of Burlington",
+      "state": "VT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176546"
+    },
+    {
+      "slug": "burtonmi",
+      "jurisdiction": "City of Burton",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208292"
+    },
+    {
+      "slug": "buttecoca",
+      "jurisdiction": "Butte County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Butte County Board of Supervisors",
+      "censusPid6": "161096"
+    },
+    {
+      "slug": "buttsco",
+      "jurisdiction": "Butts County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "124402"
+    },
+    {
+      "slug": "byramms",
+      "jurisdiction": "City of Byram",
+      "state": "MS",
+      "unitKind": "municipal",
+      "primaryBody": "Mayor and Board of Aldermen",
+      "censusPid6": "223814"
+    },
+    {
+      "slug": "calhouncotx",
+      "jurisdiction": "Calhoun County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Commissioners Court",
+      "censusPid6": "175858"
+    },
+    {
+      "slug": "cantonchartertwpmi",
+      "jurisdiction": "Canton Charter Township",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "106600"
+    },
+    {
+      "slug": "cantonoh",
+      "jurisdiction": "City of Canton",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172618"
+    },
+    {
+      "slug": "capeelizabethme",
+      "jurisdiction": "Town of Cape Elizabeth",
+      "state": "ME",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "208210"
+    },
+    {
+      "slug": "careyid",
+      "jurisdiction": "City of Carey",
+      "state": "ID",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "162049"
+    },
+    {
+      "slug": "carlsbadnm",
+      "jurisdiction": "City of Carlsbad",
+      "state": "NM",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "170385"
+    },
+    {
+      "slug": "carmelbytheseaca",
+      "jurisdiction": "City of Carmel by the Sea",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "100699"
+    },
+    {
+      "slug": "carpinteriaca",
+      "jurisdiction": "City of Carpinteria",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "100741"
+    },
+    {
+      "slug": "carrollcoga",
+      "jurisdiction": "Carroll County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "204204"
+    },
+    {
+      "slug": "cascome",
+      "jurisdiction": "Town of Casco",
+      "state": "ME",
+      "unitKind": "township",
+      "primaryBody": "Selectboard",
+      "censusPid6": "204598"
+    },
+    {
+      "slug": "casscoin",
+      "jurisdiction": "Cass County",
+      "state": "IN",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "163422"
+    },
+    {
+      "slug": "casscomi",
+      "jurisdiction": "Cass County",
+      "state": "MI",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "166582"
+    },
+    {
+      "slug": "castlerockwa",
+      "jurisdiction": "City of Castle Rock",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136105"
+    },
+    {
+      "slug": "centervilleut",
+      "jurisdiction": "City of Centerville",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135814"
+    },
+    {
+      "slug": "chaffeecoco",
+      "jurisdiction": "Chaffee County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "211983"
+    },
+    {
+      "slug": "chardonoh",
+      "jurisdiction": "City of Chardon",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "191165"
+    },
+    {
+      "slug": "charlestonwv",
+      "jurisdiction": "City of Charleston",
+      "state": "WV",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176983"
+    },
+    {
+      "slug": "charlevoixmi",
+      "jurisdiction": "City of Charlevoix",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "166652"
+    },
+    {
+      "slug": "charlottesvilleva",
+      "jurisdiction": "City of Charlottesville",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194177"
+    },
+    {
+      "slug": "chaskamn",
+      "jurisdiction": "City of Chaska",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167417"
+    },
+    {
+      "slug": "chelanwa",
+      "jurisdiction": "City of Chelan",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136103"
+    },
+    {
+      "slug": "cheshirect",
+      "jurisdiction": "Town of Cheshire",
+      "state": "CT",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "161494"
+    },
+    {
+      "slug": "chesterfieldcova",
+      "jurisdiction": "Chesterfield County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "194525"
+    },
+    {
+      "slug": "chesterfieldmo",
+      "jurisdiction": "City of Chesterfield",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "202069"
+    },
+    {
+      "slug": "chippewacowi",
+      "jurisdiction": "Chippewa County",
+      "state": "WI",
+      "unitKind": "county",
+      "primaryBody": "County Board of Supervisors",
+      "censusPid6": "184231"
+    },
+    {
+      "slug": "citrusclerk",
+      "jurisdiction": "Citrus County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "211663"
+    },
+    {
+      "slug": "cityofneedlesca",
+      "jurisdiction": "City of Needles",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "123145"
+    },
+    {
+      "slug": "clallamcowa",
+      "jurisdiction": "Clallam County",
+      "state": "WA",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "176793"
+    },
+    {
+      "slug": "clarksvilletn",
+      "jurisdiction": "City of Clarksville",
+      "state": "TN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "184266"
+    },
+    {
+      "slug": "claytonca",
+      "jurisdiction": "City of Clayton",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183822"
+    },
+    {
+      "slug": "claytonnc",
+      "jurisdiction": "Town of Clayton",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "205072"
+    },
+    {
+      "slug": "cleelumwa",
+      "jurisdiction": "City of Cle Elum",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "Local Board of Trustees",
+      "censusPid6": "176848"
+    },
+    {
+      "slug": "clemsonsc",
+      "jurisdiction": "City of Clemson",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "112887"
+    },
+    {
+      "slug": "cliftonnj",
+      "jurisdiction": "City of Clifton",
+      "state": "NJ",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "225827"
+    },
+    {
+      "slug": "cliveia",
+      "jurisdiction": "City of Clive",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "164538"
+    },
+    {
+      "slug": "clovisca",
+      "jurisdiction": "City of Clovis",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "203966"
+    },
+    {
+      "slug": "collegeplacewa",
+      "jurisdiction": "Town of College Place",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176888"
+    },
+    {
+      "slug": "colliercofl",
+      "jurisdiction": "Collier County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "161549"
+    },
+    {
+      "slug": "colmaca",
+      "jurisdiction": "Town of Colma",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183845"
+    },
+    {
+      "slug": "columbiacoga",
+      "jurisdiction": "Columbia County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commission",
+      "censusPid6": "161741"
+    },
+    {
+      "slug": "columbiasc",
+      "jurisdiction": "City of Columbia",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "174959"
+    },
+    {
+      "slug": "colusacoca",
+      "jurisdiction": "Colusa County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "100617"
+    },
+    {
+      "slug": "cortlandil",
+      "jurisdiction": "Town of Cortland",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Town Board",
+      "censusPid6": "124903"
+    },
+    {
+      "slug": "cottagegrovemn",
+      "jurisdiction": "City of Cottage Grove",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167681"
+    },
+    {
+      "slug": "cowetacoga",
+      "jurisdiction": "Coweta County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "124405"
+    },
+    {
+      "slug": "crookcoor",
+      "jurisdiction": "Crook County",
+      "state": "OR",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "187138"
+    },
+    {
+      "slug": "crowleytx",
+      "jurisdiction": "City of Crowley",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176373"
+    },
+    {
+      "slug": "cumberlandmd",
+      "jurisdiction": "City of Cumberland",
+      "state": "MD",
+      "unitKind": "municipal",
+      "primaryBody": "Mayor and City Council - Regular",
+      "censusPid6": "193455"
+    },
+    {
+      "slug": "davenportia",
+      "jurisdiction": "City of Davenport",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208060"
+    },
+    {
+      "slug": "davidsonnc",
+      "jurisdiction": "Town of Davidson",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "131743"
+    },
+    {
+      "slug": "davieconc",
+      "jurisdiction": "Davie County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "109989"
+    },
+    {
+      "slug": "decatural",
+      "jurisdiction": "City of Decatur",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "160690"
+    },
+    {
+      "slug": "delnortecoca",
+      "jurisdiction": "Del Norte County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "193099"
+    },
+    {
+      "slug": "deltacoco",
+      "jurisdiction": "Delta County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "161311"
+    },
+    {
+      "slug": "denisontx",
+      "jurisdiction": "City of Denison",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176149"
+    },
+    {
+      "slug": "deperewi",
+      "jurisdiction": "City of de Pere",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "177089"
+    },
+    {
+      "slug": "dewittny",
+      "jurisdiction": "Town of de Witt",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "186686"
+    },
+    {
+      "slug": "diamondbarca",
+      "jurisdiction": "City of Diamond Bar",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161186"
+    },
+    {
+      "slug": "dinubaca",
+      "jurisdiction": "City of Dinuba",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161293"
+    },
+    {
+      "slug": "douglaswy",
+      "jurisdiction": "City of Douglas",
+      "state": "WY",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "177852"
+    },
+    {
+      "slug": "doverny",
+      "jurisdiction": "Town of Dover",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "186677"
+    },
+    {
+      "slug": "dubuqueia",
+      "jurisdiction": "City of Dubuque",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "184216"
+    },
+    {
+      "slug": "eaglemountainut",
+      "jurisdiction": "Town of Eagle Mountain",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209660"
+    },
+    {
+      "slug": "eaglepasstx",
+      "jurisdiction": "City of Eagle Pass",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209603"
+    },
+    {
+      "slug": "edinamn",
+      "jurisdiction": "City of Edina",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "128694"
+    },
+    {
+      "slug": "elcentroca",
+      "jurisdiction": "City of El Centro",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183824"
+    },
+    {
+      "slug": "elcerritoca",
+      "jurisdiction": "City of El Cerrito",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "100656"
+    },
+    {
+      "slug": "enfieldct",
+      "jurisdiction": "Town of Enfield",
+      "state": "CT",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "124049"
+    },
+    {
+      "slug": "essexvt",
+      "jurisdiction": "Town of Essex",
+      "state": "VT",
+      "unitKind": "township",
+      "primaryBody": "Selectboard",
+      "censusPid6": "176590"
+    },
+    {
+      "slug": "excelsiorspringsmo",
+      "jurisdiction": "City of Excelsior Springs",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193630"
+    },
+    {
+      "slug": "fairfieldoh",
+      "jurisdiction": "City of Fairfield",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172316"
+    },
+    {
+      "slug": "fairoaksranchtx",
+      "jurisdiction": "City of Fair Oaks Ranch",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "Municipal Development District Board of Directors",
+      "censusPid6": "176255"
+    },
+    {
+      "slug": "fairviewtx",
+      "jurisdiction": "Town of Fairview",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "176055"
+    },
+    {
+      "slug": "falmouthma",
+      "jurisdiction": "Town of Falmouth",
+      "state": "MA",
+      "unitKind": "township",
+      "primaryBody": "Select Board",
+      "censusPid6": "106081"
+    },
+    {
+      "slug": "faribaultmn",
+      "jurisdiction": "City of Faribault",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "204761"
+    },
+    {
+      "slug": "fayettecotn",
+      "jurisdiction": "Fayette County",
+      "state": "TN",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "113269"
+    },
+    {
+      "slug": "fayettevillear",
+      "jurisdiction": "City of Fayetteville",
+      "state": "AR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161076"
+    },
+    {
+      "slug": "festusmo",
+      "jurisdiction": "City of Festus",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "190677"
+    },
+    {
+      "slug": "fishersin",
+      "jurisdiction": "Town of Fishers",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "103799"
+    },
+    {
+      "slug": "fletchernc",
+      "jurisdiction": "Town of Fletcher",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "208969"
+    },
+    {
+      "slug": "flinttownshipmi",
+      "jurisdiction": "Flint Charter Township",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "184013"
+    },
+    {
+      "slug": "flossmooril",
+      "jurisdiction": "Village of Flossmoor",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "162243"
+    },
+    {
+      "slug": "folsomca",
+      "jurisdiction": "City of Folsom",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183840"
+    },
+    {
+      "slug": "forestgroveor",
+      "jurisdiction": "City of Forest Grove",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173707"
+    },
+    {
+      "slug": "fortcollinsco",
+      "jurisdiction": "City of Fort Collins",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "101409"
+    },
+    {
+      "slug": "fountainhillsaz",
+      "jurisdiction": "Town of Fountain Hills",
+      "state": "AZ",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "203930"
+    },
+    {
+      "slug": "foxchapelpa",
+      "jurisdiction": "Borough of Fox Chapel",
+      "state": "PA",
+      "unitKind": "municipal",
+      "primaryBody": "Borough Council",
+      "censusPid6": "173764"
+    },
+    {
+      "slug": "foxpointwi",
+      "jurisdiction": "Village of Fox Point",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "115085"
+    },
+    {
+      "slug": "franklinnh",
+      "jurisdiction": "City of Franklin",
+      "state": "NH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183890"
+    },
+    {
+      "slug": "frasermi",
+      "jurisdiction": "City of Fraser",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "166729"
+    },
+    {
+      "slug": "fredericksburgtx",
+      "jurisdiction": "City of Fredericksburg",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194819"
+    },
+    {
+      "slug": "freeborncomn",
+      "jurisdiction": "Freeborn County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "208444"
+    },
+    {
+      "slug": "fridleymn",
+      "jurisdiction": "City of Fridley",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167391"
+    },
+    {
+      "slug": "frontroyalva",
+      "jurisdiction": "Town of Front Royal",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "176773"
+    },
+    {
+      "slug": "gainesvillega",
+      "jurisdiction": "City of Gainesville",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "Mayor/Council",
+      "censusPid6": "124475"
+    },
+    {
+      "slug": "galvestontx",
+      "jurisdiction": "City of Galveston",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194821"
+    },
+    {
+      "slug": "genevany",
+      "jurisdiction": "City of Geneva",
+      "state": "NY",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "109553"
+    },
+    {
+      "slug": "georgetowncosc",
+      "jurisdiction": "Georgetown County",
+      "state": "SC",
+      "unitKind": "county",
+      "primaryBody": "County Council",
+      "censusPid6": "212105"
+    },
+    {
+      "slug": "germantownwi",
+      "jurisdiction": "Village of Germantown",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "177264"
+    },
+    {
+      "slug": "glendalewi",
+      "jurisdiction": "City of Glendale",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "177187"
+    },
+    {
+      "slug": "godleytx",
+      "jurisdiction": "City of Godley",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176239"
+    },
+    {
+      "slug": "gradycoga",
+      "jurisdiction": "Grady County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "204205"
+    },
+    {
+      "slug": "grandterraceca",
+      "jurisdiction": "City of Grand Terrace",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "100727"
+    },
+    {
+      "slug": "granvilleconc",
+      "jurisdiction": "Granville County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "212079"
+    },
+    {
+      "slug": "greeleyco",
+      "jurisdiction": "City of Greeley",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "207635"
+    },
+    {
+      "slug": "greenbaywi",
+      "jurisdiction": "City of Green Bay",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "177090"
+    },
+    {
+      "slug": "greencastlein",
+      "jurisdiction": "City of Greencastle",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "163652"
+    },
+    {
+      "slug": "greencountywi",
+      "jurisdiction": "Green County",
+      "state": "WI",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "194208"
+    },
+    {
+      "slug": "greenecoga",
+      "jurisdiction": "Greene County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "161754"
+    },
+    {
+      "slug": "greeneconc",
+      "jurisdiction": "Greene County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "171097"
+    },
+    {
+      "slug": "greenecova",
+      "jurisdiction": "Greene County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "176681"
+    },
+    {
+      "slug": "greenvillesc",
+      "jurisdiction": "City of Greenville",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209445"
+    },
+    {
+      "slug": "greenwoodvillageco",
+      "jurisdiction": "City of Greenwood Village",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161332"
+    },
+    {
+      "slug": "grinnellia",
+      "jurisdiction": "City of Grinnell",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193322"
+    },
+    {
+      "slug": "grossepointemi",
+      "jurisdiction": "City of Grosse Pointe Park",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "166821"
+    },
+    {
+      "slug": "grovecityoh",
+      "jurisdiction": "City of Grove",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "202328"
+    },
+    {
+      "slug": "gulfportms",
+      "jurisdiction": "City of Gulfport",
+      "state": "MS",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193614"
+    },
+    {
+      "slug": "halifaxconc",
+      "jurisdiction": "Halifax County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "109998"
+    },
+    {
+      "slug": "hamdenct",
+      "jurisdiction": "Town of Hamden",
+      "state": "CT",
+      "unitKind": "township",
+      "primaryBody": "Board of Education",
+      "censusPid6": "161496"
+    },
+    {
+      "slug": "hancockcoms",
+      "jurisdiction": "Hancock County",
+      "state": "MS",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "168568"
+    },
+    {
+      "slug": "hanfordca",
+      "jurisdiction": "City of Hanford",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183826"
+    },
+    {
+      "slug": "harrisburgnc",
+      "jurisdiction": "Town of Harrisburg",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "171156"
+    },
+    {
+      "slug": "harrisontownshipmi",
+      "jurisdiction": "Charter Township of Harrison",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "211747"
+    },
+    {
+      "slug": "harrisonvillemo",
+      "jurisdiction": "City of Harrisonville",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "168837"
+    },
+    {
+      "slug": "hebercityut",
+      "jurisdiction": "City of Heber",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209661"
+    },
+    {
+      "slug": "henrycoga",
+      "jurisdiction": "Henry County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "102141"
+    },
+    {
+      "slug": "herndonva",
+      "jurisdiction": "Town of Herndon",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "183685"
+    },
+    {
+      "slug": "herrinil",
+      "jurisdiction": "City of Herrin",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "102875"
+    },
+    {
+      "slug": "hibbingmn",
+      "jurisdiction": "City of Hibbing",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "Hibbing City Council",
+      "censusPid6": "167632"
+    },
+    {
+      "slug": "highlandparkil",
+      "jurisdiction": "City of Highland Park",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "124967"
+    },
+    {
+      "slug": "highlandscofl",
+      "jurisdiction": "Highlands County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners Regular",
+      "censusPid6": "194475"
+    },
+    {
+      "slug": "hillcitymn",
+      "jurisdiction": "City of Hill City",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167387"
+    },
+    {
+      "slug": "hiltonheadsc",
+      "jurisdiction": "Town of Hilton Head Island",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "174887"
+    },
+    {
+      "slug": "hoffmanestatesil",
+      "jurisdiction": "Village of Hoffman Estates",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board of Trustees",
+      "censusPid6": "162277"
+    },
+    {
+      "slug": "hollyspringsga",
+      "jurisdiction": "City of Holly Springs",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161832"
+    },
+    {
+      "slug": "howardcotx",
+      "jurisdiction": "Howard County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "175898"
+    },
+    {
+      "slug": "howey",
+      "jurisdiction": "Town of Howey-in-the-Hills",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "161644"
+    },
+    {
+      "slug": "huerfanoco",
+      "jurisdiction": "Huerfano County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "123710"
+    },
+    {
+      "slug": "hunterdonconj",
+      "jurisdiction": "Hunterdon County",
+      "state": "NJ",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "130807"
+    },
+    {
+      "slug": "huntersvillenc",
+      "jurisdiction": "Town of Huntersville",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Board",
+      "censusPid6": "171233"
+    },
+    {
+      "slug": "hutchinsoncotx",
+      "jurisdiction": "Hutchinson County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Commissioners Court",
+      "censusPid6": "175900"
+    },
+    {
+      "slug": "hyattsvillemd",
+      "jurisdiction": "City of Hyattsville",
+      "state": "MD",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "184209"
+    },
+    {
+      "slug": "imperialca",
+      "jurisdiction": "City of Imperial",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161155"
+    },
+    {
+      "slug": "independenceia",
+      "jurisdiction": "City of Independence",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "164307"
+    },
+    {
+      "slug": "independencemo",
+      "jurisdiction": "City of Independence",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "Council",
+      "censusPid6": "129515"
+    },
+    {
+      "slug": "independenceor",
+      "jurisdiction": "City of Independence",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173687"
+    },
+    {
+      "slug": "indianolaia",
+      "jurisdiction": "City of Indianola",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "192051"
+    },
+    {
+      "slug": "indianrivercofl",
+      "jurisdiction": "Indian River County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "207651"
+    },
+    {
+      "slug": "inglesidetx",
+      "jurisdiction": "City of Ingleside",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135268"
+    },
+    {
+      "slug": "inyococa",
+      "jurisdiction": "Inyo County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "100622"
+    },
+    {
+      "slug": "ioniami",
+      "jurisdiction": "City of Ionia",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "204658"
+    },
+    {
+      "slug": "irmosc",
+      "jurisdiction": "Town of Irmo",
+      "state": "SC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "174932"
+    },
+    {
+      "slug": "islamoradafl",
+      "jurisdiction": "Village of Islamorada",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Council",
+      "censusPid6": "189813"
+    },
+    {
+      "slug": "isleofwightcova",
+      "jurisdiction": "Isle of Wight County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "136010"
+    },
+    {
+      "slug": "jacksoncoga",
+      "jurisdiction": "Jackson County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "204206"
+    },
+    {
+      "slug": "jacksoncoil",
+      "jurisdiction": "Jackson County",
+      "state": "IL",
+      "unitKind": "county",
+      "primaryBody": "County Board",
+      "censusPid6": "162139"
+    },
+    {
+      "slug": "jacksonmi",
+      "jurisdiction": "City of Jackson",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208299"
+    },
+    {
+      "slug": "jacksonvilletx",
+      "jurisdiction": "City of Jacksonville",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "191601"
+    },
+    {
+      "slug": "jacksonwi",
+      "jurisdiction": "Village of Jackson",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "136599"
+    },
+    {
+      "slug": "jamescitycova",
+      "jurisdiction": "James City County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "202738"
+    },
+    {
+      "slug": "jodaviesscoil",
+      "jurisdiction": "Jo Daviess County",
+      "state": "IL",
+      "unitKind": "county",
+      "primaryBody": "County Board",
+      "censusPid6": "162141"
+    },
+    {
+      "slug": "johnstownco",
+      "jurisdiction": "Town of Johnstown",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "101435"
+    },
+    {
+      "slug": "junobeachfl",
+      "jurisdiction": "Town of Juno Beach",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "161684"
+    },
+    {
+      "slug": "kalamazoocomi",
+      "jurisdiction": "Kalamazoo County",
+      "state": "MI",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "128253"
+    },
+    {
+      "slug": "karnescotx",
+      "jurisdiction": "Karnes County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Commissioners Court",
+      "censusPid6": "175906"
+    },
+    {
+      "slug": "keegoharbormi",
+      "jurisdiction": "City of Keego Harbor",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106382"
+    },
+    {
+      "slug": "keizeror",
+      "jurisdiction": "City of Keizer",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "202433"
+    },
+    {
+      "slug": "kennewickwa",
+      "jurisdiction": "City of Kennewick",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council Special Session",
+      "censusPid6": "136101"
+    },
+    {
+      "slug": "kentcountymd",
+      "jurisdiction": "Kent County",
+      "state": "MD",
+      "unitKind": "county",
+      "primaryBody": "Local Drug and Alcohol Abuse Council",
+      "censusPid6": "208242"
+    },
+    {
+      "slug": "kentoh",
+      "jurisdiction": "City of Kent",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "132510"
+    },
+    {
+      "slug": "kerrvilletx",
+      "jurisdiction": "City of Kerrville",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "205464"
+    },
+    {
+      "slug": "kingslandga",
+      "jurisdiction": "City of Kingsland",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "124435"
+    },
+    {
+      "slug": "lakecharlesla",
+      "jurisdiction": "City of Lake Charles",
+      "state": "LA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "127813"
+    },
+    {
+      "slug": "lakecountyfl",
+      "jurisdiction": "Lake County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Lake County Schools",
+      "censusPid6": "161556"
+    },
+    {
+      "slug": "lakedallastx",
+      "jurisdiction": "Town of Lake Dallas",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "213115"
+    },
+    {
+      "slug": "lancastercosc",
+      "jurisdiction": "Lancaster County",
+      "state": "SC",
+      "unitKind": "county",
+      "primaryBody": "Lancaster County Council",
+      "censusPid6": "174861"
+    },
+    {
+      "slug": "landerwy",
+      "jurisdiction": "City of Lander",
+      "state": "WY",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136959"
+    },
+    {
+      "slug": "laplatamd",
+      "jurisdiction": "Town of Laplata",
+      "state": "MD",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "128034"
+    },
+    {
+      "slug": "larimercoco",
+      "jurisdiction": "Larimer County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "184122"
+    },
+    {
+      "slug": "laurelmt",
+      "jurisdiction": "City of Laurel",
+      "state": "MT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208682"
+    },
+    {
+      "slug": "laurinburgnc",
+      "jurisdiction": "City of Laurinburg",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "171290"
+    },
+    {
+      "slug": "lavistane",
+      "jurisdiction": "City of Lavista",
+      "state": "NE",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208724"
+    },
+    {
+      "slug": "leacountynm",
+      "jurisdiction": "Lea County",
+      "state": "NM",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "193756"
+    },
+    {
+      "slug": "lebanonmo",
+      "jurisdiction": "City of Lebanon",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "168952"
+    },
+    {
+      "slug": "lemooreca",
+      "jurisdiction": "City of Lemoore",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161160"
+    },
+    {
+      "slug": "lenoirnc",
+      "jurisdiction": "City of Lenoir",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "212215"
+    },
+    {
+      "slug": "libertytwpoh",
+      "jurisdiction": "Liberty Township",
+      "state": "OH",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "183974"
+    },
+    {
+      "slug": "limestonecotx",
+      "jurisdiction": "Limestone County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Limestone County Commissioners Court",
+      "censusPid6": "113505"
+    },
+    {
+      "slug": "lincolncosd",
+      "jurisdiction": "Lincoln County",
+      "state": "SD",
+      "unitKind": "county",
+      "primaryBody": "Board of Commission",
+      "censusPid6": "174996"
+    },
+    {
+      "slug": "lincolncowi",
+      "jurisdiction": "Lincoln County",
+      "state": "WI",
+      "unitKind": "county",
+      "primaryBody": "County Board",
+      "censusPid6": "177068"
+    },
+    {
+      "slug": "linncoia",
+      "jurisdiction": "Linn County",
+      "state": "IA",
+      "unitKind": "county",
+      "primaryBody": "Linn County Board of Supervisors",
+      "censusPid6": "164259"
+    },
+    {
+      "slug": "linolakesmn",
+      "jurisdiction": "City of Lino Lakes",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106744"
+    },
+    {
+      "slug": "lintonin",
+      "jurisdiction": "City of Linton",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "193256"
+    },
+    {
+      "slug": "lisbonme",
+      "jurisdiction": "Town of Lisbon",
+      "state": "ME",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "166170"
+    },
+    {
+      "slug": "losalamitosca",
+      "jurisdiction": "City of los Alamitos",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "211209"
+    },
+    {
+      "slug": "losaltosca",
+      "jurisdiction": "City of los Altos",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "100742"
+    },
+    {
+      "slug": "lovesparkil",
+      "jurisdiction": "City of Loves Park",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "162707"
+    },
+    {
+      "slug": "loxahatcheegrovesfl",
+      "jurisdiction": "Town of Loxahatchee Groves",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "219828"
+    },
+    {
+      "slug": "lumpkincoga",
+      "jurisdiction": "Lumpkin County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "102145"
+    },
+    {
+      "slug": "lynchburgva",
+      "jurisdiction": "City of Lynchburg",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "205577"
+    },
+    {
+      "slug": "lyndenwa",
+      "jurisdiction": "City of Lynden",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136136"
+    },
+    {
+      "slug": "maconbibbcoga",
+      "jurisdiction": "Macon-Bibb County",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "102163"
+    },
+    {
+      "slug": "madisonchartertwpmi",
+      "jurisdiction": "Madison Charter Township",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Township Board",
+      "censusPid6": "167108"
+    },
+    {
+      "slug": "maltail",
+      "jurisdiction": "Village of Malta",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "207790"
+    },
+    {
+      "slug": "mandannd",
+      "jurisdiction": "City of Mandan",
+      "state": "ND",
+      "unitKind": "municipal",
+      "primaryBody": "City Commission",
+      "censusPid6": "171426"
+    },
+    {
+      "slug": "manliusny",
+      "jurisdiction": "Town of Manlius",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "204999"
+    },
+    {
+      "slug": "marshalltownia",
+      "jurisdiction": "City of Marshalltown",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "184217"
+    },
+    {
+      "slug": "marshalltx",
+      "jurisdiction": "City of Marshall",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council Agenda & Packet",
+      "censusPid6": "176180"
+    },
+    {
+      "slug": "mcalesterok",
+      "jurisdiction": "City of McAlester",
+      "state": "OK",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173559"
+    },
+    {
+      "slug": "mcfarlandca",
+      "jurisdiction": "City of McFarland",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161156"
+    },
+    {
+      "slug": "mcfarlandwi",
+      "jurisdiction": "Village of McFarland",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "177120"
+    },
+    {
+      "slug": "mclendonchisholmtx",
+      "jurisdiction": "City of McLendon Chisholm",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176350"
+    },
+    {
+      "slug": "mclennancotx",
+      "jurisdiction": "McLennan County",
+      "state": "TX",
+      "unitKind": "county",
+      "primaryBody": "Special Meeting of Commissioners Court",
+      "censusPid6": "175919"
+    },
+    {
+      "slug": "medfordma",
+      "jurisdiction": "City of Medford",
+      "state": "MA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "185819"
+    },
+    {
+      "slug": "medorand",
+      "jurisdiction": "City of Medora",
+      "state": "ND",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "171352"
+    },
+    {
+      "slug": "mequonwi",
+      "jurisdiction": "City of Mequon",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "136569"
+    },
+    {
+      "slug": "mercerislandwa",
+      "jurisdiction": "City of Mercer Island",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136112"
+    },
+    {
+      "slug": "merrillwi",
+      "jurisdiction": "City of Merrill",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "177175"
+    },
+    {
+      "slug": "middlesexboronj",
+      "jurisdiction": "Borough of Middlesex",
+      "state": "NJ",
+      "unitKind": "municipal",
+      "primaryBody": "Borough Council",
+      "censusPid6": "170193"
+    },
+    {
+      "slug": "midlandtx",
+      "jurisdiction": "City of Midland",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194825"
+    },
+    {
+      "slug": "midwestcityok",
+      "jurisdiction": "City of Midwest City",
+      "state": "OK",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194958"
+    },
+    {
+      "slug": "mineolatx",
+      "jurisdiction": "City of Mineola",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "113742"
+    },
+    {
+      "slug": "minnehahacosd",
+      "jurisdiction": "Minnehaha County",
+      "state": "SD",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "175000"
+    },
+    {
+      "slug": "minneolafl",
+      "jurisdiction": "City of Minneola",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "213156"
+    },
+    {
+      "slug": "minturnco",
+      "jurisdiction": "Town of Minturn",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "161358"
+    },
+    {
+      "slug": "missoulacomt",
+      "jurisdiction": "Missoula County",
+      "state": "MT",
+      "unitKind": "county",
+      "primaryBody": "Community Council",
+      "censusPid6": "169422"
+    },
+    {
+      "slug": "mitchellsd",
+      "jurisdiction": "City of Mitchell",
+      "state": "SD",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "212778"
+    },
+    {
+      "slug": "mobileal",
+      "jurisdiction": "City of Mobile",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "160683"
+    },
+    {
+      "slug": "modoccoca",
+      "jurisdiction": "Modoc County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "161106"
+    },
+    {
+      "slug": "monococa",
+      "jurisdiction": "Mono County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "123086"
+    },
+    {
+      "slug": "monroenc",
+      "jurisdiction": "City of Monroe",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "211409"
+    },
+    {
+      "slug": "monroeny",
+      "jurisdiction": "Town of Monroe",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "131398"
+    },
+    {
+      "slug": "montereyparkca",
+      "jurisdiction": "City of Monterey Park",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "183828"
+    },
+    {
+      "slug": "montereytn",
+      "jurisdiction": "Town of Monterey",
+      "state": "TN",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Mayor and Alderman",
+      "censusPid6": "134912"
+    },
+    {
+      "slug": "moraineoh",
+      "jurisdiction": "City of Moraine",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194853"
+    },
+    {
+      "slug": "morganhillca",
+      "jurisdiction": "City of Morgan Hill",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161278"
+    },
+    {
+      "slug": "moscowid",
+      "jurisdiction": "City of Moscow",
+      "state": "ID",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "124670"
+    },
+    {
+      "slug": "moundsvillewv",
+      "jurisdiction": "City of Moundsville",
+      "state": "WV",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "177005"
+    },
+    {
+      "slug": "mounthorebwi",
+      "jurisdiction": "Village of Mount Horeb",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "177122"
+    },
+    {
+      "slug": "mtolivetwpnj",
+      "jurisdiction": "Township of Mount Olive",
+      "state": "NJ",
+      "unitKind": "township",
+      "primaryBody": "Township Council",
+      "censusPid6": "184045"
+    },
+    {
+      "slug": "mukwonagowi",
+      "jurisdiction": "Village of Mukwonago",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "115123"
+    },
+    {
+      "slug": "munsterin",
+      "jurisdiction": "Town of Munster",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "163588"
+    },
+    {
+      "slug": "murraycomn",
+      "jurisdiction": "Murray County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "167371"
+    },
+    {
+      "slug": "muscleshoalsal",
+      "jurisdiction": "City of Muscle Shoals",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "122519"
+    },
+    {
+      "slug": "nacogdochestx",
+      "jurisdiction": "City of Nacogdoches",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "205474"
+    },
+    {
+      "slug": "nagsheadnc",
+      "jurisdiction": "Town of Nags Head",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "110060"
+    },
+    {
+      "slug": "nashuanh",
+      "jurisdiction": "City of Nashua",
+      "state": "NH",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "108944"
+    },
+    {
+      "slug": "neoshomo",
+      "jurisdiction": "City of Neosho",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "169020"
+    },
+    {
+      "slug": "newberlinwi",
+      "jurisdiction": "City of New Berlin",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "188022"
+    },
+    {
+      "slug": "newbrightonmn",
+      "jurisdiction": "City of New Brighton",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106875"
+    },
+    {
+      "slug": "newcastlecode",
+      "jurisdiction": "New Castle County",
+      "state": "DE",
+      "unitKind": "county",
+      "primaryBody": "County Council",
+      "censusPid6": "101811"
+    },
+    {
+      "slug": "newhavenin",
+      "jurisdiction": "City of New Haven",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "103765"
+    },
+    {
+      "slug": "newmarketnh",
+      "jurisdiction": "Town of Newmarket",
+      "state": "NH",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "170078"
+    },
+    {
+      "slug": "newpraguemn",
+      "jurisdiction": "City of New Prague",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208502"
+    },
+    {
+      "slug": "newtonia",
+      "jurisdiction": "City of Newton",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "164445"
+    },
+    {
+      "slug": "norcrossga",
+      "jurisdiction": "City of Norcross",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "Mayor and City Council",
+      "censusPid6": "124472"
+    },
+    {
+      "slug": "northbendwa",
+      "jurisdiction": "City of North Bend",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209727"
+    },
+    {
+      "slug": "northbranchmn",
+      "jurisdiction": "City of North Branch",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "138599"
+    },
+    {
+      "slug": "northhempsteadny",
+      "jurisdiction": "Town of North Hempstead",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "131387"
+    },
+    {
+      "slug": "northlibertyiowa",
+      "jurisdiction": "City of North Liberty",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194912"
+    },
+    {
+      "slug": "northridgevilleoh",
+      "jurisdiction": "City of North Ridgeville",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193883"
+    },
+    {
+      "slug": "northwoodoh",
+      "jurisdiction": "City of Northwood",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172689"
+    },
+    {
+      "slug": "oakbrookil",
+      "jurisdiction": "Village of Oak Brook",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board of Trustees",
+      "censusPid6": "204277"
+    },
+    {
+      "slug": "oceanspringsms",
+      "jurisdiction": "City of Ocean Springs",
+      "state": "MS",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "193616"
+    },
+    {
+      "slug": "ogunquitme",
+      "jurisdiction": "Town of Ogunquit",
+      "state": "ME",
+      "unitKind": "township",
+      "primaryBody": "Select Board",
+      "censusPid6": "166360"
+    },
+    {
+      "slug": "olmosparktx",
+      "jurisdiction": "City of Olmos Park",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135086"
+    },
+    {
+      "slug": "ontariocony",
+      "jurisdiction": "Ontario County",
+      "state": "NY",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "131196"
+    },
+    {
+      "slug": "opelikaal",
+      "jurisdiction": "City of Opelika",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "160663"
+    },
+    {
+      "slug": "orangebeachal",
+      "jurisdiction": "City of Orange Beach",
+      "state": "AL",
+      "unitKind": "municipal",
+      "primaryBody": "Regular Council Meeting",
+      "censusPid6": "160550"
+    },
+    {
+      "slug": "oterocountynm",
+      "jurisdiction": "Otero County",
+      "state": "NM",
+      "unitKind": "county",
+      "primaryBody": "County Commission Regular",
+      "censusPid6": "131021"
+    },
+    {
+      "slug": "oxfordnc",
+      "jurisdiction": "City of Oxford",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "205068"
+    },
+    {
+      "slug": "oxfordoh",
+      "jurisdiction": "City of Oxford",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "172318"
+    },
+    {
+      "slug": "oxnardca",
+      "jurisdiction": "City of Oxnard",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161299"
+    },
+    {
+      "slug": "pagosaspringsco",
+      "jurisdiction": "Town of Pagosa Springs",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "207618"
+    },
+    {
+      "slug": "palmbeachfl",
+      "jurisdiction": "Town of Palm Beach",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "194911"
+    },
+    {
+      "slug": "palostwpil",
+      "jurisdiction": "Township of Palos",
+      "state": "IL",
+      "unitKind": "township",
+      "primaryBody": "Township Board",
+      "censusPid6": "194944"
+    },
+    {
+      "slug": "parkcityut",
+      "jurisdiction": "City of Park City",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135839"
+    },
+    {
+      "slug": "parkerco",
+      "jurisdiction": "Town of Parker",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "161356"
+    },
+    {
+      "slug": "pearlrivercoms",
+      "jurisdiction": "Pearl River County",
+      "state": "MS",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "168586"
+    },
+    {
+      "slug": "pekinil",
+      "jurisdiction": "City of Pekin",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "162651"
+    },
+    {
+      "slug": "penderconc",
+      "jurisdiction": "Pender County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "171110"
+    },
+    {
+      "slug": "peoriail",
+      "jurisdiction": "City of Peoria",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193205"
+    },
+    {
+      "slug": "pewaukeewi",
+      "jurisdiction": "City of Pewaukee",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "140778"
+    },
+    {
+      "slug": "pickenscosc",
+      "jurisdiction": "Pickens County",
+      "state": "SC",
+      "unitKind": "county",
+      "primaryBody": "Pickens County Council",
+      "censusPid6": "174865"
+    },
+    {
+      "slug": "pinehurstnc",
+      "jurisdiction": "Village of Pinehurst",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Village Council Regular",
+      "censusPid6": "171242"
+    },
+    {
+      "slug": "plainfieldchartertwpmi",
+      "jurisdiction": "Plainfield Charter Township",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "167081"
+    },
+    {
+      "slug": "plumascoca",
+      "jurisdiction": "Plumas County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "183754"
+    },
+    {
+      "slug": "plymouthmn",
+      "jurisdiction": "City of Plymouth",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208477"
+    },
+    {
+      "slug": "portchesterny",
+      "jurisdiction": "Village of Port Chester",
+      "state": "NY",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "194797"
+    },
+    {
+      "slug": "portlandtn",
+      "jurisdiction": "City of Portland",
+      "state": "TN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "113376"
+    },
+    {
+      "slug": "portorchardwa",
+      "jurisdiction": "City of Port Orchard",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council - RM",
+      "censusPid6": "176846"
+    },
+    {
+      "slug": "pottawatomiecook",
+      "jurisdiction": "Pottawatomie County",
+      "state": "OK",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "173349"
+    },
+    {
+      "slug": "poughkeepsieny",
+      "jurisdiction": "City of Poughkeepsie",
+      "state": "NY",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "212071"
+    },
+    {
+      "slug": "prairievillageks",
+      "jurisdiction": "City of Prairie Village",
+      "state": "KS",
+      "unitKind": "municipal",
+      "primaryBody": "Arts Council",
+      "censusPid6": "208110"
+    },
+    {
+      "slug": "prescottaz",
+      "jurisdiction": "City of Prescott",
+      "state": "AZ",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "189586"
+    },
+    {
+      "slug": "prospectheightsil",
+      "jurisdiction": "City of Prospect Heights",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "162279"
+    },
+    {
+      "slug": "prosserwa",
+      "jurisdiction": "City of Prosser",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "114612"
+    },
+    {
+      "slug": "pueblococo",
+      "jurisdiction": "Pueblo County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "161320"
+    },
+    {
+      "slug": "ramapony",
+      "jurisdiction": "Town of Ramapo",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "109689"
+    },
+    {
+      "slug": "ranchocordovaca",
+      "jurisdiction": "City of Rancho Cordova",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "213624"
+    },
+    {
+      "slug": "raymoremo",
+      "jurisdiction": "City of Raymore",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "168838"
+    },
+    {
+      "slug": "redbanknj",
+      "jurisdiction": "Borough of Red Bank",
+      "state": "NJ",
+      "unitKind": "municipal",
+      "primaryBody": "Municipal Council",
+      "censusPid6": "170203"
+    },
+    {
+      "slug": "redmondor",
+      "jurisdiction": "City of Redmond",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173644"
+    },
+    {
+      "slug": "redwingmn",
+      "jurisdiction": "City of Red Wing",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "193549"
+    },
+    {
+      "slug": "ricecountymn",
+      "jurisdiction": "Rice County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "167377"
+    },
+    {
+      "slug": "richfieldmn",
+      "jurisdiction": "City of Richfield",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167491"
+    },
+    {
+      "slug": "richwoodtx",
+      "jurisdiction": "City of Richwood",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176002"
+    },
+    {
+      "slug": "ridgefieldwa",
+      "jurisdiction": "City of Ridgefield",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209720"
+    },
+    {
+      "slug": "rileycoks",
+      "jurisdiction": "Riley County",
+      "state": "KS",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "164655"
+    },
+    {
+      "slug": "roanokeva",
+      "jurisdiction": "City of Roanoke",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176787"
+    },
+    {
+      "slug": "robbinsdalemn",
+      "jurisdiction": "City of Robbinsdale",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194663"
+    },
+    {
+      "slug": "rockawaybeachor",
+      "jurisdiction": "City of Rockaway Beach",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "211430"
+    },
+    {
+      "slug": "rockporttx",
+      "jurisdiction": "City of Rockport",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194122"
+    },
+    {
+      "slug": "rolesvillenc",
+      "jurisdiction": "Town of Rolesville",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "131777"
+    },
+    {
+      "slug": "rollinghillsca",
+      "jurisdiction": "City of Rolling Hills",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "211217"
+    },
+    {
+      "slug": "romulusmi",
+      "jurisdiction": "City of Romulus",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106428"
+    },
+    {
+      "slug": "rosevilleca",
+      "jurisdiction": "City of Roseville",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "123137"
+    },
+    {
+      "slug": "rowancountync",
+      "jurisdiction": "Rowan County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "171112"
+    },
+    {
+      "slug": "rowletttx",
+      "jurisdiction": "City of Rowlett",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176081"
+    },
+    {
+      "slug": "sachsetx",
+      "jurisdiction": "City of Sachse",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "113584"
+    },
+    {
+      "slug": "saginawmi",
+      "jurisdiction": "City of Saginaw",
+      "state": "MI",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106395"
+    },
+    {
+      "slug": "saintfrancismn",
+      "jurisdiction": "City of St. Francis",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "128650"
+    },
+    {
+      "slug": "salemma",
+      "jurisdiction": "City of Salem",
+      "state": "MA",
+      "unitKind": "municipal",
+      "primaryBody": "Salem City Council",
+      "censusPid6": "166444"
+    },
+    {
+      "slug": "sanangelotx",
+      "jurisdiction": "City of San Angelo",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135285"
+    },
+    {
+      "slug": "sanjuancowa",
+      "jurisdiction": "San Juan County",
+      "state": "WA",
+      "unitKind": "county",
+      "primaryBody": "County Council",
+      "censusPid6": "176802"
+    },
+    {
+      "slug": "sanjuantx",
+      "jurisdiction": "City of San Juan",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176200"
+    },
+    {
+      "slug": "sanramonca",
+      "jurisdiction": "City of San Ramon",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161138"
+    },
+    {
+      "slug": "santacruzcoaz",
+      "jurisdiction": "Santa Cruz County",
+      "state": "AZ",
+      "unitKind": "county",
+      "primaryBody": "Regular Meeting of the Board of Supervisors",
+      "censusPid6": "122740"
+    },
+    {
+      "slug": "sccwi",
+      "jurisdiction": "St. Croix County",
+      "state": "WI",
+      "unitKind": "county",
+      "primaryBody": "County Board of Supervisors",
+      "censusPid6": "191830"
+    },
+    {
+      "slug": "scottcomn",
+      "jurisdiction": "Scott County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "County Board",
+      "censusPid6": "167378"
+    },
+    {
+      "slug": "scottcoms",
+      "jurisdiction": "Scott County",
+      "state": "MS",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "129271"
+    },
+    {
+      "slug": "scottsbluffne",
+      "jurisdiction": "City of Scottsbluff",
+      "state": "NE",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208729"
+    },
+    {
+      "slug": "sedrowoolleywa",
+      "jurisdiction": "City of Sedro Woolley",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "202759"
+    },
+    {
+      "slug": "seminolefl",
+      "jurisdiction": "City of Seminole",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161696"
+    },
+    {
+      "slug": "shadyshorestx",
+      "jurisdiction": "Town of Shady Shores",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194131"
+    },
+    {
+      "slug": "shawneeok",
+      "jurisdiction": "City of Shawnee",
+      "state": "OK",
+      "unitKind": "municipal",
+      "primaryBody": "City Commission",
+      "censusPid6": "133035"
+    },
+    {
+      "slug": "shelbytwpmi",
+      "jurisdiction": "Charter Township of Shelby",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "212654"
+    },
+    {
+      "slug": "shorewoodmn",
+      "jurisdiction": "City of Shorewood",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "190538"
+    },
+    {
+      "slug": "sibleycomn",
+      "jurisdiction": "Sibley County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "167379"
+    },
+    {
+      "slug": "smithfieldtwpva",
+      "jurisdiction": "Town of Smithfield",
+      "state": "VA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "212198"
+    },
+    {
+      "slug": "smithfieldut",
+      "jurisdiction": "City of Smithfield",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "114288"
+    },
+    {
+      "slug": "smithtownny",
+      "jurisdiction": "Town of Smithtown",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "171026"
+    },
+    {
+      "slug": "smyrnatn",
+      "jurisdiction": "Town of Smyrna",
+      "state": "TN",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "211260"
+    },
+    {
+      "slug": "snoqualmiewa",
+      "jurisdiction": "City of Snoqualmie",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council Roundtable",
+      "censusPid6": "114630"
+    },
+    {
+      "slug": "southelmonteca",
+      "jurisdiction": "City of South El Monte",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council and Successor Agency to the South El Monte Improvement District",
+      "censusPid6": "189638"
+    },
+    {
+      "slug": "southernpinesnc",
+      "jurisdiction": "Town of Southern Pines",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "171241"
+    },
+    {
+      "slug": "southkingstownri",
+      "jurisdiction": "Town of South Kingstown",
+      "state": "RI",
+      "unitKind": "township",
+      "primaryBody": "Town Council",
+      "censusPid6": "174845"
+    },
+    {
+      "slug": "southportnc",
+      "jurisdiction": "City of Southport",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "171140"
+    },
+    {
+      "slug": "southstpaulmn",
+      "jurisdiction": "City of South St. Paul",
+      "state": "MN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "167453"
+    },
+    {
+      "slug": "spearfishsd",
+      "jurisdiction": "City of Spearfish",
+      "state": "SD",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "175079"
+    },
+    {
+      "slug": "spokanecowa",
+      "jurisdiction": "Spokane County",
+      "state": "WA",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "176804"
+    },
+    {
+      "slug": "springfieldma",
+      "jurisdiction": "City of Springfield",
+      "state": "MA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "106061"
+    },
+    {
+      "slug": "springfieldmo",
+      "jurisdiction": "City of Springfield",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "168896"
+    },
+    {
+      "slug": "springvalleytx",
+      "jurisdiction": "Village of Spring Valley",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "135179"
+    },
+    {
+      "slug": "stanlyconc",
+      "jurisdiction": "Stanly County",
+      "state": "NC",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "171115"
+    },
+    {
+      "slug": "stanwoodwa",
+      "jurisdiction": "City of Stanwood",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "136131"
+    },
+    {
+      "slug": "starkvillems",
+      "jurisdiction": "City of Starkville",
+      "state": "MS",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "184184"
+    },
+    {
+      "slug": "stclaircomi",
+      "jurisdiction": "St. Clair County",
+      "state": "MI",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "208281"
+    },
+    {
+      "slug": "stevensonwa",
+      "jurisdiction": "City of Stevenson",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194192"
+    },
+    {
+      "slug": "stjosephmo",
+      "jurisdiction": "City of St. Joseph",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "212058"
+    },
+    {
+      "slug": "stluciecofl",
+      "jurisdiction": "St. Lucie County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "101904"
+    },
+    {
+      "slug": "stpetersmo",
+      "jurisdiction": "City of St. Peters",
+      "state": "MO",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Aldermen",
+      "censusPid6": "194619"
+    },
+    {
+      "slug": "sugarlandtx",
+      "jurisdiction": "City of Sugar Land",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176132"
+    },
+    {
+      "slug": "sumterclerkfl",
+      "jurisdiction": "Sumter County",
+      "state": "FL",
+      "unitKind": "county",
+      "primaryBody": "Board of Sumter County Commissioners",
+      "censusPid6": "101913"
+    },
+    {
+      "slug": "sweethomeor",
+      "jurisdiction": "City of Sweet Home",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173672"
+    },
+    {
+      "slug": "tahlequahok",
+      "jurisdiction": "City of Tahlequah",
+      "state": "OK",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209154"
+    },
+    {
+      "slug": "taosskivalleynm",
+      "jurisdiction": "Village of Taos Ski Valley",
+      "state": "NM",
+      "unitKind": "municipal",
+      "primaryBody": "Village Council",
+      "censusPid6": "170409"
+    },
+    {
+      "slug": "tarponspringsfl",
+      "jurisdiction": "City of Tarpon Springs",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "194762"
+    },
+    {
+      "slug": "tellercoco",
+      "jurisdiction": "Teller County",
+      "state": "CO",
+      "unitKind": "county",
+      "primaryBody": "Board of County Commissioners",
+      "censusPid6": "184123"
+    },
+    {
+      "slug": "texarkanatx",
+      "jurisdiction": "City of Texarkana",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209545"
+    },
+    {
+      "slug": "thiensvillewi",
+      "jurisdiction": "Village of Thiensville",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "177206"
+    },
+    {
+      "slug": "titusvillefl",
+      "jurisdiction": "City of Titusville",
+      "state": "FL",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161580"
+    },
+    {
+      "slug": "toledoor",
+      "jurisdiction": "City of Toledo",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "184240"
+    },
+    {
+      "slug": "tollesonaz",
+      "jurisdiction": "City of Tolleson",
+      "state": "AZ",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "213143"
+    },
+    {
+      "slug": "tosvco",
+      "jurisdiction": "Town of Snowmass Village",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "207634"
+    },
+    {
+      "slug": "townofcanandaiguany",
+      "jurisdiction": "Town of Canandaigua",
+      "state": "NY",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "109675"
+    },
+    {
+      "slug": "trinitycoca",
+      "jurisdiction": "Trinity County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "161119"
+    },
+    {
+      "slug": "tuolumnecoca",
+      "jurisdiction": "Tuolumne County",
+      "state": "CA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "184432"
+    },
+    {
+      "slug": "turlockca",
+      "jurisdiction": "City of Turlock",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161290"
+    },
+    {
+      "slug": "tyronega",
+      "jurisdiction": "Town of Tyrone",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "102192"
+    },
+    {
+      "slug": "upperarlingtonoh",
+      "jurisdiction": "City of Upper Arlington",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194847"
+    },
+    {
+      "slug": "vancouverwa",
+      "jurisdiction": "City of Vancouver",
+      "state": "WA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176816"
+    },
+    {
+      "slug": "vanmeteria",
+      "jurisdiction": "City of Van Meter",
+      "state": "IA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "208005"
+    },
+    {
+      "slug": "venustx",
+      "jurisdiction": "Town of Venus",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176242"
+    },
+    {
+      "slug": "villaparkil",
+      "jurisdiction": "Village of Villa Park",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board of Trustees",
+      "censusPid6": "189920"
+    },
+    {
+      "slug": "villaricaga",
+      "jurisdiction": "City of Villa Rica",
+      "state": "GA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161824"
+    },
+    {
+      "slug": "vineyardut",
+      "jurisdiction": "Town of Vineyard",
+      "state": "UT",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176519"
+    },
+    {
+      "slug": "walkercoga",
+      "jurisdiction": "Walker County",
+      "state": "GA",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "207701"
+    },
+    {
+      "slug": "warrencountyva",
+      "jurisdiction": "Warren County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "176703"
+    },
+    {
+      "slug": "wasatchcout",
+      "jurisdiction": "Wasatch County",
+      "state": "UT",
+      "unitKind": "county",
+      "primaryBody": "County Council",
+      "censusPid6": "114282"
+    },
+    {
+      "slug": "washingtonmi",
+      "jurisdiction": "Charter Township of Washington",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "128476"
+    },
+    {
+      "slug": "washtenawcomi",
+      "jurisdiction": "Washtenaw County",
+      "state": "MI",
+      "unitKind": "county",
+      "primaryBody": "Board of Commissioners",
+      "censusPid6": "166614"
+    },
+    {
+      "slug": "wataugatx",
+      "jurisdiction": "City of Watauga",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194833"
+    },
+    {
+      "slug": "watertownma",
+      "jurisdiction": "City of Watertown",
+      "state": "MA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194919"
+    },
+    {
+      "slug": "wausauwi",
+      "jurisdiction": "City of Wausau",
+      "state": "WI",
+      "unitKind": "municipal",
+      "primaryBody": "Common Council",
+      "censusPid6": "177181"
+    },
+    {
+      "slug": "wauseonoh",
+      "jurisdiction": "City of Wauseon",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "132437"
+    },
+    {
+      "slug": "waxhawnc",
+      "jurisdiction": "Town of Waxhaw",
+      "state": "NC",
+      "unitKind": "municipal",
+      "primaryBody": "Waxhaw Board of Commissioners",
+      "censusPid6": "205086"
+    },
+    {
+      "slug": "wbtownshipmi",
+      "jurisdiction": "Charter Township of West Bloomfield",
+      "state": "MI",
+      "unitKind": "township",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "167217"
+    },
+    {
+      "slug": "wellingtonco",
+      "jurisdiction": "Town of Wellington",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "161386"
+    },
+    {
+      "slug": "wesleyhillsny",
+      "jurisdiction": "Village of Wesley Hills",
+      "state": "NY",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "131277"
+    },
+    {
+      "slug": "westchesterpa",
+      "jurisdiction": "Borough of West Chester",
+      "state": "PA",
+      "unitKind": "municipal",
+      "primaryBody": "Borough Council",
+      "censusPid6": "194885"
+    },
+    {
+      "slug": "westernspringsil",
+      "jurisdiction": "Village of Western Springs",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Board of Trustees",
+      "censusPid6": "162268"
+    },
+    {
+      "slug": "westfieldin",
+      "jurisdiction": "City of Westfield",
+      "state": "IN",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "204413"
+    },
+    {
+      "slug": "westlaketx",
+      "jurisdiction": "Town of Westlake",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council/Board of Trustees",
+      "censusPid6": "194132"
+    },
+    {
+      "slug": "westmontil",
+      "jurisdiction": "Village of Westmont",
+      "state": "IL",
+      "unitKind": "municipal",
+      "primaryBody": "Village Board",
+      "censusPid6": "162301"
+    },
+    {
+      "slug": "whitebeartwpmn",
+      "jurisdiction": "Township of White Bear",
+      "state": "MN",
+      "unitKind": "township",
+      "primaryBody": "Town Board",
+      "censusPid6": "168316"
+    },
+    {
+      "slug": "whitehalloh",
+      "jurisdiction": "City of Whitehall",
+      "state": "OH",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209054"
+    },
+    {
+      "slug": "wilsonvilleor",
+      "jurisdiction": "City of Wilsonville",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173633"
+    },
+    {
+      "slug": "wimberleytx",
+      "jurisdiction": "Village of Wimberley",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "194901"
+    },
+    {
+      "slug": "windsorco",
+      "jurisdiction": "Town of Windsor",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "Town Board",
+      "censusPid6": "161433"
+    },
+    {
+      "slug": "winnebagocowi",
+      "jurisdiction": "Winnebago County",
+      "state": "WI",
+      "unitKind": "county",
+      "primaryBody": "County Board of Supervisors",
+      "censusPid6": "177079"
+    },
+    {
+      "slug": "wintersca",
+      "jurisdiction": "City of Winters",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "161304"
+    },
+    {
+      "slug": "wolfforthtx",
+      "jurisdiction": "City of Wolfforth",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "176276"
+    },
+    {
+      "slug": "woodburynj",
+      "jurisdiction": "City of Woodbury",
+      "state": "NJ",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "130838"
+    },
+    {
+      "slug": "woodcreektx",
+      "jurisdiction": "City of Woodcreek",
+      "state": "TX",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "209586"
+    },
+    {
+      "slug": "woodlandparkco",
+      "jurisdiction": "City of Woodland Park",
+      "state": "CO",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "201505"
+    },
+    {
+      "slug": "wrightcountymn",
+      "jurisdiction": "Wright County",
+      "state": "MN",
+      "unitKind": "county",
+      "primaryBody": "County Board",
+      "censusPid6": "106740"
+    },
+    {
+      "slug": "wycokck",
+      "jurisdiction": "Unified Government of Wyandotte County and Kansas City",
+      "state": "KS",
+      "unitKind": "municipal",
+      "primaryBody": "Full Commission",
+      "censusPid6": "164911"
+    },
+    {
+      "slug": "yachatsor",
+      "jurisdiction": "City of Yachats",
+      "state": "OR",
+      "unitKind": "municipal",
+      "primaryBody": "City Council",
+      "censusPid6": "173668"
+    },
+    {
+      "slug": "yorkcosc",
+      "jurisdiction": "York County",
+      "state": "SC",
+      "unitKind": "county",
+      "primaryBody": "County Council",
+      "censusPid6": "134417"
+    },
+    {
+      "slug": "yorkcova",
+      "jurisdiction": "York County",
+      "state": "VA",
+      "unitKind": "county",
+      "primaryBody": "Board of Supervisors",
+      "censusPid6": "136019"
+    },
+    {
+      "slug": "yuccavalleyca",
+      "jurisdiction": "City of Yucca Valley",
+      "state": "CA",
+      "unitKind": "municipal",
+      "primaryBody": "Town Council",
+      "censusPid6": "161249"
+    }
+  ]
+}

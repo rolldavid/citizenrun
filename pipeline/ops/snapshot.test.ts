@@ -161,7 +161,7 @@ describe('the ops snapshot', () => {
     const byId = new Map(dispositions.map((row) => [row.id, row]));
 
     // Explicitly verify all 6 unscheduled hourly entries.
-    for (const manualId of ['tx-sos', 'tx-2027-05-01', 'nh-sos', 'tn-sos']) {
+    for (const manualId of ['tx-sos', 'tx-2027-05-01', 'nh-sos', 'tn-sos', 'in-sos']) {
       expect(byId.get(manualId), manualId).toMatchObject({
         id: manualId,
         cadence: 'hourly_in_filing_window',
@@ -174,13 +174,6 @@ describe('the ops snapshot', () => {
       cadence: 'hourly_in_filing_window',
       category: 'delegated_to_parent',
       parent_source_id: 'co-sos',
-      automated_fetch_allowed: false,
-    });
-    expect(byId.get('in-sos')).toMatchObject({
-      id: 'in-sos',
-      cadence: 'hourly_in_filing_window',
-      category: 'missing_route',
-      restricted: true,
       automated_fetch_allowed: false,
     });
 

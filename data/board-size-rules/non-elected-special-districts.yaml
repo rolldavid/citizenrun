@@ -1330,7 +1330,7 @@ removals:
     office_type_id: special-district-other
     reason: appointed_not_elected
     proof_strength: law_or_register
-    citation: '70 ILCS 1860 (America''s Central Port)'
+    citation: "70 ILCS 1860 (America's Central Port)"
     source_url: 'https://www.ilga.gov/Legislation/ILCS/Articles?ActID=951&ChapterID=15&Print=True'
   - state: IL
     unit_key: 'census:103437'

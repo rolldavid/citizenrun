@@ -20045,7 +20045,12 @@ special_districts:
           citation: N.C.G.S. 130A-50(e)
         schedule: nc_sanitary_district
         track_set: nc_municipal
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html'
+          quote: null
+          citation: 'N.C.G.S. § 130A-50(b1)'
+          note: 'Sanitary district board members are elected on a nonpartisan basis.'
         powers: []
         pay: null
         pay_range: null
