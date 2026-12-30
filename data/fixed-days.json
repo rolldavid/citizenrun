@@ -3196,11 +3196,27 @@
     },
     {
       "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Year-end 2026 cutoff for expired Texas special district board terms."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-13",
       "target": "pipeline/records/session-calendar.ts",
       "state": "US",
       "status": "law",
       "notes": "Second Wednesday of January 2027: Illinois (Ill. Const. art. IV, sec. 5(a)), Michigan (Mich. Const. art. IV, sec. 13) and other 2027 regular legislative sessions convene."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Texas May 1, 2027 uniform election filing window opens January 13, 2027 for Panhandle Groundwater Conservation District (Tex. Elec. Code secs. 143.007 and 144.005)."
     }
   ]
 }
