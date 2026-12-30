@@ -74,8 +74,7 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/mp-cec.ts':
     'MP CEC results HTML parser awaiting StateResultsSource wrapper',
-  'sources/state-results/pr-cee.ts':
-    'PR CEE results parser awaiting StateResultsSource wrapper',
+  'sources/state-results/pr-cee.ts': 'PR CEE results parser awaiting StateResultsSource wrapper',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',

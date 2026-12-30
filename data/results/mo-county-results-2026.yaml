@@ -187,8 +187,8 @@
   scope: full_county
   notes: County-published two-column PDF (total printed above candidate names) mirrored in openelections-sources-mo at pinned commit.
   columns:
-  - 0
-  - 306
+    - 0
+    - 306
   layout: two_column_total_above
 - authority: Cedar County
   unit_key: census:204813
@@ -347,8 +347,8 @@
   scope: full_county
   notes: County-published two-column PDF (total printed above candidate names) mirrored in openelections-sources-mo at pinned commit.
   columns:
-  - 0
-  - 306
+    - 0
+    - 306
   layout: two_column_total_above
 - authority: Iron County
   unit_key: census:168740
@@ -425,8 +425,8 @@
   scope: full_county
   notes: County-published two-column PDF (total printed above candidate names) mirrored in openelections-sources-mo at pinned commit.
   columns:
-  - 0
-  - 306
+    - 0
+    - 306
   layout: two_column_total_above
 - authority: Laclede County
   unit_key: census:168744
@@ -693,8 +693,8 @@
   scope: full_county
   notes: County-published two-column PDF (total printed above candidate names) mirrored in openelections-sources-mo at pinned commit.
   columns:
-  - 0
-  - 306
+    - 0
+    - 306
   layout: two_column_total_above
 - authority: St. Charles County
   unit_key: census:194522
