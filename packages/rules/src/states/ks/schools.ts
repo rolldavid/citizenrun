@@ -9,6 +9,7 @@
 // others (K.S.A. 25-1906(b)); candidates file with the Secretary of State (K.S.A. 25-1903).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { ksCountyCertification } from '../statutory-certification.ts';
 import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
@@ -555,8 +556,8 @@ function certification(
   holidays: StateHolidays,
 ): Computed<IsoDate> | null {
   if (office.schedule !== KS_SCHOOL_STATE_BOARD) {
-    // No section read fixes the day a county board of canvassers certifies a school election.
-    return null;
+    // K.S.A. 25-3104 covers every election canvassed by the county board: 13 days after the vote.
+    return ksCountyCertification(contest);
   }
   const year = yearOf(contest.date);
   if (contest.kind === 'primary') {

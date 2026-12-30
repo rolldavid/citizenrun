@@ -117,6 +117,16 @@ describe('rooms.fill', () => {
     expect(queued).toEqual([]);
   });
 
+  it('counts while joining is closed, and adds nobody', async () => {
+    await followers(2);
+    await db().execute(sql`update app_flags set enabled = false where key = 'room_joins_open'`);
+    await start('dry');
+    await run();
+    expect(await latest()).toMatchObject({ mode: 'dry', status: 'done', counters: { joins: 2 } });
+    expect(await db().select().from(roomMembers)).toEqual([]);
+    expect(queued).toEqual([]);
+  });
+
   it('is marked as failed only with its last attempt', async () => {
     await followers(1);
     await start('dry');

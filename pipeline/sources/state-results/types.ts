@@ -90,10 +90,12 @@ export type ResultsSourceId =
   | 'ca-sos-results'
   | 'ca-ceda-city-results'
   | 'ca-ceda-school-results'
+  | 'ny-dutchess-results'
   | 'ny-greene-results'
   | 'ny-nyc-boe-results'
   | 'ny-otsego-results'
   | 'ny-sboe-results'
+  | 'ny-westchester-canvass'
   | 'ks-local-results'
   | 'ks-sos-results'
   | 'ky-sbe-results'
@@ -207,6 +209,8 @@ export interface StateResultsSource {
   readonly allowOfficeSizeFallback?: boolean | ((tally: ContestTally) => boolean);
   /** True for newly registered sources that should backfill listed past dates a few per run. */
   readonly backfillListedDates?: boolean;
+  /** Optional per-run cap on backfilled past dates (e.g. 1 for rate-limited archive hosts). */
+  readonly backfillLimit?: number;
   /** For a known set of independent files, resume partial dates even after the due window. */
   expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
   /**

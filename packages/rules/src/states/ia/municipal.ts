@@ -12,7 +12,7 @@
 import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
 import { iaLocalCertification } from '../statutory-certification.ts';
-import type { StateRulesPart } from '../../compose.ts';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -279,12 +279,17 @@ function filingTracks(input: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Certification (D-322): the county board of supervisors canvasses the regular city election
-// (376.1(2)) on the first Monday or Tuesday after the vote, or the second Monday or Tuesday for a
-// city in more than one county (Iowa Code § 50.24): by law, not later than the second Tuesday.
+// Certification (D-322): the county board of supervisors canvasses regular city elections
+// (Iowa Code § 376.1(2), § 50.24(1), (4)) on the first Tuesday after the election (or second
+// Tuesday for a city spanning multiple counties), rolled off public holidays under § 4.1(34),
+// effective from 1 July 2025 (2025 Acts ch. 122). Because OfficeRef does not identify single- vs
+// multi-county cities, municipal contests use the second Tuesday as the statutory final canvass day.
 
-function certificationDate(input: { readonly contest: ContestRef }): Computed<IsoDate> | null {
-  return iaLocalCertification(input.contest);
+function certificationDate(
+  input: { readonly contest: ContestRef },
+  holidays: StateHolidays,
+): Computed<IsoDate> | null {
+  return iaLocalCertification(input.contest, holidays, true);
 }
 
 // ---------------------------------------------------------------------------------------------

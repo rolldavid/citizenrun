@@ -330,6 +330,7 @@ describe('the command line', () => {
         'money-state',
         'money-categories',
         'promote',
+        'weekly-sweep',
         'coverage',
         'coverage-diff',
         'office-coverage',

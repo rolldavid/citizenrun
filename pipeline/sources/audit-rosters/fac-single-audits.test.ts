@@ -7,6 +7,7 @@ import {
   facLocalApiUrl,
   facReportPdfUrl,
   inferFacUnitKind,
+  isFacFollowCell,
   isFacLocalEntity,
   parseFacGeneralApiJson,
   parseFacGeneralCsv,
@@ -131,6 +132,7 @@ describe('FAC Single Audits local-government adapter', () => {
     const result = await readFacSingleAudits(ctx, {
       auditYear: 2026,
       state: 'NC',
+      allowUnfollowedCells: true,
       resolveLastElectionDate: () => '2025-11-04',
       extractPdf: (bytes, opts) => {
         const id = Buffer.from(bytes).toString('utf8').replace('MOCKPDF:', '');
@@ -145,5 +147,77 @@ describe('FAC Single Audits local-government adapter', () => {
     // Appointed Housing Authority rejected; only Town of Cedar Grove's 2 elected officials survive.
     expect(result.rows).toHaveLength(2);
     expect(result.rows.map((r) => r.holder?.full)).toEqual(['Martha Collins', 'David Brooks']);
+  });
+
+  it('honors follow-only state-and-kind cells by default and enforces boardSize when resolved', async () => {
+    expect(isFacFollowCell('CA', 'school_district')).toBe(true);
+    expect(isFacFollowCell('OR', 'school_district')).toBe(true);
+    expect(isFacFollowCell('NC', 'town')).toBe(true);
+    expect(isFacFollowCell('IN', 'city')).toBe(false);
+    expect(isFacFollowCell('CO', 'school_district')).toBe(false);
+    expect(isFacFollowCell('NC', 'special_district')).toBe(false);
+
+    const fetchedIds: string[] = [];
+    const { ctx } = scriptedRun((url) => {
+      if (url.startsWith(`${FAC_REPORT_PDF_BASE_URL}/`)) {
+        const id = url.slice(`${FAC_REPORT_PDF_BASE_URL}/`.length);
+        fetchedIds.push(id);
+        return { kind: 'body', contentType: 'application/pdf', body: `PDF:${id}` };
+      }
+      return undefined;
+    }, new Date('2026-12-29T12:00:00Z'));
+
+    const res = await readFacSingleAudits(ctx, {
+      entries: [
+        {
+          reportId: '2026-06-GSAFAC-0000300001',
+          auditYear: 2026,
+          fyEndDate: '2026-06-30',
+          facAcceptedDate: '2026-11-15',
+          auditeeName: 'Valley Unified School District',
+          auditeeState: 'CA',
+          auditeeCity: 'Valley',
+          auditeeCounty: null,
+          unitKind: 'school_district',
+          auditeeEin: '111111111',
+          auditeeUei: 'UEI111111111',
+          reportPdfUrl: `${FAC_REPORT_PDF_BASE_URL}/2026-06-GSAFAC-0000300001`,
+        },
+        {
+          reportId: '2026-06-GSAFAC-0000300002',
+          auditYear: 2026,
+          fyEndDate: '2026-06-30',
+          facAcceptedDate: '2026-11-15',
+          auditeeName: 'City of Sampleton',
+          auditeeState: 'IN',
+          auditeeCity: 'Sampleton',
+          auditeeCounty: null,
+          unitKind: 'city',
+          auditeeEin: '222222222',
+          auditeeUei: 'UEI222222222',
+          reportPdfUrl: `${FAC_REPORT_PDF_BASE_URL}/2026-06-GSAFAC-0000300002`,
+        },
+      ],
+      resolveLastElectionDate: () => '2024-11-05',
+      resolveBoardSize: () => 5,
+      extractPdf: (_bytes, opts) => {
+        expect(opts.boardSize).toBe(5);
+        expect(opts.scanTailPages).toBe(true);
+        return Promise.resolve(
+          extractOfficersFromPdfPages(
+            [
+              'VALLEY UNIFIED SCHOOL DISTRICT\nCALIFORNIA\nFor the Fiscal Year Ended June 30, 2026',
+              'ORGANIZATION\nName\tOffice\tTerm Expires\nAlice Example\tPresident\tDecember 2028',
+            ],
+            opts,
+          ),
+        );
+      },
+    });
+
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(fetchedIds).toEqual(['2026-06-GSAFAC-0000300001']);
+    expect(res.rows.map((r) => r.holder?.full)).toEqual(['Alice Example']);
   });
 });

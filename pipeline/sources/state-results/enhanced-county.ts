@@ -16,7 +16,8 @@ import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
 import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveIl } from './contest-maps/il.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
-import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
+import { parseNyContestMeta, resolveOffice as resolveNy } from './contest-maps/ny.ts';
+export { evaluateNyEvenYearGuard } from './ny-dutchess.ts';
 import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
 import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
@@ -501,10 +502,17 @@ function resolveWhollyContainedCountyContest(
     ...parse,
     jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
   };
+  const nyMeta = state === 'NY' ? parseNyContestMeta(tally.contestName, electionDate) : null;
   const cleanedTally: ContestTally = {
     ...tally,
     contestName: cleanEnhancedTitle(tally.contestName),
     jurisdictionText: countyUnit.name,
+    ...(nyMeta !== null
+      ? {
+          districtText: tally.districtText ?? nyMeta.wardOrDistrict,
+          magnitude: tally.magnitude ?? nyMeta.voteFor,
+        }
+      : {}),
   };
   const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
   if (officeSlug === null) return undefined;

@@ -448,7 +448,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('fl_biennial');
       expect(rules?.trackSets).toContain('fl_state');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -479,7 +479,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('nd_biennial');
       expect(rules?.trackSets).toContain('nd_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -570,7 +570,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('mi_gubernatorial');
       expect(rules?.trackSets).toContain('mi_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -810,7 +810,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('wi_court_spring');
       expect(rules?.trackSets).toContain('wi_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1261,7 +1261,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ri_statewide');
       expect(rules?.trackSets).toContain('ri_court_probate');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1352,7 +1352,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ak_legislature');
       expect(rules?.trackSets).toContain('ak_top_four');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1443,7 +1443,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ks_legislature');
       expect(rules?.trackSets).toContain('ks_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1474,7 +1474,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ky_statewide');
       expect(rules?.trackSets).toContain('ky_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1505,7 +1505,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ok_corporation_commission');
       expect(rules?.trackSets).toContain('ok_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1599,7 +1599,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('vt_primary_general');
       expect(rules?.trackSets).toContain('vt_muni_australian');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1630,7 +1630,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ct_state');
       expect(rules?.trackSets).toContain('ct_state_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1661,7 +1661,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('nh_state');
       expect(rules?.trackSets).toContain('nh_school_declaration');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1692,7 +1692,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('de_statewide');
       expect(rules?.trackSets).toContain('de_school_board');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1723,7 +1723,7 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('wy_primary_general');
       expect(rules?.trackSets).toContain('wy_partisan');
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 
@@ -1741,7 +1741,7 @@ describe('@citizenrun/rules', () => {
 
   it('rulesFor returns null for a code with no module', async () => {
     await eachZone(() => {
-      expect(entry.rulesFor('PR')).toBeNull();
+      expect(entry.rulesFor('GU')).toBeNull();
     });
   });
 

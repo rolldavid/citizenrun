@@ -361,6 +361,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'city-clerk': MUNICIPAL_CLERK,
   'city-council': PLACEHOLDER_COUNCIL,
   'city-treasurer': MUNICIPAL_TREASURER,
+  'rockford-alderpersons': COUNCIL,
+  'grayville-commissioners': COUNCIL,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
   'town-trustees': PLACEHOLDER_COUNCIL,
@@ -621,15 +623,18 @@ describe('Illinois statute pass, municipal', () => {
   });
 
   it('excludes Aurora and Naperville from the 20-ward statutory bracket and non-elected clerk/treasurer', () => {
-    for (const key of [
-      'city-clerk',
-      'city-treasurer',
-      'city-alderpersons-to-500000-a',
-      'city-alderpersons-to-500000-b',
-    ]) {
+    for (const key of ['city-clerk', 'city-treasurer']) {
       expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual([
         'census:189929',
         'census:162299',
+      ]);
+    }
+    for (const key of ['city-alderpersons-to-500000-a', 'city-alderpersons-to-500000-b']) {
+      expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual([
+        'census:189929',
+        'census:162299',
+        'census:102882',
+        'census:162682',
       ]);
     }
   });

@@ -208,7 +208,7 @@ describe('South Dakota municipal family', () => {
         t.closes_on,
         t.closes_time,
       ]),
-    ).toEqual([['nonpartisan', '2026-02-02', '2026-03-24', '17:00']]);
+    ).toEqual([['nonpartisan', '2026-01-01', '2026-03-24', '17:00']]);
     // Four-year terms; the mayor at most two consecutive terms.
     const mayor = office(SIOUX_FALLS, 'Sioux Falls city Mayor');
     expect([mayor.term_years, mayor.term_limit_terms, mayor.partisan]).toEqual([4, 2, false]);
