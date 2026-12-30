@@ -1,0 +1,64 @@
+# The engine's switch, set on the admin's first page. While it is off, this workflow keeps every other
+# workflow with a timer turned off; once it is on again, it turns them on and runs what was missed
+# (pipeline/engine). When something cannot be read, it changes nothing.
+name: engine-valve
+
+on:
+  schedule:
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only say what would be done
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-valve
+  cancel-in-progress: false
+
+jobs:
+  valve:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    # The smallest machine: a look takes less than a minute, a run of the valve a few.
+    runs-on: ubuntu-slim
+    environment: staging
+    timeout-minutes: 14
+    permissions:
+      contents: read
+      actions: write
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+      # The machine's own Node reads the file; nothing is installed for a look.
+      - id: look
+        run: node scripts/engine-look.ts
+      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @citizenrun/pipeline...
+      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$DRY_RUN" = 'true' ]; then set -- --dry-run; fi
+          pnpm --dir pipeline exec tsx engine/valve.ts "$@"

@@ -136,6 +136,7 @@ const PipelineEnvFields = z.object({
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_REPOSITORY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_REF_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -277,6 +278,8 @@ export type PipelineEnv = Readonly<{
   /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
+  /** The branch of the run. */
+  GITHUB_REF_NAME?: string | undefined;
   GITHUB_JOB?: string | undefined;
   GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
@@ -365,6 +368,7 @@ export function loadEnv(
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_REPOSITORY: parsed.GITHUB_REPOSITORY,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
+    GITHUB_REF_NAME: parsed.GITHUB_REF_NAME,
     GITHUB_JOB: parsed.GITHUB_JOB,
     GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,

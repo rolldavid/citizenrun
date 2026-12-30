@@ -15,6 +15,9 @@ export type Violation = { file: string; rule: string; message: string };
 type YamlMap = Record<string, unknown>;
 
 const RUNNER = 'ubuntu-24.04';
+/** The jobs that run every few minutes and do next to nothing: they take GitHub's smallest machine. */
+const SLIM_RUNNER = 'ubuntu-slim';
+const SLIM_JOBS: ReadonlySet<string> = new Set(['engine-valve.yml#valve']);
 const SHA_PIN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/[^@\s]+)?@[0-9a-f]{40}$/;
 const DOCKER_PIN = /^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/;
 const VERSION_COMMENT = /#\s*v\d+(\.\d+)*\b/;
@@ -210,8 +213,9 @@ function checkJob(
     add('parse', 'is not a map');
     return violations;
   }
-  if (job['runs-on'] !== RUNNER) {
-    add('runner', `runs-on must be exactly ${RUNNER}`);
+  const runner = SLIM_JOBS.has(`${basename(file)}#${id}`) ? SLIM_RUNNER : RUNNER;
+  if (job['runs-on'] !== runner) {
+    add('runner', `runs-on must be exactly ${runner}`);
   }
   const timeout = job['timeout-minutes'];
   if (typeof timeout !== 'number' || !Number.isInteger(timeout) || timeout <= 0) {
