@@ -13226,6 +13226,11 @@ async function runRosters(
   }
 
   if (hasStateJudgeBatch2(state) && directories.read) {
+    // Uncorroborated CourtListener rows from the frozen national dump must not block a live,
+    // authoritative state court or judicial district directory from seating the full bench.
+    const isCourtListenerOnly = (h: (typeof officeholders)[number]): boolean =>
+      h.person_key.startsWith('courtlistener:') &&
+      h.field_meta['person']?.second_source_url === undefined;
     const found = stateJudgeSeatsBatch2({
       read: directories.read,
       now: ctx.now,
@@ -13236,12 +13241,16 @@ async function runRosters(
         ...duplicateKeys,
         ...input.vacancies.map((v) => v.office_key),
         ...officeholders
-          .filter((h) => h.until === null || h.until >= ctx.today)
+          .filter((h) => (h.until === null || h.until >= ctx.today) && !isCourtListenerOnly(h))
           .map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
     });
     if (found.length > 0) {
+      const replacedOffices = new Set(found.map((h) => h.officeKey));
+      officeholders = officeholders.filter(
+        (h) => !(replacedOffices.has(h.office_key) && isCourtListenerOnly(h)),
+      );
       counts['state_judges_batch2_supplemental'] = found.length;
       for (const h of found) {
         if (h.directory !== undefined) {

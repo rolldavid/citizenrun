@@ -268,7 +268,7 @@
   verified_on: 2026-12-27
   notes: 'Verified from DCBOE signature requirement notice (Rev. 12/2/2026; 464,246 registered electors as of November 16, 2026). Ranked choice voting; unexpired term ends January 2, 2029; interim appointee Jamal Holtz serves until certification (tentatively May 4, 2027).'
 
-# --- South Carolina (19 verified special elections from SC VREMS + S.C. Code § 7-13-190) ---
+# --- South Carolina (24 verified special elections & primaries from SC VREMS + S.C. Code § 7-13-190) ---
 
 - id: sc-2027-elgin-town-council
   state: SC
@@ -573,10 +573,42 @@
   verified_on: 2026-12-24
   notes: 'SC VREMS election id 22779.'
 
+- id: sc-2027-berkeley-county-council-d2-primary
+  state: SC
+  kind: primary
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_type_id: county-commission
+    jurisdiction_name: 'Berkeley County'
+    jurisdiction_kind: county
+    seat_label: 'District 2'
+  filing:
+    - track: party_primary
+      opens_on: 2026-11-30
+      closes_on: 2026-12-07
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22787: Berkeley Co Council Dist 2 Primary on 2027-01-26; filing opens 2026-11-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22787; party primary deciding nominees for the 2027-04-06 special election.'
+
 - id: sc-2027-berkeley-county-council-d2
   state: SC
   election_date: 2027-04-06
-  primary_date: null
+  primary_date: 2027-01-26
   party: null
   elects_outright: true
   term_end: null
@@ -599,10 +631,10 @@
       basis: both
       rule_citation: 'S.C. Code § 7-13-190'
   source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
-  quote: 'SC VREMS election id 22788: Berkeley Co Council District 2 special election on 2027-04-06; filing opens 2026-11-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  quote: 'SC VREMS election ids 22787 (primary on 2027-01-26) and 22788 (special election on 2027-04-06): Berkeley Co Council District 2 special election; filing opens 2026-11-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
   rule_citation: 'S.C. Code § 7-13-190'
-  verified_on: 2026-12-24
-  notes: 'SC VREMS election id 22788.'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22788 (special) and 22787 (primary on 2027-01-26); primary determines nominees for the April 6 special election.'
 
 - id: sc-2027-liberty-city-council
   state: SC
@@ -634,6 +666,38 @@
   rule_citation: 'S.C. Code § 7-13-190'
   verified_on: 2026-12-27
   notes: 'SC VREMS election id 22798; corroborated directly on Pickens County Board of Voter Registration and Elections notice.'
+
+- id: sc-2027-pageland-town-council-d1
+  state: SC
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: sc-pageland-town-municipal-council
+    office_type_id: city-council
+    jurisdiction_name: 'Pageland'
+    jurisdiction_kind: city
+    seat_label: 'District 1'
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-08
+      closes_on: 2027-01-15
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22917: Pageland Town Council Dist 1 special election on 2027-04-06; filing opens 2027-01-08 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22917.'
 
 - id: sc-2027-pageland-town-council-d5
   state: SC
@@ -667,10 +731,43 @@
   verified_on: 2026-12-24
   notes: 'SC VREMS election id 22861; December 28 is kept as the safe closing date.'
 
+- id: sc-2027-saluda-county-council-d2-primary
+  state: SC
+  kind: primary
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_slug: sc-saluda-county-council
+    office_type_id: county-commission
+    jurisdiction_name: 'Saluda County'
+    jurisdiction_kind: county
+    seat_label: 'District 2'
+  filing:
+    - track: party_primary
+      opens_on: 2026-10-30
+      closes_on: 2026-11-06
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'County Board of Voter Registration and Elections'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22781: Saluda County Council Dist 2 Primary on 2027-01-26; filing opens 2026-10-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22781; party primary deciding nominees for the 2027-04-06 special election.'
+
 - id: sc-2027-saluda-county-council-d2
   state: SC
   election_date: 2027-04-06
-  primary_date: null
+  primary_date: 2027-01-26
   party: null
   elects_outright: true
   term_end: null
@@ -694,10 +791,10 @@
       basis: both
       rule_citation: 'S.C. Code § 7-13-190'
   source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
-  quote: 'SC VREMS election id 22780: Saluda County Council Dist 2 special election on 2027-04-06; filing opens 2026-10-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
+  quote: 'SC VREMS election ids 22781 (primary on 2027-01-26) and 22780 (special election on 2027-04-06): Saluda County Council Dist 2 special election; filing opens 2026-10-30 at noon and closes seven days later at noon under S.C. Code § 7-13-190.'
   rule_citation: 'S.C. Code § 7-13-190'
-  verified_on: 2026-12-24
-  notes: 'SC VREMS election id 22780.'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22780 (special) and 22781 (primary on 2027-01-26); primary determines nominees for the April 6 special election.'
 
 - id: sc-2027-silverstreet-town-council
   state: SC
@@ -729,10 +826,40 @@
   verified_on: 2026-12-24
   notes: 'SC VREMS election id 22883.'
 
+- id: sc-2027-state-senate-10-primary
+  state: SC
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:45010'
+  filing:
+    - track: party_primary
+      opens_on: 2026-12-11
+      closes_on: 2026-12-18
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'South Carolina State Election Commission'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22808: State Senate District 10 Primary on 2027-02-02; filing opens 2026-12-11 at noon and closes 2026-12-18 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22808; party primary deciding nominees for the 2027-04-06 special election.'
+
 - id: sc-2027-state-senate-10
   state: SC
   election_date: 2027-04-06
-  primary_date: null
+  primary_date: 2027-02-02
   party: null
   elects_outright: true
   term_end: null
@@ -753,15 +880,45 @@
       basis: both
       rule_citation: 'S.C. Code § 7-13-190'
   source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
-  quote: 'SC VREMS election id 22807: State Senate Dist 10 special election on 2027-04-06; filing opens 2026-12-11 at noon and closes 2026-12-18 at noon under S.C. Code § 7-13-190.'
+  quote: 'SC VREMS election ids 22808 (primary on 2027-02-02) and 22807 (special election on 2027-04-06): State Senate Dist 10 special election; filing opens 2026-12-11 at noon and closes 2026-12-18 at noon under S.C. Code § 7-13-190.'
   rule_citation: 'S.C. Code § 7-13-190'
-  verified_on: 2026-12-24
-  notes: 'SC VREMS election id 22807.'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22807 (special) and 22808 (primary on 2027-02-02); primary determines nominees for the April 6 special election.'
+
+- id: sc-2027-state-senate-31-primary
+  state: SC
+  kind: primary
+  election_date: 2027-01-26
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:45031'
+  filing:
+    - track: party_primary
+      opens_on: 2026-12-04
+      closes_on: 2026-12-11
+      closes_time: '12:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'South Carolina State Election Commission'
+      basis: both
+      rule_citation: 'S.C. Code § 7-13-190'
+  source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
+  quote: 'SC VREMS election id 22791: State Senate District 31 Primary on 2027-01-26; filing opens 2026-12-04 at noon and closes 2026-12-11 at noon under S.C. Code § 7-13-190.'
+  rule_citation: 'S.C. Code § 7-13-190'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22791; party primary deciding nominees for the 2027-04-06 special election.'
 
 - id: sc-2027-state-senate-31
   state: SC
   election_date: 2027-04-06
-  primary_date: null
+  primary_date: 2027-01-26
   party: null
   elects_outright: true
   term_end: null
@@ -782,10 +939,10 @@
       basis: both
       rule_citation: 'S.C. Code § 7-13-190'
   source_url: https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=Local&year=2027
-  quote: 'SC VREMS election id 22790: State Senate Dist 31 special election on 2027-04-06; filing opens 2026-12-04 at noon and closes 2026-12-11 at noon under S.C. Code § 7-13-190.'
+  quote: 'SC VREMS election ids 22791 (primary on 2027-01-26) and 22790 (special election on 2027-04-06): State Senate Dist 31 special election; filing opens 2026-12-04 at noon and closes 2026-12-11 at noon under S.C. Code § 7-13-190.'
   rule_citation: 'S.C. Code § 7-13-190'
-  verified_on: 2026-12-24
-  notes: 'SC VREMS election id 22790.'
+  verified_on: 2026-12-30
+  notes: 'SC VREMS election id 22790 (special) and 22791 (primary on 2027-01-26); primary determines nominees for the April 6 special election.'
 
 - id: sc-2027-blenheim-town-council
   state: SC
@@ -1701,10 +1858,10 @@
       petition_opens: null
       petition_due: 2027-01-08
       fee_cents: null
-      signatures: null
+      signatures: 200
       where_to_file: 'Maine Secretary of State'
-      basis: scraped
-      rule_citation: null
+      basis: both
+      rule_citation: '21-A M.R.S. §§ 354(5)(C), 366'
     - track: write_in
       opens_on: null
       closes_on: 2027-01-15
@@ -1714,13 +1871,13 @@
       fee_cents: null
       signatures: null
       where_to_file: 'Maine Secretary of State'
-      basis: scraped
-      rule_citation: null
+      basis: both
+      rule_citation: '21-A M.R.S. § 722-A'
   source_url: https://www.maine.gov/sos/elections-voting/upcoming-elections
   quote: 'Maine Senate District 29 special election on March 9, 2027; party nominations and non-party petitions due January 8, 2027 at 5:00 p.m.; write-in declarations due January 15, 2027 at 5:00 p.m.'
-  rule_citation: null
-  verified_on: 2026-12-25
-  notes: 'Verified on official Maine Secretary of State upcoming elections page.'
+  rule_citation: '21-A M.R.S. § 366'
+  verified_on: 2026-12-30
+  notes: 'Verified on official Maine Secretary of State upcoming elections page. Party committees nominate candidates by January 8, 2027 at 5:00 p.m.; non-party candidates file 200 voter signatures by January 8, 2027 at 5:00 p.m.; write-in declarations close January 15, 2027 at 5:00 p.m. State host refuses automated HTTP clients; check manually after 17:00 on January 8 and January 15.'
 
 # --- Mississippi (1 verified legislative + 3 verified judicial special elections) ---
 

@@ -8354,3 +8354,1161 @@
   status_basis: state_register_active
   source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
   statute: RSMo ch. 190 / ch. 233 / ch. 249
+
+- key: mo_afr:adair-county-health-center
+  state: MO
+  state_register_id: '18-001-0001'
+  name: Adair County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29001'
+  county_name: Adair County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:andrew-county-health-center
+  state: MO
+  state_register_id: '18-002-0001'
+  name: Andrew County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29003'
+  county_name: Andrew County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:atchison-county-health-center
+  state: MO
+  state_register_id: '18-003-0001'
+  name: Atchison County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29005'
+  county_name: Atchison County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:audrain-county-health-center
+  state: MO
+  state_register_id: '18-004-0001'
+  name: Audrain County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29007'
+  county_name: Audrain County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:barry-county-health-center
+  state: MO
+  state_register_id: '18-005-0001'
+  name: Barry County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29009'
+  county_name: Barry County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:barton-county-health-center
+  state: MO
+  state_register_id: '18-006-0001'
+  name: Barton County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29011'
+  county_name: Barton County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:bates-county-health-center
+  state: MO
+  state_register_id: '18-007-0001'
+  name: Bates County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29013'
+  county_name: Bates County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:benton-county-health-center
+  state: MO
+  state_register_id: '18-008-0001'
+  name: Benton County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29015'
+  county_name: Benton County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:bollinger-county-health-center
+  state: MO
+  state_register_id: '18-009-0001'
+  name: Bollinger County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29017'
+  county_name: Bollinger County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:butler-county-health-center
+  state: MO
+  state_register_id: '18-012-0001'
+  name: Butler County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29023'
+  county_name: Butler County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:caldwell-county-health-center
+  state: MO
+  state_register_id: '18-013-0001'
+  name: Caldwell County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29025'
+  county_name: Caldwell County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:cape-girardeau-county-health-center
+  state: MO
+  state_register_id: '18-016-0001'
+  name: Cape Girardeau County Public Health
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29031'
+  county_name: Cape Girardeau County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:carroll-county-health-center
+  state: MO
+  state_register_id: '18-017-0001'
+  name: Carroll County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29033'
+  county_name: Carroll County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:carter-county-health-center
+  state: MO
+  state_register_id: '18-018-0001'
+  name: Carter County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29035'
+  county_name: Carter County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:chariton-county-health-center
+  state: MO
+  state_register_id: '18-021-0001'
+  name: Chariton County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29041'
+  county_name: Chariton County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:christian-county-health-center
+  state: MO
+  state_register_id: '18-022-0001'
+  name: Christian County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29043'
+  county_name: Christian County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:clark-county-health-center
+  state: MO
+  state_register_id: '18-023-0001'
+  name: Clark County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29045'
+  county_name: Clark County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:clay-county-health-center
+  state: MO
+  state_register_id: '18-024-0001'
+  name: Clay County Public Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29047'
+  county_name: Clay County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:clinton-county-health-center
+  state: MO
+  state_register_id: '18-025-0001'
+  name: Clinton County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29049'
+  county_name: Clinton County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:cooper-county-health-center
+  state: MO
+  state_register_id: '18-027-0001'
+  name: Cooper County Public Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29053'
+  county_name: Cooper County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:dade-county-health-center
+  state: MO
+  state_register_id: '18-029-0001'
+  name: Dade County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29057'
+  county_name: Dade County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:dallas-county-health-center
+  state: MO
+  state_register_id: '18-030-0001'
+  name: Dallas County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29059'
+  county_name: Dallas County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:daviess-county-health-center
+  state: MO
+  state_register_id: '18-031-0001'
+  name: Daviess County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29061'
+  county_name: Daviess County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:dent-county-health-center
+  state: MO
+  state_register_id: '18-033-0001'
+  name: Dent County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29065'
+  county_name: Dent County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:douglas-county-health-center
+  state: MO
+  state_register_id: '18-034-0001'
+  name: Douglas County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29067'
+  county_name: Douglas County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:dunklin-county-health-center
+  state: MO
+  state_register_id: '18-035-0001'
+  name: Dunklin County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29069'
+  county_name: Dunklin County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:gasconade-county-health-center
+  state: MO
+  state_register_id: '18-037-0001'
+  name: Gasconade County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29073'
+  county_name: Gasconade County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:grundy-county-health-center
+  state: MO
+  state_register_id: '18-040-0001'
+  name: Grundy County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29079'
+  county_name: Grundy County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:harrison-county-health-center
+  state: MO
+  state_register_id: '18-041-0001'
+  name: Harrison County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29081'
+  county_name: Harrison County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:henry-county-health-center
+  state: MO
+  state_register_id: '18-042-0001'
+  name: Henry County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29083'
+  county_name: Henry County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:hickory-county-health-center
+  state: MO
+  state_register_id: '18-043-0001'
+  name: Hickory County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29085'
+  county_name: Hickory County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:howell-county-health-center
+  state: MO
+  state_register_id: '18-046-0001'
+  name: Howell County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29091'
+  county_name: Howell County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:iron-county-health-center
+  state: MO
+  state_register_id: '18-047-0001'
+  name: Iron County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29093'
+  county_name: Iron County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:jefferson-county-health-center
+  state: MO
+  state_register_id: '18-050-0001'
+  name: Jefferson County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29099'
+  county_name: Jefferson County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:johnson-county-health-center
+  state: MO
+  state_register_id: '18-051-0001'
+  name: Johnson County Community Health
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29101'
+  county_name: Johnson County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:knox-county-health-center
+  state: MO
+  state_register_id: '18-052-0001'
+  name: Knox County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29103'
+  county_name: Knox County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:laclede-county-health-center
+  state: MO
+  state_register_id: '18-053-0001'
+  name: Laclede County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29105'
+  county_name: Laclede County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:lafayette-county-health-center
+  state: MO
+  state_register_id: '18-054-0001'
+  name: Lafayette County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29107'
+  county_name: Lafayette County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:lewis-county-health-center
+  state: MO
+  state_register_id: '18-056-0001'
+  name: 'Lewis County Health Department & HHA'
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29111'
+  county_name: Lewis County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:lincoln-county-health-center
+  state: MO
+  state_register_id: '18-057-0001'
+  name: Lincoln County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29113'
+  county_name: Lincoln County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:linn-county-health-center
+  state: MO
+  state_register_id: '18-058-0001'
+  name: Linn County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29115'
+  county_name: Linn County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:livingston-county-health-center
+  state: MO
+  state_register_id: '18-059-0001'
+  name: Livingston County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29117'
+  county_name: Livingston County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:macon-county-health-center
+  state: MO
+  state_register_id: '18-061-0001'
+  name: Macon County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29121'
+  county_name: Macon County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:madison-county-health-center
+  state: MO
+  state_register_id: '18-062-0001'
+  name: Madison County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29123'
+  county_name: Madison County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:marion-county-health-center
+  state: MO
+  state_register_id: '18-064-0001'
+  name: Marion County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29127'
+  county_name: Marion County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:mercer-county-health-center
+  state: MO
+  state_register_id: '18-065-0001'
+  name: Mercer County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29129'
+  county_name: Mercer County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:miller-county-health-center
+  state: MO
+  state_register_id: '18-066-0001'
+  name: Miller County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29131'
+  county_name: Miller County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:mississippi-county-health-center
+  state: MO
+  state_register_id: '18-067-0001'
+  name: Mississippi County Health
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29133'
+  county_name: Mississippi County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:moniteau-county-health-center
+  state: MO
+  state_register_id: '18-068-0001'
+  name: Moniteau County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29135'
+  county_name: Moniteau County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:monroe-county-health-center
+  state: MO
+  state_register_id: '18-069-0001'
+  name: Monroe County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29137'
+  county_name: Monroe County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:montgomery-county-health-center
+  state: MO
+  state_register_id: '18-070-0001'
+  name: Montgomery County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29139'
+  county_name: Montgomery County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:morgan-county-health-center
+  state: MO
+  state_register_id: '18-071-0001'
+  name: Morgan County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29141'
+  county_name: Morgan County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:new-madrid-county-health-center
+  state: MO
+  state_register_id: '18-072-0001'
+  name: New Madrid County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29143'
+  county_name: New Madrid County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:newton-county-health-center
+  state: MO
+  state_register_id: '18-073-0001'
+  name: Newton County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29145'
+  county_name: Newton County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:nodaway-county-health-center
+  state: MO
+  state_register_id: '18-074-0001'
+  name: Nodaway County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29147'
+  county_name: Nodaway County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:oregon-county-health-center
+  state: MO
+  state_register_id: '18-075-0001'
+  name: Oregon County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29149'
+  county_name: Oregon County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:ozark-county-health-center
+  state: MO
+  state_register_id: '18-077-0001'
+  name: Ozark County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29153'
+  county_name: Ozark County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:pemiscot-county-health-center
+  state: MO
+  state_register_id: '18-078-0001'
+  name: Pemiscot County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29155'
+  county_name: Pemiscot County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:perry-county-health-center
+  state: MO
+  state_register_id: '18-079-0001'
+  name: Perry County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29157'
+  county_name: Perry County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:pettis-county-health-center
+  state: MO
+  state_register_id: '18-080-0001'
+  name: Pettis County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29159'
+  county_name: Pettis County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:pike-county-health-center
+  state: MO
+  state_register_id: '18-082-0001'
+  name: Pike County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29163'
+  county_name: Pike County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:platte-county-health-center
+  state: MO
+  state_register_id: '18-083-0001'
+  name: Platte County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29165'
+  county_name: Platte County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:polk-county-health-center
+  state: MO
+  state_register_id: '18-084-0001'
+  name: Polk County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29167'
+  county_name: Polk County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:pulaski-county-health-center
+  state: MO
+  state_register_id: '18-085-0001'
+  name: Pulaski County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29169'
+  county_name: Pulaski County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:putnam-county-health-center
+  state: MO
+  state_register_id: '18-086-0001'
+  name: Putnam County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29171'
+  county_name: Putnam County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:ralls-county-health-center
+  state: MO
+  state_register_id: '18-087-0001'
+  name: Ralls County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29173'
+  county_name: Ralls County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:randolph-county-health-center
+  state: MO
+  state_register_id: '18-088-0001'
+  name: Randolph County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29175'
+  county_name: Randolph County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:ray-county-health-center
+  state: MO
+  state_register_id: '18-089-0001'
+  name: Ray County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29177'
+  county_name: Ray County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:reynolds-county-health-center
+  state: MO
+  state_register_id: '18-090-0001'
+  name: Reynolds County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29179'
+  county_name: Reynolds County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:ripley-county-health-center
+  state: MO
+  state_register_id: '18-091-0001'
+  name: Ripley County Public Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29181'
+  county_name: Ripley County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:saline-county-health-center
+  state: MO
+  state_register_id: '18-097-0001'
+  name: Saline County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29195'
+  county_name: Saline County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:schuyler-county-health-center
+  state: MO
+  state_register_id: '18-098-0001'
+  name: Schuyler County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29197'
+  county_name: Schuyler County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:scotland-county-health-center
+  state: MO
+  state_register_id: '18-099-0001'
+  name: Scotland County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29199'
+  county_name: Scotland County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:scott-county-health-center
+  state: MO
+  state_register_id: '18-100-0001'
+  name: Scott County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29201'
+  county_name: Scott County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:shannon-county-health-center
+  state: MO
+  state_register_id: '18-101-0001'
+  name: Shannon County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29203'
+  county_name: Shannon County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:shelby-county-health-center
+  state: MO
+  state_register_id: '18-102-0001'
+  name: Shelby County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29205'
+  county_name: Shelby County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:st-clair-county-health-center
+  state: MO
+  state_register_id: '18-093-0001'
+  name: St. Clair County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29185'
+  county_name: St. Clair County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:st-francois-county-health-center
+  state: MO
+  state_register_id: '18-094-0001'
+  name: St. Francois County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29187'
+  county_name: St. Francois County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:ste-genevieve-county-health-center
+  state: MO
+  state_register_id: '18-095-0001'
+  name: Ste. Genevieve County Health
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29186'
+  county_name: Ste. Genevieve County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:stoddard-county-health-center
+  state: MO
+  state_register_id: '18-103-0001'
+  name: Stoddard County Public Health
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29207'
+  county_name: Stoddard County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:stone-county-health-center
+  state: MO
+  state_register_id: '18-104-0001'
+  name: Stone County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29209'
+  county_name: Stone County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:sullivan-county-health-center
+  state: MO
+  state_register_id: '18-105-0001'
+  name: Sullivan County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29211'
+  county_name: Sullivan County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:taney-county-health-center
+  state: MO
+  state_register_id: '18-106-0001'
+  name: Taney County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29213'
+  county_name: Taney County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:texas-county-health-center
+  state: MO
+  state_register_id: '18-107-0001'
+  name: Texas County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29215'
+  county_name: Texas County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:vernon-county-health-center
+  state: MO
+  state_register_id: '18-108-0001'
+  name: Vernon County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29217'
+  county_name: Vernon County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:washington-county-health-center
+  state: MO
+  state_register_id: '18-110-0001'
+  name: Washington County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29221'
+  county_name: Washington County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:wayne-county-health-center
+  state: MO
+  state_register_id: '18-111-0001'
+  name: Wayne County Health Center
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29223'
+  county_name: Wayne County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:webster-county-health-center
+  state: MO
+  state_register_id: '18-112-0001'
+  name: Webster County Health Unit
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29225'
+  county_name: Webster County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042
+- key: mo_afr:wright-county-health-center
+  state: MO
+  state_register_id: '18-114-0001'
+  name: Wright County Health Department
+  kind: special_district
+  district_type: Health Centers (18)
+  county_geoid: '29229'
+  county_name: Wright County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
+  statute: RSMo 205.010 to 205.042

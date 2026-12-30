@@ -24,7 +24,9 @@ import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { ilCounty2027 } from './il-county-2027/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
+import { inSos } from './in-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
 import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
@@ -87,8 +89,10 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('FL'),
   notices('GA'),
   idSos,
+  ilCounty2027,
   notices('IL'),
   ilSbeFinance,
+  inSos,
   ksSos,
   kySos,
   kySosStatewide,
@@ -97,6 +101,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeLocal,
   mdSbeStatewide,
   notices('MI'),
+  notices('MO'),
   moSos,
   notices('MS'),
   mtSos,

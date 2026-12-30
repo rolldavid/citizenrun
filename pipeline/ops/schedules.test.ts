@@ -47,6 +47,7 @@ describe('readSchedules', () => {
     }
     expect(entry('pipeline-base.yml', 'people')?.crons).toEqual(['41 5 * * *']);
     expect(entry('pipeline-crawl-daily.yml', 'reground')?.crons).toEqual(['17 4 * * *']);
+    expect(entry('pipeline-crawl-daily.yml', 'reground')?.commands).toContain('mn-filing-notices');
     expect(entry('pipeline-filings.yml', 'filings')?.crons).toContain('29 * * * *');
     expect(entry('pipeline-results.yml', 'results')?.works_every).toBe('week');
     expect(entry('pipeline-ops.yml', 'ops')).toEqual({
@@ -56,7 +57,7 @@ describe('readSchedules', () => {
       crons: ['43 10 * * *'],
       gate: 'staging',
       timeout_minutes: 60,
-      commands: ['owner-saves load', 'ops-snapshot', 'ops-reconcile'],
+      commands: ['owner-saves load', 'ops-snapshot', 'ops-reconcile', 'adapter-health'],
       works_every: null,
     });
     // A job that asks for a dispatch runs on no cron; a job that needs others runs on theirs.

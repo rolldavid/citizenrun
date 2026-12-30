@@ -1,12 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { AllowedFilingRowSchema, filingKey } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { RawPart } from '../../types.ts';
+import type { AdapterContext, RawPart } from '../../types.ts';
 import { coParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
-import { CO_SOS_COLUMNS, coSos, combineCoParts, parseCoLists } from './adapter.ts';
+import {
+  CO_SOS_COLUMNS,
+  CO_SOS_GENERAL_URL,
+  CO_SOS_PRIMARY_URL,
+  coSos,
+  combineCoParts,
+  extractCoElectionLabel,
+  parseCoLists,
+} from './adapter.ts';
 import {
   CO_SOS_PARTY_ALIASES,
   CO_SOS_PRESENCE,
@@ -267,13 +278,80 @@ describe('the Colorado candidate lists', () => {
     ).toBe('CO|co-sos|2026-11-03|us senate|Donald Willoughby');
   });
 
-  it('never requests the host', async () => {
-    // The Secretary of State's terms forbid automated collection: the lists arrive only as
-    // owner-saved copies stored with `filings seed`, so fetch refuses without a request.
-    await expect(coSos.fetch({} as never)).rejects.toMatchObject({
-      name: FilingFetchError.name,
-      reason: 'disallowed',
-    });
+  it('fetches both official pages with written election labels and stores a combined snapshot', async () => {
+    const generalHtml = `<html><head><title>November 3, 2026 General Election</title></head><body>
+      <h1>November 3, 2026 General Election</h1>
+      <table><thead><tr><th>Candidate name</th><th>Office</th><th>District</th><th>Party</th><th>Write in?</th></tr></thead>
+      <tbody><tr><td>Jordan Vance</td><td>Governor</td><td>Statewide</td><td>Democratic</td><td>No</td></tr></tbody></table>
+    </body></html>`;
+    const primaryHtml = `<html><head><title>June 30, 2026 Primary Election</title></head><body>
+      <h1>June 30, 2026 Primary Election</h1>
+      <table><thead><tr><th>Candidate name</th><th>Office</th><th>District</th><th>Party</th><th>Write in?</th></tr></thead>
+      <tbody><tr><td>Morgan Ellis</td><td>Governor</td><td>Statewide</td><td>Republican</td><td>No</td></tr></tbody></table>
+    </body></html>`;
+    expect(extractCoElectionLabel(generalHtml, 'general')).toBe(
+      'November 3, 2026 General Election',
+    );
+    expect(extractCoElectionLabel(primaryHtml, 'primary')).toBe('June 30, 2026 Primary Election');
+
+    const requested: string[] = [];
+    const fetcher = {
+      userAgent: 'test-agent',
+      async stream(
+        req: FetchRequest,
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> {
+        requested.push(req.url);
+        const html = req.url === CO_SOS_GENERAL_URL ? generalHtml : primaryHtml;
+        const buf = Buffer.from(html, 'utf8');
+        await consume(Readable.from([buf]), {
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'text/html',
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: req.url,
+          bytes: buf.byteLength,
+          aborted: false,
+        };
+      },
+    } as unknown as Fetcher;
+    const bucket = createMemoryBucket();
+    const ctx: AdapterContext = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-30T09:29:00.000Z'),
+        today: '2026-12-30',
+        runId: 'test-co-sos',
+        dryRun: false,
+        log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      } as unknown as AdapterContext['run'],
+      parse: coParseContext,
+      previous: null,
+    };
+    const snap = await coSos.fetch(ctx);
+    if (snap === null) {
+      throw new Error('expected snapshot');
+    }
+    expect(requested).toEqual([CO_SOS_GENERAL_URL, CO_SOS_PRIMARY_URL]);
+    const body = await bucket.getBytes(snap.bodyKey);
+    if (body === null) {
+      throw new Error('expected saved snapshot body');
+    }
+    const parsed = parseCoLists(body, coParseContext);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.rows.map((r) => r.row.election_date).sort()).toEqual([
+      '2026-06-30',
+      '2026-11-03',
+    ]);
     expect(coSos.conditional).toBe(false);
+    expect(FilingFetchError.name).toBe('FilingFetchError');
   });
 });
