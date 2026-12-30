@@ -1,5 +1,5 @@
-import type { ExploreItemPage, PublicPageData } from '@citizenrun/shared';
-import { getListExploreInfiniteQueryKey } from '@citizenrun/shared/api';
+import type { ExploreItemPage, Issue, PublicPageData } from '@citizenrun/shared';
+import { getListExploreInfiniteQueryKey, getListIssuesQueryKey } from '@citizenrun/shared/api';
 import { InfiniteQueryObserver } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +14,15 @@ const PAGE: ExploreItemPage = {
   items: [{ kind: 'office', office: fixtureOfficeSummary() }],
   nextCursor: 'after-the-first',
 };
-const DATA: PublicPageData = { v: 1, route: 'explore', params: {}, mode: 'initial', data: PAGE };
+const ISSUES: Issue[] = [{ id: 'rent-housing', name: 'Housing and rent', icon: 'rent', sort: 1 }];
+const DATA: PublicPageData = {
+  v: 1,
+  route: 'explore',
+  params: {},
+  mode: 'initial',
+  data: PAGE,
+  issues: ISSUES,
+};
 const KEY = getListExploreInfiniteQueryKey({ allIssues: 'true' });
 
 function kept(): unknown {
@@ -68,6 +76,18 @@ describe('keepServerList', () => {
     linksFake.scriptPublicPageData(DATA);
     keepServerList();
     expect(kept()).toEqual({ pages: [PAGE], pageParams: [undefined] });
+  });
+
+  it('puts the topics where Explore reads them, and leaves those that are there', () => {
+    linksFake.scriptPublicPageData(DATA);
+    keepServerList();
+    const topics = () => queryClient.get().getQueryData(getListIssuesQueryKey());
+    expect(topics()).toEqual({ items: ISSUES, nextCursor: null });
+    const before = { items: [], nextCursor: null };
+    queryClient.get().setQueryData(getListIssuesQueryKey(), before);
+    resetPublicPageDataForTests();
+    keepServerList();
+    expect(topics()).toEqual(before);
   });
 
   it('leaves a list that is there already', () => {

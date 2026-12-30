@@ -230,9 +230,16 @@ describe('Ohio municipal family', () => {
     ]);
     // Cities under 25,000 people: four wards and three members at large.
     expect(rows(CELINA_CITY)).toEqual(statutoryCity('Celina city', 4));
-    expect(rows(MUNROE_FALLS_CITY)).toEqual(statutoryCity('Munroe Falls city', 4));
-    // 50,979 people: two more wards at 25,000 and one at 40,000, so seven wards.
-    expect(rows(CUYAHOGA_FALLS_CITY)).toEqual(statutoryCity('Cuyahoga Falls city', 7));
+    // Munroe Falls is a charter city whose four statutory city officers (president of council,
+    // auditor, treasurer, director of law) are excluded.
+    expect(rows(MUNROE_FALLS_CITY)).toEqual(
+      statutoryCity('Munroe Falls city', 4).filter(([, type]) => type !== 'city-officer'),
+    );
+    // 50,979 people: two more wards at 25,000 and one at 40,000, so seven wards (charter excludes
+    // the four statutory city officers).
+    expect(rows(CUYAHOGA_FALLS_CITY)).toEqual(
+      statutoryCity('Cuyahoga Falls city', 7).filter(([, type]) => type !== 'city-officer'),
+    );
     // 189,664 people: a charter city, whose council R.C. 731.01 does not set. No source read gives
     // its seats, so the council is the placeholder entry's one office; the statutory wards,
     // members at large, and non-elected statutory officers (president of council, auditor,

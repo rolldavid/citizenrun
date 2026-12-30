@@ -536,9 +536,9 @@ it('keeps valid borough council members while rejecting ward titles, duplicates,
   expect(rows).toHaveLength(7);
   expect(JSON.stringify(rows)).not.toContain('Private');
   expect(rows.filter((row) => paEvidence(row.quote, councilDay))).toHaveLength(7);
-  // Group-level disqualifiers drop the whole council: duplicate person, ward title, over-capacity, duplicate code.
+  // Group-level disqualifiers drop the whole council: duplicate non-chair person, ward title, over-capacity, duplicate code.
   for (const [i, j, value] of [
-    [2, 6, 'Ari Fixture'],
+    [2, 6, 'Bea Fixture'],
     [3, 5, 'Council Member Ward 2'],
   ] as const) {
     const changed = council.map((row, index) =>
@@ -546,6 +546,16 @@ it('keeps valid borough council members while rejecting ward titles, duplicates,
     );
     expect(councilRows(changed)).toHaveLength(0);
   }
+  // When the Chairperson (code 02) also appears on a regular Council Member line, deduplicate once
+  // and keep the President / Chairperson row.
+  const chairAlsoMember = council.map((row, index) =>
+    row.map((item, k) => (index === 2 && k === 6 ? 'Ari Fixture' : item)),
+  );
+  const dedupedCouncil = councilRows(chairAlsoMember);
+  expect(dedupedCouncil).toHaveLength(6);
+  expect(dedupedCouncil.filter((r) => r.name === 'Ari Fixture').map((r) => r.office_title)).toEqual(
+    ['President / Chairperson'],
+  );
   expect(councilRows([...council, ...council.slice(0, 1)])).toHaveLength(0);
   expect(
     councilRows([
@@ -1390,4 +1400,146 @@ it('widens roleOf and placement to First Class Townships, 5-supervisor Second Cl
     'pa-oakridge-council': 4,
     'pa-newoxford-council': 5,
   });
+});
+
+it('retains unverified First Class Townships up to 15 seats, deduplicates Chair+Member lines, and preserves distinct generational suffixes while keeping other caps strict', () => {
+  // 1. Unverified First Class Townships allow up to the statutory 15 commissioners marked variableSeats: true;
+  // verified First Class Townships (e.g. 090154 = 7) and Second Class Townships (3) keep strict caps.
+  expect(paRoleOf('First Class Townships', '02', '022854')).toMatchObject({
+    role: 'Board of Commissioners',
+    seats: 15,
+    variableSeats: true,
+    termYears: 4,
+  });
+  expect(paRoleOf('First Class Townships', '02', '090154')).toMatchObject({
+    role: 'Board of Commissioners',
+    seats: 7,
+    variableSeats: false,
+    termYears: 4,
+  });
+  expect(paRoleOf('Second Class Townships', '02', '010015')).toMatchObject({
+    role: 'Board of Supervisors',
+    seats: 3,
+    termYears: 6,
+  });
+
+  const makeFirstClassRows = (id: string, unit: string, count: number) =>
+    Array.from({ length: count }, (_, idx) => [
+      'ALPHA',
+      id,
+      unit,
+      'First Class Townships',
+      String(idx + 2).padStart(2, '0'),
+      idx === 0 ? 'President / Chairperson' : 'Commissioner',
+      `Alex${String.fromCharCode(65 + idx)} Cedar`,
+      'Democratic',
+      idx % 2 === 0 ? 2028 : 2030,
+      date,
+    ]);
+
+  // 9-, 11-, 14-, and 15-member unverified First Class Townships all pass; 16 exceeds statutory max 15.
+  for (const count of [9, 11, 14, 15]) {
+    const parsed = paSheet(report(makeFirstClassRows('012854', 'NORTHWARD TWP', count)), today);
+    expect(parsed, `count=${String(count)}`).toHaveLength(count);
+  }
+  expect(paSheet(report(makeFirstClassRows('012854', 'NORTHWARD TWP', 16)), today)).toBeNull();
+
+  // Verified 7-seat First Class Township (090154) still strictly rejects 8 members.
+  const boroAndFctTable = [
+    header,
+    ...Array.from({ length: 67 }, (_, i) => {
+      const code = String(i + 1).padStart(2, '0');
+      const name =
+        code === '01'
+          ? 'ALPHA'
+          : code === '09'
+            ? 'BUCKS'
+            : code === '51'
+              ? 'PHILADELPHIA'
+              : 'TEST ' + String(i);
+      return [
+        name,
+        code + '1233',
+        'TEST BORO',
+        code === '51' ? 'Counties' : 'Boroughs',
+        '30',
+        'Secretary',
+        'Casey Fixture',
+        '',
+        2028,
+        date,
+      ];
+    }),
+    ...Array.from({ length: 8 }, (_, idx) => [
+      'BUCKS',
+      '090154',
+      'BRISTOL TWP',
+      'First Class Townships',
+      String(idx + 2).padStart(2, '0'),
+      idx === 0 ? 'President / Chairperson' : 'Commissioner',
+      `Jordan${String.fromCharCode(65 + idx)} Pine`,
+      'Democratic',
+      2028,
+      date,
+    ]),
+  ];
+  expect(paSheet(boroAndFctTable, today)).toBeNull();
+
+  // Unverified Second Class Township still strictly rejects 4 supervisors.
+  expect(
+    paSheet(report([...board, entry('05', 'Supervisor', 'Morgan Alder', 2030)]), today),
+  ).toBeNull();
+
+  // 2. One person appearing on two lines (Chair code 02 + regular Supervisor code 03) deduplicates
+  // to count once and retains the Chair title, even when 4 lines cover a 3-seat board.
+  const chairPlusMember = [
+    entry('02', 'President / Chairperson', 'Robin Fixture', 2028),
+    entry('03', 'Supervisor', 'Robin Fixture', 2028),
+    entry('04', 'Supervisor', 'Taylor Example', 2030),
+    entry('05', 'Supervisor', 'Kelly Test', 2032),
+  ];
+  const dedupedBoard = paSheet(report(chairPlusMember), today);
+  expect(dedupedBoard).toHaveLength(3);
+  expect(dedupedBoard?.map((r) => [r.holder?.full, r.officeTitle])).toEqual([
+    ['Robin Fixture', 'President / Chairperson'],
+    ['Taylor Example', 'Supervisor'],
+    ['Kelly Test', 'Supervisor'],
+  ]);
+
+  // Two non-chair member lines duplicating the same person still reject the board.
+  const duplicateNonChair = [
+    entry('02', 'President / Chairperson', 'Robin Fixture', 2028),
+    entry('03', 'Supervisor', 'Taylor Example', 2030),
+    entry('04', 'Supervisor', 'Taylor Example', 2032),
+  ];
+  expect(paSheet(report(duplicateNonChair), today)).toBeNull();
+
+  // 3. Two distinct people sharing first+last name with different generational suffixes stay distinct.
+  const fatherAndSon = [
+    entry('02', 'President / Chairperson', 'John Sample Sr.', 2028),
+    entry('03', 'Supervisor', 'John Sample Jr.', 2030),
+    entry('04', 'Supervisor', 'Kelly Test', 2032),
+  ];
+  const parsedRelatives = paSheet(report(fatherAndSon), today);
+  expect(parsedRelatives).toHaveLength(3);
+  expect(parsedRelatives?.map((r) => [r.holder?.full, r.holder?.suffix])).toEqual([
+    ['John Sample Sr.', 'sr'],
+    ['John Sample Jr.', 'jr'],
+    ['Kelly Test', null],
+  ]);
+
+  const romanSuffixes = [
+    entry('02', 'President / Chairperson', 'Alex Mercer II', 2028),
+    entry('03', 'Supervisor', 'Alex Mercer III', 2030),
+    entry('04', 'Supervisor', 'Alex Mercer IV', 2032),
+  ];
+  expect(paSheet(report(romanSuffixes), today)).toHaveLength(3);
+
+  // Identical name and identical suffix on two non-chair member lines still rejects.
+  const sameSuffixDuplicate = [
+    entry('02', 'President / Chairperson', 'Robin Fixture', 2028),
+    entry('03', 'Supervisor', 'John Sample Jr.', 2030),
+    entry('04', 'Supervisor', 'John Sample Jr.', 2032),
+  ];
+  expect(paSheet(report(sameSuffixDuplicate), today)).toBeNull();
 });

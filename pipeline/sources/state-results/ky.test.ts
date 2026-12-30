@@ -18,8 +18,10 @@ import {
   SOURCE_IDS,
   UNOFFICIAL_SOURCE,
   aggregateKyDateExports,
+  annotateKyNoCandidateSeats,
   extractKyRecapDate,
   joinKyAtLargeSchoolBoardTallies,
+  kyNoCandidateAnnotation,
   kyPrimaryDay,
   kyYearPageUrl,
   mergeMultiCountyKyCityTallies,
@@ -2782,5 +2784,104 @@ describe('ky-wkyt-results', () => {
     // Uncertified Breathitt & Magoffin rows remain unofficial (and Magoffin Coroner stays held)
     expect(replacedByOffice.get('ky-jackson-city-mayor')?.certified).toBe(false);
     expect(replacedByOffice.get('ky-magoffin-county-coroner')?.winner_votes).toBeNull();
+  });
+
+  it('annotates no-candidate Kentucky seats with statutory appointing authority without inventing holders', () => {
+    expect(kyNoCandidateAnnotation('CONSTABLE 2ND DISTRICT', 1)).toEqual({
+      status: 'not_known_yet',
+      vacantSeats: 1,
+      appointingAuthority: 'County Judge/Executive',
+      citation: 'KRS 63.220',
+      note: 'not known yet; appointed by the county judge/executive under KRS 63.220',
+    });
+    expect(kyNoCandidateAnnotation('COUNTY SURVEYOR', 1)).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 1,
+      appointingAuthority: 'County Judge/Executive',
+      citation: 'KRS 63.220',
+    });
+    expect(kyNoCandidateAnnotation('MAGISTRATE DISTRICT 4', 1)).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 1,
+      appointingAuthority: 'Governor',
+      citation: 'KRS 63.220',
+    });
+    expect(kyNoCandidateAnnotation('CITY COUNCIL - CAVE CITY', 3)).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 3,
+      appointingAuthority: 'City Legislative Body (or Governor after 30 days)',
+      citation: 'KRS 83A.040',
+    });
+
+    const parsed = parseKyRecapLines([
+      [
+        'LEE COUNTY, KENTUCKY',
+        'OFFICIAL RESULTS',
+        'GENERAL ELECTION HELD ON NOVEMBER 3, 2026',
+        'COUNTY SURVEYOR',
+        'Vote For 1',
+        'NO CANDIDATES FILED',
+        'Total Votes 0',
+        'CONSTABLE DISTRICT 3',
+        'Vote For 1',
+        'Total Votes 0',
+        'CITY COUNCIL - BEATTYVILLE',
+        'Vote For 6',
+        'Alex Holloway 240 200 40',
+        'Casey Mercer 215 180 35',
+        'Jordan Alder 190 160 30',
+        'Total Votes 645',
+      ],
+    ]);
+    expect(parsed.official).toBe(true);
+
+    const surveyor = parsed.tallies.find((t) => t.contestName === 'COUNTY SURVEYOR');
+    expect(surveyor?.candidates).toEqual([]);
+    expect(surveyor?.holdWinner).toBe(true);
+    expect(surveyor?.vacancyAnnotation).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 1,
+      appointingAuthority: 'County Judge/Executive',
+      citation: 'KRS 63.220',
+    });
+
+    const constable = parsed.tallies.find((t) => t.contestName === 'CONSTABLE DISTRICT 3');
+    expect(constable?.candidates).toEqual([]);
+    expect(constable?.holdWinner).toBe(true);
+    expect(constable?.vacancyAnnotation?.citation).toBe('KRS 63.220');
+
+    // Partially filled 6-seat council keeps its 3 real candidates, and annotateKyNoCandidateSeats
+    // annotates the 3 open seats with statutory KRS 83A.040 authority without inventing holders.
+    const annotatedParsed = annotateKyNoCandidateSeats(parsed.tallies);
+    const council = annotatedParsed.find((t) => t.contestName === 'CITY COUNCIL - BEATTYVILLE');
+    expect(council?.candidates).toHaveLength(3);
+    expect(council?.holdWinner).toBeUndefined();
+    expect(council?.vacancyAnnotation).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 3,
+      citation: 'KRS 83A.040',
+    });
+
+    // Standalone helper annotates empty magistrate tallies without adding synthetic candidates.
+    const annotated = annotateKyNoCandidateSeats([
+      {
+        contestName: 'MAGISTRATE DISTRICT 2',
+        jurisdictionText: 'Lee',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [],
+        writeInTotal: 0,
+      },
+    ]);
+    expect(annotated[0]?.candidates).toEqual([]);
+    expect(annotated[0]?.holdWinner).toBe(true);
+    expect(annotated[0]?.vacancyAnnotation).toMatchObject({
+      status: 'not_known_yet',
+      vacantSeats: 1,
+      appointingAuthority: 'Governor',
+      citation: 'KRS 63.220',
+    });
   });
 });

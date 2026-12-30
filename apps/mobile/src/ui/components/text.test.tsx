@@ -58,6 +58,7 @@ const ROLES = [
 
 const FURTHER_STATES = [
   'secondary',
+  'quiet',
   'inverse',
   'inverseSecondary',
   'onAccent',
@@ -86,6 +87,7 @@ const FURTHER_STATES = [
 const TONE_TOKENS: Readonly<Record<Exclude<TextTone, 'inherit'>, ColorToken>> = {
   primary: 'text',
   secondary: 'textSecondary',
+  quiet: 'rule',
   inverse: 'inverseText',
   inverseSecondary: 'inverseTextSecondary',
   onAccent: 'onAccent',

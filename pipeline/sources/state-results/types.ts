@@ -57,6 +57,18 @@ export type ContestTally = {
   readonly noBallotCandidate?: boolean | undefined;
   /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
   readonly unitCode?: string | null | undefined;
+  /** Optional certification note (e.g. county-declared local results while statewide mark is pending). */
+  readonly certificationNote?: string | undefined;
+  /** Statutory appointing-authority annotation when one or more seats on the ballot had no candidate. */
+  readonly vacancyAnnotation?:
+    | {
+        readonly status: 'not_known_yet';
+        readonly vacantSeats: number;
+        readonly appointingAuthority: string;
+        readonly citation: string;
+        readonly note: string;
+      }
+    | undefined;
 };
 
 export type StoredExport = {
@@ -277,10 +289,12 @@ export class ResultsFetchError extends Error {
   override readonly name = 'ResultsFetchError';
   readonly source: string;
   readonly reason: string;
+  readonly host: string | null;
 
-  constructor(source: string, reason: string) {
+  constructor(source: string, reason: string, host?: string | null) {
     super(`${source}: ${reason}`);
     this.source = source;
     this.reason = reason;
+    this.host = host ?? null;
   }
 }

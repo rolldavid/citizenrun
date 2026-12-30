@@ -1,8 +1,9 @@
-// The interface icons the server draws in Explore's first view, on the app's 24-unit grid. They are
+// The interface icons the server draws in a first view, on the app's 24-unit grid. They are
 // the app's own drawings: `scripts/server-icons.test.ts` holds the two together.
 import { size } from '@citizenrun/shared';
 
 export const SERVER_ICONS = {
+  back: 'M14.500 5l-7 7 7 7',
   search: 'M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4 4',
   sort: 'M7 5v14M7 19l-3-3M7 19l3-3M17 19V5M17 5l-3 3M17 5l3 3',
   filter:
@@ -11,6 +12,9 @@ export const SERVER_ICONS = {
   near: 'M19.500 4.500 4.500 10.600l6.200 2.700 2.700 6.200z',
   grid: 'M5.75 4H8.75A1.75 1.75 0 0 1 10.5 5.75V8.75A1.75 1.75 0 0 1 8.75 10.5H5.75A1.75 1.75 0 0 1 4 8.75V5.75A1.75 1.75 0 0 1 5.75 4ZM15.25 4H18.25A1.75 1.75 0 0 1 20 5.75V8.75A1.75 1.75 0 0 1 18.25 10.5H15.25A1.75 1.75 0 0 1 13.5 8.75V5.75A1.75 1.75 0 0 1 15.25 4ZM5.75 13.5H8.75A1.75 1.75 0 0 1 10.5 15.25V18.25A1.75 1.75 0 0 1 8.75 20H5.75A1.75 1.75 0 0 1 4 18.25V15.25A1.75 1.75 0 0 1 5.75 13.5ZM15.25 13.5H18.25A1.75 1.75 0 0 1 20 15.25V18.25A1.75 1.75 0 0 1 18.25 20H15.25A1.75 1.75 0 0 1 13.5 18.25V15.25A1.75 1.75 0 0 1 15.25 13.5Z',
   map: 'M9 5 4.500 6.700v12.300L9 17.300l6 1.700 4.500-1.700V5L15 6.700zM9 5v12.300M15 6.700V19',
+  check: 'M5 12.500 9.500 17 19 7.500',
+  heart:
+    'M12 20.200c-4.400-3.200-7.800-6.300-7.800-10A4.400 4.400 0 0 1 12 7.400a4.400 4.400 0 0 1 7.800 2.800c0 3.700-3.400 6.800-7.800 10z',
   chevronDown: 'M5 9.500l7 7 7-7',
   exploreFilled:
     'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM16 8l-2.300 5.700L8 16l2.300-5.700z',

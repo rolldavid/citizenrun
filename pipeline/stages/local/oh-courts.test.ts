@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
   OH_COURTS,
+  diffOhUpdateEntries,
+  extractOhUpdatesUrl,
   ohCodeTermEnd,
   ohCourtPeriod,
   ohCourtRows,
+  ohJudge,
+  parseOhUpdateEntries,
   readOhCourts,
 } from '../../sources/state-local-rosters/oh-courts.ts';
 import { directoryHolderOf, mergeRosterHolders } from '../s09-local.ts';
@@ -704,7 +709,8 @@ describe('Ohio Judicial Conference directory', () => {
       '</table>';
 
     // Updated notice names Adams County (where Shared Name sits) and Summit County.
-    // Whole-table same-name hold must STILL hold all 4 Lake County judges too, while keeping unaffected counties.
+    // Same-name collision across two courts holds ONLY the two colliding judges (Shared Name),
+    // NOT all 4 Lake County judges; unaffected counties and non-colliding Lake judges come through!
     const rows = ohCourtRows(
       html,
       '<p>Update: Adams County judge reassignment and Summit Co. Common Pleas retirement.</p>',
@@ -713,7 +719,320 @@ describe('Ohio Judicial Conference directory', () => {
     expect(rows).not.toBeNull();
     expect(rows?.some((r) => r.unit.name === 'Adams County')).toBe(false);
     expect(rows?.some((r) => r.unit.name === 'Summit County')).toBe(false);
-    expect(rows?.some((r) => r.unit.name === 'Lake County')).toBe(false);
-    expect(rows?.length).toBe(85 * 7);
+    expect(rows?.some((r) => r.holder?.full === 'Shared Name')).toBe(false);
+    expect(
+      rows
+        ?.filter((r) => r.unit.name === 'Lake County')
+        .map((r) => r.holder?.full)
+        .sort(),
+    ).toEqual(['Lake Four', 'Lake Three', 'Lake Two']);
+    expect(rows?.length).toBe(85 * 7 + 3);
+  });
+
+  it('diffs updates entry-by-entry (including two-court transfers), extracts updates URL dynamically, and continues on 404 updates page', async () => {
+    const oldEntriesHtml = `
+      <main>
+        <h3>Page 10 - Example Co. Common Pleas Court</h3>
+        <p>Earlier reviewed note about Example Co. Common Pleas Court.</p>
+        <h3>Page 22 - Second Co. Probate Court</h3>
+        <p>Earlier reviewed note about Second Co. Probate Court.</p>
+      </main>
+    `;
+    const prevEntries = parseOhUpdateEntries(oldEntriesHtml);
+    expect(prevEntries).toHaveLength(2);
+
+    const nextEntriesHtml = `
+      <main>
+        <h3>Page 10 - Example Co. Common Pleas Court</h3>
+        <p>Earlier reviewed note about Example Co. Common Pleas Court.</p>
+        <h3>Page 22 - Second Co. Probate Court</h3>
+        <p>Earlier reviewed note about Second Co. Probate Court.</p>
+        <h3>Page 55 - Third County Court</h3>
+        <p>Transferred from Third County Court to Third Co. Common Pleas Court.</p>
+      </main>
+    `;
+    const currEntries = parseOhUpdateEntries(nextEntriesHtml);
+    const diff = diffOhUpdateEntries(currEntries, new Set(prevEntries.map((e) => e.hash)));
+    expect(diff).toHaveLength(1);
+    expect(diff[0]?.heading).toBe('Page 55 - Third County Court');
+
+    // Build a full 88-county directory containing Example, Second, and Third counties.
+    const tableFacts: string[][] = [
+      ['Hon. Morgan Keep', 'Example Co. Common Pleas Court', 'Example County', 'CP1'],
+      ['Hon. Riley Keep', 'Second Co. Probate Court', 'Second County', 'P1'],
+      ['Hon. Taylor Oldcourt', 'Third County Court', 'Third County', 'CC'],
+      ['Hon. Jordan Newcourt', 'Third Co. Common Pleas Court', 'Third County', 'CP1'],
+      ['Hon. Casey Untouched', 'Third Co. Probate Court', 'Third County', 'P1'],
+    ];
+    const wordOf = (n: number) => {
+      const letters = 'abcdefghijklmnopqrstuvwxyz';
+      return (
+        (letters[Math.floor(n / 676) % 26] ?? 'a').toUpperCase() +
+        (letters[Math.floor(n / 26) % 26] ?? 'a') +
+        (letters[n % 26] ?? 'a')
+      );
+    };
+    for (let c = 3; c < 88; c++) {
+      const cname = `Diff${wordOf(c)} County`;
+      const courtName = `Diff${wordOf(c)} Co. Common Pleas Court`;
+      for (let j = 0; j < 7; j++) {
+        const idx = c * 10 + j;
+        tableFacts.push([`Hon. First${wordOf(idx)} Last${wordOf(idx)}`, courtName, cname, 'CP1']);
+      }
+    }
+    const dirHtml =
+      '<div><a href="/directory/2027-directory-updates/">2027 Directory Updates</a></div>' +
+      '<table><tr><th>Judge Name</th><th>Court</th><th>Address</th><th>Phone &amp; Fax</th><th>County</th><th>Jurisdiction</th></tr>' +
+      tableFacts
+        .map(
+          ([name, place, county, code]) =>
+            `<tr><td>${name ?? ''}</td><td>${place ?? ''}</td><td>123 Main St</td><td>555-0100</td><td>${county ?? ''}</td><td>${code ?? ''}</td></tr>`,
+        )
+        .join('') +
+      '</table>';
+
+    // Dynamic updates URL extraction picks up the 2027 URL instead of hardcoded 2026.
+    expect(extractOhUpdatesUrl(dirHtml)).toBe(
+      'https://www.ohiojudges.org/directory/2027-directory-updates/',
+    );
+
+    // Entry-by-entry diff holds ONLY the two courts named in the new transfer entry (Third County
+    // Court AND Third Co. Common Pleas Court), while keeping Example, Second, and Third Probate!
+    const diffedRows = ohCourtRows(dirHtml, nextEntriesHtml, day, {
+      directory: 'stale',
+      changes: 'stale',
+      previousEntryHashes: prevEntries.map((e) => e.hash),
+    });
+    expect(diffedRows?.some((r) => r.officeTitle === 'Example Co. Common Pleas Court')).toBe(true);
+    expect(diffedRows?.some((r) => r.officeTitle === 'Second Co. Probate Court')).toBe(true);
+    expect(diffedRows?.some((r) => r.officeTitle === 'Third Co. Probate Court')).toBe(true);
+    expect(diffedRows?.some((r) => r.officeTitle === 'Third County Court')).toBe(false);
+    expect(diffedRows?.some((r) => r.officeTitle === 'Third Co. Common Pleas Court')).toBe(false);
+
+    // readOhCourts does NOT abort when the dynamically discovered updates page returns 404.
+    const { ctx } = harness({}, now);
+    const fetchedUrls: string[] = [];
+    const read404 = await readOhCourts({
+      ...ctx,
+      fetcher: {
+        ...ctx.fetcher,
+        async stream(req, onBody) {
+          fetchedUrls.push(req.url);
+          if (req.url === OH_COURTS.url) {
+            const buf = Buffer.from(dirHtml, 'utf8');
+            const verdict = await onBody(Readable.from([buf]), {
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: buf.length,
+            });
+            return {
+              kind: 'streamed' as const,
+              status: 200,
+              finalUrl: req.url,
+              aborted: verdict === 'abort',
+              bytes: buf.length,
+            };
+          }
+          return {
+            kind: 'streamed' as const,
+            status: 404,
+            finalUrl: req.url,
+            aborted: false,
+            bytes: 0,
+          };
+        },
+      },
+    });
+    expect(fetchedUrls).toEqual([
+      OH_COURTS.url,
+      'https://www.ohiojudges.org/directory/2027-directory-updates/',
+    ]);
+    expect(read404.kind).toBe('ok');
+    if (read404.kind === 'ok') {
+      expect(read404.rows.length).toBe(tableFacts.length);
+    }
+  });
+
+  it('keeps seated judges alongside Vacant TBD seats, accepts special-char court titles, models P2/DR2/P3 as single combined offices, and holds P2 on Feb 9', () => {
+    // 1. Special-character court titles accepted by ohJudge.
+    for (const [courtName, code] of [
+      ['Jefferson Co. County Court #2', 'CC'],
+      ['Portage Co. Municipal Court - Central District', 'MC'],
+      ['Butler Co. Area #3', 'CC'],
+      ['Belmont Co. County Court - Western Division', 'CC'],
+      ['Montgomery Co. Municipal Court-Eastern Division', 'MC'],
+      ['Vinton Co. Probate & Juvenile Court', 'P2'],
+    ] as const) {
+      const row = ohJudge('Example County', courtName, code, 'Morgan Sample', day);
+      expect(row?.officeTitle, courtName).toBe(courtName);
+      expect(row?.role, courtName).toBe(code);
+    }
+
+    // 2. Vacant TBD emits all seated judges AND marks the vacant seat empty instead of dropping the court.
+    const vacantCourtFacts = [
+      ['Hon. Casey Sample', court, 'Example County', 'CP1'],
+      ['Vacant TBD', court, 'Example County', 'CP1'],
+      ['Hon. Jamie Test', 'First District Court of Appeals', 'Example County', 'CA'],
+    ];
+    const vacantParsed = parse(vacantCourtFacts);
+    expect(vacantParsed).toHaveLength(3);
+    expect(vacantParsed?.find((r) => r.vacant === true)).toMatchObject({
+      officeTitle: court,
+      holder: null,
+      vacant: true,
+    });
+    const vacantHoldings = ohSeats(fixture(vacantCourtFacts));
+    expect(vacantHoldings.map((h) => [h.officeKey, h.name])).toEqual([
+      [trial.slug, 'Casey Sample'],
+      [appeal.slug, 'Jamie Test'],
+    ]);
+
+    // 3. Combined court codes P2 (probate/juvenile), DR2 (domestic relations/juvenile), and P3 (family court).
+    const combinedUnit = jurisdiction('census:990202', {
+      state: 'OH',
+      name: 'Combined County',
+      kind: 'county',
+      census_active: true,
+    });
+    const p2Office = office('oh-combined-p2', {
+      office_type_id: 'trial-judge',
+      title: 'Combined County Court of Common Pleas, Probate Division Judge',
+      district_key: 'tiger:county:39099',
+      jurisdiction_key: combinedUnit.source_key,
+      seats: 1,
+      body_size: 1,
+      partisan: false,
+      term_years: 6,
+    });
+    const dr2Office = office('oh-combined-dr2', {
+      office_type_id: 'trial-judge',
+      title: 'Combined County Court of Common Pleas, Domestic Relations Division Judge',
+      district_key: 'tiger:county:39099',
+      jurisdiction_key: combinedUnit.source_key,
+      seats: 1,
+      body_size: 1,
+      partisan: false,
+      term_years: 6,
+    });
+    const p3Office = office('oh-combined-p3', {
+      office_type_id: 'trial-judge',
+      title: 'Combined County Court of Common Pleas, Family Court Division Judge',
+      district_key: 'tiger:county:39099',
+      jurisdiction_key: combinedUnit.source_key,
+      seats: 1,
+      body_size: 1,
+      partisan: false,
+      term_years: 6,
+    });
+    const p2Ref = officeRef(p2Office.slug, {
+      template_key: 'probate-judge',
+      office_type_id: 'trial-judge',
+      schedule: 'oh_judicial',
+      track_set: 'oh_judicial',
+      district_key: p2Office.district_key,
+      jurisdiction_key: combinedUnit.source_key,
+      jurisdiction_kind: 'county',
+      county_geoid: '39099',
+      stagger: [{ group: 'A', seats: 1, every: 6, first: 2026 }],
+      term_years: 6,
+      seats: 1,
+      body_size: 1,
+      template_seats: 1,
+      partisan: false,
+      term_start: { month: 2, day: 9, nth_weekday: null, year_offset: 1 },
+    });
+    const dr2Ref = officeRef(dr2Office.slug, {
+      template_key: 'common-pleas-domestic-relations-judge-1',
+      office_type_id: 'trial-judge',
+      schedule: 'oh_judicial',
+      track_set: 'oh_judicial',
+      district_key: dr2Office.district_key,
+      jurisdiction_key: combinedUnit.source_key,
+      jurisdiction_kind: 'county',
+      county_geoid: '39099',
+      term_years: 6,
+      seats: 1,
+      body_size: 1,
+      template_seats: 1,
+      partisan: false,
+    });
+    const p3Ref = officeRef(p3Office.slug, {
+      template_key: 'common-pleas-family-court-judge-logan',
+      office_type_id: 'trial-judge',
+      schedule: 'oh_judicial',
+      track_set: 'oh_judicial',
+      district_key: p3Office.district_key,
+      jurisdiction_key: combinedUnit.source_key,
+      jurisdiction_kind: 'county',
+      county_geoid: '39099',
+      term_years: 6,
+      seats: 1,
+      body_size: 1,
+      template_seats: 1,
+      partisan: false,
+    });
+
+    const combinedFacts = [
+      ['Hon. Avery Probate', 'Combined Co. Probate/Juvenile Court', 'Combined County', 'P2'],
+      [
+        'Hon. Blair Domrel',
+        'Combined Co. Domestic Relations/Juvenile Court',
+        'Combined County',
+        'DR2',
+      ],
+      ['Hon. Quinn Family', 'Combined Co. Family Court', 'Combined County', 'P3'],
+    ];
+    const combinedRows =
+      parse(combinedFacts)
+        ?.map(directoryHolderOf)
+        .filter((r) => !!r) ?? [];
+    expect(combinedRows).toHaveLength(3);
+
+    const combinedInput = {
+      read: {
+        state: 'OH',
+        source: 'directories' as const,
+        read_at: at,
+        read_on: day,
+        payload: StoredDirectoriesSchema.parse({
+          rows: combinedRows,
+          outcomes: { [key]: 'ok' },
+          attempted_at: { [key]: at },
+        }),
+      },
+      now,
+      units: [combinedUnit],
+      refs: [p2Ref, dr2Ref, p3Ref],
+      records: new Map([
+        [p2Office.slug, p2Office],
+        [dr2Office.slug, dr2Office],
+        [p3Office.slug, p3Office],
+      ]),
+      blocked: new Set<string>(),
+      areas: [],
+    };
+
+    const seatedDec = ohSeats(combinedInput);
+    expect(seatedDec.map((h) => [h.officeKey, h.name, h.termEndedOn ?? null])).toEqual([
+      [p2Office.slug, 'Avery Probate', null],
+      [dr2Office.slug, 'Blair Domrel', null],
+      [p3Office.slug, 'Quinn Family', null],
+    ]);
+
+    // 4. Trap: P2 probate/juvenile judges elected Nov 3, 2026 start Feb 9, 2027 -> held on 2027-02-09!
+    expect(ohCodeTermEnd('P2')).toBe('2027-02-08');
+    expect(ohCourtPeriod('2027-02-08', 'P2')).toBe(true);
+    expect(ohCourtPeriod('2027-02-09', 'P2')).toBe(false);
+    expect(ohOfficeTermEnd(p2Ref, 'P2')).toBe('2027-02-08');
+
+    const seatedFeb9 = ohSeats({ ...combinedInput, now: new Date('2027-02-09T12:00:00.000Z') });
+    expect(seatedFeb9.map((h) => [h.officeKey, h.name, h.termEndedOn ?? null])).toEqual([
+      [p2Office.slug, 'Avery Probate', '2027-02-08'],
+      [dr2Office.slug, 'Blair Domrel', null],
+      [p3Office.slug, 'Quinn Family', null],
+    ]);
   });
 });

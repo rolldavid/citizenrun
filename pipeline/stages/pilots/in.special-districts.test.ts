@@ -149,10 +149,6 @@ function offices(key: string): Row[] {
   ]);
 }
 
-function placeholder(key: string, title: string): Row[] {
-  return [[title, 'special-district-other', 1, true, `county_approx:${key}`]];
-}
-
 /** A special district as the expand stage sees one, for a name no saved unit carries. */
 function district(name: string, functionName: string): ExpandUnit {
   return {
@@ -217,6 +213,12 @@ describe('Indiana special districts', () => {
       ['county-drain-maintenance-area', false],
       ['conservancy-district-or-levee-association', false],
       ['drainage-or-conservancy-district', false],
+      ['regional-water-sewer-waste-district', false],
+      ['new-harmony-bridge-authority', false],
+      ['park-and-recreation-district', false],
+      ['municipal-building-corporation', false],
+      ['port-authority', false],
+      ['metropolitan-planning-organization', false],
     ]);
   });
 
@@ -308,9 +310,9 @@ describe('Indiana special districts', () => {
       'regional-transportation-authority',
       'kankakee-yellow-river-basin-commission',
       'municipal-power-agency',
-      null,
-      null,
-      null,
+      'regional-water-sewer-waste-district',
+      'regional-water-sewer-waste-district',
+      'metropolitan-planning-organization',
     ]);
   });
 
@@ -340,26 +342,17 @@ describe('Indiana special districts', () => {
     expect(blockKeyOf(district('LAKE LEMON CONSERVANCY DISTRICT', '40 - HOSPITALS'))).toBe(null);
   });
 
-  it('a regional water or sewer district follows its establishing order', () => {
-    // IC 13-26-4-2 lets the order elect the board "by the voters in the district", IC 13-26-4-3
-    // lets it provide for appointments instead, and the listing does not say which: no block, and
-    // the placeholder office with no count, term or election.
-    expect(offices(SOUTH_CENTRAL_SEWER)).toEqual(
-      placeholder(SOUTH_CENTRAL_SEWER, 'South Central Regional Sewer District'),
-    );
-    expect(offices(ELKHART_COUNTY_SEWER)).toEqual(
-      placeholder(ELKHART_COUNTY_SEWER, 'Elkhart County Regional Sewer District'),
-    );
+  it('a regional water or sewer district is appointed under IC 13-26-4-3 and gets no office', () => {
+    expect(offices(SOUTH_CENTRAL_SEWER)).toEqual([]);
+    expect(offices(ELKHART_COUNTY_SEWER)).toEqual([]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(INDIANAPOLIS_MPO)).toEqual(
-      placeholder(INDIANAPOLIS_MPO, 'Indianapolis Metropolitan Planning Organization'),
-    );
+  it('a metropolitan planning organization is appointed under IC 36-7-7.6-4 and gets no office', () => {
+    expect(offices(INDIANAPOLIS_MPO)).toEqual([]);
   });
 
   it('elections follow the schedules: no office of the family has one', () => {
-    // The blocks elect no office, and a placeholder office has no schedule.
+    // All nineteen saved units are now classified into non-elected blocks.
     let familyOffices = 0;
     for (const capture of [first, second]) {
       for (const unit of capture.units.jurisdictions) {
@@ -373,8 +366,7 @@ describe('Indiana special districts', () => {
         }
       }
     }
-    // The three placeholders above; the sixteen classified units have none.
-    expect(familyOffices).toBe(3);
+    expect(familyOffices).toBe(0);
   });
 });
 
@@ -386,7 +378,7 @@ describe('Indiana special districts', () => {
 describe('Indiana statute pass, special-district', () => {
   const MERGED = join(repoRoot(), 'data', 'templates', 'in');
   const FAMILY_TYPES = new Set(FAMILY_OFFICE_TYPES['special-districts']);
-  const PLACEHOLDERS = [SOUTH_CENTRAL_SEWER, ELKHART_COUNTY_SEWER, INDIANAPOLIS_MPO];
+  const PLACEHOLDERS: readonly string[] = [];
   let merged: StateTemplate;
   let runs: PilotRun[];
 

@@ -70,8 +70,8 @@ describe('Ohio charter council expansion', () => {
       registry,
       after.map((r) => ({ identity: r.identity, base: 'oh-fresh' })),
     );
-    expect(before).toHaveLength(25);
-    expect(after).toHaveLength(15);
+    expect(before).toHaveLength(21);
+    expect(after).toHaveLength(11);
     expect(assigned.registry).toEqual(registry);
     expect(assigned.assigned.size).toBe(after.length);
     expect(
@@ -115,9 +115,9 @@ describe('Ohio charter council expansion', () => {
       } else expect(generals).toEqual([['2027-11-02', 1]]);
     }
     const fees = result.tracks.filter((t) => t.fee_cents === 4500);
-    expect(fees.filter((t) => t.track === 'party_primary')).toHaveLength(12);
-    expect(fees.filter((t) => t.track === 'independent' && t.signatures === null)).toHaveLength(6);
-    expect(result.facts.filter((f) => f.field === 'filing_fee_cents')).toHaveLength(6);
+    expect(fees.filter((t) => t.track === 'party_primary')).toHaveLength(16);
+    expect(fees.filter((t) => t.track === 'independent' && t.signatures === null)).toHaveLength(8);
+    expect(result.facts.filter((f) => f.field === 'filing_fee_cents')).toHaveLength(8);
     expect(result.counts.rule_implausible).toBe(0);
   });
   it('requires the exact municipal and geographic identifiers and leaves other cities alone', () => {

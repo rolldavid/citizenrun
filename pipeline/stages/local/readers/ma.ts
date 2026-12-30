@@ -25,6 +25,24 @@ import {
   readMaMmaMunicipal,
 } from '../../../sources/state-local-rosters/ma-mma-municipal.ts';
 import {
+  MA_BILLERICA_TOWN_MEETING,
+  MA_BURLINGTON_TOWN_MEETING,
+  MA_MILFORD_TOWN_MEETING,
+  MA_NEEDHAM_TOWN_MEETING,
+  MA_STOUGHTON_TOWN_MEETING,
+  MA_SWAMPSCOTT_TOWN_MEETING,
+  MA_WALPOLE_TOWN_MEETING,
+  MA_WINCHESTER_TOWN_MEETING,
+  readBillericaTownMeeting,
+  readBurlingtonTownMeeting,
+  readMilfordTownMeeting,
+  readNeedhamTownMeeting,
+  readStoughtonTownMeeting,
+  readSwampscottTownMeeting,
+  readWalpoleTownMeeting,
+  readWinchesterTownMeeting,
+} from '../../../sources/state-local-rosters/ma-town-meetings-wave2.ts';
+import {
   MA_MACD_CONSERVATION_WEBSITES,
   readMaMacdConservationWebsites,
 } from '../../../sources/state-local-rosters/ma-macd-conservation-websites.ts';
@@ -65,6 +83,14 @@ export const READERS: readonly DirectoryReader[] = [
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
   [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
   [MA_MMA_MUNICIPAL.key, (ctx) => readMaMmaMunicipal(ctx)],
+  [MA_BILLERICA_TOWN_MEETING.key, (ctx) => readBillericaTownMeeting(ctx)],
+  [MA_WINCHESTER_TOWN_MEETING.key, (ctx) => readWinchesterTownMeeting(ctx)],
+  [MA_BURLINGTON_TOWN_MEETING.key, (ctx) => readBurlingtonTownMeeting(ctx)],
+  [MA_WALPOLE_TOWN_MEETING.key, (ctx) => readWalpoleTownMeeting(ctx)],
+  [MA_SWAMPSCOTT_TOWN_MEETING.key, (ctx) => readSwampscottTownMeeting(ctx)],
+  [MA_MILFORD_TOWN_MEETING.key, (ctx) => readMilfordTownMeeting(ctx)],
+  [MA_NEEDHAM_TOWN_MEETING.key, (ctx) => readNeedhamTownMeeting(ctx)],
+  [MA_STOUGHTON_TOWN_MEETING.key, (ctx) => readStoughtonTownMeeting(ctx)],
   civicPatchVerifiedReader('MA'),
 ];
 
