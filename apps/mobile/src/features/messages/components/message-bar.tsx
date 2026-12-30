@@ -72,6 +72,26 @@ const PANEL_WIDTH = 8 * size.target;
 const PANEL_HEIGHT = 7 * size.target;
 const HALF = 0.5;
 
+/**
+ * The first message of a pair makes their conversation, whose page takes the place of the one it was
+ * written on, with a bar of its own once it is read. Whoever was still writing goes on there: held for
+ * as long as that page may take, and for one bar.
+ */
+const GOES_ON_MS = 3_000;
+let goesOn: ReturnType<typeof setTimeout> | null = null;
+
+function stopGoingOn(): boolean {
+  const was = goesOn;
+  if (was !== null) clearTimeout(was);
+  goesOn = null;
+  return was !== null;
+}
+
+/** Test seam: no bar of an earlier test is still being written in. Production code never calls it. */
+export function resetMessageBarForTests(): void {
+  stopGoingOn();
+}
+
 // The controls stay at the foot of the row as the field grows, level with its last line.
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-end', gap: space.x1 };
 const BESIDE: ViewStyle = { height: size.input, justifyContent: 'center' };
@@ -270,9 +290,21 @@ export function MessageBar({
   useEmojiPanelAhead(true);
   const { parts, failed, retry } = useEmojiPanel(panelOpen);
 
+  // After the heading of a page that has just opened, which takes the focus too.
   useEffect(() => {
-    if (takes) field.current?.focus();
+    if (stopGoingOn() || takes) field.current?.focus();
   }, [takes]);
+
+  const hasSent = useRef(false);
+  useLayoutEffect(() => {
+    const handle = field.current;
+    return () => {
+      stopGoingOn();
+      if (hasSent.current && handle?.isFocused() === true) {
+        goesOn = setTimeout(stopGoingOn, GOES_ON_MS);
+      }
+    };
+  }, []);
 
   const lastFocusRequest = useRef(focusRequest);
   useEffect(() => {
@@ -334,8 +366,10 @@ export function MessageBar({
     playHaptic('light');
     onSend(hasMeaning(written.current) ? written.current : '');
     write('');
-    // The arrow leaves with what it sent. Where it had the focus, the next words begin in the field;
-    // a phone's keyboard comes up for nobody who had put it away.
+    hasSent.current = true;
+    // The arrow leaves with what it sent, and the press left the focus in the field. Where the arrow
+    // had it, the next words begin in the field; a phone's keyboard comes up for nobody who had put
+    // it away.
     if (hasFinePointer()) field.current?.focus();
   };
   const onKey = (key: FieldKey): boolean => {

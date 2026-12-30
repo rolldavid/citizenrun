@@ -13,7 +13,7 @@ import type { ChosenAttachment } from '../view-models/thread.types';
 
 import { cellAfterKey } from './emoji-panel';
 import { loadEmojiPanel } from './emoji-panel-loader';
-import { COUNT_FROM_END, MessageBar } from './message-bar';
+import { COUNT_FROM_END, MessageBar, resetMessageBarForTests } from './message-bar';
 import type { MessageBarProps } from './message-bar';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -134,6 +134,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetMessageBarForTests();
   linksFake.reset();
   vi.restoreAllMocks();
 });
@@ -194,6 +195,80 @@ describe('the arrow', () => {
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     screen.getByTestId('messages.send').dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
+  });
+});
+
+describe('the bar that takes the place of one that sent', () => {
+  /** A bar that another takes the place of, as the page of a new conversation does. */
+  function Places(given: MessageBarProps): JSX.Element {
+    const [place, setPlace] = useState(1);
+    return (
+      <>
+        <MessageBar key={place} {...given} />
+        <button
+          data-testid="next"
+          onClick={() => {
+            setPlace(place + 1);
+          }}
+        />
+      </>
+    );
+  }
+  function sendAndMove({ fine = false, sends = true, writing = true } = {}): void {
+    linksFake.setFinePointer(fine);
+    cleanup();
+    renderWithProviders(<Places {...props()} />);
+    act(() => {
+      field().focus();
+    });
+    type('Fixture ping.');
+    if (sends) fireEvent.click(screen.getByTestId('messages.send'));
+    if (!writing) {
+      act(() => {
+        field().blur();
+      });
+    }
+    fireEvent.click(screen.getByTestId('next'));
+  }
+
+  it.each([true, false])('has the focus of whoever is writing, with a mouse: %s', (fine) => {
+    sendAndMove({ fine });
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('takes no focus nobody had, and none for a thread where nothing was sent', () => {
+    sendAndMove({ writing: false });
+    expect(document.activeElement).not.toBe(field());
+    sendAndMove({ sends: false });
+    expect(document.activeElement).not.toBe(field());
+  });
+
+  it('may take a moment to come, and is one bar, not a later one', () => {
+    vi.useFakeTimers();
+    try {
+      const sendAndLeave = (): void => {
+        sendAndMove();
+        // The bar that took the place sends too, and goes: the blocks of a page being read stand there.
+        type('Fixture ping.');
+        fireEvent.click(screen.getByTestId('messages.send'));
+        cleanup();
+      };
+      linksFake.setFinePointer(false);
+      sendAndLeave();
+      vi.advanceTimersByTime(2_000);
+      renderWithProviders(<MessageBar {...props()} />);
+      expect(document.activeElement).toBe(field());
+      cleanup();
+      renderWithProviders(<MessageBar {...props()} />);
+      expect(document.activeElement).not.toBe(field());
+
+      sendAndLeave();
+      vi.advanceTimersByTime(4_000);
+      renderWithProviders(<MessageBar {...props()} />);
+      expect(document.activeElement).not.toBe(field());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
