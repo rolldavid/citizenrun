@@ -3,7 +3,6 @@ import { landingScene, landingTimes } from '@citizenrun/shared/landing';
 // what story.ts answers for the scroll, on the thread that scrolls, and only moves and fades.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
@@ -11,10 +10,9 @@ import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { EdgeFade } from '@/ui/components/edge-fade';
-import { Text } from '@/ui/components/text';
 import { useWorkletStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, rule, size } from '@/ui/tokens';
 
 import { LandingGround } from '../components/landing-ground';
 import { stageIn } from '../components/stage';
@@ -394,37 +392,6 @@ function SlidingName({ frame, plan }: { frame: FrameValue; plan: Plan }): JSX.El
   );
 }
 
-function Note({ frame, end }: { frame: FrameValue; end: number }): JSX.Element {
-  const { t } = useTranslation('landing');
-  const theme = useTheme();
-  const drawn = useWorkletStyle(() => {
-    'worklet';
-    const now = frame.get();
-    return { opacity: now !== null && now.pin > 0 && now.at < end ? 1 : 0 };
-  }, [frame, end]);
-  return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          left: space.x4,
-          bottom: space.x2,
-          marginRight: space.x4,
-          paddingVertical: space.x1,
-          paddingHorizontal: space.x3,
-          borderRadius: radius.full,
-          backgroundColor: theme.color.well,
-        },
-        drawn,
-      ]}
-    >
-      <Text role="meta" tone="secondary">
-        {t('example.note')}
-      </Text>
-    </Animated.View>
-  );
-}
-
 /** The last touches of a place, played once from the time the story keeps for it. */
 function touchOf(frame: FrameValue, id: PlaceId): Touch {
   return function Touched({ how, children }) {
@@ -530,7 +497,6 @@ export function TallScene({
         <SlidingName frame={frame} plan={plan} />
       </ContentPart>
       <NamePart frame={frame} how="nameOver" />
-      <Note frame={frame} end={end} />
       <Sky frame={frame} plan={plan}>
         <MapPart frame={frame} how="country" drawnSize={COUNTRY_SIZE} scale={COUNTRY_SCALE}>
           <CountryMap onHero />

@@ -24,9 +24,8 @@ export type Part = {
 };
 export type WideFrame = {
   parts: Readonly<Record<string, Part>>;
-  /** The scene as a whole, and the note that names it an example. */
+  /** The scene as a whole. */
   scene: number;
-  note: number;
   /** The points up to which the hero's ground and the last one have gone. */
   heroUp: number;
   endUp: number;
@@ -587,7 +586,6 @@ export function wideFrameOf(
   return {
     parts,
     scene: clamp((at - 0.86) / 0.08) * leaves,
-    note: clamp((act - 0.6) / 0.2) * (1 - clamp((at - (end - 1.15)) / 0.1)),
     heroUp: at * stage.height,
     endUp: (at - end) * stage.height,
     typed: Math.round(clamp((own[4] - 0.75) / 0.4) * letters),
