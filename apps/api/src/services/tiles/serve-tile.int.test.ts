@@ -1,5 +1,11 @@
 import { ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { insertTileVersion, insertTileWorld, resetStorage } from '@citizenrun/db/testing';
+import { createDb, createPool } from '@citizenrun/db';
+import {
+  getTestDatabaseUrl,
+  insertTileVersion,
+  insertTileWorld,
+  resetStorage,
+} from '@citizenrun/db/testing';
 import type { TileWorld } from '@citizenrun/db/testing';
 import { tileOf } from '@citizenrun/shared';
 import type { LngLat } from '@citizenrun/shared';
@@ -213,31 +219,38 @@ describe('L-tile-serve', () => {
 
   it('a build runs with JIT off under the timeout', async () => {
     await currentVersion();
+    // The API's own connections have JIT off already: here it is on, so the build has to turn it off.
+    const pool = createPool(getTestDatabaseUrl(), { max: 3, applicationName: 'os-test-jit' });
+    const app = await createTestApp({ db: createDb(pool) });
     const jitSetting = async (): Promise<string | undefined> => {
-      const [row] = await testApp.deps.db.execute<{ jit: string }>(
+      const [row] = await app.deps.db.execute<{ jit: string }>(
         sql`select current_setting('jit') as jit`,
         'objects',
       );
       return row?.jit;
     };
-    const before = await jitSetting();
-    expect(before).toBe('on');
-    const server = createTileServer(testApp.deps, {
-      timeoutMs: 1500,
-      // The tile's bytes are the build transaction's own settings.
-      buildSql: () =>
-        sql`select convert_to(current_setting('jit') || ' ' || current_setting('statement_timeout') || ' ' || current_setting('transaction_read_only'), 'UTF8') as mvt`,
-    });
-    setTileServerForTest(testApp.deps, server);
-    const response = await requestTile(testApp, officePath(VERSION, world.labelPoints.city, 13), {
-      headers: GZIP,
-    });
-    expect(response.status).toBe(200);
-    expect(new TextDecoder().decode(await gunzipIfNeeded(response))).toBe('off 1500ms on');
-    await server.settled();
+    try {
+      const before = await jitSetting();
+      expect(before).toBe('on');
+      const server = createTileServer(app.deps, {
+        timeoutMs: 1500,
+        // The tile's bytes are the build transaction's own settings.
+        buildSql: () =>
+          sql`select convert_to(current_setting('jit') || ' ' || current_setting('statement_timeout') || ' ' || current_setting('transaction_read_only'), 'UTF8') as mvt`,
+      });
+      setTileServerForTest(app.deps, server);
+      const response = await requestTile(app, officePath(VERSION, world.labelPoints.city, 13), {
+        headers: GZIP,
+      });
+      expect(response.status).toBe(200);
+      expect(new TextDecoder().decode(await gunzipIfNeeded(response))).toBe('off 1500ms on');
+      await server.settled();
 
-    // The settings are the transaction's: outside it JIT is as the server configures it.
-    expect(await jitSetting()).toBe(before);
+      // The settings are the transaction's: outside it JIT is as the server configures it.
+      expect(await jitSetting()).toBe(before);
+    } finally {
+      await pool.end();
+    }
   });
 
   it('a retired version is served with the current bytes', async () => {

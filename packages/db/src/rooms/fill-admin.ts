@@ -1,6 +1,6 @@
 import { newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { insertAdminAction } from '../admin-actions.ts';
+import { AUTOMATIC_ADMIN_ID, insertAdminAction } from '../admin-actions.ts';
 import type { Db, Tx } from '../client.ts';
 import { fillCounters, stopFill } from './fill.ts';
 import type { FillCounter, FillCounters, FillCursor } from './fill.ts';
@@ -120,10 +120,12 @@ export async function startBackfill(
       return 'not_counted';
     }
   }
+  // The id of a run with no admin behind it is no account's.
+  const startedBy = admin.adminId === AUTOMATIC_ADMIN_ID ? null : admin.adminId;
   // index: room_backfills_one
   const [run] = await tx.execute<{ id: string }>(
     sql`insert into room_backfills (id, mode, started_by, created_at, updated_at)
-        values (${newId()}::uuid, ${mode}, ${admin.adminId}::uuid, ${at}, ${at})
+        values (${newId()}::uuid, ${mode}, ${startedBy}::uuid, ${at}, ${at})
         on conflict do nothing returning id`,
     'objects',
   );

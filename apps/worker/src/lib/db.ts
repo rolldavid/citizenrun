@@ -24,9 +24,14 @@ export function createWorkerPool(env: WorkerEnv): Pool {
   });
 }
 
+// Beside each database of the worker, the same one without just-in-time compilation.
+const noticeViews = new WeakMap<Db, Db>();
+
 /** The worker's Drizzle database over `pool`. */
 export function createWorkerDb(pool: Pool): Db {
-  return createDb(pool);
+  const db = createDb(pool);
+  noticeViews.set(db, withoutJit(db));
+  return db;
 }
 
 const pushShares = new WeakMap<Db, Db>();
@@ -38,18 +43,15 @@ export function dbForPushes(db: Db): Db {
   return share;
 }
 
-const noticeViews = new WeakMap<Db, Db>();
-
 /**
  * The database as a job uses it. The jobs that write, count and send notices have many short statements
  * over long conditions, which take longer to compile than to run: they run without just-in-time
- * compilation, as the API does. Scoring and loading keep it.
+ * compilation, as the API does. Scoring and loading keep it. A database that `createWorkerDb` did not
+ * make is used as it is given.
  */
 export function dbForJob(db: Db, name: JobName): Db {
   if (!name.startsWith('notify.') && name !== 'activity.read') {
     return db;
   }
-  const view = noticeViews.get(db) ?? withoutJit(db);
-  noticeViews.set(db, view);
-  return view;
+  return noticeViews.get(db) ?? db;
 }
