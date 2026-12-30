@@ -81,6 +81,50 @@ describe('ZipField', () => {
     expect(beside()).toBe(false);
   });
 
+  it('moves neither the digits nor the button when an error draws its line', () => {
+    const ends = (): number[] => {
+      const box = screen.getByTestId('specimen.zip').parentElement;
+      if (box === null) throw new Error('no field is drawn');
+      const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } =
+        getComputedStyle(box);
+      const sum = (a: string, b: string): number =>
+        Number.parseFloat(a) + (Number.parseFloat(b) || 0);
+      return [sum(paddingLeft, borderLeftWidth), sum(paddingRight, borderRightWidth)];
+    };
+    for (const state of [STATES.empty, STATES.beside]) {
+      draw({ ...state, error: null });
+      const still = ends();
+      cleanup();
+      draw({ ...state, error: 'x' });
+      expect(ends()).toEqual(still);
+      cleanup();
+    }
+  });
+
+  it('beside a button that asks the device has no pin, and on a phone an arrow with the whole name', () => {
+    const pins = (): number => {
+      const submit = screen.getByTestId('specimen.zip-submit');
+      const drawn = screen.getByTestId('specimen.zip').parentElement?.querySelectorAll('svg') ?? [];
+      return [...drawn].filter((icon) => !submit.contains(icon)).length;
+    };
+    draw(STATES.empty);
+    expect(pins()).toBe(1);
+    cleanup();
+    // With larger text the arrow keeps its place in the field.
+    for (const textScale of [1, 1.3]) {
+      const input = draw(STATES.beside, textScale);
+      const submit = screen.getByTestId('specimen.zip-submit');
+      expect(pins()).toBe(0);
+      expect(submit.getAttribute('aria-label')).toBe('Explore offices');
+      expect(submit.textContent).toBe('');
+      expect(input.parentElement?.contains(submit)).toBe(true);
+      cleanup();
+    }
+    setViewport(1440, 900);
+    renderWithProviders(<ZipField {...STATES.beside} testID="specimen.zip" />);
+    expect(screen.getByTestId('specimen.zip-submit').textContent).toBe('Explore offices');
+  });
+
   it('draws one line inside its edge while it has the focus, in the color of an error it has', () => {
     for (const [state, line, width] of [
       [STATES.empty, color.light.brand, rule.fieldState],

@@ -176,7 +176,8 @@ function field(
   empty: string,
   kind: string,
 ): string {
-  const icon = serverIcon(control === 'search' ? 'search' : 'pin', MEDIUM);
+  // The field for a ZIP code has no sign of a place: the button beside it has one.
+  const icon = control === 'search' ? serverIcon('search', MEDIUM) : '';
   return (
     `<label class="os-explore__${block}">${icon}<span class="os-explore__entry">` +
     `<input type="text" placeholder=" " aria-label="${label}" ${kind} ${FIRST_VIEW.control}="${EXPLORE_CONTROLS[control]}">` +
@@ -308,17 +309,11 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     '</div>';
   // A visitor's list is the whole country's and has no line over it: only a screen reader reads its heading.
   const title = `<h1 class="os-explore__title">${words('explore:results.nation')}</h1>`;
+  // The two ways to the offices near a visitor, on one line. On a phone an arrow stands for the words of
+  // the field's button.
+  const show = words('explore:filters.apply');
   const ask =
-    '<div class="os-explore__ask">' +
-    `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
-    button(
-      'near',
-      'near',
-      'place',
-      null,
-      `${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}`,
-    ) +
-    '</div><div class="os-explore__zip">' +
+    '<div class="os-explore__ask"><div class="os-explore__zip">' +
     field(
       'code',
       'zip',
@@ -326,8 +321,22 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       `<span>${words('common:ui.zip.label')}</span>`,
       `inputmode="numeric" autocomplete="postal-code" autocorrect="off" maxlength="10" enterkeyhint="go" ${FIRST_VIEW.group}="place"`,
     ) +
-    button('go', 'zipGo', 'place', null, words('explore:filters.apply')) +
-    '</div></div>';
+    button(
+      'go',
+      'zipGo',
+      'place',
+      show,
+      `<span class="os-explore__short">${serverIcon('arrow', size.icon.standard)}</span><span class="os-explore__long">${show}</span>`,
+    ) +
+    '</div>' +
+    button(
+      'near',
+      'near',
+      'place',
+      words('explore:visitor.nearMe'),
+      `${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}`,
+    ) +
+    '</div>';
   return (
     `<div id="os-hero" class="os-explore">${EARLY_PRESS}${frameBar(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +

@@ -177,6 +177,8 @@ export const explore = {
     // and the count, and the line is true for any count, none included.
     zipCenter: 'From the ZIP center, not\u00a0your\u00a0address.',
     seeMine: 'Sign up for yours',
+    // The name of the button that reads "Near me".
+    nearMe: 'Show offices near me',
     listEnd: 'Sign up to see more offices',
     listEndBody: 'Without an account, a list stops here.',
   },

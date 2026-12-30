@@ -15,6 +15,7 @@ import {
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
+import { SERVER_ICONS } from './explore-icons.ts';
 import {
   EXPLORE_VIEW_TILES,
   EXPLORE_VIEW_TOPICS,
@@ -180,6 +181,18 @@ describe('exploreView', () => {
     for (const path of ['/campaigns', '/chats', '/activity', '/profile']) {
       expect(linksOf(html)).not.toContain(path);
     }
+  });
+
+  it('has the field for a ZIP code and Near me on one line, each with its whole name', () => {
+    const html = exploreView({ viewer: 'visitor', cells: '', topics: null }, CTX);
+    const [, ask = ''] = /<div class="os-explore__ask">(.*?)<ul /.exec(html) ?? [];
+    expect(wordsOf(ask).trim().replace(/\s+/g, ' ')).toBe('ZIP code Show offices Near me');
+    expect(ask).toMatch(/<input [^>]*aria-label="ZIP code"/);
+    expect(ask).toMatch(/<button [^>]*aria-label="Show offices"/);
+    expect(ask).toMatch(/<button [^>]*aria-label="Show offices near me"/);
+    // One sign of a place, the button's.
+    expect(ask.match(/<svg /g)).toHaveLength(2);
+    expect(ask).not.toContain(SERVER_ICONS.pin);
   });
 
   it('offers a visitor the one place that works without an account', () => {

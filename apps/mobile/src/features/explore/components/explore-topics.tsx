@@ -25,6 +25,7 @@ const HEAD: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x3,
   minHeight: size.target,
+  marginBottom: space.x2,
 };
 // The panel's button, then what the screen puts at the end of the line.
 const HEAD_END: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };

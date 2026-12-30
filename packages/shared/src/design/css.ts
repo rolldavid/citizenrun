@@ -441,10 +441,11 @@ function exploreHeroRules(): string[] {
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   const raised = `background:var(--surface);box-shadow:var(--elevation-raised)`;
   const edged = `border:${hairline};${raised}`;
-  const small = `display:inline-flex;align-items:center;justify-content:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x2 + rule.hairline)};border-radius:${px(radius.full)};font:${cssFont('label')}`;
   const primary = 'background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)';
   const wide = `display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}`;
   const inset = space.x1 - rule.hairline;
+  // The room a control's focus ring takes over it.
+  const ring = rule.focus + rule.focusGap;
   // Two tiles stand in the gutters from the window that leaves each as wide as a canvas needs.
   const roomyFrom = 2 * size.canvasMinCell + gap + 2 * gutter.regular;
   const { two, three, four } = size.exploreResults;
@@ -473,7 +474,7 @@ function exploreHeroRules(): string[] {
     '.os-explore__entry input{outline:0}',
     '.os-explore__empty{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-secondary);pointer-events:none}',
     '.os-explore__entry input:not(:placeholder-shown)+.os-explore__empty{visibility:hidden}',
-    '#os-hero :is(.os-explore__field,.os-explore__code)>svg{color:var(--text-secondary)}',
+    '#os-hero .os-explore__field>svg{color:var(--text-secondary)}',
     '.os-explore__long,.os-explore__word{display:none}',
     `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};${edged};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}`,
     // The topics under their heading, in a line that runs out at the edge of a phone.
@@ -481,7 +482,7 @@ function exploreHeroRules(): string[] {
     `.os-explore__issues-name{${cssRole('label')}}`,
     `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
     // Its chips' shadow and focus ring have their room inside what is cut.
-    `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip + space.x2 + space.x4)};margin:${px(-space.x2)} calc(-1*var(--side)) ${px(-space.x4)};padding:${px(space.x2)} 0 ${px(space.x4)} var(--side);overflow:hidden}`,
+    `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip + space.x2 + space.x4)};margin:0 calc(-1*var(--side)) ${px(-space.x4)};padding:${px(space.x2)} 0 ${px(space.x4)} var(--side);overflow:hidden}`,
     `.os-explore__topic{display:flex;flex:none;height:${px(size.chip)};border-radius:${px(radius.control)};${raised}}`,
     `.os-explore__chip{display:flex;align-items:center;gap:${px(gap)};padding:0 ${px(space.x1)} 0 ${px((size.chip - size.chipSmall) / 2)};border-radius:${px(radius.control)};white-space:nowrap;${cssRole('label')}}`,
     `#os-hero .os-explore__chip[aria-checked=true]{padding:0 ${px(space.x3)};background:var(--tint-blue);color:var(--brand-text);box-shadow:inset 0 0 0 ${px(rule.tab)} var(--brand-text)}`,
@@ -497,16 +498,13 @@ function exploreHeroRules(): string[] {
     `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
-    // The field for a ZIP code, which only the app reads.
-    // It is part of the list, which on a narrow phone reaches half a tile's gap over each edge.
-    `.os-explore__ask{display:grid;gap:${px(gap)};padding:${px(space.x3)} calc(var(--side) - ${px(space.pip / 2)})}`,
-    `.os-explore__where{display:flex;align-items:center;gap:${px(space.x3)}}`,
-    `.os-explore__prompt{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${edged}}`,
-    `.os-explore__near svg{margin:${px((typeRoles.label.lineHeight - size.icon.medium) / 2)} 0}`,
-    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${raised}}`,
-    `.os-explore__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;gap:${px(gap)};cursor:text}`,
-    `.os-explore__go{${wide};padding:0 ${px(space.x4 + rule.hairline)};${primary}}`,
+    // The field for a ZIP code, which only the app reads, and the button that asks the device.
+    // They are part of the list, which on a narrow phone reaches half a tile's gap over each edge.
+    `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:flex-start;gap:${px(gap)};padding:${px(space.x2 + ring)} calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)}}`,
+    `.os-explore__zip{display:flex;flex:1 1 ${px(4 * size.target)};max-width:${px(size.landing.field)};align-items:center;gap:${px(gap)};min-height:${px(size.input)};padding:0 ${px((size.input - size.button) / 2)} 0 ${px(space.x4)};border-radius:${px(radius.control)};${raised}}`,
+    '.os-explore__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;cursor:text}',
+    `.os-explore__go{${wide};width:${px(size.button)};border-radius:${px(radius.full)};${primary}}`,
+    `.os-explore__near{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.input)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};${edged};font:${cssFont('bodyStrong')}}`,
     // A press is seen at once, and until the app has carried it out.
     '#os-hero :is(.os-explore__button,.os-explore__near,.os-explore__view[aria-pressed=false],.os-explore__issues-all,.os-explore__chip[aria-checked=false],.os-explore__heart):is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
     '#os-hero .os-explore__go:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
@@ -539,7 +537,7 @@ function exploreHeroRules(): string[] {
         `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{grid-template-columns:minmax(0,1fr) auto;column-gap:${px(space.x3)};padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
         `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{min-height:${px(size.target)}}` +
-        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;padding-top:0;gap:${px(gap)} ${px(space.x6)}}.os-explore__where{flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
+        `.os-explore__ask{padding-top:${px(ring)}}.os-explore__go{width:auto;padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)}}` +
         `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
     from(

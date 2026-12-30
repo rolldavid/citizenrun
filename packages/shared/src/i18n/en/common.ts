@@ -552,7 +552,6 @@ export const common = {
       invalid: 'Enter a five-digit ZIP code.',
       unknown: 'We do not have ZIP {{zip}}. Here is the whole country.',
       failed: 'Could not load. Try again.',
-      prompt: 'See the offices near you.',
       clear: 'Clear the ZIP code',
     },
     checklist: {

@@ -36,6 +36,7 @@ const TOPICS_HEAD: ViewStyle = {
   ...ROW,
   justifyContent: 'space-between',
   minHeight: size.target,
+  marginBottom: space.x2,
 };
 const TOPICS_WORD: ViewStyle = { width: CHIP_WIDTH };
 const CHIPS_OVER_MAP: ViewStyle = { ...CHIP_ROW, paddingBottom: space.x3 };
