@@ -31,6 +31,9 @@ vi.mock('@citizenrun/shared', async (importOriginal) => {
   return { ...actual, configureApiClient: vi.fn(actual.configureApiClient) };
 });
 
+/** What the client was told of the session, once for the whole page. */
+let client: shared.ApiClientConfig | undefined;
+
 const { session } = await vi.importActual<typeof WebIndex>('./index.web');
 
 function callOrder(spy: MockInstance): number {
@@ -60,6 +63,7 @@ describe('session on the web', () => {
     session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
     const options = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
     expect(options?.credentials).toBe('same-origin');
+    client = options;
 
     expect(await session.hydrate()).toBe('unknown');
     await expect(
@@ -120,6 +124,43 @@ describe('session on the web', () => {
       expect(callOrder(announceSession)).toBeLessThan(callOrder(deleteDatabase));
     } finally {
       readSessionPersonWith(() => null);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('takes them away where the server says that the session was closed on purpose, and for no other reason', () => {
+    const deleteDatabase = vi.fn();
+    vi.stubGlobal('indexedDB', { deleteDatabase, open: vi.fn(() => ({})) });
+    vi.stubGlobal('navigator', {});
+    const onUnauthorized = vi.fn();
+    const announceSession = vi.spyOn(storage, 'announceSession');
+    const noted = vi.spyOn(storage, 'privateChatsOf');
+    const elsewhere = vi.spyOn(storage, 'isSessionElsewhere');
+    session.configure({ onUnauthorized, onUpgradeRequired: vi.fn() });
+    const refuse = (code: shared.ErrorCode): void => {
+      client?.onUnauthorized(code);
+    };
+    try {
+      // A page that has just started: the browser alone knows whose session it had.
+      noted.mockReturnValue('an-account');
+      refuse('unauthenticated');
+      elsewhere.mockReturnValue(true);
+      refuse('session_closed');
+      expect(deleteDatabase).not.toHaveBeenCalled();
+      elsewhere.mockReturnValue(false);
+      refuse('session_closed');
+      expect(announceSession.mock.calls).toEqual([[null]]);
+      expect(deleteDatabase.mock.calls).toEqual([
+        [privateStoreName('an-account')],
+        [SESSION_STORE_NAME],
+      ]);
+      // Somebody who has none here: there is nothing to take away.
+      deleteDatabase.mockClear();
+      noted.mockReturnValue(null);
+      refuse('session_closed');
+      expect(deleteDatabase).not.toHaveBeenCalled();
+      expect(onUnauthorized).toHaveBeenCalledTimes(4);
+    } finally {
       vi.unstubAllGlobals();
     }
   });

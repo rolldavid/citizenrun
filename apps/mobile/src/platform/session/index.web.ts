@@ -1,4 +1,5 @@
 import { acrossSessionsInit, configureApiClient, WS_PATH } from '@citizenrun/shared';
+import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
@@ -120,6 +121,26 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
   ]);
 }
 
+/**
+ * The server refuses a session and says why. One that somebody ended on purpose, here or on another
+ * device, takes the private chats of its person out of this browser. One that has only run out leaves
+ * them, closed, for the same person.
+ */
+function refused(code: ErrorCode): void {
+  const isClosed = code === 'session_closed' && !storage.isSessionElsewhere();
+  // Of a page that has just started nobody knows yet who was here, but the browser.
+  const person = isClosed ? (sessionOwner() ?? storage.privateChatsOf()) : null;
+  callbacks?.onUnauthorized();
+  if (person === null) return;
+  try {
+    // A page that had not seen the session does not end it: the others here hear of it all the same.
+    if (storage.privateChatsOf() !== null) storage.announceSession(null);
+  } catch {
+    // dropped
+  }
+  forgetPrivateChats(person);
+}
+
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
 function startOver(): void {
   const before = sessionOwner();
@@ -158,9 +179,7 @@ export const session: Session = {
       // Until the server has ended a session this browser logged out of, its cookie speaks for nobody.
       isCookieless: (path) => isEnding() && !path.startsWith(AUTH_PATHS),
       sessionGeneration,
-      onUnauthorized: () => {
-        callbacks?.onUnauthorized();
-      },
+      onUnauthorized: refused,
       onUpgradeRequired: () => {
         callbacks?.onUpgradeRequired();
       },

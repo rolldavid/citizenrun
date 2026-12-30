@@ -14,7 +14,8 @@ export type ApiClientConfig = {
   getAuthorization: () => string | null;
   /** `RequestCredentials`, named through `RequestInit` so Node-only type checks (no DOM lib) resolve it. */
   credentials: NonNullable<RequestInit['credentials']>;
-  onUnauthorized: () => void;
+  /** A 401 of the app's own session, with the reason the server gives. */
+  onUnauthorized: (code: ErrorCode) => void;
   onUpgradeRequired: () => void;
   /** A number that moves whenever the app's session begins, ends or is replaced; absent, it never does. */
   sessionGeneration?: () => number;
@@ -229,7 +230,7 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
   }
   checkSession();
   if (response.status === 401 && isOwnSession && isSameSession()) {
-    config.onUnauthorized();
+    config.onUnauthorized(code);
   }
   const retryAfterSeconds = retryAfterOf(response.headers);
   const error = new ApiError(code, {

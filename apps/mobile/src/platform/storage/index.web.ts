@@ -262,10 +262,15 @@ export const storage: AppStorage = {
   },
   isSessionElsewhere,
   announceSession: (signedInAt, isSamePerson = false) => {
-    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newMark(), signedInAt });
+    const { id, owner = null } = isSamePerson ? storedEpoch() : { id: newMark() };
+    storage.set(EPOCH_KEY, { id, signedInAt, ...(owner === null ? {} : { owner }) });
     knownEpoch = storedEpoch().id;
   },
   lastSignIn: () => storedEpoch().signedInAt,
+  notePrivateChatsOf: (owner) => {
+    if (!isSessionElsewhere()) storage.set(EPOCH_KEY, { ...storedEpoch(), owner });
+  },
+  privateChatsOf: () => storedEpoch().owner ?? null,
   onSessionChangedElsewhere,
   flush: () => (lastWriteError === null ? Promise.resolve() : Promise.reject(lastWriteError)),
   isPersisted: (key) => onDevice.has(key),

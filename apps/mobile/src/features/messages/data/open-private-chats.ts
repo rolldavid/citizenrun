@@ -210,6 +210,7 @@ const NEVER = (): (() => void) => () => undefined;
 function run(account: string, keep: Keep, isFresh: boolean): void {
   stop();
   showPrivateChats({ status: 'opening' });
+  storage.notePrivateChatsOf(account);
   const parts = privateCore.parts(account, keep);
   const listeners = new Set<() => void>();
   let isOver = false;

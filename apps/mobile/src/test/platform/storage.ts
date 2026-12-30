@@ -46,6 +46,8 @@ export const storage: AppStorage = {
   isSessionElsewhere: () => false,
   announceSession: () => undefined,
   lastSignIn: () => null,
+  notePrivateChatsOf: () => undefined,
+  privateChatsOf: () => null,
   onSessionChangedElsewhere: () => () => undefined,
   flush: () => {
     if (state.failNextFlush) {
