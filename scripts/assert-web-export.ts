@@ -2,8 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT_FILES, FONT_URL_BASE, SHELL_CSS } from '@citizenrun/shared';
-import { JOINED_LIST } from './join-web-chunks.ts';
-import type { JoinedPage } from './join-web-chunks.ts';
+import { JOINED_LIST, readJoinedList } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 /** The two markers the API replaces on every response (D-165). */
@@ -130,11 +129,10 @@ function fontProblems(distDir: string, fontsDir: string): string[] {
 
 /** The joined file of each first page is there under the name the list gives it. */
 function joinedProblems(distDir: string): string[] {
-  const listPath = join(distDir, JOINED_LIST);
-  if (!existsSync(listPath)) {
+  const pages = readJoinedList(distDir);
+  if (pages === null) {
     return [`dist/${JOINED_LIST} does not exist`];
   }
-  const { pages } = JSON.parse(readFileSync(listPath, 'utf8')) as { pages: JoinedPage[] };
   return pages
     .flatMap(({ script, preload = [] }) => [script, ...preload])
     .filter((file) => !existsSync(join(distDir, file)))

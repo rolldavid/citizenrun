@@ -14,6 +14,7 @@ import {
   bundleTable,
   entryChunkNames,
   groupChunks,
+  joinedNotes,
   lazyPatternsFor,
   measureBundle,
   normaliseSource,
@@ -27,6 +28,8 @@ import {
   writeBaseline,
   writeReport,
 } from './check-bundle.ts';
+import { completionOf, JOINED_DIR, JOINED_LIST } from './lib/joined-files.ts';
+import type { JoinedPage } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const CHUNK_DIR = '_expo/static/js/web';
@@ -171,6 +174,21 @@ function gzipped(name: string): number {
   return gzipSync(readFileSync(join(distDir, CHUNK_DIR, name)), { level: 9 }).length;
 }
 
+/** A joined file that holds the chunks named, with code of its own length behind them. */
+function writeJoined(name: string, held: readonly string[], more = ''): string {
+  const parts = held.map(
+    (chunkName) =>
+      `${readFileSync(join(distDir, CHUNK_DIR, chunkName), 'utf8').split('\n')[0] ?? ''}\n${completionOf(`/${CHUNK_DIR}/${chunkName}`)}`,
+  );
+  mkdirSync(join(distDir, JOINED_DIR), { recursive: true });
+  writeFileSync(join(distDir, JOINED_DIR, name), [...parts, more].join('\n'));
+  return `/${JOINED_DIR}${name}`;
+}
+
+function writeJoinedList(pages: readonly JoinedPage[]): void {
+  writeFileSync(join(distDir, JOINED_LIST), JSON.stringify({ version: 1, pages }));
+}
+
 function sum(names: readonly string[]): number {
   return names.reduce((total, name) => total + gzipped(name), 0);
 }
@@ -188,6 +206,8 @@ function chunk(
 ): Chunk {
   return { name, modules: Object.keys(modules), moduleIds: modules, asyncLoads };
 }
+
+const NONE = { entry: 0, common: 0, route: 0, total: 0 };
 
 function measure(total: number, lazyModules: string[] = []): RouteMeasure {
   return {
@@ -579,6 +599,98 @@ describe('check-bundle', () => {
     expect(bundleProblems(measures, config.limitBytes)).toEqual([
       'route elsewhere: no chunk holds apps/mobile/app/elsewhere.tsx, apps/mobile/app/elsewhere.ts, apps/mobile/app/elsewhere.jsx, apps/mobile/app/elsewhere.js',
     ]);
+  });
+
+  describe('a page with a joined file', () => {
+    const HELD = ['_layout-ccc.js', '__shared-root.js', 'index-ddd.js', '__shared-big.js'];
+    const INDEX = { paths: ['/'], route: 'index' };
+    const weigh = (script: string): number =>
+      gzipSync(readFileSync(join(distDir, script)), { level: 9 }).length;
+
+    it('counts the joined file and what it does not hold, and no chunk it replaces', () => {
+      writeFixtureExport();
+      const script = writeJoined('index-1.js', HELD);
+      writeJoinedList([{ ...INDEX, script }]);
+      const config = { ...CONFIG, routes: ['index', 'explore'] };
+      const [index, explore] = measureBundle(distDir, root, config);
+      const entry = sum(['entry-bbb.js', 'runtime-aaa.js']);
+      const common = gzipped('__shared-small.js');
+      const joined = weigh(script);
+      expect(index?.sizes).toEqual({
+        entry,
+        common,
+        route: 0,
+        joined,
+        total: entry + common + joined,
+      });
+      // A page without one is weighed as before.
+      expect(explore?.sizes.joined).toBeUndefined();
+      expect(explore?.sizes.route).toBe(gzipped('explore-eee.js'));
+    });
+
+    it('fails once the joined file grows past the limit, though no chunk has grown', () => {
+      writeFixtureExport();
+      const script = writeJoined('index-1.js', HELD);
+      writeJoinedList([{ ...INDEX, script }]);
+      const [before] = measureBundle(distDir, root, CONFIG);
+      const limitBytes = (before?.sizes.total ?? 0) + 1;
+      expect(bundleProblems(measureBundle(distDir, root, CONFIG), limitBytes)).toEqual([]);
+
+      writeJoined('index-1.js', HELD, 'var more="something else that came along";');
+      const grown = measureBundle(distDir, root, CONFIG);
+      expect(bundleProblems(grown, limitBytes)).toEqual([
+        `route index: ${String(grown[0]?.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
+      ]);
+      const settled = { index: { bytes: limitBytes, date: '2027-01-15', question: 'D-822' } };
+      expect(bundleProblems(grown, 1, settled)).toHaveLength(1);
+      expect(
+        bundleReport({ routes: { index: grown[0]?.sizes ?? NONE }, limitBytes, lazyViolations: [] })
+          .pass,
+      ).toBe(false);
+    });
+
+    it('weighs an address with a file of its own by itself, with the library it asks for early', () => {
+      writeFixtureExport();
+      const script = writeJoined('index-1.js', HELD);
+      const opened = writeJoined('index-map-1.js', [
+        ...HELD,
+        '__shared-small.js',
+        'gallery-fff.js',
+      ]);
+      writeJoinedList([
+        { ...INDEX, query: ['view'], script: opened, preload: [`/${CHUNK_DIR}/map-ggg.js`] },
+        { ...INDEX, script },
+      ]);
+      const [plain, map] = measureBundle(distDir, root, CONFIG);
+      expect(plain?.query).toBeUndefined();
+      expect(plain?.sizes.joined).toBe(weigh(script));
+      expect(map?.sizes).toMatchObject({
+        common: gzipped('map-ggg.js'),
+        route: 0,
+        joined: weigh(opened),
+      });
+      // It keeps the limit of its route.
+      const settled = {
+        index: { bytes: plain?.sizes.total ?? 0, date: '2027-01-15', question: 'D-822' },
+      };
+      const problems = bundleProblems(
+        [plain, map].flatMap((each) => each ?? []),
+        1,
+        settled,
+      );
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('route index?view:');
+    });
+
+    it('says which lazy modules a joined file brings, and refuses one that names no chunk', () => {
+      writeFixtureExport();
+      writeJoinedList([{ ...INDEX, script: writeJoined('index-1.js', [...HELD, 'map-ggg.js']) }]);
+      expect(joinedNotes(measureBundle(distDir, root, CONFIG))).toEqual([
+        `route index: its joined file brings lazy modules: ${MAPLIBRE_MODULE}`,
+      ]);
+      writeJoinedList([{ ...INDEX, script: writeJoined('index-1.js', []) }]);
+      expect(() => measureBundle(distDir, root, CONFIG)).toThrow(/does not say which chunks/);
+    });
   });
 
   it('prints one row per route with entry, common, route chunk and total', () => {

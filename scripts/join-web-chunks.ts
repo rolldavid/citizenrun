@@ -10,6 +10,8 @@ import {
   readChunks,
 } from './check-bundle.ts';
 import type { Chunk } from './check-bundle.ts';
+import { completionOf, JOINED_DIR, JOINED_LIST } from './lib/joined-files.ts';
+import type { JoinedPage } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // The export cuts the app into hundreds of small chunks, and a page asks for dozens of them once the
@@ -17,11 +19,6 @@ import { repoRoot } from './lib/repo-root.ts';
 // one another, which the server names in the page, so they come beside the app instead of after it.
 // The chunks stay as they are. A page reached inside the app, and one whose joined file does not
 // come, loads them one by one.
-
-/** Where the joined files are, beside the chunks: their names are hashed like the chunks' (E-WEB-04). */
-export const JOINED_DIR = '_expo/static/js/first/';
-/** Says which page gets which file; the API reads it with the export. */
-export const JOINED_LIST = `${JOINED_DIR}pages.json`;
 
 /** A page people open first: its address, its route, and what its screen asks for as it mounts. */
 export type FirstPage = {
@@ -111,14 +108,6 @@ export const FIRST_PAGES: readonly FirstPage[] = [
   { name: 'welcome', paths: ['/welcome'], route: '(auth)/welcome', ahead: [] },
 ];
 
-/** One row of the list: the addresses, the joined file of their page and the chunks to ask for early. */
-export type JoinedPage = {
-  paths: readonly string[];
-  query?: readonly string[];
-  script: string;
-  preload?: readonly string[];
-};
-
 /** The export is not cut as this script expects, so a joined file could leave the app without code. */
 export class JoinError extends Error {}
 
@@ -134,13 +123,9 @@ export function joinedPart(name: string, text: string): string {
   if (/^__r\(/m.test(text)) {
     throw new JoinError(`${name} runs a module as it loads`);
   }
-  const address = JSON.stringify(`/${CHUNK_DIR}${name}`);
-  const complete =
-    '(globalThis.__expo_chunk_completion__||(globalThis.__expo_chunk_completion__=new Set()))' +
-    `.add(new URL(${address},document.baseURI).href);`;
   return `${text
     .replace(COMMENT, '')
-    .replace(COMPLETION, () => complete)
+    .replace(COMPLETION, () => completionOf(`/${CHUNK_DIR}${name}`))
     .trimEnd()}\n`;
 }
 
@@ -209,9 +194,10 @@ export function joinWebChunks(
     const hash = createHash('sha256').update(text).digest('hex').slice(0, 32);
     const file = `${JOINED_DIR}${page.name}-${hash}.js`;
     writeFileSync(join(distDir, file), text);
-    const { paths, query, library } = page;
+    const { paths, route, query, library } = page;
     return {
       paths,
+      route,
       ...(query === undefined ? {} : { query }),
       script: `/${file}`,
       ...(library === undefined

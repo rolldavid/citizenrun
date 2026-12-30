@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FIRST_PAGES, JOINED_LIST, JoinError, joinWebChunks } from './join-web-chunks.ts';
+import { FIRST_PAGES, JoinError, joinWebChunks } from './join-web-chunks.ts';
 import type { FirstPage } from './join-web-chunks.ts';
+import { chunksHeldBy, JOINED_LIST } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const CHUNK_DIR = '_expo/static/js/web';
@@ -101,6 +102,11 @@ describe('joinWebChunks', () => {
         (name) => `${SITE}/${CHUNK_DIR}/${name}`,
       ),
     });
+    // The bundle check reads from the file itself what it holds.
+    expect(chunksHeldBy(readFileSync(join(distDir, page?.script ?? ''), 'utf8')).sort()).toEqual(
+      ['__shared-both.js', 'explore-bbb.js', 'ready-ccc.js'].map((name) => `/${CHUNK_DIR}/${name}`),
+    );
+    expect(page?.route).toBe('(tabs)/explore');
     expect(JSON.parse(readFileSync(join(distDir, JOINED_LIST), 'utf8'))).toEqual({
       version: 1,
       pages: [page],

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { writeFormatted } from './lib/format.ts';
+import { chunksHeldBy, JOINED_LIST, readJoinedList } from './lib/joined-files.ts';
+import type { JoinedPage } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 import { formatTable } from './lib/table.ts';
 
@@ -13,6 +15,8 @@ const SizesSchema = z.strictObject({
   entry: z.number().int().nonnegative(),
   common: z.number().int().nonnegative(),
   route: z.number().int().nonnegative(),
+  /** The joined file of a page people open first, in place of the chunks it holds. */
+  joined: z.number().int().nonnegative().optional(),
   total: z.number().int().nonnegative(),
 });
 export type RouteSizes = z.infer<typeof SizesSchema>;
@@ -81,12 +85,21 @@ export type RouteGroups = {
 
 export type RouteMeasure = {
   route: string;
+  /** For the route opened at an address with a query that has a joined file of its own: its names. */
+  query?: readonly string[];
   routeFile: string | null;
   sizes: RouteSizes;
   lazyModules: string[];
   missing: string[];
   unresolved: string[];
+  /** Lazy modules that come with the joined file, because the page's screen asks for them at once. */
+  joinedLazyModules?: string[];
 };
+
+/** How the table and the messages name a measure. */
+function labelOf({ route, query }: Pick<RouteMeasure, 'route' | 'query'>): string {
+  return query === undefined ? route : `${route}?${query.join('|')}`;
+}
 
 const APP_DIR = 'apps/mobile/app/';
 export const CHUNK_DIR = '_expo/static/js/web/';
@@ -261,33 +274,33 @@ export function bundleProblems(
   for (const measure of measures) {
     if (measure.routeFile === null) {
       problems.push(
-        `route ${measure.route}: no chunk holds ${routeFileCandidates(measure.route).join(', ')}`,
+        `route ${labelOf(measure)}: no chunk holds ${routeFileCandidates(measure.route).join(', ')}`,
       );
     }
     const miss = settled[measure.route];
     if (miss === undefined && measure.sizes.total >= limitBytes) {
       problems.push(
-        `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
+        `route ${labelOf(measure)}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
       );
     }
     if (miss !== undefined && measure.sizes.total > miss.bytes) {
       problems.push(
-        `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, over its settled miss of ${String(miss.bytes)} (D-711; ${miss.question})`,
+        `route ${labelOf(measure)}: ${String(measure.sizes.total)} gzipped bytes, over its settled miss of ${String(miss.bytes)} (D-711; ${miss.question})`,
       );
     }
     for (const module of measure.unresolved) {
       problems.push(
-        `route ${measure.route}: no chunk's import of ${module} names the chunks it loads, so the route's total is not known`,
+        `route ${labelOf(measure)}: no chunk's import of ${module} names the chunks it loads, so the route's total is not known`,
       );
     }
     for (const name of measure.missing) {
       problems.push(
-        `route ${measure.route}: loads ${CHUNK_DIR}${name}, which the export does not have`,
+        `route ${labelOf(measure)}: loads ${CHUNK_DIR}${name}, which the export does not have`,
       );
     }
     for (const module of measure.lazyModules) {
       problems.push(
-        `route ${measure.route}: the lazy module ${module} is in the route's entry, common or route chunk (D-164)`,
+        `route ${labelOf(measure)}: the lazy module ${module} is in the route's entry, common or route chunk (D-164)`,
       );
     }
   }
@@ -430,14 +443,51 @@ function gzippedSize(distDir: string, name: string): number {
   return gzipSync(readFileSync(join(distDir, CHUNK_DIR, name)), { level: 9 }).length;
 }
 
-/** Measures every route of `config` in the export at `distDir`. */
+/**
+ * What a cold load of a page with a joined file downloads: the entry, the joined file, the chunks the
+ * route loads that the file does not hold, and the chunks the page asks for early. A chunk the joined
+ * file holds is not asked for again, so only the file counts.
+ */
+function sizeJoined(
+  distDir: string,
+  groups: RouteGroups,
+  page: JoinedPage,
+  held: ReadonlySet<string>,
+): RouteSizes {
+  const early = (page.preload ?? []).map((path) => path.slice(path.lastIndexOf('/') + 1));
+  const outside: RouteGroups = {
+    ...groups,
+    routeChunk:
+      groups.routeChunk === null || held.has(groups.routeChunk) ? null : groups.routeChunk,
+    common: [...new Set([...groups.common, ...early])].filter((name) => !held.has(name)),
+  };
+  const sizes = sizeGroups(outside, (name) => gzippedSize(distDir, name));
+  const joined = gzipSync(readFileSync(join(distDir, page.script)), { level: 9 }).length;
+  return { ...sizes, joined, total: sizes.total + joined };
+}
+
+/** The chunks a joined file holds, by file name. A file that reports none cannot be weighed. */
+function heldBy(distDir: string, script: string): Set<string> {
+  const held = chunksHeldBy(readFileSync(join(distDir, script), 'utf8'));
+  if (held.length === 0) {
+    throw new Error(`${script} does not say which chunks it holds`);
+  }
+  return new Set(held.map((path) => path.slice(path.lastIndexOf('/') + 1)));
+}
+
+/**
+ * Measures every route of `config` in the export at `distDir`. A route the export has a joined file
+ * for is measured with it, and once more for each query that has a file of its own.
+ */
 export function measureBundle(distDir: string, root: string, config: BundleConfig): RouteMeasure[] {
   const html = readFileSync(join(distDir, 'index.html'), 'utf8');
   const entryNames = entryChunkNames(html);
   const chunks = readChunks(distDir, root);
-  return config.routes.map((route) => {
-    const groups = groupChunks(route, chunks, entryNames, lazyPatternsFor(route, config.lazy));
-    return {
+  const pages = readJoinedList(distDir) ?? [];
+  return config.routes.flatMap((route) => {
+    const lazy = lazyPatternsFor(route, config.lazy);
+    const groups = groupChunks(route, chunks, entryNames, lazy);
+    const measured: RouteMeasure = {
       route,
       routeFile: groups.routeFile,
       sizes: sizeGroups(groups, (name) => gzippedSize(distDir, name)),
@@ -445,6 +495,36 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
       missing: groups.missing,
       unresolved: groups.unresolved,
     };
+    const own = pages.filter((page) => page.route === route);
+    const withFile = own.map((page): RouteMeasure => {
+      const held = heldBy(distDir, page.script);
+      const holds = chunks.filter(({ name }) => held.has(name)).flatMap(({ modules }) => modules);
+      return {
+        ...measured,
+        ...(page.query === undefined ? {} : { query: page.query }),
+        sizes: sizeJoined(distDir, groups, page, held),
+        joinedLazyModules: [
+          ...new Set(
+            holds.filter((module) => lazy.some((pattern) => matchesLazy(module, pattern))),
+          ),
+        ].sort(),
+      };
+    });
+    const plain = withFile.filter(({ query }) => query === undefined);
+    return [
+      ...(plain.length === 0 ? [measured] : plain),
+      ...withFile.filter(({ query }) => query !== undefined),
+    ];
+  });
+}
+
+/** One line per page whose joined file brings lazy modules, so that they stay visible in every run. */
+export function joinedNotes(measures: readonly RouteMeasure[]): string[] {
+  return measures.flatMap((measure) => {
+    const modules = measure.joinedLazyModules ?? [];
+    return modules.length === 0
+      ? []
+      : [`route ${labelOf(measure)}: its joined file brings lazy modules: ${modules.join(', ')}`];
   });
 }
 
@@ -452,7 +532,7 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
 export function settledNotes(measures: readonly RouteMeasure[], config: BundleConfig): string[] {
   const settled = config.settled ?? {};
   return measures.flatMap((measure) => {
-    const miss = settled[measure.route];
+    const miss = measure.query === undefined ? settled[measure.route] : undefined;
     return miss === undefined
       ? []
       : [
@@ -463,12 +543,14 @@ export function settledNotes(measures: readonly RouteMeasure[], config: BundleCo
 
 /** The table of sizes and the change from the baseline. */
 export function bundleTable(measures: readonly RouteMeasure[], config: BundleConfig): string {
+  const hasJoined = measures.some(({ sizes }) => sizes.joined !== undefined);
   const rows = measures.map((measure) => {
-    const baseline = config.baseline[measure.route];
+    const baseline = config.baseline[labelOf(measure)];
     const change = baseline === undefined ? null : measure.sizes.total - baseline.total;
     return [
-      measure.route,
+      labelOf(measure),
       String(measure.sizes.entry),
+      ...(hasJoined ? [String(measure.sizes.joined ?? 0)] : []),
       String(measure.sizes.common),
       String(measure.sizes.route),
       String(measure.sizes.total),
@@ -477,7 +559,16 @@ export function bundleTable(measures: readonly RouteMeasure[], config: BundleCon
     ];
   });
   return formatTable(
-    ['route', 'entry', 'common', 'route chunk', 'total', 'baseline', 'change'],
+    [
+      'route',
+      'entry',
+      ...(hasJoined ? ['joined'] : []),
+      'common',
+      'route chunk',
+      'total',
+      'baseline',
+      'change',
+    ],
     rows,
   );
 }
@@ -489,7 +580,7 @@ export function withBaseline(
 ): BundleConfig {
   return {
     ...config,
-    baseline: Object.fromEntries(measures.map((measure) => [measure.route, measure.sizes])),
+    baseline: Object.fromEntries(measures.map((measure) => [labelOf(measure), measure.sizes])),
   };
 }
 
@@ -504,14 +595,20 @@ export async function writeBaseline(
 
 /** The figures of BUD-web-js's record: each route's total, and whether every route meets the budget. */
 export function bundleReport(input: {
-  routes: Record<string, { entry: number; common: number; route: number }>;
+  routes: Record<string, Omit<RouteSizes, 'total'>>;
   limitBytes: number;
   lazyViolations: readonly { route: string; module: string }[];
 }): { routes: Record<string, RouteSizes>; pass: boolean } {
   const routes = Object.fromEntries(
-    Object.entries(input.routes).map(([name, { entry, common, route }]) => [
+    Object.entries(input.routes).map(([name, { entry, common, route, joined }]) => [
       name,
-      { entry, common, route, total: entry + common + route },
+      {
+        entry,
+        common,
+        route,
+        ...(joined === undefined ? {} : { joined }),
+        total: entry + common + route + (joined ?? 0),
+      },
     ]),
   );
   return {
@@ -552,11 +649,14 @@ export function writeReport(
   root: string,
   meta: ReportMeta,
 ): void {
-  const lazyViolations = measures.flatMap(({ route, lazyModules }) =>
-    lazyModules.map((module) => ({ route, module: normaliseSource(module, root) })),
+  const lazyViolations = measures.flatMap((measure) =>
+    measure.lazyModules.map((module) => ({
+      route: labelOf(measure),
+      module: normaliseSource(module, root),
+    })),
   );
   const { routes, pass } = bundleReport({
-    routes: Object.fromEntries(measures.map(({ route, sizes }) => [route, sizes])),
+    routes: Object.fromEntries(measures.map((measure) => [labelOf(measure), measure.sizes])),
     limitBytes,
     lazyViolations,
   });
@@ -601,6 +701,10 @@ export async function main(args: readonly string[]): Promise<number> {
     console.error('apps/mobile/dist/index.html does not exist; run pnpm build:web first');
     return 1;
   }
+  if (readJoinedList(distDir) === null) {
+    console.error(`apps/mobile/dist/${JOINED_LIST} does not exist; run pnpm build:web first`);
+    return 1;
+  }
   const config = parsed.data;
   const measures = measureBundle(distDir, root, config);
   console.log(bundleTable(measures, config));
@@ -608,7 +712,7 @@ export async function main(args: readonly string[]): Promise<number> {
     await writeBaseline(configPath, config, measures);
     console.log('wrote the measured baseline to docs/perf/web-bundle.json');
   }
-  for (const note of settledNotes(measures, config)) {
+  for (const note of [...settledNotes(measures, config), ...joinedNotes(measures)]) {
     console.log(note);
   }
   const problems = bundleProblems(measures, config.limitBytes, config.settled, config.lazy);
