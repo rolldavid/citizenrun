@@ -1,4 +1,12 @@
-import { adminActions, comments, createEnqueue, posts, sessions, users } from '@citizenrun/db';
+import {
+  adminActions,
+  comments,
+  createEnqueue,
+  isLateBan,
+  posts,
+  sessions,
+  users,
+} from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -24,7 +32,6 @@ import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
 import { writeReplayEntry } from '../lib/replay.ts';
-import { isLateBan } from '../lib/late-ban.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import { accountDelete } from '../jobs/account/delete.ts';
 import { peekQueue, runJob } from '../testing/job.ts';

@@ -1,10 +1,12 @@
 import {
   authIdentities,
   bannedIdentities,
+  isLateBan,
   legalHolds,
   lockIdentityHashes,
   notifyCounterparts,
   plainIdentity,
+  recordLateBan,
   users,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
@@ -13,7 +15,6 @@ import type { SuspendedReason } from '@citizenrun/shared';
 import { keyedHash, keyedHashCandidates } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { isLateBan, recordLateBan } from '../../lib/late-ban.ts';
 import { PermanentJobError } from '../types.ts';
 
 // Step 7 of J-account.delete (R-134): what keeps a suspended or legally held identity from signing

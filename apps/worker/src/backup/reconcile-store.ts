@@ -6,6 +6,7 @@ import {
   erasePost,
   postMedia,
   posts,
+  recordLateBan,
   recordSystemAdminAction,
   removeMessage,
   sessions,
@@ -17,7 +18,6 @@ import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
-import { recordLateBan } from '../lib/late-ban.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
