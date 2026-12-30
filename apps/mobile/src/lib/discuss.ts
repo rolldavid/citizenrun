@@ -6,7 +6,7 @@ import { queryClient } from '@/platform/query-client';
 
 import { CAMPAIGNS_KEY } from './campaigns-key';
 import { keepForSignIn } from './pending-action';
-import { refreshChats } from './realtime/refresh';
+import { refreshChatsNow } from './realtime/refresh';
 import { assertRouterPath } from './router-path';
 import { holdSession } from './session-generation';
 import { getSessionPresence } from './session-state';
@@ -145,7 +145,7 @@ export async function openDiscussion(
           );
     if (door.state === 'joined' && isSameSession()) {
       const client = queryClient.get();
-      refreshChats(client);
+      refreshChatsNow(client);
       void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
     }
     return cameOf(subject, door, isStillHere);

@@ -5,7 +5,7 @@ import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
-import { refreshChats } from '@/lib/realtime/refresh';
+import { refreshChatsNow } from '@/lib/realtime/refresh';
 import { whenFree } from '@/lib/when-free';
 
 import { pressed } from './pressed';
@@ -65,7 +65,7 @@ export function useRoomActions(roomId: string): RoomActions {
     };
     const entered = (door: DiscussionDoor): DiscussionDoor => {
       client.setQueryData<DiscussionDoor>(doorKey(door.subject), door);
-      refreshChats(client);
+      refreshChatsNow(client);
       renewCampaigns();
       return door;
     };

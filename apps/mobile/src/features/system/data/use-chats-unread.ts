@@ -2,6 +2,7 @@ import { apiFetch } from '@citizenrun/shared';
 import type { ChatsUnread } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 
+import { COUNTS_FRESH_MS } from '@/lib/realtime/chats-reads';
 import { queryClient } from '@/platform/query-client';
 
 /** The key every reader of the counts shares; it is the address of the request. */
@@ -33,6 +34,7 @@ export function useChatsUnread(enabled: boolean): number {
       // By its address: the shell stands on every page, and the client of the rooms is large.
       queryFn: ({ signal }) => apiFetch<ChatsUnread>('/v1/chats/unread', { method: 'GET', signal }),
       enabled,
+      staleTime: COUNTS_FRESH_MS,
       refetchInterval: ({ state }) => askAgainAfter(state.data, state.dataUpdatedAt),
     },
     // The platform module's client: the root view-model calls this above the query provider.
