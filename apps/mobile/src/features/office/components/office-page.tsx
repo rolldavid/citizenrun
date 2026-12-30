@@ -31,9 +31,7 @@ import {
 } from '@/features/office/components/use-section-landing';
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
-import { LateNudgeSlot } from '@/features/nudges';
 import { ShareMenu } from '@/features/safety';
-import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { nextDayIn, useNow } from '@/lib/now';
@@ -54,12 +52,8 @@ type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 type AnsweredOffice = Extract<OfficeAnswer, { status: 'ready' }>;
 
 const SECTION: ViewStyle = { paddingTop: space.x6 };
-// The map of the place stands under the card and travels with it. The nudge that follows a follow
-// comes last, so that nothing beside the page moves for it.
+// The map of the place stands under the card and travels with it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
-// On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
-// gap stands only between what is drawn, so the footer is the bar alone while there is no nudge.
-const OVER_BAR: ViewStyle = { gap: space.x2 };
 /** The rail's place among the scroll area's children, for the child that stays in view. */
 const RAIL_INDEX = [1];
 
@@ -206,32 +200,16 @@ function WholeOffice({
   const pinned = wide && cardHeight + 2 * PAGE_TOP <= layout.freeHeight;
   // The card never hangs past the page's end.
   const columns: ViewStyle = wide ? { ...frame.columns, minHeight: cardHeight } : frame.columns;
-  // The nudge of a person who can follow. A visitor follows nothing before they have an account.
-  // The page asks one thing: where the seat was offered to be shared, the app's own notice waits for
-  // another page. The seat is offered only where somebody can still file for it, or will.
-  const canRun =
-    office.retiredAt === null && office.endedOn === null && office.filingStatus !== 'closed';
-  const seat = useSeatOffer(office.id, canRun);
-  const nudge =
-    data.publicPage !== null || seat === 'empty' ? null : seat === 'line' ? (
-      <SeatLine office={office} />
-    ) : (
-      <LateNudgeSlot slot="after_follow_office" eligible={true} />
-    );
-  // Under the page: the bar of actions, where no action card stands beside it. The nudge and the
-  // buttons keep the content's place, and the bar runs edge to edge. It stands under the scroll
-  // area, so nothing on the page moves when the nudge comes.
+  // Under the page: the bar of actions, where no action card stands beside it. The buttons keep the
+  // content's place, and the bar runs edge to edge.
   const footer = wide ? null : (
-    <View style={[OVER_BAR, { paddingHorizontal: layout.gutter }]}>
-      {nudge}
-      <View style={{ marginHorizontal: -(layout.gutter + spare) }}>
-        <ActionRow
-          {...presentActions(office, data.actions, t)}
-          layout="sticky"
-          sideRoom={spare}
-          discuss={discuss}
-        />
-      </View>
+    <View style={{ marginHorizontal: -spare }}>
+      <ActionRow
+        {...presentActions(office, data.actions, t)}
+        layout="sticky"
+        sideRoom={spare}
+        discuss={discuss}
+      />
     </View>
   );
   const hero = (
@@ -254,7 +232,6 @@ function WholeOffice({
       >
         <OfficeActionCard data={data} discuss={discuss} t={t} />
         <RailWhere {...block} />
-        {nudge}
       </View>
     </View>
   ) : null;
