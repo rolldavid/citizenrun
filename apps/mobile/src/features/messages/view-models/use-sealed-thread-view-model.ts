@@ -1,5 +1,5 @@
 import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
-import type { ConversationView, ErrorCode, UserSummary } from '@citizenrun/shared';
+import type { ConversationView, ErrorCode, SharedItem, UserSummary } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,12 +10,14 @@ import type { ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
-import { usePrivateStanding } from '@/lib/protected-chats';
+import { privateStandingOf } from '@/lib/protected-chats';
 import type { ChatView, LineView, OpenChats } from '@/lib/protected-chats';
+import { publicPageUrl } from '@/lib/navigation';
+import type { PublicPagePath } from '@/lib/navigation';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
-import { recipientFor } from '@/lib/share-handoff';
+import { recipientFor, takePendingShare } from '@/lib/share-handoff';
 import {
   failureCode,
   querySource,
@@ -27,7 +29,11 @@ import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
 import { keepPrivateDraft, privateDraft } from '../data/private-drafts';
-import { useConversationActions } from '../data/use-conversation-actions';
+import { dropDraft, storedDraft } from '../data/use-draft';
+import {
+  invalidateConversationLists,
+  useConversationActions,
+} from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
 import {
   refreshSealed,
@@ -36,29 +42,31 @@ import {
   useSealedNews,
   useSealedThread,
 } from '../data/use-sealed-chats';
-import {
-  discardRefused,
-  invalidateConversationLists,
-  refusedSends,
-  useLocalSends,
-} from '../data/use-send-message';
 import { useConversation } from '../data/use-thread';
 
 import { pagedStatus, userEntryFor } from './inbox.build';
 import {
   chatFor,
+  contentsOf,
   linesOf,
   placeToMark,
   refusalCode,
   refusedFor,
-  refusedEntry,
   shutHere,
   sealedLines,
   seenText,
+  withOld,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
-import { composerState, parseThreadRoute, unverifiedCandidateOf } from './thread.build';
+import {
+  composerState,
+  parseThreadRoute,
+  shareDecision,
+  unverifiedCandidateOf,
+} from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
+import type { FilesNotice } from './use-chat-files';
+import { useOldMessages } from './use-old-messages';
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
 type Local = {
@@ -67,8 +75,16 @@ type Local = {
   sentHere: ReadonlySet<string>;
   answering: 'accept' | null;
   toast: ThreadToast | null;
+  /** What is to go with the next words. */
+  sharing: SharedItem | null;
 };
-const FRESH: Local = { openedAt: null, sentHere: new Set(), answering: null, toast: null };
+const FRESH: Local = {
+  openedAt: null,
+  sentHere: new Set(),
+  answering: null,
+  toast: null,
+  sharing: null,
+};
 
 type Latest = {
   chat: ChatView | null;
@@ -83,12 +99,6 @@ const NOT_YET: Latest = {
 };
 
 const nothing = (): void => undefined;
-const NO_ACCESS: ThreadReady['attachments'] = {
-  links: {},
-  onBrokenLink: nothing,
-  onAskVideo: () => Promise.resolve(null),
-  onSaveFile: () => Promise.resolve(),
-};
 
 /** What a question to the chats failed with, in the app's own codes. */
 function codeOf(error: unknown): ErrorCode {
@@ -112,7 +122,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const newPairUserId = route.kind === 'newPair' ? route.userId : null;
   const { me, source: meSource } = useMe();
   const online = useIsOnline();
-  const isPaused = usePrivateStanding(me) === 'paused';
+  const isPaused = me !== null && privateStandingOf(me) === 'paused';
   const appFocused = useAppFocused();
   const client = useQueryClient();
   const router = useRouter();
@@ -154,7 +164,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     if (foundId !== null) replaceWith(router, dmPath(foundId));
   }, [foundId, router]);
 
-  const showToast = useCallback((toast: { kind: 'error'; code: ErrorCode }) => {
+  const showToast = useCallback((toast: FilesNotice) => {
     setLocal((now) => ({ ...now, toast: { ...toast, seq: (now.toast?.seq ?? 0) + 1 } }));
   }, []);
   const showFailure = useCallback(
@@ -186,6 +196,16 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       [chats, otherId],
     ),
   );
+  // What the two wrote before their chat was private, all of it above the rest.
+  const hasOld = conversation?.lastMessage != null;
+  const old = useOldMessages({
+    conversationId: hasOld ? conversationId : null,
+    conversation,
+    actions,
+    onReport: reportFlow.onOpen,
+    onNotice: showToast,
+    onFailed: showFailure,
+  });
   const isOver = block.status === 'done' || report.status === 'done';
   const wasOver = useRef(isOver);
   useEffect(() => {
@@ -303,58 +323,67 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     };
   });
 
-  const canSend = composer.mode === 'open' && shut === null;
+  // What the picker handed to this chat, taken once and only where it can go.
+  const { mode } = composer;
+  const { sharing } = local;
+  const shareTakenFor = useRef<string | null>(null);
+  const takenShare = useRef<SharedItem | null>(null);
+  const takesShare = hasData && foundId === null && shut === null && otherId !== null;
+  useEffect(() => {
+    if (!takesShare || shareTakenFor.current === routeId) return;
+    shareTakenFor.current = routeId;
+    // Taken from the hand-over module, an outside store, then shown.
+    takenShare.current =
+      (conversationId === null ? null : takePendingShare({ conversationId })) ??
+      takePendingShare({ userId: otherId });
+    const { keep, toastCode } = shareDecision(takenShare.current, {
+      conversation,
+      startMode,
+      mode,
+    });
+    takenShare.current = null;
+    if (keep !== null) setLocal((now) => ({ ...now, sharing: keep }));
+    if (toastCode !== null) showToast({ kind: 'error', code: toastCode });
+  }, [conversation, conversationId, mode, otherId, routeId, showToast, startMode, takesShare]);
+  const onDropShare = useCallback(() => {
+    setLocal((now) => ({ ...now, sharing: null }));
+  }, []);
+
+  const canSend = mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
       const body = text.trim();
-      if (!canSend || otherId === null || body === '') return;
+      if (!canSend || otherId === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
-      const message = newId(); // once for a press: the same id again changes nothing
-      setLocal((now) => ({ ...now, sentHere: new Set([...now.sentHere, message]) }));
+      // Once for a press: the same id again changes nothing.
+      const parts = contentsOf(body, sharing, (href) => publicPageUrl(href as PublicPagePath)).map(
+        (content) => ({ message: newId(), content }),
+      );
+      if (parts.length === 0) return;
+      const ids = parts.map(({ message }) => message);
+      setLocal((now) => ({
+        ...now,
+        sentHere: new Set([...now.sentHere, ...ids]),
+        sharing: null,
+      }));
       const send = async (): Promise<void> => {
         const into = chatId ?? (await chats.chatWith({ person: otherId }));
-        await chats.send({
-          chat: into,
-          person: otherId,
-          message,
-          content: { t: 'text', body, files: [] },
-          replyTo: null,
-        });
+        for (const part of parts) {
+          await chats.send({ chat: into, person: otherId, ...part, replyTo: null });
+        }
         refreshSealed(client);
       };
       send().catch(showFailure);
     },
-    [canSend, chatId, chats, client, otherId, showFailure],
+    [canSend, chatId, chats, client, otherId, sharing, showFailure],
   );
 
-  const sends = useLocalSends({ conversationId, recipientId: otherId });
-  const viewerId = me?.id ?? '';
-  const unsent = useMemo(
-    () =>
-      refusedSends(sends).map((send) =>
-        refusedEntry(send, {
-          viewerId,
-          conversationId: conversationId ?? '',
-          retry: canSend
-            ? ({ variables: { input } }) => {
-                discardRefused(client, input.id);
-                onSend(input.body ?? '');
-              }
-            : null,
-          discard: (message) => {
-            discardRefused(client, message);
-          },
-        }),
-      ),
-    [sends, viewerId, conversationId, canSend, client, onSend],
-  );
-
+  const { accept: acceptOld, setMuted, deleteConversation } = actions;
   const onAccept = useCallback(() => {
     const own = latest.current.chat;
-    if (own === null) return;
     setLocal((now) => ({ ...now, answering: 'accept' }));
-    chats
-      .accept({ chat: own.chat })
+    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
+    (own === null ? acceptOld() : chats.accept({ chat: own.chat }))
       .then(() => {
         invalidateConversationLists(client);
         if (conversationId === null) return;
@@ -363,7 +392,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       .finally(() => {
         setLocal((now) => ({ ...now, answering: null }));
       });
-  }, [chats, client, conversationId, showFailure]);
+  }, [acceptOld, chats, client, conversationId, showFailure]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());
@@ -382,12 +411,14 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   useEffect(() => {
     maybeMark();
   }, [lines, chat, appFocused, maybeMark]);
+  const { onVisibleChange: showOld } = old;
   const onVisibleChange = useCallback(
     (ids: readonly string[]) => {
       visible.current = new Set(ids);
       maybeMark();
+      showOld(ids);
     },
-    [maybeMark],
+    [maybeMark, showOld],
   );
   useFocusEffect(
     useCallback(() => {
@@ -401,16 +432,20 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     }, [conversationId, maybeMark]),
   );
 
-  const readDraft = useCallback(() => privateDraft(routeId), [routeId]);
+  // Words typed before this chat was private are still there, and leave the disk with the next key.
+  const readDraft = useCallback((): string => {
+    const now = privateDraft(routeId);
+    return now === '' && conversationId !== null ? storedDraft(conversationId) : now;
+  }, [conversationId, routeId]);
   const onDraftChange = useCallback(
     (text: string) => {
       keepPrivateDraft(routeId, text);
+      if (conversationId !== null) dropDraft(conversationId);
     },
-    [routeId],
+    [conversationId, routeId],
   );
 
   const muted = conversation?.muted ?? false;
-  const { setMuted, deleteConversation } = actions;
   const onToggleMute = useCallback(() => {
     setMuted(!muted).catch(showFailure);
   }, [muted, setMuted, showFailure]);
@@ -419,11 +454,11 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       const own = latest.current.chat;
       // With the texts goes the server's conversation of the same two people.
       await (own === null ? deleteConversation() : chats.deleteChat({ chat: own.chat }));
-      keepPrivateDraft(routeId, '');
+      onDraftChange('');
       leave();
     };
     remove().catch(showFailure);
-  }, [chats, deleteConversation, leave, routeId, showFailure]);
+  }, [chats, deleteConversation, leave, onDraftChange, showFailure]);
 
   const { refetch: refetchConversation } = conversationQuery;
   const { refetch: refetchLookup } = lookup;
@@ -438,13 +473,25 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   }, [chats, client, conversationId, refetchConversation, refetchLookup]);
 
   const { fetchNextPage, hasNextPage, isFetching } = thread;
-  const status = chat === null ? 'end' : pagedStatus(thread);
+  const own = chat === null ? 'end' : pagedStatus(thread);
+  // The old ones stand above all of the private ones, once those are read to their beginning.
+  const isAtOld = own === 'end' && hasOld;
+  const status = isAtOld ? old.status : own;
+  const { onEndReached: readOlder, onRetryMore: retryOlder } = old;
   const onEndReached = useCallback(() => {
-    if (hasNextPage && !isFetching && status !== 'moreFailed') void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetching, status]);
+    if (isAtOld) readOlder();
+    else if (hasNextPage && !isFetching && own !== 'moreFailed') void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isAtOld, isFetching, own, readOlder]);
   const onRetryMore = useCallback(() => {
-    void fetchNextPage();
-  }, [fetchNextPage]);
+    if (isAtOld) retryOlder();
+    else void fetchNextPage();
+  }, [fetchNextPage, isAtOld, retryOlder]);
+  const { items: oldItems } = old;
+  const newestOld = oldItems.at(-1)?.message.id ?? null;
+  const notes = useMemo(
+    () => (!isAtOld || newestOld === null ? drawn.notes : withOld(drawn.notes, newestOld)),
+    [drawn.notes, isAtOld, newestOld],
+  );
 
   if (route.kind === 'invalid') return { status: 'error', code: 'not_found', onRetry: nothing };
   const sources: QuerySource[] = [
@@ -463,25 +510,29 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     conversation,
     other: userEntryFor(other),
     startMode,
-    messages: { items: [...drawn.messages, ...unsent], status, onEndReached, onRetryMore },
-    attachments: NO_ACCESS,
+    messages: {
+      items: isAtOld ? [...oldItems, ...drawn.messages] : drawn.messages,
+      status,
+      onEndReached,
+      onRetryMore,
+    },
+    attachments: old.attachments,
     seenMessageId: seenText(chat, lines),
     composer: {
       ...composer,
       readDraft,
       attachment: null,
       dragging: false,
-      sharing: null,
+      sharing,
       onDraftChange,
       onAttach: nothing,
       onRetryAttachment: nothing,
-      onRemoveAttachment: nothing,
+      onRemoveAttachment: onDropShare,
       onSend,
       onAccept,
-      onDecline: nothing,
       answering: local.answering,
     },
-    seal,
+    seal: { ...seal, notes },
     muted,
     unverifiedCandidate: unverifiedCandidateOf(conversation),
     zone,

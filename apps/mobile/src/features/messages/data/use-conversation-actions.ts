@@ -1,7 +1,6 @@
 import type { ConversationView, MessageView } from '@citizenrun/shared';
 import {
   acceptConversation,
-  declineConversation,
   deleteConversation,
   markConversationRead,
   removeMessage,
@@ -21,19 +20,24 @@ import {
 } from '@/lib/realtime/refresh';
 
 import { changeChat, dropChat } from './use-chats';
-import { invalidateConversationLists } from './use-send-message';
 
 // E-MSG-06 to E-MSG-11. None is optimistic: each call waits for the answer, then patches or
 // invalidates. A failed call rejects with the ApiError.
 
 export type ConversationActions = {
   accept: () => Promise<void>; // E-MSG-07
-  decline: () => Promise<void>; // E-MSG-08
   setMuted: (muted: boolean) => Promise<void>; // E-MSG-10
   deleteConversation: () => Promise<void>; // E-MSG-11
   removeMessage: (messageId: string) => Promise<void>; // E-MSG-06
   markRead: (messageId: string) => Promise<void>; // E-MSG-09
 };
+
+/** Refetches the inbox and every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
+export function invalidateConversationLists(client: QueryClient): void {
+  for (const queryKey of [...liveKeys.conversationLists(), liveKeys.chats()]) {
+    void client.invalidateQueries({ queryKey, refetchType: 'active' });
+  }
+}
 
 function invalidate(client: QueryClient, queryKey: QueryKey): void {
   void client.invalidateQueries({ queryKey, refetchType: 'active' });
@@ -101,7 +105,6 @@ export function useConversationActions(conversationId: string | null): Conversat
       const nothing = (): Promise<void> => Promise.resolve();
       return {
         accept: nothing,
-        decline: nothing,
         setMuted: nothing,
         deleteConversation: nothing,
         removeMessage: nothing,
@@ -116,13 +119,6 @@ export function useConversationActions(conversationId: string | null): Conversat
         invalidateConversationLists(client);
         readCountsAgain(client);
         refreshThread(client, id, null);
-      },
-      decline: async () => {
-        await declineConversation(id);
-        dropThread(client, id);
-        dropChat(client, 'dm', id);
-        invalidateConversationLists(client);
-        readCountsAgain(client);
       },
       setMuted: async (muted) => {
         const answer: ConversationView = await updateConversation(id, { muted });

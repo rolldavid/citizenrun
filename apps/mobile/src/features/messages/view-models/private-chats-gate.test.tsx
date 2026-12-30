@@ -7,9 +7,10 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { loadSealedParts } from '@/features/sealed';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
-import { noteRefused, showPrivateChats } from '@/lib/protected-chats';
+import { showPrivateChats } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
+import { rememberRecipient } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
@@ -145,13 +146,28 @@ const CONVERSATION = {
   lastMessage: null,
   createdAt: '2026-11-16T11:00:00.000Z',
 };
-function answerThread(): void {
+const LAST = {
+  id: '01890000-0000-7000-8000-0000000066a4',
+  isOwn: false,
+  kind: 'text',
+  sharedType: null,
+  preview: 'Written before',
+  hidden: false,
+  removed: false,
+  createdAt: '2026-11-16T11:30:00.000Z',
+};
+function answerThread(conversation: object = CONVERSATION): void {
   stub.use([
-    { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, CONVERSATION) },
+    { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation) },
     {
       method: 'GET',
       path: `/v1/conversations/${ID}/messages`,
       reply: json(200, { items: [], nextCursor: null }),
+    },
+    {
+      method: 'GET',
+      path: `/v1/conversations/with/${CONVERSATION.other.id}`,
+      reply: json(200, { conversation: null, startMode: 'active' }),
     },
   ]);
 }
@@ -231,17 +247,25 @@ it('draws no ordinary chat before it is known who is here', async () => {
   expect(stub.requests.some(({ path }) => path.startsWith('/v1/conversations'))).toBe(false);
 });
 
-it('leaves the ordinary field as soon as the server refuses ordinary words', async () => {
-  begun(false, false);
-  answerThread();
-  await draw(<ThreadScreen routeId={ID} />);
-  await screen.findByTestId('messages.composer');
-  act(noteRefused);
-  await waitFor(() => {
-    expect(text()).toContain(PAUSED);
-  });
-  expect(screen.queryByTestId('messages.composer')).toBeNull();
-});
+it.each([
+  ['a chat that is there', ID, CONVERSATION],
+  ['a chat that is there and was written in', ID, { ...CONVERSATION, lastMessage: LAST }],
+  ['somebody new', `to-${CONVERSATION.other.id}`, null],
+])(
+  'has no field with %s where private chats are not open, whatever the server allows',
+  async (_name, routeId, conversation) => {
+    begun(false, false);
+    rememberRecipient(CONVERSATION.other);
+    answerThread(conversation ?? CONVERSATION);
+    await draw(<ThreadScreen routeId={routeId} />);
+    await waitFor(() => {
+      expect(text()).toContain('between two people are not available right now.');
+    });
+    expect(screen.queryAllByRole('textbox')).toEqual([]);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
+  },
+);
 
 it('never draws an open chat in place of a private one that is still opening', async () => {
   showPrivateChats({ status: 'opening' });

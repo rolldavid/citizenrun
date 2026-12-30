@@ -4,9 +4,9 @@ import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
 import {
   privateChatsNow,
+  privateStandingOf,
   showPrivateChats,
   usePrivateChats,
-  usePrivateStanding,
 } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
 import { auth } from '@/platform/auth';
@@ -59,12 +59,12 @@ function follow(account: string, isPaused: boolean): void {
 
 /**
  * The private chats for a page of Chats. The first one opens them; until then nothing of them loads.
- * 'closed' stands for ordinary chats, so it is never said before it is known who is here.
+ * 'closed' stands for a chat that can only be read, so it is never said before it is known who is here.
  */
 export function usePrivateChatsHere(): PrivateChats {
   const { me, source } = useMe();
   const state = usePrivateChats();
-  const standing = usePrivateStanding(me);
+  const standing = me === null ? null : privateStandingOf(me);
   const account = me !== null && standing !== 'none' ? me.id : null;
   const isPaused = standing === 'paused';
   const { status } = state;

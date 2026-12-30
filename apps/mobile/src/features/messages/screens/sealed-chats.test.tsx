@@ -84,9 +84,48 @@ describe('a private chat of two', () => {
   });
 
   it('says nothing of it where the chat is none', async () => {
-    await draw(thread(threads.threadActive));
+    await draw(thread(threads.threadOnlyRead));
     press('messages.menu');
     expect(text()).not.toContain('End-to-end encrypted');
+  });
+
+  it('can only be read where private chats are not open, and says so in one line', async () => {
+    await draw(<ThreadScreenView vm={threads.threadOnlyRead} />);
+    expect(text()).toContain(
+      'New messages between two people are not available right now. You can read this chat.',
+    );
+    expect(screen.queryAllByRole('textbox')).toEqual([]);
+    await draw(<ThreadScreenView vm={threads.threadNewUnavailable} />);
+    expect(text()).toContain('Chats between two people are not available right now.');
+    expect(text()).not.toContain('This starts a conversation.');
+    expect(screen.queryAllByRole('textbox')).toEqual([]);
+  });
+
+  it('never has a field without a private chat, whatever its view-model says', async () => {
+    const vms: readonly ThreadViewModel[] = Object.values(threads);
+    for (const vm of vms) {
+      if (vm.status !== 'ready') continue;
+      await draw(<ThreadScreenView vm={{ ...vm, data: { ...vm.data, seal: undefined } }} />);
+      expect(screen.queryAllByRole('textbox')).toEqual([]);
+      expect(screen.queryByTestId('messages.request-accept')).toBeNull();
+    }
+  });
+
+  it('says of what stands above it that it was written before', async () => {
+    await draw(<ThreadScreenView vm={threads.threadSealedOld} />);
+    expect(text()).toContain(
+      'The messages above are from before chats were private. They can only be read.',
+    );
+    expect(await screen.findByTestId('messages.composer')).toBeTruthy();
+  });
+
+  it('draws a shared page by its kind and its address, with the name in the words', async () => {
+    await draw(<ThreadScreenView vm={threads.threadSealedShares} />);
+    const card = (name: string) =>
+      screen.getAllByTestId('messages.shared').find((one) => one.textContent.includes(name));
+    expect(card('An office')?.getAttribute('href')).toMatch(/^\/office\/[0-9a-f-]{36}$/);
+    expect(card('A person')?.getAttribute('href')).toMatch(/^\/c\/[0-9a-f-]{36}$/);
+    expect(text()).toContain('City Council, Ward 3');
   });
 
   it('leads from the line of a new device to comparing', async () => {

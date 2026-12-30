@@ -451,15 +451,12 @@ describe('ThreadScreenView', () => {
 
   it('request incoming', async () => {
     const onAccept = vi.fn();
-    const onDecline = vi.fn();
     const view = await drawView(
-      <ThreadScreenView vm={withComposer('threadRequestIncoming', { onAccept, onDecline })} />,
+      <ThreadScreenView vm={withComposer('threadRequestIncoming', { onAccept })} />,
     );
     const accept = screen.getByTestId('messages.request-accept');
-    const decline = screen.getByTestId('messages.request-decline');
     expect(accept.textContent).toBe('Accept');
-    expect(decline.textContent).toBe('Decline');
-    expect(screen.getByText('Accept this message request?')).toBeTruthy();
+    expect(screen.queryByText('Decline')).toBeNull();
     // No composer and no photo button in a request.
     expect(screen.queryByTestId('messages.composer')).toBeNull();
     expect(screen.queryByTestId('messages.send')).toBeNull();
@@ -480,21 +477,10 @@ describe('ThreadScreenView', () => {
     // A request is never "Seen".
     expect(screen.queryByTestId('messages.seen')).toBeNull();
 
-    // Decline is sent once: while the answer is on its way a second press does nothing.
-    fireEvent.click(decline);
-    expect(onDecline).toHaveBeenCalledTimes(1);
-    view.rerender(
-      at(withComposer('threadRequestIncoming', { onAccept, onDecline, answering: 'decline' })),
-    );
-    fireEvent.click(screen.getByTestId('messages.request-decline'));
-    expect(onDecline).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('messages.request-accept').getAttribute('aria-disabled')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByTestId('messages.request-accept'));
-    expect(onAccept).not.toHaveBeenCalled();
-    // With nothing on its way, Accept answers.
-    view.rerender(at(withComposer('threadRequestIncoming', { onAccept, onDecline })));
+    // Accept is sent once: while the answer is on its way a second press does nothing.
+    fireEvent.click(accept);
+    expect(onAccept).toHaveBeenCalledTimes(1);
+    view.rerender(at(withComposer('threadRequestIncoming', { onAccept, answering: 'accept' })));
     fireEvent.click(screen.getByTestId('messages.request-accept'));
     expect(onAccept).toHaveBeenCalledTimes(1);
   });
@@ -502,7 +488,8 @@ describe('ThreadScreenView', () => {
   it('replaces the composer on a request', async () => {
     await draw('threadRequestIncoming');
     expect(screen.getByTestId('messages.request-accept')).toBeTruthy();
-    expect(screen.getByTestId('messages.request-decline')).toBeTruthy();
+    expect(screen.getByTestId('messages.request-block')).toBeTruthy();
+    expect(screen.getByTestId('messages.request-report')).toBeTruthy();
     expect(screen.queryByTestId('messages.composer')).toBeNull();
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
 
@@ -512,14 +499,12 @@ describe('ThreadScreenView', () => {
     expect(screen.queryByTestId('messages.composer')).toBeNull();
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     expect(screen.queryByTestId('messages.request-accept')).toBeNull();
-    expect(screen.queryByTestId('messages.request-decline')).toBeNull();
   });
 
   it('a request cannot be answered without a connection', async () => {
     const onAccept = vi.fn();
-    const onDecline = vi.fn();
     const stale: Ready = {
-      ...withComposer('threadRequestIncoming', { onAccept, onDecline }),
+      ...withComposer('threadRequestIncoming', { onAccept }),
       stale: true,
     };
     await drawView(<ThreadScreenView vm={stale} />);
@@ -527,9 +512,7 @@ describe('ThreadScreenView', () => {
     expect(accept.textContent).toBe('Needs a connection');
     expect(accept.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(accept);
-    fireEvent.click(screen.getByTestId('messages.request-decline'));
     expect(onAccept).not.toHaveBeenCalled();
-    expect(onDecline).not.toHaveBeenCalled();
   });
 
   it('the hidden message offers Show, Block and Report', async () => {
@@ -984,6 +967,7 @@ describe('ThreadScreenView', () => {
     }));
     const vm = withData('threadActive', {
       messages: { ...ready.data.messages, items },
+      seal: undefined, // of before, where private chats are not open
       onToggleMute,
       onDeleteConversation,
       report: { ...ready.data.report, onOpen: onOpenReport },
@@ -1075,7 +1059,10 @@ describe('ThreadScreenView', () => {
   });
 
   it('the menu of a request, of a muted thread and of a new pair', async () => {
-    await draw('threadRequestIncoming');
+    // Of before, where private chats are not open.
+    await drawView(
+      <ThreadScreenView vm={withData('threadRequestIncoming', { seal: undefined })} />,
+    );
     fireEvent.click(screen.getByTestId('messages.menu'));
     expect(
       within(screen.getByTestId('messages.menu-list'))
@@ -1088,7 +1075,7 @@ describe('ThreadScreenView', () => {
     expect(screen.getByTestId('messages.menu-list-mute').textContent).toBe('Unmute');
 
     // A pair with no conversation yet has nothing to mute, report or delete.
-    await draw('threadNew');
+    await draw('threadNewUnavailable');
     fireEvent.click(screen.getByTestId('messages.menu'));
     expect(
       within(screen.getByTestId('messages.menu-list'))

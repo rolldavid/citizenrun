@@ -13,6 +13,8 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
   switch (note.kind) {
     case 'newDevice':
       return t('sealed:line.newDevice', { name: note.name });
+    case 'old':
+      return t('sealed:line.old');
     case 'restarted':
       return t('sealed:line.restarted');
     case 'missed':

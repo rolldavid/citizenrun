@@ -48,13 +48,10 @@ export type PrivateChats =
   | { status: 'open'; open: OpenChats };
 
 /**
- * How private chats stand for a person. Once they have begun no chat of two takes ordinary words again,
- * whatever the switch says: with the switch off they are paused, and an ordinary field never comes back.
+ * How private chats stand for a person. This app writes to one other person in private chats alone, so
+ * with 'none' nothing can be written there, and with 'paused' the chats of this device can be read.
  */
 export type PrivateStanding = 'none' | 'open' | 'paused';
-
-/** The server refused ordinary words in this session, so they have begun, whatever Me said before. */
-let hasRefused = false;
 
 /**
  * Whether the server names somebody who is not here. A person changes by a sign-in alone, so this is
@@ -64,7 +61,7 @@ export function isStranger(person: string): boolean {
   return [namedPerson(), notedHere()].some((here) => here !== null && here !== person);
 }
 
-/** The ordinary field stands only where everything speaks for it: what is unclear is paused. */
+/** 'none' says no more than that they are not offered: ordinary words are not taken there either. */
 export function privateStandingOf(me: Me): PrivateStanding {
   if (isStranger(me.id)) return 'paused';
   // A server from before says neither.
@@ -72,7 +69,7 @@ export function privateStandingOf(me: Me): PrivateStanding {
   if (flags.protectedChats?.enabled === true) return 'open';
   // What the server does not say, or takes back, this device knows by its own note.
   const hasBegun = flags.protectedOnly?.enabled === true || isNoted(me.id);
-  return hasBegun || hasRefused ? 'paused' : 'none';
+  return hasBegun ? 'paused' : 'none';
 }
 
 /**
@@ -106,14 +103,7 @@ export function showPrivateChats(next: PrivateChats): void {
   now = next;
   for (const listener of [...listeners]) listener();
 }
-/** After such a refusal no ordinary field stands in this session any more. */
-export function noteRefused(): void {
-  if (hasRefused) return;
-  hasRefused = true;
-  for (const listener of [...listeners]) listener();
-}
 onSessionEnd(() => {
-  hasRefused = false;
   showPrivateChats(CLOSED);
 });
 
@@ -128,13 +118,4 @@ const onServer = (): PrivateChats => CLOSED;
 
 export function usePrivateChats(): PrivateChats {
   return useSyncExternalStore(subscribe, privateChatsNow, onServer);
-}
-
-const refusedNow = (): boolean => hasRefused;
-const notOnServer = (): boolean => false;
-
-/** Null until it is known who is here. */
-export function usePrivateStanding(me: Me | null): PrivateStanding | null {
-  useSyncExternalStore(subscribe, refusedNow, notOnServer);
-  return me === null ? null : privateStandingOf(me);
 }

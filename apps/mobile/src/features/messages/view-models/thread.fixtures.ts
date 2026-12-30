@@ -27,8 +27,6 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 
-import type { LocalSendState } from '../data/use-send-message';
-
 import { AGENDA, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
 import { userEntryFor } from './inbox.build';
 import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
@@ -125,8 +123,6 @@ function photoMedia(key: string, width: number, height: number): Media {
 }
 
 const NOOP_BIND: ThreadBinders = {
-  retry: noop,
-  discard: noop,
   reveal: noop,
   remove: noop,
   report: noop,
@@ -197,15 +193,11 @@ function texted(
 /** The thread's messages as a ready view-model hands them over: history, so nothing animates. */
 function entries(
   confirmed: readonly MessageView[],
-  options: { local?: readonly LocalSendState[]; revealed?: ReadonlySet<string> } = {},
+  options: { revealed?: ReadonlySet<string> } = {},
 ): ThreadMessage[] {
   return threadMessages({
     confirmed,
-    local: options.local ?? [],
-    initialNewestId: confirmed[confirmed.length - 1]?.id ?? '',
     revealed: options.revealed ?? new Set(),
-    viewerId: JO.id,
-    conversationId: confirmed[0]?.conversationId ?? ACTIVE_ID,
     bind: NOOP_BIND,
   });
 }
@@ -227,7 +219,6 @@ const OPEN_COMPOSER: ThreadReady['composer'] = {
   onRemoveAttachment: noop,
   onSend: noop,
   onAccept: noop,
-  onDecline: noop,
   answering: null,
   pausedMessage: null,
 };
@@ -252,6 +243,8 @@ function data(
     attachments: ACCESS,
     seenMessageId: seenMessageIdFor(thread, confirmed),
     composer: OPEN_COMPOSER,
+    // Only a private chat has a field.
+    seal: sealedFixtures.sealIn(),
     muted: thread?.muted ?? false,
     unverifiedCandidate: false,
     zone: ZONE,
@@ -357,28 +350,30 @@ export const threadAllUnknown: ThreadViewModel = ready(
   ),
 );
 
-function withLocal(local: readonly LocalSendState[]): ThreadReady {
+/** The reference thread with messages under it that have not reached the server. */
+function withUnsent(...unsent: readonly ThreadMessage[]): ThreadReady {
   return {
     ...ACTIVE_DATA,
-    messages: { ...ACTIVE_DATA.messages, items: entries(ACTIVE_MESSAGES, { local }) },
+    messages: { ...ACTIVE_DATA.messages, items: [...entries(ACTIVE_MESSAGES), ...unsent] },
   };
 }
 
-function localText(
+function unsentText(
   at: string,
   serial: number,
   body: string,
-  state: Omit<LocalSendState, 'variables'>,
-): LocalSendState {
-  return {
-    variables: {
-      conversationId: ACTIVE_ID,
-      recipientId: DANA.id,
-      input: { id: messageIdAt(at, serial), body },
-      local: { attachment: null, sharing: null },
-    },
-    ...state,
-  };
+  { local, failureCode = null }: Pick<ThreadMessage, 'local'> & Partial<ThreadMessage>,
+): ThreadMessage[] {
+  const isFailed = local === 'failed';
+  return entries([texted(ACTIVE_ID, at, serial, JO, body)]).map((entry) => ({
+    ...entry,
+    local,
+    failureCode,
+    enter: isFailed ? null : 'sent',
+    onRetry: isFailed ? noop : null,
+    onDiscard: isFailed ? noop : null,
+    onRemove: null,
+  }));
 }
 
 export const threadLoading: ThreadViewModel = { status: 'loading' };
@@ -487,29 +482,21 @@ export const threadSuspended: ThreadViewModel = ready({
 });
 
 export const threadPending: ThreadViewModel = ready(
-  withLocal([
-    localText('2026-11-16T16:14:00.000Z', 31, 'I will bring the form back on Tuesday.', {
-      status: 'pending',
-      errorCode: null,
-      submittedAt: Date.parse('2026-11-16T16:14:00.000Z'),
+  withUnsent(
+    ...unsentText('2026-11-16T16:14:00.000Z', 31, 'I will bring the form back on Tuesday.', {
+      local: 'pending',
     }),
-  ]),
+  ),
 );
 
-// The network failure is the newer, so the composer stays open.
 export const threadFailed: ThreadViewModel = ready(
-  withLocal([
-    localText('2026-11-16T16:14:00.000Z', 32, 'One more question about the signatures.', {
-      status: 'error',
-      errorCode: 'awaiting_reply',
-      submittedAt: Date.parse('2026-11-16T16:14:00.000Z'),
+  withUnsent(
+    ...unsentText('2026-11-16T16:14:00.000Z', 32, 'One more question about the signatures.', {
+      local: 'failed',
+      failureCode: 'awaiting_reply',
     }),
-    localText('2026-11-16T16:15:00.000Z', 33, 'Are you there?', {
-      status: 'error',
-      errorCode: null,
-      submittedAt: Date.parse('2026-11-16T16:15:00.000Z'),
-    }),
-  ]),
+    ...unsentText('2026-11-16T16:15:00.000Z', 33, 'Are you there?', { local: 'failed' }),
+  ),
 );
 
 const PHOTO_ID = fixtureId(303);
@@ -892,22 +879,56 @@ export const threadHelpCandidate: ThreadViewModel = ready(
   ),
 );
 
-const SEALED_DATA: ThreadReady = { ...ACTIVE_DATA, seal: sealedFixtures.sealIn() };
+const SEALED_DATA: ThreadReady = ACTIVE_DATA;
 const [FIRST_ACTIVE, SECOND_ACTIVE] = ACTIVE_MESSAGES.map(({ id }) => id);
 
 /** A protected chat looks as any other. */
 export const threadSealed: ThreadViewModel = ready(SEALED_DATA);
 
 /** One that waited too long to go by itself. */
-export const threadSealedNotSent: ThreadViewModel = ready({
-  ...withLocal([
-    localText('2026-11-16T16:15:00.000Z', 34, 'Is the office open on Monday?', {
-      status: 'error',
-      errorCode: null,
-      submittedAt: Date.parse('2026-11-16T16:15:00.000Z'),
+export const threadSealedNotSent: ThreadViewModel = ready(
+  withUnsent(
+    ...unsentText('2026-11-16T16:15:00.000Z', 34, 'Is the office open on Monday?', {
+      local: 'failed',
     }),
-  ]),
-  seal: sealedFixtures.sealIn(),
+  ),
+);
+
+/** What the two wrote before their chat was private, and what came after. */
+export const threadSealedOld: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  seenMessageId: null,
+  seal: sealedFixtures.sealIn({
+    notes: [{ key: 'old', after: ACTIVE_MESSAGES[4]?.id ?? null, kind: 'old' }],
+  }),
+});
+
+/** An office and a person of a private chat: their names are in the words. */
+export const threadSealedShares: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  messages: {
+    ...ACTIVE_DATA.messages,
+    items: entries([
+      texted(ACTIVE_ID, '2026-11-16T16:14:00.000Z', 35, DANA, WARD_3.title),
+      texted(ACTIVE_ID, '2026-11-16T16:16:00.000Z', 36, JO, `Do you know her?\n${CRUZ.name}`),
+    ]).map((entry, at) => ({
+      ...entry,
+      sharedPage: at === 0 ? { kind: 'office', id: WARD_3.id } : { kind: 'person', id: CRUZ.id },
+      sharedHref: at === 0 ? `/office/${WARD_3.id}` : `/c/${CRUZ.id}`,
+    })),
+  },
+});
+
+/** Where private chats are not open: one can read, and nothing else. */
+export const threadOnlyRead: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  seal: undefined,
+  composer: { ...CLOSED_COMPOSER, closedReason: 'unavailable' },
+});
+export const threadNewUnavailable: ThreadViewModel = ready({
+  ...data(null, CAROL, [], { startMode: 'active', seenMessageId: null }),
+  seal: undefined,
+  composer: { ...CLOSED_COMPOSER, closedReason: 'unavailable' },
 });
 
 /** Its quiet lines, and every word a message of it may have. */

@@ -1,22 +1,35 @@
-import type { ConversationView, Me, UserSummary } from '@citizenrun/shared';
+import type {
+  ConversationView,
+  Me,
+  MessageView,
+  SharedItem,
+  UserSummary,
+} from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
-import { rememberRecipient, resetShareHandoff } from '@/lib/share-handoff';
+import {
+  addressPendingShare,
+  peekPendingShare,
+  rememberRecipient,
+  resetShareHandoff,
+  setPendingShare,
+} from '@/lib/share-handoff';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
+import { storageFake } from '@/test/platform/storage';
 import { privateChat, privateChats, privatePerson, privateText } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
-
-import { useSendMessage } from '../data/use-send-message';
 
 import type { ThreadReady, ThreadViewModel } from './thread.types';
 import { useSealedThreadViewModel } from './use-sealed-thread-view-model';
@@ -69,6 +82,28 @@ function conversation(fields: Partial<ConversationView> = {}): ConversationView 
     ...fields,
   };
 }
+
+/** The id and the text of an ordinary message of before. */
+function idAt(minute: number): string {
+  const hex = (Date.parse('2026-11-16T12:00:00.000Z') + minute * 60_000).toString(16);
+  return `${hex.padStart(12, '0').replace(/^(.{8})/, '$1-')}-7000-8000-000000006500`;
+}
+function oldText(minute: number): MessageView {
+  return {
+    id: idAt(minute),
+    conversationId: ID,
+    senderId: OTHER_ID,
+    isOwn: false,
+    status: 'sent',
+    collapsed: false,
+    removed: false,
+    body: `old ${String(minute)}`,
+    photo: null,
+    shared: null,
+    createdAt: new Date(Date.parse('2026-11-16T12:00:00.000Z') + minute * 60_000).toISOString(),
+  };
+}
+const NOTHING: StubReply = { kind: 'empty', status: 204 };
 
 let stub: ApiStub;
 function answer(row: ConversationView = conversation()): void {
@@ -549,41 +584,210 @@ describe('a private chat on this device', () => {
     expect(open.chats.send).not.toHaveBeenCalled();
   });
 
-  it('keeps ordinary words the server refused as not sent, until the person does something', async () => {
+  /** The conversation as it is where the two had written before chats were private. */
+  const writtenBefore = conversation({
+    lastMessage: {
+      id: idAt(2),
+      isOwn: true,
+      kind: 'text',
+      sharedType: null,
+      preview: 'old 2',
+      hidden: false,
+      removed: false,
+      createdAt: '2026-11-16T12:02:00.000Z',
+    },
+  });
+  /** What the server holds of before, newest first, in pages. */
+  function answerOld(
+    pages: readonly MessageView[][],
+    row: ConversationView = writtenBefore,
+    reply?: StubReply,
+  ): void {
+    answer(row);
     stub.use([
-      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, row) },
       {
-        method: 'POST',
+        method: 'GET',
         path: `/v1/conversations/${ID}/messages`,
-        reply: apiError(409, 'chat_protected'),
+        reply: (request) => {
+          const at = Number(request.query['cursor'] ?? 0);
+          const nextCursor = at + 1 < pages.length ? String(at + 1) : null;
+          return reply ?? json(200, { items: pages[at] ?? [], nextCursor });
+        },
       },
+      { method: 'POST', path: `/v1/conversations/${ID}/read`, reply: NOTHING },
+      { method: 'POST', path: `/v1/conversations/${ID}/accept`, reply: json(200, conversation()) },
     ]);
-    const plain = renderHookWithClient(() => useSendMessage(ID));
+  }
+
+  it('has what was written before above it, with one line between', async () => {
+    answerOld([[oldText(3), oldText(2)], [oldText(1)]]);
+    const lines = [
+      { key: 'restarted/1', order: 1, type: 'restarted', at: 2_000 } as const,
+      ...Array.from({ length: 60 }, (_, at) =>
+        privateText({ message: `line-${String(at)}`, body: String(at), place: at + 2 }),
+      ),
+    ];
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines });
+    const { data } = await render(open);
+    const bodies = () => data().messages.items.map(({ message }) => message.body);
+    // The old ones wait until the private ones are read to their beginning.
+    expect(bodies()).toHaveLength(50);
+    expect(data().seal?.notes).toEqual([]);
     await run(() => {
-      plain.result.current.send({
-        conversationId: ID,
-        recipientId: OTHER_ID,
-        input: { id: SECOND, body: 'Written before' },
-        local: { attachment: null, sharing: null },
+      data().messages.onEndReached();
+    });
+    const own = lines.slice(1).map((_, at) => String(at));
+    expect(bodies()).toEqual(['old 2', 'old 3', ...own]);
+    expect(data().seal?.notes.map(({ kind, after }) => [kind, after])).toEqual([
+      ['old', idAt(3)],
+      ['restarted', idAt(3)],
+    ]);
+    expect(data().messages.status).toBe('ready');
+    await run(() => {
+      data().messages.onEndReached();
+    });
+    expect(bodies()).toEqual(['old 1', 'old 2', 'old 3', ...own]);
+    expect(data().messages.status).toBe('end');
+    // Words go into the private chat alone.
+    await run(() => {
+      data().composer.onSend('Hello');
+    });
+    expect(open.chats.send).toHaveBeenCalledOnce();
+    expect(stub.requests.filter(({ method }) => method === 'POST')).toEqual([]);
+  });
+
+  it('stands and takes words where what was written before cannot be read', async () => {
+    answerOld([], writtenBefore, apiError(403, 'forbidden'));
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [privateText({ message: FIRST, body: 'Hi Jo' })],
+    });
+    const { data } = await render(open);
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['Hi Jo']);
+    expect(data().messages.status).toBe('moreFailed');
+    expect(data().composer.mode).toBe('open');
+    answerOld([[oldText(1)]]);
+    await run(() => {
+      data().messages.onRetryMore();
+    });
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['old 1', 'Hi Jo']);
+  });
+
+  it('accepts somebody who asked with ordinary words before', async () => {
+    const asked = { ...writtenBefore, state: 'request_incoming', canSend: false } as const;
+    answerOld([[oldText(1)]], asked);
+    const open = privateChats(FIXTURE_USER_ID);
+    const { data } = await render(open);
+    expect(data().composer.mode).toBe('request');
+    answerOld([[oldText(1)]]);
+    await run(() => {
+      data().composer.onAccept();
+    });
+    expect(open.chats.accept).not.toHaveBeenCalled();
+    expect(stub.requests.filter(({ path }) => path.endsWith('/accept'))).toHaveLength(1);
+    expect(data().composer.mode).toBe('open');
+  });
+
+  it('goes on with what was typed before the chat was private', async () => {
+    const key = `draft:message:${ID}` as const;
+    storageFake.seed({ [key]: { text: 'Half a', savedAt: new Date().toISOString() } });
+    const { data } = await render(privateChats(FIXTURE_USER_ID, { chats: [known] }));
+    expect(data().composer.readDraft()).toBe('Half a');
+    await run(() => {
+      data().composer.onDraftChange('Half a line');
+    });
+    expect(data().composer.readDraft()).toBe('Half a line');
+    expect(storage.get(key)).toBeNull();
+  });
+
+  describe('what the picker hands over', () => {
+    const office = fixtureOfficeSummary();
+    async function share(item: SharedItem, words: string) {
+      setPendingShare(item);
+      addressPendingShare({ userId: OTHER_ID });
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+      const { data } = await render(open);
+      expect(data().composer.sharing).toEqual(item);
+      expect(peekPendingShare()).toBeNull();
+      await run(() => {
+        data().composer.onSend(words);
       });
+      expect(data().composer.sharing).toBeNull();
+      expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
+      return open.chats.send.mock.calls.map(([ask]) => ask.content);
+    }
+
+    it('goes encrypted as what it is, with its name in the words', async () => {
+      expect(await share({ type: 'office', office }, '')).toEqual([
+        { t: 'shared', kind: 'office', id: office.id, body: office.title },
+      ]);
+      expect(await share({ type: 'office', office }, 'Look')).toEqual([
+        { t: 'shared', kind: 'office', id: office.id, body: `Look\n${office.title}` },
+      ]);
+      const long = 'a'.repeat(1_995);
+      expect(await share({ type: 'office', office }, long)).toEqual([
+        { t: 'shared', kind: 'office', id: office.id, body: long },
+      ]);
     });
-    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
-    const { data } = await render(open, ID, meWith(false));
-    const last = () => data().messages.items.at(-1);
-    expect(last()).toMatchObject({
-      local: 'failed',
-      message: { body: 'Written before' },
-      onRetry: null,
+
+    it('goes as the address of its page where the chats have no form for it', async () => {
+      const page = /^https?:\/\/[^/]+\/u\/mallory$/;
+      const [only, ...rest] = await share({ type: 'user', user: STRANGER }, '');
+      expect(rest).toEqual([]);
+      expect(only).toMatchObject({ t: 'text', body: expect.stringMatching(page), files: [] });
+      const long = 'a'.repeat(1_995);
+      const both = await share({ type: 'user', user: STRANGER }, long);
+      expect(both).toEqual([
+        { t: 'text', body: long, files: [] },
+        { t: 'text', body: expect.stringMatching(page), files: [] },
+      ]);
     });
-    await run(() => {
-      writeMeToCache(queryClient.get(), meWith(true));
+
+    it('does not go into a request, which is text alone, and can be taken off', async () => {
+      answer(conversation({ state: 'request_outgoing', requestMessagesLeft: 2 }));
+      setPendingShare({ type: 'office', office });
+      addressPendingShare({ conversationId: ID });
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+      const asked = await render(open);
+      expect(asked.data().composer.sharing).toBeNull();
+      expect(asked.data().toast).toEqual({ seq: 1, kind: 'error', code: 'request_text_only' });
+      asked.unmount();
+      queryClient.get().clear();
+
+      answer();
+      setPendingShare({ type: 'office', office });
+      addressPendingShare({ conversationId: ID });
+      const { data } = await render(open);
+      expect(data().composer.sharing).toEqual({ type: 'office', office });
+      await run(() => {
+        data().composer.onRemoveAttachment();
+      });
+      expect(data().composer.sharing).toBeNull();
+      await run(() => {
+        data().composer.onSend('');
+      });
+      expect(open.chats.send).not.toHaveBeenCalled();
     });
-    expect(open.chats.send).not.toHaveBeenCalled();
-    await run(() => last()?.onRetry?.());
-    expect(open.chats.send).toHaveBeenCalledTimes(1);
-    expect(last()).toBeUndefined();
-    const sent = stub.requests.filter(({ method }) => method === 'POST');
-    expect(sent).toHaveLength(1);
+
+    it('is drawn from the message alone, and nothing is asked of the server', async () => {
+      const content = { t: 'shared', kind: 'person', id: STRANGER.id, body: 'Mallory' } as const;
+      const line = privateText({ message: FIRST, body: '' });
+      if (line.type !== 'text') throw new Error('not a text');
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [known],
+        lines: [{ ...line, content }],
+      });
+      const { data } = await render(open);
+      expect(data().messages.items[0]).toMatchObject({
+        message: { body: 'Mallory', shared: null },
+        sharedPage: { kind: 'person', id: STRANGER.id },
+        sharedHref: `/c/${STRANGER.id}`,
+      });
+      expect(stub.requests.map(({ path }) => path)).not.toContainEqual(
+        expect.stringContaining(STRANGER.id),
+      );
+    });
   });
 
   it('asks for the next version where this one cannot encrypt', async () => {

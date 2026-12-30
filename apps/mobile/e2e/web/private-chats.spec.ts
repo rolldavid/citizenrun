@@ -319,6 +319,18 @@ async function sessions(browser: Browser): Promise<void> {
     await expect(a.page.getByTestId(sealed.card)).toHaveCount(0);
   });
 
+  await test.step('a store that was emptied, with the session kept, ends at the chats all the same', async () => {
+    await a.page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+    await a.page.goto('/chats');
+    await expect(seen(a.page, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
+    await expect(a.page).toHaveURL(/\/chats$/u);
+    // What the server draws for a visitor never stands here.
+    await expect(a.page.locator('#os-hero')).toHaveCount(0);
+  });
+
   await test.step('logged out everywhere from another browser, this one keeps nothing', async () => {
     await a.page.close();
     const other = await browser.newContext();
@@ -436,15 +448,119 @@ async function mixedUp(browser: Browser): Promise<void> {
     await expectNoA11yViolations(page);
   });
 
-  await test.step('with the right name the chat is there again', async () => {
+  await test.step('a Me that names somebody who did not sign in opens no field', async () => {
+    const mine = `**${operationPath('getMe')}`;
     await page.unroute(list);
     await page.unroute(one);
+    await page.goto(chat);
+    await expect(seen(page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+    await page.route(mine, async (route) => {
+      const answer = await route.fetch();
+      const said = MeSchema.parse(await answer.json());
+      const off = { enabled: false, message: null };
+      const flags = { ...said.flags, protectedChats: off, protectedOnly: off };
+      await route.fulfill({ response: answer, json: { ...said, id: c.id, flags } });
+    });
+    let starts = 0;
+    page.on('load', () => {
+      starts += 1;
+    });
+    await page.goto(chat);
+    await expect(page.getByText(t('sealed:shut.paused'))).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, messages.composer)).toHaveCount(0);
+    // It starts over once, and not again and again.
+    await expect.poll(() => starts, { timeout: LIVE_MS }).toBe(2);
+    await expect(page.getByText(t('sealed:shut.paused'))).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, messages.composer)).toHaveCount(0);
+    expect(starts).toBe(2);
+    await page.unroute(mine);
+  });
+
+  await test.step('with the right name the chat is there again', async () => {
     await page.reload();
     await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
     await expect(page.getByText(t('sealed:shut.unsure'))).toHaveCount(0);
   });
   expect(sent.filter((body) => body.includes(HELLO))).toEqual([]);
   for (const { context } of [a, b, c]) await context.close();
+}
+
+/** Both write first, and neither knows of the other. */
+async function sameMoment(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  await openHere(a.page);
+  await openHere(b.page);
+  await writeTo(a.page, b);
+  await writeTo(b.page, a);
+  await seen(a.page, messages.composer).fill(HELLO);
+  await seen(b.page, messages.composer).fill(ANSWER);
+  await Promise.all([a, b].map(({ page }) => seen(page, messages.send).click()));
+
+  await test.step('one of them has the request of the other, and loses no words of their own', async () => {
+    const accept = (page: Page): Locator => seen(page, messages.requestAccept);
+    const requests = [a.page, b.page];
+    for (const page of requests) await page.goto('/chats/requests');
+    // Whichever of the two has it first.
+    const page = await Promise.any(
+      requests.map(async (each) => {
+        await expect(seen(each, messages.row).first()).toBeVisible({ timeout: OPENED_MS * 2 });
+        return each;
+      }),
+    );
+    await seen(page, messages.row).first().click();
+    await accept(page).click();
+    await expect(seen(page, messages.composer)).toBeVisible();
+  });
+
+  await test.step('both have both messages, in one chat', async () => {
+    for (const { page } of [a, b]) {
+      await page.goto('/chats');
+      await expect(seen(page, messages.row)).toHaveCount(1, { timeout: OPENED_MS });
+      await seen(page, messages.row).click();
+      for (const word of [HELLO, ANSWER]) {
+        await expect(bubble(page, word)).toBeVisible({ timeout: OPENED_MS });
+      }
+      await expect(page.getByText(t('sealed:sending.waiting'))).toHaveCount(0, {
+        timeout: OPENED_MS,
+      });
+    }
+  });
+  for (const { context } of [a, b]) await context.close();
+}
+
+/** A request that is turned away is not told to who asked. */
+async function declined(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  await openHere(a.page);
+  await openHere(b.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats/requests');
+  await seen(b.page, messages.row).click();
+  await openMenuItem(b.page, t('messages:menu.delete'));
+  await b.page.getByTestId(messages.deleteConfirm).click();
+  await b.page.goto('/chats/requests');
+  await expect(seen(b.page, messages.row)).toHaveCount(0);
+
+  await test.step('the next message of who asked stands as sent', async () => {
+    await say(a.page, ANSWER);
+    await expect(a.page.getByText(t('sealed:sending.waiting'))).toHaveCount(0, {
+      timeout: OPENED_MS,
+    });
+    await expect(a.page.getByText(t('messages:bubble.failed'))).toHaveCount(0);
+  });
+
+  await test.step('a message of the other one later arrives like any', async () => {
+    await writeTo(b.page, a);
+    await say(b.page, AFTER);
+    await a.page.goto('/chats');
+    await expect(seen(a.page, messages.row).first()).toContainText(AFTER, {
+      timeout: OPENED_MS,
+    });
+  });
+  for (const { context } of [a, b]) await context.close();
 }
 
 /** The switch goes off while private chats exist. Runs last: it switches for the whole stack. */
@@ -566,6 +682,16 @@ test('who has no other device any more starts fresh, and everybody is told', asy
 test('a private chat is shown with its own person or not at all', async ({ browser }) => {
   test.setTimeout(JOURNEY_MS);
   await mixedUp(browser);
+});
+
+test('two people who begin at the same moment have one chat', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await sameMoment(browser);
+});
+
+test('who turned a request away can write later, and nobody is told', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await declined(browser);
 });
 
 test('paused private chats stay readable and never turn into ordinary ones', async ({

@@ -5,24 +5,20 @@ import type {
   SharedItem,
   UserSummary,
 } from '@citizenrun/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
-import type { LocalAttachment } from '../data/chat-types';
-import { keepLocalFile, noteSent, releaseLocalFile } from '../data/local-files';
-import type { LocalSend, LocalSendState } from '../data/use-send-message';
 import type { MessagePage } from '../data/use-thread';
 
 import {
+  closedComposer,
   composerState,
   confirmedMessages,
-  localMessageView,
   messageIdTime,
   parseThreadRoute,
   readCandidate,
-  refusalFrom,
   seenMessageIdFor,
   shareDecision,
   sharedHrefFor,
@@ -83,30 +79,10 @@ function conversation(fields: Partial<ConversationView> = {}): ConversationView 
   };
 }
 
-function send(n: number, fields: Partial<LocalSend> = {}): LocalSend {
-  return {
-    conversationId: CONVERSATION,
-    recipientId: OTHER.id,
-    input: { id: idAt(n), body: `local ${String(n)}` },
-    local: { attachment: null, sharing: null },
-    ...fields,
-  };
-}
-
-function local(
-  n: number,
-  status: LocalSendState['status'],
-  fields: Partial<Omit<LocalSendState, 'variables' | 'status'>> = {},
-): LocalSendState {
-  return { variables: send(n), status, errorCode: null, submittedAt: n, ...fields };
-}
-
 function binders(): ThreadBinders & { calls: string[] } {
   const calls: string[] = [];
   return {
     calls,
-    retry: (id) => calls.push(`retry ${id}`),
-    discard: (id) => calls.push(`discard ${id}`),
     reveal: (id) => calls.push(`reveal ${id}`),
     remove: (id) => calls.push(`remove ${id}`),
     report: (id) => calls.push(`report ${id}`),
@@ -116,44 +92,18 @@ function binders(): ThreadBinders & { calls: string[] } {
 function thread(
   confirmed: readonly MessageView[],
   options: {
-    local?: readonly LocalSendState[];
-    initialNewestId?: string;
     revealed?: ReadonlySet<string>;
     bind?: ThreadBinders;
   } = {},
 ) {
   return threadMessages({
     confirmed,
-    local: options.local ?? [],
-    initialNewestId: options.initialNewestId ?? confirmed[confirmed.length - 1]?.id ?? '',
     revealed: options.revealed ?? new Set(),
-    viewerId: VIEWER,
-    conversationId: CONVERSATION,
     bind: options.bind ?? binders(),
   });
 }
 
 const FLAGS = { suspended: false, dmsOpen: { enabled: true, message: null }, uploadsOpen: true };
-
-const LOCAL_PHOTO: LocalAttachment = {
-  kind: 'photo',
-  name: null,
-  contentType: 'image/jpeg',
-  uri: 'blob:fixture',
-  size: 2_000,
-  width: 1080,
-  height: 720,
-  durationMs: null,
-};
-const LOCAL_FILE: LocalAttachment = {
-  ...LOCAL_PHOTO,
-  kind: 'file',
-  name: 'Agenda.pdf',
-  contentType: 'application/pdf',
-  size: 184_000,
-  width: null,
-  height: null,
-};
 
 describe('thread rules', () => {
   it('route parsing', () => {
@@ -313,28 +263,29 @@ describe('thread rules', () => {
     ).toBe(false);
   });
 
-  it('refusal', () => {
-    expect(refusalFrom([])).toBeNull();
-    expect(
-      refusalFrom([
-        local(1, 'error', { errorCode: 'messages_not_allowed', submittedAt: 10 }),
-        local(2, 'error', { errorCode: 'awaiting_reply', submittedAt: 20 }),
-        local(3, 'pending', { submittedAt: 30 }),
-      ]),
-    ).toBe('awaiting_reply');
-    expect(
-      refusalFrom([
-        local(1, 'error', { errorCode: 'awaiting_reply', submittedAt: 30 }),
-        local(2, 'error', { errorCode: 'messages_not_allowed', submittedAt: 40 }),
-      ]),
-    ).toBe('not_allowed');
-    expect(
-      refusalFrom([
-        local(1, 'error', { errorCode: 'awaiting_reply', submittedAt: 10 }),
-        local(2, 'error', { errorCode: 'rate_limited', submittedAt: 20 }),
-      ]),
-    ).toBeNull();
-    expect(refusalFrom([local(1, 'error', { errorCode: null, submittedAt: 10 })])).toBeNull();
+  it('is closed with one reason wherever private chats are not open', () => {
+    const states = ['active', 'request_incoming', 'request_outgoing'] as const;
+    const pairs = [
+      ...states.flatMap((state) =>
+        [true, false].map((canSend) => [conversation({ state, canSend }), null] as const),
+      ),
+      [null, 'active'] as const,
+      [null, 'request'] as const,
+    ];
+    const open = { suspended: false, dmsOpen: { enabled: true, message: null } };
+    for (const [pair, startMode] of pairs) {
+      expect(closedComposer({ ...open, conversation: pair, startMode })).toMatchObject({
+        mode: 'closed',
+        closedReason: 'unavailable',
+        canAttach: false,
+      });
+    }
+    // What will not change by itself says so.
+    const none = { conversation: null, startMode: 'not_allowed' } as const;
+    expect(closedComposer({ ...open, ...none }).closedReason).toBe('not_allowed');
+    expect(closedComposer({ ...open, ...none, suspended: true }).closedReason).toBe('suspended');
+    const paused = { enabled: false, message: null };
+    expect(closedComposer({ ...open, ...none, dmsOpen: paused }).closedReason).toBe('dms_paused');
   });
 
   it('confirmed messages: one each, oldest first', () => {
@@ -371,113 +322,15 @@ describe('thread rules', () => {
     expect(seenMessageIdFor(null, [message(2)])).toBeNull();
   });
 
-  it('local view', () => {
-    const sharing: SharedItem = { type: 'user', user: OTHER };
-    const view = localMessageView(
-      send(7, {
-        input: { id: idAt(7), body: 'hello', uploadKey: 'incoming/a/b.jpg' },
-        local: { attachment: LOCAL_PHOTO, sharing },
-      }),
-      VIEWER,
-      CONVERSATION,
-    );
-    const media = {
-      kind: 'image',
-      key: `local:${idAt(7)}`,
-      url: 'blob:fixture',
-      width: 1080,
-      height: 720,
-      blurhash: null,
-      thumb: null,
-      poster: null,
-      durationMs: null,
-    };
-    expect(view).toEqual({
-      id: idAt(7),
-      conversationId: CONVERSATION,
-      senderId: VIEWER,
-      isOwn: true,
-      status: 'sent',
-      collapsed: false,
-      removed: false,
-      body: 'hello',
-      photo: { thumb: media, full: media },
-      attachment: null,
-      shared: sharing,
-      createdAt: messageIdTime(idAt(7)),
-    });
-    const bare = localMessageView(send(8, { input: { id: idAt(8) } }), VIEWER, CONVERSATION);
-    expect(bare.body).toBeNull();
-    expect(bare.photo).toBeNull();
-    // A file and a video stand in a field of their own, and nobody is asked for them yet.
-    const file = localMessageView(
-      send(9, { local: { attachment: LOCAL_FILE, sharing: null } }),
-      VIEWER,
-      CONVERSATION,
-    );
-    expect(file.photo).toBeNull();
-    expect(file.attachment).toMatchObject({
-      kind: 'file',
-      state: 'processing',
-      name: 'Agenda.pdf',
-      sizeBytes: 184_000,
-    });
-    expect(bare.shared).toBeNull();
-  });
-
-  it("one's own photo goes on being drawn from the device once it is stored", () => {
-    const photoOf = (fields: Partial<MessageView>) =>
-      thread([message(5, { body: null, ...fields })])[0]?.message.photo ?? null;
-    const drawn = localMessageView(
-      send(5, { local: { attachment: LOCAL_PHOTO, sharing: null } }),
-      VIEWER,
-      CONVERSATION,
-    ).photo;
-    const served = { ...drawn?.full, key: 'media/served', url: 'https://media.example.test/5' };
-    const photo = { thumb: served, full: served } as MessageView['photo'];
-    keepLocalFile(idAt(5), LOCAL_PHOTO, []);
-    noteSent(idAt(5));
-    expect(photoOf({ status: 'processing' })).toEqual(drawn);
-    expect(photoOf({ photo })).toEqual(drawn);
-    // One that did not pass, or was removed, is not drawn.
-    expect(photoOf({ status: 'blocked' })).toBeNull();
-    expect(photoOf({ removed: true })).toBeNull();
-    releaseLocalFile(idAt(5));
-    expect(photoOf({ status: 'processing' })).toBeNull();
-    expect(photoOf({ photo })).toEqual(photo);
-  });
-
   it('thread order and dedupe', () => {
     const pages: MessagePage[] = [
       { items: [message(5), theirs(4)], nextCursor: 'c' },
       { items: [message(2), theirs(1)], nextCursor: null },
     ];
-    const items = thread(confirmedMessages(pages), {
-      local: [local(9, 'error'), local(5, 'pending'), local(7, 'pending')],
-    });
-    expect(items.map((each) => [each.message.id, each.local])).toEqual([
-      [idAt(1), null],
-      [idAt(2), null],
-      [idAt(4), null],
-      [idAt(5), null],
-      [idAt(7), 'pending'],
-      [idAt(9), 'failed'],
-    ]);
-  });
-
-  it('enter', () => {
-    const confirmed = [theirs(1), message(2), theirs(3), message(4)];
-    const items = thread(confirmed, {
-      initialNewestId: idAt(2),
-      local: [local(6, 'pending'), local(7, 'error')],
-    });
-    expect(items.map((each) => each.enter)).toEqual([null, null, 'incoming', 'sent', 'sent', null]);
-    expect(thread(confirmed, { initialNewestId: '' }).map((each) => each.enter)).toEqual([
-      'incoming',
-      'sent',
-      'incoming',
-      'sent',
-    ]);
+    const items = thread(confirmedMessages(pages));
+    expect(items.map(({ message: { id }, local, enter }) => [id, local, enter])).toEqual(
+      [1, 2, 4, 5].map((n) => [idAt(n), null, null]),
+    );
   });
 
   it('callbacks by state', () => {
@@ -491,7 +344,7 @@ describe('thread rules', () => {
         message(5, { removed: true, body: null }),
         message(6, { status: 'processing', body: null }),
       ],
-      { local: [local(8, 'pending'), local(9, 'error')], revealed: new Set([idAt(2)]), bind },
+      { revealed: new Set([idAt(2)]), bind },
     );
     const offered = items.map((each) => ({
       retry: each.onRetry !== null,
@@ -518,21 +371,11 @@ describe('thread rules', () => {
       { ...none, remove: true },
       none,
       { ...none, remove: true },
-      none,
-      { ...none, retry: true, discard: true },
     ]);
     items[0]?.onReveal?.();
     items[0]?.onReport?.();
     items[3]?.onRemove?.();
-    items[7]?.onRetry?.();
-    items[7]?.onDiscard?.();
-    expect(bind.calls).toEqual([
-      `reveal ${idAt(1)}`,
-      `report ${idAt(1)}`,
-      `remove ${idAt(4)}`,
-      `retry ${idAt(9)}`,
-      `discard ${idAt(9)}`,
-    ]);
+    expect(bind.calls).toEqual([`reveal ${idAt(1)}`, `report ${idAt(1)}`, `remove ${idAt(4)}`]);
   });
 
   it('shared hrefs', () => {
@@ -607,15 +450,6 @@ describe('thread rules', () => {
       shareDecision(null, { conversation: conversation(), startMode: null, mode: 'open' }),
     ).toEqual({ keep: null, toastCode: null });
   });
-
-  it('builds nothing from the clock', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2030-01-01T00:00:00.000Z'));
-    expect(localMessageView(send(3), VIEWER, CONVERSATION).createdAt).toBe(
-      '2026-11-16T12:03:00.000Z',
-    );
-    vi.useRealTimers();
-  });
 });
 
 describe('help threads', () => {
@@ -672,11 +506,7 @@ describe('help threads', () => {
         message(1, { body: "I'd like to help with your campaign" }),
         theirs(2, { body: 'The sign-up sheet is at https://example.test/volunteer' }),
       ],
-      local: [],
-      initialNewestId: idAt(2),
       revealed: new Set(),
-      viewerId: VIEWER,
-      conversationId: CONVERSATION,
       bind: binders(),
     });
     expect(items).toHaveLength(2);

@@ -347,7 +347,6 @@ export const SELECTORS = {
     unverified: 'messages.unverified',
     // Accept and Decline, in the composer's place in a request.
     requestAccept: 'messages.request-accept',
-    requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
     // In a room: the line over what is new, the way to the newest message, the way in for somebody

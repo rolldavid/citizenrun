@@ -1,6 +1,6 @@
 import { idTime } from '@citizenrun/shared';
 import type { ListMessagesResponse } from '@citizenrun/shared';
-import type { Query, QueryFunctionContext } from '@tanstack/react-query';
+import type { QueryFunctionContext } from '@tanstack/react-query';
 
 import { oweWhole, takeWhole } from './page-reads-holder';
 import {
@@ -49,12 +49,6 @@ function knownTo(page: ThreadPage | undefined): string | null {
   const items = page?.items ?? [];
   const latest = Math.max(...items.map((item) => Date.parse(item.createdAt)));
   return (items.find((item) => idTime(item.id) <= latest) ?? items.at(-1))?.id ?? null;
-}
-
-/** A sent message is about to be put in: what came before it may not have been read yet. */
-export function noteInserted(query: Query): void {
-  const history = historyOf(query);
-  if (history.readTo === undefined) history.readTo = knownTo(dataOf(query)?.pages[0]);
 }
 
 /** Takes on what is due. A run that comes to nothing gives it back, whichever of its pages it was at. */

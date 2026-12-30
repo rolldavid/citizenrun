@@ -14,6 +14,7 @@ export const sealed = {
     compare: 'Compare',
     compareNamed: 'Compare with {{name}}',
     restarted: 'Encryption restarted',
+    old: 'The messages above are from before chats were private. They can only be read.',
     missed: 'Messages between {{from}} and {{to}} did not reach this device',
   },
   sending: {

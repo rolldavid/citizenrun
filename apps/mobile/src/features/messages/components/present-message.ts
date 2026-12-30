@@ -25,7 +25,7 @@ import {
   pictureName,
   problemText,
 } from './present-attachment';
-import { presentSharedItem } from './present-shared-item';
+import { presentSharedItem, presentSharedPage } from './present-shared-item';
 import { sealedState } from './seal-rows';
 
 export type BubbleCtx = {
@@ -172,7 +172,9 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
           { locale: ctx.locale, now: ctx.now },
           ctx.sharedWords,
         )
-      : null;
+      : whole && m.sharedPage !== undefined
+        ? presentSharedPage(m.sharedPage.kind, m.sharedHref, t)
+        : null;
   const post = card !== null && message.shared?.type === 'post' ? message.shared.post : null;
   const shared = post === null ? null : sharedOf(post);
   const thing = shared === null ? null : (ctx.sharedWords?.alt(shared) ?? null);

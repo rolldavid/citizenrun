@@ -1,6 +1,4 @@
 /// <reference lib="dom" />
-import { resolve } from 'node:path';
-
 import {
   ConversationViewSchema,
   ErrorEnvelopeSchema,
@@ -9,15 +7,7 @@ import {
 } from '@citizenrun/shared';
 import type { SendMessageBody } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type {
-  APIResponse,
-  Locator,
-  Page,
-  Request,
-  Response,
-  Route,
-  WebSocket,
-} from '@playwright/test';
+import type { Locator, Page, Request, WebSocket } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -37,9 +27,10 @@ import {
 import type { Member } from './helpers/messages.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-message: a message reaches the other member live, with the badge and "Seen"; a request
-// waits for an answer after three messages and is accepted; a declined request stays pending for
-// its sender; a photo arrives once it is processed; with the socket closed, polling delivers.
+// TEST-e2e-message: what two people wrote before chats were private. It can be read and not written
+// (private-chats.spec.ts writes); what the server still has to say of it arrives live, with the badge
+// and "Seen"; a request ends after three messages; a declined request stays pending for its sender;
+// with the socket closed, polling delivers.
 // The four projects share one seeded database: A and B keep their conversation from project to
 // project, and each project takes its requesters from two pools of accounts that have never
 // written to B. The pages keep the real clock (see memberFor); every time on a capture is masked.
@@ -80,36 +71,22 @@ const REQUESTS = ['Request one.', 'Request two.', 'Request three.'] as const;
 const FOURTH = 'Request four.';
 const DECLINED = 'A request to decline.';
 const WHILE_CLOSED = 'Sent while the socket is closed.';
-const PHOTO = resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg');
 /** How soon a live change shows on the other member's page. */
 const LIVE_MS = 2_000;
 /** How soon a polled message shows: one poll of five seconds and its answer. */
 const POLLED_MS = 7_000;
-/** How soon a photo message is delivered: after the photo is processed. */
-const PROCESSED_MS = 30_000;
 /** The width of the list pane beside a thread on a wide window. */
 const LIST_PANE_WIDTH = 360;
-/** The whole journey: two members, five steps, a 30-second photo wait and a polled thread. */
+/** The whole journey: four members, five steps and a polled thread. */
 const JOURNEY_TIMEOUT_MS = 180_000;
-
-const START_PATH = operationPath('startConversation');
-const SEND_PATH = new RegExp(
-  '^' + operationPath('sendMessage').replace(/\{[^}]+\}/, '[^/]+') + '$',
-);
-
-/** Whether a request sends a message: E-MSG-02 or E-MSG-05. */
-function isSend(request: Request): boolean {
-  const { pathname } = new URL(request.url());
-  return request.method() === 'POST' && (pathname === START_PATH || SEND_PATH.test(pathname));
-}
 
 /** The bubbles of a page that hold the text. */
 function bubbles(page: Page, text: string) {
   return page.getByTestId(messages.bubble).filter({ hasText: text });
 }
 
-/** Where an element's lower edge is drawn, what it says, and whether it shows a picture. */
-type Drawn = { bottom: number; text: string; photo: boolean };
+/** Where an element's lower edge is drawn, and what it says. */
+type Drawn = { bottom: number; text: string };
 
 /**
  * The lowest element a locator finds that is drawn, or null when none is: of a thread's bubbles,
@@ -118,15 +95,13 @@ type Drawn = { bottom: number; text: string; photo: boolean };
  */
 function lowest(found: Locator): Promise<Drawn | null> {
   return found.evaluateAll((elements) => {
-    let last: { bottom: number; text: string; photo: boolean } | null = null;
+    let last: { bottom: number; text: string } | null = null;
     for (const element of elements) {
       const box = element.getBoundingClientRect();
       if (box.width > 0 && box.height > 0 && (last === null || box.bottom > last.bottom)) {
-        const picture = element.querySelector('img')?.getBoundingClientRect();
         last = {
           bottom: box.bottom,
           text: element.textContent,
-          photo: picture !== undefined && picture.width > 0 && picture.height > 0,
         };
       }
     }
@@ -134,17 +109,11 @@ function lowest(found: Locator): Promise<Drawn | null> {
   });
 }
 
-/** Types into the thread's composer and sends; returns the answer to the send. */
-async function sendFromComposer(page: Page, text: string): Promise<Response> {
-  const answered = page.waitForResponse((r) => isSend(r.request()));
-  await page.getByTestId(messages.composer).fill(text);
-  await page.getByTestId(messages.send).click();
-  return answered;
-}
-
-/** Fails unless a send was answered as a new message (201) or as a repeat of its id (200). */
-function expectSent(answer: Response | APIResponse): void {
-  expect([200, 201], 'the message is stored').toContain(answer.status());
+/** A chat of before: nothing can be written in it, and one line says why. */
+async function expectOnlyRead(page: Page): Promise<void> {
+  await expect(page.getByText(t('messages:thread.onlyRead'))).toBeVisible();
+  await expect(page.getByTestId(messages.composer)).toHaveCount(0);
+  await expect(page.getByTestId(messages.attach)).toHaveCount(0);
 }
 
 /** The id of the pair's conversation, which must exist. */
@@ -185,39 +154,16 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await expect(bInbox.getByTestId(messages.inbox)).toBeVisible();
     await expectNoA11yViolations(bInbox);
 
-    // Step 1: A opens B's profile and writes; the bubble shows before the server answers.
+    // Step 1: A wrote to B before chats were private. The chat can be read, and one line says why
+    // nothing can be written.
+    await sendByApi(a, b.id, HELLO);
     await withLiveSocket(a.page, () => a.page.goto(`/u/${B_HANDLE}`));
-    const existing = (await lookup(a, b.id)).conversation;
     await a.page.getByTestId(profile.messageButton).click();
-    await expect(a.page).toHaveURL(/\/chats\/dm\/(to-)?[0-9a-f-]+$/);
-    await expect(a.page.getByTestId(messages.composer)).toBeVisible();
-    if (existing !== null) {
-      await threadReady(a.page);
-    }
+    await expect(a.page).toHaveURL(/\/chats\/dm\/[0-9a-f-]+$/);
+    await threadReady(a.page);
     const hello = bubbles(a.page, HELLO);
-    const helloBefore = await hello.count();
-    let release: () => void = () => undefined;
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    const sendRoute = (url: URL): boolean => url.pathname.startsWith(START_PATH);
-    const holdSends = async (route: Route): Promise<void> => {
-      if (isSend(route.request())) {
-        await held;
-      }
-      await route.continue();
-    };
-    await a.page.route(sendRoute, holdSends);
-    const helloAnswered = a.page.waitForResponse((r) => isSend(r.request()));
-    try {
-      await a.page.getByTestId(messages.composer).fill(HELLO);
-      await a.page.getByTestId(messages.send).click();
-      await expect(hello).toHaveCount(helloBefore + 1);
-    } finally {
-      release();
-    }
-    expectSent(await helloAnswered);
-    await a.page.unroute(sendRoute, holdSends);
+    await expect(hello.last()).toBeVisible();
+    await expectOnlyRead(a.page);
     await expectNoA11yViolations(a.page);
 
     // Step 2: within two seconds, with no reload, B's badge counts it and B's inbox lists it.
@@ -251,26 +197,17 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await shot(a.page, 'messages-thread', { mask: timeMasks(a.page) });
     const replies = bubbles(a.page, REPLY);
     const repliesBefore = await replies.count();
-    expectSent(await sendFromComposer(bInbox, REPLY));
+    await sendByApi(b, a.id, REPLY);
     await expect(replies).toHaveCount(repliesBefore + 1, { timeout: LIVE_MS });
     await expect(seen).toBeHidden();
     await expectNoA11yViolations(a.page);
     await expectNoA11yViolations(bInbox);
 
-    // Step 4: C, whom B does not follow, writes three messages and must then wait for a reply; the
-    // API refuses a fourth. B accepts the request and C's composer opens again.
+    // Step 4: C, whom B does not follow, has written three messages; the API refuses a fourth. B reads
+    // the request, and answers it nowhere but in a private chat.
     const c = await pickFreshRequester(browser, ACCEPTED_POOL, b.id);
     others.push(c);
-    await withLiveSocket(c.page, () => c.page.goto(`/u/${B_HANDLE}`));
-    await c.page.getByTestId(profile.messageButton).click();
-    await expect(c.page.getByTestId(messages.composer)).toBeVisible();
-    for (const text of REQUESTS) {
-      const answer = await sendFromComposer(c.page, text);
-      expect(answer.status(), 'the request message is stored').toBe(201);
-    }
-    const waitLine = c.page.getByTestId(messages.waitError);
-    await expect(waitLine).toBeVisible();
-    await expect(waitLine).toContainText(t('errors:awaiting_reply'));
+    for (const text of REQUESTS) await sendByApi(c, b.id, text);
     const requestId = await conversationId(c, b.id);
     const fourthBody: SendMessageBody = { id: newId(), body: FOURTH };
     const fourth = await c.context.request.post(pathOf('sendMessage', requestId), {
@@ -279,7 +216,6 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     });
     expect(fourth.status(), 'E-MSG-05 refuses a fourth request message').toBe(422);
     expect(ErrorEnvelopeSchema.parse(await fourth.json()).error.code).toBe('awaiting_reply');
-    await expectNoA11yViolations(c.page);
     await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
     const requestsRow = bInbox.getByTestId(messages.requestsRow);
     await expect(requestsRow).toContainText(/[1-9]/);
@@ -294,16 +230,9 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await expectNoA11yViolations(bInbox);
     await shot(bInbox, 'messages-requests', { mask: timeMasks(bInbox) });
     await requestRow.click();
-    const accepted = bInbox.waitForResponse(
-      (r) =>
-        r.request().method() === 'POST' &&
-        new URL(r.url()).pathname === pathOf('acceptConversation', requestId),
-    );
-    await bInbox.getByTestId(messages.requestAccept).click();
-    expect((await accepted).ok(), 'E-MSG-07 accepts the request').toBe(true);
-    await expect(waitLine).toBeHidden({ timeout: LIVE_MS });
-    await expect(c.page.getByTestId(messages.composer)).toBeVisible({ timeout: LIVE_MS });
-    await expectNoA11yViolations(c.page);
+    await threadReady(bInbox);
+    await expectOnlyRead(bInbox);
+    await expect(bInbox.getByTestId(messages.requestAccept)).toHaveCount(0);
     await expectNoA11yViolations(bInbox);
 
     // Step 4b: a declined request stays pending for its sender.
@@ -313,15 +242,13 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     const declinedRequest = await sendByApi(d, b.id, DECLINED);
     const declinedRow = bInbox.getByTestId(messages.row).filter({ hasText: DECLINED });
     await expect(declinedRow).toBeVisible({ timeout: LIVE_MS });
-    await declinedRow.first().click();
-    const declined = bInbox.waitForResponse(
-      (r) =>
-        r.request().method() === 'POST' &&
-        new URL(r.url()).pathname === pathOf('declineConversation', declinedRequest.conversationId),
+    const declined = await b.context.request.post(
+      pathOf('declineConversation', declinedRequest.conversationId),
+      { headers: await apiHeaders(b.page) },
     );
-    await bInbox.getByTestId(messages.requestDecline).click();
-    expect((await declined).ok(), 'E-MSG-08 declines the request').toBe(true);
-    await expect(bInbox).toHaveURL(/\/chats\/requests$/);
+    expect(declined.ok(), 'E-MSG-08 declines the request').toBe(true);
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats/requests'));
+    await expect(bInbox.getByTestId(messages.row).first()).toBeVisible();
     await expect(declinedRow).toHaveCount(0);
     const dHeaders = await apiHeaders(d.page);
     const asSender = await d.context.request.get(
@@ -340,42 +267,9 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     ).toContain(declinedRequest.conversationId);
     await expectNoA11yViolations(bInbox);
 
-    // Step 4c: a photo message is delivered once it is processed.
     const pairId = await conversationId(a, b.id);
     await withLiveSocket(bInbox, () => bInbox.goto(`/chats/dm/${pairId}`));
     await threadReady(bInbox);
-    await a.page.bringToFront();
-    const [chooser] = await Promise.all([
-      a.page.waitForEvent('filechooser'),
-      a.page
-        .getByTestId(messages.attach)
-        .click()
-        .then(() => a.page.getByRole('menuitem', { name: t('messages:composer.photo') }).click()),
-    ]);
-    await chooser.setFiles(PHOTO);
-    const photoAnswered = a.page.waitForResponse((r) => isSend(r.request()));
-    // The arrow is there without a word written, once the photo is uploaded.
-    await a.page.getByTestId(messages.send).click();
-    expectSent(await photoAnswered);
-    const sentAt = Date.now();
-    // The photo is the newest message of the thread on both pages: the bubble drawn lowest.
-    const newestOfA = (): Promise<Drawn | null> => lowest(a.page.getByTestId(messages.bubble));
-    const newestOfB = (): Promise<Drawn | null> => lowest(bInbox.getByTestId(messages.bubble));
-    // A sees their own copy at once, while the photo is processed.
-    await expect
-      .poll(async () => (await newestOfA())?.photo ?? false, {
-        message: "A's newest bubble shows the photo",
-        timeout: LIVE_MS,
-      })
-      .toBe(true);
-    await expect
-      .poll(async () => (await newestOfB())?.photo ?? false, {
-        message: "B's newest bubble shows the photo",
-        timeout: Math.max(LIVE_MS, PROCESSED_MS - (Date.now() - sentAt)),
-      })
-      .toBe(true);
-    await expectNoA11yViolations(a.page);
-    await expectNoA11yViolations(bInbox);
 
     // Step 5: every socket B's page opens is closed as a failure; polling still delivers.
     const routed = { count: 0 };
@@ -410,7 +304,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
       .toBeGreaterThanOrEqual(2);
     const closedBubbles = bubbles(bInbox, WHILE_CLOSED);
     const closedBefore = await closedBubbles.count();
-    expectSent(await sendFromComposer(a.page, WHILE_CLOSED));
+    await sendByApi(a, b.id, WHILE_CLOSED);
     await expect(closedBubbles).toHaveCount(closedBefore + 1, { timeout: POLLED_MS });
     expect(routed.count, 'the page tried its socket').toBeGreaterThan(0);
     expect(sockets.filter((socket) => !socket.isClosed())).toEqual([]);
@@ -440,7 +334,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
   }
 });
 
-test("the newest message stays in view beside a keyboard and right after one's own", async ({
+test('the newest message stays in view in a small window and as messages arrive', async ({
   browser,
 }, testInfo) => {
   const reader = await memberFor(browser, LONG_HANDLES[0]);
@@ -469,10 +363,10 @@ test("the newest message stays in view beside a keyboard and right after one's o
   // The room a keyboard takes from a small phone's window.
   await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 420 });
   await newestInView('');
-  // Answers at several moments of the move to one's own message, each a few lines high.
+  // Answers at several moments after one's own from another device, each a few lines high.
   for (const [at, wait] of [0, 40, 80, 160].entries()) {
     const mark = `${testInfo.project.name} ${String(testInfo.retry)} ${String(at)}.`;
-    expectSent(await sendFromComposer(page, `Own ${mark}`));
+    await sendByApi(reader, other.id, `Own ${mark}`);
     await page.waitForTimeout(wait);
     await sendByApi(other, reader.id, `Answer ${mark} ${'One more line of it. '.repeat(6)}`.trim());
     await newestInView(`Answer ${mark}`);
@@ -488,8 +382,7 @@ test('a thread is drawn with the code that came with the inbox', async ({ browse
   const row = page.getByTestId(messages.row).first();
   await expect(row).toBeVisible();
   await page.waitForLoadState('networkidle');
-  // From here no code arrives: each request for it is left waiting, as on a slow connection. The
-  // field to write in is fetched on its own, after the thread.
+  // From here no code arrives: each request for it is left waiting, as on a slow connection.
   await page.route('**/*.js', () => undefined);
   await row.click();
   await expect(page.getByTestId(messages.thread)).toBeVisible();

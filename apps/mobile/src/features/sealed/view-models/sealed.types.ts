@@ -17,6 +17,8 @@ export type ChatNote = { key: string; after: string | null } &
   (
     | { kind: 'newDevice'; name: string; onCompare: () => void }
     | { kind: 'restarted' }
+    /** What stands above was written before the chat was private. */
+    | { kind: 'old' }
     | { kind: 'missed'; from: string; to: string }
   );
 

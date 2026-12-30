@@ -207,8 +207,9 @@ export function ReadyThread({
   const menuMessage = byId(menuMessageId);
 
   // A pair with no conversation yet: one line says what the first message will start.
+  const canWrite = seal !== null && seal.shut === null && composer.mode === 'open';
   const empty =
-    conversation === null ? (
+    conversation === null && canWrite ? (
       <View style={[NEW_PAIR, { paddingHorizontal: layout.gutter }]}>
         <Text role="caption" tone="secondary" testID="messages.thread-new">
           {data.startMode === 'request'
@@ -229,7 +230,7 @@ export function ReadyThread({
 
   // Beside the list a conversation opens ready to type in where there is a desktop's keyboard. On a
   // touch screen the field waits for a press: the focus would bring up a keyboard over the messages.
-  const fieldTakesFocus = inPane && hasFinePointer() && composer.mode === 'open';
+  const fieldTakesFocus = inPane && hasFinePointer() && canWrite;
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
@@ -248,6 +249,7 @@ export function ReadyThread({
     <ThreadComposer
       composer={composer}
       seal={seal}
+      hasMessages={messages.items.length > 0}
       onBlock={() => {
         block.onOpen({ userId: other.user.id, handle: other.user.handle });
       }}

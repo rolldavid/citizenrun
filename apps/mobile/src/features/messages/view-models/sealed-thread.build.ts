@@ -1,5 +1,5 @@
 import { ERROR_CODES } from '@citizenrun/shared';
-import type { ErrorCode, MessageView } from '@citizenrun/shared';
+import type { ErrorCode, MessageView, SharedItem } from '@citizenrun/shared';
 
 import { outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
@@ -10,10 +10,9 @@ import type {
   ThisDevice,
   ThreadView,
 } from '@/lib/protected-chats';
+import type { Href } from '@/lib/view-models/common.types';
 
-import type { LocalSendState } from '../data/use-send-message';
-
-import { localMessageView } from './thread.build';
+import { sharedHrefFor } from './thread.build';
 import type { ThreadMessage } from './thread.types';
 
 // SCR-messages-id for a private chat: the pure rules from the lines of this device to the thread.
@@ -54,15 +53,72 @@ export function linesOf(pages: readonly (ThreadView | null)[] | undefined): Line
     .filter(({ key }) => !seen.has(key) && seen.add(key).size > 0);
 }
 
-/** The words of a message; null where this app has nothing yet to draw it with. */
+/** The words of a message; null where it has none, or where this app cannot draw what it holds. */
 export function wordsOf(content: ProtectedContent | null): string | null {
   if (content?.t === 'text') return content.files.length > 0 ? null : content.body;
-  return content?.t === 'help' ? content.body : null;
+  return content?.t === 'help' || content?.t === 'shared' ? content.body : null;
+}
+
+/** As PROTECTED_LIMITS.textCharacters, which stays out of what the pages of chats load at first. */
+const TEXT_MOST = 2_000;
+
+/** What a shared thing is called, for whoever reads the message. */
+function nameOf(item: SharedItem): string | null {
+  switch (item.type) {
+    case 'office':
+      return item.office?.title ?? null;
+    case 'person':
+      return item.person?.name ?? null;
+    case 'post':
+    case 'user':
+      return null;
+  }
+}
+
+/**
+ * What a press on send says, as one message or two. An office and a person go as what they are, with
+ * their name in the words: the other device reads it there and asks the server for nothing. What the
+ * chats have no form for goes as the address of its page.
+ */
+export function contentsOf(
+  words: string,
+  item: SharedItem | null,
+  addressOf: (href: string) => string,
+): ProtectedContent[] {
+  const said: ProtectedContent[] = words === '' ? [] : [{ t: 'text', body: words, files: [] }];
+  if (item === null) return said;
+  const joined = (more: string | null): string | null => {
+    const all = [words, more ?? ''].filter((part) => part !== '').join('\n');
+    return all === '' ? null : all;
+  };
+  const ref =
+    item.type === 'office' && item.office !== null
+      ? ({ kind: 'office', id: item.office.id } as const)
+      : item.type === 'person' && item.person !== null
+        ? ({ kind: 'person', id: item.person.id } as const)
+        : null;
+  if (ref !== null) {
+    const body = joined(nameOf(item));
+    const isShort = body === null || body.length <= TEXT_MOST;
+    return [{ t: 'shared', ...ref, body: isShort ? body : words }];
+  }
+  const href = sharedHrefFor(item);
+  if (href === null) return said;
+  const address = addressOf(href);
+  const body = joined(address) ?? address;
+  return body.length <= TEXT_MOST
+    ? [{ t: 'text', body, files: [] }]
+    : [...said, { t: 'text', body: address, files: [] }];
 }
 
 /** The server's code, where the app has words for it. */
 export function refusalCode(code: string | null): ErrorCode | null {
   return code !== null && Object.hasOwn(ERROR_CODES, code) ? (code as ErrorCode) : null;
+}
+
+/** Its page by its id: the name in the words is the sender's, and decides nothing. */
+function pageHref({ kind, id }: { kind: 'office' | 'person'; id: string }): Href {
+  return kind === 'office' ? `/office/${id}` : `/c/${id}`;
 }
 
 export type SealedBinders = {
@@ -129,7 +185,8 @@ function textEntry(
   // Taken away by its author: here at once, elsewhere as soon as the server has the word of it.
   const removed = state === 'removed' || content === null || removal === 'waiting';
   const body = removed ? null : wordsOf(content);
-  const isUnreadable = !removed && body === null;
+  const page = !removed && content.t === 'shared' ? content : null;
+  const isUnreadable = !removed && body === null && page === null;
   const sent =
     isOwn && !removed && state !== 'read' && state !== 'blocked'
       ? outgoingOf(state)
@@ -140,6 +197,12 @@ function textEntry(
     entry: {
       ...NOTHING_TO_DO,
       message: viewOf(line, input, body, removed),
+      ...(page === null
+        ? {}
+        : {
+            sharedPage: { kind: page.kind, id: page.id },
+            sharedHref: pageHref(page),
+          }),
       local: sent.local === 'sending' ? 'pending' : sent.local,
       failureCode: hasFailed ? refusalCode(line.refusal) : null,
       enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
@@ -161,40 +224,6 @@ function textEntry(
           : null,
     },
     standing: isUnreadable ? 'unreadable' : sent.standing,
-  };
-}
-
-/**
- * Words that were written before the app knew that the chat takes private ones alone. They stand under
- * the rest as not sent. `retry` is null where nothing can be sent; it is always the person who presses.
- */
-export function refusedEntry(
-  send: LocalSendState,
-  input: {
-    viewerId: string;
-    conversationId: string;
-    retry: ((send: LocalSendState) => void) | null;
-    discard: (message: string) => void;
-  },
-): ThreadMessage {
-  const { retry, discard } = input;
-  const message = localMessageView(send.variables, input.viewerId, input.conversationId);
-  const { attachment, sharing } = send.variables.local;
-  const isText = attachment === null && sharing === null && message.body !== null;
-  return {
-    ...NOTHING_TO_DO,
-    message,
-    localAttachment: attachment,
-    local: 'failed',
-    onRetry:
-      retry === null || !isText
-        ? null
-        : () => {
-            retry(send);
-          },
-    onDiscard: () => {
-      discard(message.id);
-    },
   };
 }
 
@@ -266,6 +295,17 @@ export function sealedLines(input: Input): {
     }
   }
   return { messages, standing, notes };
+}
+
+/**
+ * The lines of a chat with the ordinary messages of before above it. Those that stood first stand after
+ * the newest of these, behind the line that says what they are.
+ */
+export function withOld(notes: readonly ChatNote[], newestOld: string): ChatNote[] {
+  return [
+    { key: 'old', after: newestOld, kind: 'old' },
+    ...notes.map((note) => (note.after === null ? { ...note, after: newestOld } : note)),
+  ];
 }
 
 /** The code the newest own text was refused with; null where it was not. */
