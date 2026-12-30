@@ -392,7 +392,7 @@ describe('the register files', () => {
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
     // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)

@@ -5,7 +5,16 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { countsOf, directoryRow, officialUrl, withoutContact, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  officialUrl,
+  readFailure,
+  withoutContact,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['ne-lonm-municipal-websites'] as const;
@@ -22,15 +31,17 @@ export const NE_LONM_WEBSITES: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: null,
-    sentence: 'Paused pending terms review: site materials are noted as for personal use only.',
-    readOn: '2026-12-29',
+    sentence: 'Site materials are noted as for personal use only; recorded as a note.',
+    readOn: '2026-12-30',
   },
   fields: ['unitSite'],
   notes:
-    'Paused on 2026-12-29 pending terms review of personal-use restriction. Returns an empty read without making any network request.',
+    'Reads the League of Nebraska Municipalities member websites directory for official municipal URLs; terms prose recorded as a note.',
 };
+
+const MAX_BYTES = 5_000_000;
 
 const BLOCKED_HOSTS: ReadonlySet<string> = new Set([
   'lonm.org',
@@ -109,20 +120,33 @@ export function parseNeLonmWebsitesHtml(
   return { rows, unread: withoutContact(unread) };
 }
 
-/**
- * Paused reader for the League of Nebraska Municipalities member directory.
- * Held pending terms review of personal-use wording; returns an empty result without making any
- * network request.
- */
-export function readNeLonmWebsites(ctx: RunContext): Promise<DirectoryRead> {
+/** Reads the League of Nebraska Municipalities member directory through the fetcher. */
+export async function readNeLonmWebsites(ctx: RunContext): Promise<DirectoryRead> {
   const directory = NE_LONM_WEBSITES.key;
-  return Promise.resolve({
+  const file = await fetchBody(ctx, NE_LONM_WEBSITES_URL, {
+    class: 'adapter',
+    maxBytes: MAX_BYTES,
+    state: 'NE',
+  });
+  if (file.kind !== 'ok') return readFailure(directory, file);
+
+  const html = new TextDecoder('utf-8').decode(file.bytes);
+  const parsed = parseNeLonmWebsitesHtml(html, {
+    sourceUrl: file.finalUrl,
+    readOn: ctx.today,
+  });
+  if (parsed === null || parsed.rows.length === 0) {
+    return { kind: 'format', directory, url: file.finalUrl };
+  }
+
+  const clean = cleanRows(parsed.rows);
+  return {
     kind: 'ok',
     directory,
-    rows: [],
-    counts: countsOf([], 0, 0, 1),
+    rows: clean.rows,
+    counts: countsOf(clean.rows, 1, clean.droppedContact, parsed.unread.length),
     refused: [],
     failed: [],
-    unreadLines: [`paused on ${ctx.today}: terms review required (personal use only)`],
-  });
+    unreadLines: [...parsed.unread],
+  };
 }

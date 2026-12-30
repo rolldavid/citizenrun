@@ -149,12 +149,12 @@ describe('Wisconsin special districts', () => {
   it('names exactly the schedules and track sets the part exports', async () => {
     const { template } = await fragmentTemplateForTest(FRAGMENT);
     const entries = template.special_districts.flatMap((b) => b.offices);
-    expect([...new Set(entries.map((o) => o.schedule))]).toEqual([
-      ...wiSpecialDistrictsPart.schedules,
-    ]);
-    expect([...new Set(entries.map((o) => o.track_set))]).toEqual([
-      ...wiSpecialDistrictsPart.trackSets,
-    ]);
+    expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
+      [...wiSpecialDistrictsPart.schedules].sort(),
+    );
+    expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
+      [...wiSpecialDistrictsPart.trackSets].sort(),
+    );
     // D-321's order: fire, water (the joint water authority, then the town sanitary districts,
     // the state's water and sewer districts); no hospital or soil and water conservation district
     // kind exists; then the rest, largest first (the 2026 listing's active units: 228 lake
@@ -177,11 +177,11 @@ describe('Wisconsin special districts', () => {
       ['professional-football-stadium-district', false],
       ['exposition-district', false],
     ]);
-    // Only the lake district block has an office entry; every other block has none.
+    // Elected town sanitary districts and lake districts carry explicit office entries.
     expect(template.special_districts.map((b) => b.offices.map((o) => o.key))).toEqual([
       [],
       [],
-      [],
+      ['sanitary-district-commissioners', 'sanitary-district-commissioners-even'],
       [],
       ['lake-district-commissioners'],
       [],
@@ -194,6 +194,10 @@ describe('Wisconsin special districts', () => {
       [],
       [],
     ]);
+    const sanitaryBlock = template.special_districts.find(
+      (b) => b.key === 'elected-town-sanitary-district',
+    );
+    expect(sanitaryBlock?.classifier.unit_keys).toHaveLength(34);
   });
 
   it('each saved unit expands to its offices', () => {

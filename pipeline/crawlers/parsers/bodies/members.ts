@@ -246,6 +246,27 @@ const TITLE_PREFIX =
 const HONORIFIC =
   /^(?:the\s+)?(?:hon(?:orable)?\.?|dr\.?|doctor|mr\.?|mrs\.?|ms\.?|mx\.?|miss|rev(?:erend)?\.?|prof(?:essor)?\.?|pastor|rabbi|fr\.?|father|bishop|deacon|elder|msgr\.?|lt\.?(?:\s+col\.?)?|col\.?|capt\.?|maj\.?|gen\.?|sgt\.?|cmdr\.?|adm\.?)\s+/i;
 const SUFFIX_PART = /^(?:jr|sr|ii|iii|iv|v|vi)\.?$/i;
+const VALID_MULTI_CHAR_SUFFIX = /^(?:jr|sr|ii|iii|iv|vi)\.?$/i;
+
+/**
+ * True when a parsed person name's last whitespace-separated token is a single letter (with or
+ * without a trailing period, e.g. `"Jordan K"` or `"Jordan K."`), or when the token before a
+ * generational suffix (`Jr.`, `Sr.`, `II`, `III`, `IV`, `VI`) is a single letter.
+ */
+export function hasTrailingSingleLetterToken(full: string): boolean {
+  const tokens = words(full).split(' ').filter(Boolean);
+  if (tokens.length === 0) return true;
+  const last = tokens.at(-1) ?? '';
+  if (/^\p{L}\.?$/u.test(last)) return true;
+  let end = tokens.length - 1;
+  while (end > 0 && VALID_MULTI_CHAR_SUFFIX.test(tokens[end] ?? '')) {
+    end -= 1;
+  }
+  return /^\p{L}\.?$/u.test(tokens[end] ?? '');
+}
+
+const SPLIT_FIRST_BOX =
+  /^(?:[\p{Lu}][\p{L}'’-]+(?:\s+[\p{Lu}]\.?)?|[\p{Lu}]\.(?:\s*[\p{Lu}]\.?)?)$/u;
 const CREDENTIAL_PART =
   /^(?:ph\.?\s*d\.?|m\.?\s*d\.?|ed\.?\s*d\.?|j\.?\s*d\.?|d\.?\s*d\.?\s*s\.?|d\.?\s*v\.?\s*m\.?|d\.?\s*o\.?|d\.?\s*min\.?|d\.?\s*p\.?\s*t\.?|d\.?\s*n\.?\s*p\.?|d\.?\s*c\.?|d\.?\s*p\.?\s*m\.?|o\.?\s*d\.?|pharm\.?\s*d\.?|esq\.?|c\.?p\.?a\.?|r\.?n\.?|p\.?e\.?|m\.?b\.?a\.?|m\.?p\.?a\.?|m\.?p\.?p\.?|m\.?s\.?w\.?|m\.?ed\.?|l\.?c\.?s\.?w\.?|p\.?m\.?p\.?|c\.?f\.?a\.?|a\.?i\.?c\.?p\.?|f?a\.?i\.?a\.?|c\.?f\.?p\.?|m\.s\.|m\.a\.|b\.s\.|b\.a\.|ret\.?)$/i;
 const TRAILING_CREDENTIAL =
@@ -334,7 +355,14 @@ export function memberName(
       `${rawFirst} ${rawLast}${suffix !== '' ? ` ${suffix}` : ''}`,
     );
     const name = holderName(combined);
-    if (name === null || NOT_A_NAME.test(name.full) || TITLE_ONLY_NAME.test(name.full)) return null;
+    if (
+      name === null ||
+      hasTrailingSingleLetterToken(name.full) ||
+      NOT_A_NAME.test(name.full) ||
+      TITLE_ONLY_NAME.test(name.full)
+    ) {
+      return null;
+    }
     const extraComma = (lastFirst[4] ?? '').trim();
     if (extraComma !== '' && !CREDENTIAL_PART.test(extraComma) && !looksPersonal(extraComma)) {
       if (isTitleOrSeatPiece(extraComma)) titles.push(extraComma);
@@ -372,12 +400,51 @@ export function memberName(
   }
   const cleanHead = stripTrailingCredentials(head.replace(/[)\s]+$/u, ''));
   const name = holderName(cleanHead);
-  if (name === null || NOT_A_NAME.test(name.full) || TITLE_ONLY_NAME.test(name.full)) return null;
+  if (
+    name === null ||
+    hasTrailingSingleLetterToken(name.full) ||
+    NOT_A_NAME.test(name.full) ||
+    TITLE_ONLY_NAME.test(name.full)
+  ) {
+    return null;
+  }
   for (const piece of rest) {
     const value = piece.replace(/[)\s]+$/u, '').trim();
     if (value !== '' && !CREDENTIAL_PART.test(value) && !looksPersonal(value)) titles.push(value);
   }
   return { name, titles };
+}
+
+const SPLIT_LAST_BOX = new RegExp(
+  String.raw`^(?:(?:${LAST_FIRST_PARTICLES}|[DdLl]['’])[\s']?){0,2}[\p{Lu}][\p{L}'’-]{1,}(?:-[\p{Lu}]?[\p{L}'’-]+)?(?:\s+(?:Jr|Sr|II|III|IV|VI)\.?)?$`,
+  'u',
+);
+
+/**
+ * Joins adjacent split first-name (optionally with a middle initial) and last-name boxes into one
+ * full name, returning null if either piece is not a clean name box or fails `memberName`.
+ */
+export function joinSplitNameBoxes(firstRaw: string, lastRaw: string): string | null {
+  const first = words(firstRaw).replace(/^[*†‡•·\s]+|[,;\s]+$/gu, '');
+  const last = words(lastRaw).replace(/^[*†‡•·\s]+|[,;\s]+$/gu, '');
+  if (first === '' || last === '' || looksPersonal(first) || looksPersonal(last)) return null;
+  if (
+    STAFF.test(first) ||
+    STAFF.test(last) ||
+    NOT_A_NAME.test(first) ||
+    NOT_A_NAME.test(last) ||
+    isTitleOrSeatPiece(first) ||
+    isTitleOrSeatPiece(last) ||
+    termFromText(first) !== null ||
+    termFromText(last) !== null
+  ) {
+    return null;
+  }
+  if (!SPLIT_FIRST_BOX.test(first) || !SPLIT_LAST_BOX.test(last)) return null;
+  const combined = `${first} ${last}`;
+  const parsed = memberName(combined);
+  if (parsed === null || parsed.titles.length > 0) return null;
+  return combined;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -649,9 +716,18 @@ function cardMembers($: CheerioAPI, spec: CardSpec, pageUrl: string): Found[] {
 // ---------------------------------------------------------------------------------------------
 // Table families: a CivicPlus directory listing, a Legistar grid and any headed member table
 
-type Column = 'name' | 'title' | 'seat' | 'start' | 'end' | 'term' | 'contact';
+type Column =
+  'name' | 'first_name' | 'last_name' | 'title' | 'seat' | 'start' | 'end' | 'term' | 'contact';
 
 const HEADER_RULES: readonly (readonly [Column, RegExp])[] = [
+  [
+    'first_name',
+    /^(?:(?:member|official|legislator|commissioner|council\s?(?:member|man|woman|person|lor|or)|councilmember|trustee|supervisor|director|alder(?:man|woman|person)|select(?:man|woman|person)|representative)\s+)?(?:first|given)(?:\s+name)?$/i,
+  ],
+  [
+    'last_name',
+    /^(?:(?:member|official|legislator|commissioner|council\s?(?:member|man|woman|person|lor|or)|councilmember|trustee|supervisor|director|alder(?:man|woman|person)|select(?:man|woman|person)|representative)\s+)?(?:last|family|sur)(?:\s+name)?$/i,
+  ],
   [
     'name',
     /^(?:(?:(?:person|full|board\s+member|member|commissioner|council\s?(?:member|man|woman|person|lor|or)|councilmember|trustee|supervisor|director|alder(?:man|woman|person)|select(?:man|woman|person)|official|elected\s+official|representative)\s+)?name|(?:(?:school\s+)?board|council|commission|elected)?\s*(?:members?|officials?)|council\s?(?:member|man|woman|person|lor|or)s?|councilmembers?|commissioners?|trustees?|directors?|supervisors?)\s*(?:(?:&|and|\/)\s*(?:e-?mail|contact|phone)|\((?:e-?mail|contact|click\s+to\s+e-?mail)\))$/i,
@@ -780,7 +856,13 @@ function headerOf(
     const cells = cellEls.toArray().map((el) => oneLine($, $(el)));
     if (cells.some((c) => looksPersonal(c))) continue;
     const cols = headerColumns(cells);
-    if (cols.has('name') && cols.size >= 2) {
+    const hasNameCols = cols.has('name') || (cols.has('first_name') && cols.has('last_name'));
+    const nonNameCount =
+      cols.size -
+      (cols.has('name') ? 1 : 0) -
+      (cols.has('first_name') ? 1 : 0) -
+      (cols.has('last_name') ? 1 : 0);
+    if (hasNameCols && nonNameCount >= 1) {
       return { cells, row, index: idx, fromTh: false };
     }
   }
@@ -790,6 +872,7 @@ function headerOf(
 function directoryCardDeps(): DirectoryCardDeps {
   return {
     memberName,
+    joinSplitNameBoxes,
     roleOfTitle,
     seatLabelOf,
     seatKey,
@@ -815,16 +898,26 @@ function tableMembers($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
     const contactColumns = new Set(
       header.cells.flatMap((text, index) => (columnOf(text) === 'contact' ? [index] : [])),
     );
-    const nameColumn = columns.get('name');
+    const firstNameColumn = columns.get('first_name');
+    const lastNameColumn = columns.get('last_name');
+    const hasSplitNameColumns =
+      firstNameColumn !== undefined &&
+      lastNameColumn !== undefined &&
+      columns.get('name') === undefined;
+    const nameColumn = columns.get('name') ?? (hasSplitNameColumns ? firstNameColumn : undefined);
     if (nameColumn === undefined) return;
-    if (columns.size < 2) {
+    const extraNameColumn = hasSplitNameColumns ? lastNameColumn : undefined;
+    const nonNameColumnsCount = columns.size - (hasSplitNameColumns ? 2 : 1);
+    if (nonNameColumnsCount < 1) {
       const nameHeader = words(header.cells[nameColumn] ?? '').replace(/[:*]+$/, '');
       const singleRoleTable =
         header.fromTh &&
         EXPLICIT_MEMBER_COLUMN_HEADER.test(nameHeader) &&
         contactColumns.size >= 1 &&
         header.cells.every((cell, index) => {
-          if (index === nameColumn || contactColumns.has(index)) return true;
+          if (index === nameColumn || index === extraNameColumn || contactColumns.has(index)) {
+            return true;
+          }
           const cleaned = words(cell).replace(/[:*]+$/, '');
           return cleaned === '' || SAFE_EXTRA_TABLE_HEADER.test(cleaned);
         });
@@ -842,7 +935,10 @@ function tableMembers($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
         .map((el) => $(el));
       if (cellEls.length === 1 && cellEls[0]?.attr('colspan') !== undefined) return;
       const cells = cellEls.map((el) => oneLine($, el));
-      const rawNameCell = cells[nameColumn] ?? '';
+      const rawNameCell =
+        extraNameColumn !== undefined
+          ? words(`${cells[nameColumn] ?? ''} ${cells[extraNameColumn] ?? ''}`)
+          : (cells[nameColumn] ?? '');
       if (
         rawNameCell === '' ||
         /^[-–—.*•]+$|^n\/?a$|^none$|^tbd$|^to\s+be\s+(?:determined|announced|filled)$|^(?:seat\s+)?(?:vacant|vacancy|open(?:\s+seat)?|unfilled)$/i.test(
@@ -852,6 +948,19 @@ function tableMembers($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
         return;
       }
       let nameText = rawNameCell;
+      let joinedNextNameCol: number | null = extraNameColumn ?? null;
+      if (
+        extraNameColumn === undefined &&
+        memberName(nameText) === null &&
+        nameColumn + 1 < cells.length &&
+        !contactColumns.has(nameColumn + 1)
+      ) {
+        const joined = joinSplitNameBoxes(rawNameCell, cells[nameColumn + 1] ?? '');
+        if (joined !== null) {
+          nameText = joined;
+          joinedNextNameCol = nameColumn + 1;
+        }
+      }
       let cellExtraTitle: string | null = null;
       let cellExtraTerm: WrittenTerm | null = null;
       if (memberName(nameText) === null && !looksPersonal(rawNameCell)) {
@@ -896,7 +1005,9 @@ function tableMembers($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
         const index = columns.get(column);
         return index === undefined || (cells[index] ?? '') === '' ? null : index;
       };
-      const identity = [indexOf('title'), indexOf('seat')].filter((i): i is number => i !== null);
+      const identity = [joinedNextNameCol, indexOf('title'), indexOf('seat')].filter(
+        (i): i is number => i !== null,
+      );
       const termCells = [indexOf('start'), indexOf('end'), indexOf('term')].filter(
         (i): i is number => i !== null,
       );
@@ -1448,7 +1559,7 @@ function councilLabel(
   return null;
 }
 
-const SINGLE_NAME_TOKEN = String.raw`(?:\p{Lu}\.(?:\p{Lu}\.)?|[\p{Lu}][\p{L}'’-]+|["“‘'][\p{L}'’-]+["”’']|\([\p{L}'’-]+\)|${SURNAME_PARTICLES}|(?:d|l)['’][\p{Lu}][\p{L}'’-]+)`;
+const SINGLE_NAME_TOKEN = String.raw`(?:\p{Lu}\.?(?:\p{Lu}\.)?|[\p{Lu}][\p{L}'’-]+|["“‘'][\p{L}'’-]+["”’']|\([\p{L}'’-]+\)|${SURNAME_PARTICLES}|(?:d|l)['’][\p{Lu}][\p{L}'’-]+)`;
 const SINGLE_SURNAME = String.raw`(?:(?:${SURNAME_PARTICLES}|(?:d|l)['’])[\s']?)*\p{Lu}[\p{L}'’-]+`;
 const SINGLE_COUNCIL_NAME = new RegExp(
   String.raw`^(?:\p{Lu}\.(?:\p{Lu}\.)?|\p{Lu}[\p{L}'’-]+)(?: ${SINGLE_NAME_TOKEN}){0,3} ${SINGLE_SURNAME}(?:,? (?:Jr\.?|Sr\.?|II|III|IV|V|VI))?$`,
@@ -2124,7 +2235,39 @@ function profileCardRoster(
     const secondText = lines[1] ?? '';
     const thirdLine = lines[2] ?? null;
     const fourthLine = lines[3] ?? null;
-    if (tryAddPair($, acc, firstText, secondText, thirdLine, el, el, pageUrl, keys, fourthLine)) {
+    const fifthLine = lines[4] ?? null;
+    const joinedFirstTwo = joinSplitNameBoxes(firstText, secondText);
+    const joinedSecondThird = thirdLine !== null ? joinSplitNameBoxes(secondText, thirdLine) : null;
+    if (
+      (joinedFirstTwo !== null &&
+        thirdLine !== null &&
+        tryAddPair(
+          $,
+          acc,
+          joinedFirstTwo,
+          thirdLine,
+          fourthLine,
+          el,
+          el,
+          pageUrl,
+          keys,
+          fifthLine,
+        )) ||
+      (joinedSecondThird !== null &&
+        tryAddPair(
+          $,
+          acc,
+          firstText,
+          joinedSecondThird,
+          fourthLine,
+          el,
+          el,
+          pageUrl,
+          keys,
+          fifthLine,
+        )) ||
+      tryAddPair($, acc, firstText, secondText, thirdLine, el, el, pageUrl, keys, fourthLine)
+    ) {
       matched.add(node);
     }
   }
@@ -2175,7 +2318,33 @@ function multiLineBlockRoster(
     const secondText = lines[1] ?? '';
     const thirdLine = lines[2] ?? null;
     const fourthLine = lines[3] ?? null;
-    tryAddPair($, acc, firstText, secondText, thirdLine, el, el, pageUrl, keys, fourthLine);
+    const fifthLine = lines[4] ?? null;
+    const joinedFirstTwo = joinSplitNameBoxes(firstText, secondText);
+    const joinedSecondThird = thirdLine !== null ? joinSplitNameBoxes(secondText, thirdLine) : null;
+    if (
+      !(
+        joinedFirstTwo !== null &&
+        thirdLine !== null &&
+        tryAddPair($, acc, joinedFirstTwo, thirdLine, fourthLine, el, el, pageUrl, keys, fifthLine)
+      ) &&
+      !(
+        joinedSecondThird !== null &&
+        tryAddPair(
+          $,
+          acc,
+          firstText,
+          joinedSecondThird,
+          fourthLine,
+          el,
+          el,
+          pageUrl,
+          keys,
+          fifthLine,
+        )
+      )
+    ) {
+      tryAddPair($, acc, firstText, secondText, thirdLine, el, el, pageUrl, keys, fourthLine);
+    }
   }
 
   return !acc.aborted && acc.out.length >= 2 ? acc.out : [];
@@ -2336,37 +2505,98 @@ function headerlessTableRoster(
       if (cellEls.length < 2 || cellEls.length > 5) continue;
       if (cellEls.length === 1 && cellEls[0]?.attr('colspan') !== undefined) continue;
       const cells = cellEls.map((c) => oneLine($, c));
-      // Pick the first adjacent pair of non-empty, non-contact cells matching name + title/seat.
+      // Pick the first adjacent run of non-empty, non-contact cells matching name + title/seat
+      // (checking 3-cell split first/last boxes before 2-cell pairs so split names never truncate).
       let matchedPair: {
         firstIdx: number;
         secondIdx: number;
+        titleIdx: number;
+        nameIdx: number;
+        rawName: string;
         pairOrientation: RosterOrientation;
       } | null = null;
-      for (let idx = 0; idx + 1 < cells.length; idx += 1) {
-        const left = cells[idx] ?? '';
-        const right = cells[idx + 1] ?? '';
-        if (left === '' || right === '' || looksPersonal(left) || looksPersonal(right)) continue;
-        if (isRosterTitleOrSeat(left) && parseRosterPersonName(right) !== null) {
-          matchedPair = { firstIdx: idx, secondIdx: idx + 1, pairOrientation: 'title_first' };
+      for (let idx = 0; idx + 2 < cells.length; idx += 1) {
+        const a = cells[idx] ?? '';
+        const b = cells[idx + 1] ?? '';
+        const c = cells[idx + 2] ?? '';
+        if (
+          a === '' ||
+          b === '' ||
+          c === '' ||
+          looksPersonal(a) ||
+          looksPersonal(b) ||
+          looksPersonal(c)
+        ) {
+          continue;
+        }
+        const bcJoined = joinSplitNameBoxes(b, c);
+        if (
+          isRosterTitleOrSeat(a) &&
+          bcJoined !== null &&
+          parseRosterPersonName(bcJoined) !== null
+        ) {
+          matchedPair = {
+            firstIdx: idx,
+            secondIdx: idx + 2,
+            titleIdx: idx,
+            nameIdx: idx + 1,
+            rawName: bcJoined,
+            pairOrientation: 'title_first',
+          };
           break;
         }
-        if (parseRosterPersonName(left) !== null && isRosterTitleOrSeat(right)) {
-          matchedPair = { firstIdx: idx, secondIdx: idx + 1, pairOrientation: 'name_first' };
+        const abJoined = joinSplitNameBoxes(a, b);
+        if (
+          abJoined !== null &&
+          parseRosterPersonName(abJoined) !== null &&
+          isRosterTitleOrSeat(c)
+        ) {
+          matchedPair = {
+            firstIdx: idx,
+            secondIdx: idx + 2,
+            titleIdx: idx + 2,
+            nameIdx: idx,
+            rawName: abJoined,
+            pairOrientation: 'name_first',
+          };
           break;
+        }
+      }
+      if (matchedPair === null) {
+        for (let idx = 0; idx + 1 < cells.length; idx += 1) {
+          const left = cells[idx] ?? '';
+          const right = cells[idx + 1] ?? '';
+          if (left === '' || right === '' || looksPersonal(left) || looksPersonal(right)) continue;
+          if (isRosterTitleOrSeat(left) && parseRosterPersonName(right) !== null) {
+            matchedPair = {
+              firstIdx: idx,
+              secondIdx: idx + 1,
+              titleIdx: idx,
+              nameIdx: idx + 1,
+              rawName: right,
+              pairOrientation: 'title_first',
+            };
+            break;
+          }
+          if (parseRosterPersonName(left) !== null && isRosterTitleOrSeat(right)) {
+            matchedPair = {
+              firstIdx: idx,
+              secondIdx: idx + 1,
+              titleIdx: idx + 1,
+              nameIdx: idx,
+              rawName: left,
+              pairOrientation: 'name_first',
+            };
+            break;
+          }
         }
       }
       if (matchedPair === null) continue;
       if (orientation !== null && orientation !== matchedPair.pairOrientation) continue;
-      const titleIdx =
-        matchedPair.pairOrientation === 'title_first'
-          ? matchedPair.firstIdx
-          : matchedPair.secondIdx;
-      const nameIdx =
-        matchedPair.pairOrientation === 'title_first'
-          ? matchedPair.secondIdx
-          : matchedPair.firstIdx;
+      const titleIdx = matchedPair.titleIdx;
+      const nameIdx = matchedPair.nameIdx;
       const rawTitle = cells[titleIdx] ?? '';
-      const rawName = cells[nameIdx] ?? '';
+      const rawName = matchedPair.rawName;
       const cleanTitle = words(rawTitle).replace(/:$/, '').trim();
       const person = parseRosterPersonName(rawName);
       if (person === null) continue;
@@ -2488,9 +2718,40 @@ function cardGridTableRoster(
         const secondText = lines[1] ?? '';
         const thirdLine = lines[2] ?? null;
         const fourthLine = lines[3] ?? null;
+        const fifthLine = lines[4] ?? null;
+        const joinedFirstTwo = joinSplitNameBoxes(firstText, secondText);
+        const joinedSecondThird =
+          thirdLine !== null ? joinSplitNameBoxes(secondText, thirdLine) : null;
         if (
-          lines.length >= 2 &&
-          tryAddPair($, acc, firstText, secondText, thirdLine, td, td, pageUrl, keys, fourthLine)
+          (joinedFirstTwo !== null &&
+            thirdLine !== null &&
+            tryAddPair(
+              $,
+              acc,
+              joinedFirstTwo,
+              thirdLine,
+              fourthLine,
+              td,
+              td,
+              pageUrl,
+              keys,
+              fifthLine,
+            )) ||
+          (joinedSecondThird !== null &&
+            tryAddPair(
+              $,
+              acc,
+              firstText,
+              joinedSecondThird,
+              fourthLine,
+              td,
+              td,
+              pageUrl,
+              keys,
+              fifthLine,
+            )) ||
+          (lines.length >= 2 &&
+            tryAddPair($, acc, firstText, secondText, thirdLine, td, td, pageUrl, keys, fourthLine))
         ) {
           continue;
         }

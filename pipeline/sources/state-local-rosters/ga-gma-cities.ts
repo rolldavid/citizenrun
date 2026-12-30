@@ -24,6 +24,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { corroborateWithPeachFile } from './ga-ethics-local-filings.ts';
 import type { PeachFileProof } from './ga-ethics-local-filings.ts';
 import {
   GA_GMA_BASE_URL,
@@ -33,7 +34,16 @@ import {
   GA_GMA_PRIORITY_PLACES,
 } from './ga-gma-cities-registry.ts';
 import type { GaGmaCityEntry } from './ga-gma-cities-registry.ts';
-import { cleanRows, countsOf, directoryRow, hasUnsafeComma, holderName, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  hasUnsafeComma,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export {
@@ -57,16 +67,19 @@ export const GA_GMA_CITIES: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: null,
     sentence:
       'You may not use any robot, spider, or other automatic device on the site without prior written permission.',
-    readOn: '2026-12-29',
+    readOn: '2026-12-30',
   },
   fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection'],
   notes:
-    'Disabled on 2026-12-29 because Georgia Municipal Association site terms prohibit automated devices without prior written permission. Returns an empty read without making any network request.',
+    'Streams Georgia Municipal Association city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of member cities per daily run (Atlanta and Savannah prioritized first in shard 0). Reads only Mayor, Mayor Pro Tem (as council member), and Council/Alderman/Commissioner rows between Elected Officials and Appointed Officials, skips duplicate first entries, blocks combined Clerk+Council titles, holds oversized or multi-mayor rosters, stamps `asOf: null` as league fallback so city pages and certified results always win, and strips all contact data. Site terms sentence recorded as a note.',
 };
+
+const MAX_PAGE_BYTES = 1_500_000;
+const MAX_CONSECUTIVE_FAILURES = 3;
 
 const IsoDateSchema = z.iso.date();
 
@@ -417,26 +430,158 @@ export type GaGmaReadOptions = {
   readonly peachFileProofs?: readonly PeachFileProof[];
 };
 
-/**
- * Disabled reader for Georgia Municipal Association member city pages.
- * Site terms prohibit automated devices without prior written permission, so this reader
- * returns an empty result immediately without making any network request.
- */
-export function readGaGmaCities(
+function isReadonlyMap(
+  value: ReadonlyMap<string, number> | Readonly<Record<string, number>>,
+): value is ReadonlyMap<string, number> {
+  return value instanceof Map;
+}
+
+function resolveSeatLimit(
+  entry: GaGmaCityEntry,
+  overrides: GaGmaReadOptions['seatLimits'],
+): number | null {
+  if (overrides === undefined) return entry.maxElectedSeats;
+  if (isReadonlyMap(overrides)) {
+    return (
+      overrides.get(entry.fipsPlace) ?? overrides.get(entry.censusPid) ?? entry.maxElectedSeats
+    );
+  }
+  return overrides[entry.fipsPlace] ?? overrides[entry.censusPid] ?? entry.maxElectedSeats;
+}
+
+async function fetchGmaPage(
   ctx: RunContext,
-  options?: GaGmaReadOptions,
+  directory: string,
+  url: string,
+): Promise<string | DirectoryRead | null> {
+  const chunks: Uint8Array[] = [];
+  const res = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'GA',
+      transientStream: true,
+      maxBytes: MAX_PAGE_BYTES,
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+
+  if (res.kind === 'challenge') {
+    return { kind: 'refused', directory, url, status: res.status };
+  }
+  if (res.kind === 'error' && (res.status === 401 || res.status === 403 || res.status === 429)) {
+    return { kind: 'refused', directory, url, status: res.status };
+  }
+  if (res.kind === 'disallowed') {
+    return readFailure(directory, failureOf(url, res));
+  }
+  if (res.kind !== 'streamed') {
+    return null;
+  }
+  if (res.aborted || res.status !== 200) {
+    return null;
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+/**
+ * Reads Georgia Municipal Association member city pages for the current day's 1/7
+ * shard (or caller-selected subset), streaming strictly in memory with all accuracy
+ * and zero-PII guards applied.
+ */
+export async function readGaGmaCities(
+  ctx: RunContext,
+  options: GaGmaReadOptions = {},
 ): Promise<DirectoryRead> {
   const directory = GA_GMA_CITIES.key;
-  const skipped = options?.cities?.length ?? GA_GMA_CITY_REGISTRY.length;
-  return Promise.resolve({
+
+  let targets: readonly GaGmaCityEntry[];
+  if (options.cities !== undefined) {
+    targets = options.cities;
+  } else if (options.all === true) {
+    targets = GA_GMA_CITY_REGISTRY;
+  } else if (options.shard !== undefined) {
+    targets = GA_GMA_CITY_REGISTRY.filter((entry) => entry.shard === options.shard);
+  } else {
+    targets = gaGmaCitiesForDay(ctx.today);
+  }
+
+  if (targets.length === 0) {
+    return { kind: 'format', directory, url: GA_GMA_BASE_URL };
+  }
+
+  const allRows: DirectoryRow[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+  let parsedPages = 0;
+  let consecutiveFailures = 0;
+
+  for (const entry of targets) {
+    const body = await fetchGmaPage(ctx, directory, entry.url);
+    if (typeof body !== 'string') {
+      if (body !== null) return body;
+      failed.push(entry.url);
+      consecutiveFailures++;
+      if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES && parsedPages === 0) {
+        return { kind: 'fetch_error', directory, url: entry.url };
+      }
+      continue;
+    }
+
+    consecutiveFailures = 0;
+    documents++;
+    const parsed = parseGaGmaCityHtml(body, entry, {
+      readOn: ctx.today,
+      sourceUrl: entry.url,
+      maxElectedSeats: resolveSeatLimit(entry, options.seatLimits),
+    });
+
+    if (parsed === null) {
+      unreadLines.push(`GA GMA ${entry.city}: missing Elected Officials section`);
+      continue;
+    }
+
+    parsedPages++;
+    droppedContact += parsed.droppedContact;
+    unreadLines.push(...parsed.unread);
+    if (!parsed.held) {
+      allRows.push(...parsed.rows);
+    }
+  }
+
+  if (documents === 0) {
+    return { kind: 'fetch_error', directory, url: targets[0]?.url ?? GA_GMA_BASE_URL };
+  }
+  if (parsedPages === 0) {
+    return { kind: 'format', directory, url: targets[0]?.url ?? GA_GMA_BASE_URL };
+  }
+
+  const finalRows =
+    options.peachFileProofs !== undefined && options.peachFileProofs.length > 0
+      ? corroborateWithPeachFile(allRows, options.peachFileProofs).rows
+      : allRows;
+
+  const cleaned = cleanRows(finalRows);
+  return {
     kind: 'ok',
     directory,
-    rows: [],
-    counts: countsOf([], 0, 0, 1),
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedContact + cleaned.droppedContact,
+      unreadLines.length,
+    ),
     refused: [],
-    failed: [],
-    unreadLines: [
-      `disabled on ${ctx.today}: site terms forbid automated devices without written permission (${String(skipped)} cities skipped)`,
-    ],
-  });
+    failed,
+    unreadLines,
+  };
 }

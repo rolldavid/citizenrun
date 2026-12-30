@@ -4,6 +4,7 @@ import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { leagueFallback } from '../../stages/local/municipal-mayors.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { GA_PEACHFILE_PORTAL_URL, parseGaLocalFilingsCsv } from './ga-ethics-local-filings.ts';
 import {
   GA_GMA_BASE_URL,
   GA_GMA_CITIES,
@@ -384,27 +385,85 @@ describe('Georgia Municipal Association title & boundary parsing guards', () => 
   });
 });
 
-describe('readGaGmaCities disabled compliance guard', () => {
-  it('returns an empty ok read immediately without making any network request', async () => {
+describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () => {
+  it('streams pages strictly in memory, holds oversized cities, dates matched rows with PeachFile, and never adds uncorroborated filers', async () => {
     const atlanta = cityEntry('04000');
     const savannah = cityEntry('69000');
+    const barwick = cityEntry('05708');
+
+    const pages: Record<string, StubPageResponse> = {
+      [atlanta.url]: {
+        html: gmaPageHtml('Atlanta', [
+          ['Mayor', 'Alice Mercer'],
+          ['Mayor', 'Alice Mercer'],
+          ['City Council President', 'Devon Brooks'],
+          ['Councilmember District 1', 'Jordan Vance'],
+        ]),
+      },
+      [savannah.url]: {
+        html: gmaPageHtml('Savannah', [
+          ['Mayor', 'Bob Carter'],
+          ['Mayor Pro Tem', 'Claire Ellis'],
+          ['Alderman District 1', 'Morgan Shaw'],
+        ]),
+      },
+      [barwick.url]: {
+        html: gmaPageHtml('Barwick', [
+          ['Mayor', 'One Person'],
+          ['Councilmember', 'Two Person'],
+          ['Councilmember', 'Three Person'],
+          ['Councilmember', 'Four Person'],
+          ['Councilmember', 'Five Person'],
+          ['Councilmember', 'Six Person'],
+          ['Councilmember', 'Seven Person'],
+        ]),
+      },
+    };
+
+    const peachFileCsv = [
+      'Georgia State Ethics Commission - Local Filings Export',
+      'Filer Name,Document Type,Local Filing Office Name,Date Received,Home Address',
+      'Alice Mercer,PFDS,City of Atlanta,04/15/2026,100 Fixture Ave',
+      'Nonexistent Challenger,PFDS,City of Atlanta,05/01/2026,200 Fixture Ave',
+    ].join('\n');
+    const parsedPeachFile = parseGaLocalFilingsCsv(peachFileCsv, {
+      sourceUrl: GA_PEACHFILE_PORTAL_URL,
+      readOn: '2026-12-30',
+      filingYear: 2026,
+    });
+    expect(parsedPeachFile).not.toBeNull();
+    if (!parsedPeachFile) return;
+    expect(parsedPeachFile.rows.map((row) => row.holder?.full)).toEqual([
+      'Alice Mercer',
+      'Nonexistent Challenger',
+    ]);
 
     const bucket = createMemoryBucket();
-    const fetcher = streamByUrlFetcher(bucket, {
-      [atlanta.url]: { html: gmaPageHtml('Atlanta', [['Mayor', 'Alice Mercer']]) },
-      [savannah.url]: { html: gmaPageHtml('Savannah', [['Mayor', 'Bob Carter']]) },
+    const fetcher = streamByUrlFetcher(bucket, pages);
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+
+    expect(GA_GMA_CITIES.terms.decision).toBe('allow');
+
+    const result = await readGaGmaCities(ctx, {
+      cities: [atlanta, savannah, barwick],
+      peachFileProofs: parsedPeachFile.proofs,
     });
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-29T12:00:00Z') });
-
-    expect(GA_GMA_CITIES.terms.decision).toBe('refuse');
-
-    const result = await readGaGmaCities(ctx, { cities: [atlanta, savannah] });
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
 
     expect(result.directory).toBe(GA_GMA_CITIES.key);
-    expect(result.rows).toEqual([]);
-    expect(result.counts.documents).toBe(0);
-    expect(fetcher.streamRequests).toHaveLength(0);
+    expect(result.counts.documents).toBe(3);
+    expect(result.rows).toHaveLength(6);
+    expect(
+      result.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.seat, r.holder?.full, r.asOf]),
+    ).toEqual([
+      ['Atlanta', 'Mayor', null, null, 'Alice Mercer', '2026-04-15'],
+      ['Atlanta', 'Council Member', 'Council President', null, 'Devon Brooks', null],
+      ['Atlanta', 'Council Member', null, 'District 1', 'Jordan Vance', null],
+      ['Savannah', 'Mayor', null, null, 'Bob Carter', null],
+      ['Savannah', 'Council Member', 'Mayor Pro Tem', null, 'Claire Ellis', null],
+      ['Savannah', 'Council Member', null, 'District 1', 'Morgan Shaw', null],
+    ]);
+    expect(fetcher.streamRequests).toHaveLength(3);
   });
 });

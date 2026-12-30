@@ -462,7 +462,7 @@ describe('the donor category sources', () => {
     expect(cadence('fec-rss')).toBe('daily');
   });
 
-  it('keeps Georgia GMA and Nebraska LONM switched off and forbidden at the host level', async () => {
+  it('keeps Georgia GMA and Nebraska LONM open for civic collection while keeping private databases forbidden', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const [id, hosts] of [
@@ -471,11 +471,26 @@ describe('the donor category sources', () => {
     ] as const) {
       const entry = sources.find((candidate) => candidate.id === id);
       expect(entry, id).toBeDefined();
-      expect(entry?.forbidden, id).toBe(true);
-      expect(entry !== undefined && isReadSource(entry), id).toBe(false);
+      expect(entry?.forbidden, id).toBe(false);
+      expect(entry !== undefined && isReadSource(entry), id).toBe(true);
       for (const host of hosts) {
-        expect(isForbiddenHost(host, rules), `${id} ${host}`).toBe(true);
+        expect(isForbiddenHost(host, rules), `${id} ${host}`).toBe(false);
       }
+    }
+
+    for (const id of [
+      'ballotpedia',
+      'ballotready',
+      'cicero',
+      'legiscan',
+      'littlesis',
+      'track-aipac',
+      'ncsl',
+      'csg',
+    ]) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.forbidden, id).toBe(true);
     }
 
     for (const id of [

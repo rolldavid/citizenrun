@@ -18,11 +18,16 @@ import { IsoDateSchema, SafeUrlSchema, looksPersonal } from '@citizenrun/shared'
 import { z } from 'zod';
 import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { readSheetsSync } from '../../lib/xlsx-sync.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { fetchBody } from '../state-local-rosters/types.ts';
-import { extractCanvassPdfLines, parseCountyCanvassPdf } from './county-canvass-pdf.ts';
+import {
+  extractCanvassPdfLines,
+  parseCountyCanvassLines,
+  parseCountyCanvassPdf,
+} from './county-canvass-pdf.ts';
 import { parseOpenElectionsCountyTallies } from './openelections-county-officers.ts';
-import { decodeText, sortTallies } from './read.ts';
+import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
@@ -63,6 +68,7 @@ const SHA256_HEX_RE = /^[0-9a-f]{64}$/iu;
 const ARCHIVE_REPO_RE = /^openelections-sources-[a-z]{2}$/u;
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com';
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d] as const; // %PDF-
+const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04] as const; // PK\x03\x04 (.xlsx)
 
 const ARCHIVE_STATE_SET: ReadonlySet<string> = new Set(COUNTY_ARCHIVE_STATES);
 
@@ -164,7 +170,18 @@ const UNOFFICIAL_RE =
 const PRELIMINARY_RE =
   /(?:^|[^a-z])(?:preliminary|provisional\s+results?|draft\s+results?|unverified)(?:$|[^a-z])/iu;
 const OFFICIAL_CERTIFIED_CANVASS_RE =
-  /(?:^|[^a-z])(?:official|certified|certification|recanvass(?:ed)?|canvass(?:ed|er)?)(?:$|[^a-z]|(?=\d|ge\d))/iu;
+  /(?:^|[^a-z])(?:official|certified|certification|recanvass(?:ed)?|canvass(?:ed|er|ing)?|final\s+results\s+for\s+canvassing\s+authority)(?:$|[^a-z]|(?=\d|ge\d))/iu;
+
+function stripWriteInUnofficialHeaderLines(raw: string): string {
+  return raw
+    .split(/\r?\n/u)
+    .map((line) =>
+      /\bwrite[- ]?ins?\b/iu.test(line) && /\bunofficial\b/iu.test(line)
+        ? line.replace(/\bunofficial\b/giu, ' ')
+        : line,
+    )
+    .join('\n');
+}
 
 export type ArchiveGateReason =
   | 'accepted_official'
@@ -194,9 +211,11 @@ export function evaluateArchiveOfficialGate(input: {
   readonly manifestHint?: CountyArchiveNameHint | undefined;
 }): ArchiveOfficialGateResult {
   const pathText = normalizeGateText([input.archivePath, input.fileName ?? ''].join(' '));
-  const headerSample = normalizeGateText((input.pageOrHeaderText ?? '').slice(0, 8000));
+  const rawHeader = (input.pageOrHeaderText ?? '').slice(0, 8000);
+  const headerSample = normalizeGateText(rawHeader);
+  const headerForUnofficial = normalizeGateText(stripWriteInUnofficialHeaderLines(rawHeader));
 
-  if (UNOFFICIAL_RE.test(pathText) || UNOFFICIAL_RE.test(headerSample)) {
+  if (UNOFFICIAL_RE.test(pathText) || UNOFFICIAL_RE.test(headerForUnofficial)) {
     return {
       accepted: false,
       certified: false,
@@ -460,12 +479,205 @@ function isPdfBytes(raw: Uint8Array): boolean {
   return raw.length >= PDF_MAGIC.length && PDF_MAGIC.every((b, i) => raw[i] === b);
 }
 
+function isZipBytes(raw: Uint8Array): boolean {
+  return raw.length >= ZIP_MAGIC.length && ZIP_MAGIC.every((b, i) => raw[i] === b);
+}
+
 async function extractHeaderText(raw: Uint8Array, formatHint: string): Promise<string> {
   if (isPdfBytes(raw) || formatHint === 'pdf') {
     const lines = await extractCanvassPdfLines(raw, { sourceId: COUNTY_ARCHIVE_SOURCE_ID });
     return lines.slice(0, 60).join('\n');
   }
+  if (formatHint === 'xlsx' || (formatHint === 'xls' && isZipBytes(raw))) {
+    const sheets = readSheetsSync(raw, 5);
+    const sampleLines: string[] = [];
+    for (const sheet of sheets) {
+      if (sheet.name !== '') sampleLines.push(sheet.name);
+      for (const row of sheet.rows.slice(0, 30)) {
+        const line = row
+          .map((cell) => cleanCell(cell ?? ''))
+          .filter((c) => c !== '')
+          .join(' ');
+        if (line !== '') sampleLines.push(line);
+        if (sampleLines.length >= 60) break;
+      }
+      if (sampleLines.length >= 60) break;
+    }
+    return sampleLines.join('\n').slice(0, 8000);
+  }
   return decodeText(raw).slice(0, 8000);
+}
+
+const WB_CONTEST_COL_RE = /^(?:contest|race|office)(?:\s*(?:name|title))?$/iu;
+const WB_CANDIDATE_COL_RE = /^(?:candidate|choice)(?:\s*name)?$/iu;
+const WB_PARTY_COL_RE = /^(?:party|party\s*(?:name|code|affiliation))$/iu;
+const WB_DISTRICT_COL_RE = /^(?:district|precinct|ward|place|seat)$/iu;
+const WB_VOTE_FOR_COL_RE = /^(?:vote\s*for|seats|magnitude|number\s+of\s+seats)$/iu;
+const WB_TOTAL_VOTES_COL_RE = /^(?:total\s+votes(?:\s+cast)?|total|votes|cast\s+votes)$/iu;
+const WB_MODE_VOTES_COL_RE =
+  /^(?:election\s+day|early(?:\s+voting|\s+vote)?|absentee(?:\s+voting|\s*\/\s*mail)?|mail(?:-in)?|provisional|in-person|advance|polls)$/iu;
+const WB_SKIP_CANDIDATE_RE =
+  /^(?:over\s*votes?|under\s*votes?|blanks?|total(?:\s+votes(?:\s+cast)?)?|contest\s+totals?|times\s+cast|ballots\s+cast|registered\s+voters|no\s+candidate(?:\s+filed)?)$/iu;
+const WB_WRITEIN_RE = /^(?:write[- ]?ins?(?:\s+totals?)?|scattered|all\s+others)$/iu;
+const WB_SUMMARY_SHEET_RE = /\b(?:summary|totals?|canvass|official|all\s+races|cumulative)\b/iu;
+
+function parseWorkbookInt(raw: string | null | undefined): number | null {
+  if (raw === null || raw === undefined) return null;
+  const cleaned = raw.trim().replaceAll(',', '');
+  if (!/^\d+(?:\.0+)?$/u.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/**
+ * Parses an `.xlsx` county canvass workbook (both tabular Contest/Candidate/Votes sheets and
+ * line-oriented canvass sheets) into `ContestTally[]`. Prefers a Summary/Totals sheet when a
+ * workbook includes both summary and per-precinct tabs so votes are never double-counted.
+ */
+export function parseOfficialCountyWorkbook(
+  raw: Uint8Array,
+  opts: {
+    readonly state: CountyArchiveState;
+    readonly county: string | null;
+    readonly electionDate: string;
+    readonly requireExplicitCertification?: boolean;
+  },
+): readonly ContestTally[] {
+  if (!isZipBytes(raw)) {
+    throw new ResultsFormatError(
+      COUNTY_ARCHIVE_SOURCE_ID,
+      'County workbook is not a readable .xlsx archive',
+    );
+  }
+  const sheets = readSheetsSync(raw, 50);
+  if (sheets.length === 0) {
+    throw new ResultsFormatError(COUNTY_ARCHIVE_SOURCE_ID, 'County workbook contains no sheets');
+  }
+
+  // If the workbook includes both a summary sheet and precinct sheets, read the summary sheet(s)
+  // first to avoid double-counting.
+  const summarySheets = sheets.filter((s) => WB_SUMMARY_SHEET_RE.test(s.name));
+  const candidateSheets = summarySheets.length > 0 ? summarySheets : sheets;
+
+  // Attempt structured tabular parsing across candidate sheets.
+  const accByKey = new Map<string, ContestAccumulator>();
+  let parsedTabularRows = 0;
+
+  for (const sheet of candidateSheets) {
+    let headerIdx = -1;
+    let contestCol = -1;
+    let candidateCol = -1;
+    let partyCol = -1;
+    let districtCol = -1;
+    let voteForCol = -1;
+    let totalCol = -1;
+    const modeCols: number[] = [];
+
+    for (let r = 0; r < Math.min(20, sheet.rows.length); r += 1) {
+      const cells = (sheet.rows[r] ?? []).map((c) => cleanCell(c ?? ''));
+      const cIdx = cells.findIndex((c) => WB_CONTEST_COL_RE.test(c));
+      const candIdx = cells.findIndex((c) => WB_CANDIDATE_COL_RE.test(c));
+      if (cIdx === -1 || candIdx === -1) continue;
+      const tIdx = cells.findIndex((c) => WB_TOTAL_VOTES_COL_RE.test(c));
+      const mCols = cells
+        .map((c, idx) => (WB_MODE_VOTES_COL_RE.test(c) ? idx : -1))
+        .filter((idx) => idx !== -1);
+      if (tIdx === -1 && mCols.length === 0) continue;
+
+      headerIdx = r;
+      contestCol = cIdx;
+      candidateCol = candIdx;
+      partyCol = cells.findIndex((c) => WB_PARTY_COL_RE.test(c));
+      districtCol = cells.findIndex((c) => WB_DISTRICT_COL_RE.test(c));
+      voteForCol = cells.findIndex((c) => WB_VOTE_FOR_COL_RE.test(c));
+      totalCol = tIdx;
+      modeCols.push(...mCols);
+      break;
+    }
+
+    if (headerIdx === -1) continue;
+    let currentContest = '';
+    for (let r = headerIdx + 1; r < sheet.rows.length; r += 1) {
+      const row = sheet.rows[r] ?? [];
+      const rawContest = cleanCell(row[contestCol] ?? '');
+      if (rawContest !== '') currentContest = rawContest;
+      const rawCandidate = cleanCell(row[candidateCol] ?? '');
+      if (currentContest === '' || rawCandidate === '' || WB_SKIP_CANDIDATE_RE.test(rawCandidate)) {
+        continue;
+      }
+      let votes: number | null = totalCol !== -1 ? parseWorkbookInt(row[totalCol]) : null;
+      if (votes === null && modeCols.length > 0) {
+        let sum = 0;
+        let sawAny = false;
+        for (const mCol of modeCols) {
+          const val = parseWorkbookInt(row[mCol]);
+          if (val !== null) {
+            sum += val;
+            sawAny = true;
+          }
+        }
+        votes = sawAny ? sum : null;
+      }
+      if (votes === null) continue;
+
+      const districtText = districtCol !== -1 ? cleanCell(row[districtCol] ?? '') || null : null;
+      const partyText = partyCol !== -1 ? cleanCell(row[partyCol] ?? '') || null : null;
+      const magnitude = voteForCol !== -1 ? parseWorkbookInt(row[voteForCol]) : null;
+      const key = `${currentContest.toLowerCase()}\u0000${(districtText ?? '').toLowerCase()}`;
+      let acc = accByKey.get(key);
+      if (acc === undefined) {
+        acc = new ContestAccumulator(currentContest, {
+          districtText,
+          partyText: null,
+          electionLabel: opts.electionDate,
+        });
+        accByKey.set(key, acc);
+      }
+      if (WB_WRITEIN_RE.test(rawCandidate)) {
+        acc.writeInTotal += votes;
+      } else {
+        acc.add({
+          choice: rawCandidate,
+          namedWriteIn: null,
+          partyText,
+          votes,
+          place: opts.county,
+          magnitude: magnitude !== null && magnitude > 0 ? magnitude : null,
+        });
+      }
+      parsedTabularRows += 1;
+    }
+  }
+
+  if (parsedTabularRows > 0 && accByKey.size > 0) {
+    return sortTallies(
+      [...accByKey.values()].map((acc) => acc.tally(COUNTY_ARCHIVE_SOURCE_ID, opts.county)),
+    );
+  }
+
+  // Fall back to line-oriented canvass parsing across the workbook rows.
+  const lines: string[] = [];
+  for (const sheet of candidateSheets) {
+    for (const row of sheet.rows) {
+      const cells = row.map((c) => cleanCell(c ?? ''));
+      while (cells.length > 0 && cells.at(-1) === '') cells.pop();
+      if (cells.length === 0) continue;
+      lines.push(cells.join('\t'));
+    }
+  }
+  const parsed = parseCountyCanvassLines(lines, {
+    sourceId: COUNTY_ARCHIVE_SOURCE_ID,
+    jurisdictionText: opts.county,
+    requireExplicitCertification: opts.requireExplicitCertification ?? false,
+    requirePrintedTotal: false,
+  });
+  if (!parsed.certification.accepted) {
+    throw new ResultsFormatError(
+      COUNTY_ARCHIVE_SOURCE_ID,
+      `Workbook canvass rejected by certification guard (${parsed.certification.reason})`,
+    );
+  }
+  return parsed.tallies;
 }
 
 export type CountyArchiveRecord = {
@@ -709,6 +921,13 @@ async function parseOfficialCountyBytes(
       );
     }
     return parsed.tallies;
+  }
+  if (ext === 'xlsx' || ext === 'xls') {
+    return parseOfficialCountyWorkbook(raw, {
+      state: opts.state,
+      county: opts.county,
+      electionDate: opts.electionDate,
+    });
   }
   if (ext === 'csv' || ext === 'txt') {
     const csvBody = decodeText(raw)
