@@ -393,5 +393,9 @@ export const notifications = {
       none: 'Nothing new.',
       link: 'Everything is on the Data page: {{link}}',
     },
+    protectedChatsGrowing: {
+      subject: '[{{appName}} {{env}}] The tables of protected chats grow fast',
+      body: 'The tables of protected chats gained {{gained}} MB since the last hourly check and now take {{total}} MB. Somebody may be using them as a store. What is in them cannot be read, so look at which accounts write the most: the counters named protected_kb in rate_limits.',
+    },
   },
 } as const;

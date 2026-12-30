@@ -91,6 +91,7 @@ const SAMPLES = {
     owner1: 'ZZ · Fixture item',
     link: 'https://admin.example.test/admin/data',
   },
+  protected_chats_growing: { gained: 620, total: 4100 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

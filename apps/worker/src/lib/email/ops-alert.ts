@@ -48,7 +48,8 @@ type OpsAlertName =
   | 'legalHoldExpiring'
   | 'sweepStopped'
   | 'moderationDigest'
-  | 'stuckItems';
+  | 'stuckItems'
+  | 'protectedChatsGrowing';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -220,6 +221,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.dataDigest.subject', options),
         body: dataDigestBody(options.replace, t),
+      };
+    case 'protected_chats_growing':
+      return {
+        subject: t('notifications:opsAlert.protectedChatsGrowing.subject', options),
+        body: t('notifications:opsAlert.protectedChatsGrowing.body', options),
       };
     default:
       return assertNever(kind);
