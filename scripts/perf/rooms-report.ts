@@ -71,6 +71,25 @@ export type MessageCost = { rowsRead: number; rowsWritten: number; notices: numb
 
 export type FillResult = { people: number; joined: number; seconds: number };
 
+/** All sockets lost at one moment: open apps, those not back in time, and when the others were. */
+export type ReturnResult = { apps: number; away: number; back: Spread };
+
+/** People with a long list of chats: how long it is, how much of it one of them came across. */
+export type ChatListResult = { chats: number; shown: number; tally: Tally };
+
+/** People who pressed Discuss at one moment: how many are in, and what the room counts and holds. */
+export type RushResult = {
+  people: number;
+  joined: number;
+  counted: number;
+  members: number;
+  seconds: number;
+  tally: Tally;
+};
+
+/** The steps after the parts of the one room. */
+export type StepResults = { sockets: ReturnResult; chatList: ChatListResult; rush: RushResult };
+
 export type RoomsReport = {
   members: number;
   minutes: number;
@@ -78,15 +97,19 @@ export type RoomsReport = {
   phases: PhaseResult[];
   cost: { small: MessageCost; large: MessageCost; smallMembers: number };
   fill: FillResult | null;
+  steps: StepResults;
 };
 
 export const ROOMS_LIMITS = {
   /** Up to so many messages a second in one room no send is refused. */
   normalPerSecond: 5,
   readP95Ms: 1_000,
-  /** Open apps that may still be behind when it is quiet again. */
+  /** Open apps that may still be behind when it is quiet again, or away a minute after a loss. */
   behindShare: 0.01,
+  backWithinMs: 60_000,
 } as const;
+
+const cell = (value: number | null): string => (value === null ? '-' : String(value));
 
 /** More than this in a full room, against a small one, is work for each member. */
 function costLimit(small: number): number {
@@ -127,10 +150,40 @@ export function missedLimits(report: RoomsReport): string[] {
   if (fill !== null && fill.joined !== fill.people) {
     missed.push(`fill-in: ${String(fill.joined)} of ${String(fill.people)} people were added`);
   }
+  return [...missed, ...missedInSteps(report.steps)];
+}
+
+function missedInSteps({ sockets, chatList, rush }: StepResults): string[] {
+  const missed: string[] = [];
+  if (sockets.apps === 0 || sockets.away > sockets.apps * ROOMS_LIMITS.behindShare) {
+    missed.push(
+      `all sockets lost: ${String(sockets.away)} of ${String(sockets.apps)} apps were not back within a minute`,
+    );
+  }
+  const { p95 } = chatList.tally;
+  if (p95 === null || p95 >= ROOMS_LIMITS.readP95Ms) {
+    missed.push(
+      `list of ${String(chatList.chats)} chats: 95 percent of the reads took up to ${cell(p95)} ms`,
+    );
+  }
+  if (chatList.shown !== chatList.chats) {
+    missed.push(
+      `list of ${String(chatList.chats)} chats: ${String(chatList.shown)} of them were in it`,
+    );
+  }
+  if (rush.joined !== rush.people) {
+    missed.push(
+      `joins at once: ${String(rush.joined)} of ${String(rush.people)} people came into the room`,
+    );
+  }
+  if (rush.counted !== rush.members) {
+    missed.push(
+      `joins at once: the room counts ${String(rush.counted)} members and has ${String(rush.members)}`,
+    );
+  }
   return missed;
 }
 
-const cell = (value: number | null): string => (value === null ? '-' : String(value));
 const times = ({ p50, p95, p99 }: Spread): string => `${cell(p50)} / ${cell(p95)} / ${cell(p99)}`;
 const tally = (counted: Tally): string =>
   counted.asked === 0
@@ -144,7 +197,8 @@ function table(head: readonly string[], rows: readonly (readonly string[])[]): s
 
 /** The report for the summary of the job. */
 export function roomsMarkdown(report: RoomsReport): string {
-  const { phases, cost, fill } = report;
+  const { phases, cost, fill, steps } = report;
+  const { sockets, chatList, rush } = steps;
   const missed = missedLimits(report);
   const parts = [
     `## One discussion with ${String(report.members)} members`,
@@ -199,6 +253,26 @@ export function roomsMarkdown(report: RoomsReport): string {
       : [
           `Fill-in: ${String(fill.joined)} of ${String(fill.people)} people in ${String(fill.seconds)} seconds, beside the part of that name.`,
         ]),
+    table(
+      ['Step', 'done', 'refused of asked, ms 50 / 95 / 99'],
+      [
+        [
+          'All sockets lost at once',
+          `${String(sockets.apps - sockets.away)} of ${String(sockets.apps)} apps back within a minute`,
+          times(sockets.back),
+        ],
+        [
+          `List of ${String(chatList.chats)} chats`,
+          `${String(chatList.shown)} chats in it, page by page`,
+          tally(chatList.tally),
+        ],
+        [
+          `${String(rush.people)} joins at once`,
+          `${String(rush.joined)} in after ${String(rush.seconds)} seconds; the room counts ${String(rush.counted)} and has ${String(rush.members)}`,
+          tally(rush.tally),
+        ],
+      ],
+    ),
     'Not carried by this runner: more open apps than named, more than one server beside another, a worker that sends notices to phones, phones and their networks. The database, the server and all apps share its processors, so a time here is the longer one.',
   ];
   return `${parts.join('\n\n')}\n`;

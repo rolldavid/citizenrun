@@ -3,10 +3,10 @@
 // them people who write, join, leave and look at their lists. Nothing here prints an account or a text.
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { WS_PATH, newId } from '@citizenrun/shared';
+import { RECONNECT_BASE_MS, RECONNECT_MAX_MS, WS_PATH, newId } from '@citizenrun/shared';
 import { PERF_CLIENT } from './api.ts';
 import { KINDS, Times, spreadOf } from './rooms-report.ts';
-import type { Kind, PhaseResult, Spread, Tally } from './rooms-report.ts';
+import type { Kind, PhaseResult, ReturnResult, Spread, Tally } from './rooms-report.ts';
 
 const READ_MARK_EVERY_MS = 10_000;
 const TRIES = 8;
@@ -18,6 +18,8 @@ const ANSWER_EVERY = 10;
 /** One in so many apps reads every message it gets; the others only how far the answer goes. */
 const FULL_READER_EVERY = 10;
 const QUIET_LIMIT_MS = 90_000;
+/** As in the app: the first try after an open socket was lost comes within this much more time. */
+const LOSS_SPREAD_MS = 5_000;
 const MESSAGE = /^Message (\d+)$/;
 
 export type Account = { token: string };
@@ -27,10 +29,10 @@ export type CrowdInput = {
   roomId: string;
   officeId: string;
   groupId: string;
-  /** Members of the discussion, one for each app; the first are in the group too. */
+  /** Members of the discussion, one for each app; the first `groupMembers` are in the group too. */
   members: readonly Account[];
   groupMembers: number;
-  /** People who are in no room; each joins once. */
+  /** People who are not in the discussion; each joins once. */
   joiners: readonly Account[];
 };
 
@@ -114,6 +116,7 @@ class App {
       headers: headersOf(this.account),
     });
     this.socket = socket;
+    let isWatching = false;
     return new Promise((resolve, reject) => {
       socket.addEventListener('open', () => {
         socket.send(JSON.stringify({ type: 'watch', roomId, seq: 1 }));
@@ -122,6 +125,7 @@ class App {
         const frame: unknown = JSON.parse(String(event.data));
         const type = field(frame, 'type');
         if (type === 'watching') {
+          isWatching = true;
           resolve();
         }
         const [revision, spreadMs] = [field(frame, 'revision'), field(frame, 'spreadMs')];
@@ -134,12 +138,36 @@ class App {
         }
       });
       socket.addEventListener('close', () => {
-        if (!this.closed) {
+        if (this.closed || this.socket !== socket) {
+          return;
+        }
+        if (isWatching) {
           this.crowd.counted.socketsLost += 1;
+        } else {
           reject(new Error('A socket closed while the room was opened.'));
         }
       });
     });
+  }
+
+  /** Loses the socket and comes back as the app does; true once the room is watched again. */
+  async loseSocket(): Promise<boolean> {
+    const lost = this.socket;
+    this.socket = null;
+    lost?.close();
+    let mostMs = RECONNECT_BASE_MS;
+    let spreadMs = LOSS_SPREAD_MS;
+    while (!this.closed) {
+      await sleep(mostMs / 2 + Math.random() * spreadMs);
+      try {
+        await this.connect();
+        return true;
+      } catch {
+        mostMs = Math.min(RECONNECT_MAX_MS, mostMs * 2);
+        spreadMs = mostMs / 2;
+      }
+    }
+    return false;
   }
 
   /** A notice: asks within `spreadMs`, or earlier when it was about to. */
@@ -283,13 +311,40 @@ export class Crowd {
     await Promise.all(opening);
   }
 
-  /** So many messages a second for so long, with people who come, go and look at their lists. */
+  /** Every open app loses its socket at one moment; how many are back within `withinMs`, and when. */
+  async loseSockets(withinMs: number): Promise<ReturnResult> {
+    const back = new Times();
+    const start = performance.now();
+    const returning = this.apps.map(async (app) => {
+      if (await app.loseSocket()) {
+        back.add(performance.now() - start);
+      }
+    });
+    await Promise.race([Promise.all(returning), sleep(withinMs)]);
+    return { apps: this.apps.length, away: this.apps.length - back.size, back: spreadOf(back) };
+  }
+
+  /** So many people press Discuss at one moment and try again when they are refused, up to `withinMs`. */
+  async rush(people: readonly Account[], withinMs: number): Promise<Tally> {
+    const until = performance.now() + withinMs;
+    const path = `/v1/discussions/office/${this.input.officeId}/join`;
+    await Promise.all(
+      people.map((person) => this.timed('join', person, 'POST', path, undefined, until)),
+    );
+    return this.counted.tally('join');
+  }
+
+  /**
+   * So many messages a second for so long, with people who come, go and look at their lists. With
+   * `readers` it is their chats that are read, so many times a second.
+   */
   async run(input: {
     perSecond: number;
     seconds: number;
     newestRevision: () => Promise<number>;
+    readers?: { accounts: readonly Account[]; perSecond: number };
   }): Promise<CrowdPhase> {
-    const { perSecond, seconds, newestRevision } = input;
+    const { perSecond, seconds, newestRevision, readers } = input;
     const late = monitorEventLoopDelay({ resolution: 10 });
     late.enable();
     const all: Promise<unknown>[] = [];
@@ -305,7 +360,17 @@ export class Crowd {
     })();
     for (let second = 0; second < seconds; second += 1) {
       await until(second * 1_000);
-      all.push(this.comeAndGo(), this.lookAtLists(second));
+      all.push(this.comeAndGo());
+      if (readers === undefined) {
+        all.push(this.lookAtLists(second));
+        continue;
+      }
+      for (let n = 0; n < readers.perSecond; n += 1) {
+        const reader = readers.accounts[(second * readers.perSecond + n) % readers.accounts.length];
+        if (reader !== undefined) {
+          all.push(this.timed('chats', reader, 'GET', '/v1/chats'));
+        }
+      }
     }
     await writing;
     await Promise.all(all);
@@ -407,6 +472,30 @@ export class Crowd {
     await this.timed('members', account, 'GET', `/v1/rooms/${groupId}/members`);
   }
 
+  /** How many chats a person comes across who goes through the whole list, page by page. */
+  async countChats(account: Account): Promise<number> {
+    const seen = new Set<unknown>();
+    for (let cursor: string | null = ''; cursor !== null;) {
+      const text = await this.ask(
+        'chats',
+        account,
+        'GET',
+        `/v1/chats${cursor === '' ? '' : `?cursor=${encodeURIComponent(cursor)}`}`,
+      );
+      if (text === null) {
+        break;
+      }
+      const page: unknown = JSON.parse(text);
+      const threads = field(page, 'threads');
+      for (const thread of Array.isArray(threads) ? (threads as unknown[]) : []) {
+        seen.add(field(thread, 'id'));
+      }
+      const next = field(page, 'nextCursor');
+      cursor = typeof next === 'string' ? next : null;
+    }
+    return seen.size;
+  }
+
   /** Asks and counts the time to the answer. */
   async timed(
     kind: Kind,
@@ -414,24 +503,31 @@ export class Crowd {
     method: 'GET' | 'POST',
     path: string,
     body?: Body,
+    until?: number,
   ): Promise<string | null> {
     const start = performance.now();
-    const text = await this.ask(kind, account, method, path, body);
+    const text = await this.ask(kind, account, method, path, body, until);
     if (text !== null) {
       this.counted.add(kind, performance.now() - start);
     }
     return text;
   }
 
-  /** Asks until there is an answer, as an app does; null when there is none after some tries. */
+  /**
+   * Asks until there is an answer, as an app does; null when there is none after some tries, or with
+   * `until` when that time has come.
+   */
   async ask(
     kind: Kind,
     account: Account,
     method: 'GET' | 'POST',
     path: string,
     body?: Body,
+    until?: number,
   ): Promise<string | null> {
-    for (let attempt = 0; attempt < TRIES; attempt += 1) {
+    const mayTry = (attempt: number): boolean =>
+      until === undefined ? attempt < TRIES : performance.now() < until;
+    for (let attempt = 0; mayTry(attempt); attempt += 1) {
       let waitMs = FAILED_WAIT_MS;
       try {
         const response = await fetch(`${this.input.baseUrl}${path}`, {
