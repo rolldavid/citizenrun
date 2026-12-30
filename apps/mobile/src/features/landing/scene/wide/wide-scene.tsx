@@ -21,6 +21,8 @@ import type { Stage } from '../../components/stage';
 import type { LandingOpen } from '../../view-models/landing.types';
 import { HeroOffice } from '../hero-picture';
 import type { HeroOfficeProps } from '../hero-picture';
+import { quietOn } from '../quiet';
+import type { Line } from '../quiet';
 import { COUNTRY_POINTS, HOME_LINES } from '../map-data';
 import { Pin } from '../map';
 import { ASPECT } from '../layout';
@@ -208,6 +210,8 @@ function Glow(): JSX.Element {
 export type WideSceneProps = {
   plan: WidePlan;
   stage: Stage;
+  /** The hero's small line, behind which the map is quiet. */
+  line: Line;
   open: LandingOpen;
   /** How far the page is scrolled, in points. */
   offset: SharedValue<number>;
@@ -225,6 +229,7 @@ export type WideSceneProps = {
 export function WideScene({
   plan,
   stage,
+  line,
   open,
   offset,
   frame,
@@ -243,13 +248,14 @@ export function WideScene({
   const letters = Array.from(t('example.up')).length;
   const { resting, wakeRef } = rest;
 
+  const quiet = useMemo(() => quietOn(stage, line), [stage, line]);
   const show = useCallback((): void => {
     if (story.current === null) return;
-    const next = wideFrameOf(plan, story.current, stage, letters);
+    const next = wideFrameOf(plan, story.current, stage, letters, quiet);
     frame.set(next);
     typingRef.current(next.typed);
     mapRef.current?.draw({ ...next.map, ...INKS[theme.name], isDark: theme.name === 'dark' });
-  }, [plan, stage, letters, frame, theme.name]);
+  }, [plan, stage, letters, quiet, frame, theme.name]);
 
   // The map of light is there before the scene is seen, and is let go with it.
   useLayoutEffect(() => {

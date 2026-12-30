@@ -19,6 +19,7 @@ import { color, issue, radius, space } from '@/ui/tokens';
 
 import { COUNTRY } from './layout';
 import { COUNTRY_SCALE, COUNTRY_SIZE, CountryMap, StillAt } from './map';
+import type { Quiet } from './quiet';
 import type { Box, View as Camera } from './story';
 
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
@@ -88,13 +89,14 @@ export function HeroOffice({ office, box, onDrawn }: HeroOfficeProps): JSX.Eleme
  */
 export function StillHero({
   view,
+  quiet,
   ...office
-}: { view: Camera | null } & HeroOfficeProps): JSX.Element {
+}: { view: Camera | null; quiet: Quiet | null } & HeroOfficeProps): JSX.Element {
   return (
     <>
       {view === null ? null : (
         <StillAt x={view.x} y={view.y} scale={view.zoom / COUNTRY_SCALE} side={COUNTRY_SIZE}>
-          <CountryMap onHero />
+          <CountryMap onHero quiet={quiet} />
         </StillAt>
       )}
       <HeroOffice {...office} />
