@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { focusedNow, openerNow } from '@/lib/opener';
 import type { FocusTarget } from '@/lib/opener';
@@ -43,4 +43,29 @@ export function useFocusBackOnClose(ways: () => readonly FocusTarget[]): void {
     },
     [back],
   );
+}
+
+/**
+ * The same from the side of the page underneath, for one that opens screens which give nothing back:
+ * once it is `inFront` again and the focus is on nothing, the control the screen over it was opened
+ * from has the focus. A page that is seen for the first time takes none.
+ */
+export function useFocusBackOnReturn(inFront: boolean): void {
+  const left = useRef<FocusTarget | null>(null);
+  useEffect(() => {
+    if (!inFront) return undefined;
+    const opener = left.current;
+    left.current = null;
+    // Once the navigator has let the page be reached again.
+    const timer =
+      opener === null
+        ? null
+        : setTimeout(() => {
+            if (opener.isConnected && focusedNow() === null) opener.focus();
+          }, 0);
+    return () => {
+      if (timer !== null) clearTimeout(timer);
+      left.current = openerNow();
+    };
+  }, [inFront]);
 }

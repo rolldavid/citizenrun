@@ -15,6 +15,7 @@ import {
   insertMediaHashBlock,
   insertUser,
   listTestKeys,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { avatarUserPrefix } from '@citizenrun/shared/storage';
@@ -455,7 +456,7 @@ describe('J-media.process for an avatar', () => {
     const clock = new FakeClock();
     const fixture = await avatarUpload(clock, await solidJpeg(1200, 900));
     await setAvatarColumns(fixture.user.id, { avatarPendingKey: fixture.keys.small });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, fixture.user.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, fixture.user.id, noJobs));
     const userBefore = await userRow(fixture.user.id);
     const uploadBefore = await uploadRow(fixture.upload.id);
 
@@ -487,7 +488,7 @@ describe('J-media.process for an avatar', () => {
           images: readonly Uint8Array[],
           signal?: AbortSignal,
         ): ReturnType<FakeClassifier['score']> {
-          await getTestDb().transaction((tx) => markAccountDeleting(tx, fixture.user.id));
+          await getTestDb().transaction((tx) => markAccountDeleting(tx, fixture.user.id, noJobs));
           expect(await derivatives(fixture.user.id)).toEqual([]);
           return super.score(images, signal);
         }

@@ -31,6 +31,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { reminderElectionId } from './ballot-track.ts';
 import type { ElectionFacts } from './ballot-track.ts';
+import { enqueuePushFor } from './batching.ts';
 
 /** The declarations, or the follows, one batch reads and writes in one transaction. */
 const BATCH_SIZE = 1000;
@@ -422,11 +423,11 @@ async function writeBatch(
         inserted += 1;
         const { pair, threshold } = row;
         if (resolveNotificationSetting(pair.settings, 'deadline_reminder', 'push')) {
-          await ctx.enqueue(
-            'notify.push',
-            { kind: 'notification', notificationId: created.id, sessionIds: null },
-            { tx },
-          );
+          await enqueuePushFor(ctx.enqueue, tx, {
+            id: created.id,
+            userId: created.userId,
+            type: 'deadline_reminder',
+          });
         }
         if (
           pair.kind === 'declared' &&

@@ -27,7 +27,7 @@ export type UserHeaderInput = {
 type Stat = ProfileHeaderProps['stats'][number];
 
 /**
- * The three figures of an account: the number, the word it counts and the two as one sentence, a
+ * The two figures of an account: the number, the word it counts and the two as one sentence, a
  * button where there is a list to open.
  */
 export function presentUserStats(
@@ -35,7 +35,7 @@ export function presentUserStats(
   t: TFunction,
   input: Pick<UserHeaderInput, 'locale' | 'onOpenFollowers' | 'onOpenFollowing'>,
 ): readonly Stat[] {
-  const { posts, followers, following } = counts;
+  const { followers, following } = counts;
   const statOf = (
     id: string,
     value: number,
@@ -50,13 +50,6 @@ export function presentUserStats(
     ...(onPress === null ? {} : { onPress }),
   });
   return [
-    statOf(
-      'posts',
-      posts,
-      t('profile:stats.postsWord', { count: posts }),
-      t('profile:stats.posts', { count: posts }),
-      null,
-    ),
     statOf(
       'followers',
       followers,
@@ -76,7 +69,8 @@ export function presentUserStats(
 
 /**
  * C-ProfileHeader's props for an account (SCR-u-handle, SCR-profile): the avatar or the initials,
- * the name, the handle, the bio, the link by its domain, and the three figures. The followers and following counts open their lists where the view-model offers them.
+ * the name, the handle, the bio, the link by its domain, and the two figures, which open their lists where the view-model
+ * offers them.
  * With a notice, nothing of the account is handed over but who it is: no bio, no link, no count.
  * Issues and location are never part of it (INV-18).
  */

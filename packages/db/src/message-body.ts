@@ -13,6 +13,7 @@ import type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
+import { unmadeLegalHoldTargets } from './legal-hold-made.ts';
 import { readInPages } from './sql/read-in-pages.ts';
 
 // L-message-body: the only code that reads or writes messages.body, conversations.last_preview and
@@ -140,6 +141,9 @@ function messageRowOf(row: MaskedDbRow): MessageRow {
   };
 }
 
+/** Every object of `messages m` with its attachment `a`, for whoever deletes them. */
+const OBJECT_KEYS = sql`array_remove(array[m.media_key, m.media->>'thumb_key', a.thumb_key, a.poster_key], null)`;
+
 async function countOf(db: Db | Tx, statement: SQL): Promise<number> {
   const rows = await db.execute<{ n: number }>(
     sql`with changed as (${statement}) select count(*)::int as n from changed`,
@@ -192,19 +196,19 @@ export async function insertMessage(
   return { inserted: true };
 }
 
-/** Worker: a processing photo becomes sent; stores media; moves last_* when newer. False when the row is not processing or is removed. */
+/** Worker: a processing photo becomes sent; stores media, null for a message whose attachment row holds it; moves last_* when newer. False when the row is not processing or is removed. */
 export async function markMessageDelivered(
   tx: Tx,
   messageId: string,
-  media: MessageMediaJson,
+  media: MessageMediaJson | null,
 ): Promise<{ delivered: boolean }> {
-  const parsed = MessageMediaJsonSchema.parse(media);
+  const stored = media === null ? null : JSON.stringify(MessageMediaJsonSchema.parse(media));
   const rows = await tx.execute<{
     conversation_id: string;
     sender_id: string;
     created_at: PgInstant;
   }>(
-    sql`update messages set status = 'sent', media = ${JSON.stringify(parsed)}::jsonb
+    sql`update messages set status = 'sent', media = ${stored}::jsonb
         where id = ${messageId}::uuid and status = 'processing' and deleted_at is null
         returning conversation_id, sender_id, created_at`,
     'objects',
@@ -234,10 +238,18 @@ export async function markMessageBlocked(tx: Tx, messageId: string): Promise<{ c
   return { changed: rows.length > 0 };
 }
 
-/** E-MSG-06 and the admin removal: sets deleted_at; clears last_preview when it is the conversation's last message. */
-export async function removeMessage(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
+/**
+ * E-MSG-06, the admin removal and a restore: sets deleted_at, to `at` when it was removed before; clears
+ * last_preview when it is the conversation's last message.
+ */
+export async function removeMessage(
+  tx: Tx,
+  messageId: string,
+  at?: Date,
+): Promise<{ changed: boolean }> {
+  const removedAt = at === undefined ? sql`now()` : sql`${at.toISOString()}::timestamptz`;
   const rows = await tx.execute<{ conversation_id: string }>(
-    sql`update messages set deleted_at = now()
+    sql`update messages set deleted_at = ${removedAt}
         where id = ${messageId}::uuid and deleted_at is null
         returning conversation_id`,
     'objects',
@@ -434,7 +446,17 @@ type ContextDbRow = {
   created_at: PgInstant;
 };
 
-/** L-report-context: writes reports.context for a message or conversation report already inserted in this transaction. The anchor must be a sent or hidden message created after the reporter's cleared_at; otherwise it throws. */
+/** What a report names went while the report waited for it. */
+export class ReportTargetGoneError extends Error {
+  override readonly name = 'ReportTargetGoneError';
+}
+
+/**
+ * L-report-context: writes reports.context for a message or conversation report already inserted in this
+ * transaction. The anchor must be a sent or hidden message created after the reporter's cleared_at;
+ * otherwise it throws. It holds the row of the conversation, so whoever clears a text meanwhile waits
+ * and then finds the report.
+ */
 export async function attachReportContext(
   tx: Tx,
   args: {
@@ -445,6 +467,10 @@ export async function attachReportContext(
     kind: 'message' | 'conversation';
   },
 ): Promise<void> {
+  // Until the report is stored nothing it needs is cleared. index: conversations_pkey
+  await tx.execute<never>(
+    sql`select 1 from conversations where id = ${args.conversationId}::uuid for no key update`,
+  );
   const members = await tx.execute<{ cleared_at: PgInstant | null }>(
     sql`select cleared_at from conversation_members
         where conversation_id = ${args.conversationId}::uuid and user_id = ${args.reporterId}::uuid`,
@@ -452,7 +478,7 @@ export async function attachReportContext(
   );
   const member = members[0];
   if (member === undefined) {
-    throw new Error('reporter is not a member');
+    throw new ReportTargetGoneError('reporter is not a member');
   }
   // Removed messages keep their stored body here (reports keep removed bodies).
   const eligible = sql`m.conversation_id = ${args.conversationId}::uuid
@@ -467,7 +493,7 @@ export async function attachReportContext(
   );
   const anchor = anchors[0];
   if (anchor === undefined) {
-    throw new Error('report anchor is not eligible');
+    throw new ReportTargetGoneError('report anchor is not eligible');
   }
   const beforeLimit = args.kind === 'message' ? REPORT_CONTEXT_BEFORE : CONVERSATION_REPORT_CONTEXT;
   // index: messages_thread
@@ -537,6 +563,8 @@ export type ExportMessage = {
   fromUser: boolean;
   body: string | null;
   hasPhoto: boolean;
+  /** A video or a file; the name of a file only where this person sent it. */
+  attachment: { kind: 'video' | 'file'; name: string | null } | null;
   sharedType: MessageRow['sharedType'];
   sharedId: string | null;
   createdAt: string;
@@ -551,7 +579,7 @@ export async function selectExportMessages(
   userId: string,
   onPage: (messages: ExportMessage[], tx: Tx) => Promise<void>,
 ): Promise<void> {
-  // index: conversation_members_user, messages_thread
+  // index: conversation_members_user, messages_thread, chat_attachments_message_id_key
   await readInPages<{
     conversation_id: string;
     other_handle: string | null;
@@ -559,6 +587,8 @@ export async function selectExportMessages(
     from_user: boolean;
     body: string | null;
     has_photo: boolean;
+    attachment_kind: 'video' | 'file' | null;
+    attachment_name: string | null;
     shared_type: SharedTypeValue | null;
     shared_id: string | null;
     created_at: PgInstant;
@@ -567,12 +597,14 @@ export async function selectExportMessages(
     sql`select cm.conversation_id, ou.handle as other_handle, m.id,
           m.sender_id = ${userId}::uuid as from_user,
           case when m.deleted_at is null then m.body end as body,
-          m.media_key is not null as has_photo,
+          m.media_key is not null and a.id is null as has_photo, a.kind as attachment_kind,
+          case when m.sender_id = ${userId}::uuid then a.name end as attachment_name,
           m.shared_type, m.shared_id, m.created_at
         from conversation_members cm
         join conversations c on c.id = cm.conversation_id
         join users ou on ou.id = case when c.user_a = ${userId}::uuid then c.user_b else c.user_a end
         join messages m on m.conversation_id = cm.conversation_id
+        left join chat_attachments a on a.message_id = m.id
         where cm.user_id = ${userId}::uuid
           and ou.status <> 'deleting'
           and m.deleted_at is null
@@ -589,6 +621,10 @@ export async function selectExportMessages(
           fromUser: row.from_user,
           body: row.body,
           hasPhoto: row.has_photo,
+          attachment:
+            row.attachment_kind === null
+              ? null
+              : { kind: row.attachment_kind, name: row.attachment_name },
           sharedType: row.shared_type,
           sharedId: row.shared_id,
           createdAt: toDate(row.created_at).toISOString(),
@@ -596,6 +632,40 @@ export async function selectExportMessages(
         tx,
       );
     },
+  );
+}
+
+/** SQL: no legal hold needs message `m`: none that stands, and none asked for of which no copy is made. */
+const NO_HOLD = sql`(not exists (
+    select 1 from legal_holds h
+    where h.status = 'active' and h.target_type = 'message' and h.target_id = m.id)
+  and not exists (
+    select 1 from (${unmadeLegalHoldTargets()}) asked where asked.id = m.id::text))`;
+
+/** SQL: message `m` was removed before `removedBefore`, and no report or legal hold needs its content. */
+function purgeable(removedBefore: Date): SQL {
+  // The first test must imply the predicate of the index messages_purge.
+  return sql`m.deleted_at is not null
+    and m.deleted_at < ${instantParam(removedBefore)}
+    and not exists (
+      select 1 from messages rm
+      join reports r on r.target_type in ('message', 'conversation') and r.target_id = rm.id
+      where rm.conversation_id = m.conversation_id
+        and (r.status = 'open'
+             or r.decided_at > now() - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))
+    and ${NO_HOLD}`;
+}
+
+/**
+ * Holds the conversations of these messages, in id order. Who stores a report or asks for a legal hold
+ * takes the same lock first, so what is asked in a statement after this one is still true when it writes.
+ */
+async function lockConversationsOf(tx: Tx, messageIds: readonly string[]): Promise<void> {
+  // index: messages_pkey, conversations_pkey
+  await tx.execute<never>(
+    sql`select 1 from conversations
+        where id in (select conversation_id from messages where id = any(${idArray(messageIds)}))
+        order by id for no key update`,
   );
 }
 
@@ -607,50 +677,107 @@ export async function selectPurgeableRemovedMessages(
   // The predicate leaves out `media is not null`: it must imply the index predicate, and media is
   // never set without media_key.
   // index: messages_purge
-  const rows = await db.execute<{ id: string; media_key: string | null; thumb_key: string | null }>(
-    sql`select m.id, m.media_key, m.media->>'thumb_key' as thumb_key
-        from messages m
-        where m.deleted_at is not null
-          and m.deleted_at < ${instantParam(args.removedBefore)}
-          and (m.body is not null or m.media_key is not null)
-          and not exists (
-            select 1 from messages rm
-            join reports r on r.target_type in ('message', 'conversation') and r.target_id = rm.id
-            where rm.conversation_id = m.conversation_id
-              and (r.status = 'open'
-                   or r.decided_at > now() - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))
+  const rows = await db.execute<{ id: string; keys: string[] }>(
+    sql`select m.id, ${OBJECT_KEYS} as keys
+        from messages m left join chat_attachments a on a.message_id = m.id
+        where (m.body is not null or m.media_key is not null)
+          and ${purgeable(args.removedBefore)}
         order by m.deleted_at
         limit ${args.limit}`,
     'objects',
   );
-  return rows.map((row) => ({
-    id: row.id,
-    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
-  }));
+  return rows.map((row) => ({ id: row.id, objectKeys: row.keys }));
 }
 
-/** Then, after the objects are deleted: body, media_key and media set to null. */
-export async function clearRemovedMessageContent(tx: Tx, ids: readonly string[]): Promise<number> {
+/** Of these messages those whose content may still go, asked right before their objects do. */
+export async function selectStillPurgeableRemoved(
+  db: Db,
+  args: { removedBefore: Date; ids: readonly string[] },
+): Promise<Set<string>> {
+  // index: messages_pkey
+  const rows = await db.execute<{ id: string }>(
+    sql`select m.id from messages m
+        where m.id = any(${idArray(args.ids)}) and ${purgeable(args.removedBefore)}`,
+    'objects',
+  );
+  return new Set(rows.map(({ id }) => id));
+}
+
+/**
+ * Then, after the objects are deleted: body, media_key and media set to null, and what it carried goes,
+ * but of a message that a report or a legal hold has come to keep since it was read. Returns how many
+ * were cleared.
+ */
+export async function clearRemovedMessageContent(
+  tx: Tx,
+  args: { removedBefore: Date; ids: readonly string[] },
+): Promise<number> {
+  if (args.ids.length === 0) {
+    return 0;
+  }
+  await lockConversationsOf(tx, args.ids);
+  // index: messages_pkey
+  const cleared = await tx.execute<{ id: string }>(
+    sql`update messages m set body = null, media_key = null, media = null
+        where m.id = any(${idArray(args.ids)}) and ${purgeable(args.removedBefore)}
+        returning m.id`,
+    'objects',
+  );
+  // index: chat_attachments_message_id_key
+  await tx.execute<never>(
+    sql`delete from chat_attachments
+        where message_id = any(${idArray(cleared.map(({ id }) => id))})`,
+  );
+  return cleared.length;
+}
+
+/**
+ * J-cleanup.retention: the rows, with the name of a file, of refused attachments whose message was
+ * removed before `removedBefore` and holds nothing any more, so that the rule above does not find it.
+ * A legal hold keeps one; nobody but its sender saw it, so no report does.
+ */
+export async function clearRefusedAttachments(
+  tx: Tx,
+  args: { removedBefore: Date; limit: number },
+): Promise<number> {
+  const due = sql`a.state = 'blocked' and a.object_deleted_at is not null
+    and m.deleted_at < ${instantParam(args.removedBefore)}
+    and m.body is null and m.media_key is null
+    and ${NO_HOLD}`;
+  // Read once a night over what was refused. index: messages_pkey, legal_holds_target
+  const rows = await tx.execute<{ id: string }>(
+    sql`select m.id from chat_attachments a join messages m on m.id = a.message_id
+        where ${due}
+        limit ${args.limit}`,
+    'objects',
+  );
+  const ids = rows.map(({ id }) => id);
   if (ids.length === 0) {
     return 0;
   }
+  await lockConversationsOf(tx, ids);
+  // index: chat_attachments_message_id_key, messages_pkey, legal_holds_target
   return countOf(
     tx,
-    sql`update messages set body = null, media_key = null, media = null
-        where id = any(${idArray(ids)}) and deleted_at is not null
+    sql`delete from chat_attachments a using messages m
+        where m.id = a.message_id and m.id = any(${idArray(ids)}) and ${due}
         returning 1`,
   );
 }
 
-/** J-cleanup.retention rule H8: after the objects of blocked photos are deleted, media_key and media set to null on those rows. */
+/**
+ * J-cleanup.retention rule H8: after the objects of blocked photos are deleted, media_key and media set
+ * to null on those rows, but of one that a legal hold has come to keep since they were read.
+ */
 export async function clearBlockedMessageMedia(tx: Tx, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) {
     return 0;
   }
+  await lockConversationsOf(tx, ids);
   return countOf(
     tx,
-    sql`update messages set media_key = null, media = null
-        where id = any(${idArray(ids)}) and status = 'blocked'
+    sql`update messages m set media_key = null, media = null
+        where m.id = any(${idArray(ids)}) and m.status = 'blocked' and ${NO_HOLD}
         returning 1`,
   );
 }
@@ -715,10 +842,10 @@ export async function selectReportedMessages(
     reported: boolean;
     id: string;
     conversation_id: string;
-    media_key: string | null;
-    thumb_key: string | null;
+    keys: string[];
   }>(
-    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id, m.media_key, m.media->>'thumb_key' as thumb_key
+    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id,
+               ${OBJECT_KEYS} as keys
         from (
           select r.id as report_id, r.reason, r.context, t.id as target_id, t.conversation_id
           from conversation_members cm
@@ -733,6 +860,7 @@ export async function selectReportedMessages(
             or (m.media_key is not null and m.status in ('sent', 'hidden')
                 and o.context -> 'messages'
                   @> jsonb_build_array(jsonb_build_object('id', m.id::text))))
+        left join chat_attachments a on a.message_id = m.id
         order by o.report_id, m.id`,
     'objects',
   );
@@ -742,8 +870,21 @@ export async function selectReportedMessages(
     reported: row.reported,
     id: row.id,
     conversationId: row.conversation_id,
-    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
+    objectKeys: row.keys,
   }));
+}
+
+/**
+ * J-account.delete, before it asks for the last time what is still needed: holds every conversation the
+ * user is in, so that a report on one is stored by then or finds it gone.
+ */
+export async function lockConversationsWith(tx: Tx, userId: string): Promise<void> {
+  // index: conversations_user_a, conversations_user_b, conversations_pkey
+  await tx.execute<never>(
+    sql`select 1 from conversations
+        where user_a = ${userId}::uuid or user_b = ${userId}::uuid
+        order by id for no key update`,
+  );
 }
 
 /** J-account.delete: in each held conversation, every message but the held ones is deleted, and the last_* columns with the preview are cleared. */
@@ -804,19 +945,32 @@ export async function reassignConversations(
   );
 }
 
-/** J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after decided_at. */
+/**
+ * J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after
+ * decided_at. Of a report of child abuse on a whole chat the ids of the messages stay as long as the
+ * report does: they say which files it showed (shownByRoomReport), and nothing of what was in them.
+ */
 export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date }): Promise<number> {
+  const due = sql`decided_at is not null
+    and decided_at < ${instantParam(args.decidedBefore)}
+    and context_cleared_at is null`;
+  // Asked of the row itself too: one that was opened again meanwhile keeps its copy.
   // At most 10,000 rows per call; the job calls it until it returns 0.
   // index: reports_decided
   return countOf(
     tx,
-    sql`update reports set context = null, context_cleared_at = now()
+    sql`update reports
+        set context = case when target_type = 'room' and reason = 'child_safety' and context is not null
+              then jsonb_build_object('messages', coalesce(
+                (select jsonb_agg(jsonb_build_object('id', message -> 'id') order by place)
+                 from jsonb_array_elements(context -> 'messages')
+                   with ordinality as copied (message, place)), '[]'::jsonb)) end,
+            context_cleared_at = now()
         where id in (
           select id from reports
-          where decided_at is not null
-            and decided_at < ${instantParam(args.decidedBefore)}
-            and context_cleared_at is null
+          where ${due}
           limit 10000)
+          and ${due}
         returning 1`,
   );
 }

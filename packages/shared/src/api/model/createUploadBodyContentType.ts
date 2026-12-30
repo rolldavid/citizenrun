@@ -12,4 +12,13 @@ export const CreateUploadBodyContentType = {
   'video/mp4': 'video/mp4',
   'video/quicktime': 'video/quicktime',
   'video/webm': 'video/webm',
+  'application/pdf': 'application/pdf',
+  'text/plain': 'text/plain',
+  'text/csv': 'text/csv',
+  'application/vndopenxmlformats-officedocumentwordprocessingmldocument':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vndopenxmlformats-officedocumentspreadsheetmlsheet':
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vndopenxmlformats-officedocumentpresentationmlpresentation':
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 } as const;

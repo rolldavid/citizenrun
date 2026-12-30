@@ -19,13 +19,7 @@ import {
   fixturePositionTemplate,
 } from '@/lib/view-models/__fixtures__/civic';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
-import {
-  FIXTURE_AMES_ID,
-  fixtureBlockFlow,
-  fixtureItemMenu,
-  fixtureReportFlow,
-  fixtureShareMenu,
-} from '@/lib/view-models/__fixtures__/social';
+import { FIXTURE_AMES_ID, fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 
@@ -188,9 +182,6 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     support: supportLinksOf(person),
     share: noop,
     shareMenu: fixtureShareMenu(),
-    menu: fixtureItemMenu({ onShare: noop, onReport: noop }),
-    report: fixtureReportFlow(),
-    block: fixtureBlockFlow(),
     messageHref: null,
     onAskToMessage: null,
     publicPage: null,
@@ -350,6 +341,12 @@ export const personLongName: PersonViewModel = ready(longNameData);
 // The same page as personLongName; its capture draws the text 30% larger.
 export const personTextScale: PersonViewModel = ready(longNameData);
 
+// Someone of whom only the name, the office and the party are on file, as a reader finds them.
+export const personLittleKnown: PersonViewModel = ready({
+  ...dataOf({ ...CAROL_WYNN, website: null, seats: [{ ...TREASURER_SEAT, since: null }] }, true),
+  onToggleFollow: noop,
+});
+
 // personOfficeholder with every name, place, link and count at its longest.
 export const personLongText: PersonViewModel = ready(
   dataOf(
@@ -371,11 +368,6 @@ export const personLongText: PersonViewModel = ready(
   ),
 );
 
-export const personReportSheet: PersonViewModel = ready({
-  ...personReadyData,
-  report: fixtureReportFlow({ target: { type: 'person', id: CAROL_WYNN.id } }),
-});
-
 export const personShareMenu: PersonViewModel = ready({
   ...personReadyData,
   shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }),
@@ -384,7 +376,7 @@ export const personShareMenu: PersonViewModel = ready({
 // The Message slot of the actions, which a claimed profile fills; no live page reaches it yet.
 export const personMessage: PersonViewModel = ready({
   ...personReadyData,
-  messageHref: `/messages/to-${FIXTURE_AMES_ID}`,
+  messageHref: `/chats/dm/to-${FIXTURE_AMES_ID}`,
 });
 
 const seatMap: DistrictMapModel = {
@@ -799,7 +791,7 @@ const claimedData: PersonReadyData = {
   onToggleFollow: noop,
   help: { offered: false, sending: false, errorCode: null, onToggle: noop },
   soliciting: true,
-  messageHref: `/messages/to-${DANA_USER_ID}`,
+  messageHref: `/chats/dm/to-${DANA_USER_ID}`,
 };
 
 const OWNER_BASE: PersonOwner = {

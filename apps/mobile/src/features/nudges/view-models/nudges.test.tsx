@@ -5,6 +5,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Navigation from '@/lib/navigation';
+import { noteAsked } from '@/lib/one-question';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { setViewerPresence } from '@/lib/viewer';
 import { storage } from '@/platform/storage';
@@ -179,7 +180,7 @@ afterEach(async () => {
 describe('TEST-nudges', () => {
   it('one inline nudge per screen', () => {
     closeBarNow();
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(
       <>
         <NudgeProbe slot="messages_inbox" />
@@ -242,9 +243,47 @@ describe('TEST-nudges', () => {
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
+  it('one question a visit: no other nudge on another page, whoever asked first', () => {
+    closeBarNow();
+    setRoute('/chats');
+    const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    expect(shown('messages_inbox')).toBe(true);
+    first.unmount();
+    setRoute('/activity');
+    const second = renderWithProviders(<NudgeProbe slot="activity_empty" />);
+    expect(shown('activity_empty')).toBe(false);
+    second.unmount();
+
+    resetNudgeVisitForTests();
+    noteAsked();
+    renderWithProviders(<NudgeProbe slot="activity_empty" />);
+    expect(shown('activity_empty')).toBe(false);
+    advance(2_000);
+    expect(allEvents()).toEqual([]);
+  });
+
+  it('the run plan keeps its line whatever was asked before, and takes no other question away', () => {
+    closeBarNow();
+    noteAsked();
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
+    const late = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
+    late.unmount();
+
+    resetNudgeVisitForTests();
+    requestNudge('after_run', '/office/x/run');
+    const plan = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
+    plan.unmount();
+    setRoute('/chats');
+    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    expect(shown('messages_inbox')).toBe(true);
+  });
+
   it('dismissed stays quiet 30 days', () => {
     closeBarNow();
-    setRoute('/messages');
+    setRoute('/chats');
     const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     expect(shown('messages_inbox')).toBe(true);
 
@@ -320,7 +359,7 @@ describe('TEST-nudges', () => {
     }
     run.unmount();
 
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     act(() => {
       nudges.get('messages_inbox')?.onDismiss();
@@ -367,7 +406,7 @@ describe('TEST-nudges', () => {
 
   it('nothing offers the app on the web while no store has it', () => {
     linksFake.appOffered = false;
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(
       <>
         <BarProbe />
@@ -389,12 +428,10 @@ describe('TEST-nudges', () => {
     closeBarNow();
     requestNudge('after_run', '/office/x/run');
     requestNudge('after_follow_office', '/office/x');
-    requestNudge('after_post', '/create');
     const slots: readonly [InlineNudgeId, string][] = [
       ['after_run', '/office/x/run'],
       ['after_follow_office', '/office/x'],
-      ['messages_inbox', '/messages'],
-      ['after_post', '/'],
+      ['messages_inbox', '/chats'],
       ['activity_empty', '/activity'],
     ];
     for (const [slot, pathname] of slots) {

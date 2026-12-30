@@ -59,7 +59,7 @@ describe('ReportInputSchema', () => {
     expect(ReportInputSchema.safeParse({ ...REPORT, targetId: 'x' }).success).toBe(false);
   });
 
-  it('message and conversation targets parse', () => {
+  it('targets of messages, conversations and rooms parse', () => {
     expect(REPORT_INPUT_TARGET_TYPES).toEqual([
       'post',
       'comment',
@@ -69,8 +69,10 @@ describe('ReportInputSchema', () => {
       'person',
       'declaration',
       'candidacy',
+      'room_message',
+      'room',
     ]);
-    for (const targetType of ['message', 'conversation'] as const) {
+    for (const targetType of ['message', 'conversation', 'room_message', 'room'] as const) {
       const body = { targetType, targetId: TARGET_ID, reason: 'harassment' } as const;
       expect(ReportInputSchema.parse(body)).toEqual(body);
     }

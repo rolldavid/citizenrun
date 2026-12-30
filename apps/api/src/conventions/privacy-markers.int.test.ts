@@ -1,10 +1,15 @@
 import {
   bookmarks,
   declarations,
+  enterDiscussion,
   issues,
   notifications,
   offices,
   pushTokens,
+  roomMembers,
+  roomMessages,
+  roomSeats,
+  rooms,
   userDistricts,
   users,
 } from '@citizenrun/db';
@@ -34,6 +39,7 @@ import {
   setUserIssues,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import { randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -168,6 +174,27 @@ function explicitParameters(
     getConversation: [{ path: { id: target.conversationId }, query: {} }],
     listMessages: [{ path: { id: target.conversationId }, query: {} }],
     lookupConversation: [{ path: { userId: target.userId }, query: {} }],
+    // The discussion of the office A saved, which A is in, and A's own group.
+    getDiscussion: [{ path: { kind: 'office', id: target.officeId }, query: {} }],
+    getRoom: [
+      { path: { id: target.discussionId }, query: {} },
+      { path: { id: target.groupId }, query: {} },
+    ],
+    // What is written in them and who is in the group; B is in neither.
+    ...Object.fromEntries(
+      ['listRoomMessages', 'listGroupMembers', 'listSentInvitations'].map((operation) => [
+        operation,
+        [target.discussionId, target.groupId].map((id) => ({ path: { id }, query: {} })),
+      ]),
+    ),
+    listRoomChanges: [target.discussionId, target.groupId].map((id) => ({
+      path: { id },
+      query: { after: '0' },
+    })),
+    // B's own chats and invitations.
+    listChats: [{ query: {} }],
+    getChatsUnread: [{ query: {} }],
+    listInvitations: [{ query: {} }],
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
     // B's own suggestions, the right column's three and the longest list.
@@ -302,6 +329,8 @@ type Target = {
   publicOfficeSlug: string;
   feedToken: string;
   conversationId: string;
+  discussionId: string;
+  groupId: string;
 };
 
 /** Target user A, with the marker in every private column of an account. */
@@ -456,6 +485,36 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
   const conversation = await insertConversation(db, { users: [user.id, partner.id] });
   const message = await insertMessage(db, { conversationId: conversation.id, senderId: user.id });
   expect(message.body).toContain(value);
+  // A's chats: in the discussion of the office, with a message, and in a group with A's own name.
+  const now = testApp.deps.clock.now();
+  const entered = await db.transaction((tx) =>
+    enterDiscussion(tx, {
+      subject: { kind: 'office', id: office.id },
+      userIds: [user.id],
+      source: 'discuss',
+      joinsOpen: true,
+      now,
+    }),
+  );
+  const discussionId = entered?.get(user.id)?.roomId ?? '';
+  const groupId = newId();
+  await db.insert(rooms).values({ id: groupId, kind: 'group', name: value });
+  await db.insert(roomSeats).values({ roomId: groupId, memberLimit: 256, activeCount: 1 });
+  await db
+    .insert(roomMembers)
+    .values({ roomId: groupId, userId: user.id, role: 'owner', entry: 'created' });
+  await db.insert(roomMessages).values({
+    id: newId(),
+    roomId: discussionId,
+    position: 1,
+    revision: 1,
+    sentRevision: 1,
+    senderId: user.id,
+    sendKey: newId(),
+    body: value,
+    status: 'sent',
+    postedAt: now,
+  });
   return {
     userId: user.id,
     handle: user.handle ?? '',
@@ -475,6 +534,8 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     publicOfficeSlug: publicOffice.slug,
     feedToken,
     conversationId: conversation.id,
+    discussionId,
+    groupId,
   };
 }
 

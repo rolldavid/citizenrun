@@ -60,6 +60,7 @@ export const notifyPushReceipts: JobDefinition<'notify.push-receipts'> = {
             break;
           case 'MessageTooBig':
           case 'MessageRateExceeded':
+          case 'OtherProject':
           case 'other':
             ctx.log.warn('push.receipt_error', { errorCode: receipt.code });
             break;

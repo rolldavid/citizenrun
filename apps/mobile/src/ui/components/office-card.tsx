@@ -1,4 +1,5 @@
 import type { JSX, ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -8,14 +9,19 @@ import { ActionRow } from './action-row';
 import type { ActionRowProps } from './action-row';
 import { CardShell } from './card-shell';
 import { DeadlineLine } from './deadline-line';
+import { LinkifiedText } from './linkified-text';
 import { Meter } from './meter';
 import type { MeterProps } from './meter';
 import { OfficeTile } from './office-tile';
-import { NOTE_LINES, PostCaption } from './post-card';
 import type { RepostHeaderProps } from './repost-header';
 import { SourceLink } from './source-link';
 import type { SourceLinkProps } from './source-link';
 import { Text } from './text';
+
+/** A handle as it is written. */
+const AT = '@';
+/** The lines a sharer's note shows before the word that draws the rest (PC6A-33). */
+const NOTE_LINES = 3;
 
 export type OfficeCardProps = {
   /**
@@ -53,7 +59,7 @@ export type OfficeCardProps = {
   source: Omit<SourceLinkProps, 'testID'>;
   /** The line over a shared office, above the header. */
   repost?: RepostHeaderProps | null;
-  /** A single sharer's note, drawn as the first meta row in the form of a post's caption. */
+  /** A single sharer's note, drawn as the first meta row as a caption: the handle, then the words. */
   note?: { handle: string; text: string } | null;
   onOpenMenu: (() => void) | null;
   itemKey: string;
@@ -176,11 +182,11 @@ export function OfficeMeta({
 }
 
 /**
- * C-OfficeCard: an office in the feed, in a sheet or under a share. One C-CardShell with the
+ * C-OfficeCard: an office with its canvas, in a sheet or under a share. One C-CardShell with the
  * office's canvas, the office action row and the office's meta rows. The header says why the office
  * is shown and never names it: the canvas does, whether it is the office's own card or a poster. A
  * shared office has its one line above the header, and a single sharer's note is the first meta
- * row, drawn as a post's caption is: three lines, then the word that draws the rest.
+ * row: three lines, then the word that draws the rest.
  */
 export function OfficeCard({
   header,
@@ -201,6 +207,7 @@ export function OfficeCard({
   itemKey,
   testID,
 }: OfficeCardProps): JSX.Element {
+  const { t } = useTranslation('common');
   const secondLine = secondLineOf(header);
   return (
     <CardShell
@@ -223,10 +230,12 @@ export function OfficeCard({
       meta={
         <>
           {note === undefined || note === null ? null : (
-            <PostCaption
-              handle={note.handle}
+            <LinkifiedText
+              role="body"
+              prefix={<Text role="bodyStrong">{AT + note.handle}</Text>}
               text={note.text}
-              lines={NOTE_LINES}
+              numberOfLines={NOTE_LINES}
+              moreLabel={t('ui.post.more')}
               resetKey={itemKey}
               testID={`${testID}-note`}
             />

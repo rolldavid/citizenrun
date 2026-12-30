@@ -44,12 +44,10 @@ const LOADED: PagedQueryFacts = {
 };
 
 describe('the own profile builder', () => {
-  it('opens Running for a runner and Posts otherwise', () => {
-    expect(OWN_PROFILE_TABS).toEqual(['posts', 'running', 'bookmarks']);
-    expect(defaultTab(['running', 'bookmarks'], true)).toBe('running');
-    expect(defaultTab(['running', 'bookmarks'], false)).toBe('running');
-    expect(defaultTab(['posts', 'running', 'bookmarks'], false)).toBe('posts');
-    expect(defaultTab(['posts', 'running', 'bookmarks'], true)).toBe('running');
+  it('opens Running for a runner and Bookmarks otherwise', () => {
+    expect(OWN_PROFILE_TABS).toEqual(['running', 'bookmarks']);
+    expect(defaultTab(true)).toBe('running');
+    expect(defaultTab(false)).toBe('bookmarks');
   });
 
   it('a running entry opens its run plan', () => {
@@ -119,11 +117,11 @@ describe('supporters', () => {
   });
 
   it('supportersFor opens the existing conversation', () => {
-    expect(supportersFor(page([offer(ANN, 'c9')]), true)?.[0]?.messageHref).toBe('/messages/c9');
+    expect(supportersFor(page([offer(ANN, 'c9')]), true)?.[0]?.messageHref).toBe('/chats/dm/c9');
   });
 
   it('supportersFor starts a new pair without a conversation', () => {
-    expect(supportersFor(page([offer(ANN, null)]), true)?.[0]?.messageHref).toBe('/messages/to-u1');
+    expect(supportersFor(page([offer(ANN, null)]), true)?.[0]?.messageHref).toBe('/chats/dm/to-u1');
   });
 
   it('supportersFor gives no message link while messaging is off', () => {
@@ -134,8 +132,8 @@ describe('supporters', () => {
   it('supporterRecipients lists only new pairs', () => {
     const u2 = fixtureUser({ id: 'u2', handle: 'test_bo' });
     const rows = [
-      { offer: offer(ANN, 'c9'), profileHref: '/u/test_ann', messageHref: '/messages/c9' },
-      { offer: offer(u2, null), profileHref: '/u/test_bo', messageHref: '/messages/to-u2' },
+      { offer: offer(ANN, 'c9'), profileHref: '/u/test_ann', messageHref: '/chats/dm/c9' },
+      { offer: offer(u2, null), profileHref: '/u/test_bo', messageHref: '/chats/dm/to-u2' },
       { offer: offer(CAROL_OWNER, null), profileHref: '/c/carol-wynn', messageHref: null },
     ];
     expect(supporterRecipients(rows)).toEqual([u2]);

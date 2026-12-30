@@ -1154,6 +1154,7 @@ const ZIP_PLACE: ZipPlace = {
 
 const VISITOR: ExploreVisitor = {
   zip: { status: 'none', code: null, place: null, onSubmit: () => true, onClear: noop },
+  near: { isBusy: false, onPress: noop },
   reachedLimit: false,
   signUpHref: '/sign-in?next=%2Fexplore',
 };

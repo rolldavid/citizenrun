@@ -13,12 +13,15 @@ import {
   plainIdentity,
   postMedia,
   posts,
+  readHeldAttachment,
   readMessageForLegalHold,
+  readRoomMessageForLegalHold,
   recordSystemAdminAction,
   removeMessage,
   slidesOf,
   uploads,
   users,
+  takeAwayRoomMessage,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { VIDEO_MAX_BYTES_WEB, assertNever } from '@citizenrun/shared';
@@ -48,16 +51,30 @@ const DAY_MS = 86_400_000;
 export type HoldTarget = { type: 'post' | 'post_media' | 'comment' | 'user'; id: string };
 
 /** Every target a hold row records. */
-export type HoldItem = HoldTarget | { type: 'message'; id: string };
+export type HoldItem =
+  HoldTarget | { type: 'message'; id: string } | { type: 'room_message'; id: string };
 
 /** The held message as step 2 read it, unmasked and before its removal (D-281). */
-export type HeldMessage = NonNullable<Awaited<ReturnType<typeof readMessageForLegalHold>>>;
+export type HeldMessage = Pick<
+  NonNullable<Awaited<ReturnType<typeof readMessageForLegalHold>>>,
+  'body' | 'uploadId'
+> & {
+  /** Every object the message may have, whether it was ever written or not. */
+  objectKeys: string[];
+  /** The name of a file it carries. */
+  fileName: string | null;
+};
 
-/** What step 2 found: the hold's user, and the post or comment it moved to `removed`, if any. */
+/**
+ * What step 2 found: the hold's user, and the post or comment it moved to `removed`, or the direct
+ * message or message of a room it took away, if any.
+ */
 export type HoldRemoval = {
   userId: string | null;
   removedPostId: string | null;
   removedCommentId: string | null;
+  removedMessageId: string | null;
+  removedRoomMessageId: string | null;
 };
 
 /** `legal_holds.user_snapshot` (02 section 4.3, D-281). */
@@ -74,7 +91,7 @@ export type LegalHoldSnapshot = {
   }[];
   content:
     | { caption: string | null; slides: unknown[] }
-    | { body: string | null }
+    | { body: string | null; file_name?: string }
     | { bio: string | null }
     | null;
 };
@@ -88,7 +105,13 @@ export class HoldCopyMismatchError extends Error {
   }
 }
 
-const NOTHING_REMOVED: HoldRemoval = { userId: null, removedPostId: null, removedCommentId: null };
+const NOTHING_REMOVED: HoldRemoval = {
+  userId: null,
+  removedPostId: null,
+  removedCommentId: null,
+  removedMessageId: null,
+  removedRoomMessageId: null,
+};
 
 /** `holds/<hold id>/`, the prefix of a hold's objects in the `legal` bucket (L-object-keys). */
 export function holdPrefix(holdId: string): string {
@@ -122,14 +145,14 @@ async function removePost(tx: Tx, postId: string, now: Date): Promise<HoldRemova
     return NOTHING_REMOVED;
   }
   if (post.status === 'removed' || post.status === 'failed') {
-    return { userId: post.author_id, removedPostId: null, removedCommentId: null };
+    return { ...NOTHING_REMOVED, userId: post.author_id };
   }
   await tx.update(posts).set({ status: 'removed', removedAt: now }).where(eq(posts.id, postId));
   // A live repost leaves its original's counters (L-moderation-apply's statement, INV-61).
   if (post.status === 'live' && post.kind === 'repost' && post.repost_of !== null) {
     await applyRepostCounter(tx, postId, -1);
   }
-  return { userId: post.author_id, removedPostId: postId, removedCommentId: null };
+  return { ...NOTHING_REMOVED, userId: post.author_id, removedPostId: postId };
 }
 
 async function removeComment(tx: Tx, commentId: string, now: Date): Promise<HoldRemoval> {
@@ -141,7 +164,7 @@ async function removeComment(tx: Tx, commentId: string, now: Date): Promise<Hold
     return NOTHING_REMOVED;
   }
   if (comment.status === 'removed') {
-    return { userId: comment.author_id, removedPostId: null, removedCommentId: null };
+    return { ...NOTHING_REMOVED, userId: comment.author_id };
   }
   await tx
     .update(comments)
@@ -150,7 +173,7 @@ async function removeComment(tx: Tx, commentId: string, now: Date): Promise<Hold
   if (comment.status === 'live') {
     await moveCommentCounters(tx, commentId, -1);
   }
-  return { userId: comment.author_id, removedPostId: null, removedCommentId: commentId };
+  return { ...NOTHING_REMOVED, userId: comment.author_id, removedCommentId: commentId };
 }
 
 /**
@@ -178,7 +201,7 @@ export async function removeHoldTarget(
       return removeComment(tx, target.id, now);
     case 'user': {
       const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.id, target.id));
-      return { userId: user?.id ?? null, removedPostId: null, removedCommentId: null };
+      return { ...NOTHING_REMOVED, userId: user?.id ?? null };
     }
     default:
       return assertNever(target.type);
@@ -284,14 +307,47 @@ export async function removeHeldMessage(
   if (changed) {
     await emitMessageRemoved(tx, message);
   }
+  const carried = (await readHeldAttachment(tx, { messageId })) ?? { keys: [], name: null };
+  const own = [message.mediaKey, message.media?.thumb_key ?? null];
   return {
-    removal: { userId: message.senderId, removedPostId: null, removedCommentId: null },
-    message,
+    // Also when it was away already: a retry finds what the attempt before it took.
+    removal: { ...NOTHING_REMOVED, userId: message.senderId, removedMessageId: messageId },
+    message: {
+      body: message.body,
+      uploadId: message.uploadId,
+      objectKeys: [...own, ...carried.keys].filter((key) => key !== null),
+      fileName: carried.name,
+    },
+  };
+}
+
+/** Step 2 for a message in a room: read unmasked, then taken away for everybody in the room. */
+export async function removeHeldRoomMessage(
+  tx: Tx,
+  messageId: string,
+  now: Date,
+): Promise<{ removal: HoldRemoval; message: HeldMessage | null }> {
+  const message = await readRoomMessageForLegalHold(tx, messageId);
+  if (message === null) {
+    return { removal: NOTHING_REMOVED, message: null };
+  }
+  const { roomId, senderId, body } = message;
+  await takeAwayRoomMessage(tx, { messageId, roomId, by: 'platform', now });
+  const carried = await readHeldAttachment(tx, { roomMessageId: messageId });
+  return {
+    // Also when it was away already: a retry finds what the attempt before it took.
+    removal: { ...NOTHING_REMOVED, userId: senderId, removedRoomMessageId: messageId },
+    message: {
+      body,
+      uploadId: carried?.uploadId ?? null,
+      objectKeys: carried?.keys ?? [],
+      fileName: carried?.name ?? null,
+    },
   };
 }
 
 /**
- * Step 3 for a message: its photo, the photo's thumbnail and its original while the upload's
+ * Step 3 for a message: its photo, video or file, their pictures, and the original while the upload's
  * object is not yet deleted. A key that neither `media` holds nor an earlier attempt moved into
  * the hold was never written (an unfinished or blocked photo has no derivatives) and is left out.
  */
@@ -307,13 +363,7 @@ export async function collectMessageObjects(
   if (legal === null) {
     throw new Error('legal bucket not configured');
   }
-  const candidates: string[] = [];
-  if (message.mediaKey !== null) {
-    candidates.push(message.mediaKey);
-  }
-  if (message.media !== null) {
-    candidates.push(message.media.thumb_key);
-  }
+  const candidates = [...message.objectKeys];
   const uploadIds: string[] = [];
   if (message.uploadId !== null) {
     const [original] = await ctx.db
@@ -485,7 +535,12 @@ export async function buildMessageSnapshot(
   uploadIds: readonly string[],
   message: HeldMessage | null,
 ): Promise<LegalHoldSnapshot> {
-  return snapshotOf(db, userId, uploadIds, message === null ? null : { body: message.body });
+  if (message === null) {
+    return snapshotOf(db, userId, uploadIds, null);
+  }
+  const { body, fileName } = message;
+  const content = { body, ...(fileName === null ? {} : { file_name: fileName }) };
+  return snapshotOf(db, userId, uploadIds, content);
 }
 
 async function snapshotOf(
@@ -579,6 +634,15 @@ export async function recordHold(
 ): Promise<{ suspendedUserId: string | null }> {
   const { payload, target, removal, now } = input;
   const userId = removal.userId;
+  // The account before anything else, and not against rows that only refer to it: a hold waits for no
+  // message that is being sent. index: users_pkey
+  const [user] =
+    userId === null
+      ? []
+      : await tx.execute<{ status: string }>(
+          sql`select status from users where id = ${userId}::uuid for no key update`,
+          'objects',
+        );
   await tx.insert(legalHolds).values({
     id: payload.holdId,
     reason: payload.reason,
@@ -593,23 +657,17 @@ export async function recordHold(
     createdAt: now,
   });
   let suspended = false;
-  if (userId !== null) {
-    const [user] = await tx.execute<{ status: string }>(
-      sql`select status from users where id = ${userId}::uuid for update`,
-      'objects',
-    );
-    if (user !== undefined && (user.status === 'active' || user.status === 'suspended')) {
-      suspended = user.status === 'active';
-      await tx
-        .update(users)
-        .set({
-          status: 'suspended',
-          suspendedAt: sql`coalesce(${users.suspendedAt}, ${now.toISOString()}::timestamptz)`,
-          suspendedReason: 'legal',
-          ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
-        })
-        .where(eq(users.id, userId));
-    }
+  if (userId !== null && (user?.status === 'active' || user?.status === 'suspended')) {
+    suspended = user.status === 'active';
+    await tx
+      .update(users)
+      .set({
+        status: 'suspended',
+        suspendedAt: sql`coalesce(${users.suspendedAt}, ${now.toISOString()}::timestamptz)`,
+        suspendedReason: 'legal',
+        ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
+      })
+      .where(eq(users.id, userId));
   }
   const adminActionId = await recordSystemAdminAction(tx, {
     adminId: payload.adminId ?? NIL_ADMIN_ID,
@@ -634,6 +692,21 @@ export async function recordHold(
     await enqueue(
       'replay.log',
       { kind: 'comment_removed', targetId: removal.removedCommentId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (removal.removedMessageId !== null) {
+    await enqueue(
+      'replay.log',
+      { kind: 'message_removed', targetId: removal.removedMessageId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (removal.removedRoomMessageId !== null) {
+    const targetId = removal.removedRoomMessageId;
+    await enqueue(
+      'replay.log',
+      { kind: 'room_message_removed', targetId, adminActionId, reason: null },
       { tx },
     );
   }

@@ -1,0 +1,222 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "361786d6-4cee-45c9-9e80-a87048623049",
+  "prevIds": [
+    "e5c9d9a9-d65a-4494-b89c-d97399748820",
+    "af23f257-02f0-40b4-a086-035afcdca9b6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "activity_reads"
+      ],
+      "writes": [
+        "s|tbl|public.activity_reads",
+        "n|tbl|public.activity_reads",
+        "e|tbl|public.activity_reads",
+        "n|rel|public.activity_reads",
+        "n|type|public.activity_reads",
+        "n|rel|public.activity_reads_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "activity_reads"
+      ],
+      "writes": [
+        "s|fk|public.activity_reads.activity_reads_bundle_id_fkey",
+        "n|fk|public.activity_reads.activity_reads_bundle_id_fkey",
+        "e|fk|public.activity_reads.activity_reads_bundle_id_fkey",
+        "n|con|public.activity_reads.activity_reads_bundle_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.activity_reads",
+        "n|sch|public",
+        "n|tbl|public.data_bundles",
+        "n|sch|public",
+        "n|col|public.activity_reads.bundle_id",
+        "n|col|public.data_bundles.id",
+        "e|uniqueness|public.data_bundles.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|ck|public.notifications.notifications_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.type",
+        "e|col|public.notifications.type"
+      ],
+      "sqlHash": "eb45450f3093cb93"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "83a381ab820ea2f4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "activity_reads",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "bundle_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "cursor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "done_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "activity_reads_bundle_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "bundle_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "data_bundles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "activity_reads_pkey",
+        "columns": [
+          "bundle_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "activity_reads",
+        "name": "activity_reads_cursor_check",
+        "value": "\"cursor\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"notifications\",\"notifications_type_check\"]",
+      "set": {
+        "value": "\"type\" in ('like', 'comment', 'reply', 'repost', 'follow', 'tag', 'help_offer', 'new_filing', 'public_declaration', 'claim_prompt', 'deadline_reminder', 'deadline_changed', 'claim_decision', 'report_outcome', 'account_notice', 'admin_alert', 'new_registration', 'new_vote', 'new_money', 'government_ends', 'result_certified', 'holder_changed', 'candidacy_changed', 'new_chat', 'group_invited', 'discussion_added', 'room_reply')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on')"
+      }
+    }
+  ]
+}

@@ -24,7 +24,9 @@ export type {
 } from './view-models/person-record.types';
 export { useRecordSection } from './view-models/use-record-section';
 export { replyTextProblem } from './view-models/record-section.build';
+export { recordHolds } from './components/record-shown';
 export {
+  RecordOnFile,
   RecordSectionBlock,
   RecordSectionForPerson,
   RecordSectionScreenView,

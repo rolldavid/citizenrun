@@ -492,11 +492,26 @@ export const LandingStripItemSchema = z
 
 export type LandingStripItem = z.infer<typeof LandingStripItemSchema>;
 
+/** What is open today, so that the landing promises nothing that is closed (D-1187). */
+export const LandingOpenSchema = z
+  .object({
+    /** A person may write to another person. */
+    dms: z.boolean(),
+    /** Groups can be started, and groups and community discussions joined. */
+    rooms: z.boolean(),
+    /** Activity tells of filings and conversations. */
+    activity: z.boolean(),
+  })
+  .meta({ id: 'LandingOpen' });
+
+export type LandingOpen = z.infer<typeof LandingOpenSchema>;
+
 /** The answer of `GET /v1/landing` (E-EXP-07, D-1088): real rows only; either list may be empty. */
 export const LandingHighlightsSchema = z
   .object({
     offices: z.array(OfficeSummarySchema).max(LANDING_OFFICES_MAX),
     strip: z.array(LandingStripItemSchema).max(LANDING_STRIP_MAX),
+    open: LandingOpenSchema,
   })
   .meta({ id: 'LandingHighlights' });
 

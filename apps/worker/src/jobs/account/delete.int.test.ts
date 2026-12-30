@@ -39,6 +39,7 @@ import {
   uploads,
   userDistricts,
   users,
+  roomMembers,
 } from '@citizenrun/db';
 import type { AuthIdentityRow, Db, Tx } from '@citizenrun/db';
 import {
@@ -59,6 +60,7 @@ import {
   insertUser,
   listTestKeys,
   makeReport,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -75,6 +77,7 @@ import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { createFakeOutbound } from '../../testing/fakes/outbound.ts';
 import type { FakeOutbound } from '../../testing/fakes/outbound.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
+import { chatAttachment } from '../../lib/media/testing/chat-attachment.ts';
 import { legalHoldJob } from '../legal/hold.ts';
 import { notifyEmail } from '../notify/email.ts';
 import {
@@ -160,6 +163,16 @@ const COVERED: readonly string[] = [
   'conversations',
   'conversation_members',
   'messages',
+  // Taken out by their own step before the user row; the fill-in keeps its row without its starter.
+  'room_members',
+  'room_seats',
+  'room_sanctions',
+  'room_invitations',
+  'room_join_intents',
+  'room_backfills',
+  // An empty place without an author stays of each message.
+  'room_messages',
+  'chat_attachments',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -204,6 +217,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   candidacies: 'civic data loaded from public records',
   candidacy_filings: 'civic data loaded from public records',
   data_bundles: 'data-load history with no user id',
+  activity_reads: 'how far the news of each load was read, with no user id',
   bundle_changes: 'data-load history with no user id',
   state_rules: 'per-state rules; the admin column is cleared by its foreign key',
   usage_counters: 'service counters with no user id',
@@ -278,6 +292,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
   survey_counts: 'monthly tallies with no user id',
+  rooms: 'a room names a public record or a group, and nobody who is in it',
 };
 
 function testKeys(): KeyRing {
@@ -296,7 +311,7 @@ async function scenario(clock: FakeClock, options: EveryKindOptions = {}): Promi
 }
 
 async function markDeleting(userId: string): Promise<void> {
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId, noJobs));
 }
 
 function lines(event: string): Record<string, unknown>[] {
@@ -491,12 +506,13 @@ async function objectDeletedAt(uploadId: string): Promise<Date | null | undefine
  * An open report by the other user on the user's active conversation, written as E-SAFE-01 writes
  * it: a `conversation` report names the conversation's newest sent message (the user's photo; the
  * blocked photo after it is never an anchor), a `message` report names the message, and the
- * context is attached in the same transaction.
+ * context is attached in the same transaction. `beforeCommit` runs while that is still open.
  */
 async function reportActiveConversation(
   kind: EveryKind,
   targetType: 'conversation' | 'message',
   status: 'open' | 'actioned' = 'open',
+  beforeCommit: () => Promise<void> = () => Promise.resolve(),
 ): Promise<string> {
   return getTestDb().transaction(async (tx) => {
     const [row] = await tx
@@ -522,8 +538,24 @@ async function reportActiveConversation(
       anchorMessageId: kind.social.userPhotoMessageId,
       kind: targetType,
     });
+    await beforeCommit();
     return row.id;
   });
+}
+
+// Until a statement of another connection waits for a row.
+async function untilSomebodyWaits(): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const [row] = await getTestDb().execute<{ waiting: boolean }>(
+        sql`select exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid
+              where not l.granted and a.datname = current_database()) as waiting`,
+        'objects',
+      );
+      expect(row?.waiting).toBe(true);
+    },
+    { timeout: 15_000, interval: 25 },
+  );
 }
 
 // Every column that references users and still names the user, with its rows; `{}` when none does.
@@ -625,7 +657,7 @@ describe('J-account.delete', () => {
     const enqueue = createEnqueue(await createTestBoss());
 
     await db.transaction(async (tx) => {
-      await markAccountDeleting(tx, kind.user.id);
+      await markAccountDeleting(tx, kind.user.id, noJobs);
       await enqueue('account.delete', { userId: kind.user.id, skipDeferral: false }, { tx });
     });
 
@@ -764,6 +796,9 @@ describe('J-account.delete', () => {
         postTagsOfUser: 1,
         moderationFlags: 4,
         sharedCardsCleared: 1,
+        roomsLeft: 3,
+        roomMessagesEnded: 3,
+        roomObjectsDeleted: 0,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         // The user's photo and its thumbnail, and the other user's blocked original.
         conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,
@@ -801,6 +836,26 @@ describe('J-account.delete', () => {
         },
       ]),
     );
+    // Every room the user was in counts them no more, and the other user is still where they were.
+    const seats = await getTestDb().execute<{ kind: string; counted: number; active: number }>(
+      sql`select r.kind, s.active_count as counted,
+                 (select count(*)::int from room_members m
+                  where m.room_id = r.id and m.status = 'active') as active
+          from rooms r join room_seats s on s.room_id = r.id order by r.kind, s.active_count`,
+      'objects',
+    );
+    expect(seats).toEqual([
+      { kind: 'discussion', counted: 0, active: 0 },
+      { kind: 'discussion', counted: 1, active: 1 },
+      { kind: 'group', counted: 1, active: 1 },
+      { kind: 'group', counted: 1, active: 1 },
+    ]);
+    // The group the user made goes on under the member who is left in it.
+    const owners = await getTestDb()
+      .select({ userId: roomMembers.userId })
+      .from(roomMembers)
+      .where(eq(roomMembers.role, 'owner'));
+    expect(owners).toEqual([{ userId: kind.other.id }, { userId: kind.other.id }]);
     // Only a suspended account leaves a ban.
     expect(await bansStored()).toEqual([]);
     // The user's claims and help offers, made and received, went with the user row; the merge
@@ -2303,6 +2358,54 @@ describe('J-account.delete', () => {
     expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
+  it('waits for a legal hold whose job failed for good, until one is made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const target = kind.social.postIds[0] ?? '';
+    const enqueue = createEnqueue(await createTestBoss());
+    const ask = async (): Promise<string> => {
+      const holdId = newId();
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType: 'post',
+        targetId: target,
+        adminId: kind.other.id,
+      });
+      await db.insert(adminActions).values({
+        id: newId(),
+        adminId: kind.other.id,
+        action: 'legal_hold.request',
+        target: { type: 'post', id: target, reason: 'ncmec_report', hold_id: holdId },
+        createdAt: clock.now(),
+      });
+      return holdId;
+    };
+    await ask();
+    const before = await postObjectsOf([target]);
+    await db.execute(sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`);
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    // A day later the queue has forgotten the job.
+    await db.execute(sql`delete from pgboss.job where name = 'legal.hold'`);
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(2);
+    expect(await postObjectsOf([target])).toEqual(before);
+    expect(await signInsOf(kind.user.id)).toHaveLength(3);
+
+    clock.advance(1000);
+    const holdId = await ask();
+    await runQueued({ queues: ['legal.hold'], clock });
+    // The first request stays in the log, and the hold that was made stands for it.
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await db.select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys.length).toBeGreaterThan(0);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
   it('waits for a legal hold asked for while the run was already looking', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
@@ -2379,6 +2482,37 @@ describe('J-account.delete', () => {
       user: { id: kind.other.id },
       content: { body: expect.any(String) as unknown },
     });
+  });
+
+  it('waits while a legal hold on what they sent in a room is being made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const sent = await chatAttachment(clock, Buffer.from('%PDF-1.7 fixture'), {
+      in: 'discussion',
+      kind: 'file',
+      contentType: 'application/pdf',
+      sender: kind.user,
+    });
+    const holdId = newId();
+    await createEnqueue(await createTestBoss())('legal.hold', {
+      holdId,
+      reason: 'ncmec_report',
+      targetType: 'room_message',
+      targetId: sent.messageId,
+      adminId: null,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(1);
+    expect(await userCount(kind.user.id)).toBe(1);
+
+    await runQueued({ queues: ['legal.hold'], clock });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys).toEqual([`holds/${holdId}/${sent.upload.key}`]);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
   it("waits while a legal hold on another person's item it removes is being made", async () => {
@@ -3273,6 +3407,119 @@ describe('J-account.delete', () => {
     ).toBe('completed');
     expect(await userCount(outside.user.id)).toBe(0);
     expect(await queuedDeletionsOf(outside.user.id)).toEqual([]);
+  });
+
+  it('a report or a legal hold that comes while a run is under way makes it start over', async () => {
+    const clock = new FakeClock();
+    // With nothing kept, and with a report that was already known.
+    for (const known of [false, true]) {
+      for (const what of ['report', 'hold'] as const) {
+        const kind = await scenario(clock);
+        if (known) {
+          await insertReport(getTestDb(), {
+            reporterId: kind.social.friendId,
+            targetType: 'post',
+            targetId: kind.social.postIds[0] ?? '',
+          });
+        }
+        await markDeleting(kind.user.id);
+        const mailer = new CaptureMailer();
+        // The confirmation is the last step before the rows go.
+        vi.spyOn(mailer, 'sendEmail').mockImplementationOnce(async () => {
+          await (what === 'report'
+            ? reportActiveConversation(kind, 'message')
+            : createEnqueue(await createTestBoss())('legal.hold', {
+                holdId: newId(),
+                reason: 'ncmec_report',
+                targetType: 'message',
+                targetId: kind.social.otherMessageId,
+                adminId: null,
+              }));
+        });
+        const payload = { userId: kind.user.id, skipDeferral: false };
+        expect((await runJob(accountDelete, payload, { clock, mailer })).outcome).toBe('completed');
+
+        const kept =
+          what === 'report' ? kind.social.userPhotoMessageId : kind.social.otherMessageId;
+        expect(await rowsHolding('messages', 'id', kept)).toBe(1);
+        expect(await userCount(kind.user.id)).toBe(1);
+        expect((await queuedDeletionsOf(kind.user.id)).map((job) => job.data)).toEqual([payload]);
+
+        if (what === 'hold') {
+          await runQueued({ queues: ['legal.hold'], clock });
+          const [hold] = await getTestDb()
+            .select()
+            .from(legalHolds)
+            .where(eq(legalHolds.targetId, kept));
+          expect(hold?.userSnapshot).toMatchObject({
+            content: { body: expect.any(String) as unknown },
+          });
+        }
+        await run(kind.user.id, clock);
+        expect(await userCount(kind.user.id)).toBe(known || what === 'report' ? 1 : 0);
+        expect(await rowsHolding('messages', 'id', kept)).toBe(what === 'report' ? 1 : 0);
+      }
+    }
+    expect(lines('account.delete.skipped')).toHaveLength(4);
+  });
+
+  it('a report that comes before the files go keeps the photo', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+    const running: Promise<{ outcome: string }>[] = [];
+    await getTestDb().transaction(async (tx) => {
+      // The run has read the reports when it clears what the user set on their person.
+      await tx.execute(
+        sql`select id from people where claimed_by = ${kind.user.id}::uuid for update`,
+      );
+      running.push(runJob(accountDelete, payload, { clock }));
+      await untilSomebodyWaits();
+      await reportActiveConversation(kind, 'message');
+    });
+    expect((await Promise.all(running)).map(({ outcome }) => outcome)).toEqual(['completed']);
+    expect(await conversationObjectsOf([kind.social.activeConversationId])).toEqual(
+      expect.arrayContaining([...kind.social.userPhotoKeys]),
+    );
+
+    await run(kind.user.id, clock);
+    expect(await conversationObjectsOf([kind.social.activeConversationId])).toEqual(
+      [...kind.social.userPhotoKeys].sort(),
+    );
+    expect(await rowsHolding('messages', 'id', kind.social.userPhotoMessageId)).toBe(1);
+  });
+
+  it('waits for a report that is being stored before the chats go', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+    const mailer = new CaptureMailer();
+    let goOn = (): void => undefined;
+    const stored = new Promise<void>((resolve) => {
+      goOn = resolve;
+    });
+    const sending = vi.spyOn(mailer, 'sendEmail').mockImplementationOnce(() => stored);
+    const running = runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock, mailer },
+    );
+    await vi.waitFor(
+      () => {
+        expect(sending).toHaveBeenCalledOnce();
+      },
+      { timeout: 15_000, interval: 25 },
+    );
+    await reportActiveConversation(kind, 'message', 'open', async () => {
+      goOn();
+      await untilSomebodyWaits();
+    });
+    expect((await running).outcome).toBe('completed');
+
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await rowsHolding('messages', 'id', kind.social.userPhotoMessageId)).toBe(1);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
   });
 
   it('a decided report does not defer', async () => {

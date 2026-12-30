@@ -20,13 +20,13 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
-  insertCandidacy,
-  insertDataBundle,
-  insertDataExport,
-  insertComment,
-  insertConversation,
   insertAdminAction,
   insertAiSpend,
+  insertCandidacy,
+  insertComment,
+  insertConversation,
+  insertDataBundle,
+  insertDataExport,
   insertDeclaration,
   insertElection,
   insertFeedEvent,
@@ -51,7 +51,9 @@ import {
   insertSessionRow,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   listTestKeys,
+  noJobs,
   putTestObject,
   resetStorage,
   setUserDistricts,
@@ -321,7 +323,7 @@ function expectNoUserValueLogged(kind: EveryKind): void {
 async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
   const kind = await everyKind();
   expect(await messageBodyHoldsMarker(kind.social.otherMessageId)).toBe(true);
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
   const payload = { userId: kind.user.id, skipDeferral: false };
 
   // Retry: Apple is configured and answers 503, so the job throws before it deletes anything.
@@ -368,10 +370,11 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
     { targetType: 'comment', targetId: held.social.userCommentId },
     { targetType: 'user', targetId: held.user.id },
     { targetType: 'message', targetId: held.social.userPhotoMessageId },
+    { targetType: 'room_message', targetId: held.rooms.answerId },
   ]) {
     await insertReport(getTestDb(), { reporterId: held.social.friendId, ...target });
   }
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, held.user.id));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, held.user.id, noJobs));
   for (let look = 0; look < 2; look += 1) {
     const kept = await runJob(accountDelete, { userId: held.user.id, skipDeferral: false }, { ai });
     expect(kept.outcome).toBe('completed');
@@ -406,7 +409,7 @@ async function accountExportPaths(ai: FakeAi | null = null): Promise<void> {
 
   // Permanent: the user is being deleted, so the row ends failed.
   const refused = await insertDataExport(getTestDb(), { userId: kind.user.id, status: 'queued' });
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
   const failed = await runJob(accountExport, { exportId: refused.id });
   expect(failed.outcome).toBe('completed');
   const [row] = await getTestDb()
@@ -2548,6 +2551,37 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     reason:
       'idle unless an admin starts a run; its own suite puts the marker in every address of the private list and scans the logs, the job table and record_notices',
   },
+  'rooms.sweep-joins': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; its one log line carries counts only, and its own suite looks for the ids of the accounts and offices in the logs`,
+  },
+  'rooms.reconcile': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it counts members, and its one log line carries a count only`,
+  },
+  'activity.read': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads the changes of a load to candidacies, and its one log line carries counts only`,
+  },
+  'notify.walk': {
+    covered: false,
+    reason:
+      'its payload names a candidacy or a load, an office or a person and a time, and no follower; its own suites look for the ids of the followers in the logs and the job table',
+  },
+  'rooms.fill': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; its log lines carry a count and whether there is more`,
+  },
+  'media.process.file': {
+    covered: false,
+    reason:
+      'its payload is ids and the name of a word list; its own suite looks for the name, the words, the hash and the keys of a file in the logs, the other jobs and the events',
+  },
+  'rooms.refresh-author': {
+    covered: false,
+    reason:
+      'its payload is one user id; it reads ids of rooms, and its one log line carries a count only',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -2693,7 +2727,7 @@ describe('worker privacy', () => {
     await runCovered('record-reports.sla');
   });
 
-  it('the suggestions build never logs a caption, a handle or a user', async () => {
+  itWithFeedOpen('the suggestions build never logs a caption, a handle or a user', async () => {
     await runCovered('suggestions.build');
   });
 

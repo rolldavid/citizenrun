@@ -7,6 +7,7 @@ import {
   insertRateCounter,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -449,7 +450,7 @@ describe('GET /v1/me location', () => {
 });
 
 describe('GET /v1/me notifications', () => {
-  it('three unread notifications give unreadNotifications 3', async () => {
+  itWithFeedOpen('three unread notifications give unreadNotifications 3', async () => {
     const { user, auth } = await newUser();
     expect((await readMe(auth)).unreadNotifications).toBe(0);
     for (let index = 0; index < 3; index += 1) {
@@ -549,7 +550,7 @@ describe('GET /v1/me notifications', () => {
     expect((await readMe(auth)).personalize).toBe(true);
   });
 
-  it('a flag turned off shows enabled false with its message', async () => {
+  itWithFeedOpen('a flag turned off shows enabled false with its message', async () => {
     const { auth } = await newUser();
     const on = { enabled: true, message: null };
     // Sharing starts switched off.
@@ -604,7 +605,7 @@ describe('GET /v1/me notifications', () => {
     expect(text).not.toMatch(/ai_?screening/i);
   });
 
-  it('a sign-in answer carries the same keys', async () => {
+  itWithFeedOpen('a sign-in answer carries the same keys', async () => {
     const email = 'fixture.signin.notifications@example.test';
     const user = await insertUser(testApp.deps.db, {
       email,

@@ -66,7 +66,7 @@ describe('SignUpPrompt', () => {
     expect(text.startsWith('County Treasurer')).toBe(true);
     expect(text).toContain('Create an account to run for this office');
     // With nothing to show, the heading is first.
-    expect(draw(STATES.like).textContent.startsWith('Create an account to like')).toBe(true);
+    expect(draw(STATES.noSubject).textContent.startsWith('Create an account to run')).toBe(true);
   });
 
   it('names the person a message or an offer of help goes to', () => {

@@ -196,6 +196,7 @@ describe('J-sitemap.build', () => {
     }
     expect(await listTestKeys('media', 'sitemaps/')).toEqual([
       'sitemaps/offices-0001.xml.gz',
+      'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
@@ -207,7 +208,18 @@ describe('J-sitemap.build', () => {
         line.parsed.records,
         line.parsed.parts,
       ]),
-    ).toEqual([[2, 2, 0, 2]]);
+    ).toEqual([[2, 2, 0, 3]]);
+  });
+
+  it('the landing and Explore have a part of their own, with no date', async () => {
+    expect((await run()).outcome).toBe('completed');
+    expect(await partText('pages-0001.xml.gz')).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        `<url><loc>${PUBLIC_URL}/</loc></url>\n` +
+        `<url><loc>${PUBLIC_URL}/explore</loc></url>\n` +
+        '</urlset>\n',
+    );
   });
 
   it("a person's lastmod is the newest candidacy", async () => {
@@ -299,6 +311,7 @@ describe('J-sitemap.build', () => {
     const result = await run({ media: recording.bucket });
     expect(result.outcome).toBe('completed');
     expect(recording.events).toEqual([
+      'put sitemaps/pages-0001.xml.gz application/gzip',
       'put sitemaps/offices-0001.xml.gz application/gzip',
       'put sitemaps/people-0001.xml.gz application/gzip',
       'put sitemaps/sitemap.xml application/xml',
@@ -307,6 +320,7 @@ describe('J-sitemap.build', () => {
     expect(index).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        `<sitemap><loc>${PUBLIC_URL}/sitemaps/pages-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         `<sitemap><loc>${PUBLIC_URL}/sitemaps/offices-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         `<sitemap><loc>${PUBLIC_URL}/sitemaps/people-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         '</sitemapindex>\n',
@@ -332,6 +346,7 @@ describe('J-sitemap.build', () => {
     expect(await listTestKeys('media', 'sitemaps/')).toEqual([
       'sitemaps/notes.txt',
       'sitemaps/offices-0001.xml.gz',
+      'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
@@ -388,6 +403,7 @@ describe('J-sitemap.build', () => {
     const retried = await run();
     expect(retried.outcome).toBe('completed');
     expect(locs(await indexText())).toEqual([
+      `${PUBLIC_URL}/sitemaps/pages-0001.xml.gz`,
       `${PUBLIC_URL}/sitemaps/offices-0001.xml.gz`,
       `${PUBLIC_URL}/sitemaps/people-0001.xml.gz`,
     ]);
@@ -415,10 +431,14 @@ describe('J-sitemap.build', () => {
 
     expect((await run()).outcome).toBe('completed');
     expect(await listTestKeys('media', 'sitemaps/')).toEqual([
+      'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
-    expect(locs(await indexText())).toEqual([`${PUBLIC_URL}/sitemaps/people-0001.xml.gz`]);
+    expect(locs(await indexText())).toEqual([
+      `${PUBLIC_URL}/sitemaps/pages-0001.xml.gz`,
+      `${PUBLIC_URL}/sitemaps/people-0001.xml.gz`,
+    ]);
   });
 
   it('indexing', async () => {

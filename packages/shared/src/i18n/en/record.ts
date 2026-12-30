@@ -340,5 +340,34 @@ export const record = {
       treated: 'Treated as',
     },
     coverage: { minutes: "The body's minutes and votes page" },
+    // The votes on a person's page, a row for each topic and each of the newest votes.
+    glance: {
+      byTopic: 'By topic',
+      newest: 'Newest votes',
+      details: 'Details',
+      about: 'About these counts',
+      service: 'Committees and attendance',
+      mostlyFor: 'Mostly for {{outcome}}',
+      mostlyAgainst: 'Mostly against {{outcome}}',
+      votes_one: '1 vote',
+      votes_other: '{{count, number}} votes',
+      statement: 'A statement',
+      sorted:
+        '{{count, number}} of {{recorded, number}} votes since {{sinceYear}} are sorted by topic',
+      sortedIn:
+        '{{body}}: {{count, number}} of {{recorded, number}} votes since {{sinceYear}} are sorted by topic',
+      workedOut: 'Worked out from the result',
+      fromAttendance: 'Taken from the attendance',
+    },
+    // A vote in one word, at the end of its row.
+    glanceOption: {
+      yes: 'Yes',
+      no: 'No',
+      present: 'Present',
+      abstain: 'Abstained',
+      absent: 'Absent',
+      excused: 'Excused',
+      not_voting: 'Did not vote',
+    },
   },
 } as const;

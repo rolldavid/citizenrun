@@ -12,6 +12,7 @@ const OWN_PRESS_TARGETS: readonly string[] = [
   './components/popover.tsx', // the backdrop, no control and no Tab stop
   './components/message-bubble.tsx', // the bubble's long press, beside its More button
   './components/composer.tsx', // the frame around the input
+  './components/growing-field.tsx', // the frame around an input that grows
   './components/field-frame.tsx', // the frame around an input
 ];
 

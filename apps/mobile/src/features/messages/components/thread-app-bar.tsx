@@ -54,6 +54,7 @@ function ThreadPerson({
       handle={user.handle}
       // The name is printed beside it.
       decorative={true}
+      ground="tint"
     />
   );
   const link = (

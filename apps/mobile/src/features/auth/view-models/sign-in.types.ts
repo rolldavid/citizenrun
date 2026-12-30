@@ -8,6 +8,8 @@ import type {
   ProviderRoom,
 } from '@/platform/auth'; // PC6C-18
 
+import type { SignInReason } from './sign-in-reason';
+
 export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'agreements' | 'finishing';
 
 type Bound<P> = ComponentType<
@@ -17,6 +19,8 @@ type Bound<P> = ComponentType<
 /** SCR-sign-in. */
 export type SignInViewModel = {
   stage: SignInStage;
+  /** What a visitor asked for that needs an account; null where they came to sign in. */
+  reason: SignInReason | null;
   signingUp: boolean; // true from 'checkingAge' on
   /** The way in chosen in the sign-up prompt: it comes first and has the focus. Null: none was. */
   chosenMethod: SignUpMethod | null;

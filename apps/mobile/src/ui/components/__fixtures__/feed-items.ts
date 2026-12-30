@@ -4,7 +4,6 @@ import type {
   FeedItem,
   FilingTrack,
   OfficeSummary,
-  OfficeType,
   PersonSummary,
   PostView,
   RepostEntry,
@@ -12,7 +11,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
-import { fixtureOffice, fixtureT } from './fixture-canvas';
+import { fixtureOffice } from './fixture-canvas';
 
 // The feed items the card fixtures draw, in the shape the feed sends them. Every person, place,
 // post and result here is invented: place names start with "Fixture", ZZ is no state, handles start
@@ -185,6 +184,7 @@ export const FIXTURE_STRINGS = {
   seeOffices: 'See the 5 offices',
   seeStates: 'See the states',
   useMyLocation: 'Use my location',
+  confirmLocation: 'Confirm your location',
   typeAddress: 'Type an address',
   repostedOne: 'Reposted by Renee Castillo',
   repostedTwo: 'Reposted by Renee Castillo and Dana Okafor',
@@ -244,34 +244,9 @@ export const officeShare: FeedItem = {
 /** The feed item of one card type. */
 type Variant<T extends FeedItem['type']> = Extract<FeedItem, { type: T }>;
 
-/** The first line of a card's header: why the item is shown, in English. */
-export function fixtureReasonLine(item: FeedItem): string {
-  if (item.type === 'confirm_districts') return fixtureT()('feed:why.confirmLocation');
-  const values: Record<string, string> = {};
-  for (const [name, value] of Object.entries(item.reason.params)) {
-    if (value !== null) {
-      values[name] = value;
-    }
-  }
-  return fixtureT()(item.reason.labelKey, values);
-}
-
 const ZONE = 'America/Los_Angeles';
 /** The day filing closes in the fixture county: twelve days after the fixtures' instant. */
 const CLOSES_IN_TWELVE = '2026-11-27';
-/** Five days after the fixtures' instant. */
-const CLOSES_IN_FIVE = '2026-11-20';
-/** A hundred days after it: a deadline shown because filing opened. */
-const CLOSES_IN_A_HUNDRED = '2027-02-23';
-
-/** An office title as long as a canvas has room for: it takes every line the canvas gives a title. */
-export const FIXTURE_LONG_OFFICE_TITLE =
-  'Fixture Regional Water and Sanitation District Board Member, Subdistrict 4';
-
-/** A reason too long for one line of a header at large text. */
-export const FIXTURE_LONG_REASON =
-  'Add your location to see the offices on your own ballot and the deadlines to file for them';
-
 /** One more invented office: the fixture office under another id, with some of its fields replaced. */
 function officeNumbered(number: number, overrides: Partial<OfficeSummary>): OfficeSummary {
   return {
@@ -361,44 +336,8 @@ function deadlineItem(
   };
 }
 
-/** Filing for the fixture office closes in twelve days. */
-export const deadlineClosing: Variant<'deadline'> = deadlineItem(3, 501, CLOSES_IN_TWELVE);
-
-/** Filing closes in five days: the count on its flag. */
-export const deadlineSoon: Variant<'deadline'> = deadlineItem(4, 502, CLOSES_IN_FIVE);
-
-/** Filing opened, and closes in a hundred days. */
-export const deadlineOpened: Variant<'deadline'> = deadlineItem(5, 503, CLOSES_IN_A_HUNDRED, {
-  trigger: 'opened',
-});
-
 /** No deadline is on record, so nothing counts down: the item shows the office itself, with nothing known. */
 export const deadlineUnknown: Variant<'deadline'> = deadlineItem(6, 504, null);
-
-/** A signature count read at low confidence: the canvas says "about". */
-export const deadlineAbout: Variant<'deadline'> = deadlineItem(7, 505, CLOSES_IN_TWELVE, {
-  track: {
-    confidence: 'low',
-    fieldMeta: {
-      signatures: {
-        sourceUrl: null,
-        quote: null,
-        confidence: 'low',
-        checkedAt: CHECKED_AT,
-        ruleCitation: null,
-        asOf: CHECKED_AT.slice(0, 10),
-        stale: false,
-        secondSourceUrl: null,
-        conflict: null,
-      },
-    },
-  },
-});
-
-/** A deadline for an office whose title takes every line the canvas gives it. */
-export const deadlineLongName: Variant<'deadline'> = deadlineItem(8, 506, CLOSES_IN_TWELVE, {
-  office: { title: FIXTURE_LONG_OFFICE_TITLE, officeTypeId: 'water-district-board' },
-});
 
 /** No source gives an invented person a party: "not known yet". */
 const NO_PARTY: PersonSummary['partyLabel'] = {
@@ -468,148 +407,6 @@ export const newFiling: Variant<'new_filing'> = {
   filedCount: 2,
 };
 
-/** A filing with no count of filers, for an office with no deadline on record. */
-export const newFilingUnknown: Variant<'new_filing'> = {
-  ...fixtureItemCommon(10, `candidacy:${fixtureUuid(602)}`, FIXTURE_DISTRICT_REASON),
-  type: 'new_filing',
-  office: { ...FILED_OFFICE, filingDeadline: null, filingStatus: 'dates_not_known' },
-  candidacy: candidacyOf({ id: fixtureUuid(602) }),
-  filedCount: null,
-};
-
-const DATA_CENTERS: Pick<OfficeSummary, 'headlineIssueId' | 'issues'> = {
-  headlineIssueId: 'data-centers-ai',
-  issues: [{ issueId: 'data-centers-ai', relevance: 3 }],
-};
-
-/** Five offices near Fixture Alder that decide data center deals. */
-const SPOTLIGHT_OFFICES: OfficeSummary[] = [
-  officeNumbered(11, {
-    ...DATA_CENTERS,
-    title: 'County Commissioner, District 2',
-    officeTypeId: 'county-commission',
-  }),
-  officeNumbered(12, {
-    ...DATA_CENTERS,
-    title: 'City Council, Ward 3',
-    officeTypeId: 'city-council',
-    level: 'local',
-    jurisdiction: { ...KNOWN_OFFICE.jurisdiction, name: 'Fixture Alder', kind: 'city' },
-  }),
-  officeNumbered(13, {
-    ...DATA_CENTERS,
-    title: 'Public Utility District Commissioner',
-    officeTypeId: 'public-power-board',
-    level: 'special',
-  }),
-  officeNumbered(14, {
-    ...DATA_CENTERS,
-    title: 'Water District Board Member',
-    officeTypeId: 'water-district-board',
-    level: 'special',
-  }),
-  officeNumbered(15, { ...DATA_CENTERS, title: 'County Assessor', officeTypeId: 'county-assessor' }),
-];
-
-/** Five offices in the viewer's districts that decide one of the viewer's issues. */
-export const issueSpotlight: Variant<'issue_spotlight'> = {
-  ...fixtureItemCommon(11, 'spotlight:data-centers-ai', {
-    code: 'issue',
-    labelKey: 'feed:why.issue',
-    params: { ...NO_PARAMS, issue: 'Data centers' },
-  }),
-  type: 'issue_spotlight',
-  issueId: 'data-centers-ai',
-  scope: 'districts',
-  offices: SPOTLIGHT_OFFICES,
-};
-
-/** The same set when nothing to act on is known of its first office. */
-export const issueSpotlightUnknown: Variant<'issue_spotlight'> = {
-  ...issueSpotlight,
-  ...fixtureItemCommon(12, 'spotlight:data-centers-ai', issueSpotlight.reason),
-  offices: [
-    {
-      ...fixtureOffice('allUnknown'),
-      ...DATA_CENTERS,
-      id: fixtureUuid(16),
-      slug: 'fixture-office-16',
-      title: 'County Commissioner, District 2',
-      officeTypeId: 'county-commission',
-    },
-    ...SPOTLIGHT_OFFICES.slice(1),
-  ],
-};
-
-/** A year of pay in cents, on each key that says it. */
-function paid(cents: number): Pick<OfficeSummary, 'payAnnualCents' | 'payAmountCents'> {
-  return { payAnnualCents: cents, payAmountCents: cents };
-}
-
-/** Three offices of the viewer's state that pay $40,000 a year or more. */
-export const paidOffices: Variant<'paid_offices'> = {
-  ...fixtureItemCommon(13, 'paid:state', {
-    code: 'state',
-    labelKey: 'feed:why.state',
-    params: { ...NO_PARAMS, state: KNOWN_OFFICE.state },
-  }),
-  type: 'paid_offices',
-  scope: 'state',
-  thresholdCents: 4000000,
-  offices: [
-    officeNumbered(21, { ...paid(9800000), title: 'County Sheriff', officeTypeId: 'sheriff' }),
-    officeNumbered(22, { ...paid(7400000), title: 'County Clerk', officeTypeId: 'county-clerk' }),
-    officeNumbered(23, {
-      ...paid(6100000),
-      title: 'County Assessor',
-      officeTypeId: 'county-assessor',
-    }),
-  ],
-};
-
-const UTILITY_COMMISSION: OfficeType = {
-  id: 'utility-commission',
-  name: 'Fixture utility commission',
-  level: 'state',
-  illustration: 'utility-commission',
-  electorate: 'public',
-};
-
-/** One utility regulator's seat in an invented state. */
-function regulator(number: number, state: string): OfficeSummary {
-  return officeNumbered(number, {
-    title: 'Public Utility Commissioner',
-    officeTypeId: 'utility-commission',
-    level: 'state',
-    state,
-    jurisdiction: {
-      ...KNOWN_OFFICE.jurisdiction,
-      name: `Fixture State ${state}`,
-      kind: 'state',
-      state,
-    },
-    headlineIssueId: 'utility-bills',
-    issues: [{ issueId: 'utility-bills', relevance: 3 }],
-  });
-}
-
-/** Utility regulators on the ballot in eleven invented states, with one seat from each of four. */
-export const nationwideStory: Variant<'nationwide_story'> = {
-  ...fixtureItemCommon(14, 'story:utility-commission:2026', {
-    code: 'popular',
-    labelKey: 'feed:why.popular',
-    params: NO_PARAMS,
-  }),
-  type: 'nationwide_story',
-  officeType: UTILITY_COMMISSION,
-  electionYear: 2026,
-  // Eleven invented codes: none is a state.
-  states: ['ZA', 'ZB', 'ZC', 'ZD', 'ZE', 'ZF', 'ZG', 'ZH', 'ZI', 'ZJ', 'ZK'],
-  offices: [regulator(41, 'ZA'), regulator(42, 'ZB'), regulator(43, 'ZC'), regulator(44, 'ZD')],
-  seatsUp: 34,
-  unfiledSeats: 9,
-};
-
 /** What a prompt for the viewer's place is shown for. */
 const PROMPT_REASON: Reason = {
   code: 'district',
@@ -621,10 +418,4 @@ const PROMPT_REASON: Reason = {
 export const setLocation: Variant<'set_location'> = {
   ...fixtureItemCommon(15, 'set_location', PROMPT_REASON),
   type: 'set_location',
-};
-
-/** District lines changed near the viewer. */
-export const confirmDistricts: Variant<'confirm_districts'> = {
-  ...fixtureItemCommon(16, 'confirm_districts', PROMPT_REASON),
-  type: 'confirm_districts',
 };

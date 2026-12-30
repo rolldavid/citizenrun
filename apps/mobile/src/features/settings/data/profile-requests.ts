@@ -14,11 +14,6 @@ export function updateProfile(body: {
   return attempt(() => updateMe(body));
 }
 
-// E-ME-02 with the tag policy alone
-export function updateTagPolicy(tagPolicy: Me['tagPolicy']): Promise<Outcome<Me>> {
-  return attempt(() => updateMe({ tagPolicy }));
-}
-
 // E-ME-02 with the personalization switch alone (INV-20)
 export function updatePersonalize(personalize: boolean): Promise<Outcome<Me>> {
   return attempt(() => updateMe({ personalize }));

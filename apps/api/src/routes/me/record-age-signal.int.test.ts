@@ -1,5 +1,5 @@
 import { sessions, users } from '@citizenrun/db';
-import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import { insertAdminAction, insertRateCounter, insertUser } from '@citizenrun/db/testing';
 import {
   AccountDeletionViewSchema,
   ERROR_CODES,
@@ -326,19 +326,73 @@ describe('POST /v1/me/age', () => {
     expect(await deletionJobsFor(user.id)).toHaveLength(1);
   });
 
-  it('a suspended user can report', async () => {
+  it('a suspended user can report, and keeps the reason and the time of the suspension', async () => {
+    const suspendedAt = new Date(now().getTime() - DAY_MS);
     const { user, auth } = await member({
       status: 'suspended',
-      suspendedAt: new Date(now().getTime() - DAY_MS),
+      suspendedAt,
       suspendedReason: 'spam',
     });
     await expectMe(await report(adult, { auth }));
     expect((await userRow(user.id)).ageMethod).toBe('store_signal');
     await expectDeletion(await report({ result: 'under_18', sourceTier: 'declared' }, { auth }));
-    const row = await userRow(user.id);
-    expect(row.status).toBe('deleting');
-    expect(row.suspendedReason).toBe('under_18');
+    // The reason decides how long the identity stays banned, and only that of age ends.
+    expect(await userRow(user.id)).toMatchObject({
+      status: 'deleting',
+      suspendedReason: 'spam',
+      suspendedAt,
+      under13: false,
+    });
+    expect(await replayJobs()).toEqual([
+      { kind: 'user_suspended', targetId: user.id, adminActionId: null, reason: 'under_18' },
+    ]);
   });
+
+  it('a suspension without a reason keeps none, and an under-13 finding is on the row', async () => {
+    const suspendedAt = new Date(now().getTime() - DAY_MS);
+    const { user, auth } = await member({
+      status: 'suspended',
+      suspendedAt,
+      suspendedReason: null,
+    });
+    await expectDeletion(await report({ result: 'under_13', sourceTier: 'declared' }, { auth }));
+    expect(await userRow(user.id)).toMatchObject({
+      status: 'deleting',
+      suspendedReason: null,
+      suspendedAt,
+      under13: true,
+    });
+    expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: true }]);
+  });
+
+  it.each(['spam', 'under_18'] as const)(
+    'a suspension for %s that came from another account gives way',
+    async (reason) => {
+      const suspendedAt = new Date(now().getTime() - DAY_MS);
+      const { user, auth } = await member({
+        status: 'suspended',
+        suspendedAt,
+        suspendedReason: reason,
+      });
+      await insertAdminAction(testApp.deps.db, {
+        action: 'user.suspend',
+        target: {
+          type: 'user',
+          id: user.id,
+          reason,
+          note: null,
+          late_ban: true,
+          suspended_at: suspendedAt.toISOString(),
+        },
+      });
+      await expectDeletion(await report({ result: 'under_18', sourceTier: 'declared' }, { auth }));
+      expect(await userRow(user.id)).toMatchObject({
+        status: 'deleting',
+        suspendedReason: 'under_18',
+        suspendedAt: now(),
+      });
+    },
+  );
 
   it('a minor result clears the session cookie', async () => {
     const { auth } = await member();

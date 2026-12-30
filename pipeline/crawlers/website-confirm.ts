@@ -50,8 +50,10 @@ export function normalizeLocalAbbreviations(text: string): string {
     .replace(/\btwp\b/gu, 'township')
     .replace(/\bboro\b/gu, 'borough')
     .replace(/\b(?:vlg|vil)\b/gu, 'village')
-    .replace(/\bsch\s+dist\b/gu, 'school district')
+    .replace(/\bschl?\s+dist\b/gu, 'school district')
     .replace(/\bcomm\s+school\b/gu, 'community school')
+    .replace(/\belem\b/gu, 'elementary')
+    .replace(/\bind\b/gu, 'independent')
     .replace(/\bisd\b/gu, 'independent school district')
     .replace(/\busd\b/gu, 'unified school district')
     .replace(/\bcusd\b/gu, 'community unit school district')
@@ -60,6 +62,7 @@ export function normalizeLocalAbbreviations(text: string): string {
     .replace(/\bufsd\b/gu, 'union free school district')
     .replace(/\bhsd\b/gu, 'high school district')
     .replace(/\besd\b/gu, 'elementary school district')
+    .replace(/\bcsd\b/gu, 'central school district')
     .replace(/\bsd\b/gu, 'school district')
     .replace(/\bswcd\b/gu, 'soil and water conservation district')
     .replace(/\brcd\b/gu, 'resource conservation district')
@@ -207,4 +210,56 @@ export function confirmSiteIdentity(
   const engineNameOk =
     input.engineNameOk ?? namesUnit(input.homeHtml, input.unit.name, alternateNames);
   return confirmSiteIdentityCore({ ...input, engineNameOk });
+}
+
+export type CandidateOrigin = 'official_list' | 'unverified_guess';
+
+export type EvaluateSiteIdentityInput = Omit<ConfirmSiteIdentityInput, 'engineNameOk'> & {
+  readonly engineNameOk?: boolean;
+  readonly alternateNames?: readonly string[];
+  /** True when the unit's name appears in two or more counties in the same state (requires strict confirmation). */
+  readonly duplicateNameInState?: boolean;
+  /**
+   * `official_list`: address from a curated government list holding unit and state (Census,
+   * `.gov`, Wikidata, NCES, state directory, curated official site table). Accepts when the
+   * name test OR strict `confirmSiteIdentity` passes, while still blocking parked pages,
+   * other-county/other-state pages, and surrounding city/county pages for school/special
+   * districts. When `duplicateNameInState` is true, requires strict confirmation.
+   * `unverified_guess`: address from a domain-name guess, AI lookup, or unverified filing domain.
+   * Requires strict `confirmSiteIdentity` to pass (never `namesUnit` alone).
+   */
+  readonly origin: CandidateOrigin;
+};
+
+export type EvaluatedSiteIdentity = {
+  readonly accept: boolean;
+  readonly engineNameOk: boolean;
+  readonly strict: SiteIdentityVerdict;
+};
+
+/**
+ * Applies the site-ownership policy across official-list candidates and unverified guesses.
+ * Official lists may pass via `engineNameOk OR strict.accept` (excluding parked pages,
+ * other-county/other-state pages, and civil-government pages for school/special districts);
+ * duplicate-name units in the same state and unverified guesses must pass `confirmSiteIdentity`
+ * strictly so look-alike pages cannot enter. `otherkind` alone does not block listed addresses.
+ */
+export function evaluateSiteIdentity(input: EvaluateSiteIdentityInput): EvaluatedSiteIdentity {
+  const alternateNames = input.alternateNames ?? resolveUnitAlternateNames(input.unit);
+  const engineNameOk =
+    input.engineNameOk ?? namesUnit(input.homeHtml, input.unit.name, alternateNames);
+  const strict = confirmSiteIdentityCore({ ...input, engineNameOk });
+  if (input.origin === 'unverified_guess' || input.duplicateNameInState === true) {
+    return { accept: strict.accept, engineNameOk, strict };
+  }
+  const blocked =
+    strict.refused.includes('parked') ||
+    strict.refused.includes('civ_in_special') ||
+    strict.refused.includes('othercounty') ||
+    strict.refused.includes('otherstate_title');
+  return {
+    accept: !blocked && (engineNameOk || strict.accept),
+    engineNameOk,
+    strict,
+  };
 }

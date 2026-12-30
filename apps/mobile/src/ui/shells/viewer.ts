@@ -9,10 +9,6 @@ export type ShellViewer =
   | { kind: 'unknown' }
   | {
       kind: 'visitor';
-      /** True on the page that says how the numbers are made: its row is then the active one. */
-      onMethodPage: boolean;
-      /** Null while that page is not open: its row is then not drawn. */
-      onHowWeCount: (() => void) | null;
       onSignUp: () => void;
       onLogIn: () => void;
     }

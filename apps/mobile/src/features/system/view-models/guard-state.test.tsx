@@ -51,6 +51,6 @@ describe('useGuardState', () => {
       setRevealShowing(false);
     });
     expect(hook.result.current.input.revealShowing).toBe(false);
-    expect(hook.result.current.result).toEqual({ kind: 'redirect', to: '/' });
+    expect(hook.result.current.result).toEqual({ kind: 'redirect', to: '/explore' });
   });
 });

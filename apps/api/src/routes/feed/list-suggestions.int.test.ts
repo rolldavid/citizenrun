@@ -9,6 +9,7 @@ import {
   insertSuggestion,
   insertUser,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -24,6 +25,9 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-FEED-04 (TEST-api-FEED): the nightly suggestions, best first, leaving out what the viewer
 // follows and what is no longer visible. The endpoint never computes a suggestion.

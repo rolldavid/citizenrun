@@ -793,25 +793,25 @@ describe('Screen', () => {
       return scrollTo;
     };
 
-    draw(inShell({ active: 'home' }, state));
+    draw(inShell({ active: 'explore' }, state));
     const moving = watch();
-    emitReselect('explore');
+    emitReselect('campaigns');
     expect(moving).not.toHaveBeenCalled();
-    emitReselect('home');
+    emitReselect('explore');
     expect(moving).toHaveBeenCalledTimes(1);
     expect(moving).toHaveBeenLastCalledWith({ x: 0, y: 0, animated: true });
 
     // Under reduced motion it jumps.
-    draw(inShell({ active: 'home' }, state), { reducedMotion: true });
+    draw(inShell({ active: 'explore' }, state), { reducedMotion: true });
     const still = watch();
-    emitReselect('home');
+    emitReselect('explore');
     expect(still).toHaveBeenCalledTimes(1);
     expect(still).toHaveBeenLastCalledWith({ x: 0, y: 0, animated: false });
 
     // Outside any shell there is no tab to choose again.
     drawState('screenAppBar');
     const alone = watch();
-    emitReselect('home');
+    emitReselect('explore');
     expect(alone).not.toHaveBeenCalled();
   });
 
@@ -819,20 +819,20 @@ describe('Screen', () => {
     setViewport(...COMPACT);
     const state = STATES.screenAppBar;
     cleanup();
-    const view = renderWithProviders(inShell({ active: 'home' }, state));
+    const view = renderWithProviders(inShell({ active: 'explore' }, state));
     const scrollTo = vi.fn();
     Object.defineProperty(scrollOf(state.testID), 'scrollTo', {
       configurable: true,
       value: scrollTo,
     });
     // Another tab becomes the active one while this screen stays mounted under its own.
-    view.rerender(inShell({ active: 'explore' }, state));
-    emitReselect('explore');
+    view.rerender(inShell({ active: 'campaigns' }, state));
+    emitReselect('campaigns');
     expect(scrollTo).not.toHaveBeenCalled();
-    emitReselect('home');
+    emitReselect('explore');
     expect(scrollTo).toHaveBeenCalledTimes(1);
     view.unmount();
-    emitReselect('home');
+    emitReselect('explore');
     expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 

@@ -1,5 +1,6 @@
 import type { MapMeta, OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
+import { newDmPath } from '@/lib/chat-paths';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
@@ -8,8 +9,7 @@ import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
-import type { FeedOriginEvent } from '@/lib/navigation';
-import type { Href, ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
+import type { Href } from '@/lib/view-models/common.types';
 
 import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
@@ -188,29 +188,6 @@ export function buildPerson({
   };
 }
 
-/** The page's menu: Share, and Report to a signed-in viewer; a person cannot be blocked. */
-export function personMenu(input: {
-  personId: string;
-  signedIn: boolean;
-  share: () => void;
-  report: Pick<ReportFlow, 'onOpen'>;
-}): ItemMenu {
-  const { personId, report } = input;
-  return {
-    onShare: input.share,
-    onWhy: null,
-    onHide: null,
-    onReport: input.signedIn
-      ? () => {
-          report.onOpen({ type: 'person', id: personId });
-        }
-      : null,
-    onBlock: null,
-    onRemoveTag: null,
-    onDelete: null,
-  };
-}
-
 /** The claim control's state, or null when the person cannot be claimed here or the viewer owns it. */
 export function claimStateFor(
   person: PersonDetail,
@@ -283,16 +260,10 @@ export function messageHrefFor(
 ): Href | null {
   // claimedBy is read only for the owner's id; canMessage carries L-can-message.
   if (person.claimedBy === null || person.viewer.isOwner || ownerProfile === null) return null;
-  return ownerProfile.canMessage ? `/messages/to-${person.claimedBy.id}` : null;
+  return ownerProfile.canMessage ? newDmPath(person.claimedBy.id) : null;
 }
 
 /** '/sign-in?next=' plus the encoded path, for a signed-out press. */
 export function signInHrefFor(path: Href): Href {
   return `/sign-in?next=${encodeURIComponent(path)}`;
-}
-
-/** The feed event a press on Follow reports when the page was opened from a feed item; null when it reports none. */
-export function personFollowEvent(person: PersonDetail): FeedOriginEvent | null {
-  // The owner does not follow their own profile, and an unfollow reports nothing.
-  return !person.viewer.isOwner && !person.viewer.following ? 'follow' : null;
 }

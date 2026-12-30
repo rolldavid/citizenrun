@@ -131,9 +131,7 @@ describe('GetAppBar', () => {
       expect(ALL[state].testID, state).toBe(`gallery.get-app-bar-${kebab(state)}`);
       expect(ALL[state].buttonLabel, state).toBe('Get the app');
     }
-    expect(STATES.default.text).toBe(
-      'Deadline alerts, the camera and one-tap calendar are in the app.',
-    );
+    expect(STATES.default.text).toBe('Deadline alerts and one-tap calendar are in the app.');
     expect(STATES.longText.text.length).toBeGreaterThanOrEqual(130);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});

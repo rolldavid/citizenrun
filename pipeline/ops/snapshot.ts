@@ -9,8 +9,15 @@ import {
   OPS_SNAPSHOT_MAX_BYTES,
   OpsSnapshotSchema,
   OwnerSavesIndexSchema,
+  WorkflowJobAlarmsReportSchema,
 } from '@citizenrun/shared';
-import type { BlockerKind, OpsSnapshot, SourceFreshnessRow } from '@citizenrun/shared';
+import type {
+  BlockerKind,
+  OpsSnapshot,
+  SourceDispositionCategory,
+  SourceDispositionRow,
+  SourceFreshnessRow,
+} from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
 import type { CoverageStats } from '../bundle/coverage.ts';
 import { SHARD_KEY } from '../crawl/change-events.ts';
@@ -21,7 +28,8 @@ import type { CrawlReport } from '../crawl/report.ts';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadOwnerSaves } from '../lib/data-files-owner-saves.ts';
-import { loadSnapshotSources, loadSources } from '../lib/data-files.ts';
+import { isReadSource, loadSnapshotSources, loadSources } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
 import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
 import { HostRegistrySchema, readQueue } from '../lib/fetch/hosts.ts';
 import type { HostRegistryFile } from '../lib/fetch/hosts.ts';
@@ -34,7 +42,19 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
+import { checkFullEditionAge, formatFullEditionAgeAlarm } from './edition-watch.ts';
+import type { FullEditionAgeStatus } from './edition-watch.ts';
+import {
+  DEFAULT_MONITORED_JOBS,
+  WorkflowJobsNotCheckedError,
+  evaluateWorkflowJobAlarms,
+  fetchGitHubWorkflowJobs,
+  toWorkflowJobAlarmsReport,
+} from './job-alarms.ts';
+import type { GitHubActionsFetch, WorkflowJobHealth } from './job-alarms.ts';
+import { checkReportClockFromBucket, verifyLoadedEditionFromBucket } from './readback.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
+import type { DailySubmitAlarm } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
 export const CRAWL_LOOKBACK_DAYS = 8;
@@ -57,6 +77,8 @@ export type OpsSnapshotOptions = {
   readonly repoRoot: string;
   /** The `data/` folder; the repository's by default. */
   readonly dataDir?: string;
+  /** Optional GitHub Actions REST fetch override for job-level alarm checks in tests. */
+  readonly actionsFetch?: GitHubActionsFetch;
 };
 
 export type OpsSnapshotResult = {
@@ -65,6 +87,16 @@ export type OpsSnapshotResult = {
   readonly keys: { readonly dated: string; readonly latest: string };
   /** Blocker candidates that did not fit the schema. */
   readonly skippedBlockers: number;
+  /** Firing workflow job-level alarms evaluated from GitHub Actions runs, if queried. */
+  readonly jobAlarms?: readonly WorkflowJobHealth[];
+  /** Whether workflow job alarms were checked, skipped (no GitHub credentials), or could not be checked. */
+  readonly jobAlarmsStatus?: 'checked' | 'not_checked' | 'skipped';
+  /** Reason workflow job alarms were not checked (e.g. `http_403`), when `jobAlarmsStatus === 'not_checked'`. */
+  readonly jobAlarmsNotCheckedReason?: string | null;
+  /** Daily non-urgent ai-submit freshness check from recent run records. */
+  readonly aiSubmitAlarm?: DailySubmitAlarm;
+  /** 30-hour full-edition write-age watch evaluated against bundles/index/full.json. */
+  readonly fullEditionAlarm?: FullEditionAgeStatus;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -143,6 +175,123 @@ function staleSources(report: FreshnessReport): SourceFreshnessRow[] {
         'workflow' in row.schedule ? `${row.schedule.workflow}#${row.schedule.job}` : null,
     });
   }
+  return rows.sort((a, b) => byteOrder(a.id, b.id));
+}
+
+const RESTRICTED_SIGNAL =
+  /\b(?:terms forbid|forbid automated|robots disallow|not fetched:\s*the terms|refuses automated|access denied|cloudflare challenge|cloudfront|captcha|login required)\b/iu;
+const DELEGATED_PARENT_SIGNAL =
+  /\b(?:part of|component of|second part of|child of|covered by|delegated to)\b/iu;
+const PARENT_ADAPTER_ID = /\bthe ([a-z][a-z0-9-]+) adapter\b/iu;
+const MISSING_ROUTE_SIGNAL =
+  /\b(?:no (?:snapshot entry|filing adapter|adapter|reader)|uncovered)\b/iu;
+
+function truncateReason(text: string): string {
+  const cleaned = text.replace(/\s+/gu, ' ').trim();
+  return cleaned.length <= 300 ? cleaned : `${cleaned.slice(0, 297)}...`;
+}
+
+/**
+ * Classifies every non-cron read source and every filtered source register row (those excluded by
+ * `readSources()`) into a parallel disposition section without ever counting forbidden, restricted,
+ * or inapplicable sources as failed fetches.
+ */
+export function classifySourceRegister(input: {
+  readonly allSources: readonly SourceEntry[];
+  readonly freshnessReport?: FreshnessReport | null;
+}): SourceDispositionRow[] {
+  const lastFetchById = new Map<string, string | null>(
+    (input.freshnessReport?.sources ?? []).map((row) => [row.id, row.last_fetch] as const),
+  );
+  const rows: SourceDispositionRow[] = [];
+
+  for (const entry of input.allSources) {
+    const readEligible = isReadSource(entry);
+
+    if (!readEligible || entry.cadence === undefined || entry.schedule === undefined) {
+      const filterReason: NonNullable<SourceDispositionRow['filter_reason']> = entry.forbidden
+        ? 'forbidden'
+        : entry.link_only === true
+          ? 'link_only'
+          : entry.adapter === 'none'
+            ? 'adapter_none'
+            : entry.cadence === undefined
+              ? 'missing_cadence'
+              : 'missing_schedule';
+      const restricted =
+        entry.forbidden ||
+        entry.link_only === true ||
+        entry.reason === 'terms' ||
+        entry.reason === 'robots' ||
+        entry.reason === 'login_required' ||
+        entry.reason === 'blocked' ||
+        RESTRICTED_SIGNAL.test(`${entry.basis} ${entry.notes ?? ''}`);
+      const detail =
+        filterReason === 'adapter_none'
+          ? `no adapter (${entry.reason ?? 'unspecified'}): ${entry.basis}`
+          : filterReason === 'forbidden'
+            ? `forbidden: ${entry.basis}`
+            : filterReason === 'link_only'
+              ? `link only: ${entry.basis}`
+              : `${filterReason}: ${entry.basis}`;
+      rows.push({
+        id: entry.id,
+        cadence: entry.cadence ?? null,
+        category: 'filtered',
+        reason: truncateReason(detail),
+        filter_reason: filterReason,
+        restricted,
+        automated_fetch_allowed: false,
+        parent_source_id: null,
+        owner_item: entry.owner_item ?? null,
+        last_fetch: lastFetchById.get(entry.id) ?? null,
+      });
+      continue;
+    }
+
+    const { schedule } = entry;
+    if ('cron' in schedule) {
+      continue;
+    }
+
+    const scheduleText = 'by_hand' in schedule ? schedule.by_hand : schedule.none;
+    const combinedText = `${entry.basis} ${scheduleText} ${entry.notes ?? ''}`;
+    const restricted =
+      entry.forbidden || entry.link_only === true || RESTRICTED_SIGNAL.test(combinedText);
+
+    let category: SourceDispositionCategory;
+    let parentSourceId: string | null = null;
+
+    if ('by_hand' in schedule) {
+      category = 'manual';
+    } else if (DELEGATED_PARENT_SIGNAL.test(`${schedule.none} ${entry.notes ?? ''}`)) {
+      category = 'delegated_to_parent';
+      parentSourceId = PARENT_ADAPTER_ID.exec(`${schedule.none} ${entry.notes ?? ''}`)?.[1] ?? null;
+    } else if (MISSING_ROUTE_SIGNAL.test(schedule.none)) {
+      category = 'missing_route';
+    } else if (restricted) {
+      category = 'restricted';
+    } else {
+      category = 'applicable_unassigned';
+    }
+
+    const automatedFetchAllowed =
+      !restricted && category !== 'manual' && category !== 'delegated_to_parent';
+
+    rows.push({
+      id: entry.id,
+      cadence: entry.cadence,
+      category,
+      reason: truncateReason(scheduleText),
+      filter_reason: null,
+      restricted,
+      automated_fetch_allowed: automatedFetchAllowed,
+      parent_source_id: parentSourceId,
+      owner_item: entry.owner_item ?? null,
+      last_fetch: lastFetchById.get(entry.id) ?? null,
+    });
+  }
+
   return rows.sort((a, b) => byteOrder(a.id, b.id));
 }
 
@@ -306,6 +455,10 @@ export async function buildOpsSnapshot(
     git_sha: checkoutSha(),
     schedules,
     sources: freshness === null ? null : staleSources(freshness),
+    source_dispositions: classifySourceRegister({
+      allSources: sources,
+      freshnessReport: freshness,
+    }),
     blockers,
     coverage:
       coverage === null
@@ -341,9 +494,93 @@ export async function runOpsSnapshot(
       thresholdHours: submitAlarm.thresholdHours,
     });
   }
+  const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
+  const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
+  let jobAlarms: readonly WorkflowJobHealth[] = [];
+  let jobAlarmsStatus: 'checked' | 'not_checked' | 'skipped' = 'skipped';
+  let jobAlarmsNotCheckedReason: string | null = null;
+  if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
+    try {
+      const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
+      const observed = await fetchGitHubWorkflowJobs({
+        repository: ghRepo !== '' ? ghRepo : 'local/repo',
+        token: ghToken !== '' ? ghToken : 'test-token',
+        workflows,
+        now: ctx.now,
+        ...(opts.actionsFetch === undefined ? {} : { fetchImpl: opts.actionsFetch }),
+      });
+      const evaluated = evaluateWorkflowJobAlarms({ jobs: observed, now: ctx.now });
+      jobAlarms = evaluated.alarms;
+      jobAlarmsStatus = 'checked';
+      for (const alarm of evaluated.alarms) {
+        ctx.log.warn('ops_snapshot.job_alarm', {
+          workflow: alarm.workflow,
+          job: alarm.jobName,
+          reason: alarm.reason,
+          lastSuccessAt: alarm.lastSuccessAt,
+          lastAttemptAt: alarm.lastAttemptAt,
+          lastConclusion: alarm.lastConclusion,
+          ageHours: alarm.ageHours,
+          thresholdHours: alarm.thresholdHours,
+        });
+      }
+    } catch (error) {
+      jobAlarms = [];
+      jobAlarmsStatus = 'not_checked';
+      jobAlarmsNotCheckedReason =
+        error instanceof WorkflowJobsNotCheckedError ? error.reason : 'fetch_error';
+      ctx.log.warn('ops_snapshot.job_alarms_not_checked', {
+        reason: jobAlarmsNotCheckedReason,
+        ...(error instanceof WorkflowJobsNotCheckedError
+          ? { workflow: error.workflow, status: error.status }
+          : {}),
+      });
+    }
+  }
+  const fullEditionAlarm = await checkFullEditionAge(ctx.bucket, ctx.now);
+  if (!fullEditionAlarm.ok) {
+    ctx.log.warn('ops_snapshot.full_edition_stale', {
+      version: fullEditionAlarm.version,
+      publishedAt: fullEditionAlarm.publishedAt,
+      ageHours: fullEditionAlarm.ageHours,
+      thresholdHours: fullEditionAlarm.thresholdHours,
+    });
+  }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);
   await ctx.bucket.putJson(keys.latest, snapshot, OpsSnapshotSchema);
+  if (!ctx.bucket.dryRun) {
+    const readback = await verifyLoadedEditionFromBucket(ctx.bucket, {
+      now: ctx.now,
+      write: true,
+    });
+    if (readback !== null && !readback.passed) {
+      ctx.log.warn('ops_snapshot.readback_failed', {
+        expectedEdition: readback.expected_edition,
+        loadedEdition: readback.loaded_edition,
+        reasons: readback.failure_reasons,
+      });
+    }
+    const clockAlarm = await checkReportClockFromBucket(ctx.bucket, ctx.now);
+    if (!clockAlarm.ok) {
+      ctx.log.warn('ops_snapshot.report_clock_alarm', {
+        reasons: clockAlarm.reasons,
+        latestReportAt: clockAlarm.latestReportAt,
+        reportAgeHours: clockAlarm.reportAgeHours,
+        activeEdition: clockAlarm.activeEdition,
+      });
+    }
+  }
+  if (jobAlarmsStatus !== 'skipped' || !fullEditionAlarm.ok) {
+    const alarmReport = toWorkflowJobAlarmsReport({
+      generatedAt: ctx.now,
+      status: jobAlarmsStatus,
+      notCheckedReason: jobAlarmsNotCheckedReason,
+      alarms: jobAlarms,
+      fullEditionAlarm,
+    });
+    await ctx.bucket.putJson(bucketKeys.opsJobAlarms(), alarmReport, WorkflowJobAlarmsReportSchema);
+  }
   const byKind = blockerCounts(snapshot);
   ctx.log.info('ops_snapshot.done', {
     schedules: snapshot.schedules.length,
@@ -355,10 +592,23 @@ export async function runOpsSnapshot(
     missingReader: byKind.missing_reader,
     unreachable: byKind.unreachable,
     coverageStates: snapshot.coverage?.states.length ?? null,
+    jobAlarms: jobAlarmsStatus === 'not_checked' ? null : jobAlarms.length,
+    jobAlarmsStatus,
+    fullEditionStale: !fullEditionAlarm.ok,
     bytes,
     dryRun: ctx.bucket.dryRun,
   });
-  return { snapshot, bytes, keys, skippedBlockers };
+  return {
+    snapshot,
+    bytes,
+    keys,
+    skippedBlockers,
+    jobAlarms,
+    jobAlarmsStatus,
+    jobAlarmsNotCheckedReason,
+    aiSubmitAlarm: submitAlarm,
+    fullEditionAlarm,
+  };
 }
 
 function blockerCounts(snapshot: OpsSnapshot): Record<BlockerKind, number> {
@@ -382,5 +632,13 @@ export function snapshotLines(result: OpsSnapshotResult): string[] {
     `coverage states: ${snapshot.coverage === null ? 'not known yet' : String(snapshot.coverage.states.length)}`,
     `owner saves: ${snapshot.owner_saves === null ? 'not known yet' : String(snapshot.owner_saves.saves.length)}`,
     `snapshot: ${String(result.bytes)} bytes`,
+    ...(result.jobAlarmsStatus === 'not_checked'
+      ? ['job alarms: not checked']
+      : result.jobAlarms === undefined || result.jobAlarms.length === 0
+        ? []
+        : [`job alarms: ${String(result.jobAlarms.length)}`]),
+    ...(result.fullEditionAlarm !== undefined && !result.fullEditionAlarm.ok
+      ? [`full edition alarm: ${formatFullEditionAgeAlarm(result.fullEditionAlarm)}`]
+      : []),
   ];
 }

@@ -1,15 +1,29 @@
 import { formatInstant } from '@citizenrun/shared';
 import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
+import type { ReactElement } from 'react';
 
 import type { SharedWords } from '@/features/share';
 import { sharedOf } from '@/lib/shared-of';
 import type { MessageBubbleProps } from '@/ui/components/message-bubble';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
+import { mediaShape } from '@/ui/media-shape';
 
-import type { ThreadMessage } from '../view-models/thread.types';
+import type {
+  AttachmentAccess,
+  ChatAttachment,
+  ChatAttachmentKind,
+  ThreadMessage,
+} from '../view-models/thread.types';
 
+import {
+  attachmentActions,
+  blockedText,
+  fileSaid,
+  pictureName,
+  problemText,
+} from './present-attachment';
 import { presentSharedItem } from './present-shared-item';
 
 export type BubbleCtx = {
@@ -26,9 +40,20 @@ export type BubbleCtx = {
   onOpenMenu: (messageId: string) => void;
   /** Blocks the other member: offered on a hidden message. */
   onBlock: () => void;
+  onSaveFile: AttachmentAccess['onSaveFile'];
+  drawAttachment: (
+    message: ThreadMessage,
+    attachment: ChatAttachment,
+    name: string,
+  ) => ReactElement;
 };
 
 type BubbleState = MessageBubbleProps['state'];
+
+/** The video or the file of a message; its photo is a field of its own. */
+function attachmentOf({ message }: ThreadMessage): ChatAttachment | null {
+  return message.attachment ?? null;
+}
 
 /**
  * The state a bubble is drawn in. An unconfirmed send is pending or failed; a hidden message stays
@@ -39,6 +64,13 @@ export function bubbleState(m: ThreadMessage): BubbleState {
   if (m.local !== null) return m.local;
   if (m.message.collapsed && !m.revealed) return 'collapsed';
   if (m.message.removed) return 'removed';
+  // What the device itself still holds, and a file, is drawn whole while the server looks at it.
+  if (
+    m.message.status === 'processing' &&
+    (m.localAttachment !== null || attachmentOf(m)?.kind === 'file')
+  ) {
+    return 'pending';
+  }
   return m.message.status;
 }
 
@@ -46,9 +78,19 @@ export function bubbleState(m: ThreadMessage): BubbleState {
  * The sentence under a message that was not sent. A request that never left says only that; a
  * refusal adds the sentence of its code, as two whole sentences side by side.
  */
-export function failedText(code: ErrorCode | null, t: TFunction): string {
+export function failedText(
+  code: ErrorCode | null,
+  kind: ChatAttachmentKind | null,
+  t: TFunction,
+): string {
   const notSent = t('messages:bubble.failed');
   if (code === null) return notSent;
+  if (kind !== null && (code === 'upload_invalid' || code === 'upload_too_large')) {
+    // What was uploaded is used up or refused: it is chosen anew.
+    return code === 'upload_invalid'
+      ? t('messages:attachment.again')
+      : `${notSent} ${problemText(kind, code, t)}`;
+  }
   // An id that was taken says nothing a person can act on, and one sentence names a date that
   // nothing here holds: each reads the general sentence.
   const why =
@@ -63,13 +105,17 @@ function isWhole(state: BubbleState): boolean {
   return state === 'sent' || state === 'pending' || state === 'failed';
 }
 
+function kindOf(m: ThreadMessage): ChatAttachmentKind | null {
+  return attachmentOf(m)?.kind ?? (m.message.photo === null ? null : 'photo');
+}
+
 /** The sentence a bubble draws in place of, or under, its content; null where it draws none. */
 function statusTextOf(m: ThreadMessage, state: BubbleState, t: TFunction): string | null {
   switch (state) {
     case 'failed':
-      return failedText(m.failureCode, t);
+      return failedText(m.failureCode, kindOf(m), t);
     case 'blocked':
-      return t('messages:bubble.blocked');
+      return blockedText(kindOf(m) ?? 'photo', t);
     case 'removed':
       return t('common:ui.message.removed');
     case 'collapsed':
@@ -86,16 +132,13 @@ function contentOf(
   state: BubbleState,
   statusText: string | null,
   text: string | null,
-  hasPhoto: boolean,
   card: SharedItemCardProps | null,
   thing: string | null,
-  t: TFunction,
 ): string {
   if (state === 'collapsed' || state === 'removed' || state === 'blocked') {
     return statusText ?? '';
   }
   if (text !== null && text !== '') return text;
-  if (hasPhoto || state === 'processing') return t('messages:preview.photo');
   // The large words of a shared thing leave out whose they are; what its card is read as does not.
   if (thing !== null) return thing;
   if (card !== null) return card.title === '' ? (card.unavailableText ?? '') : card.title;
@@ -130,10 +173,27 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
   const statusText = statusTextOf(m, state, t);
 
   const time = formatInstant(message.createdAt, ctx.zone, ctx.locale, 'time');
-  const content = contentOf(state, statusText, text, full !== null, card, thing, t);
-  const said = message.isOwn
-    ? t('messages:bubble.labelYours', { time, content })
-    : t('messages:bubble.labelTheirs', { name: ctx.otherName, time, content });
+  const kind = kindOf(m);
+  const attachment = whole ? attachmentOf(m) : null;
+  const from = message.isOwn ? null : ctx.otherName;
+  const drawnPicture =
+    kind === null || kind === 'file'
+      ? null
+      : pictureName({ kind, durationMs: attachmentOf(m)?.durationMs ?? null }, from, t);
+  const picture = whole || state === 'processing' ? drawnPicture : null;
+  const words = contentOf(state, statusText, text, card, thing);
+  const content =
+    attachment?.kind === 'file'
+      ? [text ?? '', fileSaid(attachment, ctx.locale, t)].filter((part) => part !== '').join('. ')
+      : words;
+  const said =
+    picture !== null
+      ? [t('messages:bubble.labelPicture', { what: picture, time }), content]
+          .filter((part) => part !== '')
+          .join('. ')
+      : message.isOwn
+        ? t('messages:bubble.labelYours', { time, content })
+        : t('messages:bubble.labelTheirs', { name: ctx.otherName, time, content });
   const standing =
     state === 'pending' ? t('common:ui.message.sending') : state === 'failed' ? statusText : null;
 
@@ -151,15 +211,21 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
             width: full.width,
             height: full.height,
             blurhash: full.blurhash,
-            alt: message.isOwn
-              ? t('messages:photo.altYours')
-              : t('messages:photo.alt', { name: ctx.otherName }),
+            alt: pictureName({ kind: 'photo', durationMs: null }, from, t),
           },
     shared: card === null ? null : createElement(SharedItemCard, card),
+    attachment: attachment === null ? null : ctx.drawAttachment(m, attachment, drawnPicture ?? ''),
+    attachmentShape:
+      attachment?.kind === 'video' ? mediaShape(attachment.width, attachment.height) : null,
+    inside: attachmentActions(message.id, attachment, m.local === null, ctx),
     linksClickable: ctx.linksAllowed,
     statusText,
     ...(m.onRetry === null ? {} : { onRetry: m.onRetry }),
-    ...(m.onDiscard === null ? {} : { onDiscard: m.onDiscard }),
+    ...(m.onDiscard !== null
+      ? { onDiscard: m.onDiscard }
+      : state === 'blocked' && m.onRemove !== null
+        ? { onDiscard: m.onRemove }
+        : {}),
     ...(m.onReveal === null ? {} : { onReveal: m.onReveal }),
     ...(m.onReport === null ? {} : { onReport: m.onReport }),
     ...(state === 'collapsed' ? { onBlock: ctx.onBlock } : {}),

@@ -16,6 +16,8 @@ export type TopicMoneyLineProps = {
   footer: string;
   /** The rows of Funding the line names. */
   href: string | null;
+  /** Called as the line is followed. */
+  onPress?: () => void;
   testID: string;
 };
 
@@ -41,7 +43,13 @@ const LINE_DRAWN = {
  * Nothing here is an amount, a count, a date or a quote of its own, and no name is a link, a tag
  * or a chip.
  */
-export function TopicMoneyLine({ line, footer, href, testID }: TopicMoneyLineProps): JSX.Element {
+export function TopicMoneyLine({
+  line,
+  footer,
+  href,
+  onPress,
+  testID,
+}: TopicMoneyLineProps): JSX.Element {
   return (
     <View>
       {href === null ? (
@@ -49,7 +57,14 @@ export function TopicMoneyLine({ line, footer, href, testID }: TopicMoneyLinePro
           {line}
         </Text>
       ) : (
-        <Pressable role="link" label={line} href={href} drawn={LINE_DRAWN} testID={testID}>
+        <Pressable
+          role="link"
+          label={line}
+          href={href}
+          {...(onPress === undefined ? {} : { onPress })}
+          drawn={LINE_DRAWN}
+          testID={testID}
+        >
           <View style={LINE}>
             <View style={GIVES_WAY}>
               <Text role="caption" tone="secondary">

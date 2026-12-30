@@ -22,6 +22,7 @@ import {
   insertRateCounter,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
@@ -726,7 +727,7 @@ describe('content', () => {
     expect(consumed).toHaveLength(1);
   });
 
-  it('shared items must be available', async () => {
+  itWithFeedOpen('shared items must be available', async () => {
     const { a, b, id } = await activePair();
     const { db } = testApp.deps;
     const author = await insertUser(db);

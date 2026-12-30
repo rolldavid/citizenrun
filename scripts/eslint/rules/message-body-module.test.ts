@@ -98,6 +98,24 @@ ruleTester().run('message-body-module', testable(messageBodyModule), {
     },
     // 11. Body in SQL text that does not name messages.
     service('sql`select body from comments where id = ${id}`;'),
+    // 12. The module of the rooms' text, and what the others read of rooms.
+    {
+      filename: 'packages/db/src/room-body.ts',
+      code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select r.name, m.body from rooms r join room_messages m on m.room_id = r.id`;",
+    },
+    {
+      filename: 'packages/db/src/room-body-review.ts',
+      code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select m.body from room_messages m`;",
+    },
+    {
+      filename: 'packages/db/src/room-body-end.ts',
+      code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select m.body from room_messages m`;",
+    },
+    service(
+      "import { roomMessages, rooms } from '@citizenrun/db';\ndb.select({ id: rooms.id, state: rooms.state }).from(rooms);\nsql`select status from room_messages where room_id = ${id}`;",
+    ),
+    // 13. Another table's name.
+    service('sql`select name from people where id = ${id}`;'),
   ],
   invalid: [
     // 1.
@@ -160,6 +178,32 @@ ruleTester().run('message-body-module', testable(messageBodyModule), {
       "import { conversations } from '../../schema/messages.ts';\ndeclare const db: any;\ndb.update(conversations).set({ lastPreview: 'x' });",
       "lastPreview: 'x'",
     ),
+    // 19. The text of the rooms.
+    ...(
+      [
+        [
+          "import { roomMessages } from '@citizenrun/db';\ndb.select({ b: roomMessages.body }).from(roomMessages);",
+          'roomMessages.body',
+        ],
+        [
+          "import { rooms } from '@citizenrun/db';\ndb.update(rooms).set({ name: null });",
+          'name: null',
+        ],
+        ["import { rooms } from '@citizenrun/db';\ndb.select().from(rooms);", 'db.select()'],
+        [
+          "import { roomInvitations } from '@citizenrun/db';\nexport const n = roomInvitations.groupName;",
+          'roomInvitations.groupName',
+        ],
+        [
+          "import { chatAttachments } from '@citizenrun/db';\nexport const n = chatAttachments.name;",
+          'chatAttachments.name',
+        ],
+        ['sql`select m.body from room_messages m where m.id = ${id}`;', TEMPLATE],
+        ['sql`select r.name from rooms r where r.id = ${id}`;', TEMPLATE],
+        ['sql`select group_name from room_invitations`;', TEMPLATE],
+        ['sql`select a.name from chat_attachments a`;', TEMPLATE],
+      ] as const
+    ).map(([code, snippet]) => service(code, snippet)),
   ],
 });
 

@@ -10,6 +10,7 @@ import {
   insertRepost,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, JOB_PAYLOADS } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -91,7 +92,7 @@ describe('DELETE /v1/posts/:id', () => {
     expect(JSON.parse(text)).toMatchObject({ error: { fields: { id: expect.any(String) } } });
   });
 
-  it('envelope on every error', async () => {
+  itWithFeedOpen('envelope on every error', async () => {
     await expectEnvelope(await remove(UNKNOWN_ID), 'unauthenticated');
     const { auth } = await member();
     await expectEnvelope(await remove('not-a-uuid', { auth }), 'invalid_request');
@@ -158,7 +159,7 @@ describe('DELETE /v1/posts/:id', () => {
     expect(await exists(post.id)).toBe(true);
   });
 
-  it('hides what the viewer may not see', async () => {
+  itWithFeedOpen('hides what the viewer may not see', async () => {
     const { auth } = await member();
     const held = await insertPost(testApp.deps.db, { status: 'held' });
     const unknown = await expectEnvelope(await remove(UNKNOWN_ID, { auth }), 'not_found');
@@ -206,14 +207,14 @@ describe('DELETE /v1/posts/:id', () => {
     expect(await counters(original.id)).toEqual({ reposts: 0, ranked: 0 });
   });
 
-  it("another user's visible post is 403", async () => {
+  itWithFeedOpen("another user's visible post is 403", async () => {
     const { auth } = await member();
     const post = await insertPost(testApp.deps.db);
     await expectEnvelope(await remove(post.id, { auth }), 'forbidden');
     expect(await exists(post.id)).toBe(true);
   });
 
-  it('a stranger to a held post gets 404', async () => {
+  itWithFeedOpen('a stranger to a held post gets 404', async () => {
     const { auth } = await member();
     const post = await insertPost(testApp.deps.db, { status: 'held' });
     await expectEnvelope(await remove(post.id, { auth }), 'not_found');

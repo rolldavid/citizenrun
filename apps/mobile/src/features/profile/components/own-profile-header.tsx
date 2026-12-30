@@ -11,6 +11,7 @@ import { Tabs } from '@/ui/components/tabs';
 import type { TabsProps } from '@/ui/components/tabs';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
+import { OWN_PROFILE_TABS } from '../view-models/own-profile.build';
 import type { OwnProfileTab } from '../view-models/own-profile.types';
 
 import type { CandidacyTag } from './candidacy-status';
@@ -49,7 +50,7 @@ function ownerNote(me: Me, t: TFunction): string | null {
 
 /**
  * The viewer's own header (SCR-profile): C-ProfileHeader with the name as the screen's first
- * heading, the figures of the public profile, two of which open their lists, and what the viewer
+ * heading, the figures of the public profile, which open their lists, and what the viewer
  * runs for in public, with "Edit profile" and "Settings" as its buttons. The words are the
  * viewer's own record, so a bio or a photo still being checked is shown with its note. The status
  * of the viewer's own candidacy stands beside the name or the handle where no run says it.
@@ -122,22 +123,19 @@ export function OwnProfileHeader({
 }
 
 export type OwnProfileTabsProps = {
-  tabs: readonly OwnProfileTab[];
   active: OwnProfileTab;
   onChange: (tab: OwnProfileTab) => void;
 };
 
-/** The profile's sections as C-Tabs: one word a tab, in the view-model's order. */
-export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps): JSX.Element {
+/** The profile's sections as C-Tabs: one word a tab, in their order. */
+export function OwnProfileTabs({ active, onChange }: OwnProfileTabsProps): JSX.Element {
   const { t } = useHeaderT();
-  const words = tabs.flatMap((id): TabsProps['tabs'][number][] => {
+  const words = OWN_PROFILE_TABS.map((id): TabsProps['tabs'][number] => {
     switch (id) {
       case 'running':
-        return [{ id, label: t('profile:tabs.running') }];
+        return { id, label: t('profile:tabs.running') };
       case 'bookmarks':
-        return [{ id, label: t('profile:tabs.bookmarks') }];
-      case 'posts':
-        return [{ id, label: t('profile:tabs.posts') }];
+        return { id, label: t('profile:tabs.bookmarks') };
       default:
         return assertNever(id);
     }
@@ -148,7 +146,7 @@ export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps):
         tabs={words}
         active={active}
         onChange={(id) => {
-          const next = tabs.find((tab) => tab === id);
+          const next = OWN_PROFILE_TABS.find((tab) => tab === id);
           if (next !== undefined) onChange(next);
         }}
         label={t('profile:tabs.label')}

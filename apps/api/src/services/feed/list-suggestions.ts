@@ -1,3 +1,4 @@
+import { feedOpen } from '@citizenrun/db';
 import type { ListSuggestionsQuery, ListSuggestionsResponse } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -14,6 +15,10 @@ export async function listSuggestions(
   viewer: Viewer,
   query: ListSuggestionsQuery,
 ): Promise<ListSuggestionsResponse> {
+  if (!feedOpen()) {
+    // The nightly build rests with the feed, so what is stored grows old.
+    return { items: [], nextCursor: null };
+  }
   const now = deps.clock.now();
   const rows = await loadSuggestionTargets(deps.db, viewer.userId, query.limit);
   const items = await buildSuggestionViews(

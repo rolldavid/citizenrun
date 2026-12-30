@@ -10,6 +10,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
+import type { LocalAttachment } from '../data/chat-types';
+import { keepLocalFile, noteSent, releaseLocalFile } from '../data/local-files';
 import type { LocalSend, LocalSendState } from '../data/use-send-message';
 import type { MessagePage } from '../data/use-thread';
 
@@ -86,7 +88,7 @@ function send(n: number, fields: Partial<LocalSend> = {}): LocalSend {
     conversationId: CONVERSATION,
     recipientId: OTHER.id,
     input: { id: idAt(n), body: `local ${String(n)}` },
-    local: { photo: null, sharing: null },
+    local: { attachment: null, sharing: null },
     ...fields,
   };
 }
@@ -132,6 +134,26 @@ function thread(
 }
 
 const FLAGS = { suspended: false, dmsOpen: { enabled: true, message: null }, uploadsOpen: true };
+
+const LOCAL_PHOTO: LocalAttachment = {
+  kind: 'photo',
+  name: null,
+  contentType: 'image/jpeg',
+  uri: 'blob:fixture',
+  size: 2_000,
+  width: 1080,
+  height: 720,
+  durationMs: null,
+};
+const LOCAL_FILE: LocalAttachment = {
+  ...LOCAL_PHOTO,
+  kind: 'file',
+  name: 'Agenda.pdf',
+  contentType: 'application/pdf',
+  size: 184_000,
+  width: null,
+  height: null,
+};
 
 describe('thread rules', () => {
   it('route parsing', () => {
@@ -231,10 +253,9 @@ describe('thread rules', () => {
       }).pausedMessage,
     ).toBe('Back soon.');
 
-    // Photos: open and not a request, while uploads are open.
+    // Photos, videos and files: open and not a request, while uploads are open.
     expect(
-      composerState({ ...FLAGS, conversation: active, startMode: null, refusal: null })
-        .canAttachPhoto,
+      composerState({ ...FLAGS, conversation: active, startMode: null, refusal: null }).canAttach,
     ).toBe(true);
     expect(
       composerState({
@@ -242,15 +263,14 @@ describe('thread rules', () => {
         conversation: conversation({ state: 'request_outgoing', requestMessagesLeft: 2 }),
         startMode: null,
         refusal: null,
-      }).canAttachPhoto,
+      }).canAttach,
     ).toBe(false);
     expect(
       composerState({ ...FLAGS, conversation: null, startMode: 'request', refusal: null })
-        .canAttachPhoto,
+        .canAttach,
     ).toBe(false);
     expect(
-      composerState({ ...FLAGS, conversation: null, startMode: 'active', refusal: null })
-        .canAttachPhoto,
+      composerState({ ...FLAGS, conversation: null, startMode: 'active', refusal: null }).canAttach,
     ).toBe(true);
     expect(
       composerState({
@@ -259,7 +279,7 @@ describe('thread rules', () => {
         conversation: active,
         startMode: null,
         refusal: null,
-      }).canAttachPhoto,
+      }).canAttach,
     ).toBe(false);
     expect(
       composerState({
@@ -267,7 +287,7 @@ describe('thread rules', () => {
         conversation: conversation({ canSend: false }),
         startMode: null,
         refusal: null,
-      }).canAttachPhoto,
+      }).canAttach,
     ).toBe(false);
 
     // Links: from the conversation, else from the start mode.
@@ -356,7 +376,7 @@ describe('thread rules', () => {
     const view = localMessageView(
       send(7, {
         input: { id: idAt(7), body: 'hello', uploadKey: 'incoming/a/b.jpg' },
-        local: { photo: { uri: 'blob:fixture', width: 1080, height: 720 }, sharing },
+        local: { attachment: LOCAL_PHOTO, sharing },
       }),
       VIEWER,
       CONVERSATION,
@@ -382,13 +402,49 @@ describe('thread rules', () => {
       removed: false,
       body: 'hello',
       photo: { thumb: media, full: media },
+      attachment: null,
       shared: sharing,
       createdAt: messageIdTime(idAt(7)),
     });
     const bare = localMessageView(send(8, { input: { id: idAt(8) } }), VIEWER, CONVERSATION);
     expect(bare.body).toBeNull();
     expect(bare.photo).toBeNull();
+    // A file and a video stand in a field of their own, and nobody is asked for them yet.
+    const file = localMessageView(
+      send(9, { local: { attachment: LOCAL_FILE, sharing: null } }),
+      VIEWER,
+      CONVERSATION,
+    );
+    expect(file.photo).toBeNull();
+    expect(file.attachment).toMatchObject({
+      kind: 'file',
+      state: 'processing',
+      name: 'Agenda.pdf',
+      sizeBytes: 184_000,
+    });
     expect(bare.shared).toBeNull();
+  });
+
+  it("one's own photo goes on being drawn from the device once it is stored", () => {
+    const photoOf = (fields: Partial<MessageView>) =>
+      thread([message(5, { body: null, ...fields })])[0]?.message.photo ?? null;
+    const drawn = localMessageView(
+      send(5, { local: { attachment: LOCAL_PHOTO, sharing: null } }),
+      VIEWER,
+      CONVERSATION,
+    ).photo;
+    const served = { ...drawn?.full, key: 'media/served', url: 'https://media.example.test/5' };
+    const photo = { thumb: served, full: served } as MessageView['photo'];
+    keepLocalFile(idAt(5), LOCAL_PHOTO, []);
+    noteSent(idAt(5));
+    expect(photoOf({ status: 'processing' })).toEqual(drawn);
+    expect(photoOf({ photo })).toEqual(drawn);
+    // One that did not pass, or was removed, is not drawn.
+    expect(photoOf({ status: 'blocked' })).toBeNull();
+    expect(photoOf({ removed: true })).toBeNull();
+    releaseLocalFile(idAt(5));
+    expect(photoOf({ status: 'processing' })).toBeNull();
+    expect(photoOf({ photo })).toEqual(photo);
   });
 
   it('thread order and dedupe', () => {

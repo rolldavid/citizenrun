@@ -9,6 +9,7 @@ import {
   insertPost,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, ListMessagesResponseSchema } from '@citizenrun/shared';
 import type { ErrorCode, ListMessagesResponse, MessageView } from '@citizenrun/shared';
@@ -328,45 +329,51 @@ describe('GET /v1/conversations/:id/messages', () => {
     expect((await pageOf(id, b.auth)).items.map((item) => item.id)).toEqual([later.id, old.id]);
   });
 
-  it('a shared post that was deleted, or whose author blocked the viewer, resolves to null', async () => {
-    const { a, b, id } = await pair();
-    const { db } = testApp.deps;
-    const author = await member();
-    const blocker = await member();
-    const live = await insertPost(db, { authorId: author.id });
-    const deleted = await insertPost(db, { authorId: author.id });
-    const blockersPost = await insertPost(db, { authorId: blocker.id });
-    const sharedLive = await insertMessage(db, {
-      conversationId: id,
-      senderId: a.id,
-      shared: { type: 'post', id: live.id },
-      createdAt: ago(3),
-    });
-    const sharedDeleted = await insertMessage(db, {
-      conversationId: id,
-      senderId: a.id,
-      shared: { type: 'post', id: deleted.id },
-      createdAt: ago(2),
-    });
-    const sharedBlocked = await insertMessage(db, {
-      conversationId: id,
-      senderId: a.id,
-      shared: { type: 'post', id: blockersPost.id },
-      createdAt: ago(1),
-    });
-    await db.delete(posts).where(eq(posts.id, deleted.id));
-    await insertBlock(db, { blockerId: blocker.id, blockedId: b.id });
-    const items = (await pageOf(id, b.auth)).items;
-    const byId = new Map(items.map((item) => [item.id, item]));
-    expect(byId.get(sharedLive.id)?.shared).toMatchObject({ type: 'post', post: { id: live.id } });
-    expect(byId.get(sharedDeleted.id)?.shared).toEqual({ type: 'post', post: null });
-    expect(byId.get(sharedBlocked.id)?.shared).toEqual({ type: 'post', post: null });
-    // The sender, whom the blocker did not block, still sees the post.
-    expect((await messageIn(id, a.auth, sharedBlocked.id)).shared).toMatchObject({
-      type: 'post',
-      post: { id: blockersPost.id },
-    });
-  });
+  itWithFeedOpen(
+    'a shared post that was deleted, or whose author blocked the viewer, resolves to null',
+    async () => {
+      const { a, b, id } = await pair();
+      const { db } = testApp.deps;
+      const author = await member();
+      const blocker = await member();
+      const live = await insertPost(db, { authorId: author.id });
+      const deleted = await insertPost(db, { authorId: author.id });
+      const blockersPost = await insertPost(db, { authorId: blocker.id });
+      const sharedLive = await insertMessage(db, {
+        conversationId: id,
+        senderId: a.id,
+        shared: { type: 'post', id: live.id },
+        createdAt: ago(3),
+      });
+      const sharedDeleted = await insertMessage(db, {
+        conversationId: id,
+        senderId: a.id,
+        shared: { type: 'post', id: deleted.id },
+        createdAt: ago(2),
+      });
+      const sharedBlocked = await insertMessage(db, {
+        conversationId: id,
+        senderId: a.id,
+        shared: { type: 'post', id: blockersPost.id },
+        createdAt: ago(1),
+      });
+      await db.delete(posts).where(eq(posts.id, deleted.id));
+      await insertBlock(db, { blockerId: blocker.id, blockedId: b.id });
+      const items = (await pageOf(id, b.auth)).items;
+      const byId = new Map(items.map((item) => [item.id, item]));
+      expect(byId.get(sharedLive.id)?.shared).toMatchObject({
+        type: 'post',
+        post: { id: live.id },
+      });
+      expect(byId.get(sharedDeleted.id)?.shared).toEqual({ type: 'post', post: null });
+      expect(byId.get(sharedBlocked.id)?.shared).toEqual({ type: 'post', post: null });
+      // The sender, whom the blocker did not block, still sees the post.
+      expect((await messageIn(id, a.auth, sharedBlocked.id)).shared).toMatchObject({
+        type: 'post',
+        post: { id: blockersPost.id },
+      });
+    },
+  );
 
   it('a shared retired office still resolves with retiredAt', async () => {
     const { a, b, id } = await pair();

@@ -124,6 +124,8 @@ const LINK_PATH_PREFIXES = [
   '/c/',
   '/u/',
   '/p/',
+  '/campaigns',
+  '/chats',
   '/messages',
   '/settings',
   '/activity',
@@ -455,7 +457,7 @@ describe('buildConfig', () => {
         reactCompiler: true,
         chunking: { mode: 'granular' },
       });
-      expect(config.version).toBe('1.0.0');
+      expect(config.version).toBe('1.1.0');
       expect(config.locales).toEqual({ en: './native-strings.en.json' });
     }
   });
@@ -551,6 +553,10 @@ describe('buildConfig', () => {
       '/c/fixture-person',
       '/u/test_user',
       `/p/${uuid}`,
+      '/campaigns',
+      '/chats',
+      '/chats/requests',
+      `/chats/dm/${uuid}`,
       '/messages',
       '/messages/requests',
       `/messages/${uuid}`,
@@ -1288,7 +1294,7 @@ describe('the store build', () => {
 
   it('the version is 1.0.0 in every variant', () => {
     for (const variant of VARIANTS) {
-      expect(build(variant).version, variant).toBe('1.0.0');
+      expect(build(variant).version, variant).toBe('1.1.0');
     }
   });
 

@@ -16,14 +16,17 @@ import {
   getTestDb,
   insertBookmark,
   insertBundleChange,
+  insertCandidacy,
   insertDataBundle,
   insertDeclaration,
+  insertElection,
   insertFollow,
   insertGivenNameAlias,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertPersonMerge,
   insertPushToken,
   insertResult,
   insertUser,
@@ -31,7 +34,7 @@ import {
 import { newId } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -993,6 +996,125 @@ describe('office_news: new holders', () => {
 
 // The first day on file is often the first day of the present term. So a person is new only when the
 // seat is known to have changed hands.
+describe('office_news: the followers of a person', () => {
+  async function personFollower(personId: string): Promise<string> {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await insertFollow(db, { followerId: user.id, targetType: 'person', targetId: personId });
+    return user.id;
+  }
+
+  async function open(): Promise<void> {
+    await getTestDb().execute(
+      sql`update app_flags set enabled = true where key = 'activity_reader_on'`,
+    );
+  }
+
+  /** The office's certified result of `day`, with these people of its race. */
+  async function raceOf(
+    officeId: string,
+    runners: readonly { personId: string; status: string }[],
+    electionDate = ELECTION_DAY,
+  ): Promise<void> {
+    const db = getTestDb();
+    const election = await insertElection(db, { officeId, electionDate });
+    for (const { personId, status } of runners) {
+      await insertCandidacy(db, { personId, electionId: election.id, status });
+    }
+    await certified(officeId, { electionDate, electionId: election.id });
+  }
+
+  it('hear of the certified result that names the person, and of no other', async () => {
+    const db = getTestDb();
+    const { officeId, fan } = await resultScene();
+    // Nobody follows this office: the news is only of the person.
+    const quiet = (await office()).id;
+    const winner = await person('Win', 'Ner');
+    const loser = await person('Los', 'Er');
+    const gone = await person('No', 'Longer');
+    const joined = await person('Win', 'Nerr', { mergedInto: winner });
+    await insertPersonMerge(db, { fromPersonId: joined, toPersonId: winner });
+    await raceOf(quiet, [
+      { personId: winner, status: 'won' },
+      { personId: loser, status: 'lost' },
+      { personId: gone, status: 'withdrawn' },
+    ]);
+    await certified(officeId);
+    const winnerFan = await personFollower(winner);
+    const early = await personFollower(joined);
+    const loserFan = await personFollower(loser);
+    await personFollower(gone);
+    const everything = await personFollower(winner);
+    await insertFollow(db, { followerId: everything, targetType: 'person', targetId: loser });
+    for (const targetId of [quiet, officeId]) {
+      await insertFollow(db, { followerId: everything, targetType: 'office', targetId });
+    }
+    await open();
+    await run();
+    await run();
+    const { target } = resultCertifiedRow({
+      officeId: quiet,
+      electionDate: ELECTION_DAY,
+      bundleId,
+    });
+    const written = await rows();
+    expect(written.filter((row) => row.userId === winnerFan)).toEqual([
+      { userId: winnerFan, type: 'result_certified', target },
+    ]);
+    expect(written.map((row) => row.userId).sort()).toEqual(
+      [fan, winnerFan, early, loserFan, everything, everything].sort(),
+    );
+  });
+
+  it('hear nothing while the switch is closed', async () => {
+    await resultScene();
+    const quiet = (await office()).id;
+    const winner = await person('Win', 'Ner');
+    await raceOf(quiet, [{ personId: winner, status: 'won' }]);
+    await personFollower(winner);
+    await run();
+    expect(await rows()).toEqual([]);
+  });
+
+  it('hear that the person is new in office, also when another is named to the office', async () => {
+    const db = getTestDb();
+    const { officeId, fan, members } = await body(2, 2);
+    const names = [
+      ['Ben', 'New'],
+      ['Cay', 'Newer'],
+    ] as const;
+    for (const member of members) {
+      await gone(member.row);
+    }
+    const taken: string[] = [];
+    for (const [first, last] of names) {
+      const id = await person(first, last);
+      await holder(officeId, id, newTerm(), bundleId);
+      taken.push(id);
+    }
+    const fans = await Promise.all(taken.map(personFollower));
+    const both = await personFollower(taken[1] ?? '');
+    await insertFollow(db, { followerId: both, targetType: 'office', targetId: officeId });
+    await run();
+    const whole = (await rows())[0]?.target as { person_id: string; more_count: number };
+    expect(whole.more_count).toBe(1);
+    expect((await rows()).map((row) => row.userId).sort()).toEqual([fan, both].sort());
+    await open();
+    await run();
+    await run();
+    const written = await rows();
+    expect(written).toHaveLength(4);
+    const named = fans.map((id) => written.find((row) => row.userId === id)?.target);
+    expect(named).toEqual(
+      taken.map((personId) =>
+        personId === whole.person_id
+          ? whole
+          : expect.objectContaining({ person_id: personId, more_count: 0 }),
+      ),
+    );
+  });
+});
+
 describe('office_news: evidence that a seat changed hands', () => {
   it('is silent for a member who was missed until now and arrives with the day of the present term', async () => {
     const { officeId } = await body(7, 6);
@@ -1516,7 +1638,7 @@ describe('office_news: the push', () => {
     await run();
     const [message] = await push(fan, 'result_certified');
     expect(message).toMatchObject({
-      body: 'Certified results for 6 offices you follow.',
+      body: 'Certified results for 6 offices.',
       data: { url: '/activity', t: 'result_certified' },
     });
     const [row] = await db.select().from(offices).where(eq(offices.id, officeId));
@@ -1539,7 +1661,7 @@ describe('office_news: the push', () => {
     await db.update(results).set({ certified: false }).where(eq(results.id, newest));
     const again = () => db.update(notifications).set({ pushedAt: null });
     expect(await push(fan, 'result_certified')).toMatchObject([
-      { body: 'Certified results for 5 offices you follow.' },
+      { body: 'Certified results for 5 offices.' },
     ]);
     const [last = '', ...retired] = others;
     await db.update(offices).set({ retiredAt: LOADED }).where(inArray(offices.id, retired));

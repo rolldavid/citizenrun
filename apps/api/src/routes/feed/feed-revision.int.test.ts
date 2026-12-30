@@ -13,6 +13,7 @@ import {
   insertUserAffinity,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -32,6 +33,9 @@ import {
   locationBody,
 } from '../../testing/location.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-FEED-01 after a change of what the feed is made from (INV-20): a stored order made before the
 // change is never served again, whatever its age and whoever asks for it.

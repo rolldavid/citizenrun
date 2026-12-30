@@ -194,3 +194,6 @@ const withTrack = (trackRecord: PersonDetail['trackRecord']): PersonViewModel =>
 export const personTrackRecord: PersonViewModel = withTrack(TRACK_KNOWN);
 export const personTrackRecordState: PersonViewModel = withTrack(TRACK_STATE);
 export const personTrackRecordNotKnown: PersonViewModel = withTrack(TRACK_NOT_KNOWN);
+
+// Everything on file at once.
+export { personFilled } from './person-filled.fixtures';

@@ -4,59 +4,72 @@ import type { ColorToken } from '@/ui/tokens';
 import type { TabBarProps } from './tab-bar';
 
 export const STATES = {
-  homeActive: {
-    active: 'home',
-    unreadActivity: 0,
+  exploreActive: {
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  exploreActive: {
-    active: 'explore',
-    unreadActivity: 0,
+  campaignsActive: {
+    active: 'campaigns',
+    unread: { chats: 0, activity: 0 },
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  chatsActive: {
+    active: 'chats',
+    unread: { chats: 0, activity: 0 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   activityActive: {
     active: 'activity',
-    unreadActivity: 0,
+    unread: { chats: 0, activity: 0 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   profileActive: {
     active: 'profile',
-    unreadActivity: 0,
+    unread: { chats: 0, activity: 0 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   activityUnread: {
-    active: 'home',
-    unreadActivity: 3,
+    active: 'explore',
+    unread: { chats: 0, activity: 3 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   // Above the largest count a badge writes out.
   activityUnreadOverflow: {
-    active: 'home',
-    unreadActivity: 120,
+    active: 'explore',
+    unread: { chats: 0, activity: 120 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   activityUnreadOne: {
-    active: 'home',
-    unreadActivity: 1,
+    active: 'explore',
+    unread: { chats: 0, activity: 1 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   activityActiveUnread: {
     active: 'activity',
-    unreadActivity: 5,
+    unread: { chats: 0, activity: 5 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   // The most the server counts: the badge stops at its overflow form, the name says the count.
   activityUnreadMax: {
-    active: 'home',
-    unreadActivity: 1000,
+    active: 'explore',
+    unread: { chats: 0, activity: 1000 },
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  // Two counts side by side: they are never added up.
+  bothUnread: {
+    active: 'campaigns',
+    unread: { chats: 2, activity: 3 },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },

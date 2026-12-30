@@ -5,6 +5,7 @@ import {
   insertPost,
   insertReport,
   insertUser,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -26,7 +27,7 @@ async function heldAccount(clock: FakeClock): Promise<{ userId: string; reportId
   const author = await insertUser(getTestDb());
   const post = await insertPost(getTestDb(), { authorId: author.id });
   const report = await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id, noJobs));
   await getTestDb()
     .update(users)
     .set({ deletionRequestedAt: clock.now() })
@@ -80,7 +81,7 @@ async function minorAccount(clock: FakeClock, under13: boolean): Promise<string>
     .update(users)
     .set({ suspendedAt: new Date(), suspendedReason: 'under_18' })
     .where(eq(users.id, minor.id));
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id, noJobs));
   await getTestDb()
     .update(users)
     .set({ deletionRequestedAt: clock.now() })
@@ -218,7 +219,7 @@ describe('the runs of a deletion', () => {
     const clock = new FakeClock();
     const minor = await insertUser(getTestDb());
     await insertReport(getTestDb(), { targetType: 'user', targetId: minor.id });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id, noJobs));
     await createEnqueue(await createTestBoss())('account.delete', {
       userId: minor.id,
       skipDeferral: true,
@@ -253,7 +254,7 @@ describe('the runs of a deletion', () => {
       .update(users)
       .set({ suspendedAt: clock.now(), suspendedReason: 'under_18', under13: true })
       .where(eq(users.id, minor.id));
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id, noJobs));
     await sla(clock);
     expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([
       { userId: minor.id, skipDeferral: true },
@@ -265,7 +266,7 @@ describe('the runs of a deletion', () => {
   it('a run that keeps nothing is carried on while it waits a day', async () => {
     const clock = new FakeClock();
     const minor = await insertUser(getTestDb());
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id, noJobs));
     await createEnqueue(await createTestBoss())('account.delete', {
       userId: minor.id,
       skipDeferral: true,

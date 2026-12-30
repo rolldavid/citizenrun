@@ -1,4 +1,10 @@
-import { messages, moderationFlags, readReportContext, reports } from '@citizenrun/db';
+import {
+  conversations,
+  messages,
+  moderationFlags,
+  readReportContext,
+  reports,
+} from '@citizenrun/db';
 import { insertConversation, insertMessage, insertUser } from '@citizenrun/db/testing';
 import type { MessageFixture } from '@citizenrun/db/testing';
 import { CreateReportResponseSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
@@ -8,6 +14,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { duringChange } from '../../testing/held-writes.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
@@ -252,6 +259,17 @@ describe('POST /v1/reports for messages and conversations', () => {
     expect(idsOf((await contextOf(id)).messages)).toEqual(idsOf(written));
     // The conversation is still the reporter's to report as a whole.
     await created(await report(a.auth, 'conversation', conversationId));
+  });
+
+  it('a report on a chat that goes at that moment gives 404 and leaves nothing', async () => {
+    const { a, b, conversationId } = await pair();
+    const [, second] = await thread(conversationId, [a.id, b.id], 2);
+    const response = await duringChange(
+      (tx) => tx.delete(conversations).where(eq(conversations.id, conversationId)),
+      () => report(a.auth, 'message', second?.id ?? ''),
+    );
+    await expectEnvelope(response, 'not_found');
+    expect(await reportsBy(a.id)).toEqual([]);
   });
 
   it('a message report hides nothing', async () => {

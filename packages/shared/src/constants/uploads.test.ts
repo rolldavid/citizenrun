@@ -42,8 +42,8 @@ describe('upload constants', () => {
     expect(VIDEO_MAX_BYTES_PHONE).toBe(62_914_560);
     expect(VIDEO_MAX_BYTES_WEB).toBe(262_144_000);
     expect(DAILY_UPLOAD_QUOTA).toEqual({
-      established: { photos: 200, videos: 10, bytes: 1_073_741_824 },
-      newAccount: { photos: 50, videos: 3, bytes: 314_572_800 },
+      established: { photos: 200, videos: 10, files: 50, bytes: 1_073_741_824 },
+      newAccount: { photos: 50, videos: 3, files: 10, bytes: 314_572_800 },
     });
     // 1 GiB and 300 MiB.
     expect(DAILY_UPLOAD_QUOTA.established.bytes).toBe(1024 * 1024 * 1024);

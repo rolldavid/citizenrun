@@ -1,6 +1,7 @@
 import {
   activePeople,
   emitEvent,
+  feedOpen,
   insertMessage,
   people,
   posts,
@@ -9,7 +10,7 @@ import {
   visiblePost,
   visibleUser,
 } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
+import type { AttachmentKind, Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
   MESSAGE_ID_MAX_AGE_HOURS,
@@ -34,6 +35,7 @@ import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import { attachUpload, attachmentKindsNow, takeUpload } from '../rooms/attachments.ts';
 import type { StartCounts } from './queries.ts';
 import { helpGateOf, helpThreadFacts, requestCounts } from './queries.ts';
 import { buildMessageViews, loadConversationForViewer } from './read.ts';
@@ -55,6 +57,8 @@ export type NormalisedMessage = {
   id: string;
   body: string | null;
   uploadKey: string | null;
+  /** A video or a file, instead of `uploadKey`. */
+  attachment?: { uploadId: string; fileName: string | undefined } | null;
   shared: { type: SharedType; id: string } | null;
 };
 
@@ -65,6 +69,10 @@ export function normaliseMessageInput(input: MessageInput): NormalisedMessage {
     // The schema refused a body that fails normalisation; a throw here is a fault (500).
     body: input.body === undefined ? null : normalizeMessageBody(input.body),
     uploadKey: input.uploadKey ?? null,
+    attachment:
+      input.attachmentUploadId === undefined
+        ? null
+        : { uploadId: input.attachmentUploadId, fileName: input.fileName },
     shared: input.shared === undefined ? null : { type: input.shared.type, id: input.shared.id },
   };
 }
@@ -151,6 +159,13 @@ export async function requireDmsOpen(deps: Deps): Promise<void> {
   }
 }
 
+/** 422 shared_item_unavailable for a post while the feed is not part of the app. */
+export function requireShareable(shared: { type: SharedType; id: string } | null): void {
+  if (shared?.type === 'post' && !feedOpen()) {
+    throw new ApiError('shared_item_unavailable');
+  }
+}
+
 /** The message as the viewer sees it now, built after commit. */
 export async function messageViewFor(
   deps: Deps,
@@ -168,6 +183,8 @@ export async function messageViewFor(
 /** The resulting conversation status and the state change a send makes. */
 export type SendPlan = {
   resulting: 'active' | 'request';
+  /** The conversation was made for this message. */
+  created: boolean;
   stateChange: null | { status: 'active' | 'request'; requestedBy: string; clearMemberId: string };
 };
 
@@ -182,25 +199,28 @@ export function planFromExisting(
 ): SendPlan {
   switch (effect) {
     case 'append_active':
-      return { resulting: 'active', stateChange: null };
+      return { resulting: 'active', created: false, stateChange: null };
     case 'append_request':
-      return { resulting: 'request', stateChange: null };
+      return { resulting: 'request', created: false, stateChange: null };
     case 'reset_to_request':
       // X-10, X-11: the recipient declined.
       return {
         resulting: 'request',
+        created: false,
         stateChange: { status: 'request', requestedBy: viewerId, clearMemberId: otherId },
       };
     case 'restart_active':
       // X-14: the viewer declined.
       return {
         resulting: 'active',
+        created: false,
         stateChange: { status: 'active', requestedBy: viewerId, clearMemberId: viewerId },
       };
     case 'restart_request':
       // X-15: the viewer declined.
       return {
         resulting: 'request',
+        created: false,
         stateChange: { status: 'request', requestedBy: viewerId, clearMemberId: viewerId },
       };
     default:
@@ -290,6 +310,20 @@ async function consumeUpload(tx: Tx, viewerId: string, key: string): Promise<str
   return upload.id;
 }
 
+/**
+ * What may go between two people now besides text; a photo goes with `uploadKey`. Read before the
+ * transaction opens: the switch may take a connection of its own.
+ */
+export async function directKinds(
+  deps: Deps,
+  message: NormalisedMessage,
+): Promise<readonly AttachmentKind[]> {
+  if ((message.attachment ?? null) === null) {
+    return [];
+  }
+  return (await attachmentKindsNow(deps)).filter((kind) => kind !== 'photo');
+}
+
 /** 03d 6.0.1 steps 1 to 8 inside tx, after the caller locked the conversation row and decided the plan. */
 export async function runSendCore(
   tx: Tx,
@@ -300,11 +334,13 @@ export async function runSendCore(
     otherId: string;
     plan: SendPlan;
     message: NormalisedMessage;
+    /** From `directKinds`. */
+    kinds: readonly AttachmentKind[];
     now: Date;
   },
 ): Promise<{ status: 'processing' | 'sent' | 'hidden' }> {
-  const { viewer, conversationId, otherId, plan, message, now } = input;
-  const { id, body, uploadKey, shared } = message;
+  const { viewer, conversationId, otherId, plan, message, kinds, now } = input;
+  const { id, body, uploadKey, attachment = null, shared } = message;
   const viewerId = viewer.userId;
   const c = sql`${conversationId}::uuid`;
 
@@ -318,7 +354,7 @@ export async function runSendCore(
   const content = decideContent({
     resulting: plan.resulting,
     hasBody: body !== null,
-    hasPhoto: uploadKey !== null,
+    hasPhoto: uploadKey !== null || attachment !== null,
     hasShared: shared !== null,
     bodyHasLink,
     senderIsNew: isNewAccount(viewer.createdAt, now),
@@ -331,6 +367,15 @@ export async function runSendCore(
 
   // 2. The photo.
   const uploadId = uploadKey === null ? null : await consumeUpload(tx, viewerId, uploadKey);
+  const taken =
+    attachment === null
+      ? null
+      : await takeUpload(tx, {
+          senderId: viewerId,
+          ...attachment,
+          kinds,
+          now,
+        });
 
   // 3. The shared item.
   if (shared !== null && !(await sharedItemAvailable(tx, viewerId, shared))) {
@@ -361,14 +406,27 @@ export async function runSendCore(
     conversationId,
     senderId: viewerId,
     body,
-    uploadId,
-    mediaKey: uploadId === null ? null : messageMediaKeys(conversationId, id).full,
+    uploadId: taken?.id ?? uploadId,
+    mediaKey:
+      taken !== null
+        ? taken.keys.object
+        : uploadId === null
+          ? null
+          : messageMediaKeys(conversationId, id).full,
     sharedType: shared?.type ?? null,
     sharedId: shared?.id ?? null,
     status,
   });
   if (!inserted.inserted) {
     throw new ConcurrentRepeatError();
+  }
+  if (taken !== null) {
+    await attachUpload(deps, tx, {
+      upload: taken,
+      message: { messageId: id },
+      heldBy: null,
+      now,
+    });
   }
 
   // 6. The sender's own read marker.
@@ -394,6 +452,14 @@ export async function runSendCore(
   const enqueue = enqueueOf(deps);
   if (uploadId !== null) {
     await enqueue('media.process.image', { target: 'message', messageId: id }, { tx });
+  }
+  if (plan.resulting === 'active' && (plan.created || plan.stateChange !== null)) {
+    // The conversation is active from this message on, which happens once.
+    await enqueue(
+      'notify.event',
+      { event: 'chat_started', conversationId, userId: otherId },
+      { tx },
+    );
   }
   if (status === 'sent' && plan.resulting === 'active') {
     await enqueue(
@@ -437,6 +503,8 @@ export async function sendMessage(
       return { httpStatus: 200, message: await messageViewFor(deps, viewerId, message.id) };
     }
     await requireDmsOpen(deps);
+    requireShareable(message.shared);
+    const kinds = await directKinds(deps, message);
     try {
       await deps.db.transaction(async (tx) => {
         const row = await loadConversationForViewer(tx, {
@@ -477,6 +545,7 @@ export async function sendMessage(
           otherId: row.other.userId,
           plan: planFromExisting(decided.effect, viewerId, row.other.userId),
           message,
+          kinds,
           now,
         });
       });

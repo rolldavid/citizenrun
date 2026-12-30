@@ -1,5 +1,4 @@
 export const cards = {
-  suggestions: { label: 'People in your races' },
   kicker: {
     levelLocal: 'Local office',
     levelCounty: 'County office',
@@ -122,7 +121,7 @@ export const cards = {
     held: 'Held {{office}}',
     ended: 'Term ended',
     governmentEnded: 'Ended {{date}}. No one can run for this office.',
-    defaultTitle: 'See the offices you could run for.',
+    defaultTitle: 'See who represents you.',
   },
   fact: {
     pay: 'Pay',

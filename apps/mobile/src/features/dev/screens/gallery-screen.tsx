@@ -30,16 +30,13 @@ import { ChecklistStep } from '@/ui/components/checklist-step';
 import { Chip } from '@/ui/components/chip';
 import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
-import { CommentRow } from '@/ui/components/comment-row';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
-import { ConversationRow } from '@/ui/components/conversation-row';
+import { ChatRow } from '@/ui/components/chat-row';
 import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { CountBadge } from '@/ui/components/count-badge';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
-import { DeadlineCard } from '@/ui/components/deadline-card';
-import { DeadlineLedger } from '@/ui/components/deadline-ledger';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { Dialog } from '@/ui/components/dialog';
@@ -53,10 +50,7 @@ import { FactRow } from '@/ui/components/fact-row';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { FamilyLines } from '@/ui/components/family-lines';
-import { FeaturedCard } from '@/ui/components/featured-card';
-import { FeedEnd } from '@/ui/components/feed-end';
 import { FeedRule } from '@/ui/components/feed-rule';
-import { FilingCard } from '@/ui/components/filing-card';
 import { FilingTimeline } from '@/ui/components/filing-timeline';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
@@ -90,7 +84,6 @@ import { LazyComposer, LazyCropper } from '@/ui/components/lazy-media-input';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
-import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
 import { MediaStrip } from '@/ui/components/media-strip';
 import { Menu } from '@/ui/components/menu';
@@ -122,17 +115,12 @@ import { Pill } from '@/ui/components/pill';
 import { Popover } from '@/ui/components/popover';
 import { PositionSummary } from '@/ui/components/position-summary';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
-import { PostCard } from '@/ui/components/post-card';
-import { PostStateBlock } from '@/ui/components/post-state-block';
-import type { PostStateBlockProps } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
-import { CandidateHeader } from '@/ui/components/candidate-header';
 import { LeavePopover } from '@/ui/components/leave-popover';
 import type { LeavePopoverProps } from '@/ui/components/leave-popover';
 import { MapCard } from '@/ui/components/map-card';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
-import { PromptCard } from '@/ui/components/prompt-card';
 import { ProgressCard } from '@/ui/components/progress-card';
 import { ProgressRing } from '@/ui/components/progress-ring';
 import { Prose } from '@/ui/components/prose';
@@ -153,7 +141,6 @@ import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SearchField } from '@/ui/components/search-field';
 import { SectionHeader } from '@/ui/components/section-header';
-import { SuggestedFollows } from '@/ui/components/suggested-follows';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
@@ -167,7 +154,6 @@ import type { SignUpPromptProps } from '@/ui/components/sign-up-prompt';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Slider } from '@/ui/components/slider';
 import { SourceLink } from '@/ui/components/source-link';
-import { SpotlightCarousel } from '@/ui/components/spotlight-carousel';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
 import { StatRow } from '@/ui/components/stat-row';
 import { StickyFooter } from '@/ui/components/sticky-footer';
@@ -177,13 +163,11 @@ import { SystemScreen } from '@/ui/components/system-screen';
 import { Table } from '@/ui/components/table';
 import { Tabs } from '@/ui/components/tabs';
 import { Tag } from '@/ui/components/tag';
-import { TagPicker } from '@/ui/components/tag-picker';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
 import { showToast, ToastOutlet } from '@/ui/components/toast';
 import { Tooltip } from '@/ui/components/tooltip';
 import { UnderReview } from '@/ui/components/under-review';
-import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
 import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
@@ -207,11 +191,9 @@ import type {
   CodeFieldProps,
   ComposerProps,
   CropperProps,
-  DeadlineCardProps,
   DialogProps,
   ElevationStep,
   FactTileProps,
-  FilingCardProps,
   FilterSheetProps,
   FollowButtonProps,
   GetAppBarProps,
@@ -224,7 +206,6 @@ import type {
   IssueTileProps,
   ListProps,
   MapSheetProps,
-  MediaCarouselProps,
   MediaGridProps,
   MenuProps,
   MessageBubbleProps,
@@ -233,8 +214,6 @@ import type {
   NudgeProps,
   OfficeCardProps,
   PopoverProps,
-  PostCardProps,
-  PromptCardProps,
   PullToRefreshProps,
   QrPopoverProps,
   RadioGroupProps,
@@ -248,13 +227,10 @@ import type {
   SelectProps,
   SheetProps,
   SourcesSheetProps,
-  SpotlightCarouselProps,
   TableProps,
   StickyFooterProps,
-  SuggestedFollowsProps,
   SwitchProps,
   TabsProps,
-  TagPickerProps,
   TextFieldProps,
   ThreadStampProps,
   VideoPlayerProps,
@@ -278,18 +254,15 @@ import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures'
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
-import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
-import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
+import * as chatRowFixtures from '@/ui/components/chat-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
-import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
-import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
@@ -302,10 +275,7 @@ import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
-import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
-import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
-import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
@@ -341,7 +311,6 @@ import * as methodSectionFixtures from '@/ui/components/method-section.fixtures'
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
-import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
@@ -369,15 +338,11 @@ import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
-import * as postCardFixtures from '@/ui/components/post-card.fixtures';
-import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
-import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
 import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
 import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
-import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
@@ -394,7 +359,6 @@ import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtur
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
-import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -410,7 +374,6 @@ import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sliderFixtures from '@/ui/components/slider.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
-import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
 import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
@@ -419,14 +382,12 @@ import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
 import * as tabsFixtures from '@/ui/components/tabs.fixtures';
-import * as tagPickerFixtures from '@/ui/components/tag-picker.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
-import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
 import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
@@ -1234,33 +1195,6 @@ function ComposerSpecimen({ fixture }: { fixture: ComposerProps }): JSX.Element 
   return <LazyComposer {...fixture} value={value} onChangeText={setValue} />;
 }
 
-/**
- * One state of C-TagPicker, holding what is typed and what is chosen. The results stay the
- * fixture's: they are the caller's to fetch, and the gallery fetches nothing.
- */
-function TagPickerSpecimen({ fixture }: { fixture: TagPickerProps }): JSX.Element {
-  const [query, setQuery] = useState(fixture.query);
-  const [chosen, setChosen] = useState(fixture.chosen);
-  const toggle = (id: string): void => {
-    setChosen((held) => {
-      if (held.some((tag) => tag.id === id)) {
-        return held.filter((tag) => tag.id !== id);
-      }
-      const result = fixture.results.find((each) => each.id === id);
-      return result === undefined ? held : [...held, { id, label: result.title }];
-    });
-  };
-  return (
-    <TagPicker
-      {...fixture}
-      query={query}
-      onQueryChange={setQuery}
-      chosen={chosen}
-      onToggle={toggle}
-    />
-  );
-}
-
 /** One state of C-Tabs, holding its active tab. */
 function TabsSpecimen({ fixture }: { fixture: TabsProps }): JSX.Element {
   const [active, setActive] = useState(fixture.active);
@@ -1401,29 +1335,6 @@ function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Elem
       <ActionRow {...actions} />
     </CardRowFrame>
   );
-}
-
-/** One state of C-PostCard, liked by its own presses and by a double tap on its media. */
-function PostCardSpecimen({ fixture }: { fixture: PostCardProps }): JSX.Element {
-  return (
-    <CardSpecimen>
-      {fixture.actions === null ? (
-        <PostCard {...fixture} />
-      ) : (
-        <LikedPostCard fixture={fixture} actions={fixture.actions} />
-      )}
-    </CardSpecimen>
-  );
-}
-
-function LikedPostCard({
-  fixture,
-  actions,
-}: {
-  fixture: PostCardProps;
-  actions: PostRowProps;
-}): JSX.Element {
-  return <PostCard {...fixture} actions={useLikedActions(actions)} />;
 }
 
 /**
@@ -1589,66 +1500,6 @@ function CardSpecimen({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
-/** An office action row, followed and bookmarked by its own presses. */
-function useToggledOffice(actions: OfficeCardProps['actions']): OfficeCardProps['actions'] {
-  const [following, setFollowing] = useState(actions.following);
-  const [bookmarked, setBookmarked] = useState(actions.bookmarked);
-  return {
-    ...actions,
-    following,
-    bookmarked,
-    onToggleFollow: () => {
-      setFollowing(!following);
-    },
-    onToggleBookmark: () => {
-      setBookmarked(!bookmarked);
-    },
-  };
-}
-
-/** One state of C-DeadlineCard, followed and bookmarked by its own presses. */
-function DeadlineCardSpecimen({ fixture }: { fixture: DeadlineCardProps }): JSX.Element {
-  const actions = useToggledOffice(fixture.actions);
-  return (
-    <CardSpecimen>
-      <DeadlineCard {...fixture} actions={actions} />
-    </CardSpecimen>
-  );
-}
-
-/** One state of C-FilingCard, followed and bookmarked by its own presses. */
-function FilingCardSpecimen({ fixture }: { fixture: FilingCardProps }): JSX.Element {
-  const actions = useToggledOffice(fixture.actions);
-  return (
-    <CardSpecimen>
-      <FilingCard {...fixture} actions={actions} />
-    </CardSpecimen>
-  );
-}
-
-// From the medium shell up a set stands at the middle of its row, with the room its pager buttons
-// take at each side of its box.
-const CAROUSEL_ROW: ViewStyle = { alignItems: 'center' };
-
-/**
- * One state of C-SpotlightCarousel at the width the feed gives it. At compact it takes back the
- * room around its cell, as every card does; from medium up it is centered in a row of its own.
- */
-function SpotlightCarouselSpecimen({ fixture }: { fixture: SpotlightCarouselProps }): JSX.Element {
-  const layout = useBreakpoint();
-  return (
-    <View
-      style={
-        layout.breakpoint === 'compact'
-          ? { marginHorizontal: -(space.x3 + layout.gutter) }
-          : CAROUSEL_ROW
-      }
-    >
-      <SpotlightCarousel {...fixture} />
-    </View>
-  );
-}
-
 /** One state of C-OfficeCard, followed and bookmarked by its own presses. */
 function OfficeCardSpecimen({ fixture }: { fixture: OfficeCardProps }): JSX.Element {
   const [following, setFollowing] = useState(fixture.actions.following);
@@ -1684,39 +1535,6 @@ function FollowButtonSpecimen({ fixture }: { fixture: FollowButtonProps }): JSX.
         setFollowing(!following);
       }}
     />
-  );
-}
-
-// In the right column the module is as wide as the column, and never wider than its cell.
-const ASIDE_MODULE: ViewStyle = { width: size.rightColumn, maxWidth: '100%' };
-
-/**
- * C-SuggestedFollows with its follows held by its own presses: in the feed at the width a card
- * has there, in the right column at that column's width.
- */
-function SuggestedFollowsSpecimen({ fixture }: { fixture: SuggestedFollowsProps }): JSX.Element {
-  const [followed, setFollowed] = useState<Readonly<Record<string, boolean>>>({});
-  const module = (
-    <SuggestedFollows
-      {...fixture}
-      items={fixture.items.map((item) => ({
-        ...item,
-        following: followed[`${item.kind}:${item.id}`] ?? item.following,
-      }))}
-      onToggleFollow={(kind, id) => {
-        const key = `${kind}:${id}`;
-        const now =
-          followed[key] ??
-          fixture.items.find((item) => item.kind === kind && item.id === id)?.following ??
-          false;
-        setFollowed({ ...followed, [key]: !now });
-      }}
-    />
-  );
-  return fixture.placement === 'feed' ? (
-    <CardSpecimen>{module}</CardSpecimen>
-  ) : (
-    <View style={ASIDE_MODULE}>{module}</View>
   );
 }
 
@@ -1934,19 +1752,6 @@ function messageBubbleSection(): GallerySection {
   };
 }
 
-/**
- * One state of C-PostStateBlock in the box a post gives it: as wide as a card's canvas, or as its
- * cell where that is narrower. A column's cell is narrower than any box the block is drawn in.
- */
-function PostStateBlockSpecimen({ fixture }: { fixture: PostStateBlockProps }): JSX.Element {
-  const layout = useBreakpoint();
-  return (
-    <View style={{ width: layout.canvasWidth, maxWidth: '100%' }}>
-      <PostStateBlock {...fixture} />
-    </View>
-  );
-}
-
 function mediaGridSection(): GallerySection {
   return {
     id: 'C-MediaGrid',
@@ -1961,24 +1766,6 @@ function mediaGridSection(): GallerySection {
       return fixture === undefined ? null : <MediaGridSpecimen state={state} fixture={fixture} />;
     },
   };
-}
-
-/** The room a pager button takes beside a carousel: the button and the gap between it and the box. */
-const CAROUSEL_PAGER_ROOM = size.buttonSmall + space.x2;
-const CAROUSEL_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
-const CAROUSEL_GUTTERS: ViewStyle = { paddingHorizontal: CAROUSEL_PAGER_ROOM };
-
-/**
- * One state of C-MediaCarousel as a post holds it: edge to edge on a phone, and from the medium
- * shell up between the gutters its pager buttons stand in, outside the box.
- */
-function MediaCarouselSpecimen({ fixture }: { fixture: MediaCarouselProps }): JSX.Element {
-  const layout = useBreakpoint();
-  return (
-    <View style={[CAROUSEL_SPECIMEN, layout.breakpoint === 'compact' ? null : CAROUSEL_GUTTERS]}>
-      <MediaCarousel {...fixture} />
-    </View>
-  );
 }
 
 /**
@@ -2711,13 +2498,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   )),
   section('C-OfficeTile', 'office-tile', 'narrow', OfficeTile, officeTileFixtures),
   section('C-ProfileHeader', 'profile-header', 'wide', ProfileHeader, profileHeaderFixtures),
-  section(
-    'C-CandidateHeader',
-    'candidate-header',
-    'wide',
-    CandidateHeader,
-    candidateHeaderFixtures,
-  ),
   section('C-MapCard', 'map-card', 'wide', MapCard, mapCardFixtures),
   fixtureSection<LeavePopoverProps>(
     'C-LeavePopover',
@@ -2753,52 +2533,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
-  fixtureSection<DeadlineCardProps>(
-    'C-DeadlineCard',
-    'deadline-card',
-    'full',
-    deadlineCardFixtures,
-    (fixture) => <DeadlineCardSpecimen fixture={fixture} />,
-  ),
-  fixtureSection<FilingCardProps>(
-    'C-FilingCard',
-    'filing-card',
-    'full',
-    filingCardFixtures,
-    (fixture) => <FilingCardSpecimen fixture={fixture} />,
-  ),
-  // Each state in a row of its own, as wide as the gallery's column: the pager buttons stand
-  // outside the box.
-  fixtureSection<SpotlightCarouselProps>(
-    'C-SpotlightCarousel',
-    'spotlight-carousel',
-    'full',
-    spotlightCarouselFixtures,
-    (fixture) => <SpotlightCarouselSpecimen fixture={fixture} />,
-  ),
-  fixtureSection<PromptCardProps>(
-    'C-PromptCard',
-    'prompt-card',
-    'full',
-    promptCardFixtures,
-    (fixture) => (
-      <CardSpecimen>
-        <PromptCard {...fixture} />
-      </CardSpecimen>
-    ),
-  ),
-  fixtureSection<PostCardProps>('C-PostCard', 'post-card', 'full', postCardFixtures, (fixture) => (
-    <PostCardSpecimen fixture={fixture} />
-  )),
   section('C-RepostHeader', 'repost-header', 'wide', RepostHeader, repostHeaderFixtures),
-  // In the feed the module is as wide as a card, which a cell of a column's width cannot hold.
-  fixtureSection<SuggestedFollowsProps>(
-    'C-SuggestedFollows',
-    'suggested-follows',
-    'full',
-    suggestedFollowsFixtures,
-    (fixture) => <SuggestedFollowsSpecimen fixture={fixture} />,
-  ),
   // The pill stands at the top of what holds it: each state is drawn in a frame of its own.
   section(
     'C-NewPostsPill',
@@ -2808,15 +2543,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     newPostsPillFixtures,
     () => PILL_FRAME,
   ),
-  section('C-FeedEnd', 'feed-end', 'wide', FeedEnd, feedEndFixtures),
-  // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
-  fixtureSection<MediaCarouselProps>(
-    'C-MediaCarousel',
-    'media-carousel',
-    'wide',
-    mediaCarouselFixtures,
-    (fixture) => <MediaCarouselSpecimen fixture={fixture} />,
-  ),
   fixtureSection<VideoPlayerProps>(
     'C-VideoPlayer',
     'video-player',
@@ -2825,14 +2551,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <VideoPlayerSpecimen state={state} fixture={fixture} />,
   ),
   mediaGridSection(),
-  fixtureSection<PostStateBlockProps>(
-    'C-PostStateBlock',
-    'post-state-block',
-    'full',
-    postStateBlockFixtures,
-    (fixture) => <PostStateBlockSpecimen fixture={fixture} />,
-  ),
-  section('C-UploadProgress', 'upload-progress', 'wide', UploadProgress, uploadProgressFixtures),
   // The pictures are in the web app's public folder: a phone shows the well under the frame.
   fixtureSection<CropperProps>('C-Cropper', 'cropper', 'wide', cropperFixtures, (fixture) => (
     <CropperSpecimen fixture={fixture} />
@@ -2851,7 +2569,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   fixtureSection<ComposerProps>('C-Composer', 'composer', 'wide', composerFixtures, (fixture) => (
     <ComposerSpecimen fixture={fixture} />
   )),
-  section('C-CommentRow', 'comment-row', 'wide', CommentRow, commentRowFixtures),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
     'C-NotificationRow',
@@ -2860,13 +2577,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     NotificationRow,
     notificationRowFixtures,
   ),
-  section(
-    'C-ConversationRow',
-    'conversation-row',
-    'wide',
-    ConversationRow,
-    conversationRowFixtures,
-  ),
+  section('C-ChatRow', 'chat-row', 'wide', ChatRow, chatRowFixtures),
   messageBubbleSection(),
   fixtureSection<SharedItemCardProps>(
     'C-SharedItemCard',
@@ -2891,13 +2602,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'wide',
     reportSheetFixtures,
     (fixture, state) => <ReportSheetSpecimen state={state} fixture={fixture} />,
-  ),
-  fixtureSection<TagPickerProps>(
-    'C-TagPicker',
-    'tag-picker',
-    'wide',
-    tagPickerFixtures,
-    (fixture) => <TagPickerSpecimen fixture={fixture} />,
   ),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(
@@ -2956,7 +2660,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     storeBadgesFixtures,
   ),
   section('C-GetAppCard', 'get-app-card', 'wide', GetAppCard, getAppCardFixtures),
-  section('C-DeadlineLedger', 'deadline-ledger', 'wide', DeadlineLedger, deadlineLedgerFixtures),
   // A banner runs from edge to edge of what holds it.
   section('C-Banner', 'banner', 'full', Banner, bannerFixtures),
   section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),
@@ -2964,7 +2667,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
   section('C-Hero', 'hero', 'full', Hero, heroFixtures),
-  section('C-FeaturedCard', 'featured-card', 'wide', FeaturedCard, featuredCardFixtures),
   // In the row of tiles a page gives it: two in a row, a wide or a split one across it.
   fixtureSection<FactTileProps>('C-FactTile', 'fact-tile', 'wide', factTileFixtures, (fixture) => (
     <FactTiles>

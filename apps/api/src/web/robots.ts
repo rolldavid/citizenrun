@@ -7,6 +7,8 @@ const DISALLOWED_PATHS: readonly string[] = [
   '/v1/',
   '/admin',
   '/settings',
+  '/campaigns',
+  '/chats',
   '/messages',
   '/dev/',
   '/r/',

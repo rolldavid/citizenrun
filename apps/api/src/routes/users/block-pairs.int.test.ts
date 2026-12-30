@@ -16,6 +16,7 @@ import {
   setOfficeIssues,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import {
@@ -35,6 +36,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { blockBetween, buildBlockWorld, unblockBetween } from '../../testing/block-world.ts';
 import type { BlockWorld, WorldUser } from '../../testing/block-world.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-social-block-pairs (TEST-block-visibility): for a blocked pair, in both
 // directions, neither signed-in side sees the other in any list or read (rule 1); a third user, and
@@ -1321,12 +1325,19 @@ describe('socket events between the pair', () => {
       expect(capture.forUser(p.a.id).length, `${direction}: C's writes reach A`).toBeGreaterThan(0);
       capture.clear();
 
-      // The block tells both users their counts once.
+      // Both are told their counts once. Only who blocks is told to read rooms again: nothing else
+      // sends that, so it would tell the other one of the block.
       const [blocker, blocked] = sides(p, direction);
+      const toldBoth = (label: string) => {
+        expect(capture.forUser(blocker.id), label).toEqual([
+          { u: blocker.id, t: 'unread' },
+          { u: blocker.id, t: 'rooms_reset' },
+        ]);
+        expect(capture.forUser(blocked.id), label).toEqual([{ u: blocked.id, t: 'unread' }]);
+      };
       await blockBetween(testApp, blocker, blocked);
       await capture.flush();
-      expect(capture.forUser(p.a.id), direction).toEqual([{ u: p.a.id, t: 'unread' }]);
-      expect(capture.forUser(p.b.id), direction).toEqual([{ u: p.b.id, t: 'unread' }]);
+      toldBoth(direction);
       capture.clear();
 
       // Every write B attempts that would reach A is refused, and A hears nothing.
@@ -1356,8 +1367,7 @@ describe('socket events between the pair', () => {
       capture.clear();
       await unblockBetween(testApp, blocker, blocked);
       await capture.flush();
-      expect(capture.forUser(p.a.id), `${direction} lifted`).toEqual([{ u: p.a.id, t: 'unread' }]);
-      expect(capture.forUser(p.b.id), `${direction} lifted`).toEqual([{ u: p.b.id, t: 'unread' }]);
+      toldBoth(`${direction} lifted`);
       await capture.stop();
       pairCapture = null;
     }

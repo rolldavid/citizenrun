@@ -199,18 +199,29 @@ function electedMoreOftenThanTerm(
  * once a term. Any other group would elect a seat more often than its term, and anchors nothing.
  */
 function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
-  const term = ref.term_years;
-  if (term === null) {
+  const defaultTerm = ref.term_years;
+  if (defaultTerm === null && ref.stagger.every((g) => g.term_years === undefined)) {
     return ref.stagger;
   }
-  const whole = ref.stagger.filter((g) => g.every >= term);
-  const dividing = ref.stagger.filter((g) => g.every < term && term % g.every === 0);
+  const termOf = (g: OfficeRefRow['stagger'][number]): number | null =>
+    g.term_years?.value ?? defaultTerm;
+  const whole = ref.stagger.filter((g) => {
+    const t = termOf(g);
+    return t === null || g.every >= t;
+  });
+  const dividing = ref.stagger.filter((g) => {
+    const t = termOf(g);
+    return t !== null && g.every < t && t % g.every === 0;
+  });
   if (dividing.length === 0) {
     return whole;
   }
   const seatsOverTerm =
     whole.reduce((sum, g) => sum + g.seats, 0) +
-    dividing.reduce((sum, g) => sum + g.seats * (term / g.every), 0);
+    dividing.reduce((sum, g) => {
+      const t = termOf(g) ?? g.every;
+      return sum + g.seats * (t / g.every);
+    }, 0);
   if (seatsOverTerm > ref.seats) {
     return whole;
   }
@@ -466,6 +477,36 @@ export function nextScheduledContest(
       (c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright,
     ) ?? null
   );
+}
+
+/**
+ * The first regular electing contest (general, retention, or outright-electing primary) strictly
+ * after `afterDate` from the state's rules module, probing forward up to `PROBE_YEARS` years.
+ */
+export function nextRegularContestAfter(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  afterDate: string,
+): WindowContest | null {
+  const resolution = resolveSchedule(ref, state, rules, afterDate);
+  if (resolution.kind !== 'ready') {
+    return null;
+  }
+  const { resolved } = resolution;
+  const startYear = yearOf(afterDate);
+  for (let year = startYear; year <= startYear + PROBE_YEARS; year += 1) {
+    const yearContests = dedupeSortedContests(
+      windowContestsForYear(ref, resolved, year, (date) => date > afterDate),
+    );
+    const electing = yearContests.find(
+      (c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright,
+    );
+    if (electing !== undefined) {
+      return electing;
+    }
+  }
+  return null;
 }
 
 /** The office's contests in the window of `today` (officeContests without the reason). */

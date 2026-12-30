@@ -2,6 +2,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
+
 import type * as WebIndex from './index.web';
 import type {
   MapHandle,
@@ -399,6 +401,22 @@ describe('loading the library', () => {
     expect(stylesheets().map((link) => link.getAttribute('href'))).toEqual([
       '/maplibre-gl-6.18.0.css',
     ]);
+  });
+
+  it('a narrow window loads ahead only when the page is quiet and the connection fast', async () => {
+    const map = await load();
+    vi.stubGlobal('innerWidth', 390);
+    try {
+      await expect(map.preload()).resolves.toBeUndefined();
+      expect(linksFake.beQuiet(false)).toBe(0);
+      await expect(map.preload()).resolves.toBeUndefined();
+      expect(gl.state.imports).toBe(0);
+      expect(linksFake.beQuiet(true)).toBe(1);
+      await finishStylesheet();
+      expect(gl.state.imports).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('the worker URL is set before any map exists', async () => {

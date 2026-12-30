@@ -579,10 +579,22 @@ export interface GateRoute {
   fulfill?: Route['fulfill'];
 }
 
+/** Maximum `page_closed` refusals processed per page before fast-aborting remaining subrequests. */
+export const MAX_PAGE_CLOSED_PER_PAGE = 20;
+
+/** The page object of `request`, or null when the request has no page. */
+function pageOfRequest(request: GateRequest): { isClosed(): boolean } | null {
+  try {
+    return request.frame().page();
+  } catch {
+    return null;
+  }
+}
+
 /** Whether the page that made `request` has closed (false when the request has no page). */
 function pageOfRequestClosed(request: GateRequest): boolean {
   try {
-    return request.frame().page().isClosed();
+    return pageOfRequest(request)?.isClosed() ?? false;
   } catch {
     return false;
   }
@@ -633,6 +645,8 @@ export interface RouteGate {
   refusalOf(url: string): RouteAbortReason | 'failed' | null;
   /** Whether the step's main document was requested twice. */
   reloadLoop(): boolean;
+  /** Whether the current page hit the per-page `page_closed` refusal cap. */
+  pageClosedCapReached(): boolean;
 }
 
 export type RouteGateOptions = {
@@ -654,9 +668,11 @@ export function createRouteGate(
   const failed = new WeakSet<GateRequest>();
   const mainGets = new Map<string, number>();
   const refusals = new Map<string, RouteAbortReason | 'failed'>();
+  const pageClosedByPage = new WeakMap<object, number>();
   let mainAbort: RouteAbortReason | 'failed' | null = null;
   let pathRefused = false;
   let reload = false;
+  let pageClosedCount = 0;
   let schoolDocument: string | undefined;
 
   const release = (request: GateRequest): void => {
@@ -695,6 +711,17 @@ export function createRouteGate(
     async handle(route) {
       const request = route.request();
       const main = isMainDocument(request);
+      const page = pageOfRequest(request);
+      if (
+        (page !== null && (pageClosedByPage.get(page) ?? 0) >= MAX_PAGE_CLOSED_PER_PAGE) ||
+        (pageClosedCount >= MAX_PAGE_CLOSED_PER_PAGE && pageOfRequestClosed(request))
+      ) {
+        if (main && mainAbort === null) {
+          mainAbort = 'page_closed';
+        }
+        await route.abort('blockedbyclient').catch(() => undefined);
+        return;
+      }
       const school = schoolDocument;
       if (
         school &&
@@ -731,6 +758,20 @@ export function createRouteGate(
         return;
       }
       if (decision.action === 'abort') {
+        if (decision.reason === 'page_closed') {
+          pageClosedCount += 1;
+          const nextForPage =
+            page === null ? pageClosedCount : (pageClosedByPage.get(page) ?? 0) + 1;
+          if (page !== null) {
+            pageClosedByPage.set(page, nextForPage);
+          }
+          if (nextForPage === MAX_PAGE_CLOSED_PER_PAGE) {
+            log.info('browser.page_closed_cap', {
+              host: hostOf(request.url()),
+              count: MAX_PAGE_CLOSED_PER_PAGE,
+            });
+          }
+        }
         await refuse(route, request, main, decision.reason);
         return;
       }
@@ -800,6 +841,7 @@ export function createRouteGate(
       mainAbort = null;
       pathRefused = false;
       reload = false;
+      pageClosedCount = 0;
       mainGets.clear();
       refusals.clear();
     },
@@ -810,6 +852,7 @@ export function createRouteGate(
     pathRefused: () => pathRefused,
     refusalOf: (url) => refusals.get(withoutFragment(url)) ?? null,
     reloadLoop: () => reload,
+    pageClosedCapReached: () => pageClosedCount >= MAX_PAGE_CLOSED_PER_PAGE,
   };
 }
 

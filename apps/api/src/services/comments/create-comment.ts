@@ -8,7 +8,7 @@ import { civicReadContextOf } from '../civic/loaders.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
 import { rankedDelta } from '../limits/ranked.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { gateText } from '../moderation/text-gate.ts';
 import { buildCommentViews, c, cu } from './comment-view.ts';
 import type { CommentRow } from './comment-view.ts';
@@ -55,6 +55,7 @@ export async function createComment(
   postId: string,
   body: CreateCommentBody,
 ): Promise<CommentView> {
+  requireFeedOpen('posting_paused');
   const now = deps.clock.now();
   const post = await postForCommenting(deps, viewer.userId, postId);
   if (post === null) {

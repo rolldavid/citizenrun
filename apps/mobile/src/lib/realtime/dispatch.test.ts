@@ -7,7 +7,7 @@ import {
 } from '@citizenrun/shared/api';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import type { QueryKey } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 
@@ -49,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   for (const probe of probes.splice(0)) probe.unsubscribe();
   client.clear();
   liveThread.set(null);
@@ -81,6 +82,29 @@ describe('createDispatcher', () => {
     expect(c1.requests.calls()).toBe(2);
     expect(other.calls()).toBe(1);
     expect(otherMessages.calls()).toBe(1);
+  });
+
+  it('what moves a chat reads the inbox and its counts once, and a read mark reads neither', async () => {
+    const lists = await active([...liveKeys.chats(), { filter: 'all' }]);
+    const counts = await active(liveKeys.chatsUnread());
+    // What comes within a second is read together (chats-reads.test.ts): here each comes after it.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const settle = () => vi.advanceTimersByTimeAsync(2_000);
+    dispatcher.dispatch({ type: 'read', conversationId: 'c1', messageId: 'm1' });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([1, 1]);
+    // The counts that follow a message belong to it.
+    dispatcher.dispatch({ type: 'message', conversationId: 'c1', messageId: 'm1' });
+    dispatcher.dispatch({ type: 'unread', messages: 1, requests: 0 });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([2, 2]);
+    // Counts that come alone tell of a block or of an account that is gone.
+    dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([3, 3]);
+    dispatcher.dispatch({ type: 'resync' });
+    await settle();
+    expect([lists.calls(), counts.calls()]).toEqual([4, 4]);
   });
 
   it('read invalidates the conversation only', async () => {

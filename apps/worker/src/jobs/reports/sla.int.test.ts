@@ -8,6 +8,8 @@ import {
   insertRecordHold,
   insertRecordReport,
   insertReport,
+  insertRoom,
+  insertRoomMessageRow,
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -332,6 +334,43 @@ describe('J-reports.sla, the report, CyberTipline and deletion clocks', () => {
       status: 'actioned',
       decidedAt: at(-30 * MINUTE_MS),
     });
+    // A report of child abuse on a whole chat, with a photo of theirs in its copy.
+    const inChat = await held(30, bare);
+    const { id: roomId } = await insertRoom(db);
+    const message = await insertRoomMessageRow(db, {
+      roomId,
+      senderId: inChat.id,
+      deletedAt: at(-30 * HOUR_MS),
+      removedBy: 'author',
+    });
+    await insertReport(db, {
+      targetType: 'room',
+      targetId: roomId,
+      reason: 'child_safety',
+      context: {
+        room_id: roomId,
+        messages: [
+          {
+            id: message.id,
+            position: message.position,
+            sender_id: inChat.id,
+            body: null,
+            shared: null,
+            attachment: {
+              kind: 'photo',
+              name: null,
+              object_key: 'chats/fixture/1080.jpg',
+              thumb_key: null,
+              poster_key: null,
+            },
+            status: 'sent',
+            removed_by: null,
+            created_at: message.createdAt.toISOString(),
+          },
+        ],
+        reported_message_id: null,
+      },
+    });
     await run('hourly');
     expect(await peekQueue('ops.alert')).toEqual([]);
 
@@ -367,6 +406,9 @@ describe('J-reports.sla digest counts', () => {
     await insertModerationFlag(db, { targetType: 'post_media', field: null, source: 'image' });
     await insertModerationFlag(db, { targetType: 'post', source: 'keyword' });
     await insertModerationFlag(db, { targetType: 'comment', source: 'ai' });
+    // A chat message is text when the word list holds it, and media when the check of its photo does.
+    await insertModerationFlag(db, { targetType: 'room_message', field: null, source: 'keyword' });
+    await insertModerationFlag(db, { targetType: 'room_message', field: null, source: 'image' });
     await insertModerationFlag(db, { targetType: 'post', resolution: 'released' });
     await insertModerationFlag(db, { targetType: 'post', source: 'reports' });
     await insertRemovalRequest('photo', at(24 * HOUR_MS));
@@ -377,8 +419,8 @@ describe('J-reports.sla digest counts', () => {
     expect(data.kind).toBe('moderation_digest');
     expect(data.values).toMatchObject({
       reports: 2,
-      heldMedia: 1,
-      heldText: 2,
+      heldMedia: 2,
+      heldText: 3,
       claims: 0,
       removals: 1,
     });

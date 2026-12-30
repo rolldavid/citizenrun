@@ -121,6 +121,8 @@ export const baseline: Linter.Config[] = [
     ['apps/mobile/app/**', '**/*.config.{ts,mjs}', '.railway/railway.ts'],
     [REQUIRE, SQL_RAW, FOCUS],
   ),
+  // It stands in for a library whose default export the app imports.
+  syntax(['apps/mobile/web-build/motion.tsx'], [REQUIRE, SQL_RAW, FOCUS]),
   syntax(['**/*.cjs'], [DEFAULT_EXPORT, SQL_RAW, FOCUS]),
   syntax(['**/*.config.cjs', 'apps/mobile/app.config.ts'], [SQL_RAW, FOCUS]),
   syntax(['packages/db/src/sql/**', 'packages/db/migrations/**'], [DEFAULT_EXPORT, REQUIRE, FOCUS]),

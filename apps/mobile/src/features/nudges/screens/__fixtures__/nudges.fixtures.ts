@@ -40,7 +40,7 @@ function nudge(
 function bar(overrides: Partial<GetAppBarViewModel> = {}): GetAppBarViewModel {
   return {
     showing: true,
-    text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
+    text: 'Deadline alerts and one-tap calendar are in the app.',
     shortText: 'Get deadline alerts',
     buttonLabel: BUTTON,
     onGetApp: noop,
@@ -81,11 +81,6 @@ export const nudgeAfterFollowOffice: NudgesSpecimen = {
 export const nudgeMessagesInbox: NudgesSpecimen = {
   ...NOTHING,
   nudge: nudge('messages_inbox', 'Get replies the moment they arrive.'),
-};
-
-export const nudgeAfterPost: NudgesSpecimen = {
-  ...NOTHING,
-  nudge: nudge('after_post', 'Shoot and post straight from your phone.'),
 };
 
 export const nudgeActivityEmpty: NudgesSpecimen = {

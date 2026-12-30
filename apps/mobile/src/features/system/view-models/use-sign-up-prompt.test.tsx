@@ -6,10 +6,9 @@ import {
   askForAccount,
   pendingActionResult,
   resetPendingAction,
-  takeCommentFocus,
   takePendingAction,
 } from '@/lib/pending-action';
-import type { AccountAction } from '@/lib/pending-action';
+import type { PendingAction } from '@/lib/pending-action';
 import {
   resetSessionPresence,
   setSessionCheckFailed,
@@ -47,8 +46,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const ID = '01890000-0000-7000-8000-000000009901';
 const PAGE = '/office/wren-county-clerk';
-const RUN: AccountAction = { kind: 'run', officeId: ID, slug: 'wren-county-clerk' };
-const FOLLOW: AccountAction = { kind: 'follow_office', officeId: ID, slug: 'wren-county-clerk' };
+const RUN: PendingAction = { kind: 'run', officeId: ID, slug: 'wren-county-clerk' };
+const FOLLOW: PendingAction = { kind: 'follow_office', officeId: ID, slug: 'wren-county-clerk' };
 const SUBJECT: SignUpSubject = {
   kind: 'office',
   title: 'County Clerk',
@@ -59,7 +58,6 @@ const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
 
 let stub: ApiStub;
-const onPost = vi.fn();
 
 // The host loads the prompt on the first press. Loaded here, no case waits for a slow machine to compile it.
 beforeAll(async () => {
@@ -76,7 +74,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  onPost.mockReset();
   resetSignUpRequest();
   takePendingAction();
   resetPendingAction();
@@ -87,7 +84,7 @@ afterEach(() => {
 });
 
 /** A page with one button that asks, and the host beside it. */
-function draw(action: AccountAction, subject: SignUpSubject | null = SUBJECT): HTMLElement {
+function draw(action: PendingAction, subject: SignUpSubject | null = SUBJECT): HTMLElement {
   renderWithProviders(
     <>
       <Button
@@ -98,7 +95,7 @@ function draw(action: AccountAction, subject: SignUpSubject | null = SUBJECT): H
           askForAccount(action, { subject });
         }}
       />
-      <SignUpHost onPost={onPost} />
+      <SignUpHost />
     </>,
   );
   return screen.getByTestId('probe.press');
@@ -305,20 +302,11 @@ describe('useSignUpPrompt', () => {
     });
   });
 
-  it('opens Create, a comment and nothing of their own account for a person with one', () => {
+  it('asks nothing of a person about their own account', () => {
     const me = fixtureMe();
     writeMeToCache(queryClient.get(), me);
     setSessionPresence('present');
     draw(RUN);
-    act(() => {
-      askForAccount({ kind: 'post' }, { subject: null });
-    });
-    expect(onPost).toHaveBeenCalledTimes(1);
-    act(() => {
-      askForAccount({ kind: 'comment', postId: ID }, { subject: null });
-    });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/p/${ID}` }]);
-    expect(takeCommentFocus(ID)).toBe(true);
     act(() => {
       askForAccount(
         { kind: 'follow_user', userId: me.id, handle: me.handle ?? '' },

@@ -1,6 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { helpOffers, users } from '@citizenrun/db';
-import { insertCandidacy, insertElection, insertPerson } from '@citizenrun/db/testing';
+import {
+  insertCandidacy,
+  insertElection,
+  insertPerson,
+  withFeedOpen,
+} from '@citizenrun/db/testing';
 import { ListHelpOffersResponseSchema, PersonDetailSchema } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 import { and, eq, or } from 'drizzle-orm';
@@ -11,6 +16,9 @@ import type { TestApp } from './app.ts';
 import { blockBetween, buildBlockWorld, unblockBetween } from './block-world.ts';
 import type { BlockWorld, WorldUser } from './block-world.ts';
 import type { TestAuth } from './request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-block-visibility's matrix: every list and read of user content and the case that proves a
 // blocked pair sees nothing of each other there. The meta-test reads the document's schemas, so a

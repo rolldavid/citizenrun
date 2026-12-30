@@ -17,6 +17,8 @@ export const APP_LINK_PREFIXES = [
   '/c/*',
   '/u/*',
   '/p/*',
+  '/campaigns',
+  '/chats/*',
   '/messages/*',
   '/settings/*',
   '/activity',

@@ -160,6 +160,17 @@ describe('renderOpsAlert', () => {
     expect(rendered.text.startsWith('21 items of moderation were stuck or overdue.')).toBe(true);
   });
 
+  it('the alert of a clean-up that stopped itself says where, and how much it found', () => {
+    const values = { place: 'incoming', found: 900, objects: 1200, threshold: 500 };
+    const rendered = renderOpsAlert({ kind: 'sweep_stopped', values, env: 'ci' }, t);
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} ci] The weekly clean-up of files stopped itself`,
+    );
+    expect(rendered.text.startsWith('In incoming/ the weekly clean-up found 900 of 1200')).toBe(
+      true,
+    );
+  });
+
   it('the visitor reading alert says what was counted, with counts only', () => {
     const values = { value: 250_000, usual: 40_000, threshold: 200_000 };
     const email = (reading: 'list' | 'page') =>
@@ -317,6 +328,27 @@ describe('renderOpsAlert', () => {
       "The worker's AI spend this month (UTC) is $2.15, projected at $6.45 for the month, over " +
         'the threshold of $6.40.',
     );
+    expect(
+      body({
+        line: 'chat_storage',
+        value: 201_500_000_000,
+        projected: 201_500_000_000,
+        threshold: 200_000_000_000,
+      }),
+    ).toBe('The photos, videos and files of chats take 201.5 GB, over the threshold of 200 GB.');
+    expect(
+      body({
+        line: 'chat_account_storage',
+        value: 2_250_000_000,
+        projected: 2_250_000_000,
+        threshold: 2_000_000_000,
+        userId: 'fixture-id',
+        accounts: 3,
+      }),
+    ).toBe(
+      'The photos, videos and files that account fixture-id sent in chats take 2.25 GB, over the ' +
+        'threshold of 2 GB for one account. Accounts over it: 3.',
+    );
   });
 
   it('every cost line has a body with its units', () => {
@@ -449,6 +481,33 @@ describe('renderOpsAlert', () => {
     expect(
       renderOpsAlert({ kind: 'bundle_held', values: { bundleId, version }, env: 'ci' }, t).subject,
     ).toBe(`[${BRAND.displayName} ci] Bundle ${version} waits for approval`);
+  });
+
+  it('renders the pipeline job alarm alert', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'pipeline_job_alarm',
+        values: {
+          workflow: 'pipeline-results.yml',
+          job: 'results (TX, weekly)',
+          reason: 'failed',
+          conclusion: 'failure',
+          hoursSince: 31,
+        },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Pipeline job alarm: pipeline-results.yml (results (TX, weekly))`,
+    );
+    expect(rendered.text).toContain(
+      'Scheduled job results (TX, weekly) in pipeline-results.yml raised failed (last conclusion: failure; hours since last success: 31).',
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
   });
 
   it('renders the model rejected alert', () => {

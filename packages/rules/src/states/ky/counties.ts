@@ -229,10 +229,21 @@ function primaryDay(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, 5, MONDAY, 3), TUESDAY);
 }
 
+/** Jefferson County commissioners are staggered across 4-year cycles: A on 2026, B & C on 2024/2028. */
+const JEFFERSON_COMMISSIONER_FIRST_YEAR: Readonly<Record<string, number>> = {
+  'jefferson-county-commissioner-a': 2026,
+  'jefferson-county-commissioner-b': 2024,
+  'jefferson-county-commissioner-c': 2024,
+};
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertKnown(office.schedule, 'schedule');
   assertServed(year);
   if (year % 2 !== 0) {
+    return [];
+  }
+  const jeffersonFirst = JEFFERSON_COMMISSIONER_FIRST_YEAR[office.templateKey];
+  if (jeffersonFirst !== undefined && (year - jeffersonFirst) % FOUR_YEAR_CYCLE !== 0) {
     return [];
   }
   if (
@@ -277,11 +288,20 @@ const INDEPENDENT_SIGNERS = cite(
   "for a county officer, member of the General Assembly, or Commonwealth's attorney, one hundred (100) petitioners; for a soil and water conservation district supervisor, twenty-five (25) petitioners; for a city officer or board of education member, two (2) petitioners; and for an officer of a division less than a county, except as provided in this subsection, twenty (20) petitioners.",
   '2022-01-01',
 );
-const DIVISION_KEYS: ReadonlySet<string> = new Set(['magistrates', 'constables']);
+const DIVISION_KEYS: ReadonlySet<string> = new Set([
+  'magistrates',
+  'pike-county-magistrates',
+  'county-justice-of-the-peace',
+  'jefferson-justice-of-the-peace',
+  'fayette-justice-of-the-peace',
+  'constables',
+]);
 
 function isDivisionOfficeKey(templateKey: string): boolean {
   return (
     DIVISION_KEYS.has(templateKey) ||
+    templateKey.startsWith('magistrates-') ||
+    templateKey.endsWith('-magistrates') ||
     templateKey.startsWith('constables-') ||
     templateKey.endsWith('-constables')
   );
