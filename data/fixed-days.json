@@ -344,7 +344,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "law",
-      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code § 6.0301."
+      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code \u00a7 6.0301."
     },
     {
       "finder": "line",
@@ -448,7 +448,7 @@
       "target": "pipeline/sources/state-local-rosters/midatlantic-local-directories.ts",
       "state": "US",
       "status": "law",
-      "notes": "Virginia county and town term-end cutoff (Va. Code § 24.2-200) for Northampton County directory."
+      "notes": "Virginia county and town term-end cutoff (Va. Code \u00a7 24.2-200) for Northampton County directory."
     },
     {
       "finder": "line",
@@ -560,7 +560,7 @@
       "target": "pipeline/sources/state-local-rosters/az-precinct-officers.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. §§ 22-102, 22-111)."
+      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. \u00a7\u00a7 22-102, 22-111)."
     },
     {
       "finder": "line",
@@ -568,7 +568,7 @@
       "target": "pipeline/sources/state-local-rosters/az-unopposed-boards.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. § 15-424)."
+      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. \u00a7 15-424)."
     },
     {
       "finder": "line",
@@ -872,7 +872,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
     },
     {
       "finder": "line",
@@ -880,7 +880,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
     },
     {
       "finder": "line",
@@ -2424,7 +2424,7 @@
       "target": "co-courts",
       "state": "CO",
       "status": "law",
-      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, \u00a7 7); reader holds for that single swear-in transition day."
     },
     {
       "finder": "reader",
@@ -3265,6 +3265,14 @@
       "state": "NJ",
       "status": "review",
       "notes": "Static readOn metadata date on no_terms_found marker for Salem County NJ party committee list."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/s04-expand.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "2027 election-date filter boundary in stage 4 expansion; reviewed in fixed-days audit."
     }
   ]
 }
