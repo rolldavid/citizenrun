@@ -200,7 +200,6 @@ export const OpsAlertKindSchema = z.enum([
   'key_log_late',
   'key_log_refused',
   'key_log_dump_stale',
-  'protected_groups_apart',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
