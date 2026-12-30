@@ -179,8 +179,10 @@ function members(): Json[] {
 }
 const INVITATION = idOf(8005, 1);
 const FILE_UPLOAD = idOf(8008, 1);
-/** The stack's own object store: the page's policy lets a browser reach no other. */
+/** The stack's own object store: the page's policy lets a browser send a file to no other. */
 const BUCKET = new URL(process.env.TEST_S3_ENDPOINT || 'http://localhost:8333').origin;
+/** Where a file is saved from: the app opens an address of a store only over https, or on this machine. */
+const FILES = 'https://files.example.test';
 const AGENDA: Json = {
   id: idOf(8008, 2),
   kind: 'file',
@@ -462,7 +464,7 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
         return reply({
           links: items.map((item) => ({
             ...item,
-            url: `${BUCKET}/agenda.pdf`,
+            url: `${FILES}/agenda.pdf`,
             expiresAt: '2099-01-01T00:00:00.000Z',
           })),
         });
@@ -812,17 +814,19 @@ test('a file is chosen, goes up, is sent once and can be saved', async ({ page, 
     },
   });
   const inBucket: string[] = [];
-  await context.route(`${BUCKET}/**`, (route) => {
-    inBucket.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
-    return route.fulfill({
-      status: 200,
-      headers: {
-        'access-control-allow-origin': '*',
-        'content-disposition': 'attachment; filename="Agenda.pdf"',
-      },
-      body: 'fixture',
+  for (const store of [BUCKET, FILES]) {
+    await context.route(`${store}/**`, (route) => {
+      inBucket.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'content-disposition': 'attachment; filename="Agenda.pdf"',
+        },
+        body: 'fixture',
+      });
     });
-  });
+  }
   await page.goto(`/chats/group/${ROOM}`);
   await expect(page.getByTestId(messages.composer)).toBeVisible();
   const chooser = page.waitForEvent('filechooser');
