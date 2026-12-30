@@ -23,6 +23,7 @@ import {
 import type { Tx } from '../client.ts';
 import { deleteForAuthor } from './delete-for-author.ts';
 import type { AuthorDeletion, AuthorDeletionTarget } from './delete-for-author.ts';
+import { readHoldsOnItem } from './holds-on-item.ts';
 import { lockItem } from './lock-item.ts';
 
 // The deletion an author asks the support address for: one post or one comment is gone for good, with
@@ -385,6 +386,80 @@ describe('deleteForAuthor', () => {
       reason: 'legal_hold',
       of: 'itself',
     });
+  });
+
+  it('names the holds in the way, each target once, and the never made ones first', async () => {
+    const w = await world();
+    const target = { type: 'post', id: w.postId } as const;
+    const read = () => readHoldsOnItem(db(), target, 10);
+    const of = (state: string, targetType: string, targetId: string, itself: boolean) => ({
+      state,
+      targetType,
+      targetId,
+      reason: 'preservation_request',
+      holdId: null,
+      itself,
+    });
+    expect(await read()).toEqual([]);
+
+    const standing = await hold('user', w.commenterId);
+    await db().transaction((tx) => askForHold(tx, 'user', w.commenterId));
+    const account = {
+      ...of('active', 'user', w.commenterId, false),
+      reason: standing.reason,
+      holdId: standing.id,
+    };
+    expect(await read()).toEqual([account]);
+
+    // Asked for twice; the job of the second one runs.
+    await db().transaction((tx) => askForHold(tx, 'post_media', w.mediaId));
+    await enqueue('legal.hold', {
+      holdId: newId(),
+      reason: 'preservation_request',
+      targetType: 'post_media',
+      targetId: w.mediaId,
+      adminId: ADMIN,
+    });
+    expect(await read()).toEqual([of('making', 'post_media', w.mediaId, true), account]);
+    await db().transaction((tx) => askForHold(tx, 'comment', w.replyId));
+    expect(await read()).toEqual([
+      of('not_made', 'comment', w.replyId, false),
+      of('making', 'post_media', w.mediaId, true),
+      account,
+    ]);
+    expect(await readHoldsOnItem(db(), target, 1)).toHaveLength(1);
+    // A comment is not kept by what lies on its post.
+    expect(await readHoldsOnItem(db(), { type: 'comment', id: w.replyId }, 10)).toEqual([
+      of('not_made', 'comment', w.replyId, true),
+    ]);
+
+    // The hold of the author's own account is on the item itself, also when they answered below it.
+    await insertComment(db(), { postId: w.postId, authorId: w.authorId });
+    await db().transaction((tx) => askForHold(tx, 'user', w.authorId));
+    expect(await read()).toContainEqual(of('not_made', 'user', w.authorId, true));
+  });
+
+  it('is kept by a failed job for a hold until one was made after it', async () => {
+    const w = await world();
+    const target = { type: 'post', id: w.postId } as const;
+    await enqueue('legal.hold', {
+      holdId: newId(),
+      reason: 'preservation_request',
+      targetType: 'post',
+      targetId: w.postId,
+      adminId: ADMIN,
+    });
+    await db().execute(sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`);
+    expect(await readHoldsOnItem(db(), target, 10)).toMatchObject([{ state: 'not_made' }]);
+    await insertLegalHold(db(), {
+      targetType: 'post',
+      targetId: w.postId,
+      status: 'destroyed',
+      createdAt: new Date(Date.now() + 60_000),
+    });
+    // Whoever is refused can be told why.
+    expect(await readHoldsOnItem(db(), target, 10)).toEqual([]);
+    expect(await deleteAs(w.authorId, target)).toMatchObject({ deleted: true });
   });
 
   /** Runs `write` in a transaction that goes on, and ends, only when the deletion waits for it. */
