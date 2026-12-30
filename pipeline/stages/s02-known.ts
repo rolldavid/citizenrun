@@ -145,7 +145,7 @@ import type { MeChamberSeat, MeLegislatureRoster } from '../sources/me-legislatu
 import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
 import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/output.ts';
-import type { TemplateOutput } from '../templates/output.ts';
+import type { CitedMetaNode, TemplateOutput } from '../templates/output.ts';
 import type {
   ChamberEntry,
   FederalEntry,
@@ -640,7 +640,7 @@ function payColumns(
 function citedValue<T>(
   template: TemplateOutput,
   path: string,
-  node: (CitedNode & { readonly value: T }) | null,
+  node: (CitedMetaNode & { readonly value: T }) | null,
 ): { value: T | null; meta: FieldMetaRow | null } {
   return node === null
     ? { value: null, meta: null }

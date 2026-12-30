@@ -158,7 +158,12 @@ statewide:
       citation: 'Ky. Const. § 73'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
-    partisan: null
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: null
+      citation: 'Ky. Const. § 70; KRS 118.125(1)'
+      note: 'The Governor and Lieutenant Governor are nominated as a joint party slate in the primary election and elected jointly on the partisan general election ballot.'
     powers: []
     pay: null
     pay_range: null
@@ -585,7 +590,12 @@ statewide:
       citation: 'KRS 61.645(3)(a)'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+      quote: null
+      citation: 'KRS 61.645(1)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -627,7 +637,12 @@ statewide:
       citation: 'KRS 78.782(3)'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
+      quote: null
+      citation: 'KRS 78.782(1)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -678,7 +693,12 @@ statewide:
       citation: 'KRS 161.260'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+      quote: null
+      citation: 'KRS 161.250(1)(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

@@ -364,7 +364,12 @@ government_types:
         term_limit_terms: null
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -419,7 +424,12 @@ government_types:
           citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -534,7 +544,12 @@ government_types:
           citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -1561,7 +1576,12 @@ government_types:
           citation: 'City of Fort Collins, City Council'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fcgov.com/elections/'
+          quote: null
+          citation: 'Fort Collins City Charter Art. VIII, § 1'
+          note: 'All municipal elections in the City of Fort Collins are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -1672,7 +1692,12 @@ government_types:
           citation: 'City of Fort Collins, City Council'
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fcgov.com/elections/'
+          quote: null
+          citation: 'Fort Collins City Charter Art. VIII, § 1'
+          note: 'All municipal elections in the City of Fort Collins are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2018,7 +2043,12 @@ government_types:
           citation: City of Thornton candidate page
         schedule: co_muni_unanchored
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.thorntonco.gov/government/city-clerk/elections'
+          quote: null
+          citation: 'Thornton City Charter § 3.2'
+          note: 'All municipal elections in the City of Thornton are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2142,7 +2172,12 @@ government_types:
           citation: City of Thornton candidate page
         schedule: co_muni_city
         track_set: co_muni_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.thorntonco.gov/government/city-clerk/elections'
+          quote: null
+          citation: 'Thornton City Charter § 3.2'
+          note: 'All municipal elections in the City of Thornton are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3

@@ -244,7 +244,7 @@ describe('VT school and education boards', () => {
         expect(office.placeholder, key).toBe(true);
         expect(office.body_size, key).toBeNull();
         expect(office.term_years, key).toBeNull();
-        expect(office.partisan, key).toBeNull();
+        expect(office.partisan, key).toBe(key === BUELS_GORE ? null : false);
         expect(office.pay_annual_cents, key).toBeNull();
       }
     }

@@ -197,10 +197,11 @@ describe('TN school and education boards', () => {
   });
 
   it('a school board seat is nonpartisan', () => {
-    // Partisan is left null: a county party may choose a primary (a local exception, D-330); the
-    // part gives the August general with no party and the nonpartisan track only.
+    // Nonpartisan by statutory default under Tenn. Code Ann. § 49-2-201(a)(1) unless a county party
+    // executive committee elects to hold partisan primaries; the part gives the August general with
+    // no party and the nonpartisan track only.
     const district1 = officeTitled('Shelby County Board of Education Member, District 1');
-    expect(district1.partisan).toBeNull();
+    expect(district1.partisan).toBe(false);
     const elections = electionsOf(run, district1.slug);
     expect(elections.map((e) => [e.election_date, e.kind, e.party])).toEqual([
       ['2026-08-06', 'general', null],

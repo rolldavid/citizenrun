@@ -39,6 +39,7 @@ import type { NoticeStatus } from './status-map.ts';
 export const CLASS_C_STATES = [
   'AZ',
   'CA',
+  'CT',
   'FL',
   'GA',
   'IL',

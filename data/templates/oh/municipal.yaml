@@ -1067,7 +1067,13 @@ government_types:
           citation: R.C. 733.24
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 1
@@ -1136,7 +1142,13 @@ government_types:
         term_limit_terms: null
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1342,7 +1354,13 @@ government_types:
           citation: R.C. 733.26
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: public-fund-investment
             relevance: 1
@@ -1503,7 +1521,13 @@ government_types:
           citation: R.C. 733.42
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -1564,7 +1588,13 @@ government_types:
           citation: R.C. 733.02
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1642,7 +1672,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers: &id001
           - power: zoning-land-use
             relevance: 3
@@ -1757,7 +1793,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1872,7 +1914,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1985,7 +2033,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2098,7 +2152,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2211,7 +2271,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2324,7 +2390,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2437,7 +2509,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2550,7 +2628,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2663,7 +2747,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2776,7 +2866,13 @@ government_types:
           citation: R.C. 731.03(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3018,7 +3114,13 @@ government_types:
           citation: R.C. 733.09(A)
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: zoning-land-use
             relevance: 1
@@ -3235,7 +3337,13 @@ government_types:
           citation: R.C. 733.10
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -3453,7 +3561,13 @@ government_types:
           citation: R.C. 733.42
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -3650,7 +3764,13 @@ government_types:
           citation: R.C. 733.49
         schedule: oh_municipal_primary
         track_set: oh_partisan
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'R.C. 3513.01(A); R.C. 3513.251 (statutory default for cities and villages of 2,000 or more unless charter provides otherwise)'
+          default: true
+          note: 'for the purpose of nominating persons as candidates of political parties'
         powers:
           - power: charging-decisions
             relevance: 3
@@ -4980,7 +5100,12 @@ government_types:
         term_limit_terms: null
         schedule: oh_city_charter
         track_set: oh_city_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'Cleveland City Charter § 27'
+          note: 'City of Cleveland municipal elections are nonpartisan under the Cleveland City Charter.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -5142,7 +5267,12 @@ government_types:
         term_limit_terms: null
         schedule: oh_city_charter
         track_set: oh_city_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'Toledo City Charter § 12'
+          note: 'City of Toledo municipal elections are nonpartisan under the Toledo City Charter.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -5226,7 +5356,12 @@ government_types:
         term_limit_terms: null
         schedule: oh_city_charter
         track_set: oh_city_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'Toledo City Charter § 12'
+          note: 'City of Toledo municipal elections are nonpartisan under the Toledo City Charter.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -5302,7 +5437,12 @@ government_types:
         term_limit_terms: null
         schedule: oh_city_charter
         track_set: oh_city_charter
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: null
+          citation: 'Akron City Charter § 10'
+          note: 'City of Akron council candidates are nominated in partisan primaries under the Akron City Charter.'
         powers:
           - power: zoning-land-use
             relevance: 2

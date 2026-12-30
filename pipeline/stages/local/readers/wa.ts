@@ -89,6 +89,10 @@ import {
   WA_REPUBLICAN_COUNTY_OFFICERS,
   readWaRepublicanCountyOfficers,
 } from '../../../sources/state-local-rosters/wa-party-batch6.ts';
+import {
+  WA_AWC_MUNICIPAL,
+  readWaAwcMunicipal,
+} from '../../../sources/state-local-rosters/wa-awc-municipal.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
@@ -116,6 +120,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WA_KING_COUNCIL.key, readWaKingCouncil],
   [WA_WAPA_PROSECUTORS.key, readWaWapaProsecutors],
   [WA_EV_PCOS.key, (ctx) => readWaEvPcos(ctx)],
+  [WA_AWC_MUNICIPAL.key, (ctx) => readWaAwcMunicipal(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WA')],
   ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ...countyLocalDirectoryReaders('WA'),

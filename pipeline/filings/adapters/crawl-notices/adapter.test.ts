@@ -148,6 +148,7 @@ describe('the notice adapters', () => {
     expect(CRAWL_NOTICE_ADAPTERS.map((a) => a.id)).toEqual([
       'az-notices',
       'ca-notices',
+      'ct-notices',
       'fl-notices',
       'ga-notices',
       'il-notices',
@@ -167,7 +168,7 @@ describe('the notice adapters', () => {
       expect(a.id).toBe(`${a.state.toLowerCase()}-notices`);
     }
     expect(crawlNoticesAdapter('CA').id).toBe('ca-notices');
-    expect(CLASS_C_STATES).toHaveLength(11);
+    expect(CLASS_C_STATES).toHaveLength(12);
   });
 
   it("every adapter's snapshot url is its sources entry's election authority page", async () => {

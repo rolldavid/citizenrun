@@ -936,7 +936,11 @@ special_districts:
           citation: 'Minn. Stat. 447.32, subd. 1'
         schedule: mn_district_swcd
         track_set: mn_district_county_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
         powers: []
         pay: null
         pay_range: null

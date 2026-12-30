@@ -319,6 +319,7 @@ export const BODY_PLATFORMS = [
   'blackboard',
   'schoolmessenger',
   'parentsquare',
+  'ruralwaterimpact',
   'townweb',
   'wordpress',
   'drupal',
