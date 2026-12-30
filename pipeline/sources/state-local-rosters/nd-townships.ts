@@ -139,7 +139,6 @@ const ND_MERGED_CLERK_TREASURER_RE = /^clerk\s*[/&-]\s*treasurer$|^clerk\s+treas
  */
 export function normalizeNdTownshipTitle(
   rawTitle: string,
-  pdf: boolean,
 ): 'Chairman' | 'Supervisor' | 'Clerk' | 'Treasurer' | null {
   const cleaned = words(rawTitle);
   if (cleaned === '') return null;
@@ -184,16 +183,10 @@ export function normalizeNdTownshipTitle(
 export function ndOfficer(s: Source, entry: Entry, day: string) {
   const { town, name, years } = entry;
   const pdf = s.county === 'Stutsman';
-  const title = normalizeNdTownshipTitle(entry.title, pdf);
+  const title = normalizeNdTownshipTitle(entry.title);
   if (title === null) return null;
   const single = title === 'Clerk' || title === 'Treasurer';
-  if (
-    !ndPeriod(day) ||
-    !town ||
-    !/^[A-Za-z.' -]+$/.test(town) ||
-    (!single && title !== 'Chairman' && title !== 'Supervisor')
-  )
-    return null;
+  if (!ndPeriod(day) || !town || !/^[A-Za-z.' -]+$/.test(town)) return null;
   const term = pdf ? /^(202[456])-(202[789])$/.exec(years) : null;
   const maxSpan = single ? 2 : 3;
   const span = term ? Number(term[2]) - Number(term[1]) : 0;

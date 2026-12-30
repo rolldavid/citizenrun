@@ -849,6 +849,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'elections.countyofdane.com',
   'elections.dauphincounty.gov',
   'elections.delaware.gov',
+  'elections.dutchessny.gov',
   'elections.erie.gov',
   'elections.franklincountyia.gov',
   'elections.hancockcountyia.gov',

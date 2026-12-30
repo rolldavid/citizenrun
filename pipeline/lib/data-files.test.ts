@@ -444,10 +444,12 @@ describe('the register files', () => {
       'nm-sos-results',
       'nv-clark-results',
       'nv-sos-results',
+      'ny-dutchess-results',
       'ny-greene-results',
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-sboe-results',
+      'ny-westchester-canvass',
       'oh-boe-county-pdfs',
       'oh-county-canvass',
       'oh-county-results',
@@ -870,6 +872,7 @@ describe('sourceHostRules', () => {
       'boe.ottawa.oh.gov',
       'bondcountyil.gov',
       'candidate.texas-election.com',
+      'citizenparticipation.westchestercountyny.gov',
       'clintonco.illinois.gov',
       'cms2.revize.com',
       'columbiana.boe.ohio.gov',
@@ -903,6 +906,7 @@ describe('sourceHostRules', () => {
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
       'elections.delaware.gov',
+      'elections.dutchessny.gov',
       'elections.hawaii.gov',
       'elections.il.gov',
       'elections.maryland.gov',
@@ -4338,7 +4342,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
       true,
     );
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(45);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(47);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);

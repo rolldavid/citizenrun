@@ -1314,6 +1314,24 @@ describe('a results source that serves several states', () => {
     for (const fips of ['36009', '36019', '36021', '36045', '36051', '36053', '36079', '36105']) {
       expect(ny2026.has(fips), fips).toBe(true);
     }
+    // Verified official 2023 Enhanced Voting counties (including Broome and Chemung).
+    const ny2023 = new Set(
+      list
+        .filter((entry) => entry.state === 'NY' && entry.election_date === '2023-11-07')
+        .map((entry) => entry.county_fips),
+    );
+    for (const fips of ['36007', '36015', '36019', '36045', '36053', '36065', '36069', '36087']) {
+      expect(ny2023.has(fips), fips).toBe(true);
+    }
+    // Orange County 2023 and 2025 stay excluded until official status is confirmed.
+    expect(
+      list.some(
+        (entry) =>
+          entry.state === 'NY' &&
+          entry.county_fips === '36071' &&
+          (entry.election_date === '2023-11-07' || entry.election_date === '2025-11-04'),
+      ),
+    ).toBe(false);
     // Dutchess is unofficial on Enhanced Voting and must not be registered.
     expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
   });
