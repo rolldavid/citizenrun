@@ -20,6 +20,7 @@ import {
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
 import {
+  LANDING_CLOSE_WORD,
   landingFirst,
   landingLights,
   landingNight,
@@ -669,7 +670,7 @@ function landingHeroRules(): string[] {
     `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
     `.os-landing__line{color:var(--text-secondary);${cssRole('leadCompact')}}`,
     `.os-landing__end{display:grid;justify-items:center;gap:${px(space.x6)};margin-top:${px(2 * space.x12)};padding:${px(3 * space.x12)} var(--side);border-radius:${px(radius.hero)} ${px(radius.hero)} 0 0;text-align:center}`,
-    `.os-landing__end h2{${cssRole('displayHero')}}`,
+    `.os-landing__end h2{${cssRole('displayHero')};font-size:min(${px(typeRoles.displayHero.size)},calc((100vw - 2*var(--side))/${String(LANDING_CLOSE_WORD)}))}`,
     from(
       breakpoints.medium,
       `#os-hero{--side:${px(side.medium)}}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,

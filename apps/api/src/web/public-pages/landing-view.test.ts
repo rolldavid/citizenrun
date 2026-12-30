@@ -37,7 +37,7 @@ describe('the landing the server writes', () => {
       '2 Follow it in Campaigns.',
       '2 Talk it over in Chats.',
       '2 Know when something changes.',
-      '2 Find your offices.',
+      '2 Find your campaigns.',
     ]);
     expect(html).toContain(
       `${BRAND.displayName} is the most comprehensive source for public offices.`,
