@@ -788,19 +788,16 @@ async function inView(page: Page): Promise<{ position: number; top: number }[]> 
   );
 }
 
-test('while discussions and groups are closed, direct messages work and one line says the rest', async ({
+test('while discussions and groups are closed, direct messages work and a discussion says so', async ({
   page,
 }) => {
   const server = await serve(page);
   server.joinsOpen = false;
   await page.goto('/chats');
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
-  await expect(page.getByTestId(messages.roomsSoon)).toHaveText(
-    'Discussions and groups open soon.',
-  );
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.filterGroup).click();
-  await expect(page.getByText('Groups open soon.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No groups yet.' })).toBeVisible();
 
   await page.goto(`/chats/discussion/office-${OFFICE}`);
   await expect(page.getByTestId(messages.outsideSentence)).toHaveText(

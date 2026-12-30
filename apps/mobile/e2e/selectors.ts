@@ -358,7 +358,6 @@ export const SELECTORS = {
     join: 'messages.join',
     outsideSentence: 'messages.outside-sentence',
     // The line over the chats while groups and discussions let nobody in.
-    roomsSoon: 'messages.rooms-soon',
     leaveDialog: 'messages.leave-dialog',
     leaveStay: 'messages.leave-stay',
     leaveConfirm: 'messages.leave-confirm',
