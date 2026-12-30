@@ -77,6 +77,10 @@ government_types:
           source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
           quote: The candidate’s selection must be indicated on the ballot next to the candidate’s name.
           citation: IC 3-8-2.5-2.5
+          mode: choice
+          effective_from: '2026-11-03'
+          prior_value: false
+          note: Optional candidate party designation starts with the November 3, 2026 election; members elected in 2022 or 2024 ran on nonpartisan ballots.
         powers:
           - power: school-governance
             relevance: 3

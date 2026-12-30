@@ -231,7 +231,7 @@ describe('Official Michigan township pages', () => {
     policy =
       'Automated crawling of this township website is prohibited. Please use the official pages manually.';
     expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
-    expect(calls.splice(0)).toEqual([website, terms]);
+    expect(calls.splice(0)).toEqual([website, terms, s.url]);
     rules.excludedHosts.add(new URL(website).hostname);
     expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
     rules.excludedHosts.clear();

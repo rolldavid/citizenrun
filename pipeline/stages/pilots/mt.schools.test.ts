@@ -377,10 +377,9 @@ describe('MT school and education boards', () => {
     ];
     expect(elections(KALISPELL_SCHOOLS)).toEqual(trustees);
     expect(elections(SOMERS)).toEqual(trustees);
-    // The college's seven seats serve three years, a third or so up each year with no cited
-    // stagger, so no year is known; the high school district placeholder carries the annual May
+    // The college's seven seats and the high school district placeholder both carry the annual May
     // school trustee schedule.
-    expect(elections(FLATHEAD_COLLEGE)).toEqual([]);
+    expect(elections(FLATHEAD_COLLEGE)).toEqual(trustees);
     expect(elections(BEAVERHEAD_HIGH_SCHOOL)).toEqual(trustees);
     // The county superintendent in 2026 (group A from 2026, every 4 years): the three parties'
     // primaries on 2 June and the general on 3 November.

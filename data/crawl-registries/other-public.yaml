@@ -1,6 +1,6 @@
 # Other free, official, public sources the daily crawl checks because they add a field the other
 # registries do not reach. `notes` names the field ids each source adds (F01 to F65 of the coverage
-# fields). A source whose terms forbid collection or that needs an account is not listed.
+# fields). A source that refuses access, challenges automated readers, or requires an account is not listed.
 # Validated by CrawlRegistryFileSchema (pipeline/crawl/registry-schema.ts).
 
 - key: other-md-manual

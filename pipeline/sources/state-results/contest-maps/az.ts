@@ -31,6 +31,8 @@ const TERM_TAIL =
 function cleanHeading(raw: string): string {
   let text = normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\s*[-–—]\s*gbm(?:\s*[-–—]\s*(?:2|4)\s*yr)?\b/gu, ' governing board member')
+    .replace(/\bgbm(?:\s*[-–—]?\s*(?:2|4)\s*yr)?\b/gu, 'governing board member')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -163,21 +165,54 @@ function azSchool(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const cleanSchool = (value: string): string =>
+  const expandAbbrev = (value: string): string =>
     normaliseOfficeText(value)
-      .replace(/\bno\.?\s*\d{1,3}$/u, '')
+      .replace(/\buhsd\b/gu, 'union high school district')
+      .replace(/\busd\b/gu, 'unified school district')
+      .replace(/\besd\b/gu, 'elementary school district')
+      .replace(/\bhsd\b/gu, 'high school district')
+      .replace(/\s+/gu, ' ')
+      .trim();
+  const extractDistrictNumber = (value: string): string | null =>
+    /(?:no\.?\s*|#\s*|\b)(\d{1,3})$/u.exec(normaliseOfficeText(value))?.[1] ?? null;
+  const cleanSchool = (value: string): string =>
+    expandAbbrev(value)
+      .replace(/(?:no\.?\s*|#\s*)?\d{1,3}$/u, '')
       .trim()
       .replace(/\b(?:school district|sd|district)$/u, '')
       .trim();
+  const expanded = expandAbbrev(raw);
   const norm = cleanSchool(raw);
+  const rawNumber = extractDistrictNumber(raw);
   if (norm === '') return null;
-  const found = parse.jurisdictions.filter(
+
+  // Exact or expanded name match first.
+  const exact = parse.jurisdictions.filter(
     (unit) =>
       unit.kind === 'school_district' &&
       (normaliseOfficeText(unit.name) === normaliseOfficeText(raw) ||
+        expandAbbrev(unit.name) === expanded ||
         cleanSchool(unit.name) === norm),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (exact.length === 1) return exact[0] ?? null;
+
+  // Match shortened forms like `Governing Board Snowflake No. 5` against
+  // `Snowflake Unified School District 5` (or `UHSD #216` against `Agua Fria Union High School District 216`).
+  const isKindOnly = /^(?:unified|elementary|union high|high)$/u.test(norm);
+  const loose = parse.jurisdictions.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const uClean = cleanSchool(unit.name);
+    const uNum = extractDistrictNumber(unit.name);
+    if (isKindOnly) {
+      return rawNumber !== null && uNum === rawNumber && uClean.endsWith(norm);
+    }
+    const baseUnit = uClean.replace(/\b(?:unified|elementary|union high|high)$/u, '').trim();
+    const baseRaw = norm.replace(/\b(?:unified|elementary|union high|high)$/u, '').trim();
+    if (baseRaw === '' || baseUnit !== baseRaw) return false;
+    if (rawNumber !== null && uNum !== null && uNum !== rawNumber) return false;
+    return true;
+  });
+  return loose.length === 1 ? (loose[0] ?? null) : null;
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -453,10 +488,20 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:governing board )?(?<school>[a-z0-9 -]+? (?:unified|elementary|union high)(?: school district| sd)?(?: no\.? \d{1,3})?)(?: governing)?(?: board(?: member)?)?(?: district (?<n>[1-5]))?`,
+      String.raw`(?:governing board(?: member)? )?(?<school>(?:[a-z0-9 -]+? (?:unified|elementary|union high|high|uhsd|usd|esd|hsd)(?: school district| sd)?|(?:uhsd|usd|esd|hsd)|[a-z0-9 -]+?)(?: (?:no\.? |# ?)?\d{1,3})?)(?: governing)?(?: board(?: member)?)?(?: district (?<n>[1-5]))?`,
     ),
     resolve: (m, row, parse) => {
-      const school = azSchool(m.groups?.['school'] ?? '', row, parse);
+      const schoolText = (m.groups?.['school'] ?? '').trim();
+      const rawClean = cleanHeading(row.office_text);
+      // Require an explicit school/governing-board cue so non-school headings do not match loosely.
+      if (
+        !/\b(?:governing board|unified|elementary|union high|school district|uhsd|usd|esd|hsd)\b/u.test(
+          rawClean,
+        )
+      ) {
+        return null;
+      }
+      const school = azSchool(schoolText, row, parse);
       if (school === null) return null;
       const seats = parse.offices.filter(
         (office) =>

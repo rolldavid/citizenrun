@@ -910,6 +910,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mt-missoula-schools',
     'mt-carter-schools',
     'mt-silver-bow-precinct-committee',
+    'mt-county-school-filings',
     ...countyLocalDirectoryReaders('MT').map(([key]) => key),
   ],
   NC: [
@@ -1330,6 +1331,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'pa-pccd-constables',
     'pa-erie-court-constables',
     'pa-school-directors',
+    'pa-erie-school-directors',
+    'pa-liquid-fuels-audits',
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],

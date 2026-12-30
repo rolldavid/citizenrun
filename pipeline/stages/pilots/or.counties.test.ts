@@ -226,12 +226,24 @@ describe('Oregon counties fragment', () => {
     expect(county.map((t) => [t.key, t.elected.value])).toEqual([['county', true]]);
     const offices = county.flatMap((t) => t.offices);
     expect(offices.map((o) => [o.key, o.office_type, o.schedule, o.track_set])).toEqual([
-      ['board-of-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
+      ['board-of-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_CHARTER],
       [
-        'deschutes-county-board-of-commissioners',
+        'marion-county-board-of-commissioners',
         'county-commission',
         OR_COUNTY_COMMISSION,
         OR_COUNTY_PARTISAN,
+      ],
+      [
+        'columbia-yamhill-board-of-commissioners',
+        'county-commission',
+        OR_COUNTY_CYCLE,
+        OR_COUNTY_NONPARTISAN,
+      ],
+      [
+        'deschutes-county-board-of-commissioners',
+        'county-commission',
+        OR_COUNTY_CYCLE,
+        OR_COUNTY_NONPARTISAN,
       ],
       [
         'union-county-board-of-commissioners',
@@ -242,7 +254,19 @@ describe('Oregon counties fragment', () => {
       ['multnomah-county-chair', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
       ['multnomah-county-commissioners', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
       ['board-of-commissioners-local', 'county-commission', OR_COUNTY_CHARTER, OR_COUNTY_CHARTER],
-      ['county-court-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_PARTISAN],
+      [
+        'umatilla-county-board-of-commissioners',
+        'county-commission',
+        OR_COUNTY_CYCLE,
+        OR_COUNTY_NONPARTISAN,
+      ],
+      [
+        'malheur-county-court-commissioners',
+        'county-commission',
+        OR_COUNTY_COMMISSION,
+        OR_COUNTY_PARTISAN,
+      ],
+      ['county-court-commissioners', 'county-commission', OR_COUNTY_COMMISSION, OR_COUNTY_CHARTER],
       ['county-judge', 'county-executive', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
       ['county-judge-ballot-not-known', 'county-executive', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
       ['sheriff', 'sheriff', OR_COUNTY_CYCLE, OR_COUNTY_NONPARTISAN],
@@ -264,16 +288,21 @@ describe('Oregon counties fragment', () => {
     expect(template.county_pay).toBe('local');
     expect(orCountiesPart.countyPay).toBeUndefined();
     expect(offices.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
-    // ORS 249.002(7): statutory commissioners are partisan (Union County is nonpartisan); officers
-    // and the district attorney are nonpartisan.
+    // Verified partisan status per county (Marion & Malheur partisan; Columbia/Yamhill, Deschutes,
+    // Union, Umatilla nonpartisan; unverified statutory/charter commissions null); officers and
+    // district attorneys are nonpartisan.
     expect(offices.map((o) => o.partisan?.value ?? null)).toEqual([
+      null,
       true,
-      true,
+      false,
+      false,
       false,
       false,
       false,
       null,
+      false,
       true,
+      null,
       false,
       null,
       false,
@@ -285,7 +314,11 @@ describe('Oregon counties fragment', () => {
       false,
       false,
     ]);
-    const [board, deschutesBoard, , , , local, court] = offices;
+    const byKey = new Map(offices.map((o) => [o.key, o]));
+    const board = byKey.get('board-of-commissioners');
+    const deschutesBoard = byKey.get('deschutes-county-board-of-commissioners');
+    const local = byKey.get('board-of-commissioners-local');
+    const court = byKey.get('county-court-commissioners');
     expect([
       board?.body_size?.value,
       deschutesBoard?.body_size?.value,
@@ -313,10 +346,14 @@ describe('Oregon counties fragment', () => {
     // governing-body entry, so none is left without an office or the placeholder.
     const bodies = [
       'board-of-commissioners',
+      'marion-county-board-of-commissioners',
+      'columbia-yamhill-board-of-commissioners',
       'deschutes-county-board-of-commissioners',
       'union-county-board-of-commissioners',
       'multnomah-county-chair',
       'board-of-commissioners-local',
+      'umatilla-county-board-of-commissioners',
+      'malheur-county-court-commissioners',
       'county-court-commissioners',
     ];
     const counts = new Map(bodies.map((key) => [key, 0]));
@@ -327,19 +364,26 @@ describe('Oregon counties fragment', () => {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect([...counts.entries()]).toEqual([
-      ['board-of-commissioners', 17],
+      ['board-of-commissioners', 14],
+      ['marion-county-board-of-commissioners', 1],
+      ['columbia-yamhill-board-of-commissioners', 2],
       ['deschutes-county-board-of-commissioners', 1],
       ['union-county-board-of-commissioners', 1],
       ['multnomah-county-chair', 1],
-      ['board-of-commissioners-local', 9],
-      ['county-court-commissioners', 7],
+      ['board-of-commissioners-local', 8],
+      ['umatilla-county-board-of-commissioners', 1],
+      ['malheur-county-court-commissioners', 1],
+      ['county-court-commissioners', 6],
     ]);
     // A county court has a county judge, on one of the two judge entries.
     for (const name of OREGON_COUNTIES) {
       const judges = ['county-judge', 'county-judge-ballot-not-known'].filter((key) =>
         patternOf(key).test(name),
       );
-      expect(judges.length, name).toBe(patternOf('county-court-commissioners').test(name) ? 1 : 0);
+      const isCountyCourt =
+        patternOf('county-court-commissioners').test(name) ||
+        patternOf('malheur-county-court-commissioners').test(name);
+      expect(judges.length, name).toBe(isCountyCourt ? 1 : 0);
     }
     // Sheriff is elected in all 36 counties (applies_to: null); Clerk (29), Assessor (30),
     // Treasurer (28), Surveyor (13), Auditor (2), and Legal Counsel (1) match the Blue Book.
