@@ -72,6 +72,7 @@ import {
 import {
   failedYearEndEntries,
   loadYearEndSaves,
+  lostYearEndEntries,
   runYearEndSaves,
 } from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
@@ -7792,6 +7793,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           states: args.states ?? 'all',
           onlyEntries,
           force: forceFlag === SWITCH_ON,
+          missedSince: missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }),
         });
         const saved = outcomes.filter((o) => o.result === 'saved').length;
         const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
@@ -7808,6 +7810,10 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           errors,
           failedEntries,
         });
+        const lostEntries = lostYearEndEntries(outcomes);
+        if (lostEntries.length > 0) {
+          console.error(`year-end-snapshots could not make up: ${lostEntries.join(', ')}`);
+        }
         if (failedEntries.length > 0) {
           console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
           return 1;

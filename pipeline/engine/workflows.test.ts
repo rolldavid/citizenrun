@@ -61,6 +61,29 @@ describe('the timers of a workflow file', () => {
     ]);
   });
 
+  it('names a workflow that follows another one and has no timer, so that somebody decides', () => {
+    for (const on of [
+      'on:\n  workflow_run:\n    workflows: [a]\n',
+      'on: workflow_run\n',
+      'on: [push, workflow_run]\n',
+    ]) {
+      const problems: string[] = [];
+      expect(readWorkflow('a.yml', `${on}jobs: {}\n`, problems)).toBeNull();
+      expect(problems).toEqual([
+        'a.yml: it follows another workflow and has no timer, so the switch does not cover it; ' +
+          'name it in UNCOVERED with the reason, or give it a timer',
+      ]);
+    }
+    const problems: string[] = [];
+    readWorkflow(
+      'a.yml',
+      text("- cron: '5 6 * * *'\n  workflow_run:\n    workflows: [a]"),
+      problems,
+    );
+    readWorkflow('a.yml', 'on:\n  push:\njobs: {}\n', problems);
+    expect(problems).toEqual([]);
+  });
+
   it('knows a workflow without a timer, and the group of a scheduled run', () => {
     expect(readWorkflow('a.yml', 'on:\n  push:\njobs: {}\n')).toBeNull();
     const group =
@@ -80,6 +103,13 @@ describe('the workflows of this repository', () => {
     expect(files).toEqual(expect.arrayContaining(['pipeline-bundle.yml', 'pipeline-money.yml']));
     expect(files.filter((file) => file in UNCOVERED)).toEqual([]);
     expect(files).not.toContain('ci.yml');
+  });
+
+  it('tells the year-end job since when it was missed, whatever ran after that', async () => {
+    // Its pages have windows: a regular run on a later day does not stand in for one that ended.
+    const { workflows } = await readEngineWorkflows(repoRoot());
+    const yearEnd = workflows.find(({ file }) => file === 'pipeline-year-end-snapshots.yml');
+    expect(yearEnd?.timers.map(({ looksBack }) => looksBack)).toEqual([true]);
   });
 });
 

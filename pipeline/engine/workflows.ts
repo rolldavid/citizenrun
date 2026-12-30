@@ -5,7 +5,10 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-/** The workflows with a timer that go on while the engine is off, and why. */
+/**
+ * The workflows with a timer that go on while the engine is off, and why; and those without one that
+ * follow another workflow, once somebody has decided that they may.
+ */
 export const UNCOVERED: Readonly<Record<string, string>> = {
   'engine-valve.yml': 'it turns the engine on again',
   'keepalive.yml': 'it keeps the timers of a quiet repository alive',
@@ -118,6 +121,13 @@ export function readWorkflow(
   const value: unknown = parse(text);
   const on = isMap(value) && isMap(value.on) ? value.on : {};
   if (!isMap(value) || !Array.isArray(on.schedule) || on.schedule.length === 0) {
+    const events = isMap(value) ? value.on : null;
+    if ('workflow_run' in on || [events].flat().includes('workflow_run')) {
+      problems.push(
+        `${file}: it follows another workflow and has no timer, so the switch does not cover it; ` +
+          'name it in UNCOVERED with the reason, or give it a timer',
+      );
+    }
     return null;
   }
   const lines = text.split('\n');

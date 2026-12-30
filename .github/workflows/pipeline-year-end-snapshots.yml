@@ -3,7 +3,7 @@ name: pipeline-year-end-snapshots
 on:
   schedule:
     # Daily during December and January to preserve volatile governor orders and county result files.
-    - cron: '13 6 * 12,1 *'
+    - cron: '13 6 * 12,1 *' # engine: looks-back
   workflow_dispatch:
     inputs:
       states:
