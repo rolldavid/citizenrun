@@ -283,7 +283,9 @@ describe('presentSortOption', () => {
 
   it('says that the pay per hour is an estimate before it is chosen', () => {
     expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
-    expect(presentSortHelp('deadline', t)).toBeNull();
+    for (const sort of ['overall', 'pay_term', 'deadline'] as const) {
+      expect(presentSortHelp(sort, t), sort).toBeNull();
+    }
   });
 });
 

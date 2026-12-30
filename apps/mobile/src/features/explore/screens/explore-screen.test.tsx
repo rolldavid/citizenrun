@@ -634,7 +634,7 @@ describe('ExploreScreenView', () => {
       draw(withData(fixtures.exploreNoResults, { onClearFilters }), viewport);
       gridAt(viewport[0]);
       expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
-      expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+      expect(screen.queryByText(/Try fewer filters/)).toBeNull();
       fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear));
     }
     expect(onClearFilters).toHaveBeenCalledTimes(2);
@@ -649,7 +649,7 @@ describe('ExploreScreenView', () => {
       expect(screen.getByRole('heading', { name: 'No vacant seat found here.' })).toBeTruthy();
     };
     openAt(null);
-    expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+    expect(screen.queryByText(/Try fewer filters/)).toBeNull();
     expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear)).toBeTruthy();
     // A level on the map still offers every level.
     openAt('local');
@@ -1599,7 +1599,9 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(school)).toBeNull();
     expect(onOpenOffice).not.toHaveBeenCalled();
     draw(withSearch(fixtures.exploreSearchEmpty, { status: 'idle' }));
-    expect(screen.getByText('Search for a place, office or account.')).toBeTruthy();
+    // The field says what it finds; the line under it, what it also answers.
+    expect(screen.queryByText('Search for a place, office or account.')).toBeNull();
+    expect(screen.getByText(/You can also ask a question/)).toBeTruthy();
     expect(screen.queryByTestId(school)).toBeNull();
   });
 
@@ -1773,19 +1775,18 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('Filters asks for vacant seats, and says that others may be open too', () => {
+  it('Filters asks for vacant seats, and its name says it all', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
     const any = screen.getByTestId('explore.filter-open-seat-any');
     expect(any.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('radio', { name: 'Vacant seats only' })).toBeTruthy();
-    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       openSeat: true,
     });
-    expect(screen.getByText(/Other seats may be open too/)).toBeTruthy();
+    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     // The arrows move through the choice and make it.
     fireEvent.keyDown(screen.getByTestId('explore.filter-open-seat-known'), { key: 'ArrowLeft' });
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith(DEFAULT_EXPLORE_FILTERS);
@@ -1797,13 +1798,17 @@ describe('ExploreScreenView', () => {
     const choices = within(screen.getByTestId(EXPLORE_TEST_IDS.filterVote)).getAllByRole('radio');
     expect(choices.map(nameOf)).toEqual(['Any time', '30 days', '90 days', '180 days']);
     expect(choices[0]?.getAttribute('aria-checked')).toBe('true');
-    expect(screen.queryByText(/no known vote day/)).toBeNull();
+    expect(screen.queryByText('Offices with no known value are left out.')).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-vote-180'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       voteWithin: 180,
     });
-    expect(screen.getByText('Offices with no known vote day are left out.')).toBeTruthy();
+    expect(screen.getByText('Offices with no known value are left out.')).toBeTruthy();
+    // With a least pay too it is said once.
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    expect(screen.getAllByText('Offices with no known value are left out.')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-any'));
     fireEvent.keyDown(screen.getByTestId('explore.filter-vote-180'), { key: 'ArrowLeft' });
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
@@ -2153,11 +2158,11 @@ describe('ExploreScreenView', () => {
         const orders = within(menu).getAllByRole('radio');
         expect(orders.map(nameOf)).toEqual([
           'Opportunity',
-          'Best overall. Opportunity, with pay counted in',
+          'Best overall',
           'Easiest to win',
           'Most impact on my issues',
           'Most pay a year',
-          'Most pay over the term. Pay a year times the years in a term',
+          'Most pay over the term',
           'Most pay per hour. An estimate, from the hours a week',
           'Filing closes soonest',
         ]);

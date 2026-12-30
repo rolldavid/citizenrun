@@ -286,7 +286,6 @@ export function ExploreSearchResults({
         contentContainerStyle={EXAMPLES}
         showsVerticalScrollIndicator={false}
       >
-        <Text role="label">{t('explore:search.prompt')}</Text>
         <Text role="caption" tone="secondary">
           {t('explore:search.hint')}
         </Text>

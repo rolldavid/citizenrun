@@ -233,16 +233,14 @@ export function presentSortShort(sort: ExploreSort, t: TFunction): string | null
   }
 }
 
-/** What an order goes by, for the ones a name alone does not explain; null for the others. */
+/** What an order goes by, for the one a name alone does not explain; null for the others. */
 export function presentSortHelp(sort: ExploreSort, t: TFunction): string | null {
   switch (sort) {
-    case 'overall':
-      return t('explore:sort.overallHelp');
-    case 'pay_term':
-      return t('explore:sort.payTermHelp');
     case 'pay_hourly':
       return t('explore:sort.payHourlyHelp');
     case 'opportunity':
+    case 'overall':
+    case 'pay_term':
     case 'ease':
     case 'impact':
     case 'pay':

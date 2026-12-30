@@ -38,7 +38,6 @@ const HEAD: ViewStyle = {
   minHeight: size.target,
 };
 const TITLE: ViewStyle = { flexShrink: 1 };
-const BODY: ViewStyle = { paddingBottom: space.x3 };
 const GRID: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', margin: -space.x1 };
 const DETENTS = ['content'] as const;
 /** What the window keeps of its height: the rows over the panel and the panel's own head. */
@@ -84,11 +83,6 @@ export function AllTopics({
             testID={EXPLORE_TEST_IDS.topicsDone}
           />
         </View>
-      </View>
-      <View style={BODY}>
-        <Text role="meta" tone="secondary">
-          {t('explore:topics.panelBody')}
-        </Text>
       </View>
       <TopicsNotice {...notice} />
       <ScrollView

@@ -21,7 +21,6 @@ export const explore = {
     enterOpens: 'Enter opens {{name}}.',
     kinds: 'Filter search results',
     all: 'All',
-    prompt: 'Search for a place, office or account.',
     hint: 'You can also ask a question like “Who sets electric rates?”',
     try: 'Try another search',
     school: 'School board',
@@ -51,16 +50,12 @@ export const explore = {
     filterBy: 'Filter by {{issue}}',
     like: 'Like {{issue}}',
     unlike: 'Unlike {{issue}}',
-    // Until a topic was chosen or liked once.
-    panelBody:
-      'Liked topics come first. Choose any topic to filter, or tap its heart to change what you like.',
     notSaved: 'The change to {{issue}} was not saved.',
     notSavedMany: 'Your last changes were not saved.',
     unavailable: 'The topics did not load.',
     // Over a list that was read before the likes changed.
     showUpdated: 'Show updated offices',
     emptyTitle: 'No matching offices here',
-    emptyBody: 'Try a different issue or clear this filter.',
     clear: 'Clear issue',
   },
   mode: { label: 'View', grid: 'Grid', map: 'Map' },
@@ -88,12 +83,10 @@ export const explore = {
     payTerm: 'Most pay over the term',
     payHourly: 'Most pay per hour',
     deadline: 'Filing closes soonest',
-    // The three groups the orders stand in, and a line under the ones a name alone does not explain.
+    // The three groups the orders stand in, and a line under the one a name alone does not explain.
     groupMatch: 'Best match',
     groupPay: 'Pay',
     groupDates: 'Dates',
-    overallHelp: 'Opportunity, with pay counted in',
-    payTermHelp: 'Pay a year times the years in a term',
     payHourlyHelp: 'An estimate, from the hours a week',
     // The end of a tile's name for a screen reader, in an order whose value the tile shows.
     value: 'In this order: {{value}}.',
@@ -119,9 +112,7 @@ export const explore = {
     fitsDayJob: 'Fits around a job',
     deadline: 'Filing closes within',
     voteWithin: 'Next vote within',
-    voteNote: 'Offices with no known vote day are left out.',
     openSeat: 'Vacant seat',
-    openSeatNote: 'A source says that the seat is vacant. Other seats may be open too.',
     level: 'Level',
     levelOnMap: 'Level: {{level}}. The buttons on the map change it.',
     show: 'Show',
@@ -148,7 +139,6 @@ export const explore = {
   empty: {
     title: 'No offices match.',
     openSeat: 'No vacant seat found here.',
-    body: 'Try fewer filters or a wider area.',
     clear: 'Clear filters',
   },
   // The offices and the borders of a level, as they stand inside the sentences that name them.
@@ -168,7 +158,6 @@ export const explore = {
   },
   levelEmpty: {
     title: 'No {{offices}} match.',
-    body: 'Show every level, or try fewer filters.',
   },
   visitor: {
     // The list holds the districts at the center of the ZIP code: a person who lives elsewhere in it
@@ -223,6 +212,7 @@ export const explore = {
       'The map does not use the Open seat and Next vote filters yet. The list does.',
     states: 'States',
     openState: '{{state}}, open',
+    // Said to a screen reader; the map itself shows it.
     promptPlace: 'Choose a place to see its offices.',
     promptState: 'Choose a state to see its offices.',
     promptCounty: 'Choose a county to see its offices.',

@@ -193,7 +193,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
         kind="empty"
         art="chair"
         title={t('explore:topics.emptyTitle')}
-        body={t('explore:topics.emptyBody')}
         action={{
           label: t('explore:topics.clear'),
           onPress: () => {
@@ -218,7 +217,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
             ? t('explore:empty.openSeat')
             : t('explore:levelEmpty.title', { offices: levelOffices(level, t) })
         }
-        body={t('explore:levelEmpty.body')}
         action={{
           label: t('explore:map.showAllLevels'),
           onPress: () => {
@@ -237,7 +235,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       kind="empty"
       art="chair"
       title={openSeat ? t('explore:empty.openSeat') : title}
-      body={t('explore:empty.body')}
       action={{
         label: t('explore:empty.clear'),
         onPress: data.onClearFilters,
