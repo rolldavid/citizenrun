@@ -130,16 +130,19 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const actions = useConversationActions(conversationId);
 
   const conversation: ConversationView | null = conversationQuery.data ?? null;
+  const known = lookup.data?.conversation ?? null;
+  // The address names the person; what the server has under it is of somebody else, or of that person.
+  const isOther = known !== null && known.other.id !== newPairUserId;
+  const recipient = newPairUserId === null ? null : recipientFor(newPairUserId);
   const other: UserSummary | null =
-    conversation?.other ?? (newPairUserId === null ? null : recipientFor(newPairUserId));
+    conversation?.other ?? (known === null || isOther ? recipient : known.other);
   // The one person of this screen: whose name stands on it, whose chat it shows, and who is written to.
   const otherId = other?.id ?? null;
-  const known = lookup.data?.conversation ?? null;
   const found = useMemo(
     () => chatFor(list.data, { id: conversationId ?? known?.id ?? null, person: otherId }),
     [list.data, conversationId, known, otherId],
   );
-  const isUnsure = found.isUnsure || (known !== null && known.other.id !== otherId);
+  const isUnsure = found.isUnsure || isOther;
   const chat = isUnsure ? null : found.chat;
   const chatId = chat?.chat ?? null;
   const thread = useSealedThread(open, chatId);

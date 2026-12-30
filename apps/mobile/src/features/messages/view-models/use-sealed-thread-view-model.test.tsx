@@ -216,6 +216,17 @@ describe('a private chat on this device', () => {
     expect(routerCalls[0]).toEqual({ op: 'replace', path: `/chats/dm/${ID}` });
   });
 
+  it('finds the chat again by its person alone, as after a reload', async () => {
+    const lookup = { conversation: conversation(), startMode: null };
+    stub.use([
+      { method: 'GET', path: `/v1/conversations/with/${OTHER_ID}`, reply: json(200, lookup) },
+    ]);
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { result } = await render(open, `to-${OTHER_ID}`);
+    expect(result.current.status).not.toBe('error');
+    expect(routerCalls).toContainEqual({ op: 'replace', path: `/chats/dm/${ID}` });
+  });
+
   it('keeps and shows a text while there is no connection', async () => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
     const { data } = await render(open);
