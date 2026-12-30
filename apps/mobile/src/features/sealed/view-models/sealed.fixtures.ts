@@ -124,6 +124,12 @@ export const over = {
   },
   replaced: { arriving: false, card: { kind: 'replaced', ...ON_CARD }, sync: null, toast: null },
   recovery: { arriving: false, card: { kind: 'recovery', ...ON_CARD }, sync: null, toast: null },
+  keep: {
+    arriving: false,
+    card: { kind: 'keep', onKeep: noop, onClose: noop },
+    sync: null,
+    toast: null,
+  },
   arriving: { arriving: true, card: null, sync: null, toast: null },
 } satisfies Record<string, ChatsSeal>;
 

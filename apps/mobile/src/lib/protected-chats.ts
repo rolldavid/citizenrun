@@ -34,8 +34,8 @@ export type PrivateChats =
   /** A browser keeps nothing before the person has said so. */
   | {
       status: 'asking';
-      /** The person has put the question aside: it comes back with the next private chat. */
-      isAside: boolean;
+      /** The person began something that needs the answer. Until then it is one quiet line. */
+      isWanted: boolean;
       onKeep: (keep: 'trusted' | 'session') => void;
       onClose: () => void;
     }

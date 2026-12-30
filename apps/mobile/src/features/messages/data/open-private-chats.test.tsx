@@ -76,12 +76,11 @@ describe('opening the private chats', () => {
     answer(devices([]));
     openPrivateChats(FIXTURE_USER_ID);
     const asked = await until('asking');
-    expect(asked.isAside).toBe(false);
+    expect(asked.isWanted).toBe(false);
     asked.onClose();
-    const aside = await until('asking');
-    expect(aside.isAside).toBe(true);
+    expect(privateChatsNow()).toBe(asked);
     expect(privateCoreFake.opened).toEqual([]);
-    aside.onKeep('trusted');
+    asked.onKeep('trusted');
     expect((await opened()).place).toBe('here');
     expect(privateCoreFake.opened).toEqual(['trusted']);
   });
@@ -115,7 +114,9 @@ describe('opening the private chats', () => {
       }),
     ).rejects.toMatchObject({ code: 'device_not_active' });
     await chats.startFresh(null);
-    (await until('asking')).onClose();
+    const asked = await until('asking');
+    expect(asked.isWanted).toBe(true);
+    asked.onClose();
     expect((await opened()).place).toBe('elsewhere');
     await (await opened()).chats.startFresh(null);
     (await until('asking')).onKeep('session');

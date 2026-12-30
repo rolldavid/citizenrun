@@ -219,7 +219,9 @@ describe('DevicesPage', () => {
 });
 
 describe('the small parts', () => {
-  const cards = Object.values(fixtures.over).flatMap(({ card }) => (card === null ? [] : [card]));
+  const cards = Object.values(fixtures.over).flatMap(({ card }) =>
+    card === null || card.kind === 'keep' ? [] : [card],
+  );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
     const onGo = vi.fn();
@@ -263,6 +265,18 @@ describe('the small parts', () => {
     expect(text()).toContain('The private chats in this browser are removed.');
     press('sealed.sign-out-confirm');
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks on the list in one card, with both answers and a way out', async () => {
+    const [onKeep, onClose] = [vi.fn(), vi.fn()];
+    await draw(<ChatsCardRow card={{ kind: 'keep', onKeep, onClose }} />);
+    expect(text()).toContain('Get private messages in this browser');
+    expect(text()).toContain('removed when you close the browser');
+    press('sealed.card-keep-trusted');
+    press('sealed.card-keep-session');
+    press('sealed.card-close');
+    expect(onKeep.mock.calls).toEqual([['trusted'], ['session']]);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('asks a browser what it keeps, and suggests neither', async () => {

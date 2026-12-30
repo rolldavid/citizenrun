@@ -175,11 +175,15 @@ export type DevicesReady = {
 
 /** The one line over the chats: what it says, its button, and its way out. */
 export type ChatsCard = (
-  | { kind: 'sync' }
-  | { kind: 'added'; device: DeviceName }
-  | { kind: 'replaced' }
-  | { kind: 'recovery' }
-) & { onGo: () => void; onClose: () => void };
+  | ((
+      | { kind: 'sync' }
+      | { kind: 'added'; device: DeviceName }
+      | { kind: 'replaced' }
+      | { kind: 'recovery' }
+    ) & { onGo: () => void })
+  /** A browser without private chats: what it is to keep of them. */
+  | { kind: 'keep'; onKeep: (keep: BrowserKeep) => void }
+) & { onClose: () => void };
 
 /** What the list of chats adds. */
 export type ChatsSeal = {

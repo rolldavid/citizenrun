@@ -136,6 +136,8 @@ export const sealed = {
   },
   keep: {
     title: 'Keep your private chats in this browser?',
+    card: 'Get private messages in this browser',
+    cardBody: 'Kept until you sign out, or removed when you close the browser.',
     here: 'Keep them here',
     hereBody: 'Until you sign out.',
     now: 'Only for now',

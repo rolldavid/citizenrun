@@ -272,13 +272,13 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
   })();
 }
 
-/** Asks what this browser keeps; closing the question opens nothing. */
-function ask(account: string, isFresh: boolean, onClose: () => void): void {
+/** Asks what this browser is to keep for a fresh start; closing the question opens nothing. */
+function askForFresh(account: string, onClose: () => void): void {
   showPrivateChats({
     status: 'asking',
-    isAside: false,
+    isWanted: true,
     onKeep: (keep) => {
-      run(account, keep, isFresh);
+      run(account, keep, true);
     },
     onClose,
   });
@@ -287,7 +287,7 @@ function ask(account: string, isFresh: boolean, onClose: () => void): void {
 /** The account has them on other devices: from here one can only start fresh. */
 function showElsewhere(account: string): void {
   const startFresh = (): Promise<null> => {
-    ask(account, true, () => {
+    askForFresh(account, () => {
       showElsewhere(account);
     });
     return Promise.resolve(null);
@@ -299,15 +299,13 @@ function showElsewhere(account: string): void {
 }
 
 function askFirst(account: string): void {
-  ask(account, false, () => {
-    showPrivateChats({
-      status: 'asking',
-      isAside: true,
-      onKeep: (keep) => {
-        run(account, keep, false);
-      },
-      onClose: () => undefined,
-    });
+  showPrivateChats({
+    status: 'asking',
+    isWanted: false,
+    onKeep: (keep) => {
+      run(account, keep, false);
+    },
+    onClose: () => undefined,
   });
 }
 
