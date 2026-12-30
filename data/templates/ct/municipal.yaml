@@ -367,6 +367,7 @@ government_types:
             source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
             quote: "The Mayor may also approve or disapprove of any part of any Ordinance, Resolution or other vote, order or bylaw and the part disapproved shall be void unless passed over the Mayor's veto, as aforesaid;"
             citation: 'Waterbury Charter §§ 3B-6(d), 9B-4(c)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf

@@ -20,7 +20,9 @@ import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import {
   boundaryStateFips,
   boundaryUnitGeoid,
+  buildMunicipalPartisanIndex,
   loadBoundarySources,
+  loadMunicipalPartisan,
   loadPrecinctRollout,
   loadSpecialElections,
   loadWholeUnitDistricts,
@@ -1081,11 +1083,16 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         loadPublishedOffices(ctx.bucket, state),
       ]);
       const root = repoRoot();
-      const [fixtures, zones, relevanceDefaults] = await Promise.all([
+      const [fixtures, zones, relevanceDefaults, municipalPartisanFile] = await Promise.all([
         rulesFixtureInfo(root, state),
         loadTimezoneRegister(),
         loadRelevanceDefaults(root),
+        loadMunicipalPartisan(),
       ]);
+      const municipalPartisan =
+        municipalPartisanFile === null
+          ? undefined
+          : buildMunicipalPartisanIndex(municipalPartisanFile, state);
       const blockSums =
         referencedCountySets(template.template).length === 0
           ? null
@@ -1186,6 +1193,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           rollout,
           ...(wardOfficeTypes.size > 0 ? { wardOfficeTypes } : {}),
           ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
+          ...(municipalPartisan !== undefined && municipalPartisan.size > 0
+            ? { municipalPartisan }
+            : {}),
         }).catch((error: unknown) => {
           if (error instanceof EligibilityTooLongError) {
             return error;

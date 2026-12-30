@@ -9,6 +9,7 @@
 //   has already passed).
 // - Statutory township seat caps (3 Trustees + 1 Fiscal Officer per township via `finalizeOhioRows`).
 // - Sanitized recurring meeting schedules validated with `meetingClassesOf` and zero PII leakage.
+import { addDays } from '@citizenrun/rules';
 import { load } from 'cheerio';
 import { normalizeParty, rangeX, type PdfLine } from './batch23-shared.ts';
 import {
@@ -520,11 +521,238 @@ export function parseMuskingumVillagesHtml(
   return finalizeOhioRows(rows);
 }
 
+/** One-year reader floor: only drop rows whose term ended more than 365 days before `readOn`. */
+function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
+  if (termEnd === null) return true;
+  const iso = /^\d{4}-\d{2}-\d{2}$/u.test(termEnd)
+    ? termEnd
+    : /^\d{4}-\d{2}$/u.test(termEnd)
+      ? `${termEnd}-28`
+      : /^\d{4}$/u.test(termEnd)
+        ? `${termEnd}-12-31`
+        : null;
+  if (iso === null) return true;
+  return iso >= addDays(readOn, -365);
+}
+
+const OH_MONTHS: Readonly<Record<string, string>> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+function parseMuskingumTermEnd(raw: string): string | null {
+  const cleaned = words(raw);
+  // "2028-Mar", "2027-Dec"
+  const ym = /\b(20\d{2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b/iu.exec(cleaned);
+  if (ym?.[1] && ym[2]) {
+    const mm = OH_MONTHS[ym[2].toLowerCase()];
+    if (mm)
+      return mm === '03' ? `${ym[1]}-03-31` : mm === '12' ? `${ym[1]}-12-31` : `${ym[1]}-${mm}`;
+  }
+  // "Feb-Dec 2029", "Jan-Dec 2029", "March 2028"
+  const monthYear =
+    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s*[-–—]?\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(20\d{2})\b/iu.exec(
+      cleaned,
+    ) ??
+    /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(20\d{2})\b/iu.exec(
+      cleaned,
+    );
+  if (monthYear?.[1] && monthYear[2]) {
+    const mm = OH_MONTHS[monthYear[1].slice(0, 3).toLowerCase()];
+    if (mm) {
+      return mm === '03'
+        ? `${monthYear[2]}-03-31`
+        : mm === '12'
+          ? `${monthYear[2]}-12-31`
+          : `${monthYear[2]}-${mm}`;
+    }
+  }
+  const bareYear = /\b(20\d{2})\b/u.exec(cleaned);
+  if (bareYear?.[1]) return `${bareYear[1]}-12-31`;
+  return null;
+}
+
+/**
+ * Parses Muskingum County OH Township Contacts HTML (`https://www.muskingumcountyoh.gov/Contacts/Townships`)
+ * covering all 25 townships (3 Trustees + 1 Fiscal Officer each = 100 seats).
+ * Normalizes `"Falls (ZONED) Township"` to `"Falls"`, parses explicit Term Expires values
+ * (`2029`, `2028-Mar`, `2027-Dec`, `Feb-Dec 2029`), and drops all home addresses, phones, and emails.
+ */
+export function parseMuskingumTownshipsHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'oh-muskingum-townships-directory',
+  asOf: string | null = '2026',
+): DirectoryRow[] {
+  const lines = htmlToLines(html);
+  const rows: DirectoryRow[] = [];
+  let currentTwp = '';
+  let pending: {
+    readonly officeTitle: 'Trustee' | 'Fiscal Officer';
+    readonly bodyName: string | null;
+    readonly holder: HolderName;
+    readonly role: string | null;
+  } | null = null;
+
+  const flushPending = (termEnd: string | null): void => {
+    if (pending === null || currentTwp === '') {
+      pending = null;
+      return;
+    }
+    const finalTermEnd =
+      termEnd !== null && !isTermEndBeyondReaderFloor(termEnd, readOn) ? null : termEnd;
+    if (termEnd !== null && !isTermEndBeyondReaderFloor(termEnd, readOn)) {
+      pending = null;
+      return;
+    }
+    const row = makeRow({
+      directory,
+      county: 'Muskingum',
+      unitName: currentTwp,
+      unitKind: 'township',
+      officeTitle: pending.officeTitle,
+      bodyName: pending.bodyName,
+      role: pending.role,
+      holder: pending.holder,
+      termEnd: finalTermEnd,
+      asOf,
+      readOn,
+      sourceUrl,
+    });
+    if (row !== null) rows.push(row);
+    pending = null;
+  };
+
+  for (const line of lines) {
+    // Strip parenthetical zoning notes such as "Falls (ZONED) Township" -> "Falls Township"
+    const normalizedHeading = words(line.replace(/\s*\([^)]*zoned[^)]*\)/giu, ' '));
+    const twpMatch = /^([A-Za-z][A-Za-z .'-]{1,30}?)\s+Township$/iu.exec(normalizedHeading);
+    if (twpMatch?.[1] && !/^(?:County|Contact|Ohio)$/iu.test(twpMatch[1])) {
+      flushPending(null);
+      currentTwp = normalizeOhioUnitName('Muskingum', twpMatch[1]);
+      continue;
+    }
+    if (currentTwp === '') continue;
+
+    // Term Expires line belonging to the preceding officer card
+    const termLine = /^Term\s+Expires?\s*[:–—-]?\s*(.+)$/iu.exec(line);
+    if (termLine?.[1]) {
+      flushPending(parseMuskingumTermEnd(termLine[1]));
+      continue;
+    }
+
+    // Skip home addresses, phone numbers, email addresses, and zoning/road staff lines
+    if (
+      /@/u.test(line) ||
+      /\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/u.test(line) ||
+      /^(?:Zoning|Road|Fire|Cemetery|Meeting|Phone|Fax|Email|Address|P\.?\s*O\.?\s*Box|\d+\s+[A-Za-z])/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+
+    // Card header: "Name (Trustee)" or "Name (Fiscal Officer)" (with optional inline Term Expires)
+    const parenCard =
+      /^[-•*]?\s*([^(]+?)\s*\(\s*(Trustee|Fiscal\s+Officer|Fiscal\s+Ofc\.?)\s*\)(.*)$/iu.exec(line);
+    if (parenCard?.[1] && parenCard[2]) {
+      flushPending(null);
+      if (/\bVacant\b/iu.test(parenCard[1])) continue;
+      const parsed = parseOhioOfficerName(words(parenCard[1]));
+      if (parsed.holder === null) continue;
+      const isFo = /^Fiscal/iu.test(parenCard[2]);
+      pending = {
+        officeTitle: isFo ? 'Fiscal Officer' : 'Trustee',
+        bodyName: isFo ? null : 'Board of Trustees',
+        holder: parsed.holder,
+        role: parsed.role,
+      };
+      const inlineTerm = /Term\s+Expires?\s*[:–—-]?\s*(.+)$/iu.exec(parenCard[3] ?? '');
+      if (inlineTerm?.[1]) {
+        flushPending(parseMuskingumTermEnd(inlineTerm[1]));
+      }
+      continue;
+    }
+  }
+  flushPending(null);
+  return finalizeOhioRows(rows);
+}
+
 // ============================================================================
-// NOBLE COUNTY — Township Officials 2026 HTML
+// NOBLE COUNTY — Township & Village Officials 2026 HTML
 // ============================================================================
 
-/** Parses Noble County OH Township Officials 2026 HTML (15 townships + meeting schedules). */
+const NOBLE_SUFFIX_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu;
+
+/**
+ * Splits a comma-separated Noble County village council list into individual candidate names,
+ * recovering missing-comma pairs such as two consecutive "First Last First Last" names
+ * (Summerfield) while skipping staff titles such as Village Administrator.
+ */
+function splitNobleCouncilNames(rawList: string): string[] {
+  const cleaned = words(
+    rawList
+      .replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/gu, ' ')
+      .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu, ' '),
+  );
+  const out: string[] = [];
+  for (const part of cleaned.split(/[,;]+/u)) {
+    const token = words(part.replace(/\s*&\s*/gu, ', '));
+    if (token === '' || /\b(?:Vacant|Administrator|Solicitor|Zoning)\b/iu.test(token)) continue;
+    if (token.includes(',')) {
+      for (const sub of token.split(',')) {
+        const w = words(sub);
+        if (w !== '') out.push(w);
+      }
+      continue;
+    }
+    const parts = token.split(/\s+/u);
+    const [p0, p1, p2, p3] = parts;
+    if (
+      parts.length === 4 &&
+      p0 !== undefined &&
+      p1 !== undefined &&
+      p2 !== undefined &&
+      p3 !== undefined &&
+      parts.every((p) => /^[A-Z][A-Za-z'.-]+$/u.test(p) && !NOBLE_SUFFIX_RE.test(p))
+    ) {
+      out.push(`${p0} ${p1}`, `${p2} ${p3}`);
+      continue;
+    }
+    out.push(token);
+  }
+  return out;
+}
+
+/**
+ * Parses Noble County OH Township and Village Officials 2026 HTML
+ * (`https://noblecountyohio.gov/noble-county-township-trustees/`):
+ * reads all 15 townships (trustees, fiscal officer, recurring meeting schedules) and continues
+ * past `"Noble County Village Officials"` to read all 6 villages (Mayor, Clerk-Treasurer, Council).
+ */
 export function parseNobleHtml(
   html: string,
   sourceUrl: string,
@@ -534,8 +762,9 @@ export function parseNobleHtml(
 ): DirectoryRow[] {
   const lines = htmlToLines(html);
   const out: DirectoryRow[] = [];
-  let inSection = false;
+  let section: 'none' | 'township' | 'village' = 'none';
   let currentTwp = '';
+  let currentVillage = '';
   let pending: DirectoryRow[] = [];
   let meeting: string | null = null;
 
@@ -551,50 +780,159 @@ export function parseNobleHtml(
 
   for (const line of lines) {
     if (/Noble\s+County\s+Township\s+Officials/iu.test(line)) {
-      inSection = true;
-      continue;
-    }
-    if (!inSection) continue;
-
-    if (/^(?:Zoning\s+Officer|Road\s+|Cemetery)/iu.test(line)) continue;
-
-    if (/^Meet\b/iu.test(line)) {
-      // Strip "@ location" venue while preserving day & time
-      const strippedVenue = line.replace(
-        /@\s*.*?(?=\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.))/iu,
-        ' at ',
-      );
-      const sanitized = sanitizeOhioMeetingSchedule(strippedVenue);
-      if (sanitized !== null) meeting = sanitized;
-      continue;
-    }
-
-    const officerMatch = /^(Trustee|Fiscal\s+Ofc\.?|Fiscal\s+Officer)\s*:\s*(.+)$/iu.exec(line);
-    if (officerMatch?.[1] && officerMatch[2] && currentTwp !== '') {
-      const nameClean = words(officerMatch[2].replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}.*$/u, ''));
-      const parsed = parseOhioOfficerName(nameClean);
-      if (parsed.holder === null) continue;
-      const isFo = /^Fiscal/iu.test(officerMatch[1]);
-      const row = makeRow({
-        directory,
-        county: 'Noble',
-        unitName: currentTwp,
-        unitKind: 'township',
-        officeTitle: isFo ? 'Fiscal Officer' : 'Trustee',
-        bodyName: isFo ? null : 'Board of Trustees',
-        role: parsed.role,
-        holder: parsed.holder,
-        asOf,
-        readOn,
-        sourceUrl,
-      });
-      if (row !== null) pending.push(row);
-      continue;
-    }
-
-    if (/^[A-Z][A-Z .'-]{2,22}$/u.test(line) && !/^HOME$/u.test(line)) {
       flush();
-      currentTwp = normalizeOhioUnitName('Noble', line);
+      section = 'township';
+      currentTwp = '';
+      currentVillage = '';
+      continue;
+    }
+    if (/Noble\s+County\s+Village\s+Officials/iu.test(line)) {
+      flush();
+      section = 'village';
+      currentTwp = '';
+      currentVillage = '';
+      continue;
+    }
+    if (section === 'none') continue;
+
+    if (
+      /^(?:Zoning\s+Officer|Road\s+|Cemetery|Village\s+Administrator|Administrator\s*:|Solicitor\s*:|Police\s+Chief\s*:|Marshal\s*:)/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+
+    if (section === 'township') {
+      if (/^Meet\b/iu.test(line)) {
+        // Strip "@ location" venue while preserving day & time
+        const strippedVenue = line.replace(
+          /@\s*.*?(?=\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.))/iu,
+          ' at ',
+        );
+        const sanitized = sanitizeOhioMeetingSchedule(strippedVenue);
+        if (sanitized !== null) meeting = sanitized;
+        continue;
+      }
+
+      const officerMatch = /^(Trustee|Fiscal\s+Ofc\.?|Fiscal\s+Officer)\s*:\s*(.+)$/iu.exec(line);
+      if (officerMatch?.[1] && officerMatch[2] && currentTwp !== '') {
+        const nameClean = words(
+          officerMatch[2].replace(/(?:\(\d{3}\)\s*|\b\d{3}[-.\s])?\b\d{3}[-.\s]\d{4}.*$/u, ''),
+        );
+        const parsed = parseOhioOfficerName(nameClean);
+        if (parsed.holder === null) continue;
+        const isFo = /^Fiscal/iu.test(officerMatch[1]);
+        const row = makeRow({
+          directory,
+          county: 'Noble',
+          unitName: currentTwp,
+          unitKind: 'township',
+          officeTitle: isFo ? 'Fiscal Officer' : 'Trustee',
+          bodyName: isFo ? null : 'Board of Trustees',
+          role: parsed.role,
+          holder: parsed.holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) pending.push(row);
+        continue;
+      }
+
+      if (/^[A-Z][A-Z .'-]{2,22}$/u.test(line) && !/^HOME$/u.test(line)) {
+        flush();
+        currentTwp = normalizeOhioUnitName('Noble', line);
+      }
+      continue;
+    }
+
+    // Village section after "Noble County Village Officials"
+    const villageHeading = /^Village\s+of\s+([A-Za-z][A-Za-z .'-]+?)(?:\s*\(.*)?$/iu.exec(line);
+    if (villageHeading?.[1]) {
+      currentVillage = normalizeOhioUnitName('Noble', villageHeading[1]);
+      continue;
+    }
+
+    const mayorMatch = /^Mayor\s*:\s*(.+)$/iu.exec(line);
+    if (mayorMatch?.[1] && currentVillage !== '') {
+      const nameClean = words(
+        mayorMatch[1].replace(/(?:\(\d{3}\)\s*|\b\d{3}[-.\s])?\b\d{3}[-.\s]\d{4}.*$/u, ''),
+      );
+      const parsed = parseOhioOfficerName(nameClean);
+      if (parsed.holder !== null) {
+        const row = makeRow({
+          directory,
+          county: 'Noble',
+          unitName: currentVillage,
+          unitKind: 'village',
+          officeTitle: 'Mayor',
+          bodyName: null,
+          role: parsed.role,
+          holder: parsed.holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) out.push(row);
+      }
+      continue;
+    }
+
+    const clerkTreasMatch =
+      /^(?:Clerk\s*[/&-]\s*Treasurer|Fiscal\s+Officer|Clerk|Treasurer)\s*:\s*(.+)$/iu.exec(line);
+    if (clerkTreasMatch?.[1] && currentVillage !== '') {
+      const nameClean = words(
+        clerkTreasMatch[1].replace(/(?:\(\d{3}\)\s*|\b\d{3}[-.\s])?\b\d{3}[-.\s]\d{4}.*$/u, ''),
+      );
+      const parsed = parseOhioOfficerName(nameClean);
+      if (parsed.holder !== null) {
+        const row = makeRow({
+          directory,
+          county: 'Noble',
+          unitName: currentVillage,
+          unitKind: 'village',
+          officeTitle: 'Clerk-Treasurer',
+          bodyName: null,
+          role: parsed.role,
+          holder: parsed.holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) out.push(row);
+      }
+      continue;
+    }
+
+    const councilMatch = /^(?:Village\s+)?Council(?:\s+Members?)?\s*:\s*(.+)$/iu.exec(line);
+    if (councilMatch?.[1] && currentVillage !== '') {
+      for (const candidateName of splitNobleCouncilNames(councilMatch[1])) {
+        const parsed = parseOhioOfficerName(candidateName);
+        if (parsed.holder === null) continue;
+        const row = makeRow({
+          directory,
+          county: 'Noble',
+          unitName: currentVillage,
+          unitKind: 'village',
+          officeTitle: 'Councilmember',
+          bodyName: 'Village Council',
+          role: parsed.role,
+          holder: parsed.holder,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) out.push(row);
+      }
+      continue;
+    }
+
+    if (
+      /^[A-Z][A-Z .'-]{2,26}$/u.test(line) &&
+      !/^(?:HOME|VILLAGE|OFFICIALS|MAYOR|COUNCIL|CLERK)$/u.test(line)
+    ) {
+      currentVillage = normalizeOhioUnitName('Noble', line);
     }
   }
   flush();

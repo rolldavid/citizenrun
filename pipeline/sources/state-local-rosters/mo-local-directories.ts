@@ -1924,6 +1924,189 @@ export function parseMoRallsMunicipalHtml(
 // ============================================================================
 
 /**
+ * Parses Carroll County `https://www.carrollcountymo.gov/resources/` HTML page covering 18 of 19
+ * organized township boards (trustee, two board members, clerk; Sugartree is omitted by the page).
+ * Drops home addresses, phone numbers, and emails at parse time, skips `"Open Position"` rows
+ * (Fairfield), enforces RSMo 65.110 township seat caps, and holds on 2027-04-06.
+ */
+export function parseMoCarrollTownshipsHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-carroll-townships-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|section|article|td|th)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript, iframe').remove();
+  const lines = $('body')
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((line) => words(line))
+    .filter((line) => line !== '');
+
+  const rows: DirectoryRow[] = [];
+  let currentTwp = '';
+  let pendingName: string | null = null;
+
+  const isCarrollTwpHeading = (line: string): string | null => {
+    const withWord = /^([A-Z][A-Z .'-]{1,28}?)\s+TOWNSHIP(?:\s+BOARD|\s+OFFICIALS)?$/u.exec(line);
+    if (withWord?.[1]) {
+      const cleaned = normalizeCase(withWord[1]);
+      if (!/^(?:Carroll|County|Missouri|Township)$/iu.test(cleaned)) return cleaned;
+    }
+    const titleCase = /^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\s+Township$/u.exec(line);
+    if (titleCase?.[1] && !/^(?:Carroll|County|Missouri)$/iu.test(titleCase[1])) {
+      return titleCase[1];
+    }
+    return null;
+  };
+
+  const classifyCarrollRole = (
+    raw: string,
+  ): { readonly officeTitle: string; readonly bodyName: string | null } | null => {
+    const t = words(raw).replace(/[:–—-]+$/u, '');
+    if (/^Trustee(?:\s*[/&]\s*Treasurer)?$/iu.test(t) || /^Township\s+Trustee$/iu.test(t)) {
+      return { officeTitle: 'Trustee', bodyName: 'Township Board' };
+    }
+    if (/^(?:Township\s+)?Clerk$/iu.test(t)) {
+      return { officeTitle: 'Clerk', bodyName: null };
+    }
+    if (/^(?:Township\s+)?Board\s+Member(?:\s*#?\d+)?$/iu.test(t) || /^Member$/iu.test(t)) {
+      return { officeTitle: 'Board Member', bodyName: 'Township Board' };
+    }
+    return null;
+  };
+
+  const isContactOrNoise = (line: string): boolean =>
+    /\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/u.test(line) ||
+    /@/u.test(line) ||
+    /^(?:P\.?\s*O\.?\s*Box|\d+\s+[A-Za-z]|RR\s*\d|Rt\.?\s*\d|Hwy\b|County\s+Road|CR\s*\d)/iu.test(
+      line,
+    ) ||
+    /,\s*MO\s+\d{5}\b/iu.test(line) ||
+    /^(?:Carroll\s+County|Resources|Township\s+Officials|City\s+Officials|Updated)/iu.test(line);
+
+  for (const line of lines) {
+    const twp = isCarrollTwpHeading(line);
+    if (twp !== null) {
+      currentTwp = twp;
+      pendingName = null;
+      continue;
+    }
+    if (currentTwp === '') continue;
+
+    // Inline "Title: Name" or "Name - Title" on one line
+    const inlineColon =
+      /^(Trustee(?:\s*[/&]\s*Treasurer)?|(?:Township\s+)?Clerk|(?:Township\s+)?Board\s+Member(?:\s*#?\d+)?)\s*[:–—-]\s*(.+)$/iu.exec(
+        line,
+      );
+    if (inlineColon?.[1] && inlineColon[2]) {
+      pendingName = null;
+      const role = classifyCarrollRole(inlineColon[1]);
+      if (role === null || MO_VACANT_RE.test(words(inlineColon[2]))) continue;
+      const stripped = words(
+        inlineColon[2]
+          .replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}.*$/u, '')
+          .replace(/\b\d+\s+[A-Za-z].*$/u, ''),
+      );
+      const holder = cleanMoPerson(stripped);
+      if (holder === null) continue;
+      const row = makeMoRow({
+        directory,
+        county: 'Carroll',
+        unitName: currentTwp,
+        unitKind: 'township',
+        officeTitle: role.officeTitle,
+        bodyName: role.bodyName,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+      continue;
+    }
+
+    // Standalone role line following a person name line
+    const roleOnly = classifyCarrollRole(line);
+    if (roleOnly !== null) {
+      if (pendingName !== null && !MO_VACANT_RE.test(pendingName)) {
+        const holder = cleanMoPerson(pendingName);
+        if (holder !== null) {
+          const row = makeMoRow({
+            directory,
+            county: 'Carroll',
+            unitName: currentTwp,
+            unitKind: 'township',
+            officeTitle: roleOnly.officeTitle,
+            bodyName: roleOnly.bodyName,
+            holder,
+            termEnd: MO_APRIL_2027_ELECTION,
+            asOf,
+            readOn,
+            sourceUrl,
+          });
+          if (row !== null) rows.push(row);
+        }
+      }
+      pendingName = null;
+      continue;
+    }
+
+    if (MO_VACANT_RE.test(line)) {
+      pendingName = null;
+      continue;
+    }
+
+    if (isContactOrNoise(line)) {
+      continue;
+    }
+
+    // Inline "Name, Title" or "Name - Title"
+    const nameThenRole =
+      /^([^,\d]+?)\s*(?:,|[-–—])\s*(Trustee(?:\s*[/&]\s*Treasurer)?|(?:Township\s+)?Clerk|(?:Township\s+)?Board\s+Member(?:\s*#?\d+)?)$/iu.exec(
+        line,
+      );
+    if (nameThenRole?.[1] && nameThenRole[2]) {
+      pendingName = null;
+      const role = classifyCarrollRole(nameThenRole[2]);
+      if (role === null || MO_VACANT_RE.test(words(nameThenRole[1]))) continue;
+      const holder = cleanMoPerson(nameThenRole[1]);
+      if (holder === null) continue;
+      const row = makeMoRow({
+        directory,
+        county: 'Carroll',
+        unitName: currentTwp,
+        unitKind: 'township',
+        officeTitle: role.officeTitle,
+        bodyName: role.bodyName,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+      continue;
+    }
+
+    // Otherwise, treat a clean person-name line as pending for the title on the next line.
+    if (!/\d/u.test(line) && cleanMoPerson(line) !== null) {
+      pendingName = line;
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+/**
  * Parses Carroll County `2025-Carroll-County-City-Officials.pdf` (3-column layout, 7 cities:
  * Bogard, DeWitt, Norborne, Bosworth, Hale, Tina, Carrollton).
  * Emits ONLY `Mayor:` entries and skips appointed `Clerk:` entries, addresses, phones, and emails.
@@ -2124,6 +2307,15 @@ export async function readMoLocalDirectory(
         break;
       case 'mo-ralls-municipal-directory':
         rows = parseMoRallsMunicipalHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      case 'mo-carroll-townships-directory':
+        rows = parseMoCarrollTownshipsHtml(
           html,
           fetched.finalUrl,
           readOn,

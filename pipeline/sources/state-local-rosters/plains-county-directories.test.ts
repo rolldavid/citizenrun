@@ -79,16 +79,16 @@ function pdfRow(cells: readonly (readonly [number, string])[]): PdfLine {
 }
 
 describe('plains county directories register wiring', () => {
-  it('registers all 79 verified North Dakota, South Dakota, and Kansas county directories', () => {
+  it('registers all 84 verified North Dakota, South Dakota, and Kansas county directories', () => {
     const nd = countyLocalDirectories('ND');
     const sd = countyLocalDirectories('SD');
     const ks = countyLocalDirectories('KS');
     expect(nd).toHaveLength(25);
-    expect(sd).toHaveLength(17);
-    expect(ks).toHaveLength(37);
+    expect(sd).toHaveLength(18);
+    expect(ks).toHaveLength(41);
     expect(countyLocalDirectoryReaders('ND')).toHaveLength(25);
-    expect(countyLocalDirectoryReaders('SD')).toHaveLength(17);
-    expect(countyLocalDirectoryReaders('KS')).toHaveLength(37);
+    expect(countyLocalDirectoryReaders('SD')).toHaveLength(18);
+    expect(countyLocalDirectoryReaders('KS')).toHaveLength(41);
     expect([...nd, ...sd, ...ks].every((e) => e.shape === 'plains_county_book')).toBe(true);
     expect(ND_FIVE_SUPERVISOR_TOWNSHIPS.size).toBe(8);
   });

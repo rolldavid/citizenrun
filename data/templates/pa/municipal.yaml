@@ -67,11 +67,13 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
             citation: 8 Pa.C.S. § 3301.3(a)(1)
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
             citation: 8 Pa.C.S. § 3301.3(c)(1)
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
@@ -115,6 +117,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: borough
       - key: borough-council
         office_type: city-council
         applies_to:
@@ -260,6 +263,7 @@ government_types:
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
           quote: Biennially, at the municipal election, a sufficient number of members of council shall be elected to fill the places of members whose terms shall, under this part, expire on the first Monday of January following the election.
           citation: 8 Pa.C.S. § 811
+        city_class: borough
       - key: borough-tax-collector
         office_type: city-officer
         applies_to:
@@ -362,6 +366,778 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111863
+            - census:111869
+            - census:111871
+            - census:111873
+            - census:111880
+            - census:111881
+            - census:111885
+            - census:111886
+            - census:111887
+            - census:111889
+            - census:111890
+            - census:111892
+            - census:111894
+            - census:111895
+            - census:111896
+            - census:111897
+            - census:111898
+            - census:111900
+            - census:111902
+            - census:111904
+            - census:111906
+            - census:111908
+            - census:111910
+            - census:111911
+            - census:111913
+            - census:111915
+            - census:111916
+            - census:111919
+            - census:111921
+            - census:111922
+            - census:111928
+            - census:111930
+            - census:111932
+            - census:111934
+            - census:111935
+            - census:111937
+            - census:111941
+            - census:111943
+            - census:111945
+            - census:111946
+            - census:111947
+            - census:111950
+            - census:111954
+            - census:111955
+            - census:111961
+            - census:111964
+            - census:111967
+            - census:111969
+            - census:111971
+            - census:111972
+            - census:111976
+            - census:111977
+            - census:111981
+            - census:111982
+            - census:111984
+            - census:111989
+            - census:111999
+            - census:112002
+            - census:112006
+            - census:112007
+            - census:112009
+            - census:112016
+            - census:112017
+            - census:112018
+            - census:112020
+            - census:112022
+            - census:112026
+            - census:112028
+            - census:112031
+            - census:112039
+            - census:112040
+            - census:112041
+            - census:112042
+            - census:112044
+            - census:112045
+            - census:112049
+            - census:112052
+            - census:112053
+            - census:112057
+            - census:112058
+            - census:112059
+            - census:112060
+            - census:112063
+            - census:112066
+            - census:112069
+            - census:112072
+            - census:112075
+            - census:112076
+            - census:112081
+            - census:112082
+            - census:112085
+            - census:133459
+            - census:133460
+            - census:133461
+            - census:133462
+            - census:133463
+            - census:133464
+            - census:133466
+            - census:133467
+            - census:133468
+            - census:133469
+            - census:133471
+            - census:133472
+            - census:133473
+            - census:133474
+            - census:133475
+            - census:133476
+            - census:133478
+            - census:133479
+            - census:133480
+            - census:133481
+            - census:133483
+            - census:133484
+            - census:133485
+            - census:133487
+            - census:133489
+            - census:133490
+            - census:133492
+            - census:133493
+            - census:133494
+            - census:133495
+            - census:133496
+            - census:133497
+            - census:133499
+            - census:133501
+            - census:133502
+            - census:133503
+            - census:133505
+            - census:133506
+            - census:133508
+            - census:133510
+            - census:133511
+            - census:133512
+            - census:133514
+            - census:133515
+            - census:133516
+            - census:133518
+            - census:133519
+            - census:133520
+            - census:133521
+            - census:133522
+            - census:133527
+            - census:133528
+            - census:133530
+            - census:133531
+            - census:133532
+            - census:133533
+            - census:133534
+            - census:133535
+            - census:133537
+            - census:133538
+            - census:133539
+            - census:133540
+            - census:133541
+            - census:133542
+            - census:133543
+            - census:133545
+            - census:133549
+            - census:133550
+            - census:133551
+            - census:133552
+            - census:133553
+            - census:133554
+            - census:133557
+            - census:133562
+            - census:133563
+            - census:133564
+            - census:133565
+            - census:133566
+            - census:133569
+            - census:133570
+            - census:133571
+            - census:133572
+            - census:133575
+            - census:133576
+            - census:133577
+            - census:133578
+            - census:133579
+            - census:133580
+            - census:133583
+            - census:133584
+            - census:133585
+            - census:133586
+            - census:133588
+            - census:133589
+            - census:133590
+            - census:133591
+            - census:133592
+            - census:133594
+            - census:133595
+            - census:133596
+            - census:133597
+            - census:133598
+            - census:133599
+            - census:133601
+            - census:133603
+            - census:133604
+            - census:133606
+            - census:133607
+            - census:133608
+            - census:133609
+            - census:133610
+            - census:133611
+            - census:133612
+            - census:133613
+            - census:133616
+            - census:133621
+            - census:133622
+            - census:133623
+            - census:133624
+            - census:133625
+            - census:133626
+            - census:133627
+            - census:133628
+            - census:133630
+            - census:133632
+            - census:133635
+            - census:133637
+            - census:133638
+            - census:133639
+            - census:133640
+            - census:133641
+            - census:133642
+            - census:133643
+            - census:133645
+            - census:133646
+            - census:133647
+            - census:133648
+            - census:139768
+            - census:139769
+            - census:139770
+            - census:139771
+            - census:139772
+            - census:139773
+            - census:139774
+            - census:139776
+            - census:139779
+            - census:139780
+            - census:139781
+            - census:139782
+            - census:139785
+            - census:139786
+            - census:139787
+            - census:139789
+            - census:139790
+            - census:139791
+            - census:139792
+            - census:139793
+            - census:139796
+            - census:139797
+            - census:139798
+            - census:139799
+            - census:139800
+            - census:139801
+            - census:139804
+            - census:139806
+            - census:139808
+            - census:139809
+            - census:139810
+            - census:139811
+            - census:173745
+            - census:173746
+            - census:173747
+            - census:173748
+            - census:173750
+            - census:173751
+            - census:173753
+            - census:173754
+            - census:173755
+            - census:173756
+            - census:173757
+            - census:173758
+            - census:173759
+            - census:173760
+            - census:173761
+            - census:173762
+            - census:173763
+            - census:173764
+            - census:173766
+            - census:173767
+            - census:173768
+            - census:173769
+            - census:173770
+            - census:173771
+            - census:173772
+            - census:173773
+            - census:173774
+            - census:173775
+            - census:173776
+            - census:173778
+            - census:173779
+            - census:173780
+            - census:173781
+            - census:173782
+            - census:173783
+            - census:173785
+            - census:173786
+            - census:173788
+            - census:173789
+            - census:173792
+            - census:173795
+            - census:173797
+            - census:173798
+            - census:173801
+            - census:173803
+            - census:173804
+            - census:173805
+            - census:173806
+            - census:173807
+            - census:173808
+            - census:173809
+            - census:173810
+            - census:173811
+            - census:173812
+            - census:173813
+            - census:173814
+            - census:173815
+            - census:173816
+            - census:173817
+            - census:173818
+            - census:173822
+            - census:173823
+            - census:173826
+            - census:173827
+            - census:173828
+            - census:173829
+            - census:173830
+            - census:173832
+            - census:173833
+            - census:173834
+            - census:173835
+            - census:173836
+            - census:173839
+            - census:173840
+            - census:173841
+            - census:173848
+            - census:173849
+            - census:173851
+            - census:173852
+            - census:173854
+            - census:173855
+            - census:173856
+            - census:173857
+            - census:173858
+            - census:173859
+            - census:173860
+            - census:173861
+            - census:173864
+            - census:173866
+            - census:173867
+            - census:173868
+            - census:173869
+            - census:173870
+            - census:173871
+            - census:173872
+            - census:173873
+            - census:173875
+            - census:173876
+            - census:173877
+            - census:173878
+            - census:173879
+            - census:173880
+            - census:173881
+            - census:173882
+            - census:173885
+            - census:173886
+            - census:173887
+            - census:173891
+            - census:173892
+            - census:173893
+            - census:173894
+            - census:173895
+            - census:173898
+            - census:173902
+            - census:173904
+            - census:173906
+            - census:173908
+            - census:173909
+            - census:173911
+            - census:173912
+            - census:173913
+            - census:173916
+            - census:173917
+            - census:173918
+            - census:173919
+            - census:173921
+            - census:173923
+            - census:173924
+            - census:173926
+            - census:173927
+            - census:173928
+            - census:173930
+            - census:173931
+            - census:173932
+            - census:173933
+            - census:173934
+            - census:173935
+            - census:173936
+            - census:173937
+            - census:173939
+            - census:173940
+            - census:173942
+            - census:173944
+            - census:173946
+            - census:173948
+            - census:173949
+            - census:173950
+            - census:173951
+            - census:173953
+            - census:173954
+            - census:173955
+            - census:173956
+            - census:173957
+            - census:173958
+            - census:173959
+            - census:173961
+            - census:173962
+            - census:173963
+            - census:173966
+            - census:173967
+            - census:173969
+            - census:173971
+            - census:173972
+            - census:173974
+            - census:173976
+            - census:173977
+            - census:173978
+            - census:173979
+            - census:173980
+            - census:173982
+            - census:173983
+            - census:173985
+            - census:173986
+            - census:173989
+            - census:173990
+            - census:173992
+            - census:173993
+            - census:173994
+            - census:173995
+            - census:173996
+            - census:173997
+            - census:173998
+            - census:173999
+            - census:174000
+            - census:174002
+            - census:174003
+            - census:174004
+            - census:174006
+            - census:174007
+            - census:174008
+            - census:174009
+            - census:174011
+            - census:174013
+            - census:174014
+            - census:174016
+            - census:174017
+            - census:174018
+            - census:174019
+            - census:174020
+            - census:174021
+            - census:174022
+            - census:174023
+            - census:174024
+            - census:174028
+            - census:174029
+            - census:174031
+            - census:174032
+            - census:174033
+            - census:174035
+            - census:174036
+            - census:174039
+            - census:174040
+            - census:174041
+            - census:174042
+            - census:174043
+            - census:174045
+            - census:174046
+            - census:174049
+            - census:174050
+            - census:174051
+            - census:174052
+            - census:174053
+            - census:174054
+            - census:174055
+            - census:174056
+            - census:174057
+            - census:174058
+            - census:174059
+            - census:174060
+            - census:174061
+            - census:174062
+            - census:174063
+            - census:174064
+            - census:174066
+            - census:174067
+            - census:174068
+            - census:174069
+            - census:174070
+            - census:174071
+            - census:174072
+            - census:174073
+            - census:174074
+            - census:174076
+            - census:174077
+            - census:174078
+            - census:174079
+            - census:174081
+            - census:174083
+            - census:174084
+            - census:174085
+            - census:174086
+            - census:174088
+            - census:174089
+            - census:174090
+            - census:174091
+            - census:174092
+            - census:174093
+            - census:174094
+            - census:174095
+            - census:174096
+            - census:174098
+            - census:174101
+            - census:174104
+            - census:174106
+            - census:174108
+            - census:174109
+            - census:174111
+            - census:174112
+            - census:174113
+            - census:174114
+            - census:174115
+            - census:174116
+            - census:174117
+            - census:174118
+            - census:174119
+            - census:174120
+            - census:174121
+            - census:174122
+            - census:174123
+            - census:174125
+            - census:174127
+            - census:174129
+            - census:174130
+            - census:174131
+            - census:174132
+            - census:174133
+            - census:174134
+            - census:174135
+            - census:174136
+            - census:174137
+            - census:174140
+            - census:174142
+            - census:174145
+            - census:174149
+            - census:174150
+            - census:174151
+            - census:174153
+            - census:174154
+            - census:174156
+            - census:174157
+            - census:174158
+            - census:174159
+            - census:174160
+            - census:174163
+            - census:174164
+            - census:174165
+            - census:174166
+            - census:174167
+            - census:174168
+            - census:174169
+            - census:174170
+            - census:174172
+            - census:174174
+            - census:174175
+            - census:174176
+            - census:174179
+            - census:187201
+            - census:187202
+            - census:187206
+            - census:187213
+            - census:187216
+            - census:187218
+            - census:187219
+            - census:187226
+            - census:187230
+            - census:187237
+            - census:187240
+            - census:187241
+            - census:187242
+            - census:187243
+            - census:187252
+            - census:187257
+            - census:187262
+            - census:187263
+            - census:187268
+            - census:187270
+            - census:187272
+            - census:187279
+            - census:187281
+            - census:187283
+            - census:187285
+            - census:191330
+            - census:191331
+            - census:191333
+            - census:191334
+            - census:191335
+            - census:191336
+            - census:191338
+            - census:191339
+            - census:191340
+            - census:191341
+            - census:191342
+            - census:191343
+            - census:191344
+            - census:191345
+            - census:191346
+            - census:191347
+            - census:191348
+            - census:191350
+            - census:191351
+            - census:191352
+            - census:191353
+            - census:191354
+            - census:191356
+            - census:191357
+            - census:191359
+            - census:192214
+            - census:192216
+            - census:192217
+            - census:192218
+            - census:192219
+            - census:193971
+            - census:193972
+            - census:193973
+            - census:193975
+            - census:193977
+            - census:193978
+            - census:193979
+            - census:193980
+            - census:193982
+            - census:193984
+            - census:193985
+            - census:193987
+            - census:193988
+            - census:193989
+            - census:194870
+            - census:194872
+            - census:194873
+            - census:194875
+            - census:194877
+            - census:194879
+            - census:194881
+            - census:194882
+            - census:194885
+            - census:194888
+            - census:194890
+            - census:194891
+            - census:194892
+            - census:194893
+            - census:194894
+            - census:194895
+            - census:194896
+            - census:194897
+            - census:194898
+            - census:195836
+            - census:202468
+            - census:202469
+            - census:202470
+            - census:202471
+            - census:202473
+            - census:202474
+            - census:202475
+            - census:202476
+            - census:205255
+            - census:205256
+            - census:205257
+            - census:205258
+            - census:205259
+            - census:205260
+            - census:205262
+            - census:205263
+            - census:205264
+            - census:205267
+            - census:205268
+            - census:205269
+            - census:205270
+            - census:205271
+            - census:205272
+            - census:205274
+            - census:205276
+            - census:205278
+            - census:205279
+            - census:205280
+            - census:205281
+            - census:205760
+            - census:205763
+            - census:209220
+            - census:209222
+            - census:209223
+            - census:209224
+            - census:209225
+            - census:209226
+            - census:209227
+            - census:209228
+            - census:209229
+            - census:209231
+            - census:209232
+            - census:209233
+            - census:209234
+            - census:209235
+            - census:209236
+            - census:209237
+            - census:209238
+            - census:209239
+            - census:209241
+            - census:209242
+            - census:209244
+            - census:209245
+            - census:209246
+            - census:209249
+            - census:209250
+            - census:209251
+            - census:209252
+            - census:209254
+            - census:209255
+            - census:209256
+            - census:209257
+            - census:209258
+            - census:209259
+            - census:209260
+            - census:209261
+            - census:209262
+            - census:209263
+            - census:209264
+            - census:209265
+            - census:209266
+            - census:209268
+            - census:209270
+            - census:209271
+            - census:209272
+            - census:209273
+            - census:209274
+            - census:209275
+            - census:209276
+            - census:209277
+            - census:209278
+            - census:209280
+            - census:209281
+            - census:209282
+            - census:209283
+            - census:209284
+            - census:209285
+            - census:209286
+            - census:211835
+            - census:211836
+            - census:211837
+            - census:211838
+            - census:211839
+            - census:211840
+            - census:212095
+            - census:212096
+            - census:212097
+            - census:212098
+            - census:212241
+            - census:212242
+            - census:212243
+            - census:212244
+            - census:212246
+            - census:212247
+            - census:212897
+            - census:225841
         title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
@@ -451,6 +1227,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: borough
       - key: city-mayor
         office_type: mayor
         applies_to:
@@ -499,11 +1276,13 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
             citation: 11 Pa.C.S. § 11002
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
             citation: 11 Pa.C.S. § 11002
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
@@ -532,6 +1311,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-council
         office_type: city-council
         applies_to:
@@ -670,12 +1450,32 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-controller
         office_type: city-officer
         applies_to:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111865
+            - census:111893
+            - census:111991
+            - census:112012
+            - census:112064
+            - census:133509
+            - census:133582
+            - census:133587
+            - census:173796
+            - census:173825
+            - census:173941
+            - census:173991
+            - census:174012
+            - census:174025
+            - census:174047
+            - census:174128
+            - census:191355
+            - census:205261
         title: '{jurisdiction} Controller'
         seats:
           arrangement: at_large
@@ -746,12 +1546,37 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-treasurer
         office_type: city-officer
         applies_to:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111865
+            - census:111893
+            - census:111991
+            - census:133509
+            - census:133582
+            - census:133593
+            - census:133633
+            - census:173796
+            - census:173825
+            - census:173929
+            - census:173941
+            - census:173991
+            - census:174001
+            - census:174012
+            - census:174015
+            - census:174025
+            - census:174034
+            - census:174047
+            - census:174128
+            - census:191355
+            - census:194880
+            - census:205261
+            - census:213139
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -818,6 +1643,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: philadelphia-council-at-large
         office_type: city-council
         applies_to:
@@ -928,6 +1754,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: philadelphia-council-district
         office_type: city-council
         applies_to:
@@ -1034,6 +1861,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: philadelphia-mayor
         office_type: mayor
         applies_to:
@@ -1123,6 +1951,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: municipal-mayor
         office_type: mayor
         applies_to: null
@@ -1143,22 +1972,7 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
-            citation: 8 Pa.C.S. § 3301.3(a)(1)
-          - power: property-tax-levy
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
-            citation: 8 Pa.C.S. § 3301.3(c)(1)
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: The mayor shall have full charge and control of the chief of police and the police force.
-            citation: 8 Pa.C.S. § 1123.1(a)
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -1169,6 +1983,16 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: zoning-land-use
+            relevance: 2
+            role: veto
+          - power: property-tax-levy
+            relevance: 2
+            role: veto
+          - power: police-jail-budget
+            relevance: 2
       - key: municipal-council
         office_type: city-council
         applies_to: null
@@ -1190,61 +2014,11 @@ government_types:
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
         powers:
-          - power: zoning-land-use
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
-            citation: 8 Pa.C.S. § 1202(21)
-          - power: building-energy-codes
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).
-            citation: 8 Pa.C.S. § 1202(15)
-          - power: property-tax-levy
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes
-            citation: 8 Pa.C.S. § 1302(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
             quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
             citation: 72 P.S. § 4724(a)
-          - power: water-supply-rates
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.
-            citation: 8 Pa.C.S. § 2401(c)
-          - power: public-power-governance
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.
-            citation: 8 Pa.C.S. § 24A02(a)
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council may, by ordinance, establish a police department.
-            citation: 8 Pa.C.S. § 1121(a)
-          - power: public-health-programs
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.
-            citation: 8 Pa.C.S. § 1202(40)
-          - power: local-transport-funding
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements
-            citation: 8 Pa.C.S. § 1304(a)
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.
-            citation: 8 Pa.C.S. § 1101
-          - power: public-fund-investment
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council shall invest borough funds consistent with sound business practice.
-            citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
         pay_range: null
@@ -1255,6 +2029,28 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: zoning-land-use
+            relevance: 3
+          - power: building-energy-codes
+            relevance: 2
+          - power: property-tax-levy
+            relevance: 3
+          - power: water-supply-rates
+            relevance: 3
+          - power: public-power-governance
+            relevance: 3
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-health-programs
+            relevance: 2
+          - power: local-transport-funding
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
+          - power: public-fund-investment
+            relevance: 3
   - key: township
     kind: township
     unit_type_codes:

@@ -37,6 +37,8 @@ export type DirectoryUnit = {
   readonly kind: DirectoryUnitKind | null;
   /** The county the unit lies in, as written; null when the directory does not say. */
   readonly county: string | null;
+  /** Optional stable jurisdiction key when the source carries a unique unit identifier (e.g. `ut-school:1234`). */
+  readonly key?: string | null;
 };
 
 /** A person's name as written and its parts from the shared name parser. */
@@ -172,20 +174,6 @@ export function readerTermFloorDate(readOn: string): string {
   const day = Number(readOn.slice(8, 10));
   const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
-}
-
-/**
- * True when a printed `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended strictly more than one
- * year before `readOn`. Roster readers drop only rows older than this one-year floor so stage 9
- * decides the 60-day past-term hold and turnover placement for recently ended terms.
- */
-export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
-  const floor = readerTermFloorDate(readOn);
-  if (termEnd.length === 10) return termEnd < floor;
-  if (termEnd.length === 7) return termEnd < floor.slice(0, 7);
-  if (termEnd.length === 4) return termEnd < floor.slice(0, 4);
-  return false;
 }
 
 const NAME_WORD =
@@ -732,6 +720,44 @@ export function isIsoDate(value: string): boolean {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (!m?.[1] || !m[2] || !m[3]) return false;
   return validCalendarDate(Number(m[1]), Number(m[2]) - 1, Number(m[3])) === value;
+}
+
+/**
+ * Computes the 1-year reader term-end floor (`readOn` minus one calendar year, clamping leap day
+ * to Feb 28). Returns `true` ONLY when `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended
+ * strictly more than one year before `readOn` — readers must use this floor instead of comparing
+ * `termEnd` directly against `readOn` so downstream turnover/hold logic handles recent term ends.
+ */
+export function isTermEndBeyondReaderFloor(
+  termEnd: string | null | undefined,
+  readOn: string,
+): boolean {
+  if (termEnd === null || termEnd === undefined || !isIsoDate(readOn)) return false;
+  const trimmed = termEnd.trim();
+  if (trimmed === '') return false;
+
+  const readYear = Number(readOn.slice(0, 4));
+  const readMonth = Number(readOn.slice(5, 7));
+  const readDay = Number(readOn.slice(8, 10));
+  const floorYear = readYear - 1;
+  const maxFloorDay = new Date(Date.UTC(floorYear, readMonth, 0)).getUTCDate();
+  const floorIso = `${String(floorYear).padStart(4, '0')}-${String(readMonth).padStart(2, '0')}-${String(Math.min(readDay, maxFloorDay)).padStart(2, '0')}`;
+
+  if (isIsoDate(trimmed)) {
+    return trimmed < floorIso;
+  }
+  const ym = /^(\d{4})-(0[1-9]|1[0-2])$/u.exec(trimmed);
+  if (ym?.[1] !== undefined && ym[2] !== undefined) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const endIso = `${ym[1]}-${ym[2]}-${String(lastDay).padStart(2, '0')}`;
+    return endIso < floorIso;
+  }
+  if (/^\d{4}$/u.test(trimmed)) {
+    return `${trimmed}-12-31` < floorIso;
+  }
+  return false;
 }
 
 /** Parses `Month D, YYYY` (e.g. `June 12, 2026`) into ISO `YYYY-MM-DD`. */

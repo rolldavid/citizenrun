@@ -44,6 +44,7 @@ const recovery = new Map([
   ['ny-democratic-county-chairs', { state: 'NY', revision: 1, local: false }],
   ['vt-democratic-state-committee', { state: 'VT', revision: 1, local: false }],
   ['ne-democratic-county-chairs', { state: 'NE', revision: 1, local: false }],
+  ['ar-ade-school-boards', { state: 'AR', revision: 1, local: false }],
   ['ar-democratic-executive-committee', { state: 'AR', revision: 1, local: false }],
   ['wi-republican-executive-committee', { state: 'WI', revision: 1, local: false }],
   ['wi-democratic-officers', { state: 'WI', revision: 1, local: false }],

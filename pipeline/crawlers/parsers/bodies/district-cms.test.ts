@@ -1,13 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { textKeys } from '../../../extract/grounding.ts';
 import { extractHtmlText } from '../../text-html.ts';
-import { readMembers } from './members.ts';
+import { readSchoolBoardBlock } from './district-cms.ts';
+import { AT_LARGE_LABEL, memberName, readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import { termFromText } from './terms.ts';
+
+const HELPERS = {
+  memberName,
+  seatLabelOf,
+  roleOfTitle,
+  atLargeLabel: AT_LARGE_LABEL,
+};
 
 function parse(html: string, url = 'https://fixture-usd.example.test/board') {
   const keys = textKeys(extractHtmlText(html));
   return readMembers(html, url, keys);
+}
+
+function parseBlock(
+  html: string,
+  url = 'https://fixture-csd.example.test/board-members',
+  today = '2026-12-27',
+) {
+  const keys = textKeys(extractHtmlText(html));
+  return readSchoolBoardBlock(load(html), url, keys, HELPERS, { today });
 }
 
 describe('school-board and special-district CMS parsers', () => {
@@ -263,6 +281,147 @@ describe('school-board and special-district CMS parsers', () => {
       start: null,
       end: '2028-11',
     });
+    expect(termFromText('Term: 2025-28')).toEqual({ start: '2025', end: '2028' });
+    expect(termFromText('President Term expiration: 06/30/27')).toEqual({
+      start: null,
+      end: '2027-06-30',
+    });
     expect(termFromText('(555) 234-5678')).toBeNull();
+  });
+
+  it('reads ParentSquare Smart Sites icon, lightbox, directory, and column blocks with term ends, same-page board size, and zero PII', () => {
+    const html = `<!doctype html><html><head><title>Fixture Central School District - Board Members</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>The Fixture Board of Education is composed of five members from the Fixture School District community.</p>
+        <div class="ss-im-icons-list">
+          <div class="ss-im-icon-wrapper">
+            <button class="ss-im-link ss-lightbox-link">
+              <h3 class="ss-icon-title">Alice Fixture</h3>
+              <div class="ss-icon-text">President 14612 Term Ends: 2028</div>
+            </button>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <a class="ss-im-link" href="mailto:bsample@fixturecsd.example.test">
+              <h3 class="ss-icon-title">Robert Sample</h3>
+              <div class="ss-icon-text">Vice President Term expiration: 06/30/27</div>
+            </a>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <a class="dir_name" href="/board?personID=3">Jennifer<br>Mañón</a>
+            <div class="dir_title">Trustee</div>
+            <div class="capt dir_title">Term Expires: June 2029</div>
+            <div>123 Maple Street, Fixture, NY 14612</div>
+            <div>(555) 234-5678</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Laura Post</h3>
+            <div class="ss-icon-text">Term: 2025-28</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">David Specimen</h3>
+            <div class="ss-icon-text">Appointment Ends: May 18, 2027</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Dr. Carla Boss</h3>
+            <div class="ss-icon-text">Superintendent of Schools</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Evan Scribe</h3>
+            <div class="ss-icon-text">District Clerk</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Fiona Ledger</h3>
+            <div class="ss-icon-text">District Treasurer</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Grace Youth</h3>
+            <div class="ss-icon-text">Student Ex-Officio Representative</div>
+          </div>
+        </div>
+      </main>
+    </body></html>`;
+
+    const block = parseBlock(html);
+    expect(block.status).toBe('ok');
+    expect(block.statedSize).toBe(5);
+    expect(block.verifiedBoardSize).toMatchObject({
+      size: 5,
+      basis: 'stated_and_matched',
+      statedOnPage: 5,
+    });
+    expect(block.members.map((m) => m.nameText)).toEqual([
+      'Alice Fixture',
+      'Robert Sample',
+      'Jennifer Mañón',
+      'Laura Post',
+      'David Specimen',
+    ]);
+    expect(block.members.map((m) => m.titleText)).toEqual([
+      'President',
+      'Vice President',
+      'Trustee',
+      'Board Member',
+      'Board Member',
+    ]);
+    expect(block.members.map((m) => m.term?.end ?? null)).toEqual([
+      '2028',
+      '2027-06-30',
+      '2029-06',
+      '2028',
+      '2027-05-18',
+    ]);
+    for (const m of block.members) {
+      expect(looksPersonal(m.quote)).toBe(false);
+      expect(m.quote).not.toContain('@');
+      expect(m.quote).not.toContain('555');
+      expect(m.quote).not.toContain('Maple Street');
+      if (m.termQuote !== null) expect(looksPersonal(m.termQuote)).toBe(false);
+    }
+  });
+
+  it('rejects town boards, expired terms, conflicting sizes, and multiple presidents in school board block mode', () => {
+    const townHtml = `<!doctype html><html><head><title>Town of Fixture - Town Board</title></head><body>
+      <main>
+        <h1>Town Board</h1>
+        <p>Alice Fixture, President</p>
+        <p>Robert Sample, Vice President</p>
+        <p>Carol Placeholder, Trustee</p>
+        <p>David Specimen, Trustee</p>
+        <p>Eve Template, Trustee</p>
+      </main>
+    </body></html>`;
+    expect(parseBlock(townHtml, 'https://townoffixture.example.gov/town-board').status).toBe(
+      'not_school_board',
+    );
+
+    const expiredHtml = `<!doctype html><html><head><title>Fixture CSD - Board of Education</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>Alice Fixture, President — Term Ends: June 30, 2026</p>
+        <p>Robert Sample, Vice President — Term Ends: June 30, 2027</p>
+        <p>Carol Placeholder, Trustee — Term Ends: June 30, 2028</p>
+        <p>David Specimen, Trustee — Term Ends: June 30, 2028</p>
+        <p>Eve Template, Trustee — Term Ends: June 30, 2029</p>
+      </main>
+    </body></html>`;
+    expect(parseBlock(expiredHtml).status).toBe('ended_term');
+
+    const mismatchHtml = `<!doctype html><html><head><title>Fixture CSD - Board of Education</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>The Board of Education consists of seven members.</p>
+        <p>Alice Fixture, President</p>
+        <p>Robert Sample, Vice President</p>
+        <p>Carol Placeholder, Trustee</p>
+        <p>David Specimen, Trustee</p>
+        <p>Eve Template, Trustee</p>
+      </main>
+    </body></html>`;
+    const mismatched = parseBlock(mismatchHtml);
+    expect(mismatched.status).toBe('ok');
+    expect(mismatched.statedSize).toBe(7);
+    expect(mismatched.members).toHaveLength(5);
+    expect(mismatched.verifiedBoardSize).toBeNull();
   });
 });

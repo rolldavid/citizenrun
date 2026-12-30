@@ -24,6 +24,10 @@ import {
   UT_PMN_MINUTES,
   readUtPmnMinutes,
 } from '../../../sources/state-local-rosters/ut-pmn-minutes.ts';
+import {
+  UT_SCHOOL_COMMUNITY_COUNCILS,
+  readUtSchoolCommunityCouncils,
+} from '../../../sources/state-local-rosters/ut-school-councils.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -33,6 +37,7 @@ export const READERS: readonly DirectoryReader[] = [
   [UT_DEMOCRATIC_COUNTY_OFFICERS.key, readUtDemocraticCountyOfficers],
   [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
   [UT_PMN_MINUTES.key, readUtPmnMinutes],
+  [UT_SCHOOL_COMMUNITY_COUNCILS.key, (ctx) => readUtSchoolCommunityCouncils(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

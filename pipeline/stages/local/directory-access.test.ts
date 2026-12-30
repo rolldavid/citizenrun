@@ -361,6 +361,7 @@ it('retries any ok-with-zero-rows directory on bounded backoff and immediately o
     ['CO', 'co-cci-commissioners'],
     ['MI', 'mi-kent-precinct-delegates'],
     ['KS', 'ks-johnson-precinct-committee'],
+    ['AR', 'ar-ade-school-boards'],
   ] as const) {
     const emptyPrior = { ...batch({ [key]: 'ok' }), state };
     expect(directorySchedule(emptyPrior, new Date('2026-12-20T05:00:00Z'), 7)).toEqual({

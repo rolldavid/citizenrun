@@ -727,7 +727,6 @@ describe('Delaware statute pass, merged', () => {
     const board = 'Capital School District Board of Education';
     expect(cited('schools', CAPITAL, board)).toEqual([
       ['property-tax-levy', 2, CODE('title14/c019/sc01')],
-      ['public-employee-bargaining', 2, CODE('title14/c040')],
       ['school-governance', 3, CODE('title14/c010/sc03')],
     ]);
     // § 1046: no compensation.

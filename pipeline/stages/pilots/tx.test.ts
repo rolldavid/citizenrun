@@ -220,7 +220,7 @@ describe('the Texas pilot expansion', () => {
       ).toEqual(expectedDates.map((date) => [date, 'general', null]));
     }
     for (const o of unsizedWater) {
-      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, null]);
+      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, false]);
       expect(electionsOf(run, o.slug), o.title).toEqual([]);
     }
     // A library district's board picks its own date (Local Gov't Code § 326.031): no contest.
@@ -266,8 +266,10 @@ describe('the Texas pilot expansion', () => {
       'party:TX:48209:republican',
       'party:TX:48453:democratic',
       'party:TX:48453:republican',
+      'party:TX:state:democratic',
+      'party:TX:state:republican',
     ]);
-    for (const key of party) {
+    for (const key of party.filter((k) => !k.includes(':state:'))) {
       const partyKey = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => o.office_type_id).sort()).toEqual([

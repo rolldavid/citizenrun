@@ -206,6 +206,8 @@ describe('Illinois party family', () => {
       ['party:IL:17031:republican', 'Cook County Republican Party'],
       ['party:IL:17037:democratic', 'DeKalb County Democratic Party'],
       ['party:IL:17037:republican', 'DeKalb County Republican Party'],
+      ['party:IL:state:democratic', 'Illinois Democratic Party'],
+      ['party:IL:state:republican', 'Illinois Republican Party'],
     ]);
     const view = (key: string) =>
       officesOf(run, key).map((o) => [
@@ -291,8 +293,10 @@ describe('Illinois party family', () => {
         'county_approx:party:IL:17037:republican',
       ],
     ]);
-    // The family's offices only: no party office takes another family's key.
-    const partyOffices = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    // The family's county-party offices only: no party office takes another family's key.
+    const partyOffices = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyOffices.map((r) => r.template_key))].sort()).toEqual([
       'county-chair',
       ...PARTY_KEYS,

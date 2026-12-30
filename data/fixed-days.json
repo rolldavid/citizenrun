@@ -2285,6 +2285,14 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-township-clerks-2026.ts",
+      "state": "KS",
+      "status": "law",
+      "notes": "Kansas November 3, 2026 township clerk statutory term start date on second Monday in January 2027 (K.S.A. 25-1601, 25-313(a))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/state-local-rosters/ks-ike-lab-county-officers.ts",
       "state": "KS",
       "status": "law",
@@ -3188,11 +3196,59 @@
     },
     {
       "finder": "line",
+      "day": "2026-03-09",
+      "target": "pipeline/sources/state-local-rosters/ct-town-committees.ts",
+      "state": "CT",
+      "status": "review",
+      "notes": "Connecticut 2026-2028 town committee statutory term start (Conn. Gen. Stat. §§ 9-392, 9-425)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/mt-precinct-committee.ts",
+      "state": "MT",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Montana precinct committee rosters."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/pa-precinct-officers.ts",
+      "state": "PA",
+      "status": "review",
+      "notes": "Static readOn metadata date on terms markers for Pennsylvania precinct election board officer sources."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/wy-scanned-primary-party.ts",
+      "state": "WY",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Wyoming scanned primary committee readers."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-31",
       "target": "pipeline/sources/state-results/ny-dutchess.ts",
       "state": "NY",
       "status": "law",
       "notes": "Statutory December 31, 2026 term end for 2025 two-year town and county seats under New York Even-Year Law (L. 2023, ch. 741)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/wy-scanned-primary-party.ts",
+      "state": "WY",
+      "status": "law",
+      "notes": "Wyoming precinct committee statutory term start first Monday in January 2027 under W.S. 22-4-101(e)."
+    },
+    {
+      "finder": "line",
+      "day": "2028-03-13",
+      "target": "pipeline/sources/state-local-rosters/ct-town-committees.ts",
+      "state": "CT",
+      "status": "review",
+      "notes": "Connecticut 2026-2028 town committee statutory term end (first Monday after March 7, 2028 primary)."
     },
     {
       "finder": "line",

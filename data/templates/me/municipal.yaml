@@ -29,11 +29,6 @@ government_types:
         track_set: me_muni_local_filing
         partisan: null
         powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
-            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: 30-A M.R.S. 4301(12); municipal officers of a city are the mayor and aldermen or councilors, 30-A M.R.S. 2001(10)
           - power: property-tax-levy
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5721.html
@@ -137,13 +132,13 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html
+          quote: The provisions of this section relating to the nomination of town officials by political caucus apply only when a town separately accepts those provisions
+          citation: 30-A M.R.S. 2528(1)(A) (statutory nonpartisan default unless a town separately accepts nomination by political caucus)
         powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
-            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: 30-A M.R.S. 4301(12); subdivision review by the municipal reviewing authority, 4403(1)
           - power: property-assessment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/36/title36sec703.html
@@ -257,11 +252,6 @@ government_types:
         track_set: me_muni_local_filing
         partisan: null
         powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
-            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
-            citation: 30-A M.R.S. 4301(12), applied to plantations by 7059 and to plantation assessors by 7007
           - power: property-assessment
             relevance: 3
             source_url: https://legislature.maine.gov/statutes/36/title36sec708.html

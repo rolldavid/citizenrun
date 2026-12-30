@@ -4,6 +4,8 @@
 // Incumbent Directors) with strict full-name/surname-only rejection, county+state disambiguation,
 // freshness enforcement (publishedDate >= lastElectionDate), and in-memory PII stripping.
 import { hasOrganisationWord, looksPersonal, parseName } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import type { RunContext } from '../lib/runner.ts';
 import { isTermEndBeyondReaderFloor } from '../stages/derive/local-term-hold.ts';
 
 export const SOURCE_IDS = ['statutory-notices'] as const;
@@ -5260,16 +5262,31 @@ export function extractGaQualifyingFeeNotice(rawText: string): GaQualifyingFeeNo
   };
 }
 
+export type VacancyCause =
+  | 'resigned'
+  | 'died'
+  | 'moved_to_another_office'
+  | 'removed'
+  | 'nobody_filed'
+  | 'term_expired'
+  | 'unspecified';
+
 export type VacancyOrSpecialElectionNotice = {
   readonly kind: 'vacancy' | 'special_seat_election' | 'recall_question';
   readonly office: string | null;
   readonly electionDateText: string | null;
   readonly appointedBoardExcluded: boolean;
   readonly nonSeatMeasureExcluded: boolean;
+  readonly since?: IsoDate | null;
+  readonly reason?: VacancyCause;
+  readonly applyUntil?: IsoDate | null;
+  readonly fillMeetingDate?: IsoDate | null;
+  readonly termEnd?: string | null;
+  readonly provisionalAppointment?: boolean;
 };
 
 const APPOINTED_BOARD_STOP_RE =
-  /\b(?:planning\s+(?:board|commission)|zoning\s+(?:board|commission|appeals)|housing\s+authority|flood\s+(?:control\s+)?advisory|historic\s+preservation|parks?\s+(?:and\s+recreation\s+)?advisory|board\s+of\s+adjustment|ethics\s+board|library\s+advisory)\b/iu;
+  /\b(?:planning\s+(?:and\s+zoning\s+)?(?:board|commission|committee)|zoning\s+(?:board|commission|appeals|committee)|housing\s+authority|flood\s+(?:control\s+)?advisory|historic\s+preservation|parks?\s+(?:and\s+recreation\s+)?(?:board|commission|committee|advisory)|library\s+(?:board(?:\s+of\s+trustees)?|commission|committee|advisory)|budget\s+committee|board\s+of\s+adjustment|ethics\s+(?:board|commission)|utility\s+(?:board|commission|advisory)|airport\s+(?:board|commission|authority)|civil\s+service\s+(?:board|commission)|tree\s+board|arts?\s+(?:board|commission)|recreation\s+(?:board|commission|committee)|advisory\s+(?:board|commission|committee))\b/iu;
 
 const NON_SEAT_VOTE_RE =
   /\b(?:bond\s+(?:issue|election|referendum)|millage|sales\s+tax|property\s+tax|ad\s+valorem|parcel\s+tax|budget\s+election|levy\s+election|drainage\s+district\s+(?:election|trustee))\b/iu;
@@ -5326,7 +5343,7 @@ export function extractVacancyOrSpecialElectionNotice(
   }
 
   const isVacancy =
-    /\b(?:notice\s+of\s+vacancy|vacant\s+seat|unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu.test(
+    /\b(?:notice\s+of\s+vacancy|vacant\s+seat|unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy|provisional\s+appointment|vacancy\s+on\s+the\b|(?:council|school\s+board|board|mayor|supervisor|trustee|commissioner)\s+vacancy)\b/iu.test(
       combined,
     );
   const isSpecial = /\bspecial\s+election\b/iu.test(combined);
@@ -5354,6 +5371,7 @@ export function extractVacancyOrSpecialElectionNotice(
   }
 
   const dateMatch = NOTICE_ELECTION_DATE_RE.exec(combined);
+  const details = extractVacancyTimingAndCause(combined);
 
   return {
     kind: isVacancy ? 'vacancy' : 'special_seat_election',
@@ -5361,6 +5379,1150 @@ export function extractVacancyOrSpecialElectionNotice(
     electionDateText: dateMatch?.[1]?.trim() ?? null,
     appointedBoardExcluded: false,
     nonSeatMeasureExcluded: false,
+    ...(details.since !== null ? { since: details.since } : {}),
+    ...(details.reason !== 'unspecified' ? { reason: details.reason } : {}),
+    ...(details.applyUntil !== null ? { applyUntil: details.applyUntil } : {}),
+    ...(details.fillMeetingDate !== null ? { fillMeetingDate: details.fillMeetingDate } : {}),
+    ...(details.termEnd !== null ? { termEnd: details.termEnd } : {}),
+    ...(details.provisionalAppointment ? { provisionalAppointment: true } : {}),
+  };
+}
+
+// --- Multi-State Statutory Vacancy Notice Extractor & Portal Readers --------------------------
+
+/** Default daily search lookback window (days) for statewide public-notice vacancy portals. */
+export const DEFAULT_VACANCY_WINDOW_DAYS = 3;
+
+/** Weekly search lookback window (days) for Utah Public Notice Website vacancy queries. */
+export const UTAH_PMN_VACANCY_WINDOW_DAYS = 7;
+
+export type AspxVacancyPortalSpec = {
+  readonly portalId: StatutoryNoticePortalId;
+  readonly state: string;
+  readonly host: string;
+  readonly queries: readonly string[];
+};
+
+const GENERAL_ASPX_VACANCY_QUERIES: readonly string[] = Object.freeze([
+  'fill vacancy',
+  'council vacancy',
+  'school vacancy',
+  'vacancy commissioner',
+  'board of education vacancy',
+  'village vacancy trustees',
+  'supervisors vacancy',
+]);
+
+/**
+ * Statewide ASPX public-notice portals supporting form-POST vacancy search with `dateRange=rbRange`
+ * and empty `btnGo` text field (Iowa, Nebraska, plus 19 additional statewide hosts).
+ * Queries are intentionally limited to two or three words because five-word queries return zero
+ * hits on most hosts.
+ */
+export const ASPX_VACANCY_PORTALS: readonly AspxVacancyPortalSpec[] = Object.freeze([
+  {
+    portalId: 'ia-public-notices',
+    state: 'IA',
+    host: 'www.iowapublicnotices.com',
+    queries: [
+      'vacancy appointment',
+      'vacancy petition',
+      'vacancy special election',
+      'fill vacancy',
+    ],
+  },
+  {
+    portalId: 'ne-public-notices',
+    state: 'NE',
+    host: 'www.nepublicnotices.com',
+    queries: [
+      'council vacancy',
+      'school board vacancy',
+      'village vacancy trustees',
+      'fill vacancy',
+    ],
+  },
+  {
+    portalId: 'mo-public-notices',
+    state: 'MO',
+    host: 'www.mopublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'il-public-notices',
+    state: 'IL',
+    host: 'www.publicnoticeillinois.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'mn-public-notices',
+    state: 'MN',
+    host: 'www.mnpublicnotice.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'id-public-notices',
+    state: 'ID',
+    host: 'www.idahopublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'pa-public-notices',
+    state: 'PA',
+    host: 'www.publicnoticepa.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'tn-public-notices',
+    state: 'TN',
+    host: 'www.tnpublicnotice.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'sc-public-notices',
+    state: 'SC',
+    host: 'www.scpublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'nc-public-notices',
+    state: 'NC',
+    host: 'www.ncnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'ga-public-notices',
+    state: 'GA',
+    host: 'www.georgiapublicnotice.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'va-public-notices',
+    state: 'VA',
+    host: 'www.publicnoticevirginia.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'wa-public-notices',
+    state: 'WA',
+    host: 'www.wapublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'or-public-notices',
+    state: 'OR',
+    host: 'www.publicnoticeoregon.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'tx-public-notices',
+    state: 'TX',
+    host: 'www.texaspublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'al-public-notices',
+    state: 'AL',
+    host: 'www.alabamapublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'ms-public-notices',
+    state: 'MS',
+    host: 'www.mspublicnotices.org',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'nj-public-notices',
+    state: 'NJ',
+    host: 'www.njpublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'ma-public-notices',
+    state: 'MA',
+    host: 'www.masspublicnotices.org',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'az-public-notices',
+    state: 'AZ',
+    host: 'www.arizonapublicnotices.com',
+    queries: GENERAL_ASPX_VACANCY_QUERIES,
+  },
+  {
+    portalId: 'co-public-notices',
+    state: 'CO',
+    host: 'www.publicnoticecolorado.com',
+    queries: [
+      'vacancy board of directors 32-1-808',
+      'fill vacancy',
+      'council vacancy',
+      'school vacancy',
+    ],
+  },
+]);
+
+/** Quoted search phrases for California Public Notice (Education Code 5092 & local vacancies). */
+export const CA_VACANCY_PHRASES: readonly string[] = Object.freeze([
+  'provisional appointment',
+  'notice of vacancy',
+  'vacancy on the',
+  'council vacancy',
+]);
+
+export type NewzVacancyPortalSpec = {
+  readonly portalId: StatutoryNoticePortalId;
+  readonly state: string;
+  readonly searchUrl: string;
+  readonly queries: readonly string[];
+};
+
+/**
+ * Newz-platform portals using bare hostnames (no `www.` prefix, which serves a mismatched TLS
+ * certificate). Kansas includes K.S.A. `25-2022` for school board vacancy notices.
+ */
+export const NEWZ_VACANCY_PORTALS: readonly NewzVacancyPortalSpec[] = Object.freeze([
+  {
+    portalId: 'ks-public-notices',
+    state: 'KS',
+    searchUrl: 'https://kansaspublicnotices.com/index.php/main/search',
+    queries: ['25-2022', 'notice of vacancy', 'council vacancy', 'school board vacancy'],
+  },
+  {
+    portalId: 'nd-public-notices',
+    state: 'ND',
+    searchUrl: 'https://ndpublicnotices.com/index.php/main/search',
+    queries: ['notice of vacancy', 'council vacancy', 'school board vacancy'],
+  },
+]);
+
+/** Search terms for Utah Public Notice Website (`https://www.utah.gov/pmn/`) one-week windows. */
+export const UTAH_PMN_VACANCY_QUERIES = Object.freeze({
+  titleQueries: Object.freeze(['vacancy']),
+  bodyQueries: Object.freeze([
+    'council vacancy',
+    'midterm vacancy',
+    'resignation',
+    'oath of office',
+  ]),
+});
+
+/** Computes an inclusive `[startDate, endDate]` ISO date window ending on `today`. */
+export function vacancyNoticeWindow(
+  today: IsoDate,
+  days: number = DEFAULT_VACANCY_WINDOW_DAYS,
+): { readonly startDate: IsoDate; readonly endDate: IsoDate } {
+  const safeDays = Math.max(1, Math.min(90, Math.floor(days)));
+  const endMs = Date.parse(`${today}T00:00:00Z`);
+  if (!Number.isFinite(endMs)) {
+    throw new RangeError(`Invalid ISO date for vacancyNoticeWindow: ${today}`);
+  }
+  const startMs = endMs - (safeDays - 1) * 86_400_000;
+  return {
+    startDate: new Date(startMs).toISOString().slice(0, 10),
+    endDate: today,
+  };
+}
+
+function isoToUsDate(iso: IsoDate): string {
+  const match = ISO_DATE_RE.exec(iso.trim());
+  if (match?.[1] === undefined || match[2] === undefined || match[3] === undefined) return iso;
+  return `${match[2]}/${match[3]}/${match[1]}`;
+}
+
+/**
+ * Builds the ASPX public-notice search POST payload for a date range.
+ * Always submits `btnGo` as an empty text field and `dateRange` as `rbRange`; never sends
+ * `btnGo.x` or `btnGo.y`, which return `"No public notices found"` with HTTP 200.
+ */
+export function buildAspxVacancySearchForm(params: {
+  readonly query: string;
+  readonly startDate: IsoDate;
+  readonly endDate: IsoDate;
+  readonly hiddenFields?: Readonly<Record<string, string>>;
+}): URLSearchParams {
+  const form = new URLSearchParams();
+  for (const [k, v] of Object.entries(params.hiddenFields ?? {})) {
+    form.set(k, v);
+  }
+  form.set('ctl00$ContentPlaceHolder1$as1$txtSearch', params.query.trim());
+  form.set('ctl00$ContentPlaceHolder1$as1$rdoAnd', 'rdoAnd');
+  form.set('ctl00$ContentPlaceHolder1$as1$divDateRange', 'rbRange');
+  form.set('dateRange', 'rbRange');
+  form.set('ctl00$ContentPlaceHolder1$as1$txtDateFrom', isoToUsDate(params.startDate));
+  form.set('ctl00$ContentPlaceHolder1$as1$txtDateTo', isoToUsDate(params.endDate));
+  // Empty btnGo text field is required by the ASPX search handler (never btnGo.x/btnGo.y).
+  form.set('ctl00$ContentPlaceHolder1$as1$btnGo', '');
+  form.set('btnGo', '');
+  return form;
+}
+
+/** Builds the ASPX next-page pagination POST payload using `btnNext.x` and `btnNext.y`. */
+export function buildAspxNextPageForm(
+  params: {
+    readonly hiddenFields?: Readonly<Record<string, string>>;
+  } = {},
+): URLSearchParams {
+  const form = new URLSearchParams();
+  for (const [k, v] of Object.entries(params.hiddenFields ?? {})) {
+    form.set(k, v);
+  }
+  form.set('ctl00$ContentPlaceHolder1$WSExtendedGridView1$ctl01$btnNext.x', '1');
+  form.set('ctl00$ContentPlaceHolder1$WSExtendedGridView1$ctl01$btnNext.y', '1');
+  form.set('btnNext.x', '1');
+  form.set('btnNext.y', '1');
+  return form;
+}
+
+/**
+ * Builds a plain-GET California Public Notice search URL with the phrase strictly enclosed in
+ * double quotes and without the empty `"Notice of Vacancy"` category filter.
+ */
+export function buildCaVacancySearchUrl(params: {
+  readonly phrase: string;
+  readonly startDate: IsoDate;
+  readonly endDate: IsoDate;
+  readonly page?: number;
+  readonly size?: number;
+}): string {
+  const trimmed = params.phrase.trim().replace(/^"+|"+$/gu, '');
+  const quoted = `"${trimmed}"`;
+  const url = new URL('https://www.capublicnotice.com/search/query');
+  url.searchParams.set('firstDate', isoToUsDate(params.startDate));
+  url.searchParams.set('lastDate', isoToUsDate(params.endDate));
+  url.searchParams.set('size', String(params.size ?? 96));
+  url.searchParams.set('page', String(Math.max(1, params.page ?? 1)));
+  url.searchParams.set('ordering', 'BY_DATE_DEC');
+  url.searchParams.set('view', 'list');
+  url.searchParams.set('keywords', quoted);
+  return url.href;
+}
+
+/** Builds the Newz POST search payload for Kansas and North Dakota public-notice portals. */
+export function buildNewzVacancySearchForm(params: {
+  readonly searchTerm: string;
+  readonly startDate: IsoDate;
+  readonly endDate: IsoDate;
+  readonly rowsPerPage?: number;
+}): URLSearchParams {
+  const form = new URLSearchParams();
+  form.set('rowsPerPage', String(params.rowsPerPage ?? 100));
+  form.set('searchTerm', params.searchTerm.trim());
+  form.set('counties', 'Any');
+  form.set('cities', 'Any');
+  form.set('pubs', 'Any');
+  form.set('startDate', params.startDate);
+  form.set('endDate', params.endDate);
+  return form;
+}
+
+export type VacancyNoticeInput = {
+  readonly portalId: StatutoryNoticePortalId;
+  readonly noticeId?: string | null;
+  readonly state: string;
+  readonly county?: string | null;
+  readonly entityName?: string | null;
+  readonly title?: string | null;
+  readonly body: string;
+  readonly publishedDate?: IsoDate | null;
+  readonly sourceUrl?: string | null;
+};
+
+/**
+ * Structured vacancy notice extracted from a statutory public-notice portal.
+ * Represents an announced or active empty seat — never creates or seats a new officeholder.
+ */
+export type VacancyNoticeRecord = {
+  readonly portalId: StatutoryNoticePortalId;
+  readonly noticeIds: readonly string[];
+  readonly state: string;
+  readonly county: string | null;
+  readonly entityName: string;
+  readonly office: string;
+  readonly seatLabel: string | null;
+  readonly seatCount: number;
+  /** Effective date when the seat became or becomes empty (`YYYY-MM-DD`), when stated. */
+  readonly since: IsoDate | null;
+  /** Cause of the vacancy (resignation, death, moved to another office, etc.). */
+  readonly reason: VacancyCause;
+  /** Deadline by which applicants may submit letters of interest or applications (`YYYY-MM-DD`). */
+  readonly applyUntil: IsoDate | null;
+  /** Scheduled meeting date when the governing body plans to fill the vacancy (`YYYY-MM-DD`). */
+  readonly fillMeetingDate: IsoDate | null;
+  /** Remainder of the unexpired term end (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`), when stated. */
+  readonly termEnd: string | null;
+  /** True for provisional-appointment notices (e.g. CA Ed. Code § 5092) — never seats from preview. */
+  readonly provisionalAppointment: boolean;
+  readonly publishedDate: IsoDate | null;
+  readonly sourceUrl: string | null;
+  readonly quote: string;
+  readonly piiTokensStripped: number;
+};
+
+const VACANCY_STATE_NAMES: Readonly<Record<string, string>> = Object.freeze({
+  AL: 'Alabama',
+  AK: 'Alaska',
+  AZ: 'Arizona',
+  AR: 'Arkansas',
+  CA: 'California',
+  CO: 'Colorado',
+  CT: 'Connecticut',
+  DE: 'Delaware',
+  FL: 'Florida',
+  GA: 'Georgia',
+  HI: 'Hawaii',
+  ID: 'Idaho',
+  IL: 'Illinois',
+  IN: 'Indiana',
+  IA: 'Iowa',
+  KS: 'Kansas',
+  KY: 'Kentucky',
+  LA: 'Louisiana',
+  ME: 'Maine',
+  MD: 'Maryland',
+  MA: 'Massachusetts',
+  MI: 'Michigan',
+  MN: 'Minnesota',
+  MS: 'Mississippi',
+  MO: 'Missouri',
+  MT: 'Montana',
+  NE: 'Nebraska',
+  NV: 'Nevada',
+  NH: 'New Hampshire',
+  NJ: 'New Jersey',
+  NM: 'New Mexico',
+  NY: 'New York',
+  NC: 'North Carolina',
+  ND: 'North Dakota',
+  OH: 'Ohio',
+  OK: 'Oklahoma',
+  OR: 'Oregon',
+  PA: 'Pennsylvania',
+  RI: 'Rhode Island',
+  SC: 'South Carolina',
+  SD: 'South Dakota',
+  TN: 'Tennessee',
+  TX: 'Texas',
+  UT: 'Utah',
+  VT: 'Vermont',
+  VA: 'Virginia',
+  WA: 'Washington',
+  WV: 'West Virginia',
+  WI: 'Wisconsin',
+  WY: 'Wyoming',
+});
+
+const VACANCY_DATE_CAPTURE =
+  '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+20\\d{2}|\\d{1,2}\\/\\d{1,2}\\/20\\d{2}|20\\d{2}-\\d{2}-\\d{2})';
+
+function parseFlexibleVacancyDate(raw: string | undefined | null): IsoDate | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (isValidIsoDate(trimmed)) return trimmed;
+  const slash = /^(\d{1,2})\/(\d{1,2})\/(20\d{2})$/u.exec(trimmed);
+  if (slash?.[1] !== undefined && slash[2] !== undefined && slash[3] !== undefined) {
+    const mm = String(Number(slash[1])).padStart(2, '0');
+    const dd = String(Number(slash[2])).padStart(2, '0');
+    const iso = `${slash[3]}-${mm}-${dd}`;
+    return isValidIsoDate(iso) ? iso : null;
+  }
+  return parseNoticeMonthDayYear(trimmed);
+}
+
+function parseVacancyMonthYear(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const full = parseFlexibleVacancyDate(raw);
+  if (full !== null) return full;
+  const monthNames: Readonly<Record<string, string>> = {
+    jan: '01',
+    january: '01',
+    feb: '02',
+    february: '02',
+    mar: '03',
+    march: '03',
+    apr: '04',
+    april: '04',
+    may: '05',
+    jun: '06',
+    june: '06',
+    jul: '07',
+    july: '07',
+    aug: '08',
+    august: '08',
+    sep: '09',
+    sept: '09',
+    september: '09',
+    oct: '10',
+    october: '10',
+    nov: '11',
+    november: '11',
+    dec: '12',
+    december: '12',
+  };
+  const my = /\b([A-Za-z]{3,9})\.?,?\s+(20\d{2})\b/u.exec(raw.trim());
+  if (my?.[1] && my[2]) {
+    const mm = monthNames[my[1].toLowerCase()];
+    if (mm !== undefined) return `${my[2]}-${mm}`;
+  }
+  const yr = /\b(20\d{2})\b/u.exec(raw.trim());
+  return yr?.[1] ?? null;
+}
+
+const SINCE_DATE_PATTERNS: readonly RegExp[] = [
+  new RegExp(
+    `\\b(?:effective(?:\\s+on)?|vacant\\s+(?:effective|since|as\\s+of|on)|vacated\\s+(?:on|effective)|resign(?:ed|ation)?\\s+(?:effective(?:\\s+on)?|on|as\\s+of)|stepp?(?:ed|ing)\\s+down\\s+(?:effective|on)|retir(?:ed|ing|ement)\\s+(?:effective|on)|occurred\\s+(?:on)?|since|as\\s+of)\\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+  new RegExp(
+    `\\b(?:passed\\s+away|died|death\\s+of)\\b[^.;\\n]{0,65}?\\b(?:on\\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+  new RegExp(
+    `\\b(?:resign(?:ed|ation)?|stepp?(?:ed|ing)\\s+down|retir(?:ed|ing|ement)|vacated|occurred)\\b[^.;\\n]{0,65}?\\b(?:effective(?:\\s+on)?|on|since|as\\s+of)?\\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+];
+
+const APPLY_UNTIL_PATTERNS: readonly RegExp[] = [
+  new RegExp(
+    `\\b(?:applications?|letters?\\s+of\\s+interest|statements?\\s+of\\s+interest|resumes?|interested\\s+(?:persons?|residents?|citizens?|electors?|candidates?|voters?)|apply|submit(?:ted)?|filing\\s+deadline|deadline\\s+to\\s+apply|petitions?)\\b[^.;\\n]{0,95}?\\b(?:by|before|until|no\\s+later\\s+than|on\\s+or\\s+before|due(?:\\s+by)?|close[sd]?(?:\\s+on)?|deadline(?:\\s+is|\\s+of|:)?)\\s*(?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?|noon),?\\s*(?:on\\s+)?)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+  new RegExp(
+    `\\b(?:apply\\s+until|application\\s+deadline|deadline\\s+for\\s+(?:applications?|submissions?))\\s*[:–—-]?\\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+];
+
+const FILL_MEETING_PATTERNS: readonly RegExp[] = [
+  new RegExp(
+    `\\b(?:fill\\s+(?:the\\s+|this\\s+|a\\s+)?vacanc(?:y|ies)|make\\s+(?:the\\s+|an\\s+)?appointment|appoint\\s+(?:a\\s+|an\\s+)?(?:successor|replacement|member|trustee|council\\s*member|director|commissioner|supervisor)|intent\\s+to\\s+appoint|intends?\\s+to\\s+fill)\\b[^.;\\n]{0,95}?\\b(?:on|at\\s+its\\s+[^.;\\n]{0,40}?meeting\\s+(?:on|of)|scheduled\\s+for|set\\s+for)\\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?${VACANCY_DATE_CAPTURE}\\b`,
+    'iu',
+  ),
+];
+
+const TERM_END_PATTERNS: readonly RegExp[] = [
+  new RegExp(
+    `\\b(?:unexpired\\s+term|term\\s+(?:of\\s+office\\s+)?(?:ends?|ending|expir(?:es|ing)|runs?\\s+(?:through|thru|until)))\\b[^.;\\n]{0,45}?\\b(?:on|in|through|thru|until)?\\s*(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?(${VACANCY_DATE_CAPTURE.slice(1, -1)}|[A-Za-z]{3,9}\\.?,?\\s+20\\d{2}|20\\d{2})\\b`,
+    'iu',
+  ),
+];
+
+function extractVacancyCause(text: string): VacancyCause {
+  if (
+    /\b(?:passed\s+away|passing\s+of|death\s+of|deceased|died|untimely\s+passing|due\s+to\s+death)\b/iu.test(
+      text,
+    )
+  ) {
+    return 'died';
+  }
+  if (
+    /\b(?:elected\s+(?:as\s+)?(?:mayor|county|state|senator|representative|commissioner|supervisor|judge|governor)|assumed\s+(?:the\s+)?office\s+of|became\s+mayor|moved\s+to\s+another\s+office|took\s+office\s+as|sworn\s+in\s+as\s+mayor)\b/iu.test(
+      text,
+    )
+  ) {
+    return 'moved_to_another_office';
+  }
+  if (
+    /\b(?:no\s+(?:candidate|person|one)\s+filed|nobody\s+filed|lack\s+of\s+candidates|no\s+filings?\s+received|failure\s+to\s+elect|no\s+nominations?\s+filed)\b/iu.test(
+      text,
+    )
+  ) {
+    return 'nobody_filed';
+  }
+  if (
+    /\b(?:removed\s+from\s+office|forfeiture\s+of\s+office|disqualified|moved\s+out\s+of\s+(?:the\s+)?(?:district|ward|city|town|village)|no\s+longer\s+resides)\b/iu.test(
+      text,
+    )
+  ) {
+    return 'removed';
+  }
+  if (
+    /\b(?:resign(?:ed|ation|ing)?|stepp?(?:ed|ing)\s+down|retir(?:ed|ement|ing))\b/iu.test(text)
+  ) {
+    return 'resigned';
+  }
+  if (/\b(?:term\s+expired|expiration\s+of\s+term)\b/iu.test(text)) {
+    return 'term_expired';
+  }
+  return 'unspecified';
+}
+
+function extractVacancyTimingAndCause(text: string): {
+  readonly since: IsoDate | null;
+  readonly reason: VacancyCause;
+  readonly applyUntil: IsoDate | null;
+  readonly fillMeetingDate: IsoDate | null;
+  readonly termEnd: string | null;
+  readonly provisionalAppointment: boolean;
+} {
+  let since: IsoDate | null = null;
+  for (const re of SINCE_DATE_PATTERNS) {
+    const m = re.exec(text);
+    const parsed = parseFlexibleVacancyDate(m?.[1]);
+    if (parsed !== null) {
+      since = parsed;
+      break;
+    }
+  }
+
+  let applyUntil: IsoDate | null = null;
+  for (const re of APPLY_UNTIL_PATTERNS) {
+    const m = re.exec(text);
+    const parsed = parseFlexibleVacancyDate(m?.[1]);
+    if (parsed !== null) {
+      applyUntil = parsed;
+      break;
+    }
+  }
+
+  let fillMeetingDate: IsoDate | null = null;
+  for (const re of FILL_MEETING_PATTERNS) {
+    const m = re.exec(text);
+    const parsed = parseFlexibleVacancyDate(m?.[1]);
+    if (parsed !== null) {
+      fillMeetingDate = parsed;
+      break;
+    }
+  }
+
+  let termEnd: string | null = null;
+  for (const re of TERM_END_PATTERNS) {
+    const m = re.exec(text);
+    const parsed = parseVacancyMonthYear(m?.[1]);
+    if (parsed !== null) {
+      termEnd = parsed;
+      break;
+    }
+  }
+
+  const provisionalAppointment =
+    /\b(?:provisional\s+appointment|education\s+code\s*(?:section|§|sec\.?)?\s*509[12])\b/iu.test(
+      text,
+    );
+
+  return {
+    since,
+    reason: extractVacancyCause(text),
+    applyUntil,
+    fillMeetingDate,
+    termEnd,
+    provisionalAppointment,
+  };
+}
+
+const VACANCY_SIGNAL_RE =
+  /\b(?:notice\s+of\s+(?:a\s+)?vacanc(?:y|ies)|vacant\s+(?:seat|position|office)|midterm\s+vacancy|provisional\s+appointment|(?:to\s+fill|filling)\s+(?:a\s+|the\s+|an\s+|two\s+|three\s+)?(?:unexpired\s+)?vacanc(?:y|ies)|(?:council|school\s+board|board|mayor|trustee|supervisor|commissioner|alderman|village|township|auditor|sheriff|clerk|constable)\s+vacanc(?:y|ies)|vacancy\s+(?:on|in)\s+(?:the\s+)?(?:city|town|village|borough|county|school|board|council|fire|water|hospital|metropolitan|special|conservation)|unexpired\s+term|25-2022|32-1-808|5092)\b/iu;
+
+const NEWS_ARTICLE_OR_NON_NOTICE_RE =
+  /^\s*(?:by\s+[A-Z][a-z]+\s+[A-Z][a-z]+\s*[|—-]|staff\s+report|editorial|opinion|letter\s+to\s+the\s+editor|sports|obituaries)\b/iu;
+
+const MINUTES_WITHOUT_OPEN_VACANCY_RE =
+  /\b(?:called\s+to\s+order|motion\s+carried|adjourned\s+at)\b/iu;
+
+function inferStateFromVacancyText(text: string, fallbackState: string): string {
+  const cleanFallback = fallbackState.trim().toUpperCase();
+  const explicitHits = new Set<string>();
+  for (const [code, full] of Object.entries(VACANCY_STATE_NAMES)) {
+    const fullRe = new RegExp(`\\b(?:State\\s+of\\s+${full}|,\\s*${full})\\b`, 'iu');
+    const codeZipRe = new RegExp(`,\\s*${code}\\s+\\d{5}\\b`, 'u');
+    if (fullRe.test(text) || codeZipRe.test(text)) {
+      explicitHits.add(code);
+    }
+  }
+  if (explicitHits.size === 1) {
+    const [only] = explicitHits;
+    if (only !== undefined) return only;
+  }
+  return STATE_CODE_RE.test(cleanFallback) ? cleanFallback : 'US';
+}
+
+function extractVacancySeatLabelAndCount(text: string): {
+  readonly seatLabel: string | null;
+  readonly seatCount: number;
+} {
+  const multiSeats =
+    /\b(seats?|wards?|districts?|positions?|zones?|trustee\s+areas?|subdistricts?|regions?)\s+(\d+|[A-Z])\s+(?:and|&)\s+(\d+|[A-Z])\b/iu.exec(
+      text,
+    );
+  if (multiSeats?.[1] && multiSeats[2] && multiSeats[3]) {
+    return {
+      seatLabel: `${toTitleCase(multiSeats[1])} ${multiSeats[2]} and ${multiSeats[3]}`,
+      seatCount: 2,
+    };
+  }
+
+  const singleSeat =
+    /\b((?:ward|district|subdistrict|seat|position|zone|region|trustee\s+area|place)\s+(?:#|no\.?\s*)?(?:\d+|[A-Z]|east|west|north|south)|at[-\s]large)\b/iu.exec(
+      text,
+    );
+  const seatLabel = singleSeat?.[1] ? singleSeat[1].replace(/\s+/gu, ' ').trim() : null;
+
+  const countWordMap: Readonly<Record<string, number>> = {
+    two: 2,
+    three: 3,
+    four: 4,
+    '2': 2,
+    '3': 3,
+    '4': 4,
+  };
+  const multiCount =
+    /\b(two|three|four|[2-4])\s*(?:\(\d+\)\s*)?(?:vacan(?:t\s+)?(?:seats?|positions?|vacancies|trustees?|directors?|members?|council\s*seats?)|vacancies)\b/iu.exec(
+      text,
+    );
+  const rawCount = multiCount?.[1]?.toLowerCase();
+  const seatCount = rawCount ? (countWordMap[rawCount] ?? 1) : 1;
+  return { seatLabel, seatCount };
+}
+
+function extractVacancyEntityName(
+  title: string,
+  body: string,
+  provided: string | null | undefined,
+): string | null {
+  if (provided && provided.trim() !== '') {
+    return provided.replace(/\s+/gu, ' ').trim();
+  }
+  const combined = `${title}\n${body.slice(0, 700)}`;
+  const patterns: readonly RegExp[] = [
+    /\b((?:City|Town|Village|Borough)\s+of\s+[A-Z][A-Za-z'.-]+(?:\s+(?!City\b|Town\b|Village\b|Borough\b|Council\b|Board\b|Mayor\b|Ward\b|District\b|Seat\b|Position\b|Supervisor\b|Trustee\b|Commissioner\b|Notice\b|Vacancy\b)[A-Z][A-Za-z'.-]+){0,3})\b/u,
+    /\b([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,4}\s+(?:Community\s+School\s+District|Unified\s+School\s+District|Consolidated\s+School\s+District|Union\s+(?:Elementary\s+)?School\s+District|Public\s+Schools?|Area\s+School\s+District|School\s+District(?:\s+(?:No\.?\s*)?\d+)?|Community\s+College\s+District|Educational\s+Service\s+Unit\s+\d+|Fire\s+(?:Protection\s+)?District(?:\s+(?:No\.?\s*)?\d+)?|Water\s+District(?:\s+(?:No\.?\s*)?\d+)?|Public\s+Hospital\s+District(?:\s+(?:No\.?\s*)?\d+)?|Conservation\s+District|Metropolitan\s+District(?:\s+Nos?\.?\s*[\d-]+)?|Township|Borough|County))\b/u,
+  ];
+  for (const re of patterns) {
+    const m = re.exec(combined);
+    if (m?.[1]) {
+      return m[1].replace(/\s+/gu, ' ').trim();
+    }
+  }
+  return null;
+}
+
+/**
+ * Extracts a structured vacancy record (`since`, `reason`, `applyUntil`, `fillMeetingDate`,
+ * `termEnd`, `provisionalAppointment`, `seatCount`, `seatLabel`, `office`) from a public notice
+ * list preview or detail text. Strips all personal contacts in memory, drops recall questions,
+ * appointed advisory/planning/library/parks/budget/utility boards, non-notice news items, and
+ * meeting minutes that do not announce an open vacancy. Never seats a new officeholder.
+ */
+export function extractVacancyNotice(input: VacancyNoticeInput): VacancyNoticeRecord | null {
+  const title = unglueNoticeText(input.title ?? '').trim();
+  const rawCombined = `${title}\n${unglueNoticeText(input.body)}`;
+  const scrubbed = stripNoticePii(rawCombined);
+  const cleaned = scrubbed.cleaned;
+
+  if (cleaned === '') return null;
+  if (RECALL_ELECTION_OR_QUESTION_RE.test(cleaned)) return null;
+  if (APPOINTED_BOARD_STOP_RE.test(cleaned)) return null;
+  if (!VACANCY_SIGNAL_RE.test(cleaned)) return null;
+  if (
+    NEWS_ARTICLE_OR_NON_NOTICE_RE.test(cleaned) &&
+    !/\b(?:public\s+notice|legal\s+notice|notice\s+of\s+vacancy|25-2022|5092|32-1-808)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  if (
+    MINUTES_WITHOUT_OPEN_VACANCY_RE.test(cleaned) &&
+    !/\b(?:notice\s+of\s+vacancy|applications?|letters?\s+of\s+interest|intent\s+to\s+appoint|provisional\s+appointment|petition\s+for\s+special\s+election|32-1-808|25-2022|5092)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+
+  const office = extractNoticeOffice(cleaned, false);
+  if (office === null) return null;
+
+  const entityName = extractVacancyEntityName(title, scrubbed.cleaned, input.entityName);
+  if (entityName === null) return null;
+
+  const timing = extractVacancyTimingAndCause(cleaned);
+  const { seatLabel, seatCount } = extractVacancySeatLabelAndCount(cleaned);
+  const state = inferStateFromVacancyText(rawCombined, input.state);
+  const noticeIds = input.noticeId && input.noticeId.trim() !== '' ? [input.noticeId.trim()] : [];
+  const publishedDate =
+    input.publishedDate && isValidIsoDate(input.publishedDate) ? input.publishedDate : null;
+
+  const quoteParts = [
+    entityName,
+    office,
+    seatLabel,
+    timing.since ? `since ${timing.since}` : null,
+    timing.reason !== 'unspecified' ? timing.reason : null,
+    timing.applyUntil ? `apply until ${timing.applyUntil}` : null,
+  ].filter((p): p is string => p !== null && p !== '');
+
+  return {
+    portalId: input.portalId,
+    noticeIds,
+    state,
+    county: input.county?.trim() || null,
+    entityName,
+    office,
+    seatLabel,
+    seatCount,
+    since: timing.since,
+    reason: timing.reason,
+    applyUntil: timing.applyUntil,
+    fillMeetingDate: timing.fillMeetingDate,
+    termEnd: timing.termEnd,
+    provisionalAppointment: timing.provisionalAppointment,
+    publishedDate,
+    sourceUrl: input.sourceUrl ?? null,
+    quote: quoteParts.join(' | ').slice(0, 300),
+    piiTokensStripped: scrubbed.strippedCount,
+  };
+}
+
+/**
+ * Parses an ASPX public-notice search result list HTML (Iowa, Nebraska, and the 19 additional
+ * ASPX statewide portals) using list preview text and notice record IDs without opening detail
+ * pages (which frequently gate behind a bot challenge).
+ */
+export function parseAspxVacancyListHtml(
+  html: string,
+  portalId: StatutoryNoticePortalId,
+): readonly VacancyNoticeRecord[] {
+  const portal = getStatutoryNoticePortal(portalId);
+  const $ = load(html);
+  const out: VacancyNoticeRecord[] = [];
+
+  $('tr, .notice-item, .search-result').each((_, el) => {
+    const row = $(el);
+    const text = row.text().replace(/\s+/gu, ' ').trim();
+    if (text.length < 30 || !VACANCY_SIGNAL_RE.test(text)) return;
+
+    const idAttr =
+      row.attr('data-notice-id') ??
+      row.find('[data-notice-id]').attr('data-notice-id') ??
+      row.find('input[name*="hdnId"], input[id*="hdnId"]').attr('value') ??
+      /Details\.aspx\?(?:[^"'\s]*&)?ID=(\d+)/iu.exec(row.html() ?? '')?.[1] ??
+      /\b(?:Notice\s*ID|Record\s*ID)\s*[:#]?\s*(\d{4,10})\b/iu.exec(text)?.[1] ??
+      null;
+
+    const dateText =
+      row.find('.notice-date, .pub-date, td:nth-child(2)').first().text().trim() ||
+      /\b(\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2})\b/u.exec(text)?.[1] ||
+      null;
+    const publishedDate = parseFlexibleVacancyDate(dateText);
+
+    const countyText =
+      row.find('.notice-county, .county').first().text().trim() ||
+      /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+County\b/u.exec(text)?.[1] ||
+      null;
+
+    const record = extractVacancyNotice({
+      portalId,
+      noticeId: idAttr,
+      state: portal.state,
+      county: countyText,
+      body: text,
+      publishedDate,
+      sourceUrl: portal.baseUrl,
+    });
+    if (record !== null) out.push(record);
+  });
+
+  return deduplicateVacancyNotices(out);
+}
+
+/**
+ * Parses California Public Notice (`capublicnotice.com/search/query`) list HTML, extracting
+ * Education Code 5092 provisional-appointment and vacancy notices while never seating from a
+ * truncated preview.
+ */
+export function parseCaVacancyListHtml(html: string): readonly VacancyNoticeRecord[] {
+  const $ = load(html);
+  const out: VacancyNoticeRecord[] = [];
+
+  $('.notice, .notice-row, .search-result, article, tr').each((_, el) => {
+    const node = $(el);
+    const text = node.text().replace(/\s+/gu, ' ').trim();
+    if (text.length < 30 || !VACANCY_SIGNAL_RE.test(text)) return;
+
+    const href = node.find('a[href]').first().attr('href') ?? null;
+    let sourceUrl = 'https://www.capublicnotice.com/search/query';
+    let noticeId: string | null = null;
+    if (href !== null) {
+      try {
+        const resolved = new URL(href, 'https://www.capublicnotice.com/');
+        sourceUrl = resolved.href;
+        noticeId =
+          resolved.searchParams.get('id') ??
+          /\/(\d{4,12})(?:\/|$)/u.exec(resolved.pathname)?.[1] ??
+          null;
+      } catch {
+        // Keep fallback URL
+      }
+    }
+
+    const title = node.find('h2, h3, h4, .notice-title, a').first().text().trim();
+    const dateMatch =
+      /\b(\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})\b/u.exec(
+        text,
+      )?.[1] ?? null;
+    const record = extractVacancyNotice({
+      portalId: 'ca-public-notices',
+      noticeId,
+      state: 'CA',
+      title,
+      body: text,
+      publishedDate: parseFlexibleVacancyDate(dateMatch),
+      sourceUrl,
+    });
+    if (record !== null) out.push(record);
+  });
+
+  return deduplicateVacancyNotices(out);
+}
+
+/**
+ * Parses Newz-platform search result HTML for Kansas (`kansaspublicnotices.com`) and North Dakota
+ * (`ndpublicnotices.com`), filtering out plain newspaper articles and extracting statutory vacancy
+ * notices (such as K.S.A. 25-2022 school board vacancies).
+ */
+export function parseNewzVacancyListHtml(
+  html: string,
+  portalId: 'ks-public-notices' | 'nd-public-notices',
+): readonly VacancyNoticeRecord[] {
+  const portal = getStatutoryNoticePortal(portalId);
+  const $ = load(html);
+  const out: VacancyNoticeRecord[] = [];
+
+  $('.notice, .search-result, .result-row, article, tr').each((_, el) => {
+    const node = $(el);
+    const text = node.text().replace(/\s+/gu, ' ').trim();
+    if (text.length < 30 || !VACANCY_SIGNAL_RE.test(text)) return;
+
+    const href = node.find('a[href]').first().attr('href') ?? null;
+    let sourceUrl = portal.baseUrl;
+    let noticeId: string | null = null;
+    if (href !== null) {
+      try {
+        const resolved = new URL(href, portal.baseUrl);
+        sourceUrl = resolved.href;
+        noticeId = /\/(\d{4,12})(?:\/|$)/u.exec(resolved.pathname)?.[1] ?? null;
+      } catch {
+        // Keep base URL
+      }
+    }
+
+    const title = node.find('h2, h3, h4, .title, a').first().text().trim();
+    const dateMatch =
+      /\b(\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|[A-Z][a-z]+\s+\d{1,2},\s+20\d{2})\b/u.exec(
+        text,
+      )?.[1] ?? null;
+    const record = extractVacancyNotice({
+      portalId,
+      noticeId,
+      state: portal.state,
+      title,
+      body: text,
+      publishedDate: parseFlexibleVacancyDate(dateMatch),
+      sourceUrl,
+    });
+    if (record !== null) out.push(record);
+  });
+
+  return deduplicateVacancyNotices(out);
+}
+
+/**
+ * Parses a Utah Public Notice Website (`https://www.utah.gov/pmn/sitemap/notice/<id>.html`)
+ * detail page using its fixed labels (`Entity`, `Public Body`, `Notice Title`, `Notice Tags`,
+ * `Event Start Date`, `Event End Date`, `Description` / body). Handles generic titles such as
+ * `"Public Notice"` by inspecting the body and public-body labels.
+ */
+export function parseUtahPmnNoticeHtml(
+  html: string,
+  sourceUrl: string,
+): VacancyNoticeRecord | null {
+  const $ = load(html);
+  const labels = new Map<string, string>();
+
+  $('dt').each((_, dt) => {
+    const key = $(dt)
+      .text()
+      .replace(/[:\s]+$/u, '')
+      .trim()
+      .toLowerCase();
+    const val = $(dt).next('dd').text().replace(/\s+/gu, ' ').trim();
+    if (key !== '' && val !== '') labels.set(key, val);
+  });
+  $('tr').each((_, tr) => {
+    const cells = $(tr).children('th, td');
+    if (cells.length >= 2) {
+      const key = cells
+        .eq(0)
+        .text()
+        .replace(/[:\s]+$/u, '')
+        .trim()
+        .toLowerCase();
+      const val = cells.eq(1).text().replace(/\s+/gu, ' ').trim();
+      if (key !== '' && val !== '' && !labels.has(key)) labels.set(key, val);
+    }
+  });
+
+  const bodyText = $('body').text().replace(/\s+/gu, ' ').trim();
+  const pickLabel = (name: string): string | null => {
+    const direct = labels.get(name.toLowerCase());
+    if (direct) return direct;
+    const re = new RegExp(`\\b${name}\\s*:\\s*([^\\n|]{2,140})`, 'iu');
+    return re.exec(bodyText)?.[1]?.trim() ?? null;
+  };
+
+  const entity = pickLabel('Entity');
+  const publicBody = pickLabel('Public Body');
+  const noticeTitle = pickLabel('Notice Title') ?? $('h1, h2').first().text().trim();
+  const eventStart = pickLabel('Event Start Date');
+  const description = pickLabel('Description') ?? bodyText;
+  const noticeId = /\/notice\/(\d+)\.html/iu.exec(sourceUrl)?.[1] ?? null;
+
+  const combinedBody = [publicBody, noticeTitle, description].filter(Boolean).join('\n');
+  return extractVacancyNotice({
+    portalId: 'utah-pmn',
+    noticeId,
+    state: 'UT',
+    entityName: entity,
+    title: [noticeTitle, publicBody].filter(Boolean).join(' — '),
+    body: combinedBody,
+    publishedDate: parseFlexibleVacancyDate(eventStart),
+    sourceUrl,
+  });
+}
+
+function vacancyDedupeKey(record: VacancyNoticeRecord): string {
+  const norm = (s: string | null) =>
+    (s ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, ' ')
+      .trim();
+  return [
+    record.state,
+    norm(record.entityName),
+    norm(record.office),
+    norm(record.seatLabel),
+    record.since ?? '',
+  ].join('|');
+}
+
+/**
+ * Deduplicates repeated vacancy notices printed 2 to 4 times across days or queries for the same
+ * seat, keeping the earliest publication date, richest `since`/`reason`/`applyUntil`/`termEnd`,
+ * and every observed portal record ID.
+ */
+export function deduplicateVacancyNotices(
+  records: readonly VacancyNoticeRecord[],
+): readonly VacancyNoticeRecord[] {
+  const byKey = new Map<string, VacancyNoticeRecord>();
+  for (const record of records) {
+    const key = vacancyDedupeKey(record);
+    const existing = byKey.get(key);
+    if (existing === undefined) {
+      byKey.set(key, record);
+      continue;
+    }
+    const mergedIds = [...new Set([...existing.noticeIds, ...record.noticeIds])].sort();
+    const earliestPublished =
+      existing.publishedDate !== null && record.publishedDate !== null
+        ? existing.publishedDate <= record.publishedDate
+          ? existing.publishedDate
+          : record.publishedDate
+        : (existing.publishedDate ?? record.publishedDate);
+    byKey.set(key, {
+      ...existing,
+      noticeIds: mergedIds,
+      county: existing.county ?? record.county,
+      seatCount: Math.max(existing.seatCount, record.seatCount),
+      since: existing.since ?? record.since,
+      reason: existing.reason !== 'unspecified' ? existing.reason : record.reason,
+      applyUntil: existing.applyUntil ?? record.applyUntil,
+      fillMeetingDate: existing.fillMeetingDate ?? record.fillMeetingDate,
+      termEnd: existing.termEnd ?? record.termEnd,
+      provisionalAppointment: existing.provisionalAppointment || record.provisionalAppointment,
+      publishedDate: earliestPublished,
+      sourceUrl: existing.sourceUrl ?? record.sourceUrl,
+      piiTokensStripped: existing.piiTokensStripped + record.piiTokensStripped,
+    });
+  }
+  return [...byKey.values()].sort((a, b) => {
+    const cmpState = a.state.localeCompare(b.state);
+    if (cmpState !== 0) return cmpState;
+    const cmpEntity = a.entityName.localeCompare(b.entityName);
+    if (cmpEntity !== 0) return cmpEntity;
+    return a.office.localeCompare(b.office);
+  });
+}
+
+export type FetchVacancyNoticesResult = {
+  readonly portalId: StatutoryNoticePortalId;
+  readonly state: string;
+  readonly startDate: IsoDate;
+  readonly endDate: IsoDate;
+  readonly records: readonly VacancyNoticeRecord[];
+  readonly requestsMade: number;
+  readonly refused: boolean;
+};
+
+/**
+ * Fetches California Public Notice vacancy queries over a lookback window strictly in memory
+ * (`transientStream: true`) using quoted phrases and plain GET requests.
+ */
+export async function fetchCaVacancyNotices(
+  ctx: RunContext,
+  opts: {
+    readonly windowDays?: number;
+    readonly phrases?: readonly string[];
+  } = {},
+): Promise<FetchVacancyNoticesResult> {
+  const { startDate, endDate } = vacancyNoticeWindow(
+    ctx.today,
+    opts.windowDays ?? DEFAULT_VACANCY_WINDOW_DAYS,
+  );
+  const phrases = opts.phrases ?? CA_VACANCY_PHRASES;
+  const collected: VacancyNoticeRecord[] = [];
+  let requestsMade = 0;
+  let refused = false;
+
+  for (const phrase of phrases) {
+    const url = buildCaVacancySearchUrl({ phrase, startDate, endDate, page: 1 });
+    const chunks: Uint8Array[] = [];
+    const res = await ctx.fetcher.stream(
+      {
+        url,
+        class: 'adapter',
+        state: 'CA',
+        maxBytes: 4_000_000,
+        transientStream: true,
+      },
+      async (body) => {
+        for await (const chunk of body) {
+          if (!(chunk instanceof Uint8Array)) return 'abort';
+          chunks.push(chunk);
+        }
+        return 'done';
+      },
+    );
+    requestsMade += 1;
+    if (res.kind === 'challenge' || res.kind === 'disallowed') {
+      refused = true;
+      break;
+    }
+    if (res.kind !== 'streamed' || res.aborted || res.status !== 200) continue;
+    const html = Buffer.concat(chunks).toString('utf8');
+    collected.push(...parseCaVacancyListHtml(html));
+  }
+
+  return {
+    portalId: 'ca-public-notices',
+    state: 'CA',
+    startDate,
+    endDate,
+    records: deduplicateVacancyNotices(collected),
+    requestsMade,
+    refused,
   };
 }
 

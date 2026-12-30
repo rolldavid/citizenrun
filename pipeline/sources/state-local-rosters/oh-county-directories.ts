@@ -37,6 +37,7 @@ import {
 import {
   parseButlerPdfPages,
   parseGalliaHtml,
+  parseMuskingumTownshipsHtml,
   parseMuskingumVillagesHtml,
   parseNobleHtml,
   parsePauldingHtml,
@@ -3001,6 +3002,15 @@ export async function readOhCountyDirectory(
         break;
       case 'oh-muskingum-villages-directory':
         rows = parseMuskingumVillagesHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      case 'oh-muskingum-townships-directory':
+        rows = parseMuskingumTownshipsHtml(
           html,
           fetched.finalUrl,
           readOn,

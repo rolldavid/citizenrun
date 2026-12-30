@@ -4,11 +4,19 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/ne/zz-layout.fixtures.ts';
 import type { PipelineEnv } from '../../env.ts';
 import { loadSources } from '../../lib/data-files.ts';
-import type { Fetcher } from '../../lib/fetch/types.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../../lib/fetch/types.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { NE_RESULTS_LAYOUTS, SOURCE, SOURCE_IDS, parseNeText } from './ne.ts';
+import {
+  NE_RESULTS_CSV_URL,
+  NE_RESULTS_LAYOUTS,
+  NE_RESULTS_PAGE_URL,
+  SOURCE,
+  SOURCE_IDS,
+  extractNeEmbeddedElectionDate,
+  parseNeText,
+} from './ne.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
@@ -39,14 +47,51 @@ function contest(list: readonly ContestTally[], name: string): ContestTally {
   return found;
 }
 
-/** A fetcher that counts every call and answers none. */
-function countingFetcher(): Fetcher & { calls: () => number } {
-  let calls = 0;
-  const refuse = (): Promise<never> => {
-    calls += 1;
-    return Promise.reject(new Error('no request is expected'));
+function mockNeFetcher(
+  bucket: ReturnType<typeof createMemoryBucket>,
+  pageHtml: string,
+  csvBody: string,
+): Fetcher & { readonly fetchCalls: FetchRequest[]; readonly downloadCalls: FetchRequest[] } {
+  const fetchCalls: FetchRequest[] = [];
+  const downloadCalls: FetchRequest[] = [];
+  return {
+    fetchCalls,
+    downloadCalls,
+    async fetch(req): Promise<FetchResult> {
+      fetchCalls.push(req);
+      const cacheKey = `cache/ne/page-${String(fetchCalls.length)}.html`;
+      const bytes = new TextEncoder().encode(pageHtml);
+      await bucket.putBytes(cacheKey, bytes, 'text/html');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'text/html',
+        etag: null,
+        lastModified: null,
+        sha256: 'c'.repeat(64),
+        bytes: bytes.byteLength,
+        cacheKey,
+      };
+    },
+    async download(req, destKey) {
+      downloadCalls.push(req);
+      const bytes = new TextEncoder().encode(csvBody);
+      await bucket.putBytes(destKey, bytes, 'text/csv');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'text/csv',
+        etag: '"ne-v1"',
+        lastModified: null,
+        sha256: 'd'.repeat(64),
+        bytes: bytes.byteLength,
+        objectKey: destKey,
+      };
+    },
+    stream: () => Promise.reject(new Error('unexpected stream')),
   };
-  return { fetch: refuse, download: refuse, stream: refuse, calls: () => calls };
 }
 
 describe('ne-sos-results parse', () => {
@@ -163,19 +208,62 @@ describe('ne-sos-results parse', () => {
 });
 
 describe('ne-sos-results source', () => {
-  it('stays disabled under terms status while listDates and fetchDate remain stubs', async () => {
-    const fetcher = countingFetcher();
+  it('lists election dates and strictly refuses any fetched file whose embedded election date does not match or is missing', async () => {
+    const bucket = createMemoryBucket();
+    const pageHtml =
+      '<html><body><h1>Official Results General Election November 3, 2026</h1>' +
+      '<a href="/resultsCSV.aspx?text=All&amp;type=All&amp;map=CTY">Download CSV</a></body></html>';
+    const mediaCsv = [
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting',
+      '13224,"For United States Senator - 6  Year Term","REP","SW","",102,,3012,"Alex Rivera",12/22/2026 2:23:15 PM,1,382401,0.5,="1322/1322",',
+    ].join('\r\n');
+    const fetcher = mockNeFetcher(bucket, pageHtml, mediaCsv);
     const ctx = createRunContext({
       env: ENV,
-      now: new Date('2024-11-20T15:00:00.000Z'),
-      bucket: createMemoryBucket(),
+      now: new Date('2026-12-29T15:00:00.000Z'),
+      bucket,
       fetcher,
       log: captureLogger().log,
     });
-    expect(SOURCE.status).toBe('terms');
-    expect(await SOURCE.listDates(ctx)).toBeNull();
-    expect(await SOURCE.fetchDate(ctx, '2024-11-05', null)).toBeNull();
-    expect(fetcher.calls()).toBe(0);
+
+    expect(SOURCE.status).toBe('export');
+    const dates = await SOURCE.listDates(ctx);
+    expect(dates).toContain('2026-05-12');
+    expect(dates).toContain('2026-11-03');
+    expect(extractNeEmbeddedElectionDate(pageHtml)).toBe('2026-11-03');
+    expect(
+      extractNeEmbeddedElectionDate('<html><body>Results without a date</body></html>'),
+    ).toBeNull();
+
+    // Requested 2026-05-12 while the live page displays November 3, 2026 -> STRICTLY REFUSED!
+    expect(await SOURCE.fetchDate(ctx, '2026-05-12', null)).toBeNull();
+    expect(fetcher.fetchCalls).toHaveLength(1);
+    expect(fetcher.fetchCalls[0]?.url).toBe(NE_RESULTS_PAGE_URL);
+    expect(fetcher.downloadCalls).toHaveLength(0);
+
+    // Requested 2026-11-03 matching the page's embedded election date -> downloaded and stored!
+    const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.date).toBe('2026-11-03');
+    expect(fetcher.downloadCalls).toHaveLength(1);
+    expect(fetcher.downloadCalls[0]?.url).toBe(NE_RESULTS_CSV_URL);
+
+    // A page with NO embedded election date is also strictly refused.
+    const undatedBucket = createMemoryBucket();
+    const undatedFetcher = mockNeFetcher(
+      undatedBucket,
+      '<html><body>Unofficial Results</body></html>',
+      mediaCsv,
+    );
+    const undatedCtx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T15:00:00.000Z'),
+      bucket: undatedBucket,
+      fetcher: undatedFetcher,
+      log: captureLogger().log,
+    });
+    expect(await SOURCE.fetchDate(undatedCtx, '2026-11-03', null)).toBeNull();
+    expect(undatedFetcher.downloadCalls).toHaveLength(0);
   });
 
   it('resolves through the inventory and carries the certified label of its data/sources.yaml entry', async () => {

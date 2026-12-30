@@ -414,11 +414,16 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
       'docs/crawl-policy.md',
       '.github/workflows/pipeline-records.yml',
       'README.md',
+      'packages/shared/src/freshness/source-cadences.ts',
+      'packages/shared/src/legal/source-credits.ts',
+      'packages/db/src/bundle/source-hosts.ts',
+      'apps/api/assets/documents/en/credits.md',
     ]) {
       expect(isScopedPath(path)).toBe(true);
     }
     for (const path of [
       'apps/mobile/src/a.tsx',
+      'apps/api/src/b.ts',
       'packages/shared/src/x.ts',
       'packages/db/migrations/0001.sql',
       'packages/cards/src/c.ts',
@@ -433,6 +438,15 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
       expect(isScopedPath(path)).toBe(false);
     }
     expect(scopeOf(['pipeline/a.ts', 'data/b.yaml'])).toBe('scoped');
+    expect(
+      scopeOf([
+        'data/sources.yaml',
+        'packages/shared/src/freshness/source-cadences.ts',
+        'packages/shared/src/legal/source-credits.ts',
+        'packages/db/src/bundle/source-hosts.ts',
+        'apps/api/assets/documents/en/credits.md',
+      ]),
+    ).toBe('scoped');
     expect(scopeOf(['pipeline/a.ts', 'apps/api/src/b.ts'])).toBe('full');
     expect(scopeOf([])).toBe('full');
     expect(scopeOf(null)).toBe('full');
@@ -552,6 +566,22 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
     });
     // packages/ai is scoped for web and e2e, but the worker image bundles it.
     expect(decide({ ...base, changed: ['packages/ai/src/y.ts'] })).toMatchObject({
+      scope: 'scoped',
+      images: 'run',
+    });
+    // Generated source-register files stay scoped for web/e2e while still triggering images.
+    expect(
+      decide({
+        ...base,
+        changed: [
+          'data/sources.yaml',
+          'packages/shared/src/freshness/source-cadences.ts',
+          'packages/shared/src/legal/source-credits.ts',
+          'packages/db/src/bundle/source-hosts.ts',
+          'apps/api/assets/documents/en/credits.md',
+        ],
+      }),
+    ).toMatchObject({
       scope: 'scoped',
       images: 'run',
     });

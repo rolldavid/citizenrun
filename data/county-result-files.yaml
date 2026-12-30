@@ -1,0 +1,332 @@
+# Official Illinois county consolidated election result files (April 2023 and April 2025).
+# Loaded by `pipeline/sources/state-results/il-county-pdfs.ts`.
+# Entries marked `form: pdf_scan` are recorded for completeness and skipped by the text-layer
+# PDF fetcher until OCR support is wired so image-only scans never fail the Illinois results run.
+
+files:
+  # --- St. Clair County (17163) ---
+  - slug: st-clair
+    county: St. Clair County
+    county_fips: '17163'
+    date: '2025-04-01'
+    url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2025%20Consolidated%20Election%20Abstract.pdf
+    vendor: signed_abstract
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Signed abstract (18 and 25 April 2025)
+
+  - slug: st-clair
+    county: St. Clair County
+    county_fips: '17163'
+    date: '2023-04-04'
+    url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2023%20Consolidated%20Election%20Abstract%204-4-23.pdf
+    vendor: signed_abstract
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Signed abstract (25 April 2023)
+
+  # --- Clinton County (17027) ---
+  - slug: clinton
+    county: Clinton County
+    county_fips: '17027'
+    date: '2025-04-01'
+    url: https://clintonco.illinois.gov/wp-content/uploads/Clinton-CONSOLIDATED-ELECTION-04-01-2025-Abstract.pdf
+    vendor: signed_abstract
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Signed abstract (22 April 2025)
+
+  # --- Wayne County (17191) ---
+  - slug: wayne
+    county: Wayne County
+    county_fips: '17191'
+    date: '2025-04-01'
+    url: https://waynecountyil.gov/wp-content/uploads/2025/07/Wayne-CONSOLIDATED-ELECTION-04-01-2025-Updated-with-Crossovers-2.pdf
+    vendor: signed_abstract
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Signed abstract with crossovers (16 April 2025)
+
+  # --- Menard County (17129) ---
+  - slug: menard
+    county: Menard County
+    county_fips: '17129'
+    date: '2025-04-01'
+    url: https://menardcountyil.gov/index.php/download_file/view/3036/1
+    vendor: electionware
+    form: pdf_text
+    official_abstract: true
+    canvass_note: ES&S official summary (April 2025)
+
+  # --- Fulton County (17057) ---
+  - slug: fulton
+    county: Fulton County
+    county_fips: '17057'
+    date: '2025-04-01'
+    url: https://fultoncountyilelections.gov/wp-content/uploads/2025/04/2025-Consolidated-OFFICIAL-results.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (15 April 2025)
+
+  - slug: fulton
+    county: Fulton County
+    county_fips: '17057'
+    date: '2023-04-04'
+    url: https://fultoncountyilelections.gov/wp-content/uploads/2023/04/Cumulative-Results-4-18-2023-11-56-40-AM.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (18 April 2023)
+
+  # --- Jasper County (17079) ---
+  - slug: jasper
+    county: Jasper County
+    county_fips: '17079'
+    date: '2025-04-01'
+    url: https://jaspercountyillinois.gov/wp-content/uploads/2025/04/Official-Cumulative-Results-Consolidated-Election-2025.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (22 April 2025)
+
+  - slug: jasper
+    county: Jasper County
+    county_fips: '17079'
+    date: '2023-04-04'
+    url: https://jaspercountyillinois.gov/wp-content/uploads/2024/07/2023-Consolidated-Election.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (18 April 2023)
+
+  # --- McLean County (17113) ---
+  - slug: mclean
+    county: McLean County
+    county_fips: '17113'
+    date: '2025-04-01'
+    url: https://mcleancountyil.gov/DocumentCenter/View/28841/2025-Consolidated-Election-Abstract-Canvass
+    vendor: signed_abstract
+    form: pdf_or_csv
+    official_abstract: true
+    canvass_note: Official consolidated election abstract and CSV canvass (April 2025)
+
+  # --- Iroquois County (17075) ---
+  - slug: iroquois
+    county: Iroquois County
+    county_fips: '17075'
+    date: '2025-04-01'
+    url: https://iroquoiscountyil.gov/wp-content/uploads/2025/04/CUMULATIVE-RESULTS-4-15-2025-11-02-14-AM-min.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (15 April 2025)
+
+  # --- Lee County (17103) ---
+  - slug: lee
+    county: Lee County
+    county_fips: '17103'
+    date: '2025-04-01'
+    url: https://www.leecountyil.com/Archive.aspx?ADID=241
+    vendor: dominion
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Dominion statement of votes final official results (11 April 2025)
+
+  - slug: lee
+    county: Lee County
+    county_fips: '17103'
+    date: '2023-04-04'
+    url: https://www.leecountyil.com/Archive.aspx?ADID=222
+    vendor: dominion
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Dominion statement of votes final official results (18 April 2023)
+
+  # --- Jackson County (17077) ---
+  - slug: jackson
+    county: Jackson County
+    county_fips: '17077'
+    date: '2025-04-01'
+    url: https://www.jacksoncounty-il.gov/DocumentCenter/View/1140/Consolidated-Election-Cumulative-Results---4-1-2025
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative consolidated results (April 2025)
+
+  # --- White County (17193) ---
+  - slug: white
+    county: White County
+    county_fips: '17193'
+    date: '2025-04-01'
+    url: https://irp.cdn-website.com/4e51b38b/files/uploaded/Cumulative_Results-4-15-2025_02-17-04_PM.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (15 April 2025)
+
+  # --- Richland County (17159) ---
+  - slug: richland
+    county: Richland County
+    county_fips: '17159'
+    date: '2025-04-01'
+    url: https://richlandcounty.illinois.gov/wp-content/uploads/2025/04/Cumulative-Results-4-14-2025-11-20-03-AM-edit.pdf
+    vendor: hart
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Hart cumulative official results (14 April 2025)
+
+  # --- Douglas County (17041) ---
+  - slug: douglas
+    county: Douglas County
+    county_fips: '17041'
+    date: '2025-04-01'
+    url: https://douglas.wp.webfoot.io/wp-content/uploads/2025/04/2025-Consolidated-Election-Results.pdf
+    vendor: dominion
+    form: pdf_text
+    columns: [0, 306]
+    official_abstract: true
+    canvass_note: Dominion two-column final summary (April 2025)
+
+  - slug: douglas
+    county: Douglas County
+    county_fips: '17041'
+    date: '2023-04-04'
+    url: https://douglas.wp.webfoot.io/wp-content/uploads/2023/04/2023-Midterm-Election-Results.pdf
+    vendor: dominion
+    form: pdf_text
+    columns: [0, 306]
+    official_abstract: true
+    canvass_note: Dominion two-column final summary (19 April 2023)
+
+  # --- Crawford County (17033) ---
+  - slug: crawford
+    county: Crawford County
+    county_fips: '17033'
+    date: '2025-04-01'
+    url: https://crawfordcounty.illinois.gov/wp-content/uploads/2025/07/april-1-2025-SOVC-canvass-1.pdf
+    vendor: dominion
+    form: pdf_scan
+    official_abstract: true
+    canvass_note: Signed official statement of votes canvass scan (16 April 2025)
+
+  # --- Logan County (17107) ---
+  - slug: logan
+    county: Logan County
+    county_fips: '17107'
+    date: '2025-04-01'
+    url: https://www.logancountyil.gov/images/2025_APRIL_01-IL_LOGAN_Summary.pdf
+    vendor: dominion
+    form: pdf_text
+    columns: [0, 306]
+    official_abstract: true
+    canvass_note: Dominion two-column final results (15 April 2025)
+
+  - slug: logan
+    county: Logan County
+    county_fips: '17107'
+    date: '2023-04-04'
+    url: https://www.logancountyil.gov/images/2023_apr_04_il_Logan_SummaryDetail.pdf
+    vendor: dominion
+    form: pdf_text
+    columns: [0, 306]
+    official_abstract: true
+    canvass_note: Dominion two-column detail final results (17 April 2023)
+
+  # --- Vermilion County (17183) ---
+  - slug: vermilion
+    county: Vermilion County
+    county_fips: '17183'
+    date: '2025-04-01'
+    url: https://www.vercounty.org/wp-content/uploads/2025/04/City-and-County-Totals_25apr1ilvermilion-SOVCDetail.pdf
+    vendor: dominion
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Certified Dominion statement of votes detail (15 April 2025)
+
+  - slug: vermilion
+    county: Vermilion County
+    county_fips: '17183'
+    date: '2023-04-04'
+    url: https://www.vercounty.org/wp-content/uploads/2023/04/2023-April-4-Vermilion-County-Overlap-Final.pdf
+    vendor: dominion
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Certified Dominion statement of votes overlap final (April 2023)
+
+  # --- Stephenson County (17177) ---
+  - slug: stephenson
+    county: Stephenson County
+    county_fips: '17177'
+    date: '2023-04-04'
+    url: https://stephensoncountyil.gov/23_apr_04_il_stephenson_Summary.pdf
+    vendor: dominion
+    form: pdf_text
+    columns: [0, 306]
+    official_abstract: true
+    canvass_note: Dominion two-column final results (18 April 2023)
+
+  # --- LaSalle County (17099) ---
+  - slug: lasalle
+    county: LaSalle County
+    county_fips: '17099'
+    date: '2023-04-04'
+    url: https://lasallecountyil.gov/ArchiveCenter/ViewFile/Item/231
+    vendor: electionware
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Official EL45 one-column text summary (19 April 2023)
+
+  # --- Adams County (17001) ---
+  - slug: adams
+    county: Adams County
+    county_fips: '17001'
+    date: '2023-04-04'
+    url: https://www.adamscountyil.gov/media/3yhfrf3h/23c-election-summary-with-group-detail.pdf
+    vendor: electionware
+    form: pdf_text
+    official_abstract: true
+    canvass_note: Official EL45A text summary with group detail (April 2023)
+
+  # --- Jo Daviess County (17085) ---
+  - slug: jo-daviess
+    county: Jo Daviess County
+    county_fips: '17085'
+    date: '2025-04-01'
+    url: https://www.jodaviesscountyil.gov/DocumentCenter/View/499/2025-Consolidated-PDF
+    vendor: electionware
+    form: pdf_scan
+    official_abstract: true
+    canvass_note: Signed canvass scan with trailing EL45A summary (16 April 2025)
+
+  # --- Effingham County (17049) ---
+  - slug: effingham
+    county: Effingham County
+    county_fips: '17049'
+    date: '2025-04-01'
+    url: https://effinghamcountyil.gov/wp-content/uploads/2025/04/Consolidated-Election-April-1-2025.pdf
+    vendor: electionware
+    form: pdf_scan
+    official_abstract: true
+    canvass_note: Official EL45 canvass scan (April 2025)
+
+  - slug: effingham
+    county: Effingham County
+    county_fips: '17049'
+    date: '2023-04-04'
+    url: https://effinghamcountyil.gov/wp-content/uploads/2023/12/April-4-2023-Consolidated.pdf
+    vendor: electionware
+    form: pdf_scan
+    official_abstract: true
+    canvass_note: Official EL45 canvass scan (April 2023)
+
+  # --- Stark County (17175) ---
+  - slug: stark
+    county: Stark County
+    county_fips: '17175'
+    date: '2023-04-04'
+    url: https://www.starkco.illinois.gov/file/231
+    vendor: electionware
+    form: pdf_scan
+    official_abstract: true
+    canvass_note: Official EL45A scan (18 April 2023)

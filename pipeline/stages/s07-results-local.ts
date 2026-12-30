@@ -120,10 +120,11 @@ export class IndianaTrusteeReturns {
 
 /** The inventory resolver's view of the state's offices: their references with their titles. */
 export function inventoryOffices(
-  refs: readonly Pick<
+  refs: readonly (Pick<
     OfficeRefRow,
     'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
-  >[],
+  > &
+    Partial<Pick<OfficeRefRow, 'seats' | 'seat_count_known'>>)[],
   titles: ReadonlyMap<string, string>,
 ): readonly InventoryOfficeRef[] {
   const seen = new Set<string>();
@@ -138,6 +139,8 @@ export function inventoryOffices(
       office_type_id: ref.office_type_id,
       district_key: ref.district_key,
       title: titles.get(ref.slug) ?? null,
+      ...(ref.seats !== undefined ? { seats: ref.seats } : {}),
+      ...(ref.seat_count_known !== undefined ? { seat_count_known: ref.seat_count_known } : {}),
     });
   }
   return out;

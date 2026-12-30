@@ -369,6 +369,7 @@ describe('notice-portals', () => {
         kind: 'vacancy',
         office: 'City Council',
         electionDateText: 'January 12, 2027',
+        fillMeetingDate: '2027-01-12',
         appointedBoardExcluded: false,
         nonSeatMeasureExcluded: false,
       },

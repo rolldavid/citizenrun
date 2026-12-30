@@ -41,6 +41,18 @@ import {
   WY_WATER_REGISTER,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
+import {
+  WY_ALBANY_PRECINCT_COMMITTEE,
+  WY_FREMONT_PRECINCT_COMMITTEE,
+  WY_HOT_SPRINGS_PRECINCT_COMMITTEE,
+  WY_WASHAKIE_PRECINCT_COMMITTEE,
+  WY_WESTON_PRECINCT_COMMITTEE,
+  readWyAlbanyPrecinctCommittee,
+  readWyFremontPrecinctCommittee,
+  readWyHotSpringsPrecinctCommittee,
+  readWyWashakiePrecinctCommittee,
+  readWyWestonPrecinctCommittee,
+} from '../../../sources/state-local-rosters/wy-scanned-primary-party.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
@@ -68,6 +80,11 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
   [WY_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'WY')],
+  [WY_ALBANY_PRECINCT_COMMITTEE.key, (ctx) => readWyAlbanyPrecinctCommittee(ctx)],
+  [WY_FREMONT_PRECINCT_COMMITTEE.key, (ctx) => readWyFremontPrecinctCommittee(ctx)],
+  [WY_WASHAKIE_PRECINCT_COMMITTEE.key, (ctx) => readWyWashakiePrecinctCommittee(ctx)],
+  [WY_HOT_SPRINGS_PRECINCT_COMMITTEE.key, (ctx) => readWyHotSpringsPrecinctCommittee(ctx)],
+  [WY_WESTON_PRECINCT_COMMITTEE.key, (ctx) => readWyWestonPrecinctCommittee(ctx)],
   ...countyLocalDirectoryReaders('WY'),
 ];
 
@@ -80,4 +97,9 @@ export const GATED_READERS: readonly string[] = [
   WY_TETON_DEMOCRATIC_PRECINCT_COMMITTEE.key,
   WY_TETON_REPUBLICAN_PRECINCT_COMMITTEE.key,
   WY_SWEETWATER_PRECINCT_COMMITTEE.key,
+  WY_ALBANY_PRECINCT_COMMITTEE.key,
+  WY_FREMONT_PRECINCT_COMMITTEE.key,
+  WY_WASHAKIE_PRECINCT_COMMITTEE.key,
+  WY_HOT_SPRINGS_PRECINCT_COMMITTEE.key,
+  WY_WESTON_PRECINCT_COMMITTEE.key,
 ];

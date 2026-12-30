@@ -1,0 +1,325 @@
+[
+  {
+    "formId": 13,
+    "status": "Submitted",
+    "submittedDate": "2026-10-07T14:46:13.1585151",
+    "submittedBy": null,
+    "schoolType": "DISTRICT",
+    "councilType": null,
+    "plannedSize": {
+      "principal": null,
+      "schoolEmployees": 1,
+      "parents": 4,
+      "otherVotingMembers": 0,
+      "nonVoting": 1,
+      "boardWithStudent": 0,
+      "boardWithoutStudent": 0,
+      "totalCouncilSize": 7
+    },
+    "councilMembers": [
+      {
+        "category": "Principal",
+        "name": "Lynn Gerratt",
+        "phone": null,
+        "email": null,
+        "memberType": "Principal",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Non-expiring term"
+      },
+      {
+        "category": "School Employee",
+        "name": "Julie Burnside",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": true,
+        "termStatus": "Appointed (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Shannon Combe",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": true,
+        "isViceChair": false,
+        "termStatus": "Appointed (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Elise Miller",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Appointed (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Rio Barney",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Appointed (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Melissa Khaophachanh",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Appointed (2nd Year)"
+      },
+      {
+        "category": "Non-Voting Member",
+        "name": "Alison Rollins",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": ""
+      }
+    ],
+    "sltInfoUrl": "https://alpineonline.alpineschools.org/o/alpine-online/page/school-community-council"
+  },
+  {
+    "formId": 373,
+    "status": "Submitted",
+    "submittedDate": "2026-10-19T13:52:52.3700402",
+    "submittedBy": null,
+    "schoolType": "DISTRICT",
+    "councilType": null,
+    "plannedSize": {
+      "principal": null,
+      "schoolEmployees": 1,
+      "parents": 5,
+      "otherVotingMembers": 0,
+      "nonVoting": 0,
+      "boardWithStudent": 0,
+      "boardWithoutStudent": 0,
+      "totalCouncilSize": 7
+    },
+    "councilMembers": [
+      {
+        "category": "Principal",
+        "name": "Paul Finlayson",
+        "phone": null,
+        "email": null,
+        "memberType": "Principal",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Non-expiring term"
+      },
+      {
+        "category": "School Employee",
+        "name": "Amy Duke",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Appointed (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Sari Sorenson",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": true,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Monica Howard",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": true,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Levi Smith",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Alayna Sechrest",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Sara Flynn",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      }
+    ],
+    "sltInfoUrl": "http://alpine.alpineschools.org"
+  },
+  {
+    "formId": 568,
+    "status": "Submitted",
+    "submittedDate": "2026-10-08T13:58:37.8277265",
+    "submittedBy": null,
+    "schoolType": "DISTRICT",
+    "councilType": null,
+    "plannedSize": {
+      "principal": null,
+      "schoolEmployees": 4,
+      "parents": 7,
+      "otherVotingMembers": 0,
+      "nonVoting": 0,
+      "boardWithStudent": 0,
+      "boardWithoutStudent": 0,
+      "totalCouncilSize": 12
+    },
+    "councilMembers": [
+      {
+        "category": "Principal",
+        "name": "WADE D LOTT",
+        "phone": null,
+        "email": null,
+        "memberType": "Principal",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Non-expiring term"
+      },
+      {
+        "category": "School Employee",
+        "name": "Melody Apezteguia",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "School Employee",
+        "name": "Kiersten Holt",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "School Employee",
+        "name": "Shantell Shoell",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "School Employee",
+        "name": "Marianne Beck",
+        "phone": null,
+        "email": null,
+        "memberType": "",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Spencer Hansen",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": true,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Emily Gunderson",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": true,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Sarah Parson",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (2nd Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "David Blackhurst",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Joe Atwood",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Rebecca Riding",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      },
+      {
+        "category": "Parent",
+        "name": "Taraleigh Bennett",
+        "phone": null,
+        "email": null,
+        "memberType": "Parent",
+        "isChair": false,
+        "isViceChair": false,
+        "termStatus": "Elected (1st Year)"
+      }
+    ],
+    "sltInfoUrl": "https://afhs.alpineschools.org/o/american-fork-hs/page/school-community-council-scc"
+  }
+]

@@ -677,6 +677,7 @@ const NATIONAL_BOARD_SIZE_HOST_SUFFIXES: readonly string[] = [
   'amazonaws.com',
   'storage.googleapis.com',
   'drive.google.com',
+  'sites.google.com',
   'website-files.com',
   'revize.com',
   'municode.com',

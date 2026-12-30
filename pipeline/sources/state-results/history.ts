@@ -30,6 +30,7 @@ import { parseContestTerm } from './contest-term.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
+import { disambiguateComparativeShortTerms } from './index.ts';
 import type { StateResultsOutcome } from './index.ts';
 import { aggregateMultiCountyContests } from './multi-county.ts';
 import { fetchPage, withZip } from './read.ts';
@@ -318,6 +319,7 @@ function historyRows(input: {
       noteOffice(seen, offices.get(contest.officeSlug), state);
     }
   }
+  disambiguateComparativeShortTerms(date, resolved);
   const top = concurrentTopOffice(seen);
   const partition = aggregateMultiCountyContests({
     source,
@@ -351,6 +353,7 @@ function historyRows(input: {
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
       officeSeats: effectiveOfficeSeats,
+      seatKey: contest.seatKey,
       electionDate: date,
       stagger: input.stagger.get(contest.officeSlug),
       seatCountKnown: knownSeatCount,
@@ -383,6 +386,7 @@ function historyRows(input: {
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
+      seatKey: contest.seatKey,
       magnitude,
       officeSeats: effectiveOfficeSeats,
       electionKey: contest.electionKey,

@@ -1,0 +1,10 @@
+{
+  "url": "https://schoollandtrust.schools.utah.gov/api/districtsonly",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "6bd4d593b8e49d63b63bfe515faa3c601f46886b1349d7883e621980d1b658e1",
+  "contentType": "application/json",
+  "originalSha256": "8e55a6316f8ad088731c57d40eff035dc74c786e51df2637cef96495c3f71d42",
+  "transformations": [
+    "Removed district phone and internal email reminder fields"
+  ]
+}

@@ -35,7 +35,15 @@ import type { OhBoeCountyLayout } from './oh-boe-county-pdfs.ts';
 import { ocrOhCountyPdfLines } from './oh-county-ocr.ts';
 import type { OhPdfOcrOptions } from './oh-county-ocr.ts';
 import { extractOhMiContestTerm } from './oh-mi-local-terms.ts';
-import { ContestAccumulator, cleanCell, decodeText, sortTallies, stripBom } from './read.ts';
+import {
+  ContestAccumulator,
+  cleanCanvassContestTitle,
+  cleanCell,
+  decodeText,
+  isCanvassTitleNoiseLine,
+  sortTallies,
+  stripBom,
+} from './read.ts';
 import { parseSmartResultsXml } from './smartresults.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -817,7 +825,12 @@ export function parseOhCountyPdfLines(
       reset();
       return;
     }
-    const cleanTitle = cleanContestHeadingLine(stripVoteForClause(currentTitle));
+    const strippedTitle = cleanContestHeadingLine(stripVoteForClause(currentTitle));
+    const cleanTitle = cleanCanvassContestTitle(strippedTitle);
+    if (cleanTitle === '') {
+      reset();
+      return;
+    }
     const isBallotIssue =
       BALLOT_ISSUE_TITLE_RE.test(cleanTitle) ||
       (rawChoiceLabels.length > 0 &&
@@ -901,7 +914,8 @@ export function parseOhCountyPdfLines(
       SKIP_REPORT_LINE_RE.test(line) ||
       COLUMN_HEADER_RE.test(line) ||
       DATE_BANNER_RE.test(line) ||
-      ELECTION_BANNER_RE.test(line)
+      ELECTION_BANNER_RE.test(line) ||
+      isCanvassTitleNoiseLine(line)
     ) {
       continue;
     }

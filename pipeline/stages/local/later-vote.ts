@@ -22,7 +22,7 @@ import {
 import type { SeatWin } from '../derive/moved-seats.ts';
 import { addDays, byteOrder } from '../derive/output.ts';
 import { UNCONFIRMED_HOLDOVER_DAYS } from '../shared/turnover.ts';
-import type { LaterVoteRow, ListDayRow, ListNamesRow } from './later-vote-rows.ts';
+import type { LaterVoteRow, ListDayRow, ListNamesRow, WantedResultRow } from './later-vote-rows.ts';
 import { listedNameParts, namedBefore } from './same-on-list.ts';
 
 /** One name a list gives one office, as read tonight. */
@@ -632,5 +632,93 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
     held,
     listDays: laterDays.sort((a, b) => byteOrder(a.holder_key, b.holder_key)),
     counts,
+  };
+}
+
+export type WantedResultsInput = {
+  readonly today: string;
+  readonly offices: readonly Pick<BOffice, 'slug'>[];
+  readonly elections: readonly Pick<BElection, 'office_key' | 'election_date' | 'kind'>[];
+  readonly results: readonly Pick<BResult, 'office_key' | 'election_date' | 'certified'>[];
+  readonly readings: readonly ListReading[];
+};
+
+export type WantedResultsOutput = {
+  readonly rows: readonly WantedResultRow[];
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+const WANTED_ELECTION_KINDS: ReadonlySet<BElection['kind']> = new Set([
+  'general',
+  'general_runoff',
+  'special',
+  'special_runoff',
+]);
+
+/**
+ * Nightly wanted-results check: identifies every board/office whose list carries a filing or
+ * edition date (`listedOn`) strictly older than a past election (`election_date <= today`) that
+ * has no certified result on file. Emits a deduplicated, PII-free queue sorted by office key so
+ * search/collection passes know which missing election counts to fetch next.
+ */
+export function findWantedResults(input: WantedResultsInput): WantedResultsOutput {
+  const knownOffices = new Set(input.offices.map((office) => office.slug));
+  const certifiedByOfficeDate = new Set<string>();
+  for (const result of input.results) {
+    if (!result.certified) continue;
+    certifiedByOfficeDate.add(`${result.office_key}|${result.election_date}`);
+  }
+
+  // Track the newest stated list date (`listedOn`) per office across all list readings.
+  const newestListByOffice = new Map<string, { readonly day: string; readonly source: string }>();
+  for (const reading of input.readings) {
+    if (reading.listedOn === null) continue;
+    if (!knownOffices.has(reading.officeKey)) continue;
+    const prev = newestListByOffice.get(reading.officeKey);
+    if (
+      prev === undefined ||
+      reading.listedOn > prev.day ||
+      (reading.listedOn === prev.day && byteOrder(reading.list, prev.source) < 0)
+    ) {
+      newestListByOffice.set(reading.officeKey, {
+        day: reading.listedOn,
+        source: reading.list.slice(0, 200),
+      });
+    }
+  }
+
+  // For each office with a stated list date, find the latest past election after `list_date`
+  // that lacks a certified result on file.
+  const missingVoteByOffice = new Map<string, string>();
+  for (const election of input.elections) {
+    if (!WANTED_ELECTION_KINDS.has(election.kind)) continue;
+    if (election.election_date > input.today) continue;
+    const listed = newestListByOffice.get(election.office_key);
+    if (listed === undefined) continue;
+    if (election.election_date <= listed.day) continue;
+    if (certifiedByOfficeDate.has(`${election.office_key}|${election.election_date}`)) continue;
+    const prevDate = missingVoteByOffice.get(election.office_key);
+    if (prevDate === undefined || election.election_date > prevDate) {
+      missingVoteByOffice.set(election.office_key, election.election_date);
+    }
+  }
+
+  const rows: WantedResultRow[] = [];
+  for (const [officeKey, electionDate] of missingVoteByOffice) {
+    const listed = newestListByOffice.get(officeKey);
+    if (listed === undefined) continue;
+    rows.push({
+      office_key: officeKey,
+      election_date: electionDate,
+      list_date: listed.day,
+      list_source: listed.source,
+    });
+  }
+  rows.sort(
+    (a, b) => byteOrder(a.office_key, b.office_key) || byteOrder(a.election_date, b.election_date),
+  );
+  return {
+    rows,
+    counts: rows.length > 0 ? { wanted_results_queued: rows.length } : {},
   };
 }

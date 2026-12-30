@@ -21,11 +21,20 @@ import {
   VA_CONTACT_COLUMNS,
   VA_FEDERAL_COLUMNS,
   VA_NAME_FORMAT,
+  classifyVaConstitutionalOffice,
   combineVaParts,
   createVaElections,
+  extractVaLocalConstitutionalParties,
+  fetchVaLocalConstitutionalParties,
+  isVaNonPartisanCouncilOrSchoolSeat,
   vaElections,
 } from './adapter.ts';
-import { VA_INDEX_URL, VA_PREVIOUS_INDEX_URL } from './pages.ts';
+import {
+  VA_INDEX_URL,
+  VA_LOCAL_PARTY_YEARS,
+  VA_PREVIOUS_INDEX_URL,
+  listPreviousLocalPartyPageUrls,
+} from './pages.ts';
 import { VA_STATUS, vaParty } from './status-map.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
@@ -756,5 +765,383 @@ describe('the Virginia adapter', () => {
       coversLocalOffices: true,
     });
     expect(typeof vaElections.combineParts).toBe('function');
+  });
+
+  describe('county constitutional officer ballot party extraction (Nov 2023, 2024, 2026)', () => {
+    const PREV_BASE =
+      'https://www.elections.virginia.gov/casting-a-ballot/previous-candidate-lists/';
+    const URL_2023 = `${PREV_BASE}2023-november-general-election---local-candidates/`;
+    const URL_2024 = `${PREV_BASE}2024-november-general-election---local-candidates/`;
+    const URL_2026 = `${PAGES}november-3-2026-gen-elect-local-offices/`;
+    const URL_2021 = `${PREV_BASE}2021-november-general-election---local-candidates/`;
+    const URL_2022 = `${PREV_BASE}2022-november-general-election---local-candidates/`;
+    const URL_2025_PRIMARY = `${PREV_BASE}2025-june-primary-election---local-candidates/`;
+    const URL_2025_NOV = `${PREV_BASE}2025-november-general-election---local-candidates/`;
+
+    function htmlTable(
+      headers: readonly string[],
+      rows: readonly (readonly string[])[],
+    ): Uint8Array {
+      const mkRow = (cells: readonly string[]) =>
+        `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+      return new TextEncoder().encode(
+        `<html><body><table>${mkRow(headers)}${rows.map(mkRow).join('')}</table></body></html>`,
+      );
+    }
+
+    it('discovers only November 2023, 2024, and 2026 local lists and rejects 2021, 2022, 2025, and primaries', () => {
+      expect([...VA_LOCAL_PARTY_YEARS].sort()).toEqual([2023, 2024, 2026]);
+      const archiveHtml = [
+        `<a href="${URL_2021}">2021 November General Election - Local Candidates</a>`,
+        `<a href="${URL_2022}">2022 November General Election - Local Candidates</a>`,
+        `<a href="${URL_2023}">2023 November General Election - Local Candidates</a>`,
+        `<a href="${URL_2024}">2024 November General Election - Local Candidates</a>`,
+        `<a href="${URL_2025_PRIMARY}">2025 June Democratic Primary - Local Candidates</a>`,
+        `<a href="${URL_2025_NOV}">2025 November General Election - Local Candidates</a>`,
+        `<a href="${URL_2026}">2026 November Local Offices Candidate List</a>`,
+      ].join('\n');
+
+      const discovered = listPreviousLocalPartyPageUrls(archiveHtml, VA_PREVIOUS_INDEX_URL);
+      expect(discovered).toEqual([
+        {
+          url: URL_2026,
+          label: '2026 November Local Offices Candidate List',
+          year: 2026,
+        },
+        {
+          url: URL_2023,
+          label: '2023 November General Election - Local Candidates',
+          year: 2023,
+        },
+        {
+          url: URL_2024,
+          label: '2024 November General Election - Local Candidates',
+          year: 2024,
+        },
+      ]);
+    });
+
+    it('extracts printed party for sheriff, clerk, attorney, treasurer, and commissioner while enforcing non-party council/school, rejecting 2021/2022/primary, and dropping home address & phone columns', () => {
+      expect(classifyVaConstitutionalOffice('Sheriff')?.officeType).toBe('sheriff');
+      expect(classifyVaConstitutionalOffice('Clerk of Circuit Court')?.officeType).toBe(
+        'county-row-other',
+      );
+      expect(classifyVaConstitutionalOffice("Commonwealth's Attorney")?.officeType).toBe(
+        'district-attorney',
+      );
+      expect(classifyVaConstitutionalOffice('Treasurer')?.officeType).toBe('county-treasurer');
+      expect(classifyVaConstitutionalOffice('Commissioner of Revenue')?.officeType).toBe(
+        'county-assessor',
+      );
+      expect(classifyVaConstitutionalOffice('Member City Council')).toBeNull();
+      expect(isVaNonPartisanCouncilOrSchoolSeat('Member School Board')).toBe(true);
+      expect(isVaNonPartisanCouncilOrSchoolSeat('Member Town Council')).toBe(true);
+
+      const headersWithPii = [
+        'Locality',
+        'Office Title',
+        'District',
+        'Candidate Party',
+        'Candidate Name',
+        'Home Address',
+        'Mailing Address',
+        'Phone',
+        'Campaign Email',
+      ];
+
+      const body2023 = htmlTable(headersWithPii, [
+        [
+          'MAPLE COUNTY',
+          'Sheriff',
+          'Maple County',
+          'Republican',
+          'Avery Crest',
+          '100 Sample Ln, Mapleton, VA 22001',
+          'PO Box 100 Sample',
+          '703-555-0111',
+          'avery@example.test',
+        ],
+        [
+          'MAPLE COUNTY',
+          'Clerk of Circuit Court',
+          'Maple County',
+          'Independent',
+          'Blair Crest',
+          '200 Sample Ln',
+          '',
+          '703-555-0112',
+          'blair@example.test',
+        ],
+        [
+          'MAPLE COUNTY',
+          "Commonwealth's Attorney",
+          'Maple County',
+          'Democratic',
+          'Casey Crest',
+          '300 Sample Ln',
+          '',
+          '703-555-0113',
+          'casey@example.test',
+        ],
+        [
+          'MAPLE COUNTY',
+          'Treasurer',
+          'Maple County',
+          'Republican',
+          'Dana Crest',
+          '400 Sample Ln',
+          '',
+          '703-555-0114',
+          'dana@example.test',
+        ],
+        [
+          'MAPLE COUNTY',
+          'Commissioner of Revenue',
+          'Maple County',
+          'Democratic',
+          'Ellis Crest',
+          '500 Sample Ln',
+          '',
+          '703-555-0115',
+          'ellis@example.test',
+        ],
+        // Council and school rows MUST show no party even when a label is printed.
+        [
+          'MAPLE COUNTY',
+          'Member School Board',
+          'North District',
+          'Independent',
+          'Finley School',
+          '600 Sample Ln',
+          '',
+          '703-555-0116',
+          'finley@example.test',
+        ],
+        [
+          'MAPLE COUNTY',
+          'Member Town Council',
+          'Town of Cedar',
+          'Independent',
+          'Harper Council',
+          '700 Sample Ln',
+          '',
+          '703-555-0117',
+          'harper@example.test',
+        ],
+        // Blank party cell MUST NOT default to Independent.
+        [
+          'CEDAR COUNTY',
+          'Sheriff',
+          'Cedar County',
+          '',
+          'Jordan Blank',
+          '800 Sample Ln',
+          '',
+          '703-555-0118',
+          'jordan@example.test',
+        ],
+      ]);
+
+      const body2024 = htmlTable(headersWithPii, [
+        [
+          'CEDAR COUNTY',
+          'Treasurer',
+          'Cedar County',
+          'Independent',
+          'Kendall Brook',
+          '100 Sample Rd',
+          '',
+          '804-555-0191',
+          'kendall@example.test',
+        ],
+      ]);
+
+      const body2026 = htmlTable(headersWithPii, [
+        [
+          'OAK COUNTY',
+          'Sheriff',
+          'Oak County',
+          'Democratic',
+          'Logan Valley',
+          '200 Sample Way',
+          '',
+          '540-555-0192',
+          'logan@example.test',
+        ],
+      ]);
+
+      // 2021 (no party column), 2022 (blank party), June 2025 primary (nominee not winner).
+      const body2021 = htmlTable(
+        ['Locality', 'Office Title', 'Candidate Name'],
+        [['MAPLE COUNTY', 'Sheriff', 'Old Candidate']],
+      );
+      const body2022 = htmlTable(headersWithPii, [
+        ['MAPLE COUNTY', 'Sheriff', 'Maple County', '', 'Blank Year', '', '', '', ''],
+      ]);
+      const body2025Primary = htmlTable(headersWithPii, [
+        [
+          'OAK COUNTY',
+          'Sheriff',
+          'Oak County',
+          'Republican',
+          'Primary Nominee',
+          '300 Sample Rd',
+          '',
+          '540-555-0199',
+          'nominee@example.test',
+        ],
+      ]);
+
+      const res = extractVaLocalConstitutionalParties([
+        {
+          url: URL_2023,
+          label: '2023 November General Election - Local Candidates',
+          body: body2023,
+        },
+        {
+          url: URL_2024,
+          label: '2024 November General Election - Local Candidates',
+          body: body2024,
+        },
+        { url: URL_2026, label: '2026 November Local Offices Candidate List', body: body2026 },
+        {
+          url: URL_2021,
+          label: '2021 November General Election - Local Candidates',
+          body: body2021,
+        },
+        {
+          url: URL_2022,
+          label: '2022 November General Election - Local Candidates',
+          body: body2022,
+        },
+        {
+          url: URL_2025_PRIMARY,
+          label: '2025 June Republican Primary - Local Candidates',
+          body: body2025Primary,
+        },
+      ]);
+
+      expect(res.skippedUnsupportedYear).toBe(2); // 2021 and 2022 rejected
+      expect(res.skippedPrimaryList).toBe(1); // June 2025 primary rejected
+      expect(res.skippedCouncilOrSchool).toBe(2); // school board and town council dropped
+      expect(res.skippedBlankParty).toBe(1); // blank party never treated as independent
+      expect(res.droppedContactColumns).toBeGreaterThanOrEqual(12);
+
+      expect(
+        res.rows.map((r) => [
+          r.electionYear,
+          r.locality,
+          r.officeTitle,
+          r.candidateName,
+          r.partyKey,
+        ]),
+      ).toEqual([
+        [2023, 'MAPLE COUNTY', 'Commissioner of Revenue', 'Ellis Crest', 'democratic'],
+        [2023, 'MAPLE COUNTY', 'Clerk of Circuit Court', 'Blair Crest', 'independent'],
+        [2023, 'MAPLE COUNTY', 'Treasurer', 'Dana Crest', 'republican'],
+        [2023, 'MAPLE COUNTY', "Commonwealth's Attorney", 'Casey Crest', 'democratic'],
+        [2023, 'MAPLE COUNTY', 'Sheriff', 'Avery Crest', 'republican'],
+        [2024, 'CEDAR COUNTY', 'Treasurer', 'Kendall Brook', 'independent'],
+        [2026, 'OAK COUNTY', 'Sheriff', 'Logan Valley', 'democratic'],
+      ]);
+
+      // Zero home addresses, phone numbers, or emails retained anywhere in extracted output.
+      const serialized = JSON.stringify(res);
+      for (const secret of [
+        '100 Sample Ln',
+        'PO Box 100 Sample',
+        '703-555-0111',
+        'avery@example.test',
+        '100 Sample Rd',
+        '200 Sample Way',
+        'Primary Nominee',
+        'Old Candidate',
+        'Blank Year',
+        'Finley School',
+        'Harper Council',
+        'Jordan Blank',
+      ]) {
+        expect(serialized).not.toContain(secret);
+      }
+
+      // combineVaParts also drops contact columns from HTML tables while reading.
+      const combinedHtml = combineVaParts([
+        part(
+          LOCAL_URL,
+          '2026 November Local Offices Candidate List',
+          page(
+            VA_COLUMNS,
+            [
+              withField(
+                withField(recordOf('Gary C. Hash'), 'Campaign Phone', '804-555-0198'),
+                'Campaign Address Line 1',
+                '123 Sample Rd, Galax, VA 24333',
+              ),
+            ],
+            'November 3, 2026 - Local Offices',
+          ),
+        ),
+      ]);
+      const combinedText = Buffer.from(combinedHtml).toString('utf8');
+      expect(combinedText).not.toContain('804-555-0198');
+      expect(combinedText).not.toContain('123 Sample Rd');
+    });
+
+    it('leaves 2025 city officers open gracefully when a historical list answers 404', async () => {
+      const bucket = memoryBucket();
+      const indexHtml = new TextEncoder().encode(
+        `<a href="${URL_2023}">2023 November General Election - Local Candidates</a>` +
+          `<a href="${URL_2024}">2024 November General Election - Local Candidates</a>` +
+          `<a href="${URL_2025_NOV}">2025 November General Election - Local Candidates</a>`,
+      );
+      const body2023 = htmlTable(
+        ['Locality', 'Office Title', 'Candidate Party', 'Candidate Name', 'Home Address', 'Phone'],
+        [['MAPLE COUNTY', 'Sheriff', 'Democratic', 'Morgan Ridge', '100 Main St', '703-555-0140']],
+      );
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          if (req.url === VA_PREVIOUS_INDEX_URL) {
+            const stored = await bucket.putBytes('cache/prev-index.html', indexHtml, 'text/html');
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: stored.sha256,
+              bytes: stored.bytes,
+              cacheKey: 'cache/prev-index.html',
+            };
+          }
+          if (req.url === URL_2023) {
+            const stored = await bucket.putBytes('cache/2023.html', body2023, 'text/html');
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: stored.sha256,
+              bytes: stored.bytes,
+              cacheKey: 'cache/2023.html',
+            };
+          }
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        },
+        download: () => Promise.reject(new Error('not used')),
+        stream: () => Promise.reject(new Error('not used')),
+      };
+      const ctx = {
+        run: filingsRunContext({ bucket, now: '2026-12-29T12:00:00.000Z' }),
+        parse: vaParseContext,
+        previous: null,
+      };
+      const res = await fetchVaLocalConstitutionalParties(ctx, { fetcher });
+      expect(res.rows).toHaveLength(1);
+      expect(res.rows[0]?.candidateName).toBe('Morgan Ridge');
+      expect(res.rows[0]?.partyKey).toBe('democratic');
+    });
   });
 });

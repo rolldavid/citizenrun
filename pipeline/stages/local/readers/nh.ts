@@ -21,6 +21,10 @@ import {
   readNhSosCountyRoster,
 } from '../../../sources/state-local-rosters/nh-sos-county-roster.ts';
 import {
+  NH_SOS_REPUBLICAN_DELEGATES,
+  readNhSosRepublicanDelegates,
+} from '../../../sources/state-local-rosters/nh-sos-republican-delegates.ts';
+import {
   NH_NHACD_CONSERVATION_WEBSITES,
   readNhNhacdConservationWebsites,
 } from '../../../sources/state-local-rosters/nh-nhacd-conservation-websites.ts';
@@ -38,6 +42,10 @@ export const READERS: readonly DirectoryReader[] = [
   [NH_SOS_COUNTY_ROSTER.key, (ctx) => readNhSosCountyRoster(ctx)],
   [NH_TOWN_REPORTS.key, (ctx) => readNhTownReports(ctx)],
   civicPatchVerifiedReader('NH'),
+  [NH_SOS_REPUBLICAN_DELEGATES.key, (ctx) => readNhSosRepublicanDelegates(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [NH_DEMOCRATIC_OFFICERS.key];
+export const GATED_READERS: readonly string[] = [
+  NH_DEMOCRATIC_OFFICERS.key,
+  NH_SOS_REPUBLICAN_DELEGATES.key,
+];

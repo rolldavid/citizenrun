@@ -1,0 +1,24 @@
+Summary Results Report
+Municipal Election
+November 4, 2025
+OFFICIAL RESULTS
+NORTHAMPTON COUNTY, PENNSYLVANIA
+
+JUDGE OF ELECTION 010001-1 ALLEN TWSP NORTH
+Vote For 1
+Write-In: Alice Sample 4 3 1 0
+Write-In Totals 6 4 2 0
+Not Assigned 2 1 1 0
+
+INSPECTOR OF ELECTION 010001-1 ALLEN TWSP NORTH
+Vote For 1
+DEM Jordan Sample 112 88 24 0
+Write-In: Taylor Sample (Minority) 5 4 1 0
+Write-In Totals 7 5 2 0
+Not Assigned 2 1 1 0
+
+JUDGE OF ELECTION 020001-1 BANGOR W 1
+Vote For 1
+REP Casey Sample 84 70 14 0
+Write-In Totals 1 1 0 0
+Not Assigned 1 1 0 0

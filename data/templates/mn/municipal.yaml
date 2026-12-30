@@ -239,18 +239,24 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://vote.minneapolismn.gov/candidates/filing-for-office/candidate-filing-common-questions
+          quote: All City and School Board offices are nonpartisan. Your name will be on the ballot without partisan designation.
+          citation: City of Minneapolis Elections & Voter Services, Candidate Filing Common Questions (candidates may print up to three words for a party or principle without making the race partisan)
         powers:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
             quote: 'Approves or vetoes official acts of Council'
             citation: 'City of Minneapolis, Roles of Mayor and City Council'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
             quote: 'Approves or vetoes official acts of Council'
             citation: 'City of Minneapolis, Roles of Mayor and City Council'
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
@@ -301,7 +307,11 @@ government_types:
         term_limit_terms: null
         schedule: mn_muni_city_charter
         track_set: mn_muni_no_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://vote.minneapolismn.gov/candidates/filing-for-office/candidate-filing-common-questions
+          quote: All City and School Board offices are nonpartisan. Your name will be on the ballot without partisan designation.
+          citation: City of Minneapolis Elections & Voter Services, Candidate Filing Common Questions (candidates may print up to three words for a party or principle without making the race partisan)
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -395,11 +405,13 @@ government_types:
             source_url: https://www.stpaul.gov/departments/mayors-office
             quote: 'Can veto the City Council’s policies'
             citation: "City of Saint Paul, Mayor's Office"
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.stpaul.gov/departments/mayors-office
             quote: 'Can veto the City Council’s policies'
             citation: "City of Saint Paul, Mayor's Office"
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.stpaul.gov/departments/mayors-office
@@ -863,69 +875,157 @@ government_types:
           # 367.34) or Option D (combined clerk-treasurer, Minn. Stat. 367.36) and the
           # office is no longer separately elected (same-day election null or term ended).
           exclude_unit_keys:
-            - census:106943 # Linwood (Option B, 2016-11-08)
-            - census:106973 # Young America (Option B, 2018-11-06)
-            - census:106974 # Boy Lake (Option B, 2024-11-05)
-            - census:106976 # May (Option B, 2022-11-08)
-            - census:106977 # Salem (Option B, 2022-11-08)
-            - census:106978 # Trelipe (Option B, 2026-11-03)
-            - census:107033 # Wirt (Option B, 2026-11-03)
-            - census:107067 # Little Elbow (Option B, 2018-11-06)
-            - census:107172 # Haven (Option B, 2022-11-08)
-            - census:128796 # Aitkin (Option B, 2018-11-06)
-            - census:128799 # Hill Lake (Option B, 2026-11-03)
-            - census:128826 # North Star (Option B, 2016-11-08)
-            - census:128844 # Walden (Option B, 2020-11-03)
-            - census:128857 # Amo (Option B, 2026-11-03)
-            - census:128866 # Timothy (Option B, 2026-11-03)
-            - census:128887 # Hayward (Option B, 2022-11-08)
-            - census:128906 # Carpenter (Option B, 2020-11-03)
-            - census:128954 # Fork (Option B, 2026-11-03)
-            - census:128965 # Darwin (Option B, 2020-11-03)
-            - census:128974 # Cushing (Option B, 2026-11-03)
-            - census:129011 # Scambler (Option B, 2024-11-05)
-            - census:129113 # Minneiska (Option B, 2018-11-06)
-            - census:138656 # La Prairie (Option B, 2016-11-08)
-            - census:138662 # Lakeport (Option B, 2018-11-06)
-            - census:138684 # Paynesville (Option B, 2018-11-06)
-            - census:167703 # Haugen (Option B, 2020-11-03)
-            - census:167715 # Millward (Option B, 2026-11-03)
-            - census:167804 # Birch Lake (Option B, 2018-11-06)
-            - census:167806 # Boy River (Option B, 2016-11-08)
-            - census:167808 # Crooked Lake (Option B, 2016-11-08)
-            - census:167809 # Gould (Option B, 2016-11-08)
-            - census:167810 # Hiram (Option B, 2022-11-08)
-            - census:167818 # Poplar (Option B, 2016-11-08)
-            - census:167823 # Wabedo (Option B, 2018-11-06)
-            - census:167871 # Midway (Option B, 2024-11-05)
-            - census:167874 # Storden (Option B, 2026-11-03)
-            - census:167910 # Miltona (Option B, 2018-11-06)
-            - census:167940 # Shell Rock (Option B, 2024-11-05)
-            - census:167969 # Badoura (Option B, 2022-11-08)
-            - census:167979 # Clay (Option B, 2026-11-03)
-            - census:167994 # Harris (Option B, 2018-11-06)
-            - census:168085 # Bergen (Option B, 2022-11-08)
-            - census:168100 # Alma (Option B, 2026-11-03)
-            - census:168225 # Dunn (Option B, 2016-11-08)
-            - census:168239 # Newton (Option B, 2024-11-05)
-            - census:168264 # Dell Grove (Option B, 2018-11-06)
-            - census:168275 # Windemere (Option B, 2026-11-03)
-            - census:168357 # Martin (Option B, 2020-11-03)
-            - census:168402 # Owens (Option B, 2024-11-05)
-            - census:168414 # Jackson (Option B, 2022-11-08)
-            - census:168425 # Jessenland (Option B, 2022-11-08)
-            - census:168518 # Adrian (Option B, 2024-11-05)
-            - census:186081 # Big Bend (Option B, 2022-11-08)
-            - census:190609 # Clifton (Option B, 2026-11-03)
-            - census:190613 # Clearwater (Option B, 2026-11-03)
-            - census:193560 # Glen (Option B, 2016-11-08)
-            - census:193563 # Burnstown (Option B, 2018-11-06)
-            - census:193564 # Atkinson (Option B, 2016-11-08)
-            - census:193569 # Perry Lake (Option B, 2016-11-08)
-            - census:202016 # Arago (Option B, 2016-11-08)
-            - census:202017 # Mantrap (Option B, 2024-11-05)
-            - census:208574 # Silver Creek (Option B, 2018-11-06)
-            - census:225634 # Remer (Option B, 2018-11-06)
+            - census:106943
+            - census:106972
+            - census:106973
+            - census:106974
+            - census:106976
+            - census:106977
+            - census:106978
+            - census:107000
+            - census:107032
+            - census:107033
+            - census:107048
+            - census:107064
+            - census:107067
+            - census:107099
+            - census:107123
+            - census:107125
+            - census:107131
+            - census:107145
+            - census:107159
+            - census:107170
+            - census:107172
+            - census:107177
+            - census:107183
+            - census:107184
+            - census:107208
+            - census:128796
+            - census:128799
+            - census:128802
+            - census:128822
+            - census:128826
+            - census:128827
+            - census:128830
+            - census:128833
+            - census:128840
+            - census:128844
+            - census:128857
+            - census:128862
+            - census:128866
+            - census:128887
+            - census:128906
+            - census:128954
+            - census:128959
+            - census:128965
+            - census:128969
+            - census:128974
+            - census:128977
+            - census:128980
+            - census:128981
+            - census:129011
+            - census:129073
+            - census:129101
+            - census:129111
+            - census:129113
+            - census:129117
+            - census:138652
+            - census:138656
+            - census:138662
+            - census:138684
+            - census:167703
+            - census:167704
+            - census:167715
+            - census:167769
+            - census:167775
+            - census:167776
+            - census:167779
+            - census:167781
+            - census:167784
+            - census:167804
+            - census:167806
+            - census:167808
+            - census:167809
+            - census:167810
+            - census:167811
+            - census:167817
+            - census:167818
+            - census:167819
+            - census:167820
+            - census:167821
+            - census:167823
+            - census:167836
+            - census:167865
+            - census:167871
+            - census:167874
+            - census:167878
+            - census:167895
+            - census:167906
+            - census:167908
+            - census:167910
+            - census:167911
+            - census:167940
+            - census:167969
+            - census:167972
+            - census:167979
+            - census:167986
+            - census:167994
+            - census:168022
+            - census:168081
+            - census:168085
+            - census:168087
+            - census:168100
+            - census:168115
+            - census:168195
+            - census:168196
+            - census:168225
+            - census:168239
+            - census:168264
+            - census:168272
+            - census:168275
+            - census:168279
+            - census:168292
+            - census:168316
+            - census:168357
+            - census:168387
+            - census:168392
+            - census:168402
+            - census:168414
+            - census:168425
+            - census:168466
+            - census:168513
+            - census:168514
+            - census:168517
+            - census:168518
+            - census:168522
+            - census:186077
+            - census:186080
+            - census:186081
+            - census:186130
+            - census:190609
+            - census:190613
+            - census:193560
+            - census:193563
+            - census:193564
+            - census:193569
+            - census:193602
+            - census:193603
+            - census:202016
+            - census:202017
+            - census:202019
+            - census:202021
+            - census:204777
+            - census:208526
+            - census:208527
+            - census:208529
+            - census:208533
+            - census:208534
+            - census:208555
+            - census:208556
+            - census:208574
+            - census:208575
+            - census:212970
+            - census:225634
           # Towns where voters approved Option B or Option D while a sitting officer
           # elected in 2022 or 2024 remains in office until term expiration (367.34/367.36).
           exclude_unit_keys_from:
@@ -1023,73 +1123,142 @@ government_types:
           # 367.34) or Option D (combined clerk-treasurer, Minn. Stat. 367.36) and the
           # office is no longer separately elected (same-day election null or term ended).
           exclude_unit_keys:
-            - census:106943 # Linwood (Option B, 2016-11-08)
-            - census:106973 # Young America (Option B, 2018-11-06)
-            - census:106974 # Boy Lake (Option B, 2024-11-05)
-            - census:106976 # May (Option B, 2022-11-08)
-            - census:106979 # Kragero (Option B, 2026-11-03)
-            - census:106992 # Southbrook (Option D, 2016-11-08)
-            - census:107009 # Carlston (Option D, 2022-11-08)
-            - census:107010 # London (Option B, 2024-11-05)
-            - census:107053 # Washington (Option D, 2026-11-03)
-            - census:107067 # Little Elbow (Option B, 2022-11-08)
-            - census:107094 # Belgrade (Option D, 2026-11-03)
-            - census:107159 # Grand Lake (Option B, 2016-11-08)
-            - census:107172 # Haven (Option B, 2022-11-08)
-            - census:128799 # Hill Lake (Option B, 2026-11-03)
-            - census:128826 # North Star (Option B, 2016-11-08)
-            - census:128840 # Pike Bay (Option B, 2022-11-08)
-            - census:128842 # Slater (Option B, 2026-11-03)
-            - census:128845 # Otter Tail Peninsula (Option B, 2024-11-05)
-            - census:128863 # Mission (Option B, 2026-11-03)
-            - census:128866 # Timothy (Option B, 2026-11-03)
-            - census:128887 # Hayward (Option B, 2022-11-08)
-            - census:128901 # Thorpe (Option D, 2016-11-08)
-            - census:128906 # Carpenter (Option B, 2020-11-03)
-            - census:128933 # Svea (Option D, 2026-11-03)
-            - census:128934 # Hantho (Option B, 2026-11-03)
-            - census:128954 # Fork (Option B, 2026-11-03)
-            - census:128974 # Cushing (Option B, 2026-11-03)
-            - census:129113 # Minneiska (Option B, 2018-11-06)
-            - census:138656 # La Prairie (Option B, 2016-11-08)
-            - census:138662 # Lakeport (Option B, 2018-11-06)
-            - census:138686 # Bruce (Option D, 2018-11-06)
-            - census:167703 # Haugen (Option B, 2020-11-03)
-            - census:167804 # Birch Lake (Option B, 2018-11-06)
-            - census:167806 # Boy River (Option B, 2016-11-08)
-            - census:167809 # Gould (Option B, 2016-11-08)
-            - census:167810 # Hiram (Option B, 2022-11-08)
-            - census:167823 # Wabedo (Option B, 2018-11-06)
-            - census:167871 # Midway (Option B, 2024-11-05)
-            - census:167910 # Miltona (Option B, 2018-11-06)
-            - census:167940 # Shell Rock (Option B, 2024-11-05)
-            - census:167942 # Cherry Grove (Option B, 2022-11-08)
-            - census:167969 # Badoura (Option B, 2022-11-08)
-            - census:167971 # Guthrie (Option B, 2018-11-06)
-            - census:167990 # Deer River (Option B, 2026-11-03)
-            - census:167994 # Harris (Option B, 2018-11-06)
-            - census:168046 # Tegner (Option D, 2024-11-05)
-            - census:168085 # Bergen (Option B, 2022-11-08)
-            - census:168142 # Bradbury (Option D, 2022-11-08)
-            - census:168225 # Dunn (Option B, 2024-11-05)
-            - census:168264 # Dell Grove (Option B, 2018-11-06)
-            - census:168275 # Windemere (Option B, 2026-11-03)
-            - census:168357 # Martin (Option B, 2020-11-03)
-            - census:168402 # Owens (Option B, 2024-11-05)
-            - census:168414 # Jackson (Option B, 2022-11-08)
-            - census:168518 # Adrian (Option B, 2022-11-08)
-            - census:186081 # Big Bend (Option B, 2022-11-08)
-            - census:190556 # Macville (Option B, 2024-11-05)
-            - census:190564 # Rogers (Option B, 2020-11-03)
-            - census:190574 # Brunswick (Option B, 2026-11-03)
-            - census:193560 # Glen (Option B, 2016-11-08)
-            - census:193563 # Burnstown (Option B, 2018-11-06)
-            - census:193564 # Atkinson (Option B, 2016-11-08)
-            - census:202016 # Arago (Option B, 2016-11-08)
-            - census:208567 # Eagle's Nest (Option B, 2026-11-03)
-            - census:208574 # Silver Creek (Option B, 2018-11-06)
-            - census:225634 # Remer (Option B, 2018-11-06)
-            - census:225637 # Battle Plain (Option B, 2018-11-06)
+            - census:106943
+            - census:106972
+            - census:106973
+            - census:106974
+            - census:106976
+            - census:106979
+            - census:106992
+            - census:107000
+            - census:107009
+            - census:107010
+            - census:107048
+            - census:107053
+            - census:107064
+            - census:107067
+            - census:107094
+            - census:107123
+            - census:107131
+            - census:107145
+            - census:107159
+            - census:107172
+            - census:107177
+            - census:107183
+            - census:107208
+            - census:128799
+            - census:128802
+            - census:128822
+            - census:128826
+            - census:128827
+            - census:128830
+            - census:128840
+            - census:128842
+            - census:128845
+            - census:128863
+            - census:128866
+            - census:128887
+            - census:128901
+            - census:128906
+            - census:128933
+            - census:128934
+            - census:128954
+            - census:128974
+            - census:128977
+            - census:128980
+            - census:128981
+            - census:128985
+            - census:129073
+            - census:129113
+            - census:129117
+            - census:138652
+            - census:138656
+            - census:138662
+            - census:138686
+            - census:167703
+            - census:167770
+            - census:167775
+            - census:167776
+            - census:167779
+            - census:167781
+            - census:167784
+            - census:167804
+            - census:167806
+            - census:167808
+            - census:167809
+            - census:167810
+            - census:167811
+            - census:167817
+            - census:167819
+            - census:167820
+            - census:167823
+            - census:167836
+            - census:167871
+            - census:167878
+            - census:167906
+            - census:167908
+            - census:167910
+            - census:167911
+            - census:167940
+            - census:167942
+            - census:167969
+            - census:167971
+            - census:167986
+            - census:167990
+            - census:167994
+            - census:168022
+            - census:168046
+            - census:168081
+            - census:168085
+            - census:168087
+            - census:168115
+            - census:168142
+            - census:168196
+            - census:168225
+            - census:168264
+            - census:168275
+            - census:168279
+            - census:168292
+            - census:168316
+            - census:168357
+            - census:168387
+            - census:168392
+            - census:168402
+            - census:168414
+            - census:168466
+            - census:168513
+            - census:168514
+            - census:168517
+            - census:168518
+            - census:168522
+            - census:168539
+            - census:186077
+            - census:186080
+            - census:186081
+            - census:186130
+            - census:190556
+            - census:190564
+            - census:190574
+            - census:193560
+            - census:193563
+            - census:193564
+            - census:193602
+            - census:193603
+            - census:202016
+            - census:202019
+            - census:202021
+            - census:204777
+            - census:208526
+            - census:208529
+            - census:208533
+            - census:208555
+            - census:208556
+            - census:208567
+            - census:208574
+            - census:208575
+            - census:212970
+            - census:225634
+            - census:225637
           # Towns where voters approved Option B or Option D while a sitting officer
           # elected in 2022 or 2024 remains in office until term expiration (367.34/367.36).
           exclude_unit_keys_from:

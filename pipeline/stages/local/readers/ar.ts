@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { AR_CIRCUITS, readCircuitJudges } from '../../../sources/state-local-rosters/ar-courts.ts';
 import { arCounties, readArkansas } from '../../../sources/state-local-rosters/ar.ts';
 import {
@@ -48,6 +49,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'ar-democratic-executive-committee'),
   ],
   [AR_COUNTY_UNOPPOSED_NOTICES.key, readArCountyUnopposedNotices],
+  ...countyLocalDirectoryReaders('AR'),
 ];
 
 export const GATED_READERS: readonly string[] = [

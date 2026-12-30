@@ -43,10 +43,10 @@ const DIRECTORY_DISALLOWED_TOKEN =
   /^(?:contacts?|biographies|staff|clerk|treasurer|minutes|agendas?|login|signin|logout|former|past|candidates?|archive|archives|news|events?|calendar|athletics|sports|portal)$/u;
 
 const DIRECTORY_ROLE_TOKEN =
-  /^(?:alderman|aldermen|alderpersons|alderwoman|alderwomen|borough|boards?|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boardtrustees|boe|bos|bot|botmembers|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioners?|committees?|commoncouncil|council|councilmember|councilmembers|councillors|councilors|directors?|elected|electedofficials|firecommissioners|firedistrict|gb|governance|governing|governingboard|governors?|leadership|localboard|mayorandcouncil|mayorcouncil|mayors?|meetourtrustees|meettheboard|members?|officers?|officials?|ourboard|publicofficials|regents?|representatives|schoolboard|schoolboardmembers|schoolcommittee|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|supervisors?|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|townshipboard|trustees?|villageboard|villagecouncil)$/u;
+  /^(?:alderman|aldermen|alderpersons|alderwoman|alderwomen|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boards?|boardtrustees|boe|borough|bos|bot|botmembers|cityalderman|citycommission|citycommissioners|citycouncil|commission|commissioners?|committees?|commoncouncil|council|councillors|councilmember|councilmembers|councilors|directors|directors?|elected|electedofficials|firecommissioners|firedistrict|gb|governance|governing|governingboard|governors?|leadership|localboard|mayorandcouncil|mayorcouncil|mayors?|meetourtrustees|meettheboard|members?|officers?|officials?|ourboard|prudential|publicofficials|regents?|representatives|schoolboard|schoolboardmembers|schoolcommittee|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|supervisors|supervisors?|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|townshipboard|trustees|trustees?|villageboard|villagecouncil|wardens?)$/u;
 
 const DIRECTORY_ALLOWED_TOKEN =
-  /^(?:about|aboutus|additional|administration|affairs|airport|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|apps|are|area|areas?|asp|aspx|at|authorities|authority|avfd|bios?|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boards|boardtrustees|bodies|body|boe|borough|bos|bot|botmembers|bsf|campus|cemetery|cfm|chancellor|city|cityalderman|citycommission|citycommissioners|citycouncil|college|collegeleadership|commission|commissioner|commissioners|commissions|committee|committees|common|commoncouncil|community|content|council|councillors|councilmember|councilmembers|councilors|county|current|default|department|departments|dept|directories|directors|directory|discover|dist|district|districtpage|districts|division|ed|edu|education|elected|electedofficials|en|etc|fire|firecommissioners|firedistrict|gb|general|gov|governance|governing|governingboard|government|governors|govt|hall|health|healthcare|home|homepage|hospital|htm|html|index|info|information|irrigation|jsp|leadership|library|list|local|localboard|m|main|maps?|mayor|mayorandcouncil|mayorcouncil|mayors|meet|meetourtrustees|meettheboard|member|members|municipal|my|nav|node|of|office|officer|officers|offices|official|officials|operations|organization|our|ourboard|ourdistrict|overview|p|page|pages|parks?|people|php|policies|port|president|profiles?|prospective|public|publicofficials|regents?|representatives|residents|road|roster|sanitation|school|schoolboard|schoolboardmembers|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|sewer|shtml|special|students|summit|supervisor|supervisors|the|to|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|transit|trustee|trustees|twp|us|utilities|utility|village|villageboard|villagecouncil|visitors|water|we|welcome|who|your|[0-9a-f]{7,8}|\d{1,5})$/u;
+  /^(?:about|aboutus|additional|administration|affairs|airport|alderman|aldermen|alderpersons|alderwoman|alderwomen|and|apps|are|area|areas?|asp|aspx|at|authorities|authority|avfd|bios?|board|boardmembers|boardofaldermen|boardofcommissioners|boardofdirectors|boardofed|boardofeducation|boardofregents|boardofselectmen|boardofsupervisors|boardoftrustee|boardoftrustees|boards|boardtrustees|bodies|body|boe|borough|bos|bot|botmembers|bsf|campus|cemetery|cfm|chancellor|city|cityalderman|citycommission|citycommissioners|citycouncil|college|collegeleadership|commission|commissioner|commissioners|commissions|committee|committees|common|commoncouncil|community|content|council|councillors|councilmember|councilmembers|councilors|county|current|default|department|departments|dept|directories|directors|directory|discover|dist|district|districtpage|districts|division|ed|edu|education|elected|electedofficials|en|etc|finance|fire|firecommissioners|firedistrict|gb|general|gov|governance|governing|governingboard|government|governors|govt|hall|health|healthcare|home|homepage|hospital|htm|html|index|info|information|irrigation|jsp|leadership|library|list|local|localboard|m|main|maps?|mayor|mayorandcouncil|mayorcouncil|mayors|meet|meetourtrustees|meettheboard|member|members|municipal|my|nav|node|of|office|officer|officers|offices|official|officials|operations|organization|our|ourboard|ourdistrict|overview|p|page|pages|parks?|people|php|policies|port|president|profiles?|prospective|prudential|public|publicofficials|regents?|representatives|residents|road|roster|sanitation|school|schoolboard|schoolboardmembers|schoolcommittee|schools|select|selectboard|selectman|selectmen|selectmens|selectpersons|selectwomen|services|sewer|shtml|special|students|subpages|summit|supervisor|supervisors|the|to|town|townboard|towncommission|towncouncil|townofficers|townofficials|townselectmen|township|townshipboard|transit|trustee|trustees|twp|us|utilities|utility|village|villageboard|villagecouncil|visitors|wardens?|water|we|welcome|who|your|[0-9a-f]{7,8}|\d{1,5})$/u;
 
 const ABOUT_SHORT_SEGMENT =
   /^_?(?:about|discover|welcome-to)(?:-[a-z0-9]{1,20}){1,3}$|^about[a-z]{2,12}$/u;
@@ -200,6 +200,20 @@ export function schoolDirectoryPath(raw: string): boolean {
   return true;
 }
 
+/**
+ * Validates a hand-verified official `.gov` municipal board page URL whose slug does not use a
+ * standard board token (e.g. Town Web `/town-staff` or `/departments/town-contacts`, CivicPlus
+ * `/163/Government` or `/Directory.aspx`). Strictly requires `https:`, a `.gov` host, no query
+ * string, no fragment, no embedded year, and no personal data.
+ */
+export function verifiedGovBoardPath(raw: string): boolean {
+  if (!isScreenedOfficialUrl(raw)) return false;
+  const parsed = URL.parse(raw);
+  if (!parsed || parsed.pathname === '/' || /20[0-9][0-9]/u.test(parsed.pathname)) return false;
+  const host = spelling(parsed.hostname);
+  return host.endsWith('.gov') && !host.startsWith('.');
+}
+
 /** Validates a directory path according to its jurisdiction kind. */
 export function directoryPathForKind(raw: string, kind?: DirectoryUnitKind): boolean {
   return kind === 'school_district' ? schoolDirectoryPath(raw) : directoryPath(raw);
@@ -326,6 +340,14 @@ const municipalPath7 = z.tuple([
   checkedOnSchema,
   proofWordsSchema,
 ]);
+const verifiedMunicipalPath = z.tuple([
+  stateSchema,
+  keySchema,
+  z.enum(['city', 'township', 'county', 'special_district']),
+  municipalNameSchema,
+  z.string().max(320).refine(verifiedGovBoardPath),
+  z.literal('verified'),
+]);
 const schoolPath5 = z.tuple([
   stateSchema,
   keySchema,
@@ -362,6 +384,7 @@ const specialPath7 = z.tuple([
 const path = z.union([
   municipalPath5,
   municipalPath7,
+  verifiedMunicipalPath,
   schoolPath5,
   schoolPath7,
   specialPath5,
@@ -445,15 +468,29 @@ export function uniqueDirectoryHosts(units: readonly DirectoryUnit[]) {
 }
 
 let paths: ReturnType<typeof directoryIndex> | undefined;
+let verifiedUrls: ReadonlySet<string> | undefined;
 function currentPaths() {
   if (!paths) {
     try {
       paths = directoryIndex(JSON.parse(readFileSync(join(dataDir(), file), 'utf8')));
+      const urls = new Set<string>();
+      for (const entry of paths.values()) {
+        if (entry.length === 6) {
+          urls.add(entry[4]);
+        }
+      }
+      verifiedUrls = urls;
     } catch {
       throw invalid();
     }
   }
   return paths;
+}
+
+/** True when `raw` is a verified official `.gov` municipal board path in `official-body-paths.json`. */
+export function isVerifiedOfficialBodyPath(raw: string): boolean {
+  currentPaths();
+  return verifiedUrls?.has(raw) === true;
 }
 
 export function activeDirectoryEntries(

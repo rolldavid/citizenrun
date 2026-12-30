@@ -197,6 +197,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau: https://www2.census.gov/
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
+- U.S. Geological Survey, The National Map: https://carto.nationalmap.gov/
 - Institute of Museum and Library Services: https://www.imls.gov/
 - Federal Voting Assistance Program, U.S. Department of Defense: https://www.fvap.gov/
 - Texas Comptroller of Public Accounts: https://data.texas.gov/
@@ -220,6 +221,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Kentucky Department for Local Government / Kentucky Association of Counties: https://kaco.org/
 - Oregon Secretary of State: https://data.oregon.gov/
 - U.S. Department of the Interior, Bureau of Indian Affairs: https://services1.arcgis.com/
+- North Carolina State Board of Elections: https://s3.amazonaws.com/
 
 ## Sources
 
@@ -354,6 +356,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 - [Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0](https://opendataworks.org/)
 - [U.S. Department of Housing and Urban Development](https://services.arcgis.com/)
+- [U.S. Geological Survey, The National Map](https://carto.nationalmap.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
 - [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
 - [Texas Comptroller of Public Accounts](https://data.texas.gov/)
@@ -460,6 +463,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [City of Bloomington](https://data.bloomington.in.gov/)
 - [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
+- [U.S. Geological Survey, The National Map](https://carto.nationalmap.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
 - [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
 - [Texas Comptroller of Public Accounts](https://data.texas.gov/)

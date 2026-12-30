@@ -6,7 +6,11 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { normalizePaPrecinctNameForVtdMatch } from '../../pa-precincts.ts';
+import { precinctDistrictKey } from '../../precinct-keys.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:PA';
 const STATE_FIPS = '42';
@@ -18,7 +22,7 @@ export type PaResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const ORDINAL_WORDS: Readonly<Record<string, number>> = {
@@ -89,7 +93,7 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|inspector of election|judge of election|constable)\b|^president$/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|constable)\b|^president$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -493,6 +497,53 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
     },
   },
   {
+    id: 'election-board',
+    test: rx(
+      String.raw`(?:(?<role0>judge of elections?|(?:majority |minority )?inspectors? of elections?)(?: (?<precinct2>.+))?|(?<precinct1>.+?) (?<role1>judge of elections?|(?:majority |minority )?inspectors? of elections?))`,
+    ),
+    resolve: (m, row, parse) => {
+      const roleRaw = m.groups?.['role0'] || m.groups?.['role1'] || '';
+      const isJudge = roleRaw.includes('judge');
+      const rolePhrase = isJudge ? 'judge of elections' : 'inspector of elections';
+      const precinctRaw = (
+        m.groups?.['precinct1'] ||
+        m.groups?.['precinct2'] ||
+        row.district_text ||
+        ''
+      ).trim();
+      if (precinctRaw === '') return null;
+      const wantedPrecinct = normalizePaPrecinctNameForVtdMatch(precinctRaw, {
+        dropMuniKind: true,
+      });
+      if (wantedPrecinct === '') return null;
+
+      const county = paCounty('', row, parse);
+      const isPhila = county === null && countyBase(row.jurisdiction_text ?? '') === 'philadelphia';
+
+      const matches = parse.offices.filter((office) => {
+        if (
+          office.placeholder ||
+          office.officeTypeId !== 'county-clerk' ||
+          !precinctDistrictKey(office.districtKey)
+        ) {
+          return false;
+        }
+        if (county !== null && office.jurisdictionKey !== county.key) return false;
+        if (isPhila && !normaliseOfficeText(office.title).startsWith('philadelphia ')) return false;
+        const idx = office.title.indexOf(', Precinct ');
+        if (idx === -1) return false;
+        const head = normaliseOfficeText(office.title.slice(0, idx));
+        if (!head.endsWith(rolePhrase)) return false;
+        const officePrecinct = normalizePaPrecinctNameForVtdMatch(
+          office.title.slice(idx + ', Precinct '.length),
+          { dropMuniKind: true },
+        );
+        return officePrecinct === wantedPrecinct;
+      });
+      return pickOne(matches, row, parse);
+    },
+  },
+  {
     id: 'county-row-officer',
     test: rx(
       String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>prothonotary (?:and|&) clerk of courts|register of wills (?:and|&) clerk of orphans'? court|board of commissioners|city commissioners?|district attorney|recorder of deeds|register of wills|clerk of courts|commissioners?|prothonotary|controller|treasurer|sheriff|coroner|auditors?)(?: (?:of )?(?<county2>[a-z .'-]+?) county)?`,
@@ -630,19 +681,23 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
           office.officeTypeId === 'city-council',
       );
       if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
-        return pickOne(
-          seats.filter((office) => /at[- ]large$/iu.test(normaliseOfficeText(office.title))),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) =>
+            /at[- ]large$/iu.test(normaliseOfficeText(office.title)),
+          ),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
     },
@@ -690,7 +745,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'PA') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
@@ -699,8 +757,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

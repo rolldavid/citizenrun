@@ -38,12 +38,21 @@ export const SCOPED_PREFIXES: readonly string[] = [
   'docs/',
 ];
 
+/** Generated source-register files updated when data/sources.yaml changes. */
+export const SCOPED_FILES: readonly string[] = [
+  'packages/shared/src/freshness/source-cadences.ts',
+  'packages/shared/src/legal/source-credits.ts',
+  'packages/db/src/bundle/source-hosts.ts',
+  'apps/api/assets/documents/en/credits.md',
+];
+
 const SCOPED_WORKFLOW = /^\.github\/workflows\/pipeline-[^/]+\.ya?ml$/;
 const ROOT_DOCUMENT = /^[^/]+\.md$/;
 
 /** True when a changed path cannot reach the app's build, images or journeys. */
 export function isScopedPath(path: string): boolean {
   return (
+    SCOPED_FILES.includes(path) ||
     SCOPED_PREFIXES.some((prefix) => path.startsWith(prefix)) ||
     SCOPED_WORKFLOW.test(path) ||
     ROOT_DOCUMENT.test(path)

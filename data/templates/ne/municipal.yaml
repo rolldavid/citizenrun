@@ -62,16 +62,19 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
             quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
             citation: Neb. Rev. Stat. 14-216
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
             quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
             citation: Neb. Rev. Stat. 14-216
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
             quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
             citation: Neb. Rev. Stat. 14-216
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -460,6 +463,7 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-313
             quote: 'The mayor of a city of the first class shall have the power to approve or veto any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
             citation: Neb. Rev. Stat. 16-313
+            role: veto
           - power: public-health-programs
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-238
@@ -470,6 +474,7 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-313
             quote: 'The mayor of a city of the first class shall have the power to approve or veto any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
             citation: Neb. Rev. Stat. 16-313
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-310
@@ -646,6 +651,7 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-111
             quote: 'The mayor in any city of the second class shall have power to veto or sign any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
             citation: Neb. Rev. Stat. 17-111
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
@@ -661,6 +667,7 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-111
             quote: 'The mayor in any city of the second class shall have power to veto or sign any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
             citation: Neb. Rev. Stat. 17-111
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-108

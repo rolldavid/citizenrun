@@ -24,6 +24,9 @@ export const STATE_HOLDER_DROP_ALARM_PERCENT = 5;
 /** Minimum absolute per-state drop required before raising a drop warning or alarm. */
 export const STATE_HOLDER_DROP_MIN_COUNT = 10;
 
+/** Minimum directory_out_of_scope count (strictly greater than) before raising a reader alarm. */
+export const DIRECTORY_OUT_OF_SCOPE_ALARM_COUNT = 100;
+
 const MANIFEST_FILE = 'manifest.json';
 
 export const DirectoryFunnelStatusSchema = z.enum([
@@ -70,11 +73,16 @@ export const DirectoryFunnelRowSchema = z.strictObject({
   status: DirectoryFunnelStatusSchema,
   raw_outcome: z.string().min(1).max(40).optional(),
   rows_read: z.int().nonnegative(),
+  holders_read: z.int().nonnegative().optional(),
   rows_matched: z.int().nonnegative(),
   people_seated: z.int().nonnegative(),
   sole_source: z.int().nonnegative(),
   confirmed_source: z.int().nonnegative(),
   loss_reasons: z.partialRecord(DirectoryLossReasonSchema, z.int().positive()),
+  last_good_read_on: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   /**
    * Seated holder counts keyed strictly by public office slug (never person keys or names),
    * used after bundle merge and precinct ramp to compute `people_landed`.
@@ -99,6 +107,7 @@ export type BundleDirectoryFunnelRow = {
   readonly status: DirectoryFunnelStatus;
   readonly raw_outcome?: string;
   readonly rows_read: number;
+  readonly holders_read?: number;
   readonly rows_matched: number;
   readonly people_seated: number;
   readonly sole_source: number;
@@ -106,6 +115,33 @@ export type BundleDirectoryFunnelRow = {
   readonly people_landed: number;
   readonly loss_reasons: Readonly<Partial<Record<DirectoryLossReason, number>>>;
   readonly dropped_in_bundle: Readonly<Partial<Record<DirectoryBundleDropReason, number>>>;
+  readonly last_good_read_on?: string;
+};
+
+/** Alarm category for a directory reader that returned no rows, placed no people, or dropped too many out-of-scope rows. */
+export type DirectoryReaderAlarmKind = 'zero_rows' | 'zero_placement' | 'high_out_of_scope';
+
+/** Structured per-reader alarm emitted after bundle reconciliation (strictly zero PII). */
+export type DirectoryReaderAlarm = {
+  readonly directory: string;
+  readonly state: string;
+  readonly kind: DirectoryReaderAlarmKind;
+  readonly status: DirectoryFunnelStatus;
+  readonly outcome: string;
+  readonly rows_read: number;
+  readonly names_read: number;
+  readonly rows_matched: number;
+  readonly people_seated: number;
+  readonly people_landed: number;
+  readonly main_reason: string | null;
+  readonly last_good_read_on: string | null;
+};
+
+/** Non-blocking manifest check summarizing alarmed directory readers. */
+export type DirectoryReaderAlarmCheck = {
+  readonly name: string;
+  readonly passed: true;
+  readonly detail: string;
 };
 
 /** Per-state unexpected officeholder drop relative to a previous accepted baseline. */
@@ -155,6 +191,8 @@ export type BundleDirectoryFunnelSummary = {
   readonly totals: {
     readonly directories: number;
     readonly zero_row_directories: number;
+    readonly zero_placement_directories: number;
+    readonly alarmed_directories: number;
     readonly failed_directories: number;
     readonly rows_read: number;
     readonly rows_matched: number;
@@ -167,6 +205,7 @@ export type BundleDirectoryFunnelSummary = {
   readonly currentHoldersByState: Readonly<Record<string, number>>;
   readonly stateDrops: readonly StateHolderDrop[];
   readonly stateDropAlarms: readonly StateHolderDrop[];
+  readonly readerAlarms: readonly DirectoryReaderAlarm[];
   readonly baselineVersion: string | null;
   readonly comparisonUnavailableReason: PreviousStateHolderUnavailableReason | null;
 };
@@ -174,6 +213,7 @@ export type BundleDirectoryFunnelSummary = {
 export type DirectoryPlacementTelemetryInput = {
   readonly directory: string;
   readonly rows: number;
+  readonly holders?: number;
   readonly placed: number;
   readonly dropReasons: Readonly<Partial<Record<string, number>>>;
 };
@@ -192,6 +232,10 @@ export type BuildStateDirectoryFunnelInput = {
   readonly schemaUnkept?: ReadonlyMap<string, number>;
   /** Stored kept row counts per directory (used when a directory was cached rather than freshly read). */
   readonly storedRowsByDirectory: ReadonlyMap<string, number>;
+  /** Optional named-people counts per directory (when distinct from total rows read). */
+  readonly holdersReadByDirectory?: ReadonlyMap<string, number>;
+  /** Optional ISO date (YYYY-MM-DD) of the last good read per directory. */
+  readonly lastGoodReadOnByDirectory?: ReadonlyMap<string, string>;
   /** Directories explicitly skipped because they are idle, gated, or outside rotation/cadence. */
   readonly notDueDirectories?: ReadonlySet<string>;
   /** Per-directory placement telemetry from `placeDirectoryRows` (and any saved-report placement). */
@@ -318,6 +362,16 @@ export function buildStateDirectoryFunnel(
     const peopleSeated = merge?.peopleSeated ?? 0;
     const soleSource = merge?.soleSource ?? 0;
     const confirmedSource = merge?.confirmedSource ?? 0;
+    const explicitHoldersRead = input.holdersReadByDirectory?.get(directory);
+    const telemetryEntries = telemetryByDir.get(directory) ?? [];
+    const telemetryHolders =
+      explicitHoldersRead === undefined &&
+      telemetryEntries.length > 0 &&
+      telemetryEntries.every((entry) => entry.holders !== undefined)
+        ? telemetryEntries.reduce((sum, entry) => sum + (entry.holders ?? 0), 0)
+        : undefined;
+    const holdersRead = explicitHoldersRead ?? telemetryHolders;
+    const lastGoodReadOn = input.lastGoodReadOnByDirectory?.get(directory);
     const seatedByOffice =
       merge !== undefined && Object.keys(merge.seatedByOffice).length > 0
         ? sortedPositiveRecord(merge.seatedByOffice)
@@ -330,11 +384,15 @@ export function buildStateDirectoryFunnel(
         status,
         ...(rawOutcome !== undefined && rawOutcome !== '' ? { raw_outcome: rawOutcome } : {}),
         rows_read: rowsRead,
+        ...(holdersRead !== undefined ? { holders_read: holdersRead } : {}),
         rows_matched: rowsMatched,
         people_seated: peopleSeated,
         sole_source: soleSource,
         confirmed_source: confirmedSource,
         loss_reasons: sortedPositiveRecord(lossReasons),
+        ...(lastGoodReadOn !== undefined && lastGoodReadOn !== ''
+          ? { last_good_read_on: lastGoodReadOn }
+          : {}),
         ...(seatedByOffice !== undefined ? { seated_by_office: seatedByOffice } : {}),
       }),
     );
@@ -403,6 +461,7 @@ export function reconcileBundleDirectoryFunnel(input: {
         status: row.status,
         ...(row.raw_outcome !== undefined ? { raw_outcome: row.raw_outcome } : {}),
         rows_read: row.rows_read,
+        ...(row.holders_read !== undefined ? { holders_read: row.holders_read } : {}),
         rows_matched: row.rows_matched,
         people_seated: row.people_seated,
         sole_source: row.sole_source,
@@ -410,6 +469,9 @@ export function reconcileBundleDirectoryFunnel(input: {
         people_landed: peopleLanded,
         loss_reasons: sortedPositiveRecord(row.loss_reasons),
         dropped_in_bundle: sortedPositiveRecord(droppedInBundle),
+        ...(row.last_good_read_on !== undefined
+          ? { last_good_read_on: row.last_good_read_on }
+          : {}),
       };
     });
 }
@@ -621,6 +683,133 @@ export function stateHolderDropAlarmChecks(
   }));
 }
 
+function dominantDirectoryReason(row: BundleDirectoryFunnelRow): string | null {
+  let bestReason: string | null = null;
+  let bestCount = 0;
+  for (const [reason, count] of [
+    ...Object.entries(row.loss_reasons),
+    ...Object.entries(row.dropped_in_bundle),
+  ]) {
+    if (count <= 0) continue;
+    if (
+      count > bestCount ||
+      (count === bestCount && bestReason !== null && byteOrder(reason, bestReason) < 0)
+    ) {
+      bestReason = reason;
+      bestCount = count;
+    }
+  }
+  if (bestReason !== null) return bestReason;
+  if (row.status === 'failed') return row.raw_outcome ?? 'failed';
+  if (row.rows_read === 0) return 'zero_rows';
+  return null;
+}
+
+/**
+ * Detects active directory readers that returned 0 rows, returned named people but placed 0 of
+ * them in the bundle, or dropped more than `outOfScopeAlarmCount` (default 100) rows as
+ * `directory_out_of_scope`. Intentionally gated, dormant, or unrun readers (`not_due`, `skipped`,
+ * or listed in `dormantDirectories`) and evidence-only readers with `holders_read === 0` are
+ * excluded so they never fire spurious alarms.
+ */
+export function detectDirectoryReaderAlarms(
+  rows: readonly BundleDirectoryFunnelRow[],
+  opts: {
+    readonly dormantDirectories?: ReadonlySet<string>;
+    readonly outOfScopeAlarmCount?: number;
+  } = {},
+): readonly DirectoryReaderAlarm[] {
+  const outOfScopeLimit = opts.outOfScopeAlarmCount ?? DIRECTORY_OUT_OF_SCOPE_ALARM_COUNT;
+  const alarms: DirectoryReaderAlarm[] = [];
+  for (const row of rows) {
+    if (row.status === 'not_due' || row.status === 'skipped') continue;
+    if (opts.dormantDirectories?.has(row.directory) === true) continue;
+
+    const namesRead = row.holders_read ?? row.rows_read;
+    const outOfScope = row.loss_reasons.directory_out_of_scope ?? 0;
+
+    let kind: DirectoryReaderAlarmKind | null = null;
+    if (row.rows_read === 0) {
+      kind = 'zero_rows';
+    } else if (namesRead > 0 && row.people_landed === 0) {
+      kind = 'zero_placement';
+    } else if (outOfScope > outOfScopeLimit) {
+      kind = 'high_out_of_scope';
+    }
+    if (kind === null) continue;
+
+    alarms.push({
+      directory: row.directory,
+      state: row.state,
+      kind,
+      status: row.status,
+      outcome: row.raw_outcome ?? row.status,
+      rows_read: row.rows_read,
+      names_read: namesRead,
+      rows_matched: row.rows_matched,
+      people_seated: row.people_seated,
+      people_landed: row.people_landed,
+      main_reason:
+        kind === 'high_out_of_scope' ? 'directory_out_of_scope' : dominantDirectoryReason(row),
+      last_good_read_on: row.last_good_read_on ?? null,
+    });
+  }
+  return alarms.sort((a, b) => byteOrder(a.state, b.state) || byteOrder(a.directory, b.directory));
+}
+
+/** Formats one concise, zero-PII summary line for a directory reader alarm. */
+export function formatDirectoryReaderAlarmLine(alarm: DirectoryReaderAlarm): string {
+  return [
+    alarm.state,
+    alarm.directory,
+    alarm.kind,
+    `outcome=${alarm.outcome}`,
+    `rows=${String(alarm.rows_read)}`,
+    `names=${String(alarm.names_read)}`,
+    `placed=${String(alarm.people_landed)}`,
+    `reason=${alarm.main_reason ?? 'none'}`,
+    `last_good=${alarm.last_good_read_on ?? 'never'}`,
+  ].join(' ');
+}
+
+/**
+ * Builds a single non-blocking manifest check summarizing zero-row, zero-placement, and
+ * high-out-of-scope directory reader alarms. Returns an empty array when no reader is alarmed.
+ */
+export function directoryReaderAlarmChecks(
+  summary: Pick<BundleDirectoryFunnelSummary, 'readerAlarms'>,
+): readonly DirectoryReaderAlarmCheck[] {
+  if (summary.readerAlarms.length === 0) return [];
+  let zeroRows = 0;
+  let zeroPlacement = 0;
+  let highOutOfScope = 0;
+  for (const alarm of summary.readerAlarms) {
+    if (alarm.kind === 'zero_rows') zeroRows += 1;
+    else if (alarm.kind === 'zero_placement') zeroPlacement += 1;
+    else highOutOfScope += 1;
+  }
+  const readers = summary.readerAlarms.map(
+    (alarm) => `${alarm.state}:${alarm.directory}(${alarm.kind})`,
+  );
+  const detail = [
+    'warning',
+    `total=${String(summary.readerAlarms.length)}`,
+    `zero_rows=${String(zeroRows)}`,
+    `zero_placement=${String(zeroPlacement)}`,
+    `high_out_of_scope=${String(highOutOfScope)}`,
+    `readers=${readers.join(',')}`,
+  ]
+    .join(' ')
+    .slice(0, 2000);
+  return [
+    {
+      name: 'directory_reader_alarms',
+      passed: true as const,
+      detail,
+    },
+  ];
+}
+
 export type BundleStateFunnelInput = {
   readonly state: string;
   readonly offices: readonly Pick<BOffice, 'source_key'>[];
@@ -641,6 +830,8 @@ export function summarizeBundleDirectoryFunnel(input: {
   readonly termEndedDroppedByState?:
     ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly dormantDirectories?: ReadonlySet<string>;
+  readonly outOfScopeAlarmCount?: number;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
   readonly alarmDropPercent?: number;
@@ -673,6 +864,7 @@ export function summarizeBundleDirectoryFunnel(input: {
   }
 
   let zeroRowDirectories = 0;
+  let zeroPlacementDirectories = 0;
   let failedDirectories = 0;
   let rowsRead = 0;
   let rowsMatched = 0;
@@ -684,6 +876,16 @@ export function summarizeBundleDirectoryFunnel(input: {
 
   for (const row of reconciled) {
     if (row.rows_read === 0) zeroRowDirectories += 1;
+    const namesRead = row.holders_read ?? row.rows_read;
+    if (
+      row.status !== 'not_due' &&
+      row.status !== 'skipped' &&
+      row.rows_read > 0 &&
+      namesRead > 0 &&
+      row.people_landed === 0
+    ) {
+      zeroPlacementDirectories += 1;
+    }
     if (row.status === 'failed') failedDirectories += 1;
     rowsRead += row.rows_read;
     rowsMatched += row.rows_matched;
@@ -695,6 +897,15 @@ export function summarizeBundleDirectoryFunnel(input: {
       droppedInBundle += count;
     }
   }
+
+  const readerAlarms = detectDirectoryReaderAlarms(reconciled, {
+    ...(input.dormantDirectories !== undefined
+      ? { dormantDirectories: input.dormantDirectories }
+      : {}),
+    ...(input.outOfScopeAlarmCount !== undefined
+      ? { outOfScopeAlarmCount: input.outOfScopeAlarmCount }
+      : {}),
+  });
 
   let previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null = null;
   let baselineVersion: string | null = null;
@@ -748,6 +959,8 @@ export function summarizeBundleDirectoryFunnel(input: {
     totals: {
       directories: reconciled.length,
       zero_row_directories: zeroRowDirectories,
+      zero_placement_directories: zeroPlacementDirectories,
+      alarmed_directories: readerAlarms.length,
       failed_directories: failedDirectories,
       rows_read: rowsRead,
       rows_matched: rowsMatched,
@@ -760,6 +973,7 @@ export function summarizeBundleDirectoryFunnel(input: {
     currentHoldersByState,
     stateDrops,
     stateDropAlarms,
+    readerAlarms,
     baselineVersion,
     comparisonUnavailableReason,
   };
@@ -774,6 +988,24 @@ export function emitBundleDirectoryFunnelLogs(
     log.info('bundle.directory_funnel', {
       totals: summary.totals,
       directories: summary.directories,
+      ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
+    });
+  }
+  for (const alarm of summary.readerAlarms) {
+    log.warn('bundle.directory_reader_alarm', {
+      reader: alarm.directory,
+      state: alarm.state,
+      kind: alarm.kind,
+      status: alarm.status,
+      outcome: alarm.outcome,
+      rows_read: alarm.rows_read,
+      names_read: alarm.names_read,
+      rows_matched: alarm.rows_matched,
+      people_seated: alarm.people_seated,
+      people_landed: alarm.people_landed,
+      main_reason: alarm.main_reason,
+      last_good_read_on: alarm.last_good_read_on,
+      summary: formatDirectoryReaderAlarmLine(alarm),
       ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
     });
   }

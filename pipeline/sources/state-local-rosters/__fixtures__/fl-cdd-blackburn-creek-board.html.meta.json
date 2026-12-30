@@ -1,0 +1,10 @@
+{
+  "url": "https://blackburncreekcdd.com/governing-board/",
+  "fetchedAt": "2026-12-27T11:00:00.000Z",
+  "sha256": "e45ba7107d8ec35d806c26c11dfd23fa4fec306524db2bcb44dc9ce2e693962f",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "ca68b8c849630501067ceb9e7fb3fd7573bb9c5b1e7f5c57ead54b9ee2d1a138",
+  "transformations": [
+    "Redacted email addresses, phone numbers, and street addresses from the live Blackburn Creek CDD governing board page and normalized CRLF to LF."
+  ]
+}

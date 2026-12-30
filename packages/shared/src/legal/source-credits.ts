@@ -184,6 +184,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0', url: 'https://opendataworks.org/' },
   { name: 'U.S. Department of Housing and Urban Development', url: 'https://services.arcgis.com/' },
+  { name: 'U.S. Geological Survey, The National Map', url: 'https://carto.nationalmap.gov/' },
   { name: 'Institute of Museum and Library Services', url: 'https://www.imls.gov/' },
   { name: 'Federal Voting Assistance Program, U.S. Department of Defense', url: 'https://www.fvap.gov/' },
   { name: 'Texas Comptroller of Public Accounts', url: 'https://data.texas.gov/' },
@@ -207,4 +208,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Kentucky Department for Local Government / Kentucky Association of Counties', url: 'https://kaco.org/' },
   { name: 'Oregon Secretary of State', url: 'https://data.oregon.gov/' },
   { name: 'U.S. Department of the Interior, Bureau of Indian Affairs', url: 'https://services1.arcgis.com/' },
+  { name: 'North Carolina State Board of Elections', url: 'https://s3.amazonaws.com/' },
 ] as const;

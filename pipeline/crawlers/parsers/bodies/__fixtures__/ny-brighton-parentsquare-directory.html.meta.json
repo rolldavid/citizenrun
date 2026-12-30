@@ -1,0 +1,11 @@
+{
+  "url": "https://www.bcsd.org/84795_2",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "e060fc5bb3059fe0269b228c0a57a2928f9df41db586d8f89edd37f0f43b592d",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "b722dd73e5f5fcd294b9c13ded2fb146629a73f783ccb325b67f8bff51f20cff",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and forms.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

@@ -598,6 +598,9 @@ describe('the registered sources', () => {
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-greene-results',
+      'ny-oswego-results',
+      'ny-schoharie-results',
+      'ny-seneca-results',
       'ny-dutchess-results',
       'ny-westchester-canvass',
       'enhanced-voting',
@@ -623,6 +626,7 @@ describe('the registered sources', () => {
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
           s.id === 'sc-results' ||
+          s.id === 'tx-may-2026-districts' ||
           s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
           s.id === 'wv-sos-results' ||

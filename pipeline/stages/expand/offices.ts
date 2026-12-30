@@ -2,7 +2,7 @@
 // titles, cited facts with their proof, pay, powers, the placeholder office of a `placeholder: true`
 // entry, and the placeholder of a unit the template cannot place (D-321), decided per unit.
 import { kebab } from '@citizenrun/shared';
-import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
+import type { BDistrict, BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { nyTownOfficeOverride } from '@citizenrun/rules/states/ny/town-laws';
@@ -20,6 +20,7 @@ import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
+import type { MunicipalPartisanEntry } from '../../lib/municipal-partisan.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
@@ -42,6 +43,12 @@ import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
+import {
+  ELECTION_BOARD_OFFICE_TYPE,
+  precinctTitle,
+  unitPrecinctTargets,
+  vtdName20,
+} from './precincts.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -65,6 +72,8 @@ export type DraftOffice = {
   readonly payYears?: readonly OfficePayYear[];
   /** The pay join's counters of this office (PAY_COUNTS). */
   readonly payCounts?: Readonly<Record<string, number>>;
+  /** Precinct ramp form marker (`precinct` or `county`), when the entry expands per precinct. */
+  readonly ramp?: 'precinct' | 'county';
 };
 
 /** A `parent_fallback:<jurisdiction key>:<kebab label>` district a by-district office stands on. */
@@ -121,6 +130,13 @@ export type OfficeContext = {
   readonly unionPopulations: ReadonlyMap<string, number | null>;
   /** The state's `s03-pay` rows (PIPE-pay); absent: none. */
   readonly pay?: PayInputs;
+  /** Optional verified per-place municipal ballot partisan entries for this state, keyed by unit_key. */
+  readonly municipalPartisan?: ReadonlyMap<string, MunicipalPartisanEntry>;
+  /**
+   * Precinct districts (`precinct:<ST>:<COUNTY>:` or `tiger:vtd:`) for expanding `per_precinct`
+   * government-type election-board entries; absent: none.
+   */
+  readonly unitPrecincts?: readonly BDistrict[];
 };
 
 export type EntryOffices = {
@@ -469,7 +485,8 @@ function powerRows(
   const rows: DraftPowerRow[] = [];
   const district = districtPowerScope(ctx.state, entry, target);
   if (district === false) return [];
-  if (entry.powers.length > 0) {
+  const unquoted = entry.unquoted_powers ?? [];
+  if (entry.powers.length > 0 || unquoted.length > 0) {
     entry.powers.forEach((power, j) => {
       if (seen.has(power.power)) {
         return;
@@ -490,6 +507,20 @@ function powerRows(
         checked_at: ctx.out.grounded[at]?.checked_at ?? null,
       });
     });
+    for (const power of unquoted) {
+      if (seen.has(power.power)) {
+        continue;
+      }
+      seen.add(power.power);
+      rows.push({
+        power_id: power.power,
+        relevance: power.relevance,
+        quote: null,
+        source_url: null,
+        confidence: 'low',
+        checked_at: null,
+      });
+    }
     return rows;
   }
   // The national defaults, at low with no proof (D-319).
@@ -504,6 +535,40 @@ function powerRows(
     });
   }
   return rows;
+}
+
+function resolvePartisan(
+  ctx: OfficeContext,
+  entry: OfficeEntry,
+  path: string,
+  jurisdictionKey: string,
+  jurisdictionKind: OfficeRefRow['jurisdiction_kind'],
+): { readonly value: boolean | null; readonly meta: FieldMetaRow | null } {
+  const allowLocalOverride =
+    (jurisdictionKind === 'city' || jurisdictionKind === 'township') &&
+    (entry.partisan === null || entry.partisan.default === true);
+  if (allowLocalOverride) {
+    const local = ctx.municipalPartisan?.get(jurisdictionKey);
+    if (local !== undefined) {
+      return {
+        value: local.partisan,
+        meta: {
+          source_url: local.source_url,
+          quote: local.quote,
+          rule_citation: local.citation,
+          confidence: local.confidence,
+          checked_at: ctx.now.toISOString(),
+        },
+      };
+    }
+  }
+  if (entry.partisan === null) {
+    return { value: null, meta: null };
+  }
+  return {
+    value: entry.partisan.value,
+    meta: citedMeta(ctx.out, `${path}.partisan`, entry.partisan),
+  };
 }
 
 function isGrounded(ctx: OfficeContext, path: string): boolean {
@@ -533,7 +598,16 @@ export function entryOffices(
   cite('body_size', entry.body_size);
   cite('term_years', entry.term_years);
   cite('term_limit_terms', entry.term_limit_terms);
-  cite('partisan', entry.partisan);
+  const resolvedPartisan = resolvePartisan(
+    ctx,
+    entry,
+    path,
+    target.jurisdictionKey,
+    target.jurisdictionKind,
+  );
+  if (resolvedPartisan.meta !== null) {
+    facts['partisan'] = resolvedPartisan.meta;
+  }
   cite('benefits', entry.benefits);
   if (entry.selection !== undefined) {
     cite('selection', entry.selection, 'party_selection');
@@ -623,7 +697,7 @@ export function entryOffices(
         entry.selection === undefined
           ? (target.party?.selection ?? null)
           : (entry.selection?.value ?? null),
-      partisan: entry.partisan?.value ?? null,
+      partisan: resolvedPartisan.value,
       schedule: entry.schedule,
       track_set: entry.track_set,
       stagger,
@@ -924,11 +998,12 @@ export function placeholderEntryOffice(
   ctx: OfficeContext,
 ): DraftOffice {
   const identity = officeIdentity(unit.key, entry.key, unit.ownDistrictKey);
-  const partisan = entry.partisan?.value ?? null;
+  const resolvedPartisan = resolvePartisan(ctx, entry, path, unit.key, unit.kind);
+  const partisan = resolvedPartisan.value;
   const termYears = entry.term_years?.value ?? null;
   const fieldMeta: Record<string, FieldMetaRow> = {};
-  if (entry.partisan !== null) {
-    fieldMeta['partisan'] = citedMeta(ctx.out, `${path}.partisan`, entry.partisan);
+  if (resolvedPartisan.meta !== null) {
+    fieldMeta['partisan'] = resolvedPartisan.meta;
   }
   if (entry.term_years !== null) {
     fieldMeta['term_years'] = citedMeta(ctx.out, `${path}.term_years`, entry.term_years);
@@ -974,6 +1049,7 @@ export function placeholderEntryOffice(
       stagger: [],
       stagger_group: null,
       seats: 1,
+      seat_count_known: false,
       body_size: null,
       term_years: termYears,
       pay_annual_cents: null,
@@ -1087,6 +1163,48 @@ export function unitOffices(
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
+    if (
+      entry.per_precinct !== undefined &&
+      entry.office_type === ELECTION_BOARD_OFFICE_TYPE &&
+      (entry.per_precinct === true ||
+        patternMatches(
+          entry.per_precinct.name_pattern,
+          unit.name,
+          `${path}.per_precinct.name_pattern`,
+        ))
+    ) {
+      if (
+        unit.countyGeoid !== null &&
+        ctx.unitPrecincts !== undefined &&
+        ctx.unitPrecincts.length > 0
+      ) {
+        const precinctPairs = unitPrecinctTargets({
+          state: ctx.state,
+          county: unit.countyGeoid,
+          unit,
+          districts: ctx.unitPrecincts,
+        });
+        for (const { district, target: precinctTarget } of precinctPairs) {
+          const made = entryOffices(template, entry, path, precinctTarget, ctx, {
+            atLargeOnly: true,
+          });
+          const label = vtdName20(district.name);
+          for (const draft of made.drafts) {
+            drafts.push({
+              ...draft,
+              office: {
+                ...draft.office,
+                title: precinctTitle(draft.office.title, label),
+              },
+              ramp: 'precinct',
+            });
+          }
+          fallbacks.push(...made.fallbacks);
+          staggerUnmapped += made.staggerUnmapped;
+        }
+      }
+      continue;
+    }
     if (entry.placeholder === true) {
       // Given only when no other entry of the type (or named special-district board) applies to the unit.
       // A targeted placeholder (with applies_to) wins over a catch-all placeholder (applies_to: null).

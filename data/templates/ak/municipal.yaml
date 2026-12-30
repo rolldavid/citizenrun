@@ -393,11 +393,13 @@ government_types:
             source_url: 'https://www.ketchikan.gov/media/CMO/Ketchikan%20CHARTER%20January%202025.pdf'
             quote: 'The mayor shall have the power to veto ordinances and resolutions passed by the council;'
             citation: 'Ketchikan City Charter § 2-13'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://www.ketchikan.gov/media/CMO/Ketchikan%20CHARTER%20January%202025.pdf'
             quote: 'The mayor shall have the power to veto ordinances and resolutions passed by the council;'
             citation: 'Ketchikan City Charter § 2-13'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -1216,6 +1218,41 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
             quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
             citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # Advisory community councils in the Municipality of Anchorage (no taxing or governing power).
+      - key: 'anchorage-community-council-advisory'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: 'Anchorage Community Council Officer (Advisory)'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26; Fairbanks North Star Borough Election Information'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
         job_restrictions: []
         district: null
         wikidata_position: null

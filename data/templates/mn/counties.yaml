@@ -494,6 +494,55 @@ government_types:
           name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:106723
+            - census:106725
+            - census:106729
+            - census:106731
+            - census:106732
+            - census:106735
+            - census:106737
+            - census:106740
+            - census:128636
+            - census:128638
+            - census:128640
+            - census:128641
+            - census:128642
+            - census:167348
+            - census:167351
+            - census:167352
+            - census:167353
+            - census:167355
+            - census:167357
+            - census:167362
+            - census:167363
+            - census:167364
+            - census:167366
+            - census:167369
+            - census:167370
+            - census:167372
+            - census:167373
+            - census:167374
+            - census:167375
+            - census:167376
+            - census:167377
+            - census:167378
+            - census:167380
+            - census:167382
+            - census:167384
+            - census:167385
+            - census:184128
+            - census:184132
+            - census:184136
+            - census:184141
+            - census:190529
+            - census:204731
+            - census:204732
+            - census:204735
+            - census:208442
+            - census:208444
+            - census:208446
+            - census:208447
         title: '{jurisdiction} Auditor'
         seats:
           arrangement: 'at_large'
@@ -579,6 +628,54 @@ government_types:
           name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:106723
+            - census:106725
+            - census:106729
+            - census:106731
+            - census:106732
+            - census:106735
+            - census:106737
+            - census:106740
+            - census:128636
+            - census:128638
+            - census:128640
+            - census:128641
+            - census:128642
+            - census:167348
+            - census:167351
+            - census:167352
+            - census:167353
+            - census:167355
+            - census:167357
+            - census:167362
+            - census:167363
+            - census:167364
+            - census:167366
+            - census:167369
+            - census:167370
+            - census:167372
+            - census:167373
+            - census:167374
+            - census:167375
+            - census:167377
+            - census:167378
+            - census:167380
+            - census:167382
+            - census:167384
+            - census:167385
+            - census:184128
+            - census:184132
+            - census:184136
+            - census:184141
+            - census:190529
+            - census:204731
+            - census:204732
+            - census:204735
+            - census:208442
+            - census:208444
+            - census:208446
+            - census:208447
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: 'at_large'
@@ -664,6 +761,60 @@ government_types:
           name_pattern: '^(?!(Hennepin County|Ramsey County)$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:106723
+            - census:106725
+            - census:106729
+            - census:106731
+            - census:106732
+            - census:106735
+            - census:106737
+            - census:106740
+            - census:128636
+            - census:128638
+            - census:128639
+            - census:128641
+            - census:128642
+            - census:128644
+            - census:167348
+            - census:167349
+            - census:167350
+            - census:167351
+            - census:167352
+            - census:167353
+            - census:167355
+            - census:167357
+            - census:167360
+            - census:167362
+            - census:167363
+            - census:167366
+            - census:167367
+            - census:167370
+            - census:167372
+            - census:167373
+            - census:167374
+            - census:167375
+            - census:167376
+            - census:167377
+            - census:167378
+            - census:167380
+            - census:167382
+            - census:167384
+            - census:167385
+            - census:184128
+            - census:184129
+            - census:184132
+            - census:184136
+            - census:190529
+            - census:190530
+            - census:193539
+            - census:193543
+            - census:204731
+            - census:204732
+            - census:204734
+            - census:204735
+            - census:208444
+            - census:208446
         title: '{jurisdiction} Recorder'
         seats:
           arrangement: 'at_large'

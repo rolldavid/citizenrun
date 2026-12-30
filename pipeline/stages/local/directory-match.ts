@@ -69,7 +69,7 @@ import { CONSOLIDATED_STATE_ALIASES } from '../../lib/consolidated-aliases.ts';
 export { CONSOLIDATED_STATE_ALIASES } from '../../lib/consolidated-aliases.ts';
 
 const PARTY_UNIT_CUE =
-  /^(.+?)\s+(democratic|republican|libertarian|green|conservative|working\s+families)\s+(?:party(?:\s+(?:state\s+)?(?:central|executive)\s+committee)?|(?:state\s+(?:central|executive)|central|executive|county|town|ward|city|municipal|state)\s+committee|committee)$/iu;
+  /^(.+?)\s+(democratic|republican|libertarian|green|conservative|working\s+families)\s+(?:party(?:\s+(?:state\s+)?(?:central|executive)\s+committee)?|(?:state\s+(?:central|executive)|senatorial(?:\s+(?:district|executive))?|central|executive|county|town|ward|city|municipal|state)\s+committee|committee)$/iu;
 
 const EXPLICIT_CITY_CUE =
   /^(?:the\s+)?city\s+of\s+|\((?:independent\s+)?city\)$|\bindependent\s+city$|\bcity$/iu;
@@ -472,17 +472,22 @@ function parsePartyUnitName(name: string): {
 } | null {
   const match = PARTY_UNIT_CUE.exec(name.trim());
   if (match?.[1] === undefined || match[2] === undefined) return null;
-  const locality = match[1].trim();
+  const locality = match[1]
+    .trim()
+    .replace(/(?:\s*\(\s*city(?:\s+committee)?\s*\)|\s+city\s+committee)$/iu, '')
+    .trim();
   const party = match[2].toLowerCase().replace(/\s+/gu, ' ');
   const exactLocality = normalizePartyLocality(locality);
   if (exactLocality === '') return null;
   return { locality, party, exactKey: `${exactLocality}|${party}` };
 }
 
-function extractWardNumberFromSeat(seat: string | null | undefined): string | null {
+function extractWardLabelFromSeat(seat: string | null | undefined): string | null {
   if (seat === null || seat === undefined) return null;
-  const m = /\bward\s+0*(\d+)\b/iu.exec(seat);
-  return m?.[1] ?? null;
+  const numeric = /\bward\s+0*(\d+)\b/iu.exec(seat);
+  if (numeric?.[1] !== undefined) return numeric[1];
+  const lettered = /\bward\s+([a-z])(?=$|[\s,);—–-])/iu.exec(seat);
+  return lettered?.[1] !== undefined ? lettered[1].toUpperCase() : null;
 }
 
 function matchPartyLocalityKey(
@@ -542,24 +547,76 @@ function matchPartyLocalityKey(
   return null;
 }
 
+function extractSenateDistrictNumber(text: string | null | undefined): string | null {
+  if (text === null || text === undefined) return null;
+  const m = /\b(?:senate\s+|senatorial\s+)?district\s+(?:no\.?\s*)?0*(\d{1,2})\b/iu.exec(text);
+  return m?.[1] ?? null;
+}
+
 function matchPartyUnit(
   rowName: string,
   units: readonly DirectoryUnitRef[],
   seat?: string | null,
+  officeTitle?: string | null,
 ): string | null {
   const target = parsePartyUnitName(rowName);
   if (target === null) return null;
   const partyUnits = units.filter((unit) => unit.kind === 'party');
   if (partyUnits.length === 0) return null;
 
-  // When a municipal committee row names a specific ward in its seat field (e.g. unit "Boston
-  // Democratic Committee", seat "Boston — Ward 1"), resolve strictly to that ward's dedicated
-  // party committee unit. When no dedicated ward unit exists (e.g. Fall River, Brockton), leave
-  // the ward row unplaced rather than routing it onto the single city committee.
-  const seatWard = extractWardNumberFromSeat(seat);
-  const localityHasWard = /\bward\s+\d+\b/iu.test(target.exactKey);
-  const seatHasWard = seatWard !== null || /\bward\s+[a-z0-9-]+\b/iu.test(seat ?? '');
+  // Standalone State Senate district party committee routing (e.g. RI Senatorial District
+  // Committee or WV Senatorial Executive Committee rows whose unit names the state party).
+  if (
+    officeTitle !== null &&
+    officeTitle !== undefined &&
+    /\bsenatorial\s+(?:district\s+)?(?:executive\s+)?committee\b/iu.test(officeTitle)
+  ) {
+    const distNum =
+      extractSenateDistrictNumber(officeTitle) ?? extractSenateDistrictNumber(seat ?? null);
+    if (distNum !== null) {
+      const slduMatches = partyUnits.filter((unit) => {
+        if (!/^party:[A-Z]{2}:sldu:/u.test(unit.source_key)) return false;
+        const parsed = parsePartyUnitName(unit.name);
+        if (parsed === null || parsed.party !== target.party) return false;
+        return new RegExp(`\\bstate\\s+senate\\s+district\\s+${distNum}$`, 'iu').test(
+          parsed.locality,
+        );
+      });
+      if (slduMatches.length === 1 && slduMatches[0] !== undefined) {
+        return slduMatches[0].source_key;
+      }
+    }
+  }
+
+  // County-scoped municipal party chair routing (e.g. Hunterdon County Democratic Party rows with
+  // officeTitle "Municipal Chair, Flemington" -> dedicated municipal party committee unit when present).
   const isCountyParty = EXPLICIT_COUNTY_CUE.test(target.locality);
+  if (isCountyParty && officeTitle !== null && officeTitle !== undefined) {
+    const muniChairMatch =
+      /^municipal\s+(?:vice\s+|co-?)?chair(?:man|woman|person)?\s*,\s*(.+)$/iu.exec(
+        officeTitle.trim(),
+      );
+    const muniName = muniChairMatch?.[1]?.trim();
+    if (muniName !== undefined && muniName !== '') {
+      const muniUnits = partyUnits.filter((unit) =>
+        /^party:[A-Z]{2}:(?:muni|town):/u.test(unit.source_key),
+      );
+      if (muniUnits.length > 0) {
+        const muniExact = `${normalizePartyLocality(muniName)}|${target.party}`;
+        const muniHit = matchPartyLocalityKey(muniExact, muniName, target.party, muniUnits);
+        if (muniHit !== null) return muniHit;
+      }
+    }
+  }
+
+  // When a municipal committee row names a specific ward in its seat field (e.g. unit "Boston
+  // Democratic Committee", seat "Boston — Ward 1", or "Lawrence — Ward A"), resolve strictly to
+  // that ward's dedicated party committee unit. When no dedicated ward unit exists (e.g. a
+  // non-warded city or out-of-range ward), leave the ward row unplaced rather than routing it onto
+  // the city committee.
+  const seatWard = extractWardLabelFromSeat(seat);
+  const localityHasWard = /\bward\s+(?:\d+|[a-z])(?=$|[\s|])/iu.test(target.exactKey);
+  const seatHasWard = seatWard !== null || /\bward\s+[a-z0-9-]+\b/iu.test(seat ?? '');
   if (seatHasWard && !localityHasWard && !isCountyParty) {
     if (seatWard !== null) {
       const wardLocality = `${target.locality} Ward ${seatWard}`;
@@ -725,6 +782,7 @@ function filterUnitsByCounty(
 }
 
 type DirectoryUnitRow = Pick<DirectoryHolder, 'unit_name' | 'unit_kind'> & {
+  readonly unit_key?: string | null | undefined;
   readonly unit_county?: string | null | undefined;
   readonly county?: string | null | undefined;
   readonly office_title?: string | null | undefined;
@@ -1156,6 +1214,12 @@ export function matchDirectoryUnit(
   row: DirectoryUnitRow,
   units: readonly DirectoryUnitRef[],
 ): string | null {
+  const explicitKey = row.unit_key?.trim() ?? '';
+  if (explicitKey !== '') {
+    const exactByKey = units.find((unit) => unit.source_key === explicitKey);
+    if (exactByKey !== undefined) return exactByKey.source_key;
+  }
+
   const direct = matchUnitDirect(row, units);
   if (direct !== null) return direct;
 
@@ -1170,7 +1234,7 @@ export function matchDirectoryUnit(
 /** The unique unit of the row's name and kind, inside the row's county when it prints one. */
 function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef[]): string | null {
   if (row.unit_kind === null && PARTY_UNIT_CUE.test(row.unit_name.trim())) {
-    return matchPartyUnit(row.unit_name, units, row.seat);
+    return matchPartyUnit(row.unit_name, units, row.seat, row.office_title);
   }
   const trimmedName = row.unit_name.trim();
   const hasCountyCue = EXPLICIT_COUNTY_CUE.test(trimmedName);
@@ -3563,11 +3627,17 @@ function isPartyChairOfficeTitle(officeTitle: string): boolean {
   return PARTY_CHAIR_WORD.test(officeTitle) && !/\bvice[-\s]?chair/iu.test(officeTitle);
 }
 
-const PARTY_STATE_COMMITTEE_TITLE = /\bstate\s+(?:central\s+|executive\s+)?committee/iu;
+const PARTY_STATE_COMMITTEE_TITLE =
+  /\b(?:state\s+(?:central\s+|executive\s+|democratic\s+executive\s+|republican\s+executive\s+)?committee|party\s+state\s+committee)\b/iu;
+const PARTY_LEGISLATIVE_DISTRICT_COMMITTEE_TITLE =
+  /\b(?:(?:senatorial|representative|delegate|congressional)\s+(?:district\s+)?(?:executive\s+)?committee|assembly\s+district\s+delegate|executive\s+board\s+member)\b/iu;
+const PARTY_CONVENTION_DELEGATE_TITLE = /\b(?:state\s+)?convention\s+delegate\b/iu;
+const PARTY_NATIONAL_COMMITTEE_TITLE =
+  /\b(?:dnc|rnc|democratic\s+national\s+committee|republican\s+national\s+committee|national\s+committee(?:man|woman|person|member))\b/iu;
 const PARTY_WARD_TOWNSHIP_TITLE =
   /^(?:(?:democratic|republican|libertarian|green)\s+)?(?:ward|township)\s+(?:or\s+(?:ward|township)\s+)?committee(?:man|woman|person|member|officer|chair(?:man|woman|person)?)\b/iu;
 const PARTY_LOCAL_MUNICIPAL_COMMITTEE_TITLE =
-  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:(?:co-?)?chair(?:man|woman|person)?|member|officer)|municipal\s+(?:(?:co-?)?chair(?:man|woman|person)?|organization\s+leader))\b/iu;
+  /\b(?:(?:city|town|ward|municipal|local)(?:\s*\/\s*(?:city|town|ward|municipal|local))*\s+committee\s+(?:(?:co-?)?chair(?:man|woman|person)?|member|officer)|municipal\s+(?:(?:vice\s+|co-?)?chair(?:man|woman|person)?|organization\s+leader))\b/iu;
 const PARTY_PRECINCT_TITLE =
   /\b(?:precinct\s+(?:committee(?:\s*(?:man|woman|person|officer|member))?|delegate|chair(?:man|woman|person)?)|county\s+(?:central\s+)?committee\s+(?:member|person|man|woman)|member\s+of\s+(?:the\s+)?county\s+(?:central\s+)?committee|division\s+committee|(?:central\s+)?committee(?:man|woman|person))\b/iu;
 const PARTY_COUNTY_COMMITTEE_TITLE =
@@ -4736,6 +4806,73 @@ export type PartyOfficePlacement =
     }
   | null;
 
+const LEGISLATIVE_ORDINAL_TO_WORD: Readonly<Record<string, string>> = {
+  '1st': 'first',
+  '2nd': 'second',
+  '3rd': 'third',
+  '4th': 'fourth',
+  '5th': 'fifth',
+  '6th': 'sixth',
+  '7th': 'seventh',
+  '8th': 'eighth',
+  '9th': 'ninth',
+  '10th': 'tenth',
+};
+
+function normalizeLegislativeSeatLabel(raw: string): string {
+  const withoutParens = raw
+    .replace(/\s*\([^)]*\)\s*/gu, ' ')
+    .replace(/\s*[—–-]\s*[^—–-]+\bcounty\s*$/iu, ' ');
+  const cleaned = withoutParens
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/&/gu, ' and ')
+    .replace(/[^a-z0-9\s]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\s+(?:female|male)$/u, '');
+  if (cleaned === '') return '';
+  const numMatch =
+    /^(?:state\s+)?(?:senate|senatorial|house|representative|delegate|assembly)?\s*district\s+(?:no\s+)?0*(\d+[a-z]?)$/u.exec(
+      cleaned,
+    );
+  if (numMatch?.[1] !== undefined) {
+    return `district ${numMatch[1]}`;
+  }
+  const ordinalMatch =
+    /^0*(\d+)(?:st|nd|rd|th)\s+(?:(?:state\s+)?(?:senate|senatorial|house|representative|delegate|assembly)\s+)?district$/u.exec(
+      cleaned,
+    );
+  if (ordinalMatch?.[1] !== undefined) {
+    return `district ${ordinalMatch[1]}`;
+  }
+  const tokens = cleaned
+    .replace(/^(?:state\s+)?(?:senate|senatorial|house|assembly)\s+district\s+/u, '')
+    .replace(/\s+district$/u, '')
+    .split(' ')
+    .filter((tok) => tok !== '' && tok !== 'the')
+    .map((tok) => LEGISLATIVE_ORDINAL_TO_WORD[tok] ?? tok);
+  return tokens.join(' ');
+}
+
+function officeTitleLegislativeSuffix(officeTitle: string): string | null {
+  const commaIdx = officeTitle.indexOf(',');
+  if (commaIdx === -1) return null;
+  const suffix = officeTitle.slice(commaIdx + 1).trim();
+  return suffix === '' ? null : suffix;
+}
+
+function isStatePartyChairRow(rawTitle: string): boolean {
+  const cleaned = rawTitle.trim().replace(/\s+/gu, ' ');
+  if (
+    /\b(?:vice|deputy|assistant|associate|past|former|honorary|interim|acting)\b/iu.test(cleaned)
+  ) {
+    return false;
+  }
+  return /^(?:(?:state\s+)?(?:party\s+)?(?:co-?)?chair(?:man|woman|person)?)$/iu.test(cleaned);
+}
+
 /**
  * Matches a directory row on a `kind: 'party'` jurisdiction onto its exact party-committee or
  * party-precinct-committee office without ever guessing across precincts or crossing office scopes.
@@ -4752,19 +4889,82 @@ export function matchPartyOffice(input: {
 }): PartyOfficePlacement {
   if (input.officeTitle === null || input.records === undefined) return null;
   const rawTitle = input.officeTitle.trim();
-  const isState = PARTY_STATE_COMMITTEE_TITLE.test(rawTitle);
-  const isWardTownship = !isState && PARTY_WARD_TOWNSHIP_TITLE.test(rawTitle);
+  const isStateUnit = input.unitOffices.some((o) =>
+    /^party:[A-Z]{2}:state:/u.test(o.jurisdictionKey),
+  );
+  const isSlduUnit = input.unitOffices.some((o) =>
+    /^party:[A-Z]{2}:sldu:/u.test(o.jurisdictionKey),
+  );
+  const isSldlUnit = input.unitOffices.some((o) =>
+    /^party:[A-Z]{2}:sldl:/u.test(o.jurisdictionKey),
+  );
+
+  const isConventionDelegate = PARTY_CONVENTION_DELEGATE_TITLE.test(rawTitle);
+  const isLegislativeDistrict =
+    !isConventionDelegate && PARTY_LEGISLATIVE_DISTRICT_COMMITTEE_TITLE.test(rawTitle);
+  const isNationalCommittee =
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    PARTY_NATIONAL_COMMITTEE_TITLE.test(rawTitle);
+  const isState =
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    PARTY_STATE_COMMITTEE_TITLE.test(rawTitle);
+  const isWardTownship =
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    !isState &&
+    PARTY_WARD_TOWNSHIP_TITLE.test(rawTitle);
   const isLocalMunicipal =
-    !isState && !isWardTownship && PARTY_LOCAL_MUNICIPAL_COMMITTEE_TITLE.test(rawTitle);
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    !isState &&
+    !isWardTownship &&
+    PARTY_LOCAL_MUNICIPAL_COMMITTEE_TITLE.test(rawTitle);
   const isPrecinct =
-    !isState && !isWardTownship && !isLocalMunicipal && PARTY_PRECINCT_TITLE.test(rawTitle);
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    !isState &&
+    !isWardTownship &&
+    !isLocalMunicipal &&
+    PARTY_PRECINCT_TITLE.test(rawTitle);
   const isCountyCommittee =
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
     !isState &&
     !isWardTownship &&
     !isLocalMunicipal &&
     !isPrecinct &&
     PARTY_COUNTY_COMMITTEE_TITLE.test(rawTitle);
-  if (!isState && !isWardTownship && !isLocalMunicipal && !isPrecinct && !isCountyCommittee) {
+  const isStateOfficerRow =
+    isStateUnit &&
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    !isState &&
+    !isWardTownship &&
+    !isLocalMunicipal &&
+    !isPrecinct &&
+    (isCountyCommittee ||
+      /\b(?:chair(?:man|woman|person)?|vice\s+chair|secretary|treasurer|parliamentarian|officer|director|counsel|delegate|member|leader|president|alternate|caucus)\b/iu.test(
+        rawTitle,
+      ));
+  if (
+    !isConventionDelegate &&
+    !isLegislativeDistrict &&
+    !isNationalCommittee &&
+    !isState &&
+    !isWardTownship &&
+    !isLocalMunicipal &&
+    !isPrecinct &&
+    !isCountyCommittee &&
+    !isStateOfficerRow
+  ) {
     return null;
   }
 
@@ -4772,6 +4972,142 @@ export function matchPartyOffice(input: {
     (o) => o.officeTypeId === 'party-precinct-committee' || o.officeTypeId === 'party-committee',
   );
   if (partyOffices.length === 0) return { listed: 'no_office' };
+
+  // Convention delegates on NH state representative district party units (`party:NH:sldl:...`).
+  if (isConventionDelegate || isSldlUnit) {
+    const delegateOffices = partyOffices.filter(
+      (o) =>
+        o.officeTypeId === 'party-committee' &&
+        /\bstate\s+convention\s+delegate\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
+    );
+    if (delegateOffices.length === 1 && delegateOffices[0] !== undefined) {
+      return { slug: delegateOffices[0].slug, seat: input.seat };
+    }
+    if (isConventionDelegate) {
+      return { listed: delegateOffices.length === 0 ? 'no_office' : 'seat_unknown' };
+    }
+  }
+
+  // Standalone State Senate district party committee units (`party:<ST>:sldu:...`).
+  if (isSlduUnit) {
+    const isChairRow = isStatePartyChairRow(rawTitle) || /\b(?:co-?)?chair\b/iu.test(rawTitle);
+    const matching = partyOffices.filter((o) => {
+      if (o.officeTypeId !== 'party-committee') return false;
+      const title = input.records?.get(o.slug)?.title ?? '';
+      return isChairRow ? isPartyChairOfficeTitle(title) : !isPartyChairOfficeTitle(title);
+    });
+    if (matching.length === 1 && matching[0] !== undefined) {
+      return { slug: matching[0].slug, seat: input.seat };
+    }
+    return { listed: matching.length === 0 ? 'no_office' : 'seat_unknown' };
+  }
+
+  // State party units (`party:<ST>:state:<party>`) with State Party Chair, statewide state
+  // committee body, and optional per-SLDU / per-SLDL legislative district seat groups.
+  if (isStateUnit) {
+    const committeeOffices = partyOffices.filter((o) => o.officeTypeId === 'party-committee');
+    const chairOffices = committeeOffices.filter((o) =>
+      isPartyChairOfficeTitle(input.records?.get(o.slug)?.title ?? ''),
+    );
+    const slduSeatGroups = committeeOffices.filter((o) =>
+      (input.records?.get(o.slug)?.district_key ?? '').includes(':sldu:'),
+    );
+    const sldlSeatGroups = committeeOffices.filter((o) =>
+      (input.records?.get(o.slug)?.district_key ?? '').includes(':sldl:'),
+    );
+    const congressionalOffices = committeeOffices.filter((o) =>
+      /\bcongressional\s+executive\s+committee\b/iu.test(input.records?.get(o.slug)?.title ?? ''),
+    );
+    const statewideBodyOffices = committeeOffices.filter((o) => {
+      const rec = input.records?.get(o.slug);
+      if (rec === undefined) return false;
+      if (isPartyChairOfficeTitle(rec.title)) return false;
+      const dk = rec.district_key ?? '';
+      if (dk.includes(':sldu:') || dk.includes(':sldl:')) return false;
+      if (/\bcongressional\s+executive\s+committee\b/iu.test(rec.title)) return false;
+      return true;
+    });
+
+    if (
+      isStatePartyChairRow(rawTitle) &&
+      (input.seat === null || input.seat.trim() === '' || /^chair/iu.test(input.seat.trim()))
+    ) {
+      if (chairOffices.length === 1 && chairOffices[0] !== undefined) {
+        return { slug: chairOffices[0].slug, seat: input.seat };
+      }
+    }
+
+    if (/\bcongressional\s+executive\s+committee\b/iu.test(rawTitle)) {
+      if (congressionalOffices.length === 1 && congressionalOffices[0] !== undefined) {
+        return { slug: congressionalOffices[0].slug, seat: input.seat };
+      }
+      return { listed: congressionalOffices.length === 0 ? 'no_office' : 'seat_unknown' };
+    }
+
+    // Per-SLDL seat groups (RI Representative District Committee, WV Delegate Executive Committee,
+    // AL Democratic State Executive Committee by House district, and CA ADEM Assembly District
+    // Delegates & Executive Board).
+    const wantsSldl =
+      /\b(?:representative\s+district\s+committee|delegate\s+executive\s+committee|assembly\s+district\s+delegate|executive\s+board\s+member)\b/iu.test(
+        rawTitle,
+      ) ||
+      (sldlSeatGroups.length > 0 &&
+        (/\b(?:house|representative|delegate|assembly)\s+district\b/iu.test(rawTitle) ||
+          /\b(?:house|representative|delegate|assembly)\s+district\b/iu.test(input.seat ?? '')));
+    if (wantsSldl && sldlSeatGroups.length > 0) {
+      const seatSource = input.seat ?? officeTitleLegislativeSuffix(rawTitle) ?? '';
+      const normSeat = normalizeLegislativeSeatLabel(seatSource);
+      const wantsExecBoard = /\bexecutive\s+board\b/iu.test(rawTitle);
+      const wantsDelegate = /\bdelegate\b/iu.test(rawTitle) && !wantsExecBoard;
+      if (normSeat !== '') {
+        const sldlMatches = sldlSeatGroups.filter((o) => {
+          const title = input.records?.get(o.slug)?.title ?? '';
+          if (wantsExecBoard && !/\bexecutive\s+board\b/iu.test(title)) return false;
+          if (wantsDelegate && /\bexecutive\s+board\b/iu.test(title)) return false;
+          const suffix = officeTitleLegislativeSuffix(title);
+          return suffix !== null && normalizeLegislativeSeatLabel(suffix) === normSeat;
+        });
+        if (sldlMatches.length === 1 && sldlMatches[0] !== undefined) {
+          return { slug: sldlMatches[0].slug, seat: input.seat };
+        }
+      }
+      return { listed: 'seat_unknown' };
+    }
+
+    // Per-SLDU seat groups (TX, MA, WV, TN, AL, CT state committees organized by State Senate district).
+    const seatCandidate = input.seat ?? officeTitleLegislativeSuffix(rawTitle) ?? '';
+    const isCongressionalOrCaucusSeat =
+      /\b(?:congressional|caucus|dnc|rnc|national\s+committee|at-?large|cd\s*\d+|democrats|women|veterans|association|disabilities|county)\b/iu.test(
+        seatCandidate,
+      ) &&
+      !/\b(?:senate|senatorial)\b/iu.test(seatCandidate) &&
+      !/\bdistrict\s+\d+\s*\([^)]*county\)/iu.test(seatCandidate);
+    if (
+      slduSeatGroups.length > 0 &&
+      seatCandidate.trim() !== '' &&
+      !isNationalCommittee &&
+      !isCongressionalOrCaucusSeat
+    ) {
+      const normSeat = normalizeLegislativeSeatLabel(seatCandidate);
+      if (normSeat !== '') {
+        const slduMatches = slduSeatGroups.filter((o) => {
+          const title = input.records?.get(o.slug)?.title ?? '';
+          const suffix = officeTitleLegislativeSuffix(title);
+          return suffix !== null && normalizeLegislativeSeatLabel(suffix) === normSeat;
+        });
+        if (slduMatches.length === 1 && slduMatches[0] !== undefined) {
+          return { slug: slduMatches[0].slug, seat: input.seat };
+        }
+      }
+    }
+
+    // Statewide state-committee / state-officer / DNC / caucus / CD rows fall onto the statewide
+    // state-committee body office on `party:<ST>:state:<party>`.
+    if (statewideBodyOffices.length === 1 && statewideBodyOffices[0] !== undefined) {
+      return { slug: statewideBodyOffices[0].slug, seat: input.seat };
+    }
+    return { listed: statewideBodyOffices.length === 0 ? 'no_office' : 'seat_unknown' };
+  }
 
   const hasVtdPrecinctOffices =
     isPrecinct &&
@@ -4871,8 +5207,10 @@ export function matchPartyOffice(input: {
       const title = input.records?.get(o.slug)?.title ?? '';
       return /\b(?:city|ward|town|municipal|local)\b/iu.test(title);
     });
-    const isChairRow = /\b(?:co-?)?chair(?:man|woman|person)?\b/iu.test(rawTitle);
-    const isMemberRow = !isChairRow && /\bmember\b/iu.test(rawTitle);
+    const isViceChairRow = /\bvice[-\s]?chair(?:man|woman|person)?\b/iu.test(rawTitle);
+    const isChairRow =
+      !isViceChairRow && /\b(?:co-?)?chair(?:man|woman|person)?\b/iu.test(rawTitle);
+    const isMemberRow = !isChairRow && (isViceChairRow || /\bmember\b/iu.test(rawTitle));
     if (isChairRow) {
       const chairOffices = localOffices.filter(
         (o) =>

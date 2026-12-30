@@ -1,0 +1,16 @@
+Summary Results Report OFFICIAL RESULTS
+WY Washakie County Primary Election
+August 18, 2026 Washakie County, Wyoming
+REP PRECINCT COMMITTEEMAN 5-1
+Vote For 2
+TOTAL VOTE%
+ROGER EXAMPLE 256 39.38%
+GARY SAMPLE 229 35.23%
+RICHARD RUNNERUP 160 24.62%
+Write-In Totals 5 0.77%
+Precincts Reporting 1of1
+REP PRECINCT COMMITTEEWOMAN 3-1
+Vote For 2
+TOTAL VOTE%
+Write-in Totals 22 100.00%
+Total Votes Cast 22 100.00%

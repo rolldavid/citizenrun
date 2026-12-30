@@ -1,17 +1,25 @@
+import { join } from 'node:path';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { BDistrictSchema, officeSlugBase } from '@citizenrun/shared';
 import type { BDistrict } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { groundedOutput, zzTemplate } from '../../__fixtures__/s04/zz-template-output.ts';
 import { ZZ_STATE, box, exactGeometry, zzStage1 } from '../../__fixtures__/s04/zz-units.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
-import { fallbackRow } from '../shared/geometry-rows.ts';
+import { parseYaml } from '../../lib/yaml.ts';
+import { fallbackRow, unionRow } from '../shared/geometry-rows.ts';
 import { loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { expandState } from './expand-state.ts';
 import type { OfficeContext } from './offices.ts';
 import { partyCommittees } from './party.ts';
 import type { PartyCommittees, PartyDraft, PrecinctInput } from './party.ts';
 import {
+  ELECTION_BOARD_OFFICE_TYPE,
+  countyPrecinctsForUnit,
   countyVtds,
   precinctTargets,
   precinctTitle,
@@ -19,6 +27,7 @@ import {
   vtdCounty,
   vtdName20,
 } from './precincts.ts';
+import type { ExpandUnit } from './units.ts';
 
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
@@ -467,5 +476,256 @@ describe('partyCommittees with voting districts', () => {
     expect(await run({ edit: ward, vtd: ALL_ACTUAL, rollout: true })).toEqual(
       await run({ edit: ward }),
     );
+  });
+});
+
+describe('Pennsylvania election-board precinct offices', () => {
+  it('prefers current PA state precinct districts over legacy 2020 VTDs without duplicating precincts', () => {
+    const legacy = BDistrictSchema.parse({
+      source_key: 'tiger:vtd:42101000101',
+      jurisdiction_key: 'state:PA',
+      name: 'Precinct PHILADELPHIA WARD 01 PRECINCT 01 (2020 map)',
+      level: 'special',
+      geometry_quality: 'exact',
+      geom_hash: exactGeometry('tiger:vtd:42101000101', box(0.01, 0, 0.02, 0.01)).geom_hash,
+      population: null,
+      population_18: null,
+      lean: null,
+      lean_basis: null,
+      field_meta: {},
+    });
+    const current = BDistrictSchema.parse({
+      source_key: 'precinct:PA:42101:000101',
+      jurisdiction_key: 'state:PA',
+      name: 'Precinct PHILADELPHIA W 1 P 1 (2026 map)',
+      level: 'special',
+      geometry_quality: 'exact',
+      geom_hash: legacy.geom_hash,
+      population: null,
+      population_18: null,
+      lean: null,
+      lean_basis: null,
+      field_meta: {},
+    });
+    expect(
+      countyPrecinctsForUnit('PA', '42101', [legacy, current]).map((d) => d.source_key),
+    ).toEqual(['precinct:PA:42101:000101']);
+    expect(countyPrecinctsForUnit('PA', '42101', [legacy]).map((d) => d.source_key)).toEqual([
+      'tiger:vtd:42101000101',
+    ]);
+  });
+
+  it('expands exact Judge (1 seat) and Inspector (2 seats) offices across Allegheny, York, and Philadelphia without duplicating party committees', async () => {
+    const raw = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'pa'));
+    const parsed = StateTemplateSchema.parse(parseYaml(raw, 'data/templates/pa'));
+    const out = groundedOutput(parsed);
+    const relevanceDefaults = await loadRelevanceDefaults(repoRoot());
+
+    const makeGeom = (key: string, offset: number) =>
+      exactGeometry(key, box(offset, 0, offset + 0.01, 0.01));
+    const countyDistricts: BDistrict[] = [
+      ['tiger:state:42', 'state:PA', 'Pennsylvania', 'state', 0],
+      ['tiger:county:42003', 'state:PA', 'Allegheny County', 'county', 1],
+      ['tiger:county:42101', 'state:PA', 'Philadelphia County', 'county', 2],
+      ['tiger:county:42133', 'state:PA', 'York County', 'county', 3],
+      ['tiger:place:4260000', 'census:133602', 'Philadelphia city', 'local', 4],
+    ].map(([key, jKey, name, level, idx]) =>
+      BDistrictSchema.parse({
+        source_key: key as string,
+        jurisdiction_key: jKey as string,
+        name: name as string,
+        level: level as 'state' | 'county' | 'local',
+        geometry_quality: 'exact',
+        geom_hash: makeGeom(key as string, idx as number).geom_hash,
+        population: 1000,
+        population_18: 800,
+        lean: null,
+        lean_basis: null,
+        field_meta: {},
+      }),
+    );
+
+    // 2020 VTDs for party-precinct-committee alongside current PA state precincts for election boards.
+    const legacyVtds: BDistrict[] = [
+      ['tiger:vtd:4200300F750', 'Precinct SWISSVALE DISTRICT 02 (2020 map)', 10],
+      ['tiger:vtd:42101000101', 'Precinct PHILADELPHIA WARD 01 PRECINCT 01 (2020 map)', 11],
+    ].map(([key, name, idx]) =>
+      BDistrictSchema.parse({
+        source_key: key as string,
+        jurisdiction_key: 'state:PA',
+        name: name as string,
+        level: 'special',
+        geometry_quality: 'exact',
+        geom_hash: makeGeom(key as string, idx as number).geom_hash,
+        population: null,
+        population_18: null,
+        lean: null,
+        lean_basis: null,
+        field_meta: {},
+      }),
+    );
+
+    const paStatePrecincts: BDistrict[] = [
+      ['precinct:PA:42003:00F750', 'Precinct SWISSVALE D 2 (2026 map)', 'exact', 20],
+      ['precinct:PA:42003:00A000', 'Precinct PITTSBURGH W 15 D 9 (2026 map)', 'exact', 21],
+      ['precinct:PA:42101:000101', 'Precinct PHILADELPHIA W 1 P 1 (2026 map)', 'exact', 22],
+      ['precinct:PA:42101:p1150', 'Precinct PHILADELPHIA W 5 P 30 (2026 map)', 'county_approx', 2],
+      ['precinct:PA:42133:001413', 'Precinct YORK W 4 P 1 (2026 map)', 'exact', 23],
+    ].map(([key, name, quality, idx]) =>
+      BDistrictSchema.parse({
+        source_key: key as string,
+        jurisdiction_key: 'state:PA',
+        name: name as string,
+        level: 'special',
+        geometry_quality: quality as 'exact' | 'county_approx',
+        geom_hash: makeGeom(
+          quality === 'exact' ? (key as string) : 'tiger:county:42101',
+          idx as number,
+        ).geom_hash,
+        population: null,
+        population_18: null,
+        lean: null,
+        lean_basis: null,
+        field_meta: {},
+      }),
+    );
+
+    const allPaCountyGeoms = Array.from({ length: 67 }, (_, i) => {
+      const key = `tiger:county:42${String(2 * i + 1).padStart(3, '0')}`;
+      return [key, makeGeom(key, i + 1)] as const;
+    });
+    const geometry = new Map([
+      ...allPaCountyGeoms,
+      ...[...countyDistricts, ...legacyVtds].map(
+        (d, i) => [d.source_key, makeGeom(d.source_key, i)] as const,
+      ),
+    ]);
+    const units: readonly ExpandUnit[] = [
+      {
+        key: 'census:173712',
+        kind: 'county',
+        name: 'Allegheny County',
+        ownDistrictKey: 'tiger:county:42003',
+        exactViaKeys: ['tiger:county:42003'],
+        unitTypeCode: 1,
+        schoolLevel: null,
+        functionName: null,
+        placeGeoid: null,
+        countyGeoid: '42003',
+        population: 1200000,
+        censusActive: true,
+      },
+      {
+        key: 'census:133602',
+        kind: 'city',
+        name: 'Philadelphia city',
+        ownDistrictKey: 'tiger:place:4260000',
+        exactViaKeys: ['tiger:place:4260000'],
+        unitTypeCode: 2,
+        schoolLevel: null,
+        functionName: null,
+        placeGeoid: '4260000',
+        countyGeoid: '42101',
+        population: 1573916,
+        censusActive: true,
+      },
+      {
+        key: 'census:173775',
+        kind: 'county',
+        name: 'York County',
+        ownDistrictKey: 'tiger:county:42133',
+        exactViaKeys: ['tiger:county:42133'],
+        unitTypeCode: 1,
+        schoolLevel: null,
+        functionName: null,
+        placeGeoid: null,
+        countyGeoid: '42133',
+        population: 460000,
+        censusActive: true,
+      },
+    ];
+
+    const expanded = await expandState({
+      template: out,
+      units,
+      rules: paRules,
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+      state: 'PA',
+      stateFips: '42',
+      stateName: 'Pennsylvania',
+      districts: [...countyDistricts, ...legacyVtds],
+      geometry,
+      knownRefs: [],
+      relevanceDefaults,
+      newestRetrievedOn: null,
+      assignSlugs: (reqs) => {
+        const used = new Map<string, number>();
+        const map = new Map<string, string>();
+        for (const r of reqs) {
+          const n = (used.get(r.base) ?? 0) + 1;
+          used.set(r.base, n);
+          map.set(r.identity, n === 1 ? r.base : `${r.base}-${String(n)}`);
+        }
+        return map;
+      },
+      geometryFns: { fallbackRow, unionRow },
+      vtd: {
+        districts: legacyVtds,
+        allActualCounties: new Set(['42003', '42101']),
+      },
+      unitPrecincts: paStatePrecincts,
+      rollout: true,
+    });
+
+    const boardOffices = expanded.offices.filter(
+      (o) => o.office_type_id === ELECTION_BOARD_OFFICE_TYPE,
+    );
+    // 5 precincts across Allegheny (2), Philadelphia (2), York (1) x 2 offices = 10 offices, 15 seats.
+    expect(boardOffices).toHaveLength(10);
+    expect(boardOffices.reduce((sum, o) => sum + o.seats, 0)).toBe(15);
+
+    const judges = boardOffices.filter((o) => o.title.includes('Judge of Elections'));
+    const inspectors = boardOffices.filter((o) => o.title.includes('Inspector of Elections'));
+    expect(judges).toHaveLength(5);
+    expect(inspectors).toHaveLength(5);
+    expect(judges.every((o) => o.seats === 1 && o.term_years === 4 && !o.placeholder)).toBe(true);
+    expect(inspectors.every((o) => o.seats === 2 && o.term_years === 4 && !o.placeholder)).toBe(
+      true,
+    );
+
+    // Zero duplicate (jurisdiction, district, title) offices across Philadelphia & Allegheny.
+    const uniqueBoardKeys = new Set(
+      boardOffices.map((o) => `${o.jurisdiction_key}|${o.district_key}|${o.title}`),
+    );
+    expect(uniqueBoardKeys.size).toBe(10);
+
+    // Every election-board office ref carries `ramp: 'precinct'` and `pa_county_election_board`.
+    const boardRefs = expanded.officeRefs.filter(
+      (r) => r.office_type_id === ELECTION_BOARD_OFFICE_TYPE,
+    );
+    expect(boardRefs).toHaveLength(10);
+    expect(boardRefs.every((r) => r.ramp === 'precinct')).toBe(true);
+    expect(boardRefs.every((r) => r.track_set === 'pa_county_election_board')).toBe(true);
+
+    // 2025/2029 municipal cycle elections generated cleanly (Nov 4, 2025 + May 15 & Nov 6, 2029).
+    const yorkJudge = judges.find((o) => o.district_key === 'precinct:PA:42133:001413');
+    expect(yorkJudge).toBeDefined();
+    const yorkElections = expanded.elections
+      .filter((e) => e.office_key === yorkJudge?.slug)
+      .map((e) => `${e.election_date} ${e.kind}${e.party ? ` ${e.party}` : ''}`);
+    expect(yorkElections).toEqual([
+      '2025-11-04 general',
+      '2029-05-15 primary democratic',
+      '2029-05-15 primary republican',
+      '2029-11-06 general',
+    ]);
+
+    // Party precinct committees on 2020 VTDs coexist cleanly with zero collision!
+    const partyPrecinctOffices = expanded.offices.filter(
+      (o) =>
+        o.office_type_id === 'party-precinct-committee' && o.district_key.startsWith('tiger:vtd:'),
+    );
+    expect(partyPrecinctOffices).toHaveLength(4);
   });
 });

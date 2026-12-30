@@ -222,7 +222,7 @@ describe('WA pilot expansion', () => {
       'Thurston County District Court Judge',
     ]);
     expect(placeholderCount(run, 'county')).toBe(2);
-    expect(placeholderCount(run, 'city')).toBe(9);
+    expect(placeholderCount(run, 'city')).toBe(7);
     expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(placeholderCount(run, 'special_district')).toBe(8);
     // The fire, water-sewer, port, park and cemetery blocks place their districts by function and name.
@@ -246,10 +246,17 @@ describe('WA pilot expansion', () => {
         .sort(),
     ).toEqual([
       ['city-council', 5],
-      ['city-officer', 1],
       ['mayor', 1],
     ]);
-    for (const name of ['Lacey city', 'Shelton city', 'Tumwater city', 'Yelm city']) {
+    for (const name of ['Lacey city', 'Shelton city']) {
+      expect(
+        officesByName(name)
+          .map((o) => [o.office_type_id, o.seats, o.placeholder])
+          .sort(),
+        name,
+      ).toEqual([['city-council', 7, false]]);
+    }
+    for (const name of ['Tumwater city', 'Yelm city']) {
       expect(
         officesByName(name)
           .map((o) => [o.office_type_id, o.seats, o.placeholder])
@@ -319,9 +326,8 @@ describe('WA pilot expansion', () => {
       'county-commissioner': 3,
       'thurston-county-commissioner': 5,
       'town-mayor': 1,
-      'town-treasurer': 1,
       'municipal-council': 2,
-      'municipal-mayor': 7,
+      'municipal-mayor': 5,
       'port-commissioner': 15,
       'port-commissioner-five-district': 5,
       'pud-commissioner': 9,
@@ -339,7 +345,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(48);
+    expect(run.expand.counts['election_years_unknown']).toBe(45);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(

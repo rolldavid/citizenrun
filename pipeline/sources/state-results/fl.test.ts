@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
 import { loadSources } from '../../lib/data-files.ts';
-import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import type { FetchRequest, FetchResult, Fetcher } from '../../lib/fetch/types.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { FL_RESULTS_HEADER, SOURCE, SOURCE_IDS, parseFlText } from './fl.ts';
+import {
+  FL_RESULTS_HEADER,
+  SOURCE,
+  SOURCE_IDS,
+  extractFlExportDates,
+  flExportUrl,
+  parseFlText,
+} from './fl.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
@@ -44,37 +51,144 @@ function findContest(
   return found;
 }
 
-/** A fetcher that records every call and answers none. */
-function recordingFetcher(): Fetcher & { calls: FetchRequest[] } {
+function mockFetcher(
+  handler: (req: FetchRequest, index: number) => Promise<FetchResult>,
+): Fetcher & { readonly calls: FetchRequest[] } {
   const calls: FetchRequest[] = [];
-  const refuse = (req: FetchRequest) => {
-    calls.push(req);
-    return Promise.reject(new Error('a terms source makes no request'));
+  return {
+    calls,
+    fetch(req) {
+      calls.push(req);
+      return handler(req, calls.length);
+    },
+    download: () => Promise.reject(new Error('unexpected download')),
+    stream: () => Promise.reject(new Error('unexpected stream')),
   };
-  return { calls, fetch: refuse, download: refuse, stream: refuse };
 }
 
 describe('fl-dos-results', () => {
-  it('stays disabled under terms status while listDates and fetchDate remain stubs', async () => {
-    const fetcher = recordingFetcher();
-    const ctx = createRunContext({
+  it('lists Florida election dates, builds M/D/YYYY download URLs, handles HTTP 500 gracefully, and enforces a weekly check cadence', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = mockFetcher(() =>
+      Promise.resolve({
+        kind: 'error',
+        status: 500,
+        reason: 'http_500',
+      }),
+    );
+    const ctxDay1 = createRunContext({
       env: ENV,
-      now: new Date('2026-12-06T12:00:00.000Z'),
-      bucket: createMemoryBucket(),
+      now: new Date('2026-12-25T12:00:00.000Z'),
+      bucket,
       fetcher,
       log: captureLogger().log,
     });
     expect(SOURCE).toMatchObject({
       id: 'fl-dos-results',
       state: 'FL',
-      status: 'terms',
+      status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
       parserVersion: 2,
     });
-    expect(await SOURCE.listDates(ctx)).toBeNull();
-    expect(await SOURCE.fetchDate(ctx, '2024-11-05', null)).toBeNull();
-    expect(fetcher.calls).toEqual([]);
+
+    const dates = await SOURCE.listDates(ctxDay1);
+    expect(dates).toContain('2026-08-18');
+    expect(dates).toContain('2026-11-03');
+    expect(flExportUrl('2026-11-03')).toBe(
+      'https://results.elections.myflorida.com/downloadresults.asp?ElectionDate=11/3/2026&DATAMODE=',
+    );
+    expect(flExportUrl('2026-08-18')).toBe(
+      'https://results.elections.myflorida.com/downloadresults.asp?ElectionDate=8/18/2026&DATAMODE=',
+    );
+
+    // HTTP 500 for unpublished 2026-11-03 returns null without crashing.
+    expect(await SOURCE.fetchDate(ctxDay1, '2026-11-03', null)).toBeNull();
+    expect(fetcher.calls).toHaveLength(1);
+    expect(fetcher.calls[0]?.url).toBe(
+      'https://results.elections.myflorida.com/downloadresults.asp?ElectionDate=11/3/2026&DATAMODE=',
+    );
+
+    // Re-checking 2 days later stays within the 7-day cadence and makes no request.
+    const ctxDay3 = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    expect(await SOURCE.fetchDate(ctxDay3, '2026-11-03', null)).toBeNull();
+    expect(fetcher.calls).toHaveLength(1);
+
+    // After 7 days, another check is issued.
+    const ctxDay9 = createRunContext({
+      env: ENV,
+      now: new Date('2027-01-02T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    expect(await SOURCE.fetchDate(ctxDay9, '2026-11-03', null)).toBeNull();
+    expect(fetcher.calls).toHaveLength(2);
+  });
+
+  it('stores a valid Florida TSV export when its embedded ElectionDate matches and refuses mismatched dates', async () => {
+    const validText = tsv([
+      [
+        '11/3/2026',
+        'REP',
+        'Republican',
+        'USS',
+        'United States Senator',
+        'ALA',
+        'Alachua',
+        '',
+        '',
+        '63',
+        '63',
+        'Rivera',
+        'Alex',
+        '',
+        '2500',
+      ],
+    ]);
+    expect([...extractFlExportDates(validText)]).toEqual(['2026-11-03']);
+
+    const bucket = createMemoryBucket();
+    const fetcher = mockFetcher(async (_req, idx) => {
+      const cacheKey = `cache/fl/${String(idx)}.txt`;
+      const bytes = new TextEncoder().encode(validText);
+      await bucket.putBytes(cacheKey, bytes, 'text/plain');
+      return {
+        kind: 'ok',
+        finalUrl: flExportUrl('2026-11-03') ?? '',
+        status: 200,
+        contentType: 'text/plain',
+        etag: '"fl-v1"',
+        lastModified: null,
+        sha256: 'b'.repeat(64),
+        bytes: bytes.byteLength,
+        cacheKey,
+      };
+    });
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T12:00:00.000Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+
+    // Wrong date requested vs 11/3/2026 embedded in file -> refused cleanly!
+    expect(await SOURCE.fetchDate(ctx, '2026-08-18', null)).toBeNull();
+
+    // Matching date -> stored!
+    const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.date).toBe('2026-11-03');
+    expect(stored?.url).toBe(
+      'https://results.elections.myflorida.com/downloadresults.asp?ElectionDate=11/3/2026&DATAMODE=',
+    );
   });
 
   it('parses primary contests by party, sums across counties, and builds district labels', async () => {
@@ -442,10 +556,9 @@ describe('fl-dos-results', () => {
     ).toThrow(ResultsFormatError);
   });
 
-  it('its entry records the terms that refuse it and no certified label', async () => {
+  it('its entry records weekly export fetching and no certified label', async () => {
     const entry = (await loadSources()).find((s) => s.id === SOURCE_IDS[0]);
-    expect(entry).toMatchObject({ state: 'FL', results_host: true });
-    expect(entry?.basis).toMatch(/^terms forbid/u);
+    expect(entry).toMatchObject({ state: 'FL', results_host: true, cadence: 'weekly' });
     expect(entry?.certified_label ?? null).toBeNull();
   });
 });

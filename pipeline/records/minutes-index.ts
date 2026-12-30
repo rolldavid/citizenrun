@@ -23,7 +23,7 @@ import {
   MINUTES_KEYWORDS,
   isMinutesDeniedHost,
 } from './minutes-policy.ts';
-import { linkDate } from './minutes-validity.ts';
+import { isoDate, linkDate } from './minutes-validity.ts';
 import { BodyKeySchema } from './rows.ts';
 
 const STATE = /^[A-Z]{2}$/;
@@ -732,4 +732,343 @@ export async function seedMinutesBodies(
     skippedInvalid: result.skippedInvalid,
   });
   return result;
+}
+
+// --- January Organization-Meeting Round (NY towns, PA townships, NJ, OH) ---
+
+/** States covered by the January organizational-meeting minutes round. */
+export const JANUARY_ORG_STATES: ReadonlySet<string> = new Set(['NY', 'NJ', 'PA', 'OH']);
+
+/** Keywords identifying January organizational/reorganizational meetings and oaths of office. */
+export const JANUARY_ORG_KEYWORDS =
+  /\b(?:re-?organi[sz]ation(?:al)?|organi[sz]ation(?:al)?|oath(?:\s+of\s+office)?)\b/iu;
+
+const CIVICPLUS_MINUTES_PATH_RE = /\/AgendaCenter\/ViewFile\/Minutes\//iu;
+const CIVICPLUS_AGENDA_PATH_RE = /\/AgendaCenter\/ViewFile\/Agenda\//iu;
+const WP_UPLOADS_MONTH_RE = /\/wp-content\/uploads\/(20\d{2})\/(0[1-3])\//iu;
+const COMPACT_US_DATE_RE = /(?<![0-9])(0?[1-9]|1[0-2])([0-2]\d|3[01])((?:19|20)\d{2})(?![0-9])/u;
+
+export type JanuaryOrgRoundWindow = {
+  readonly year: number;
+  readonly firstLookOn: string;
+  readonly lastLookOn: string;
+  readonly meetingFrom: string;
+  readonly meetingTo: string;
+};
+
+/**
+ * Computes the annual January organizational-meeting look window for `year`:
+ * first look on 18 January (two weeks after early-January meetings), then weekly through 31 March,
+ * targeting meetings dated 1 January through 31 January of `year`.
+ */
+export function januaryOrgRoundWindow(year: number): JanuaryOrgRoundWindow {
+  if (!Number.isInteger(year) || year < 2000 || year > 2099) {
+    throw new RangeError(`Invalid year for januaryOrgRoundWindow: ${String(year)}`);
+  }
+  const y = String(year);
+  return {
+    year,
+    firstLookOn: `${y}-01-18`,
+    lastLookOn: `${y}-03-31`,
+    meetingFrom: `${y}-01-01`,
+    meetingTo: `${y}-01-31`,
+  };
+}
+
+/** True when `today` (`YYYY-MM-DD`) falls inside that year's 18 January – 31 March look window. */
+export function isJanuaryOrgRoundDate(today: string): boolean {
+  if (!IsoDateSchema.safeParse(today).success) return false;
+  const year = Number(today.slice(0, 4));
+  const win = januaryOrgRoundWindow(year);
+  return today >= win.firstLookOn && today <= win.lastLookOn;
+}
+
+export type JanuaryOrgEligibilityUnit = {
+  readonly state: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly website: string | null;
+};
+
+/**
+ * Determines whether a local government belongs in the January organizational-meeting round for
+ * `year`:
+ * - Requires an official website and state in `{NY, NJ, PA, OH}`.
+ * - Pennsylvania boroughs and cities organize only in even-numbered years (8 Pa.C.S. § 1001), so
+ *   they are excluded in odd years (such as 2027) and included in even years (2026, 2028).
+ * - New York targets towns only (excluding villages and cities).
+ * - New Jersey and Ohio include municipal and township governments.
+ */
+export function isEligibleForJanuaryOrgRound(
+  unit: JanuaryOrgEligibilityUnit,
+  year: number,
+): boolean {
+  const st = unit.state.trim().toUpperCase();
+  if (!JANUARY_ORG_STATES.has(st)) return false;
+  if (unit.website === null || unit.website.trim() === '') return false;
+
+  const kind = unit.kind.trim().toLowerCase();
+  const nameLower = unit.name.trim().toLowerCase();
+
+  if (st === 'PA') {
+    const isBoroughOrCity =
+      kind === 'borough' || kind === 'city' || /\b(?:borough|city)$/u.test(nameLower);
+    if (isBoroughOrCity && year % 2 !== 0) return false;
+    return kind === 'township' || kind === 'borough' || kind === 'city';
+  }
+
+  if (st === 'NY') {
+    const isVillageOrCity =
+      kind === 'village' || kind === 'city' || /\b(?:village|city)$/u.test(nameLower);
+    if (isVillageOrCity) return false;
+    return kind === 'township' || kind === 'town' || /\btown$/u.test(nameLower);
+  }
+
+  return (
+    kind === 'township' ||
+    kind === 'town' ||
+    kind === 'city' ||
+    kind === 'village' ||
+    kind === 'borough'
+  );
+}
+
+export type JanuaryOrgProbeUrls = {
+  readonly civicPlusSearchUrl: string;
+  readonly wordPressUploadUrls: readonly string[];
+};
+
+/**
+ * Builds the two standard discovery probe URLs for a town's site in `year`:
+ * 1. CivicPlus AgendaCenter date-range search (`01/01/<year>` to `01/31/<year>`).
+ * 2. WordPress upload directories for January through March (`/wp-content/uploads/<year>/01..03/`),
+ *    covering the 2-to-8-week lag between January meetings and posted minutes.
+ */
+export function buildJanuaryOrgProbeUrls(
+  website: string,
+  year: number,
+): JanuaryOrgProbeUrls | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(website.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+  if (parsed.protocol !== 'https:') return null;
+  if (isMinutesDeniedHost(parsed.hostname)) return null;
+
+  const origin = parsed.origin;
+  const y = String(year);
+  const civicPlusSearchUrl = `${origin}/AgendaCenter/Search/?term=&CIDs=all,&startDate=01/01/${y}&endDate=01/31/${y}&dateRange=&dateSelector=`;
+  const wordPressUploadUrls = [
+    `${origin}/wp-content/uploads/${y}/01/`,
+    `${origin}/wp-content/uploads/${y}/02/`,
+    `${origin}/wp-content/uploads/${y}/03/`,
+  ];
+  return { civicPlusSearchUrl, wordPressUploadUrls };
+}
+
+/**
+ * Strictly extracts a January date in `year` (`YYYY-01-01` .. `YYYY-01-31`) from a link anchor or
+ * URL path. Rejects ambiguous or non-January dates such as `11-19-2026` (which a loose `1-19-2026`
+ * regex would misread as January), while recognizing CivicPlus compact `MMDDYYYY` file keys such
+ * as `/AgendaCenter/ViewFile/Minutes/_01052026-409`.
+ */
+export function extractStrictJanuaryDate(value: string, year: number): string | null {
+  const fromLink = linkDate(value);
+  if (fromLink !== null) {
+    const win = januaryOrgRoundWindow(year);
+    return fromLink >= win.meetingFrom && fromLink <= win.meetingTo ? fromLink : null;
+  }
+
+  let decoded = value;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    // Keep raw string when escape sequence is malformed.
+  }
+
+  const compactUs = COMPACT_US_DATE_RE.exec(decoded);
+  if (compactUs !== null) {
+    const parsed = isoDate(Number(compactUs[3]), Number(compactUs[1]), Number(compactUs[2]));
+    if (parsed !== null) {
+      const win = januaryOrgRoundWindow(year);
+      return parsed >= win.meetingFrom && parsed <= win.meetingTo ? parsed : null;
+    }
+  }
+
+  return null;
+}
+
+/** Days elapsed between a meeting date and the date its minutes/agenda appeared (`>= 0` or null). */
+export function publicationLagDays(meetingDate: string, appearedOn: string): number | null {
+  if (
+    !IsoDateSchema.safeParse(meetingDate).success ||
+    !IsoDateSchema.safeParse(appearedOn).success
+  ) {
+    return null;
+  }
+  const diff = Math.round(
+    (Date.parse(`${appearedOn}T00:00:00Z`) - Date.parse(`${meetingDate}T00:00:00Z`)) / 86_400_000,
+  );
+  return diff >= 0 ? diff : null;
+}
+
+export type JanuaryOrgLinkMatch = {
+  readonly url: string;
+  readonly anchor: string;
+  readonly meetingDate: string;
+  readonly kind: 'minutes' | 'agenda';
+  readonly isOrganizational: boolean;
+  readonly addressRule: 'civicplus' | 'wordpress' | 'other';
+  /** Number of days after `meetingDate` when this paper appeared (when `seenOn` is given). */
+  readonly publicationLagDays: number | null;
+};
+
+export type JanuaryOrgClassification = {
+  /** January minutes documents eligible for roll-call attendance extraction (never agendas). */
+  readonly minutesDocuments: readonly JanuaryOrgLinkMatch[];
+  /** January agenda links recorded as signals only (never seat people). */
+  readonly agendaSignals: readonly JanuaryOrgLinkMatch[];
+  readonly skippedNonJanuary: number;
+  readonly skippedDeniedHost: number;
+  readonly skippedOffSite: number;
+};
+
+/**
+ * Classifies links discovered on a town's site or CivicPlus/WordPress probe page for the January
+ * organizational-meeting round. Separates minutes (which feed attendance extraction) from agendas
+ * (signal only), strictly verifies January meeting dates in `year`, tracks WordPress Jan–Mar upload
+ * folders and CivicPlus `/AgendaCenter/ViewFile/Minutes/` links, and computes `publicationLagDays`.
+ */
+export function classifyJanuaryOrgLinks(
+  links: readonly PageLink[],
+  indexUrl: string,
+  year: number,
+  seenOn?: string,
+): JanuaryOrgClassification {
+  const site = registrableDomain(new URL(indexUrl).hostname);
+  const minutesMap = new Map<string, JanuaryOrgLinkMatch>();
+  const agendaMap = new Map<string, JanuaryOrgLinkMatch>();
+  let skippedNonJanuary = 0;
+  let skippedDeniedHost = 0;
+  let skippedOffSite = 0;
+
+  for (const link of links) {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(link.url);
+    } catch {
+      continue;
+    }
+    const host = parsedUrl.hostname;
+    if (isMinutesDeniedHost(host)) {
+      skippedDeniedHost += 1;
+      continue;
+    }
+    if (registrableDomain(host) !== site) {
+      skippedOffSite += 1;
+      continue;
+    }
+
+    const path = pathOf(link.url);
+    const combinedText = `${link.anchor} ${path}`;
+    const meetingDate =
+      extractStrictJanuaryDate(link.anchor, year) ?? extractStrictJanuaryDate(path, year);
+    if (meetingDate === null) {
+      skippedNonJanuary += 1;
+      continue;
+    }
+
+    const isCivicPlusMinutes = CIVICPLUS_MINUTES_PATH_RE.test(path);
+    const isCivicPlusAgenda = CIVICPLUS_AGENDA_PATH_RE.test(path);
+    const wpMatch = WP_UPLOADS_MONTH_RE.exec(path);
+    const isWordPressWindow = wpMatch !== null && Number(wpMatch[1]) === year;
+    const isOrganizational = JANUARY_ORG_KEYWORDS.test(combinedText);
+
+    const isMinutes =
+      isCivicPlusMinutes ||
+      (!isCivicPlusAgenda && (MINUTES_KEYWORDS.test(link.anchor) || MINUTES_KEYWORDS.test(path)));
+    const isAgenda =
+      !isMinutes &&
+      (isCivicPlusAgenda || AGENDA_KEYWORDS.test(link.anchor) || AGENDA_KEYWORDS.test(path));
+
+    if (!isMinutes && !isAgenda) continue;
+
+    const addressRule: JanuaryOrgLinkMatch['addressRule'] =
+      isCivicPlusMinutes || isCivicPlusAgenda
+        ? 'civicplus'
+        : isWordPressWindow
+          ? 'wordpress'
+          : 'other';
+    const lag = seenOn !== undefined ? publicationLagDays(meetingDate, seenOn) : null;
+
+    const match: JanuaryOrgLinkMatch = {
+      url: link.url,
+      anchor: link.anchor,
+      meetingDate,
+      kind: isMinutes ? 'minutes' : 'agenda',
+      isOrganizational,
+      addressRule,
+      publicationLagDays: lag,
+    };
+
+    if (isMinutes) {
+      if (!minutesMap.has(link.url)) minutesMap.set(link.url, match);
+    } else if (!agendaMap.has(link.url)) {
+      agendaMap.set(link.url, match);
+    }
+  }
+
+  const sortMatches = (items: Iterable<JanuaryOrgLinkMatch>): JanuaryOrgLinkMatch[] =>
+    [...items].sort((a, b) => {
+      if (a.isOrganizational !== b.isOrganizational) return a.isOrganizational ? -1 : 1;
+      if (a.meetingDate !== b.meetingDate) return a.meetingDate > b.meetingDate ? -1 : 1;
+      return a.url < b.url ? -1 : a.url > b.url ? 1 : 0;
+    });
+
+  return {
+    minutesDocuments: sortMatches(minutesMap.values()),
+    agendaSignals: sortMatches(agendaMap.values()),
+    skippedNonJanuary,
+    skippedDeniedHost,
+    skippedOffSite,
+  };
+}
+
+/**
+ * Logs January organizational-meeting discovery metrics for one unit, explicitly recording how
+ * many days after each meeting a paper appeared (`publicationLagDays`), without logging any
+ * personal names or contact details.
+ */
+export function logJanuaryOrgDiscovery(
+  ctx: Pick<RunContext, 'log' | 'today'>,
+  input: {
+    readonly state: string;
+    readonly jurisdictionKey: string;
+    readonly year: number;
+    readonly classification: JanuaryOrgClassification;
+  },
+): void {
+  const lags = input.classification.minutesDocuments
+    .map((doc) => doc.publicationLagDays)
+    .filter((days): days is number => days !== null);
+  const minLagDays = lags.length > 0 ? Math.min(...lags) : null;
+  const maxLagDays = lags.length > 0 ? Math.max(...lags) : null;
+
+  ctx.log.info('minutes_january_org.discovered', {
+    state: input.state,
+    jurisdictionKey: input.jurisdictionKey,
+    year: input.year,
+    seenOn: ctx.today,
+    minutesCount: input.classification.minutesDocuments.length,
+    organizationalMinutesCount: input.classification.minutesDocuments.filter(
+      (d) => d.isOrganizational,
+    ).length,
+    agendaSignalCount: input.classification.agendaSignals.length,
+    publicationLagDays: lags,
+    minPublicationLagDays: minLagDays,
+    maxPublicationLagDays: maxLagDays,
+  });
 }

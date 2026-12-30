@@ -1,0 +1,10 @@
+{
+  "url": "https://fremontcountywy.gov/Government/Clerk/Elections/2026%20Election%20Results/Primary/2026%20Official%20Primary%20Results.pdf",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "b9b6d67ad56f96222c547bfd6f9b861ceb3d60583b5d7565a92b967d5a2ca6b1",
+  "contentType": "text/plain",
+  "originalSha256": "f7a385a96f5fe98952d4a675fbc6adc2d71c966b2223f8e37cbea64749bbfa85",
+  "transformations": [
+    "OCR text excerpt of 2 representative Fremont County PCT CM/CW contests preserving clerk checkmarks and OCR write-in spelling with synthetic candidate names"
+  ]
+}

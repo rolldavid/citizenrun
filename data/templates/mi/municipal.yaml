@@ -489,6 +489,7 @@ government_types:
             source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
             quote: Within seven (7) days of its receipt, the Mayor shall return the ordinance or resolution to the City Clerk with or without approval, or with a veto and a written statement explaining the veto.
             citation: Detroit City Charter, sec. 4-117
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
@@ -1354,12 +1355,7 @@ government_types:
         schedule: mi_muni_warren
         track_set: mi_muni_city_odd_nonpartisan
         partisan: null
-        powers:
-          - power: public-fund-investment
-            relevance: 2
-            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: '"Investment officer" means the treasurer or other person designated by statute or charter of a public corporation to act as the investment officer.'
-            citation: MCL 129.91(9)(c)
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -2037,12 +2033,7 @@ government_types:
           source_url: https://montcalmcountymi.gov/DocumentCenter/View/4411
           quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
           citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
-        powers:
-          - power: public-fund-investment
-            relevance: 2
-            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: '"Investment officer" means the treasurer or other person designated by statute or charter of a public corporation to act as the investment officer.'
-            citation: MCL 129.91(9)(c)
+        powers: []
         pay:
           local: true
         pay_range: null

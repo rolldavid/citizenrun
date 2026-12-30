@@ -215,7 +215,7 @@ describe('Utah, the merged template', () => {
     ]);
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
       ['county', 'county', 61],
-      ['municipality', 'city', 6],
+      ['municipality', 'city', 8],
       ['school-district', 'school_district', 1],
     ]);
     expect(template.county_pay).toBe('local');

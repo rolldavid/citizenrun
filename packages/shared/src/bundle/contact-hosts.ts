@@ -54,6 +54,7 @@ const NATIONAL_HOSTS: ReadonlySet<string> = new Set([
   'imls.gov',
   'eac.gov',
   'usa.gov',
+  'carto.nationalmap.gov',
 ]);
 
 /** Exact HUD Public Housing Authorities ArcGIS FeatureServer path permitted on services.arcgis.com. */

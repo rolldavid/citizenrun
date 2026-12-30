@@ -263,7 +263,6 @@ describe('Oklahoma statute pass, municipal', () => {
   const TITLE_11 = 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf';
   const TULSA_GUIDE =
     'https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf';
-  const PAY_CITY = '11 O.S. § 51-102(2)';
   const PAY_TOWN = '11 O.S. § 12-106(3)';
 
   type PowerRow = readonly [power: string, relevance: number, citation: string];
@@ -319,13 +318,13 @@ describe('Oklahoma statute pass, municipal', () => {
    * given, the building codes beside the state commission's (§ 14-107), public health (§ 22-120),
    * street money (§ 36-114) and the employees' pay (§ 51-102 for a city, § 12-106 for a town).
    */
-  function body(zoning: number, water: number, pay: string): PowerRow[] {
+  function body(zoning: number, water: number, pay?: string): PowerRow[] {
     return [
       ['zoning-land-use', zoning, '11 O.S. § 43-101'],
       ['building-energy-codes', 2, '11 O.S. § 14-107(B), (C)'],
       ['public-health-programs', 2, '11 O.S. § 22-120(A)'],
       ['local-transport-funding', 2, '11 O.S. § 36-114'],
-      ['public-employee-bargaining', 2, pay],
+      ...(pay === undefined ? [] : ([['public-employee-bargaining', 2, pay]] as PowerRow[])),
       ['water-supply-rates', water, '11 O.S. § 37-109'],
     ];
   }
@@ -340,25 +339,21 @@ describe('Oklahoma statute pass, municipal', () => {
     // Oklahoma City's and Norman's mayors sit on their nine-member councils, which decide zoning
     // and water charges; Title 11 names the mayor and the council among the officials who may set
     // the pay of police officers and firefighters (§ 51-102(2)).
-    const memberMayor: PowerRow[] = [
-      ['zoning-land-use', 3, '11 O.S. § 43-101'],
-      ['public-employee-bargaining', 2, PAY_CITY],
-    ];
+    const memberMayor: PowerRow[] = [['zoning-land-use', 3, '11 O.S. § 43-101']];
     expect(powersOf('okc-mayor')).toEqual(memberMayor);
     expect(powersOf('norman-mayor')).toEqual(memberMayor);
-    expect(powersOf('okc-council')).toEqual(body(3, 3, PAY_CITY));
-    expect(powersOf('norman-council')).toEqual(body(3, 3, PAY_CITY));
+    expect(powersOf('okc-council')).toEqual(body(3, 3));
+    expect(powersOf('norman-council')).toEqual(body(3, 3));
     // Tulsa's mayor approves or vetoes every ordinance, so Tulsa's zoning and water charges are
     // shared between the mayor and the council.
     expect(powersOf('tulsa-mayor')).toEqual([
       ['zoning-land-use', 2, 'Tulsa City Council, City of Tulsa Government Guide'],
-      ['public-employee-bargaining', 2, PAY_CITY],
     ]);
     expect(mergedEntry('tulsa-mayor').powers[0]?.source_url).toBe(TULSA_GUIDE);
-    expect(powersOf('tulsa-council')).toEqual(body(2, 2, PAY_CITY));
+    expect(powersOf('tulsa-council')).toEqual(body(2, 2));
     // Lawton's and every other city's form is not read, and an aldermanic mayor may veto (§ 9-106).
-    expect(powersOf('lawton-council')).toEqual(body(2, 2, PAY_CITY));
-    expect(powersOf('ok-muni-city-council')).toEqual(body(2, 2, PAY_CITY));
+    expect(powersOf('lawton-council')).toEqual(body(2, 2));
+    expect(powersOf('ok-muni-city-council')).toEqual(body(2, 2));
     // All powers of a statutory town are vested in its board of trustees (§ 12-106).
     expect(powersOf('ok-muni-town-trustees')).toEqual(body(3, 3, PAY_TOWN));
     expect(powersOf('ok-muni-meeting-trustees')).toEqual(body(3, 3, PAY_TOWN));

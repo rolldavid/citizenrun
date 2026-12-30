@@ -206,11 +206,12 @@ describe('Rhode Island party family', () => {
     const parties = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => [j.source_key, j.name]);
-    expect(parties).toEqual(
-      COUNTIES.flatMap(([geoid, county]) =>
+    expect(parties).toEqual([
+      ...COUNTIES.flatMap(([geoid, county]) =>
         PARTIES.map(([key, label]) => [`party:RI:${geoid}:${key}`, `${county} ${label} Party`]),
       ),
-    );
+      ...PARTIES.map(([key, label]) => [`party:RI:state:${key}`, `Rhode Island ${label} Party`]),
+    ]);
     for (const [geoid, county] of COUNTIES) {
       for (const [key, label] of PARTIES) {
         const jurisdiction = `party:RI:${geoid}:${key}`;
@@ -238,9 +239,9 @@ describe('Rhode Island party family', () => {
         ]);
       }
     }
-    // The family's offices only, one per party jurisdiction.
+    // The family's county-party offices only, one per county party jurisdiction.
     const refs = run.expand.officeRefs
-      .filter((r) => r.jurisdiction_kind === 'party')
+      .filter((r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'))
       .map((r) => [r.party, r.template_key]);
     expect(refs).toEqual([
       ['democratic', KEY],
@@ -466,7 +467,7 @@ describe('Rhode Island statute pass, party', () => {
     const partyKeys = mergedRun.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => j.source_key);
-    expect(partyKeys).toHaveLength(COUNTIES.length * PARTIES.length);
+    expect(partyKeys).toHaveLength((COUNTIES.length + 1) * PARTIES.length);
     for (const [geoid, county] of COUNTIES) {
       for (const [party, label] of PARTIES) {
         const key = `party:RI:${geoid}:${party}`;

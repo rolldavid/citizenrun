@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  KS_2026_COUNTY_CANVASS_FEEDS,
   KS_2026_HANDOVER_DATE,
   KS_EVEN_YEAR_CITIES,
   KS_EVEN_YEAR_CITIES_SOURCE,
@@ -340,5 +341,77 @@ describe('ks-even-year-cities', () => {
       KS_2026_HANDOVER_DATE,
     );
     expect(unverifiedRows).toEqual([]);
+  });
+
+  it('registers all 16 November 2026 county canvass feeds (Johnson, Sedgwick + 14 added counties) and holds unofficial feeds', async () => {
+    expect(KS_2026_COUNTY_CANVASS_FEEDS).toHaveLength(16);
+    const added = KS_2026_COUNTY_CANVASS_FEEDS.slice(2);
+    expect(added).toHaveLength(14);
+
+    const totalExpectedSeats = added.reduce((acc, f) => acc + (f.expectedCitySeats ?? 0), 0);
+    const officialExpectedSeats = added
+      .filter((f) => f.official !== false)
+      .reduce((acc, f) => acc + (f.expectedCitySeats ?? 0), 0);
+    expect(totalExpectedSeats).toBe(47);
+    expect(officialExpectedSeats).toBe(39);
+
+    const unofficialCounties = added
+      .filter((f) => f.official === false)
+      .map((f) => f.county)
+      .sort();
+    expect(unofficialCounties).toEqual([
+      'Franklin County',
+      'Montgomery County',
+      'Pottawatomie County',
+    ]);
+
+    // Unofficial feed is skipped cleanly by readKsEvenYearCities without seating uncertified names.
+    const unofficialFeed = added.find((f) => f.county === 'Franklin County');
+    expect(unofficialFeed).toBeDefined();
+    if (!unofficialFeed) return;
+    const { ctx } = tableContext(
+      {
+        [KS_LAB_2024_URL]: new TextEncoder().encode(SAMPLE_LAB_2024_HTML),
+      },
+      '2027-01-11T12:00:00Z',
+    );
+    const read = await readKsEvenYearCities(ctx, {
+      canvassFeeds: [unofficialFeed],
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.counts.unread).toBe(1);
+    }
+
+    // Filters joke/fictitious names and explicitly marks write-in winners in talliesToKs2026Rows.
+    const writeInRows = talliesToKs2026Rows(
+      [
+        {
+          tally: {
+            contestName: 'Larned City Council',
+            jurisdictionText: 'Pawnee County',
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Mickey Mouse', partyText: null, votes: 40, writeIn: true },
+              { name: 'Elena Brooks', partyText: null, votes: 25, writeIn: true },
+            ],
+            writeInTotal: 0,
+          },
+          flags: { unexpired: false, shortTerm: false, special: false },
+          printedTotalVotes: 65,
+          computedTotalVotes: 65,
+          verification: 'verified',
+        },
+      ],
+      'Pawnee County',
+      'https://www.pawneecountykansas.com/example.pdf',
+      KS_2026_HANDOVER_DATE,
+    );
+    expect(writeInRows).toHaveLength(1);
+    expect(writeInRows[0]?.holder?.full).toBe('Elena Brooks');
+    expect(writeInRows[0]?.quote).toContain('elected by write-in');
   });
 });

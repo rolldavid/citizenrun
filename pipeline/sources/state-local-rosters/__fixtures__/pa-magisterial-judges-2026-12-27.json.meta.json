@@ -1,0 +1,10 @@
+{
+  "url": "https://www.pacourts.us/api/judgeView?searchText=&judgeType=3&searchType=1&take=600&skip=0&hasMore=true",
+  "fetchedAt": "2026-12-27T10:50:09.000Z",
+  "sha256": "dac8c85d58a8569a9d70c95d81d5a16d0f3f5e6cfb9ff279f3908dd357c17ab1",
+  "contentType": "application/json",
+  "originalSha256": "874f5fcd821089e833d32872a31a8420a4798a067378e1d7156344148c80f6c2",
+  "transformations": [
+    "stripped all street address, city, zip, phone, fax, map URL, and coordinate fields from the 499-row PA Courts JSON response"
+  ]
+}

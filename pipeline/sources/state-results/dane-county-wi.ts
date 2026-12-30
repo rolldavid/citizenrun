@@ -8,6 +8,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   ContestAccumulator,
+  cleanCanvassContestTitle,
   cleanCell,
   countCell,
   fetchPage,
@@ -188,7 +189,7 @@ export function parseDaneElectionResults(raw: Uint8Array): DaneParsedResults {
   for (const raceRaw of raceList) {
     const race = asRecord(raceRaw);
     if (race === null) continue;
-    const contestName = stringField(race, [
+    const rawContestName = stringField(race, [
       'RaceName',
       'raceName',
       'ContestName',
@@ -198,7 +199,8 @@ export function parseDaneElectionResults(raw: Uint8Array): DaneParsedResults {
       'Name',
       'name',
     ]);
-    if (contestName === '') continue;
+    if (rawContestName === '') continue;
+    const contestName = cleanCanvassContestTitle(rawContestName) || rawContestName;
 
     const candList = Array.isArray(race['Candidates'])
       ? (race['Candidates'] as unknown[])

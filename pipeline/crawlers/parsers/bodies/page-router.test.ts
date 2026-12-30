@@ -7,10 +7,15 @@ import {
   checkRightBoard,
   checkRightGovernment,
   evaluateSingleOfficerPages,
+  extractBoardPageBlocks,
   extractBodyLines,
+  extractMultiBoardBlocks,
   extractRosterRows,
+  extractTownAllElectedOffices,
   hasStreetOrHomeAddress,
+  isExcludedIntermediaryBoardHeading,
   isTemplateFillerPage,
+  isTermPastMarch2027,
   readGroupedSchoolCommittee,
   readMultiJudgeCourt,
   routeAndCheckPages,
@@ -589,6 +594,105 @@ describe('four content checks (without date check)', () => {
       expect(result.kept.some((r) => r.person.join(' ') === excluded)).toBe(false);
     }
   });
+
+  it('splits multi-board school and fire-district pages block by block, excludes BOCES, and enforces the March 2027 turnover guard', () => {
+    expect(isExcludedIntermediaryBoardHeading('Erie 2-Chautauqua-Cattaraugus BOCES')).toBe(true);
+    expect(isTermPastMarch2027('Term expires 2028')).toBe(true);
+    expect(isTermPastMarch2027('May 2027')).toBe(true);
+    expect(isTermPastMarch2027('March 9, 2027')).toBe(false);
+    expect(isTermPastMarch2027('Term expires 2027')).toBe(false);
+    expect(isTermPastMarch2027(null)).toBe(false);
+
+    const html = `<!doctype html><html><body>
+      <main>
+        <h2>Erie 2-Chautauqua-Cattaraugus BOCES</h2>
+        <p>Morgan Intermediary - Board Member (Term expires 2029)</p>
+        <h2>Campton School District</h2>
+        <p>Avery Pine - Chair, 123 Birch Rd, Campton, NH 03223 (Term expires 2028)</p>
+        <p>Blair Cedar - Member (Term expires 2029)</p>
+        <p>Casey Expiring - Member (Term expires March 2027)</p>
+        <p>Dana Staff - Superintendent</p>
+        <h2>Plymouth School District</h2>
+        <p>Ellis Brook - Member (Term expires 2028)</p>
+        <p>Finley Undated - Member</p>
+      </main>
+    </body></html>`;
+
+    const targets = [
+      {
+        unitKey: 'census:900001',
+        name: 'Campton School District',
+        kind: 'school_district' as const,
+        state: 'NH',
+      },
+      {
+        unitKey: 'census:900002',
+        name: 'Plymouth School District',
+        kind: 'school_district' as const,
+        state: 'NH',
+      },
+    ];
+
+    const res = extractMultiBoardBlocks(html, targets);
+    expect(res.skippedBlocks).toContainEqual({
+      heading: 'Erie 2-Chautauqua-Cattaraugus BOCES',
+      reason: 'intermediary_or_unmodeled',
+    });
+    // Casey Expiring (March 2027) and Finley Undated are held by the March 2027 NH turnover guard.
+    expect(res.heldForMarchTurnover).toBe(2);
+    expect(res.members.map((m) => [m.unitKey, m.person.join(' '), m.termEnd])).toEqual([
+      ['census:900001', 'blair cedar', '2029-03-31'],
+      ['census:900002', 'ellis brook', '2028-03-31'],
+    ]);
+    // Avery Pine's line carried a street address so stripAddressLines dropped it before extraction.
+    expect(res.members.some((m) => m.person.join(' ') === 'avery pine')).toBe(false);
+    expect(res.members.some((m) => m.person.join(' ') === 'morgan intermediary')).toBe(false);
+    expect(res.members.some((m) => m.person.join(' ') === 'dana staff')).toBe(false);
+  });
+
+  it('reads New England all-elected-offices town pages, drops unmodeled boards, deduplicates delegates, and enforces March 2027 turnover', () => {
+    const unit: RouterUnit = {
+      name: 'Sample Town',
+      kind: 'township',
+      state: 'NH',
+    };
+    const html = `<!doctype html><html><body>
+      <main>
+        <h2>Selectboard</h2>
+        <p>Avery Summit - Chair (Term expires 2028)</p>
+        <p>Blair Summit - Member (Term expires 2029)</p>
+        <p>Casey Ending - Member (Term expires 2027)</p>
+        <h2>Supervisors of the Checklist</h2>
+        <p>Dana Meadow (Term expires 2028)</p>
+        <h2>Trustees of Trust Funds</h2>
+        <p>Avery Summit - Selectboard Representative (Term expires 2028)</p>
+        <p>Ellis Carver (Term expires 2028)</p>
+        <h2>Library Trustees</h2>
+        <p>Finley Library (Term expires 2029)</p>
+        <h2>Cemetery Commissioners</h2>
+        <p>Harper Cemetery (Term expires 2029)</p>
+        <h2>Budget Committee</h2>
+        <p>Jordan Budget (Term expires 2029)</p>
+        <h2>Town Moderator</h2>
+        <p>Kendall Ridge (Term expires 2028)</p>
+      </main>
+    </body></html>`;
+
+    const res = extractTownAllElectedOffices(html, unit);
+    expect(res.rows.map((r) => [r.officeKey, r.person.join(' ')])).toEqual([
+      ['selectboard', 'avery summit'],
+      ['selectboard', 'blair summit'],
+      ['supervisors-of-the-checklist', 'dana meadow'],
+      ['trustees-of-trust-funds', 'ellis carver'],
+      ['moderator', 'kendall ridge'],
+    ]);
+    // Avery Summit counted only once under Selectboard (skipped as delegate under Trustees of Trust Funds).
+    expect(res.skippedDelegates).toBe(1);
+    // Library, Cemetery, and Budget Committee headings dropped.
+    expect(res.skippedUnmodeled).toBe(3);
+    // Casey Ending (2027) held by March 2027 turnover guard.
+    expect(res.heldForMarchTurnover).toBe(1);
+  });
 });
 
 describe('heading-above-name pairing and one-person county/town officer pass rules', () => {
@@ -984,5 +1088,79 @@ describe('grouped regional school committees and multi-judge courts', () => {
       reason: '2 judges extracted; page states 2; model has 1',
     });
     expect(result.reviewStatus).toBe('hold_for_review');
+  });
+});
+
+describe('municipal board-page block rules (Town Web, WordPress, Wix, CivicPlus)', () => {
+  it('extracts Town Web role-heading cards while excluding Plan Commission and staff', () => {
+    const unit: RouterUnit = {
+      name: 'Primrose town',
+      kind: 'township',
+      state: 'WI',
+      county: 'Dane County',
+    };
+    const html = `<html><head><title>Town Officials &amp; Staff | Town of Primrose</title></head><body>
+      <h1>Town Officials &amp; Staff</h1>
+      <h4>Chairman - Board</h4><p>Alex Mercer</p><p>123 Main St, Primrose, WI 53508</p><p>555-0101</p>
+      <h4>Supervisor I</h4><p>Jamie Novak</p><p>chair@primrose.example.invalid</p>
+      <h4>Supervisor II</h4><p>Morgan Reid</p>
+      <h4>Clerk</h4><p>Pat Jordan</p>
+      <h4>Chair - Plan Commission</h4><p>Robin Dale</p>
+    </body></html>`;
+    const members = extractBoardPageBlocks(html, unit);
+    expect(members.map((m) => m.fullName)).toEqual(['Alex Mercer', 'Jamie Novak', 'Morgan Reid']);
+    expect(members.every((m) => m.blockKind === 'role_heading_card')).toBe(true);
+  });
+
+  it('extracts WordPress inline role pairs, Wix comma roles, and skips Board of Appeals', () => {
+    const unit: RouterUnit = {
+      name: 'Hammond village',
+      kind: 'city',
+      state: 'WI',
+      county: 'St. Croix County',
+    };
+    const html = `<html><head><title>Village Government | Village of Hammond</title></head><body>
+      <h1>Village Government</h1>
+      <p>VILLAGE PRESIDENT:</p><p>Casey Quinn</p>
+      <p>Taylor Brooks, Trustee</p>
+      <p>Jordan Ellis, Trustee</p>
+      <h3>Trustee / Utility, Recycling &amp; Waste</h3><p>Avery Shaw</p>
+      <h3>Board of Appeals</h3>
+      <p>Riley Parker - Chair</p>
+    </body></html>`;
+    const members = extractBoardPageBlocks(html, unit);
+    expect(members.map((m) => m.fullName)).toEqual([
+      'Casey Quinn',
+      'Taylor Brooks',
+      'Jordan Ellis',
+      'Avery Shaw',
+    ]);
+  });
+
+  it('routes and checks Wisconsin village trustees and town board cards through routeAndCheckPages', () => {
+    const villageUnit: RouterUnit = {
+      name: 'Lomira village',
+      kind: 'city',
+      state: 'WI',
+      county: 'Dodge County',
+    };
+    const homeHtml = `<html><head><title>Village of Lomira, Wisconsin</title></head><body><p>Lomira, WI 53048</p></body></html>`;
+    const boardHtml = `<html><head><title>Village Board | Village of Lomira</title></head><body>
+      <h1>Village Board</h1>
+      <p>Casey Quinn, President</p>
+      <p>Taylor Brooks, Trustee</p>
+      <p>Jordan Ellis, Trustee</p>
+      <p>Avery Shaw, Trustee</p>
+    </body></html>`;
+    const res = routeAndCheckPages(villageUnit, [
+      { url: 'https://www.villageoflomira.gov/', html: homeHtml },
+      { url: 'https://www.villageoflomira.gov/board', html: boardHtml },
+    ]);
+    expect(res.kept.map((r) => r.person.join(' '))).toEqual([
+      'casey quinn',
+      'taylor brooks',
+      'jordan ellis',
+      'avery shaw',
+    ]);
   });
 });

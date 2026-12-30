@@ -976,11 +976,11 @@ describe('Census employment part-time mark (rules A, B, C and exclusions)', () =
  * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 127, '6b6970850bd8f2eea82800a8cdb6760e4429ab1bb5308f453abc60942a097871'],
-  va: [vaRules, 45, '97948a761195e0ecd67fbdd675400fccebadc99db1f19b6b7ca948792f66189a'],
+  la: [laRules, 131, '27b2b94c30756d2067f3e18495403033693be391cb0f3b84cfb181a34cb7a4c3'],
+  va: [vaRules, 44, 'c6a87684734024ffc2695c9185f0760a38e836b806f5d632886f0f1df076fbc8'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
-  tx: [txRules, 333, '48d34b85233ab3b9ff6379a784ac9ca9ffd5a5303ae72a7f0bf32f52e14aa25d'],
-  wa: [waRules, 153, 'a9003581cc318f65b186ce8636d106576872c7b71748ff59039500901b815a5b'],
+  tx: [txRules, 337, '9abcdcdd30ec8dcd3bd4dff9222e8267b10c25ee3e48008841aa3424131810f5'],
+  wa: [waRules, 140, 'f183896de3a7a9426ccb39717c77f0c73dfa1a71533d2d197a813910a25a2415'],
 };
 
 describe('the pilots', () => {
