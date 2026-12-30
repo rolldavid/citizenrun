@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ElectionView } from '../schemas/civic.ts';
-import { whatComesNext } from './what-comes-next.ts';
+import type { FieldMeta } from '../schemas/common.ts';
+import { seatVoteOf, whatComesNext } from './what-comes-next.ts';
 
 const vote = (electionDate: string, kind: ElectionView['kind'] = 'general') => ({
   election: { electionDate, kind },
@@ -126,5 +127,52 @@ describe('whatComesNext', () => {
     expect(of(true)).toMatchObject({ next: 'vote', vote: APRIL, isTheirs: true });
     expect(of(null)).toMatchObject({ next: 'vote', vote: APRIL, isTheirs: null });
     expect(of(false)).toEqual({ next: 'nothing' });
+  });
+});
+
+describe('seatVoteOf', () => {
+  const PROOF = { sourceUrl: null } as unknown as FieldMeta;
+  const election = (electionDate: string, kind: ElectionView['kind'] = 'general') =>
+    ({ electionDate, kind, electionDateMeta: PROOF, candidatesCount: 0 }) as ElectionView;
+  const board: Parameters<typeof seatVoteOf>[0] = {
+    seats: 5,
+    seatsKnown: true,
+    bodySize: null,
+    upcomingElections: [election('2027-04-06'), election('2029-04-03')],
+    endedOn: null,
+    jurisdiction: { timezone: 'America/Chicago' } as never,
+  };
+  const NOW = new Date('2026-12-30T18:00:00.000Z');
+  const said = (seats: (boolean | null)[], over: Partial<typeof board> = {}) => {
+    const next = seatVoteOf({ ...board, ...over }, seats, NOW);
+    return next === null ? null : [next.electionDate, next.isTheirs];
+  };
+
+  it('never says that somebody is up for election where the data does not', () => {
+    expect(said([true])).toEqual(['2027-04-06', true]);
+    expect(said([null])).toEqual(['2027-04-06', null]);
+    expect(said([])).toEqual(['2027-04-06', null]);
+    expect(said([false])).toBeNull();
+    // Two seats of one person: either is enough, and one that is not known leaves it open.
+    expect(said([false, true])).toEqual(['2027-04-06', true]);
+    expect(said([false, null])).toEqual(['2027-04-06', null]);
+  });
+
+  it('knows the only seat of an office, and no other', () => {
+    expect(said([null], { seats: 1 })).toEqual(['2027-04-06', true]);
+    expect(said([false], { seats: 1 })).toBeNull();
+    expect(said([null], { seats: 1, seatsKnown: false })).toEqual(['2027-04-06', null]);
+    expect(said([null], { seats: 1, bodySize: 7 })).toEqual(['2027-04-06', null]);
+  });
+
+  it('takes a special election of a board for one of any member', () => {
+    const upcomingElections = [election('2027-02-02', 'special'), election('2027-04-06')];
+    expect(said([true], { upcomingElections })).toEqual(['2027-02-02', null]);
+    expect(said([null], { upcomingElections, seats: 1 })).toEqual(['2027-02-02', true]);
+  });
+
+  it('says nothing without a vote to come', () => {
+    expect(said([true], { upcomingElections: [election('2026-11-03')] })).toBeNull();
+    expect(said([true], { endedOn: '2027-01-31' })).toBeNull();
   });
 });
