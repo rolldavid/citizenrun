@@ -97,8 +97,6 @@ function accountOf(me: Me | null): RootViewModel['shell']['account'] {
   };
 }
 
-/** The pages that have a search field themselves. */
-const PAGES_WITH_SEARCH: ReadonlySet<string> = new Set(['/explore', '/campaigns']);
 const SETTINGS_PATH = '/settings';
 
 function pageOf(path: string): RootViewModel['shell']['page'] {
@@ -149,7 +147,6 @@ export function buildShell(input: {
     account: accountOf(input.me),
     page,
     searchKey: mode === 'app' && input.keysSupported,
-    searchControl: mode === 'app' && viewer !== 'unknown' && !PAGES_WITH_SEARCH.has(input.path),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: input.showGetAppBar,
     suspended: suspensionOf(input.me),

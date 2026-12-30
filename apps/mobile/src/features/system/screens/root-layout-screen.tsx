@@ -175,9 +175,9 @@ export function RootLayoutScreenView({
   const stackRef = useRef<HostInstance>(null);
   useInertWhile(stackRef, covered);
   useFocusWhenUncovered(stackRef, covered);
-  const { active, unread, searchControl, searchKey } = vm.shell;
+  const { active, unread } = vm.shell;
   const hasTabs = vm.shell.viewer === 'account';
-  const { onNavigate, onReselect, onSearch } = vm;
+  const { onNavigate, onReselect } = vm;
   const nav = useMemo<RootNav>(
     () => ({ active, onNavigate, onReselect, unread, hasTabs }),
     [active, onNavigate, onReselect, unread, hasTabs],
@@ -190,7 +190,6 @@ export function RootLayoutScreenView({
       onReselect={vm.onReselect}
       unread={vm.shell.unread}
       viewer={viewerOf(vm)}
-      search={searchControl ? { onPress: onSearch, hasKey: searchKey } : null}
       topBar={full ? null : topBar}
       banner={banner}
     >

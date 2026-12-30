@@ -422,7 +422,6 @@ describe('useRootViewModel', () => {
       account: null,
       page: null,
       searchKey: true,
-      searchControl: false,
       signedIn: false,
       showGetAppBar: false,
       suspended: null,
@@ -1010,25 +1009,14 @@ describe('useRootViewModel', () => {
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fcampaigns' }]);
   });
 
-  it('shows the way to search where the page has no search field, and leads to the one of Explore', async () => {
+  it('the key of search leads to the field of Explore', async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute()]);
-    const shown = new Map<string, boolean>();
-    setRoute('/explore');
+    setRoute('/chats');
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.signedIn).toBe(true);
     });
-    for (const path of ['/explore', '/campaigns', '/chats', '/activity', '/profile', '/office/x']) {
-      act(() => {
-        setRoute(path);
-      });
-      shown.set(path, result.current.shell.searchControl);
-    }
-    expect([...shown].filter(([, there]) => !there).map(([path]) => path)).toEqual([
-      '/explore',
-      '/campaigns',
-    ]);
     act(() => {
       result.current.onSearch();
     });

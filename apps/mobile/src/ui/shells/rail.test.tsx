@@ -59,8 +59,6 @@ const STATE_NAMES = [
   'iconsHovered',
   'iconsPressed',
   'iconsFocused',
-  'labeledSearch',
-  'iconsSearch',
 ] as const;
 
 /** The states of a person with an account: the ones that hold every destination. */
@@ -129,7 +127,7 @@ function item(name: (typeof ITEMS)[number]): HTMLElement {
 function items(): HTMLElement[] {
   return [
     ...document.querySelectorAll<HTMLElement>(
-      '[data-testid^="shell.rail-"]:not([data-testid="shell.rail-settings"]):not([data-testid="shell.rail-search"])',
+      '[data-testid^="shell.rail-"]:not([data-testid="shell.rail-settings"])',
     ),
   ];
 }
@@ -426,7 +424,7 @@ describe('Rail', () => {
     expect(mark?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
     expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 5100 745');
-    expect(lockup.parentElement?.style.marginBottom).toBe(`${String(space.x3)}px`);
+    expect(lockup.parentElement?.style.marginBottom).toBe(`${String(space.x6)}px`);
 
     const alone = within(drawState('iconsExplore')).getByRole('img');
     expect(alone.children).toHaveLength(1);
@@ -740,20 +738,15 @@ describe('Rail', () => {
   });
 
   it("keeps the room of the person's row until it has loaded", () => {
-    // Search fills its own room, so the one left empty is the person's.
-    const search = { onPress: vi.fn(), hasKey: true };
     const rooms = { labeled: size.listRowMin, icons: size.target } as const;
     const empty = (rail: HTMLElement, height: number): Element[] =>
       [...rail.querySelectorAll<HTMLElement>('div')].filter(
         (box) => box.childNodes.length === 0 && box.style.minHeight === `${String(height)}px`,
       );
     for (const variant of ['labeled', 'icons'] as const) {
-      const loading = drawRail({ variant, viewer: ACCOUNT_LOADING, search });
+      const loading = drawRail({ variant, viewer: ACCOUNT_LOADING });
       expect(empty(loading, rooms[variant]), variant).toHaveLength(1);
-      expect(
-        empty(drawRail({ variant, viewer: ACCOUNT, search }), rooms[variant]),
-        variant,
-      ).toEqual([]);
+      expect(empty(drawRail({ variant, viewer: ACCOUNT }), rooms[variant]), variant).toEqual([]);
     }
   });
 
@@ -775,45 +768,11 @@ describe('Rail', () => {
     expect(onNavigate).toHaveBeenCalledWith('profile');
   });
 
-  it('search is no destination: a control over them, where the page has no field of its own', () => {
-    const onPress = vi.fn();
-    for (const variant of ['labeled', 'icons'] as const) {
-      const rail = drawRail({
-        variant,
-        active: 'activity',
-        search: { onPress, hasKey: true },
-      });
-      const search = within(rail).getByRole('button', { name: 'Search' });
-      expect(search).toBe(screen.getByTestId('shell.rail-search'));
-      expect(search.compareDocumentPosition(item('explore')), variant).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      expect(search.getAttribute('aria-current'), variant).toBeNull();
-      fireEvent.click(search);
-    }
-    expect(onPress).toHaveBeenCalledTimes(2);
-  });
-
-  it('shows the key of search only where there are keys', () => {
-    const key = (): HTMLElement | null => screen.queryByText('/');
-    drawState('labeledSearch');
-    expect(key()?.closest('[aria-hidden="true"]')).not.toBeNull();
-    drawRail({ search: { onPress: vi.fn(), hasKey: false } });
-    expect(key()).toBeNull();
-    drawState('labeledExplore');
-    expect(screen.queryByTestId('shell.rail-search')).toBeNull();
-  });
-
-  it('the destinations stand in the same place with and without search', () => {
-    const room = (rail: HTMLElement): string => {
-      const mark = within(rail).getByRole('img').parentElement;
-      return (mark?.nextElementSibling as HTMLElement).style.cssText;
-    };
-    for (const variant of ['labeled', 'icons'] as const) {
-      const without = room(drawRail({ variant, search: null }));
-      const beside = room(drawRail({ variant, search: { onPress: vi.fn(), hasKey: true } }));
-      expect(beside, variant).toBe(without);
-      expect(without, variant).toContain(`min-height: ${String(size.target)}px`);
+  it('has no way to search on any page: Explore holds it', () => {
+    for (const state of STATE_NAMES) {
+      const rail = drawState(state);
+      expect(within(rail).queryByRole('button', { name: 'Search' }), state).toBeNull();
+      expect(within(rail).queryByText('/'), state).toBeNull();
     }
   });
 
@@ -851,7 +810,7 @@ describe('Rail', () => {
   });
 
   it('the rows scroll and the foot stays when the window is too short for both', () => {
-    setViewport(1280, 480);
+    setViewport(1280, 440);
     drawRail();
     const scroller = item('explore').closest<HTMLElement>(
       '[style*="overflow"], [class*="overflow"]',
@@ -928,7 +887,6 @@ describe('Rail', () => {
       // The one id beside the items' own is the count on Chats, drawn after its link.
       expect(ids, state).toEqual([
         'shell.rail',
-        ...(state === 'labeledSearch' || state === 'iconsSearch' ? ['shell.rail-search'] : []),
         ...ITEMS.flatMap((name) =>
           name === 'chats' && STATES[state].unread.chats > 0
             ? [`shell.rail-${name}`, CHATS_BADGE]

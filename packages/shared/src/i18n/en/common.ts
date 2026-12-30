@@ -471,7 +471,6 @@ export const common = {
       messages: 'Messages',
       activity: 'Activity',
       profile: 'Profile',
-      search: 'Search',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
       itemUnread_other: '{{item}}, {{count}} unread',

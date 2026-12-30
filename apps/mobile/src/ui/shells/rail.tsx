@@ -35,12 +35,7 @@ export type RailProps = {
   unread: NavBadges;
   /** Whose rail it is: it decides the destinations and the foot. */
   viewer: ShellViewer;
-  /** The way to search, where the page has no search field of its own; null where it has one. */
-  search: RailSearch | null;
 };
-
-/** Search is no destination: a small control over them, with the key that does the same. */
-export type RailSearch = { onPress: () => void; hasKey: boolean };
 
 /** What a person with an account sees under the mark, in order. */
 const ACCOUNT_ENTRIES: readonly NavItemId[] = NAV_ITEMS.map(({ id }) => id);
@@ -75,20 +70,9 @@ const PERSON_ROOM_ICONS: ViewStyle = { minHeight: size.target };
 const RAIL_ICONS: ViewStyle = { ...RAIL, width: size.railIcon };
 const RAIL_LABELED: ViewStyle = { ...RAIL, width: size.rail, paddingHorizontal: space.x3 };
 
-const MARK_ICONS: ViewStyle = { alignItems: 'center', marginBottom: space.x3 };
+const MARK_ICONS: ViewStyle = { alignItems: 'center', marginBottom: space.x6 };
 // The mark starts where the icons under it start.
-const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: space.x3 };
-// The room of Search is there on every page, so the destinations never move.
-const SEARCH_ROOM: ViewStyle = { minHeight: size.target, marginBottom: space.x3 };
-const SEARCH_ROOM_ICONS: ViewStyle = { ...SEARCH_ROOM, alignItems: 'center' };
-const SEARCH_ROW: ViewStyle = {
-  minHeight: size.target,
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x3,
-  paddingHorizontal: space.x3,
-  borderRadius: radius.control,
-};
+const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: space.x6 };
 
 const ITEMS: ViewStyle = { gap: space.x1 };
 const SCROLLED: ViewStyle = { ...ITEMS, paddingVertical: space.x2 };
@@ -100,8 +84,7 @@ const FOOT_ROOM = {
   visitor: size.listRowMin * 3,
 } as const;
 /** The rail's own room over and under the rows and the foot, with the mark. */
-const CHROME_ROOM =
-  space.x6 + size.chipSmall + space.x3 * 2 + size.target + space.x4 * 2 + space.x1;
+const CHROME_ROOM = space.x6 * 2 + size.chipSmall + space.x4 * 2 + space.x1;
 
 // As wide as the rail. The width is its own: the tooltip round a cell is as large as the cell, and
 // does not stretch it.
@@ -153,9 +136,6 @@ const SQUARE_BADGE: ViewStyle = {
   justifyContent: 'center',
 };
 const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.standard };
-
-/** The key that opens search, as it stands on a keyboard. */
-const SEARCH_KEY = '/';
 
 // A visitor's one standing prompt.
 const PROMPT: ViewStyle = { padding: space.rowPadding, borderRadius: radius.row, gap: space.x2 };
@@ -285,48 +265,6 @@ function RailItem({
   );
 }
 
-/** The way to search. The key beside the word is a hint for the eye: a screen reader hears the name. */
-function SearchControl({
-  variant,
-  search,
-}: {
-  variant: RailProps['variant'];
-  search: RailSearch;
-}): JSX.Element {
-  const { t } = useTranslation('common');
-  const label = t('ui.nav.search');
-  if (variant === 'icons') {
-    return (
-      <IconButton icon="search" label={label} testID="shell.rail-search" onPress={search.onPress} />
-    );
-  }
-  return (
-    <Pressable
-      role="button"
-      label={label}
-      testID="shell.rail-search"
-      feedback="moveAndFill"
-      hover="fill"
-      radius={radius.control}
-      onPress={search.onPress}
-    >
-      <View style={SEARCH_ROW}>
-        <Icon name="search" tone="secondary" />
-        <View style={ROW_LABEL}>
-          <Text role="body" tone="secondary" numberOfLines={1}>
-            {label}
-          </Text>
-        </View>
-        {search.hasKey ? (
-          <Text role="caption" tone="secondary" hidden>
-            {SEARCH_KEY}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 /** A visitor's prompt at the foot of the labeled rail; the icons rail has one icon that signs up. */
 function VisitorFoot({
   variant,
@@ -394,7 +332,6 @@ export function Rail({
   onReselect,
   unread,
   viewer,
-  search,
 }: RailProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
@@ -468,9 +405,6 @@ export function Rail({
         ) : (
           <Lockup {...lockup} />
         )}
-      </View>
-      <View style={labeled ? SEARCH_ROOM : SEARCH_ROOM_ICONS}>
-        {search === null ? null : <SearchControl variant={variant} search={search} />}
       </View>
       {scrolls ? (
         <ScrollView

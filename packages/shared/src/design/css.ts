@@ -557,7 +557,7 @@ function exploreHeroRules(): string[] {
     `#os-hero .os-explore__sign-up{${primary};padding:0 ${px(space.x3 + rule.hairline)}}`,
     // The rail of a wider window.
     `.os-explore__rail{display:none;position:relative;flex:none;flex-direction:column;align-items:center;padding:${px(space.x6)} 0 ${px(space.x4)};box-shadow:inset ${px(-rule.hairline)} 0 var(--rule-soft)}`,
-    `.os-explore__rail .os-explore__lockup{margin-bottom:${px(space.x3 + size.target + space.x3)}}`,
+    `.os-explore__rail .os-explore__lockup{margin-bottom:${px(space.x6)}}`,
     '.os-explore__rail .os-explore__name,.os-explore__word{display:none}',
     `.os-explore__places{display:flex;flex:1;flex-direction:column;gap:${px(space.x1)};width:100%;align-items:center}`,
     `.os-explore__place{display:flex;align-items:center;justify-content:center;width:${px(size.target)};min-height:${px(size.railItem)};border-radius:${px(radius.control)}}`,
