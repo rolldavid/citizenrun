@@ -210,6 +210,23 @@
   verified_on: '2026-12-27'
   notes: 'Depends on the outcome of the Senate 35 special election; incumbent remains on screen until seat is vacated.'
 
+- id: ri-central-falls-mayor
+  state: RI
+  seat: 'Mayor, Central Falls'
+  office_type_id: mayor
+  district_key: null
+  seat_label: null
+  reason: 'Mayor departing January 4, 2027; Board of Canvassers meets January 5, 2027 on special election request'
+  contingent: false
+  contingent_on: null
+  order_source_url: https://opengov.sos.ri.gov/OpenMeetingsPublic/MeetingInformation?MeetingID=1097536
+  order_source_access: reachable
+  watch_from: '2026-12-30'
+  watch_to: '2027-02-23'
+  status: awaiting_order
+  verified_on: '2026-12-30'
+  notes: 'Central Falls Board of Canvassers meets January 5, 2027 at 9:30 a.m. (Open Meetings ID 1097536) on request for a special election to fill the mayoral vacancy; charter requires a vote within 50 days (by February 23, 2027). Outgoing mayor departs January 4, 2027 and the council president serves as acting mayor until the special election winner takes office.'
+
 - id: tn-senate-31
   state: TN
   seat: 'Senate 31'

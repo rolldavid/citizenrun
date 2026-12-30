@@ -4045,12 +4045,12 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(209);
+    expect(entries).toHaveLength(214);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(91);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(92);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(104);
-    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(18);
   });
 
   it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
@@ -4908,16 +4908,16 @@ describe('data/filings/season-2027.yaml', () => {
 });
 
 describe('data/filings/special-watch-list.yaml', () => {
-  it('validates the 16 pre-proclamation watched seats across 9 states and DC without duplicating called specials', async () => {
+  it('validates the 17 pre-proclamation watched seats across 10 states and DC without duplicating called specials', async () => {
     const entries = await loadSpecialWatchList();
-    expect(entries).toHaveLength(16);
+    expect(entries).toHaveLength(17);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['specialWatchList']).toBe(loadSpecialWatchList);
     expect(SPECIAL_WATCH_LIST_FILE).toBe(join('filings', 'special-watch-list.yaml'));
 
     const states = [...new Set(entries.map((entry) => entry.state))].sort();
-    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'TN', 'TX', 'WI']);
+    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'RI', 'TN', 'TX', 'WI']);
     expect(
       entries
         .filter((entry) => entry.contingent)
@@ -4928,8 +4928,17 @@ describe('data/filings/special-watch-list.yaml', () => {
       entries.filter((entry) => entry.order_source_access === 'blocked').map((e) => e.id),
     ).toEqual(['tn-senate-31']);
     expect(entries.every((entry) => entry.status === 'awaiting_order')).toBe(true);
-    expect(entries.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
-    expect(entries.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
+    const centralFalls = entries.find((entry) => entry.id === 'ri-central-falls-mayor');
+    expect(centralFalls).toMatchObject({
+      state: 'RI',
+      office_type_id: 'mayor',
+      order_source_access: 'reachable',
+      watch_from: '2026-12-30',
+      watch_to: '2027-02-23',
+    });
+    const nonRi = entries.filter((entry) => entry.id !== 'ri-central-falls-mayor');
+    expect(nonRi.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
+    expect(nonRi.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
 
     // No awaiting_order watched seat is prematurely entered in data/special-elections.yaml.
     const specials = await loadSpecialElections();

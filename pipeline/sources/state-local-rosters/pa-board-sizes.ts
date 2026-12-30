@@ -1,9 +1,10 @@
 // Verified Pennsylvania municipal board sizes keyed by DCED 6-digit municipality ID.
 // Kept in sync with data/board-size-rules/pa-municipal-boards.yaml so the DCED statewide
 // reader and stage 4 board-size overrides enforce identical capacities for:
-// - 233 listed Second Class Townships with 5 elected supervisors
+// - 191 listed Second Class Townships with 5 elected supervisors
+// - 4 charter/optional-plan townships with 7 elected supervisors or council members
 // - 69 verified First Class Townships (5 or 7 commissioners)
-// - 292 Boroughs with verified non-7 council sizes
+// - 300 Boroughs with verified non-7 council sizes
 
 /** DCED municipality IDs of verified five-supervisor Second Class Townships. */
 export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
@@ -12,7 +13,6 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '010275',
   '010515',
   '010755',
-  '010785',
   '021205',
   '021505',
   '021535',
@@ -25,12 +25,8 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '023515',
   '030485',
   '030545',
-  '031265',
   '040305',
   '041175',
-  '050575',
-  '050635',
-  '050775',
   '060095',
   '060185',
   '060365',
@@ -43,11 +39,13 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '090065',
   '090275',
   '090395',
+  '090605',
   '090635',
   '090665',
   '090785',
   '090875',
   '090905',
+  '090935',
   '091025',
   '091235',
   '091265',
@@ -60,11 +58,8 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '100275',
   '100575',
   '110035',
-  '110605',
   '110695',
-  '111325',
   '111385',
-  '111625',
   '111715',
   '130125',
   '130245',
@@ -93,17 +88,9 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '151655',
   '151895',
   '152045',
-  '160185',
-  '160245',
-  '160545',
-  '160995',
-  '180305',
   '190215',
   '190485',
-  '190725',
   '190905',
-  '201145',
-  '201235',
   '201355',
   '210575',
   '210755',
@@ -121,25 +108,14 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '230245',
   '230905',
   '231445',
-  '240155',
   '251055',
-  '260575',
-  '260755',
-  '261115',
   '280035',
   '280605',
-  '310335',
-  '310365',
   '310905',
-  '320785',
   '321115',
-  '321145',
   '330935',
-  '340185',
   '350305',
-  '350935',
   '351085',
-  '360155',
   '360335',
   '360575',
   '360605',
@@ -159,20 +135,12 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '390245',
   '390635',
   '400095',
-  '400185',
   '400545',
   '401115',
-  '401715',
   '402165',
   '410215',
-  '410515',
   '410665',
-  '410785',
   '411085',
-  '420545',
-  '430095',
-  '430305',
-  '430605',
   '431145',
   '450035',
   '450095',
@@ -208,20 +176,11 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '480785',
   '480935',
   '480965',
-  '490185',
   '490575',
   '490605',
   '520395',
-  '530035',
   '540665',
-  '550575',
-  '560425',
-  '560725',
-  '561385',
-  '570035',
   '580845',
-  '581025',
-  '610365',
   '630365',
   '631415',
   '631595',
@@ -240,6 +199,46 @@ export const PA_FIVE_SUPERVISOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
   '671655',
   '671745',
   '671865',
+]);
+
+/** DCED municipality IDs of charter townships with seven governing-board seats. */
+export const PA_SEVEN_SEAT_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
+  '151535',
+  '230365',
+  '230785',
+  '631475',
+]);
+
+/** DCED municipality IDs of charter/optional-plan townships without elected auditors. */
+export const PA_CHARTER_NO_AUDITOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set([
+  '021685',
+  '022555',
+  '022795',
+  '023515',
+  '140185',
+  '140245',
+  '230365',
+  '231445',
+  '390245',
+  '401115',
+  '401625',
+  '460485',
+  '461805',
+  '631475',
+]);
+
+/** DCED municipality IDs of charter townships that elect a single auditor. */
+export const PA_SINGLE_AUDITOR_TOWNSHIP_IDS: ReadonlySet<string> = new Set(['151535']);
+
+/** DCED municipality IDs of charter/optional-plan cities and boroughs without an elected mayor. */
+export const PA_CHARTER_NO_MAYOR_IDS: ReadonlySet<string> = new Set([
+  '020692',
+  '091053',
+  '150182',
+  '430452',
+  '431052',
+  '460933',
+  '540783',
 ]);
 
 /** DCED municipality IDs of verified First Class Townships mapped to commissioner count. */
@@ -379,6 +378,7 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['090123', 8],
   ['090243', 9],
   ['090723', 8],
+  ['090843', 6],
   ['090993', 9],
   ['091143', 5],
   ['100123', 5],
@@ -390,6 +390,7 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['100693', 5],
   ['100723', 3],
   ['100963', 5],
+  ['101263', 5],
   ['101293', 5],
   ['101363', 5],
   ['101473', 3],
@@ -411,9 +412,11 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['140603', 5],
   ['150033', 5],
   ['150063', 5],
+  ['150213', 6],
   ['160333', 5],
   ['170243', 5],
   ['170363', 5],
+  ['170513', 6],
   ['170663', 5],
   ['170753', 3],
   ['170903', 5],
@@ -427,7 +430,9 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['200213', 5],
   ['200993', 5],
   ['201503', 5],
+  ['210063', 6],
   ['210513', 5],
+  ['210543', 6],
   ['220753', 8],
   ['220783', 3],
   ['220843', 8],
@@ -466,8 +471,8 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['310993', 5],
   ['311053', 3],
   ['320033', 5],
+  ['320153', 6],
   ['320333', 5],
-  ['320393', 8],
   ['320453', 5],
   ['320523', 5],
   ['320543', 5],
@@ -501,14 +506,17 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['401953', 5],
   ['402043', 5],
   ['402223', 5],
+  ['410483', 6],
   ['410543', 8],
+  ['410903', 6],
   ['411293', 5],
   ['411353', 9],
   ['420183', 5],
   ['420423', 5],
+  ['430363', 6],
   ['430393', 10],
   ['430483', 3],
-  ['430543', 5],
+  ['430543', 4],
   ['430753', 5],
   ['431113', 3],
   ['431293', 5],
@@ -570,7 +578,6 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['581203', 5],
   ['590633', 5],
   ['600243', 8],
-  ['610183', 8],
   ['610213', 5],
   ['610603', 5],
   ['610783', 5],
@@ -611,9 +618,75 @@ export const PA_BOROUGH_BOARD_SIZES: ReadonlyMap<string, number> = new Map([
   ['671803', 5],
 ]);
 
+const NAME_SUFFIX_RE = /^(?:jr|sr|ii|iii|iv|v|vi|esq|md|phd)$/u;
+const HONORIFIC_RE = /^(?:mr|mrs|ms|miss|dr|hon|rev)$/u;
+
+/**
+ * Computes a `(surname, firstInitial)` deduplication key for a Pennsylvania DCED official row.
+ * DCED exports frequently print the board chairperson twice (once as Chairperson and once as
+ * Supervisor, sometimes with a middle initial or nickname variant). Comparing surname and first
+ * letter collapses duplicate listings of the same person into one distinct member.
+ */
+export function dcedMemberDedupeKey(rawName: string): string | null {
+  const cleaned = rawName
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9,\s'-]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (cleaned === '') return null;
+  let firstToken = '';
+  let lastToken = '';
+  const commaParts = cleaned
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (commaParts.length >= 2) {
+    const afterParts = (commaParts[1] ?? '')
+      .split(/\s+/u)
+      .filter((t) => !HONORIFIC_RE.test(t) && !NAME_SUFFIX_RE.test(t));
+    const beforeParts = (commaParts[0] ?? '').split(/\s+/u).filter((t) => !NAME_SUFFIX_RE.test(t));
+    firstToken = afterParts[0] ?? '';
+    lastToken = beforeParts[beforeParts.length - 1] ?? '';
+  } else {
+    const tokens = cleaned
+      .replace(/,/gu, ' ')
+      .split(/\s+/u)
+      .filter((t) => t !== '' && !HONORIFIC_RE.test(t) && !NAME_SUFFIX_RE.test(t));
+    if (tokens.length < 2) return null;
+    firstToken = tokens[0] ?? '';
+    lastToken = tokens[tokens.length - 1] ?? '';
+  }
+  const firstLetter = firstToken.replace(/[^a-z]/gu, '').slice(0, 1);
+  const surname = lastToken.replace(/[^a-z]/gu, '');
+  if (firstLetter === '' || surname.length < 2) return null;
+  return `${surname}|${firstLetter}`;
+}
+
+/** Counts distinct board members across DCED rows using surname and first-letter deduplication. */
+export function countDistinctDcedBoardMembers(names: readonly string[]): number {
+  const seen = new Set<string>();
+  for (const name of names) {
+    const key = dcedMemberDedupeKey(name);
+    if (key !== null) seen.add(key);
+  }
+  return seen.size;
+}
+
+/**
+ * Infers a Second Class Township supervisor board size (3 or 5) from DCED official rows.
+ * Four DCED lines that collapse to only three distinct persons (one listed as chair and again
+ * as supervisor, even under a spelling or middle-initial variant) remain a three-member board.
+ */
+export function inferSecondClassTownshipBoardSize(names: readonly string[]): 3 | 5 {
+  return countDistinctDcedBoardMembers(names) >= 4 ? 5 : 3;
+}
+
 /** Returns the verified governing-board seat count for a PA DCED municipality ID, or null to use the class default. */
 export function paVerifiedBoardSize(dcedId: string, municipalityClass: string): number | null {
   if (municipalityClass === 'Second Class Townships') {
+    if (PA_SEVEN_SEAT_TOWNSHIP_IDS.has(dcedId)) return 7;
     return PA_FIVE_SUPERVISOR_TOWNSHIP_IDS.has(dcedId) ? 5 : null;
   }
   if (municipalityClass === 'First Class Townships') {
@@ -623,4 +696,16 @@ export function paVerifiedBoardSize(dcedId: string, municipalityClass: string): 
     return PA_BOROUGH_BOARD_SIZES.get(dcedId) ?? null;
   }
   return null;
+}
+
+/** Returns the verified elected auditor seat count (0 or 1) for charter townships, or null for the 3-seat default. */
+export function paVerifiedAuditorSeats(dcedId: string): number | null {
+  if (PA_CHARTER_NO_AUDITOR_TOWNSHIP_IDS.has(dcedId)) return 0;
+  if (PA_SINGLE_AUDITOR_TOWNSHIP_IDS.has(dcedId)) return 1;
+  return null;
+}
+
+/** True when a PA charter or optional-plan city/borough does not elect a mayor. */
+export function paHasNoElectedMayor(dcedId: string): boolean {
+  return PA_CHARTER_NO_MAYOR_IDS.has(dcedId);
 }

@@ -4405,7 +4405,9 @@
   name: Dunklin County Clerk elections office
   site: https://dunklincounty.gov/
   pages:
-    - url: https://dunklincounty.gov/wp-content/uploads/2026/04/Summary-report-1.html
+    - url: 'https://dunklincounty.gov/election/'
+      page_kind: candidate_list_page
+    - url: 'https://dunklincounty.gov/wp-content/uploads/2026/04/Summary-report-1.html'
       page_kind: notice
   listed_by:
     source: mo-county-election-offices
@@ -10346,7 +10348,7 @@
     url: null
     read_on: '2026-12-05'
     decision: no_terms_found
-  notes: The host answered with a challenge page on 2026-12-05; the office page and its terms were not read, and the crawl reports the host as blocked.
+  notes: 'The host answered with a challenge page on 2026-12-05; the office page and its terms were not read, and the crawl reports the host as blocked.'
 - key: wi-ashland-county-elections
   state: WI
   name: Ashland County elections office
@@ -10354,7 +10356,7 @@
   pages:
     - url: https://ashlandcountywi.gov/election
       page_kind: candidate_list_page
-  listed_by: &id006
+  listed_by:
     source: wi-wec-clerks
     page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
@@ -10370,27 +10372,33 @@
   pages:
     - url: https://www.barroncountywi.gov/?Type=B_BASIC&SEC=%7BFA26ECB8-AA2F-4212-8241-2ADF10F62229%7D
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-brown-county-elections
+- key: wi-brown-county-clerk
   state: WI
-  name: Brown County elections office
-  site: https://www.browncountywi.gov/departments/county-clerk/elections/sample-ballots/
+  name: 'Brown County Clerk elections office'
+  site: 'https://www.browncountywi.gov/departments/county-clerk/elections/'
   pages:
-    - url: https://www.browncountywi.gov/departments/county-clerk/elections/sample-ballots/
+    - url: 'https://www.browncountywi.gov/departments/county-clerk/elections/spring-2027-brown-county-candidate-tracking/'
       page_kind: candidate_list_page
-  listed_by: *id006
+    - url: 'https://www.browncountywi.gov/departments/county-clerk/elections/sample-ballots/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+  notes: 'County clerk spring 2027 candidate tracking and sample ballots pages; verified reachable on 2026-12-30.'
 - key: wi-clark-county-elections
   state: WI
   name: Clark County elections office
@@ -10398,27 +10406,49 @@
   pages:
     - url: https://www.clarkcountywi.gov/elections
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-douglas-county-elections
+- key: wi-crawford-county-clerk
   state: WI
-  name: Douglas County elections office
-  site: https://www.douglascountywi.gov/1131/Sample-Ballots
+  name: 'Crawford County Clerk elections office'
+  site: 'https://www.crawfordcountywi.gov/departments/countyclerk/Elections/'
   pages:
-    - url: https://www.douglascountywi.gov/1131/Sample-Ballots
-      page_kind: candidate_list_page
-  listed_by: *id006
+    - url: 'https://www.crawfordcountywi.gov/departments/countyclerk/Elections/SampleBallots'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+  notes: 'County clerk sample ballots page covering towns, villages, cities, and school districts.'
+- key: wi-douglas-county-clerk
+  state: WI
+  name: 'Douglas County Clerk elections office'
+  site: 'https://www.douglascountywi.gov/'
+  pages:
+    - url: 'https://www.douglascountywi.gov/1286/Candidates'
+      page_kind: candidate_list_page
+    - url: 'https://www.douglascountywi.gov/1131/Sample-Ballots'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate listing and per-town sample ballots; verified reachable on 2026-12-30.'
 - key: wi-dunn-county-elections
   state: WI
   name: Dunn County elections office
@@ -10426,27 +10456,63 @@
   pages:
     - url: https://dunncountywi.gov/countyclerk
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-forest-county-elections
+- key: wi-forest-county-clerk
   state: WI
-  name: Forest County elections office
-  site: https://co.forest.wi.gov/elections-1
+  name: 'Forest County Clerk elections office'
+  site: 'https://co.forest.wi.gov/elections-1'
   pages:
-    - url: https://co.forest.wi.gov/elections-1
-      page_kind: candidate_list_page
-  listed_by: *id006
+    - url: 'https://co.forest.wi.gov/elections-1'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+  notes: 'County clerk elections page posting Type A spring election notices and sample ballots; verified reachable on 2026-12-30.'
+- key: wi-kewaunee-county-clerk
+  state: WI
+  name: 'Kewaunee County Clerk elections office'
+  site: 'https://www.kewauneeco.org/departments/county-clerk/elections/'
+  pages:
+    - url: 'https://www.kewauneeco.org/departments/county-clerk/elections/candidate-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate information page; verified reachable on 2026-12-30.'
+- key: wi-lincoln-county-clerk
+  state: WI
+  name: 'Lincoln County Clerk elections office'
+  site: 'https://www.co.lincoln.wi.us/departments/county-clerk/election-information/'
+  pages:
+    - url: 'https://www.co.lincoln.wi.us/departments/county-clerk/election-information/candidate-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk spring 2027 candidate information page; verified reachable on 2026-12-30.'
 - key: wi-oconto-county-elections
   state: WI
   name: Oconto County elections office
@@ -10454,41 +10520,49 @@
   pages:
     - url: https://www.ocontocountywi.gov/811/2027-Election-Information
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W3 candidate list); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-oneida-county-elections
+- key: wi-oneida-county-clerk
   state: WI
-  name: Oneida County elections office
-  site: https://www.oneidacountywi.gov/government/election-information/
+  name: 'Oneida County Clerk elections office'
+  site: 'https://www.oneidacountywi.gov/'
   pages:
-    - url: https://www.oneidacountywi.gov/government/election-information/
+    - url: 'https://www.oneidacountywi.gov/wp-content/uploads/Sample-Ballots-All-Towns-2.pdf'
+      page_kind: notice
+    - url: 'https://www.oneidacountywi.gov/government/election-information/'
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-pepin-county-elections
+  notes: 'County clerk election information page and combined multi-town sample ballot file covering all 20 towns and Rhinelander; verified reachable on 2026-12-30.'
+- key: wi-pepin-county-clerk
   state: WI
-  name: Pepin County elections office
-  site: https://www.co.pepin.wi.us/election
+  name: 'Pepin County Clerk elections office'
+  site: 'https://www.co.pepin.wi.us/election'
   pages:
-    - url: https://www.co.pepin.wi.us/election
+    - url: 'https://www.co.pepin.wi.us/election'
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+  notes: 'County clerk elections page with combined candidate listings and spring sample ballots; verified reachable on 2026-12-30.'
 - key: wi-richland-county-elections
   state: WI
   name: Richland County elections office
@@ -10496,41 +10570,47 @@
   pages:
     - url: https://richlandcountywi.gov/index.asp?SEC=7747B0EC-1F40-480C-9579-7B15ACDD8920
       page_kind: notice
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W2 Type B notice); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-sauk-county-elections
+- key: wi-sauk-county-clerk
   state: WI
-  name: Sauk County elections office
-  site: https://www.co.sauk.wi.us/countyclerk/election-candidates-results
+  name: 'Sauk County Clerk elections office'
+  site: 'https://www.co.sauk.wi.us/countyclerk/election-candidates-results'
   pages:
-    - url: https://www.co.sauk.wi.us/countyclerk/election-candidates-results
+    - url: 'https://www.co.sauk.wi.us/countyclerk/election-candidates-results'
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W3 candidate list); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
-- key: wi-sawyer-county-elections
+  notes: 'County clerk combined April Candidate Listing covering every town, village, city, and school district seat in the county; verified reachable on 2026-12-30.'
+- key: wi-sawyer-county-clerk
   state: WI
-  name: Sawyer County elections office
-  site: https://www.sawyercounty.gov/324/Election-Information
+  name: 'Sawyer County Clerk elections office'
+  site: 'https://www.sawyercounty.gov/324/Election-Information'
   pages:
-    - url: https://www.sawyercounty.gov/324/Election-Information
-      page_kind: candidate_list_page
-  listed_by: *id006
+    - url: 'https://www.sawyercounty.gov/324/Election-Information'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
-  notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+  notes: 'County clerk Type B notices and per-town sample ballots; verified reachable on 2026-12-30.'
 - key: wi-st-croix-county-elections
   state: WI
   name: St. Croix County elections office
@@ -10538,13 +10618,47 @@
   pages:
     - url: https://www.sccwi.gov/1035/Election-Information-Results
       page_kind: candidate_list_page
-  listed_by: *id006
+  listed_by:
+    source: wi-wec-clerks
+    page: https://elections.wi.gov/clerks/directory
   read_on: '2026-12-30'
   terms:
     url: null
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: 'Watch parent page (W1 sample ballots); start looking: now to 5 January 2027 at the clerks; daily from 6 January on the county page (ballots late January to March).'
+- key: wi-washburn-county-clerk
+  state: WI
+  name: 'Washburn County Clerk elections office'
+  site: 'https://co.washburn.wi.us/departments/county-clerk/election-information/'
+  pages:
+    - url: 'https://co.washburn.wi.us/departments/county-clerk/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate and election information page; verified reachable on 2026-12-30.'
+- key: wi-waukesha-county-clerk
+  state: WI
+  name: 'Waukesha County Clerk elections office'
+  site: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
+  pages:
+    - url: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk spring election candidate tracking page; verified reachable on 2026-12-30.'
 - key: wv-state-election-office
   state: WV
   name: West Virginia state election office

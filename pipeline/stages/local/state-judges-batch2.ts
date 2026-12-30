@@ -21,6 +21,14 @@ import { CA_SANTACRUZ_JUDGES } from '../../sources/state-local-rosters/ca-santac
 import { CA_SOLANO_JUDGES } from '../../sources/state-local-rosters/ca-solano-judges.ts';
 import { CA_SONOMA_JUDGES } from '../../sources/state-local-rosters/ca-sonoma-judges.ts';
 import { CA_STANISLAUS_JUDGES } from '../../sources/state-local-rosters/ca-stanislaus-judges.ts';
+import {
+  CA_BUTTE_JUDGES,
+  CA_GLENN_JUDGES,
+  CA_PLACER_JUDGES,
+  CA_SANTACLARA_JUDGES,
+  CA_SF_JUDGES,
+  CA_TUOLUMNE_JUDGES,
+} from '../../sources/state-local-rosters/ca-superior-judges-extra.ts';
 import { CA_VENTURA_JUDGES } from '../../sources/state-local-rosters/ca-ventura-judges.ts';
 import { FL_10CIR_JUDGES } from '../../sources/state-local-rosters/fl-10cir-judges.ts';
 import { FL_11CIR_JUDGES } from '../../sources/state-local-rosters/fl-11cir-judges.ts';
@@ -98,6 +106,12 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     CA_SOLANO_JUDGES.key,
     CA_SANTACRUZ_JUDGES.key,
     CA_SONOMA_JUDGES.key,
+    CA_SF_JUDGES.key,
+    CA_SANTACLARA_JUDGES.key,
+    CA_PLACER_JUDGES.key,
+    CA_BUTTE_JUDGES.key,
+    CA_TUOLUMNE_JUDGES.key,
+    CA_GLENN_JUDGES.key,
   ],
   FL: [
     FL_1CIR_JUDGES.key,
@@ -140,6 +154,13 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   MT: [MT_SUPREME_COURT.key],
   NE: [NE_JUDICIAL_JUDGES.key],
   NM: [NM_DISTRICT_JUDGES.key, NM_METRO_JUDGES.key],
+  NY: [
+    'ny-clinton-local-directory',
+    'ny-oneida-local-directory',
+    'ny-tioga-local-directory',
+    'ny-monroe-local-directory',
+    'ny-erie-local-directory',
+  ],
   OH: [OH_SUPREME_COURT.key],
   OK: [OK_SEB_JUDGES.key],
   OR: [OR_JUDGES.key],
@@ -155,6 +176,11 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
 const MIXED_BATCH2_KEYS: ReadonlySet<string> = new Set([
   IL_SBE_OFFICIALS.key,
   MN_CFB_OFFICIALS.key,
+  'ny-clinton-local-directory',
+  'ny-oneida-local-directory',
+  'ny-tioga-local-directory',
+  'ny-monroe-local-directory',
+  'ny-erie-local-directory',
 ]);
 
 const ALL_BATCH2_KEYS: ReadonlySet<string> = new Set(

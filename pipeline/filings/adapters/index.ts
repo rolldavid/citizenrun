@@ -30,6 +30,7 @@ import { gaFultonQualifying } from './ga-fulton-qualifying/adapter.ts';
 import { hiCscFinance } from './hi-csc-finance/adapter.ts';
 import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { ilCounty2027 } from './il-county-2027/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
 import { inSos } from './in-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
@@ -108,6 +109,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   hiCscFinance,
   iaEcdbFinance,
   idSos,
+  ilCounty2027,
   notices('IL'),
   ilSbeFinance,
   inSos,
@@ -122,6 +124,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   meEthicsFinance,
   notices('MI'),
   mnCfbFinance,
+  notices('MO'),
   moSos,
   notices('MS'),
   mtSos,

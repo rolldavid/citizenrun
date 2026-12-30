@@ -422,7 +422,11 @@ describe('the one date to come', () => {
       daysLeft: null,
     });
     const of = (reason: NonNullable<OfficeDetail['noDate']>['reason']) =>
-      presentNextDate({ ...office, noDate: { reason, from: null, to: null } }, t, ctx);
+      presentNextDate(
+        { ...office, noDate: { reason, from: null, to: null, dates: null, filingWindows: null } },
+        t,
+        ctx,
+      );
     expect(of('set_locally')?.value).toMatch(/^(?:The \S+ sets its own e|E)lection day/u);
     // A year nobody knows is no fact of the office.
     expect(of('year_unknown')).toBeNull();

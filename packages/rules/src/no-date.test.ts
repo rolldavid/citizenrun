@@ -46,8 +46,120 @@ describe('noDateRuleFor', () => {
     expect(of('NH', 'nh_district_village_meeting')).toEqual(['window', '01-01', '05-01']);
     expect(of('SD', 'sd_muni_township_meeting')).toEqual(['window', '03-01', '03-31']);
     expect(of('SD', 'sd_school_board')).toEqual(['set_locally', null, null]);
+    expect(of('SD', 'sd_muni_municipal')).toEqual(['statutory_days', null, null]);
     expect(of('WA', 'wa_conservation_district')).toEqual(['window', '01-01', '03-31']);
     expect(of('CT', 'ct_district_meeting')).toEqual(['set_locally', null, null]);
+    expect(of('TX', 'tx_muni_local_date')).toEqual(['statutory_days', null, null]);
+    expect(of('TX', 'tx_school_isd')).toEqual(['statutory_days', null, null]);
+    expect(of('TX', 'tx_district_board_choice', 'library-district-trustees')).toEqual([
+      'statutory_days',
+      null,
+      null,
+    ]);
+    expect(of('TX', 'tx_district_board_choice', 'special-utility-district-board')).toEqual([
+      'set_locally',
+      null,
+      null,
+    ]);
+    expect(of('WY', 'wy_district_director', 'fire-protection-district-directors')).toEqual([
+      'statutory_days',
+      null,
+      null,
+    ]);
+    expect(of('WY', 'wy_district_director', 'watershed-improvement-district-directors')).toBeNull();
+    expect(of('SC', 'sc_muni_local_date')).toEqual(['statutory_days', null, null]);
+    expect(of('ND', 'nd_school_board')).toEqual(['window', '04-01', '06-30']);
+    expect(of('MA', 'ma_muni_town_annual')).toEqual(['window', '02-01', '06-30']);
+    expect(of('MA', 'ma_district_town_election')).toEqual(['window', '02-01', '06-30']);
+    expect(of('MA', 'ma_school_unit')).toEqual(['set_locally', null, null]);
+    expect(of('VT', 'vt_district_fire_meeting')).toEqual(['statutory_days', null, null]);
+    expect(of('NV', 'nv_district_conservation')).toEqual(['window', '11-01', '11-10']);
+    expect(of('ME', 'me_district_swcd')).toEqual(['set_locally', null, null]);
+    expect(of('ME', 'me_school_unit')).toEqual(['set_locally', null, null]);
+    expect(of('FL', 'fl_muni_charter')).toEqual(['set_locally', null, null]);
+    expect(of('MT', 'mt_district_may', 'county-water-sewer-district-directors')).toEqual([
+      'statutory_days',
+      null,
+      null,
+    ]);
+    expect(of('OK', 'ok_muni_cycle')).toEqual(['statutory_days', null, null]);
+  });
+
+  it('computes statutory uniform election days and filing windows for Texas, Wyoming, South Dakota, South Carolina, Montana, Vermont, and Oklahoma', () => {
+    const tx = noDateRuleFor(
+      'TX',
+      {
+        schedule: 'tx_muni_local_date',
+        template_key: 'city-council',
+        jurisdiction_key: 'census:480001',
+      },
+      '2027-01-01',
+    );
+    expect(tx?.reason).toBe('statutory_days');
+    expect(tx?.dates).toEqual(['2027-05-01', '2027-11-02']);
+    expect(tx?.filingWindows).toEqual([
+      { electionDate: '2027-05-01', opensOn: '2027-01-13', closesOn: '2027-02-12' },
+      { electionDate: '2027-11-02', opensOn: '2027-07-17', closesOn: '2027-08-16' },
+    ]);
+
+    const wy = noDateRuleFor(
+      'WY',
+      {
+        schedule: 'wy_district_director',
+        template_key: 'fire-protection-district-directors',
+        jurisdiction_key: 'census:560001',
+      },
+      '2027-01-01',
+    );
+    expect(wy?.dates).toEqual(['2027-03-16', '2027-05-04', '2027-11-02']);
+    expect(wy?.filingWindows?.[0]).toEqual({
+      electionDate: '2027-03-16',
+      opensOn: '2026-12-16',
+      closesOn: '2027-01-05',
+    });
+
+    const sd = noDateRuleFor(
+      'SD',
+      { schedule: 'sd_muni_municipal', template_key: null, jurisdiction_key: 'census:460001' },
+      '2027-01-01',
+    );
+    expect(sd?.dates).toEqual(['2027-06-08', '2027-11-02']);
+
+    const sc = noDateRuleFor(
+      'SC',
+      { schedule: 'sc_muni_local_date', template_key: null, jurisdiction_key: 'census:450001' },
+      '2027-01-01',
+    );
+    expect(sc?.dates).toEqual(['2027-04-06', '2027-11-02']);
+
+    const mt = noDateRuleFor(
+      'MT',
+      {
+        schedule: 'mt_district_may',
+        template_key: 'county-water-sewer-district-directors',
+        jurisdiction_key: 'census:300001',
+      },
+      '2027-01-01',
+    );
+    expect(mt?.dates).toEqual(['2027-05-04', '2028-05-02']);
+
+    const vt = noDateRuleFor(
+      'VT',
+      {
+        schedule: 'vt_district_fire_meeting',
+        template_key: null,
+        jurisdiction_key: 'census:500001',
+      },
+      '2027-01-01',
+    );
+    expect(vt?.dates).toEqual(['2027-01-11']);
+
+    const ok = noDateRuleFor(
+      'OK',
+      { schedule: 'ok_muni_cycle', template_key: null, jurisdiction_key: 'census:400001' },
+      '2027-01-01',
+    );
+    expect(ok?.dates).toEqual(['2027-04-06', '2029-04-03']);
   });
 
   it('gives nothing where the law on file is about other offices of the schedule', () => {
@@ -103,7 +215,7 @@ describe('the places a law is not about', () => {
 
 describe('the laws of the votes without a day', () => {
   it.each(entries)('$name: is a schedule of the state that gives no day', (entry) => {
-    const { state, schedule, templateKeys, only } = entry;
+    const { state, schedule, templateKeys, only, parityUnknownBySchedule } = entry;
     const rules = rulesFor(state);
     if (rules === null) {
       throw new Error(`no rules for ${state}`);
@@ -126,20 +238,32 @@ describe('the laws of the votes without a day', () => {
         derivedCycle: null,
       };
       for (const year of [2026, 2027, 2028]) {
-        expect(rules.contests({ office, year })).toEqual([]);
+        if (parityUnknownBySchedule) {
+          expect(rules.contests({ office, year }).length).toBeGreaterThan(0);
+        } else {
+          expect(rules.contests({ office, year })).toEqual([]);
+        }
       }
     }
   });
 
-  it.each(entries)('$name: names its law, and a window its days', ({ law, reason, from, to }) => {
-    expect(law.sourceUrl).toMatch(/^https:\/\/[^\s]+$/);
-    expect(law.citation).not.toBe('');
-    expect(law.quote.length).toBeGreaterThan(40);
-    expect(from === null).toBe(reason === 'set_locally');
-    for (const day of [from, to]) {
-      if (day !== null) {
-        expect(day).toMatch(MONTH_DAY_PATTERN);
+  it.each(entries)(
+    '$name: names its law, and a window its days',
+    ({ law, reason, from, to, statutory }) => {
+      expect(law.sourceUrl).toMatch(/^https:\/\/[^\s]+$/);
+      expect(law.citation).not.toBe('');
+      expect(law.quote.length).toBeGreaterThan(40);
+      expect(from === null).toBe(reason !== 'window');
+      if (reason === 'statutory_days') {
+        expect(statutory).toBeDefined();
+        const computed = statutory?.compute('2027-01-01');
+        expect(computed?.dates.length).toBeGreaterThanOrEqual(1);
       }
-    }
-  });
+      for (const day of [from, to]) {
+        if (day !== null) {
+          expect(day).toMatch(MONTH_DAY_PATTERN);
+        }
+      }
+    },
+  );
 });

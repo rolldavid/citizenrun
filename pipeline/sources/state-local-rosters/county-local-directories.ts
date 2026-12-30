@@ -2090,6 +2090,14 @@ export type CountyBoardParseDiagnostics = {
   readonly accepted: boolean;
 };
 
+export type NySupremeCourtDiagnostics = {
+  readonly district: number;
+  readonly seatsInLaw: number;
+  readonly parsedCount: number;
+  readonly accepted: boolean;
+  readonly countMismatchAlarm: boolean;
+};
+
 export type CountyDirectoryParseDiagnostics = {
   readonly editionDate: string | null;
   readonly refusedPreElectionEdition: boolean;
@@ -2102,6 +2110,7 @@ export type CountyDirectoryParseDiagnostics = {
   readonly missingPlacesInText: readonly MissingPlaceAlarm[];
   readonly overSeatBodies: readonly OverSeatAlarm[];
   readonly countyBoard: CountyBoardParseDiagnostics | null;
+  readonly nySupremeCourt?: NySupremeCourtDiagnostics | null;
   readonly guardFailed: boolean;
 };
 
@@ -4505,6 +4514,27 @@ export function parseCountyLocalDirectory(
     }
   }
 
+  // Parse New York Supreme Court judicial district benches when the county directory is an
+  // authoritative district list and `supreme court` is not excluded by `skip_words`.
+  let nySupremeCourtDiag: NySupremeCourtDiagnostics | null = null;
+  const nySupremeSpec = NY_SUPREME_COURT_BY_DIRECTORY[entry.directory];
+  const skipsSupremeCourt = entry.skip_words.some(
+    (w) => w.trim().toLowerCase() === 'supreme court',
+  );
+  if (nySupremeSpec !== undefined && !skipsSupremeCourt) {
+    const supremeParsed = parseNySupremeCourtJustices({
+      directory: entry.directory,
+      spec: nySupremeSpec,
+      lines,
+      sourceUrl,
+      readOn,
+    });
+    nySupremeCourtDiag = supremeParsed.diagnostics;
+    if (supremeParsed.diagnostics.accepted && supremeParsed.rows.length > 0) {
+      rows.push(...supremeParsed.rows);
+    }
+  }
+
   const dropOverSeatOnly = options.dropOverSeatBodiesOnly === true;
   let finalRows: readonly DirectoryRow[] = dropConflictingSingleSeatRows(rows, entry.state);
   if (dropOverSeatOnly && overSeatBodies.length > 0 && missingPlacesInText.length === 0) {
@@ -4539,7 +4569,258 @@ export function parseCountyLocalDirectory(
       missingPlacesInText,
       overSeatBodies,
       countyBoard: countyBoardDiag,
+      ...(nySupremeCourtDiag !== null ? { nySupremeCourt: nySupremeCourtDiag } : {}),
       guardFailed,
+    },
+  };
+}
+
+// --- New York Supreme Court judicial district extraction ---
+
+export type NySupremeCourtDistrictSpec = {
+  readonly district: number;
+  readonly ordinal: string;
+  readonly officeTitle: string;
+  readonly seatsInLaw: number;
+};
+
+/**
+ * Authoritative county Board of Elections directories that publish the full sitting bench of
+ * their New York Supreme Court Judicial District (N.Y. Judiciary Law § 140-a).
+ */
+export const NY_SUPREME_COURT_BY_DIRECTORY: Readonly<Record<string, NySupremeCourtDistrictSpec>> = {
+  'ny-clinton-local-directory': {
+    district: 4,
+    ordinal: 'Fourth',
+    officeTitle: 'Justice of the Supreme Court, Fourth Judicial District',
+    seatsInLaw: 14,
+  },
+  'ny-oneida-local-directory': {
+    district: 5,
+    ordinal: 'Fifth',
+    officeTitle: 'Justice of the Supreme Court, Fifth Judicial District',
+    seatsInLaw: 19,
+  },
+  'ny-tioga-local-directory': {
+    district: 6,
+    ordinal: 'Sixth',
+    officeTitle: 'Justice of the Supreme Court, Sixth Judicial District',
+    seatsInLaw: 11,
+  },
+  'ny-monroe-local-directory': {
+    district: 7,
+    ordinal: 'Seventh',
+    officeTitle: 'Justice of the Supreme Court, Seventh Judicial District',
+    seatsInLaw: 20,
+  },
+  'ny-erie-local-directory': {
+    district: 8,
+    ordinal: 'Eighth',
+    officeTitle: 'Justice of the Supreme Court, Eighth Judicial District',
+    seatsInLaw: 28,
+  },
+};
+
+const NY_SUPREME_HEADING_RE =
+  /\b(?:(?:nys|new\s+york\s+state|state)\s+)?supreme\s+court(?:\s+justices?)?\b|\bjustices?\s+of\s+the\s+supreme\s+court\b/iu;
+
+const NY_SUPREME_STOP_RE =
+  /\b(?:appellate\s+division|court\s+of\s+appeals|county\s+court|county\s+judge|family\s+court|surrogate(?:'s)?(?:\s+court)?|district\s+attorney|sheriff|county\s+clerk|county\s+treasurer|county\s+legislat|board\s+of\s+supervisors|coroner|state\s+senat|member\s+of\s+assembly|assembly\s+district|u\.?s\.?\s+(?:senat|rep|congress)|representative\s+in\s+congress|town\s+of\s+|city\s+of\s+|village\s+of\s+|school\s+district|city\s+court|town\s+justice|village\s+justice)\b/iu;
+
+const NY_SUPREME_STREET_RE =
+  /\b(?:\d{1,5}\s+[A-Za-z0-9.'-]+\s+(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\b|p\.?\s*o\.?\s*box\b|\bny\s+\d{5}\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b)/iu;
+
+function extractNySupremeEndIso(raw: string): string | null {
+  const mdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(raw);
+  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
+    return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+  }
+  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(raw);
+  if (iso?.[1] !== undefined && iso[2] !== undefined && iso[3] !== undefined) {
+    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  }
+  const span = /\b(20\d{2})\s*[-–—]\s*(20\d{2})\b/u.exec(raw);
+  if (span?.[2] !== undefined) {
+    return `${span[2]}-12-31`;
+  }
+  const years = [...raw.matchAll(/\b(20[2-4]\d)\b/gu)].map((m) => Number(m[1]));
+  if (years.length > 0) {
+    const endYear = years[years.length - 1];
+    if (endYear !== undefined) return `${String(endYear)}-12-31`;
+  }
+  return null;
+}
+
+function cleanNySupremeName(raw: string): HolderName | null {
+  const stripped = words(
+    raw
+      .replace(
+        /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'-]+\s+(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\b|p\.?\s*o\.?\s*box\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}).*$/iu,
+        '',
+      )
+      .replace(/\b(?:suite|ste\.?|room|rm\.?|floor|fl\.?|courthouse|office\s+building)\b.*$/iu, '')
+      .replace(/^(?:hon\.?|honorable|justice|judge|sup\.?\s*ct\.?\s*justice)\s+/iu, '')
+      .replace(/\s*\([^)]*\)\s*/gu, ' ')
+      .replace(/\b(?:term\s+ends?|expires?|exp\.?|elected|re-?elected)\b.*$/iu, '')
+      .replace(/\b20\d{2}\b.*$/u, '')
+      .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b.*$/u, '')
+      .replace(/\s*[-–—|:,]\s*$/u, ''),
+  );
+  if (stripped === '' || /\b(?:vacant|open|tbd|none|unfilled)\b/iu.test(stripped)) return null;
+  // Handle "Last, First [Middle]" format common in voter-report exports.
+  const commaParts = stripped.split(',').map((p) => words(p));
+  let candidateText = stripped;
+  if (
+    commaParts.length === 2 &&
+    commaParts[0] !== undefined &&
+    commaParts[1] !== undefined &&
+    commaParts[0] !== '' &&
+    commaParts[1] !== '' &&
+    !/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(commaParts[1])
+  ) {
+    candidateText = `${commaParts[1]} ${commaParts[0]}`;
+  }
+  return cleanHolder(candidateText);
+}
+
+/**
+ * Extracts sitting New York Supreme Court Justices from one of the five county Board of Elections
+ * directories covering Judicial Districts 4–8. Uses printed term end years directly (incorporating
+ * mandatory age-70 retirement without computing 14-year terms), strips work addresses/phones, and
+ * enforces the statutory seat-count ceiling (`N.Y. Judiciary Law § 140-a`).
+ */
+export function parseNySupremeCourtJustices(options: {
+  readonly directory: string;
+  readonly spec: NySupremeCourtDistrictSpec;
+  readonly lines: readonly string[];
+  readonly sourceUrl: string;
+  readonly readOn: string;
+}): {
+  readonly rows: readonly DirectoryRow[];
+  readonly diagnostics: NySupremeCourtDiagnostics;
+} {
+  const { directory, spec, lines, sourceUrl, readOn } = options;
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  let inSection = false;
+
+  const pushJustice = (nameText: string, metaText: string, partyText?: string): void => {
+    const holder = cleanNySupremeName(nameText);
+    if (holder === null) return;
+    const key = holder.full.toLowerCase();
+    if (seen.has(key)) return;
+    const termEnd = extractNySupremeEndIso(metaText) ?? extractNySupremeEndIso(nameText);
+    if (termEnd !== null && isTermEndBeyondReaderFloor(termEnd, readOn)) return;
+    seen.add(key);
+    const party = partyText ? normalizeParty(partyText) : null;
+    const quote = termEnd
+      ? `${spec.officeTitle}: ${holder.full} (term ends ${termEnd.slice(0, 4)})`
+      : `${spec.officeTitle}: ${holder.full}`;
+    rows.push(
+      directoryRow({
+        directory,
+        unit: { state: 'NY', name: 'New York', kind: null, county: null },
+        officeTitle: spec.officeTitle,
+        bodyName: 'New York State Supreme Court',
+        holder,
+        party,
+        termEnd,
+        selection: 'elected',
+        sourceUrl,
+        quote,
+        readOn,
+      }),
+    );
+  };
+
+  for (const rawLine of lines) {
+    const line = words(rawLine);
+    if (line === '') continue;
+
+    // 1. Tabular/pipe inline row explicitly naming Supreme Court Justice.
+    if (/[\t|]/u.test(rawLine) && NY_SUPREME_HEADING_RE.test(rawLine)) {
+      if (/\b(?:appellate\s+division|court\s+of\s+appeals)\b/iu.test(rawLine)) continue;
+      const cells = rawLine
+        .split(/\t|\|/u)
+        .map((c) => words(c))
+        .filter((c) => c !== '');
+      const officeIdx = cells.findIndex((c) => NY_SUPREME_HEADING_RE.test(c));
+      if (officeIdx >= 0) {
+        const restCells = cells.filter((_, idx) => idx !== officeIdx);
+        const nameCell = restCells.find(
+          (c) =>
+            !NY_SUPREME_STREET_RE.test(c) &&
+            !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/u.test(c) &&
+            !/^20\d{2}(?:\s*[-–—]\s*20\d{2})?$/u.test(c) &&
+            !/^(?:R|D|C|REP|DEM|CON|IND|WFP|LIB)$/iu.test(c) &&
+            cleanNySupremeName(c) !== null,
+        );
+        const partyCell = restCells.find((c) =>
+          /^(?:R|D|C|REP|DEM|CON|IND|WFP|LIB|Republican|Democratic|Conservative)$/iu.test(c),
+        );
+        if (nameCell !== undefined) {
+          pushJustice(nameCell, restCells.join(' '), partyCell);
+          continue;
+        }
+      }
+    }
+
+    // 2. Section heading entering Supreme Court Justice list.
+    if (NY_SUPREME_HEADING_RE.test(line)) {
+      if (/\b(?:appellate\s+division|court\s+of\s+appeals)\b/iu.test(line)) {
+        inSection = false;
+        continue;
+      }
+      inSection = true;
+      // Check if an inline justice sits after a colon or dash on the heading line itself.
+      const inlineMatch =
+        /supreme\s+court(?:\s+justices?)?(?:\s*[-–—:]\s*|\s+district\s+\d+\s*[-–—:]?\s*)(.+)$/iu.exec(
+          line,
+        );
+      if (
+        inlineMatch?.[1] &&
+        !/^(?:justices?|district|judges?|\d+(?:st|nd|rd|th)?\s+judicial\s+district)$/iu.test(
+          words(inlineMatch[1]),
+        )
+      ) {
+        pushJustice(inlineMatch[1], line);
+      }
+      continue;
+    }
+
+    if (!inSection) continue;
+
+    // 3. Stop section when another court, state/federal office, or municipality heading begins.
+    if (NY_SUPREME_STOP_RE.test(line)) {
+      inSection = false;
+      continue;
+    }
+
+    // Skip pure address/contact continuation lines inside Oneida or handbook blocks.
+    if (
+      /^(?:address|phone|telephone|email|office|chambers|courthouse|term|party|name)\b/iu.test(
+        line,
+      ) ||
+      /^\d{1,5}\s+/u.test(line)
+    ) {
+      continue;
+    }
+
+    const partyTag = /\((D|R|C|DEM|REP|CON|WFP|IND)\)/iu.exec(line)?.[1];
+    pushJustice(line, line, partyTag);
+  }
+
+  const parsedCount = rows.length;
+  const accepted = parsedCount > 0 && parsedCount <= spec.seatsInLaw;
+  const countMismatchAlarm = parsedCount > 0 && parsedCount !== spec.seatsInLaw;
+  return {
+    rows: accepted ? rows : [],
+    diagnostics: {
+      district: spec.district,
+      seatsInLaw: spec.seatsInLaw,
+      parsedCount,
+      accepted,
+      countMismatchAlarm,
     },
   };
 }

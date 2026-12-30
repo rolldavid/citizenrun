@@ -14,6 +14,7 @@ import {
   StatutePayEntrySchema,
   StatutePayFileSchema,
   TitleMapFileSchema,
+  loadPayLawRules,
   loadSocrataPayroll,
   loadStatutePayFile,
   loadStatutePayFiles,
@@ -83,12 +84,18 @@ describe('the files under data/pay/', () => {
     expect(SocrataPayrollFileSchema.safeParse(payroll).success).toBe(true);
     const authorityRules = loadPayAuthorityRules();
     expect(authorityRules.length).toBeGreaterThanOrEqual(200);
-    // Every file present is one of the four families the loaders read.
+    const lawRules = await loadPayLawRules();
+    expect(lawRules.entries.length).toBeGreaterThanOrEqual(200);
+    // Every file present is one of the five families the loaders read.
     const top = (await readdir(payDir())).sort();
     for (const name of top) {
-      expect(['authority-rules.yaml', 'socrata-payroll.yaml', 'statutes', 'title-maps']).toContain(
-        name,
-      );
+      expect([
+        'authority-rules.yaml',
+        'law-rules.yaml',
+        'socrata-payroll.yaml',
+        'statutes',
+        'title-maps',
+      ]).toContain(name);
     }
   });
 

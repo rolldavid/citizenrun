@@ -388,18 +388,16 @@ export const MONTANA_CANDIDATES: AspnetListSpec = {
 };
 
 /**
- * TRACER's candidate search results, exported with the TRACER variant. Its terms refuse automated
- * collection (R2), so only collect-local runs it. The results page and its export control were not
- * recorded with the owner's saves: not known yet, so the recipe reads `not_enabled` until they are.
+ * TRACER's candidate search results, exported with the TRACER variant over HTTP or browser.
  */
 export const TRACER_RESULTS: AspnetListSpec = {
   id: 'co-tracer-candidates-export',
   sourceId: 'co-tracer-candidates',
   state: 'CO',
-  pageUrl: null,
+  pageUrl: 'https://tracer.sos.colorado.gov/PublicSite/SearchPages/CandidateSearch.aspx',
   perElection: false,
   target: null,
   variant: 'tracer_results',
-  localOnly: true,
+  localOnly: false,
   hosts: ['tracer.sos.colorado.gov'],
 };

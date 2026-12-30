@@ -609,6 +609,11 @@ special_districts:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        electorate:
+          value: 'landowners'
+          source_url: 'https://olls.info/crs/crs2026-title-35.htm'
+          quote: 'Every person who is a qualified elector of this state and who owns land within the proposed or existing district is entitled to vote at any election of a proposed or existing district on any matter concerning the organization, operation, consolidation, or dissolution of such district.'
+          citation: 'C.R.S. 35-70-104(3)'
   - key: 'metropolitan-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): metropolitan districts'
@@ -1488,6 +1493,13 @@ special_districts:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        electorate:
+          value: landowners
+          source_url: https://olls.info/crs/crs2026-title-37.htm
+          quote:
+            the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
+            of the district
+          citation: C.R.S. 37-90-121, 126, 127
   - key: conservancy-district-flood
     enabling_statute:
       value: C.R.S. 37-3-101; water conservancy 37-45-114 (conservancy district (flood))

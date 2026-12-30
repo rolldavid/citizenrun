@@ -2566,7 +2566,9 @@ government_types:
             - census:133652
             - census:133654
             - census:133656
+            - census:133657
             - census:133658
+            - census:133708
             - census:133752
             - census:133755
             - census:133804
@@ -2577,6 +2579,7 @@ government_types:
             - census:174192
             - census:174193
             - census:174195
+            - census:174196
             - census:174197
             - census:174198
             - census:174199
@@ -2586,6 +2589,7 @@ government_types:
             - census:174205
             - census:174206
             - census:174207
+            - census:174208
             - census:174220
             - census:174223
             - census:174238
@@ -2594,6 +2598,7 @@ government_types:
             - census:174278
             - census:174289
             - census:174312
+            - census:174322
             - census:174410
             - census:174411
             - census:174428
@@ -2603,12 +2608,14 @@ government_types:
             - census:174436
             - census:174437
             - census:174551
+            - census:174559
             - census:174562
             - census:174572
             - census:174574
             - census:174577
             - census:174625
             - census:174627
+            - census:174629
             - census:174630
             - census:174632
             - census:174634
@@ -2626,11 +2633,14 @@ government_types:
             - census:191390
             - census:191391
             - census:194002
+            - census:202491
             - census:205284
             - census:205300
             - census:205302
             - census:205318
+            - census:205766
             - census:209288
+            - census:209294
             - census:209299
             - census:209302
             - census:209346
@@ -2640,6 +2650,7 @@ government_types:
             - census:209380
             - census:209382
             - census:209384
+            - census:209387
             - census:209400
             - census:212245
         title: '{jurisdiction} Auditor'

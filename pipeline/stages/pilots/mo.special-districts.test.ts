@@ -173,6 +173,7 @@ describe('Missouri special districts', () => {
       ['ste-genevieve-county-fire-protection-district', true],
       ['ste-genevieve-city-fire-protection-district', true],
       ['kansas-city-main-street-rail-tdd', true],
+      ['county-health-center', true],
     ]);
   });
 
@@ -632,5 +633,87 @@ describe('Missouri statute pass, special-district', () => {
       ]);
       expect(track?.where_to_file).toContain('headquarters of the fire protection district');
     }
+  });
+
+  it('models Missouri elected county health centers with five at-large trustees, four-year terms, and April filing windows', async () => {
+    const HEALTH_CENTER_KEY = 'mo_afr:daviess-county-health-center';
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const sampleJurisdiction = baseUnits.jurisdictions.find((j) => j.source_key === KEARNEY_FIRE);
+    const sampleDistrict = baseUnits.districts.find(
+      (d) => d.source_key === `county_approx:${KEARNEY_FIRE}`,
+    );
+    const sampleFallback = baseUnits.fallbacks.find(
+      (fb) => fb.district_key === `county_approx:${KEARNEY_FIRE}`,
+    );
+    const sampleListing = baseUnits.listing[0];
+    if (
+      sampleJurisdiction === undefined ||
+      sampleDistrict === undefined ||
+      sampleFallback === undefined ||
+      sampleListing === undefined
+    ) {
+      throw new Error('missing sample special-district fixture row');
+    }
+    const hcRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: {
+        ...baseUnits,
+        jurisdictions: [
+          ...baseUnits.jurisdictions,
+          {
+            ...sampleJurisdiction,
+            source_key: HEALTH_CENTER_KEY,
+            census_id: null,
+            name: 'Daviess County Health Department',
+          },
+        ],
+        districts: [
+          ...baseUnits.districts,
+          {
+            ...sampleDistrict,
+            source_key: `county_approx:${HEALTH_CENTER_KEY}`,
+            jurisdiction_key: HEALTH_CENTER_KEY,
+            name: 'Daviess County Health Department',
+          },
+        ],
+        fallbacks: [
+          ...baseUnits.fallbacks,
+          {
+            ...sampleFallback,
+            source_key: `county_approx:${HEALTH_CENTER_KEY}|${sampleFallback.via_district_key}`,
+            district_key: `county_approx:${HEALTH_CENTER_KEY}`,
+          },
+        ],
+        listing: [
+          ...baseUnits.listing,
+          {
+            ...sampleListing,
+            pid6: HEALTH_CENTER_KEY.slice('census:'.length),
+            unit_name: 'DAVIESS COUNTY HEALTH DEPARTMENT',
+            function_name: 'Health Centers (18)',
+          },
+        ],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    const board = officesOf(hcRun, HEALTH_CENTER_KEY);
+    expect(board).toHaveLength(1);
+    expect(board[0]).toMatchObject({
+      title: 'Daviess County Health Department Board of Trustees',
+      office_type_id: 'hospital-district-board',
+      seats: 5,
+      body_size: 5,
+      term_years: 4,
+      partisan: false,
+      placeholder: false,
+      pay_kind: 'none',
+      pay_amount_cents: 0,
+    });
+    expect(electionsOf(hcRun, board[0]?.slug ?? '').map((e) => e.election_date)).toContain(
+      '2027-04-06',
+    );
   });
 });

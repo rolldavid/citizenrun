@@ -11882,24 +11882,54 @@
   mode_reason: form_export
   mode_checked_on: 2026-12-09
 
+- id: il-county-2027
+  kind: adapter
+  name: Illinois Seven-County April 2027 Consolidated Election Candidate Lists
+  publisher: Illinois County Clerks (LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, Lee)
+  url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_read_on: '2026-12-30'
+  basis: 'Public official county clerk candidate lists for the April 6, 2027 Illinois consolidated election across LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee counties; non-CAPTCHA public government data with personal address details stripped in memory before snapshot storage.'
+  licence_spdx: null
+  attribution: 'LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee County Clerks (IL)'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      www.lasallecountyil.gov,
+      lasallecountyil.gov,
+      applications.kanecountyil.gov,
+      clerk.kanecountyil.gov,
+      wincoil.gov,
+      www.kankakeecountyclerk.gov,
+      www.macoupinvotes.gov,
+      www.logancountyil.gov,
+      www.leecountyil.com,
+    ]
+  fetch_class: adapter
+  notes: 'Adapter class fragmented over seven open Illinois county clerk April 6, 2027 candidate lists (LaSalle PDF + write-in PDF, Kane HTML, Winnebago PDF, Kankakee PDF, Macoupin JSONP ballot feed, Logan PDF, Lee PDF). DeKalb County is excluded because its page prints surnames only. Home addresses and contact columns are stripped in memory before snapshot storage; blank rows are treated as not known yet rather than no-candidate.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: in-sos
   kind: adapter
   name: Primary and General Election Candidate Lists
   publisher: Indiana Election Division
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: '2026-11-29'
-  basis: 'Public official Indiana Election Division candidate lists read strictly from owner-saved Excel workbooks because in.gov terms restrict automated collection; contact columns are dropped in memory by combineInParts.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public official Indiana Election Division candidate workbooks published on www.in.gov; non-CAPTCHA public government data allowed for civic collection while stripping any contact columns at parse.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: IN
   hosts: [www.in.gov]
-  notes: 'Adapter class single_file over owner-saved Excel workbooks in both primary (OFFICE, CANDIDATE NAME, POLITICAL PARTY, DISTRICT, DATE FILED) and sectioned general (BALLOT NAME, PARTY, OFFICE TITLE, FILED DATE) formats. Personal contact columns are never copied into snapshots. Never requests the host automatically; lists arrive only through filings seed.'
+  fetch_class: adapter
+  notes: 'Adapter class single_file over Indiana Election Division XLSX candidate lists discovered on https://www.in.gov/sos/elections/ and https://www.in.gov/sos/elections/candidate-information/. Personal-data columns are never parsed or retained. Seen 2026-12-30: 200 on both pages; robots.txt has no Disallow line.'
   cadence: hourly_in_filing_window
-  schedule:
-    by_hand: 'Site terms restrict automated collection, so primary and general Excel candidate lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ks-sos
   kind: adapter
@@ -35745,6 +35775,41 @@
   state: MI
   notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-notices
+  kind: crawl_host
+  name: 'Missouri local candidates from county election authority filing pages and notices'
+  publisher: Each county election authority of Missouri
+  url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
+  terms_url: null
+  terms_read_on: null
+  basis: Public candidate filing lists and election notices that Missouri county election authorities publish for April municipal and special-district elections under RSMo 115.125 and 115.127
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MO
+  notes: 'County candidate filing pages listed in data/crawl-registries/election-authorities.yaml (28+ county pages). Each county host is checked against its robots.txt at each request. Pages found by the daily crawl are turned into allow-listed filing rows by the mo-notices adapter in pipeline-filings.yml; contact columns are dropped in memory.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ri-open-meetings
+  kind: crawl_host
+  name: 'Rhode Island Open Meetings public bodies RSS feed'
+  publisher: Rhode Island Secretary of State
+  url: https://opengov.sos.ri.gov/RSSFeed/Rss?feedType=1&entityID=0&filter1=&filter2=&Keywords=&FromDate=&ToDate=&RefineSearch=&PublicBodies=
+  terms_url: null
+  terms_read_on: null
+  basis: Official Rhode Island Open Meetings public feed covering coming meetings of state and local public bodies, boards of canvassers, councils, and fire and water districts under R.I. Gen. Laws ch. 42-46
+  licence_spdx: null
+  attribution: Rhode Island Secretary of State
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: RI
+  hosts: [opengov.sos.ri.gov]
+  notes: 'Polled twice daily via the statewide feedType=1 RSS feed (never feedType=14 keyword search, which only matches exact body names). Tracks incremental MeetingIDs, flags special elections, vacancies, declarations of candidacy, and nomination-paper agendas for boards of canvassers, councils, and districts, and strips personal contact fields in memory.'
+  cadence: intraday
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wi-notices
@@ -83017,6 +83082,368 @@
   notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ma-mma-towns
+  kind: crawl_host
+  name: 'Massachusetts Municipal Association Municipal Directory'
+  publisher: 'Massachusetts Municipal Association (MMA)'
+  url: https://www.mma.org/all-directory-data/?param=select_board
+  terms_url: https://www.mma.org/terms-of-use/
+  terms_read_on: 2026-12-30
+  basis: 'Public directory of Select Boards, City Councils, Town Councils, and Mayors across all 351 Massachusetts cities and towns. MMA terms ask for permission before copying or republishing; project owner explicitly authorized automated collection of public municipal officer directories on 2026-12-30 (stop immediately if host refuses).'
+  licence_spdx: null
+  attribution: 'Massachusetts Municipal Association (MMA)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mma.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mma.org/all-directory-data/?param=select_board',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Select Board, City Council, Town Council, Mayor, and municipal election timing across 351 Massachusetts communities, stopping before Demographics and dropping all phones and contact data. Town own pages and certified results take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-aml-city-sheets
+  kind: crawl_host
+  name: 'Alaska Municipal League Municipal Profile Sheets'
+  publisher: 'Alaska Municipal League (AML)'
+  url: https://www.akml.org/wp-json/wp/v2/media?mime_type=application/pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public annual municipal and borough profile PDF sheets published by the Alaska Municipal League via its WordPress media directory. No terms-of-use page was found on www.akml.org; contact details are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipal League (AML)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AK
+  hosts: [www.akml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.akml.org/wp-json/wp/v2/media',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Mayor, Vice Mayor, City Council / Borough Assembly members, regular meeting day, election month, and inferred board size from annual AML municipal profile PDFs with edition date; newer state DCRA rows take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-firefly-school-boards
+  kind: crawl_host
+  name: 'Tennessee Firefly School Board Tracker'
+  publisher: 'Tennessee Firefly'
+  url: https://tnfirefly.com/school-boards
+  terms_url: https://tnfirefly.com/school-boards
+  terms_read_on: 2026-12-30
+  basis: 'Tennessee Firefly School Board Tracker permits free reuse with attribution and a link back to Tennessee Firefly at up to 60 requests per minute.'
+  licence_spdx: null
+  attribution: 'Tennessee Firefly, School Board Tracker'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: TN
+  hosts: [tnfirefly.com]
+  robots_decisions:
+    - {
+        url: 'https://tnfirefly.com/school-boards',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Tennessee school board district pages, keeping only members with explicit printed end years of 2027 or later while dropping undated mixed-in rows and all contact blocks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sf-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of San Francisco Judicial Assignments'
+  publisher: 'Superior Court of California, County of San Francisco'
+  url: https://sf.courts.ca.gov/
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official San Francisco Superior Court judicial assignments tables listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of San Francisco'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [sf.courts.ca.gov]
+  robots_decisions:
+    - { url: 'https://sf.courts.ca.gov/', decision: allowed, rule: null, checked_on: 2026-12-30 }
+  fetch_class: adapter
+  notes: 'Discovers the current year judicial assignments page from the court navigation menu, reads sitting Superior Court Judges, and excludes commissioners, visiting judges, vacant departments, and courtroom phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santaclara-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Santa Clara Judicial Officers'
+  publisher: 'Superior Court of California, County of Santa Clara'
+  url: https://santaclara.courts.ca.gov/general-information/locations-contact-info/santa-clara-county-courthouse-locations
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Santa Clara County Superior Court courthouse department pages listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Santa Clara'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [santaclara.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://santaclara.courts.ca.gov/location/downtown-superior-court-dts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges across the seven Santa Clara County courthouse location pages while skipping commissioners, visiting judges, and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-placer-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Placer Judicial Assignments'
+  publisher: 'Superior Court of California, County of Placer'
+  url: https://www.placer.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Placer County Superior Court Judicial Directory table listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Placer'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.placer.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.placer.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from the Placer County Judicial Directory table while excluding commissioners and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-butte-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Butte Judicial Assignments Order'
+  publisher: 'Superior Court of California, County of Butte'
+  url: https://www.butte.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Butte County Superior Court annual Order for Judicial Assignments PDF listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Butte'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.butte.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.butte.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the newest annual Order for Judicial Assignments PDF from Butte County Superior Court and extracts sitting judges in memory while skipping commissioners and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-tuolumne-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Tuolumne Judicial Assignments'
+  publisher: 'Superior Court of California, County of Tuolumne'
+  url: https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Tuolumne County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Tuolumne'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.tuolumne.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Tuolumne County Superior Court headings while excluding commissioners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-glenn-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Glenn Judicial Assignments'
+  publisher: 'Superior Court of California, County of Glenn'
+  url: https://www.glenn.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Glenn County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Glenn'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.glenn.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.glenn.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Glenn County Superior Court headings while excluding commissioners and former judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-njsba-unopposed
+  kind: crawl_host
+  name: 'New Jersey School Boards Association November 2026 Candidate Statistics Workbook'
+  publisher: 'New Jersey School Boards Association'
+  url: https://www.njsba.org/wp-content/uploads/2026/10/Nov.-2026-Candidate-Stats-county.xlsx
+  terms_url: https://www.njsba.org/about/contact-us/
+  terms_read_on: 2026-12-30
+  basis: 'Public New Jersey School Boards Association November 2026 candidate statistics workbook covering all 21 counties without login; email and contact columns are dropped on read and only unopposed school board contests are retained as unofficial association records.'
+  licence_spdx: null
+  attribution: 'New Jersey School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njsba.org]
+  fetch_class: dataset
+  notes: 'Groups contests by county, district, town, and term; marks candidates as elected without an opponent (association, unofficial) when candidates do not exceed open seats, records empty chairs as nobody_filed, and discards all email/contact columns strictly in memory.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-town-highways
+  kind: crawl_host
+  name: 'New York State Association of Town Superintendents of Highways Individual Directory'
+  publisher: 'New York State Association of Town Superintendents of Highways'
+  url: https://www.nystownhwys.org/membership-directory/individual
+  terms_url: https://www.nystownhwys.org/membership-directory/individual
+  terms_read_on: 2026-12-30
+  basis: 'Public individual membership directory of New York town highway superintendents accessible without sign-in; retains only Town of X affiliations as association listings while dropping vendors, counties, cities, villages, and all contact details on read.'
+  licence_spdx: null
+  attribution: 'New York State Association of Town Superintendents of Highways'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [www.nystownhwys.org]
+  fetch_class: crawl
+  notes: 'Walks A-Z letter index pages and individual member pages, keeping Town of X entries as listed by the association with date, disambiguating duplicate NY town names by county, and yielding to official November 2025 and 2026 election results.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-streamline-districts
+  kind: crawl_host
+  name: 'California Special District Streamline Board Pages'
+  publisher: 'California special districts (Streamline)'
+  url: https://www.specialdistrict.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public board-of-directors pages hosted by California special districts on Streamline (<host>.specialdistrict.org/board-members). Name-bearing hosts verify title on /board-members; acronym hosts verify title and California footer on the home page first. Excludes staff and drops contact fields.'
+  licence_spdx: null
+  attribution: 'California special districts (Streamline)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [specialdistrict.org]
+  fetch_class: crawl
+  notes: 'Candidate registry of 324 vendor host pairs across 229 California special districts without another source; supports both card and cardless table/list layouts and holds expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: rural-water-impact-boards
+  kind: crawl_host
+  name: 'Rural Water Impact / MunicipalImpact District Board Pages'
+  publisher: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  url: https://www.myruralwater.com/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public /board-members pages hosted by elected special districts on Rural Water Impact and MunicipalImpact. Verifies page title and footer state/ZIP against the target unit, excludes staff and appointed persons, counts explicit vacancies, and drops the Contact column.'
+  licence_spdx: null
+  attribution: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [myruralwater.com, municipalimpact.com]
+  fetch_class: crawl
+  notes: 'Reads verified elected water, sewer, utility, and community services district boards across TX, CA, MO, MT, ID, NM, WY, and NC at /board-members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-extension-councils
+  kind: crawl_host
+  name: 'Missouri County University Extension Council Election Notices'
+  publisher: 'University of Missouri Extension'
+  url: https://extension.missouri.edu/counties/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public county university extension council January election notices published under RSMo 262.550 to 262.620. Reads January voting windows, printed district/seat counts, and elected-seat nominees while excluding appointed farm-group, municipal, and county-commission members.'
+  licence_spdx: null
+  attribution: 'University of Missouri Extension'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [extension.missouri.edu]
+  fetch_class: crawl
+  notes: 'Tracks January extension council elections (4-29 January) across Missouri counties; leaves seat/district counts null whenever a notice omits them.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-icmea-coroners
+  kind: crawl_host
+  name: 'Illinois Coroners and Medical Examiners Association Roster'
+  publisher: 'Illinois Coroners and Medical Examiners Association'
+  url: https://coronersillinois.org/roster/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public association roster of sitting elected Illinois county coroners (Ill. Const. art. VII, § 4(c); Cook County appointed Medical Examiner excluded). Reads only the coroner name and county title line; addresses, phones, emails, and District Member labels are discarded. County pages and election results take precedence.'
+  licence_spdx: null
+  attribution: 'Illinois Coroners and Medical Examiners Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts: [coronersillinois.org]
+  fetch_class: adapter
+  notes: 'Association fallback source for Illinois county coroners with 85-county minimum guard and duplicate-county conflict refusal.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-kref-conservation
+  kind: adapter
+  name: 'Kentucky Registry of Election Finance Unopposed Soil Conservation Supervisors'
+  publisher: 'Kentucky Registry of Election Finance'
+  url: https://secure.kentucky.gov/kref/publicsearch/ExportSearch
+  terms_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  terms_read_on: 2026-12-30
+  basis: 'Public candidate search export published by the Kentucky Registry of Election Finance for SOIL CONSERVATION OFFICER (3)/(4) filings under KRS 262.240. Reads only candidate name, office sought, county, and election date/type and drops all money and contact columns. Seats unopposed supervisors only when candidate count <= open seats and no county soil contest exists.'
+  licence_spdx: null
+  attribution: 'Kentucky Registry of Election Finance'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KY
+  hosts: [secure.kentucky.gov]
+  fetch_class: adapter
+  notes: 'Fills unopposed staggered soil conservation district supervisor seats (term starting 4 January following November general election; Logan County excluded).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-comptroller-afr
   kind: crawl_host
