@@ -12,5 +12,6 @@ export { usePublicPageChrome } from './view-models/use-public-page-chrome';
 export { GetAppQrPopover } from './components/get-app-qr-popover';
 export { GetAppBarHost } from './screens/get-app-bar-host';
 export { GetAppCardSlot } from './screens/get-app-card-slot';
+export { LateNudgeSlot } from './screens/late-nudge-slot';
 export { NudgeSlot } from './screens/nudge-slot';
 export { PublicFooter } from './screens/public-footer';

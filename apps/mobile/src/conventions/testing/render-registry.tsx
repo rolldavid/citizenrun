@@ -12,6 +12,7 @@ import { loadChatParts, loadInboxParts } from '@/features/messages/components/re
 import { loadMethodPage } from '@/features/method/components/method-page-loader';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { partBodies } from '@/features/office/components/office-part-bodies-loader';
+import { shareMenuCode } from '@/features/safety/components/share-menu-loader';
 import { loadOwnProfileReady } from '@/features/profile/components/own-profile-ready-loader';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadUserPage } from '@/features/profile/components/user-page-loader';
@@ -96,6 +97,7 @@ export async function loadOnDemandPages(): Promise<void> {
     loadMethodPage(),
     loadOfficePage(),
     partBodies.load(),
+    shareMenuCode.load(),
     loadOwnProfileReady(),
     loadPersonPage(),
     loadUserPage(),

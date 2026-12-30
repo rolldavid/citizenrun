@@ -119,6 +119,8 @@
     "apps/mobile/src/features/profile/components/person-page.tsx",
     "apps/mobile/src/features/office/components/office-page.tsx",
     "apps/mobile/src/features/office/components/office-part-bodies.tsx",
+    "apps/mobile/src/features/safety/components/share-menu-rows.tsx",
+    "apps/mobile/src/features/nudges/screens/nudge-slot.tsx",
     "apps/mobile/src/features/profile/components/user-page.tsx",
     "apps/mobile/src/ui/components/qr-code.tsx",
     "apps/mobile/src/features/nudges/data/qr-matrix.ts",

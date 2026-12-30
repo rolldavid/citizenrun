@@ -295,6 +295,7 @@ export function fixtureBlockFlow(overrides: Partial<BlockFlow> = {}): BlockFlow 
 export function fixtureShareMenu(overrides: Partial<ShareMenuViewModel> = {}): ShareMenuViewModel {
   return {
     open: false,
+    opening: false,
     items: [],
     extraItems: [],
     notice: null,

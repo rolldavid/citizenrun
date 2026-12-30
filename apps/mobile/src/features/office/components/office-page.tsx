@@ -31,7 +31,7 @@ import {
 } from '@/features/office/components/use-section-landing';
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
-import { NudgeSlot } from '@/features/nudges';
+import { LateNudgeSlot } from '@/features/nudges';
 import { ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
@@ -216,7 +216,7 @@ function WholeOffice({
     data.publicPage !== null || seat === 'empty' ? null : seat === 'line' ? (
       <SeatLine office={office} />
     ) : (
-      <NudgeSlot slot="after_follow_office" eligible={true} />
+      <LateNudgeSlot slot="after_follow_office" eligible={true} />
     );
   // Under the page: the bar of actions, where no action card stands beside it. The nudge and the
   // buttons keep the content's place, and the bar runs edge to edge. It stands under the scroll

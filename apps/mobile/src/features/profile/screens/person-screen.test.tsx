@@ -23,6 +23,7 @@ import { emptySections } from '@/test/empty-sections';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { shareMenuCode } from '@/test/share-menu';
 import { openSharing } from '@/test/shares';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
@@ -185,7 +186,7 @@ function sectionHeadings(): string[] {
 
 // What draws a loaded person arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
-  await loadPersonLive();
+  await Promise.all([loadPersonLive(), shareMenuCode.load()]);
 });
 
 describe('PersonScreenView', () => {
