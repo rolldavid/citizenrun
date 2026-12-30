@@ -83840,3 +83840,337 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: wi-lake-districts
+  kind: dataset
+  name: 'Wisconsin Public Inland Lake Protection and Rehabilitation District Boards and DOR/UW Crosswalk'
+  publisher: 'Wisconsin Public Inland Lake Districts, Wisconsin Department of Revenue, and UW-Stevens Point Extension Lakes'
+  url: https://tregolakedistrict.com/
+  terms_url: https://www.revenue.wi.gov/Pages/Home.aspx
+  terms_read_on: 2026-12-30
+  basis: 'Public Wisconsin lake district commissioner boards, bylaws, minutes, and state DOR LGSDIST303WI / UW Extension Lakes discovery indexes (Wis. Stat. §§ 33.28, 33.30). Enforces electorate hold on landowner-only districts and drops all contact fields.'
+  licence_spdx: null
+  attribution: 'Wisconsin Public Inland Lake Districts and Wisconsin Department of Revenue'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts:
+    [
+      tregolakedistrict.com,
+      www.whitewaterricelakesdistrict.org,
+      prettylakewi.com,
+      www.lakeripley.org,
+      www.bearlakeprd.org,
+      pinelakedistrict.org,
+      rkld.org,
+      www.lakeonalaska.org,
+      nepcolakedistrict.com,
+      www.tuglake.com,
+      andersonld.org,
+      callahanandmudlakedistrict.org,
+      www.crescentlakedistrict.com,
+      www.squashlakedistrict.com,
+      berrylakecommunitydistrict.org,
+      wpldistrict.org,
+      tainterlakedistrict.org,
+      www.revenue.wi.gov,
+      extensionlakes.org,
+    ]
+  fetch_class: crawl
+  notes: 'Reads official Wisconsin lake district board pages, approved minutes, and DOR/UW discovery crosswalks with strict per-unit board-size verification, ranked-stagger term parsing, and landowner-only electorate holds.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: library-district-boards
+  kind: dataset
+  name: 'Public Library District Boards and Shared Election Calendars (IL, NY, OR, ID)'
+  publisher: 'Public Library Districts (Illinois, New York, Oregon, and Idaho)'
+  url: https://www.bloomingtonlibrary.org/gppld-board
+  terms_url: https://www.bloomingtonlibrary.org/gppld-board
+  terms_read_on: 2026-12-30
+  basis: 'Public governing board rosters and trustee election notices published by elected public library districts across Illinois, New York, Oregon, and Idaho; excludes nonvoting staff and drops all contact fields.'
+  licence_spdx: null
+  attribution: 'Public Library Districts (IL, NY, OR, ID)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts:
+    [
+      www.bloomingtonlibrary.org,
+      www.nopl.org,
+      orlandhills.org,
+      attica.owwl.org,
+      www.ndld.org,
+      josephinelibrary.org,
+      www.boundarycountylibrary.com,
+      www.hoodriverlibrary.org,
+    ]
+  fetch_class: crawl
+  notes: 'Section-bounded public library board reader handling host-library overrides, twin boards on one page, non-sequential position labels, explicit vacancies, and shared budget/trustee election calendars.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: ny-school-district-guides
+  kind: dataset
+  name: 'New York School District Printed Calendars and Board Handbooks'
+  publisher: 'New York Public School Districts'
+  url: https://www.northsalemschools.org/
+  terms_url: https://www.northsalemschools.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public school district printed calendars, board directories, and family handbooks published by New York school districts; extracts voting board members, explicit sizes, term expirations, unpaid status, and district-scoped filing dates.'
+  licence_spdx: null
+  attribution: 'New York Public School Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [resources.finalsite.net, www.northsalemschools.org]
+  fetch_class: crawl
+  notes: 'Coordinate-preserving board extractor for New York school district printed calendars and handbooks; excludes nonvoting students, district clerks, and counsel and verifies issuer identity before reading.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: il-municipal-township-libraries
+  kind: dataset
+  name: 'Illinois Municipal and Township Public Library Boards and Election Notices'
+  publisher: 'Illinois Municipal and Township Public Libraries'
+  url: https://www.pfpl.org/libraryboard
+  terms_url: https://www.pfpl.org/libraryboard
+  terms_read_on: 2026-12-30
+  basis: 'Public governing trustee rosters, local term rules, and April 2027 election notices published by Illinois municipal and township public libraries linked through IMLS PLS and county election authorities; strips all contact info.'
+  licence_spdx: null
+  attribution: 'Illinois Municipal and Township Public Libraries'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      www.pfpl.org,
+      www.evergreenparklibrary.org,
+      www.skokielibrary.info,
+      clarendonhillslibrary.org,
+      www.village.rantoul.il.us,
+    ]
+  fetch_class: crawl
+  notes: 'Follows Illinois municipal and township library trustees under their parent municipal or township authority without creating synthetic special districts, handling twin boards, local term reductions, and method holds.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: me-biddeford-wards
+  kind: dataset
+  name: 'City of Biddeford Municipal Ward Elections and Officials'
+  publisher: 'City of Biddeford, Maine'
+  url: https://www.biddefordmaine.org/DocumentCenter/View/14502/City-of-Biddeford-Notice-of-Municipal-Election---November-4-2025
+  terms_url: https://www.biddefordmaine.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public City of Biddeford municipal election notices, sample ballots, nomination logs, and elected official rosters covering 14 charter-elected wardens and ward clerks (21-A M.R.S. § 501), mayor, and council.'
+  licence_spdx: null
+  attribution: 'City of Biddeford, Maine'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ME
+  hosts: [www.biddefordmaine.org]
+  fetch_class: crawl
+  notes: 'Reads Biddeford elected ward positions (Wards 1-7 wardens and ward clerks), requiring named write-in acceptance or oath before seating holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: ma-early-clerk-windows
+  kind: dataset
+  name: 'Massachusetts Municipal Clerk Early Election Windows (Lynnfield and Chester)'
+  publisher: 'Massachusetts Town Clerks (Lynnfield and Chester)'
+  url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
+  terms_url: https://www.lynnfieldma.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal clerk election notices and office-opening pages in Lynnfield and Chester, Massachusetts; keeps current officeholder service records strictly separate from candidate filings and preserves paid signals without inventing amounts.'
+  licence_spdx: null
+  attribution: 'Town of Lynnfield and Town of Chester, Massachusetts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.lynnfieldma.gov, townofchester.net]
+  fetch_class: crawl
+  notes: 'Monitors early Massachusetts municipal election notices and separates listed incumbents from declared candidates.'
+  cadence: daily
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
+  credit: false
+
+- id: ny-nj-party-districts
+  kind: dataset
+  name: 'New York and New Jersey Party District Committee Rosters and Transitions'
+  publisher: 'County and Municipal Party Committees (NY and NJ)'
+  url: https://www.waynecountynygop.org/town-committees/lyons
+  terms_url: https://www.waynecountynygop.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public county and municipal party district committee rosters in New York (Wayne, Chenango, Westchester, Saratoga) and New Jersey (Warren) keyed strictly by party, municipality, and election district; keeps party inventory separate from civic offices and drops all contact data.'
+  licence_spdx: null
+  attribution: 'New York and New Jersey County and Municipal Party Committees'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts:
+    [
+      www.waynecountynygop.org,
+      www.macedonrepublicans.org,
+      chenangoconydems.com,
+      northcastledems.com,
+      newcastledems.com,
+      www.ossiningdems.org,
+      www.pelhamnydemocrats.org,
+      www.saratogadems.org,
+      www.saratogacountydems.org,
+      www.warrencountygop.com,
+    ]
+  fetch_class: crawl
+  notes: 'Reads party district committee rolls and reconciles NY §§ 2-120 / 6-160 / 9-200 and NJ P.L. 2021 c. 108 / P.L. 2023 c. 124 transitions without transferring party labels to civic offices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: me-shared-municipal-regional-boards
+  kind: dataset
+  name: 'Maine Shared Municipal Boards and Regional School District Rosters'
+  publisher: 'Maine Municipalities and Regional School Units (Limington, West Gardiner, RSU 40, New Portland)'
+  url: https://limingtonmaine.gov/pages/boards-committees
+  terms_url: https://limingtonmaine.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Maine municipal board pages and regional school unit rosters; binds municipal boards and regional school allocations under distinct authority keys, excludes appointed panels and automatic alternate placements, and guards stale field dates.'
+  licence_spdx: null
+  attribution: 'Maine Municipalities and Regional School Units'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ME
+  hosts: [limingtonmaine.gov, www.westgardinermaine.org, newportlandmaine.org, rsu40.org]
+  fetch_class: crawl
+  notes: 'Multi-section Maine municipal and regional school roster reader separating elected planning boards, combined select/assessor roles, and regional school representatives.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: mt-cascade-cancellations
+  kind: dataset
+  name: 'Cascade County Montana Primary Election Cancellation and Declaration Notices'
+  publisher: 'Cascade County, Montana Elections Office'
+  url: https://www.cascadecountymt.gov/DocumentCenter/View/7774/2026-Primary-Election-Cancelation-Notice---Republican
+  terms_url: https://www.cascadecountymt.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Cascade County Election Administrator primary cancellation and declared-elected notices for uncontested party precinct committees under Mont. Code Ann. § 13-38-201; strips all personal contact fields.'
+  licence_spdx: null
+  attribution: 'Cascade County, Montana Elections Office'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MT
+  hosts: [www.cascadecountymt.gov]
+  fetch_class: crawl
+  notes: 'Coordinate-aware two-column PDF parser for Cascade County Republican and Democratic cancellation notices, reconciled against later direct rosters.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: co-election-cancellations
+  kind: dataset
+  name: 'Colorado Special District Notices of Cancellation and Declared-Elected Statements'
+  publisher: 'Colorado Special Districts and County Public Notice Portals'
+  url: https://www.foxhillmd.org/elections
+  terms_url: https://publicnotices.douglasco.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public statutory Colorado special-district Notices of Cancellation declaring unopposed directors elected and reporting unfilled seats (C.R.S. § 1-13.5-513); enforces landowner-only electorate holds and reconciles against later rosters.'
+  licence_spdx: null
+  attribution: 'Colorado Special Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CO
+  hosts: [publicnotices.douglasco.gov, www.foxhillmd.org, www.bmfpd.org]
+  fetch_class: crawl
+  notes: 'Reads Colorado special-district cancellation notices, separating multi-entity hosts, cross-county districts, explicit vacancies, and contradictory term labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: fl-zephyrhills-council
+  kind: dataset
+  name: 'City of Zephyrhills City Council and Mayor Official Roster'
+  publisher: 'City of Zephyrhills, Florida'
+  url: https://www.zephyrhills.gov/164/City-Council
+  terms_url: https://www.zephyrhills.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public City of Zephyrhills City Council and Mayor roster and charter pages (Fla. Stat. ch. 119); keeps five numbered council seats and separately elected mayor distinct without inferring seat numbers from display order.'
+  licence_spdx: null
+  attribution: 'City of Zephyrhills, Florida'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [www.zephyrhills.gov]
+  fetch_class: crawl
+  notes: 'Reads six Zephyrhills service records (five council seats plus separately elected mayor), treating Council President and Vice President strictly as internal titles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: ma-somerville-ward-committees
+  kind: dataset
+  name: 'Somerville Ward Committee Election Archive, Recounts, and MA OCPF Committee Register'
+  publisher: 'City of Somerville Election Department and Massachusetts Office of Campaign and Political Finance'
+  url: https://electionarchive.somervillema.gov/eng/contests/search/date%3A2024-03-05
+  terms_url: https://www.somervillema.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Somerville Election Archive ward committee results, official printed totals PDF, March 21 recount notice, and Massachusetts OCPF public local committee register (Category L) and CPF-101 organization statements; drops all private contact details.'
+  licence_spdx: null
+  attribution: 'City of Somerville Election Department and Massachusetts OCPF'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts:
+    [
+      electionarchive.somervillema.gov,
+      www.somervillema.gov,
+      api.ocpf.us,
+      ocpf2.blob.core.windows.net,
+    ]
+  fetch_class: adapter
+  notes: 'Separates election scope, committee membership, and finance signals across Massachusetts ward and town committees and reconciles all 21 Somerville ward contests against printed PDF totals and recount notices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  credit: false
+
+- id: nv-washoe
+  kind: adapter
+  name: 'Washoe County Registrar of Voters Candidate Filing Workbook'
+  publisher: 'Washoe County, Nevada Registrar of Voters'
+  url: https://www.washoecounty.gov/voters/information/2026-primary.php
+  terms_url: https://www.washoecounty.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Washoe County Registrar of Voters primary candidate archive and Excel candidate workbook (NRS 293.177); reads strictly allowlisted office, authority, candidate, party, date, and primary status columns in memory with zero personal contact retention.'
+  licence_spdx: null
+  attribution: 'Washoe County, Nevada Registrar of Voters'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NV
+  hosts: [www.washoecounty.gov]
+  fetch_class: adapter
+  notes: 'Discovers the current Washoe County candidate Excel workbook from the primary archive page, preserving county/state/Reno/Sparks filing authorities, In Primary tri-state (YES/NO/Elected), and Nonpartisan vs No Political Party distinctions.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ny-onondaga-petitions
+  kind: adapter
+  name: 'Onondaga County Board of Elections Designating Petition and Objection Reports'
+  publisher: 'Onondaga County, New York Board of Elections'
+  url: https://onondaga.gov/elections/filings/
+  terms_url: https://onondaga.gov/elections/
+  terms_read_on: 2026-12-30
+  basis: 'Public Onondaga County Board of Elections designating petition, valid petition, and objection report PDFs (NY Election Law Art. 6); streams in memory and keeps petition disposition, candidate status, declinations, substitutions, acceptances, and objections separate with zero contact retention.'
+  licence_spdx: null
+  attribution: 'Onondaga County, New York Board of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [onondaga.gov, www.onondaga.gov]
+  fetch_class: adapter
+  notes: 'Discovers current filing and objection PDFs from the Onondaga filings hub, carries petitions across page breaks, nulls 1753 placeholder dates, and reduces multi-edition dispositions canonically.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

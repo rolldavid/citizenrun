@@ -464,3 +464,34 @@ export const flElections: FilingAdapter & MultiPartSource = {
   parse: parseFlList,
   combineParts: combineFlParts,
 };
+
+export {
+  DEFAULT_PASCO_COLUMN_BANDS,
+  PASCO_2027_ELECTION_DATE,
+  PASCO_2027_QUALIFYING_CLOSES,
+  PASCO_2027_QUALIFYING_OPENS,
+  PASCO_MUNICIPAL_ELECTIONS_URL,
+  PASCO_MUNICIPAL_PDF_URL,
+  matchPascoMunicipality,
+  mergePascoMunicipalEditions,
+  parsePascoMunicipalPdfPages,
+  validateZephyrhillsPetitionWindow,
+  zephyrhillsVacancyClock,
+} from './pasco-municipal.ts';
+export type {
+  MergePascoEditionsResult,
+  MergedPascoCandidate,
+  ParsePascoMunicipalOptions,
+  ParsePascoMunicipalResult,
+  PascoCandidateRow,
+  PascoColumnBands,
+  PascoMunicipalEdition,
+  PascoMunicipalEvent,
+  PascoMunicipality,
+  PascoNoCandidateWatch,
+  PascoNoElectionNotice,
+  ZephyrhillsPetitionWindowCheck,
+  ZephyrhillsPetitionWindowInput,
+  ZephyrhillsVacancyClock,
+  ZephyrhillsVacancyInput,
+} from './pasco-municipal.ts';

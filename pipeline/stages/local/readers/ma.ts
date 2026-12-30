@@ -70,7 +70,13 @@ import {
   readMaBostonRepublicanWardCommittees,
   MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES,
   readMaCambridgeDemocraticWardCommittees,
+  MA_SOMERVILLE_WARD_COMMITTEES,
+  readMaSomervilleWardCommittees,
 } from '../../../sources/state-local-rosters/ma-ward-committees.ts';
+import {
+  MA_EARLY_CLERK_WINDOWS,
+  readMaEarlyClerkWindows,
+} from '../../../sources/state-local-rosters/me-ma-ward-and-early-papers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MA_BOSTON_COUNCIL.key, readBostonCouncil],
@@ -102,6 +108,8 @@ export const READERS: readonly DirectoryReader[] = [
   civicPatchVerifiedReader('MA'),
   [MA_WELLESLEY_TOWN_MEETING.key, (ctx) => readWellesleyTownMeeting(ctx)],
   [MA_MILTON_TOWN_MEETING.key, (ctx) => readMiltonTownMeeting(ctx)],
+  [MA_EARLY_CLERK_WINDOWS.key, (ctx) => readMaEarlyClerkWindows(ctx)],
+  [MA_SOMERVILLE_WARD_COMMITTEES.key, (ctx) => readMaSomervilleWardCommittees(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
