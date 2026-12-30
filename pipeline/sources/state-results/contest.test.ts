@@ -9,6 +9,7 @@ import {
   contestHeadingVariants,
   contestRow,
   inventoryGroup,
+  isShortOrVacancyContestTitle,
   kindFromDate,
   kindFromLabel,
   kindFromSource,
@@ -1524,5 +1525,214 @@ describe('resolveResultContest through the contest inventory', () => {
         emptyParse,
       ),
     ).toBe('primary');
+  });
+
+  it('checks the calendar before unexpired wording flips a contest to special, keeping primary kind and party', () => {
+    const emptyParse: ParseContext = {
+      state: 'TX',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const makeTally = (overrides: Partial<ContestTally> = {}): ContestTally => ({
+      contestName: 'County Commissioner (Unexpired Term)',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: 'Democratic',
+      electionLabel: null,
+      magnitude: 1,
+      candidates: [{ name: 'Jane Candidate', partyText: 'Democratic', votes: 100, writeIn: false }],
+      writeInTotal: 0,
+      ...overrides,
+    });
+    // Statutory primary date (TX 2024-03-05) keeps 'primary' despite 'Unexpired Term'.
+    expect(kindFromSource('TX', makeTally(), '2024-03-05', emptyParse, 'clarity-enr')).toBe(
+      'primary',
+    );
+    // Primary election label keeps 'primary' despite 'Unexpired Term' or 'UTE'.
+    expect(
+      kindFromSource(
+        'VA',
+        makeTally({
+          contestName: 'Board of Supervisors UTE 12/31/27',
+          electionLabel: 'Primary Election',
+        }),
+        '2025-06-17',
+        emptyParse,
+        'va-results',
+      ),
+    ).toBe('primary');
+    // Maryland per-ballot primary export stays 'primary' despite 'Unexpired Term'.
+    expect(kindFromSource('MD', makeTally(), '2024-05-14', emptyParse, 'md-sbe-results-dem')).toBe(
+      'primary',
+    );
+    // WA August primary stays 'primary' despite 'Unexpired Term'.
+    expect(kindFromSource('WA', makeTally(), '2025-08-05', emptyParse, 'wa-results')).toBe(
+      'primary',
+    );
+    // On a general date, explicit unexpired/UTE/Term Ending/To Fill Vacancy titles flip to 'special'.
+    for (const contestName of [
+      'County Commissioner (Unexpired Term)',
+      'Board of Ed Mem UTE 12/31/27',
+      'Township Treasurer Term Ending 12/31/2027',
+      'City Council - To Fill Vacancy',
+    ]) {
+      expect(isShortOrVacancyContestTitle(contestName), contestName).toBe(true);
+      expect(
+        kindFromSource('TX', makeTally({ contestName }), '2024-11-05', emptyParse, 'clarity-enr'),
+        contestName,
+      ).toBe('special');
+    }
+    // Place names like "Ute" and bare year counts like "(3 Year Term)" are not treated as special.
+    expect(isShortOrVacancyContestTitle('City of Ute - Mayor')).toBe(false);
+    expect(isShortOrVacancyContestTitle('City Council (3 Year Term)')).toBe(false);
+
+    // Calendar lookup inside resolveResultContest: primary stays primary with party + short-term key;
+    // general with unexpired title flips to special + short-term key so regular and unexpired coexist.
+    const primaryCtx: ParseContext = {
+      ...zzContext(),
+      elections: [
+        {
+          key: `${SLUG}|2026-06-09|primary|democratic`,
+          officeSlug: SLUG,
+          date: '2026-06-09',
+          kind: 'primary',
+          party: 'democratic',
+        },
+        {
+          key: `${SLUG}|2026-06-09|primary|republican`,
+          officeSlug: SLUG,
+          date: '2026-06-09',
+          kind: 'primary',
+          party: 'republican',
+        },
+        {
+          key: `${SLUG}|2026-11-03|general|`,
+          officeSlug: SLUG,
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    const unexpPrimaryTally: ContestTally = {
+      ...tally,
+      contestName: 'CITY OF FIXTUREVILLE COUNCIL (Unexpired Term)',
+      partyText: 'Democratic',
+      electionLabel: 'Primary Election',
+    };
+    expect(
+      resolveResultContest(
+        ZZ,
+        unexpPrimaryTally,
+        '2026-06-09',
+        URL_OF,
+        primaryCtx,
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: SLUG,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: `${SLUG}|2026-06-09|primary|democratic`,
+      seatKey: 'short-term',
+    });
+    expect(
+      resolveResultContest(
+        ZZ,
+        { ...unexpPrimaryTally, partyText: null, electionLabel: 'General Election' },
+        '2026-11-03',
+        URL_OF,
+        primaryCtx,
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: SLUG,
+      kind: 'special',
+      party: null,
+      electionKey: null,
+      seatKey: 'short-term',
+    });
+  });
+
+  it('attaches labelled board contests and at-large ward-city contests onto the single board with distinct seatKeys', () => {
+    const boardSlug = 'zz-fixtureville-city-council';
+    const boardParse: ParseContext = {
+      ...zzContext(),
+      offices: [
+        {
+          slug: boardSlug,
+          title: 'Fixtureville city Council',
+          jurisdictionKey: 'census:900010',
+          districtKey: 'tiger:place:9900010',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: `${boardSlug}|2025-11-04|general|`,
+          officeSlug: boardSlug,
+          date: '2025-11-04',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    const boardInventory: InventoryResolveContext = {
+      ...inventory,
+      offices: [
+        {
+          slug: boardSlug,
+          identity: 'census:900010|council|tiger:place:9900010',
+          jurisdiction_key: 'census:900010',
+          office_type_id: 'city-council',
+          district_key: 'tiger:place:9900010',
+          title: 'Fixtureville city Council',
+        },
+      ],
+    };
+    expect(
+      resolveResultContest(
+        ZZ,
+        { ...tally, districtText: 'WARD 4' },
+        '2025-11-04',
+        URL_OF,
+        boardParse,
+        INVENTORY_SOURCE,
+        boardInventory,
+      ),
+    ).toEqual({
+      officeSlug: boardSlug,
+      kind: 'general',
+      party: null,
+      electionKey: `${boardSlug}|2025-11-04|general|`,
+      seatKey: 'ward-4',
+    });
+    expect(
+      resolveResultContest(
+        ZZ,
+        { ...tally, districtText: 'AT-LARGE' },
+        '2025-11-04',
+        URL_OF,
+        boardParse,
+        INVENTORY_SOURCE,
+        boardInventory,
+      ),
+    ).toEqual({
+      officeSlug: boardSlug,
+      kind: 'general',
+      party: null,
+      electionKey: `${boardSlug}|2025-11-04|general|`,
+      seatKey: 'at-large',
+    });
   });
 });

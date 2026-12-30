@@ -70,7 +70,7 @@ import { readPublished, rowsSha256, writePublished } from '../filings/state-file
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
-import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageId, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { s01Base } from '../stages/s01-base.ts';
@@ -129,7 +129,20 @@ import {
 } from './double-people.ts';
 import type { DoublePeople } from './double-people.ts';
 import {
+  checkGenerationCompatibility,
+  freezeCutoffManifest,
+  writeCutoffManifest,
+} from './cutoff-manifest.ts';
+import type { StateCutoffInput } from './cutoff-manifest.ts';
+import {
+  emptyEditionGuardState,
+  evaluateEditionPromotion,
+  readEditionGuardState,
+  writeEditionGuardState,
+} from './late-arrival.ts';
+import {
   acceptedFullVersion,
+  applyAdditiveFallbacks,
   applyStateFallbacks,
   evaluateFallbackPolicy,
   hasFallbacks,
@@ -158,7 +171,7 @@ import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { DirectoryFunnelRow } from './directory-funnel.ts';
 import type { BoundarySource } from '../lib/data-files.ts';
 import { baseStates, readInputs } from './inputs.ts';
-import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
+import type { AssetRow, BundleInputs, StageFileHeld, StateInputs } from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -181,6 +194,7 @@ import {
 import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 import {
+  filterValidBundleRows,
   goneWith,
   holdInvalidStateRows,
   rowCounts,
@@ -1088,6 +1102,35 @@ export async function runBundle(
     }
   }
   let read: BundleInputs | null = await readInputs(ctx, baseScopes);
+  const nationFailures: string[] = [];
+  const addNationFailure = (reason: string): void => {
+    if (!nationFailures.includes(reason)) nationFailures.push(reason);
+  };
+  const additiveHeldByState = new Map<string, Set<StageId>>();
+  const recordHeldStageFiles = (heldList: readonly StageFileHeld[] | undefined): void => {
+    for (const held of heldList ?? []) {
+      if (held.kind === 'core') {
+        if (held.state === 'US') {
+          addNationFailure(`stage_file_held:${held.stage}:${held.file}`);
+        } else {
+          addStateFailure(held.state, `stage_file_held:${held.stage}:${held.file}`);
+        }
+      } else {
+        const set = additiveHeldByState.get(held.state) ?? new Set<StageId>();
+        set.add(held.stage);
+        additiveHeldByState.set(held.state, set);
+        checks.push({
+          name: `stage_file_held:${held.state}:${held.stage}`,
+          passed: true,
+          detail: `file=${held.file} line=${held.lineNumber === null ? 'mismatch' : String(held.lineNumber)}`,
+        });
+      }
+    }
+  };
+  recordHeldStageFiles(read.heldStageFiles);
+  if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
+  }
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
     const newlyStale: { state: string; reasons: string[] }[] = [];
@@ -1117,6 +1160,7 @@ export async function runBundle(
         recoveredStates.push(item.state);
       }
       const reread = await readInputs(ctx, recoveredStates);
+      recordHeldStageFiles(reread.heldStageFiles);
       const rereadByState = new Map(reread.states.map((s) => [s.state, s]));
       read = {
         ...read,
@@ -1278,6 +1322,15 @@ export async function runBundle(
     }
   };
   const shared = sharedPeople(assembledStates);
+  const statePreHold = new Map<
+    string,
+    {
+      readonly candidateRows: AssembledRows;
+      readonly preMerge: AssembledRows;
+      readonly noticedHeld: readonly HeldRow[];
+      readonly droppedCount: number;
+    }
+  >();
   // One entry per state: its rows after the merge, the keys of what is gone, and of the rows before
   // it only how many there were.
   const held: (HeldScope & { readonly counts: Record<string, number> })[] = [];
@@ -1330,6 +1383,14 @@ export async function runBundle(
       noticed.heldRows,
       state.state === nationState ? {} : { otherPeople: nationPeople, shared },
     );
+    if (validated.droppedKeys.length > 0) {
+      statePreHold.set(state.state, {
+        candidateRows,
+        preMerge: state.rows,
+        noticedHeld: noticed.heldRows,
+        droppedCount: validated.droppedKeys.length,
+      });
+    }
     logHeld(validated.heldRows);
     logCleared(validated.clearedRows);
     if (validated.heldRows.length > 0) {
@@ -1351,6 +1412,49 @@ export async function runBundle(
     });
   }
   assembledStates = [];
+  // When any non-failed state had a bad row that pre-merge could not recover, try restoring its
+  // last accepted row from the previous full edition so the loader never retires an existing entity.
+  const recoverableStates = [...statePreHold.keys()].filter((st) => !stateFailures.has(st));
+  if (opts.kind === 'full' && recoverableStates.length > 0) {
+    const acceptedVer = acceptedFullVersion(acceptedLoads);
+    if (acceptedVer !== null) {
+      const loadedForRows = await readAcceptedEdition(ctx, acceptedVer, new Set(recoverableStates));
+      if (loadedForRows.ok) {
+        for (let i = 0; i < held.length; i += 1) {
+          const entry = held[i];
+          if (entry === undefined) continue;
+          const pending = statePreHold.get(entry.state);
+          if (pending === undefined || stateFailures.has(entry.state)) continue;
+          const recovered = holdInvalidStateRows(
+            entry.state,
+            pending.candidateRows,
+            pending.preMerge,
+            pending.noticedHeld,
+            {
+              ...(entry.state === nationState ? {} : { otherPeople: nationPeople, shared }),
+              acceptedRows: loadedForRows.edition.rows,
+              today: ctx.today,
+            },
+          );
+          if (recovered.droppedKeys.length < pending.droppedCount) {
+            ctx.log.info('bundle.rows_restored_from_accepted', {
+              state: entry.state,
+              restored: pending.droppedCount - recovered.droppedKeys.length,
+            });
+            held[i] = {
+              ...entry,
+              rows: recovered.rows,
+              dropped: recovered.dropped,
+              left: recovered.left,
+              cleared: recovered.cleared,
+              ownUnitLeft: recovered.ownUnitLeft,
+            };
+          }
+        }
+      }
+    }
+  }
+  statePreHold.clear();
   let reportState = reports?.state ?? null;
   reports = null;
   nationPeople = new Map();
@@ -1548,45 +1652,91 @@ export async function runBundle(
   if (acceptedEdition !== null) {
     bundleAssets = withAcceptedPhotos(bundleAssets, rows.people, acceptedEdition.photoAssets);
   }
-  if (opts.kind === 'full' && stateFailures.size > 0) {
-    if (!policy.allowed) {
+  if (opts.kind === 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    if (stateFailures.size > 0 && !policy.allowed) {
       ctx.log.error('bundle.state_fallback_refused', {
         failedStates: [...stateFailures.keys()].sort(byteOrder),
         tooManyStates: policy.tooManyStates,
         exceededStates: [...policy.exceededStates],
       });
-      return stop('checks_failed', flattenStateFailures());
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     const acceptedVer = acceptedFullVersion(acceptedLoads);
     if (acceptedVer === null) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
-        reason: acceptedLoads?.status ?? 'no_accepted_full',
-      });
-      return stop('checks_failed', flattenStateFailures());
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...stateFailures.keys()].sort(byteOrder),
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     if (acceptedLoads?.status === 'stale') {
       ctx.log.warn('bundle.state_fallback_stale_receipt', {
         acceptedVersion: acceptedVer,
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        failedStates: [...stateFailures.keys(), ...(nationFailures.length > 0 ? ['US'] : [])].sort(
+          byteOrder,
+        ),
       });
     }
     const failedSet = new Set(stateFailures.keys());
+    const fallbackScopes = new Set([...failedSet, ...(nationFailures.length > 0 ? ['US'] : [])]);
     const loaded =
-      acceptedEdition === null || holderDropFallbackStates.size > 0
-        ? await readAcceptedEdition(ctx, acceptedVer, failedSet)
+      acceptedEdition === null || holderDropFallbackStates.size > 0 || nationFailures.length > 0
+        ? await readAcceptedEdition(ctx, acceptedVer, fallbackScopes)
         : { ok: true as const, edition: acceptedEdition };
     if (!loaded.ok) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...failedSet].sort(byteOrder),
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
+    }
+    const targetDatasets = unionDatasets(
+      inputs.states.map((s) => s.base.meta),
+      new Set(['tiger']),
+    );
+    const targetVintage = targetDatasets['tiger']?.edition ?? null;
+    const generationCheck = checkGenerationCompatibility({
+      target: {
+        schemaVersion: BUNDLE_SCHEMA_VERSION,
+        schemaRevision: deps.writerRevision,
+        districtMapVintage: targetVintage,
+      },
+      reused: {
+        schemaVersion: loaded.edition.manifest.schema_version,
+        schemaRevision: loaded.edition.manifest.schema_revision,
+        districtMapVintage: loaded.edition.manifest.tiger_vintage,
+      },
+      reusedStates: [...failedSet],
+    });
+    if (!generationCheck.compatible) {
+      ctx.log.error('bundle.generation_incompatible', {
         failedStates: [...failedSet].sort(byteOrder),
         acceptedVersion: acceptedVer,
-        reason: loaded.reason,
+        reasons: generationCheck.reasons,
       });
-      return stop('checks_failed', flattenStateFailures());
+      return stop('checks_failed', [...flattenStateFailures(), ...generationCheck.reasons]);
     }
     const accepted = soundAcceptedRows(
       loaded.edition.rows,
-      failedSet,
+      fallbackScopes,
       rows,
       ctx.today,
       (state) => unseatedOfState(fallbackHistory, state),
@@ -1598,20 +1748,20 @@ export async function runBundle(
     if (accepted.failures.length > 0) {
       const reasons = accepted.failures.map(({ reason }) => reason);
       ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...failedSet].sort(byteOrder),
+        failedStates: [...fallbackScopes].sort(byteOrder),
         acceptedVersion: acceptedVer,
         reason: reasons.join(','),
       });
-      return stop('checks_failed', [...flattenStateFailures(), ...reasons]);
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures, ...reasons]);
     }
     noteUnseated(nextFallbackHistory.states, accepted.people);
     dropped.push(...accepted.dropped);
-    rows = applyStateFallbacks(rows, accepted.rows, failedSet);
-    for (const state of failedSet) {
-      const geom = loaded.edition.geometry.get(state);
-      if (geom !== undefined) geometryByState.set(state, geom);
+    rows = applyStateFallbacks(rows, accepted.rows, fallbackScopes);
+    for (const scope of fallbackScopes) {
+      const geom = loaded.edition.geometry.get(scope);
+      if (geom !== undefined) geometryByState.set(scope, geom);
     }
-    if (withFilings) {
+    if (withFilings && failedSet.size > 0) {
       filingRows = [
         ...filingRows.filter((row) => !failedSet.has(row.state)),
         ...soundRows(
@@ -1621,49 +1771,113 @@ export async function runBundle(
         ),
       ];
     }
-    bundleAssets = withAcceptedPhotos(bundleAssets, rows.people, loaded.edition.photoAssets);
-    // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
-    const failedJurisdictions = new Set<string>();
-    for (const state of failedSet) {
-      for (const key of assemblyMeta.jurisdictionKeysByState.get(state) ?? []) {
-        failedJurisdictions.add(key);
-      }
-    }
-    bundleOfficeRefs = new Map(
-      [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
-    );
-    const exceededSet = new Set(policy.exceededStates);
-    for (const state of [...failedSet].sort(byteOrder)) {
-      fallenBackStates.add(state);
-      const streak = policy.streaks.get(state) ?? 1;
-      const reasons = stateFailures.get(state) ?? [];
-      ctx.log.warn('bundle.state_fallback_used', {
-        state,
+    if (nationFailures.length > 0) {
+      assembledElectorContests = [...loaded.edition.electorContests];
+      ctx.log.warn('bundle.nation_fallback_used', {
+        state: 'US',
         acceptedVersion: loaded.edition.version,
-        consecutiveDays: streak,
-        reasons,
+        reasons: nationFailures,
       });
       checks.push({
-        name: `state_fallback:${state}`,
+        name: 'nation_fallback_alarm:US',
         passed: true,
-        detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
+        detail: `warning version=${loaded.edition.version} reasons=${nationFailures.join(',')}`,
       });
-      if (exceededSet.has(state) || holderDropFallbackStates.has(state)) {
-        ctx.log.warn('bundle.state_fallback_streak_alarm', {
+    }
+    bundleAssets = withAcceptedPhotos(bundleAssets, rows.people, loaded.edition.photoAssets);
+    if (failedSet.size > 0) {
+      // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
+      const failedJurisdictions = new Set<string>();
+      for (const state of failedSet) {
+        for (const key of assemblyMeta.jurisdictionKeysByState.get(state) ?? []) {
+          failedJurisdictions.add(key);
+        }
+      }
+      bundleOfficeRefs = new Map(
+        [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
+      );
+      const exceededSet = new Set(policy.exceededStates);
+      for (const state of [...failedSet].sort(byteOrder)) {
+        fallenBackStates.add(state);
+        const streak = policy.streaks.get(state) ?? 1;
+        const reasons = stateFailures.get(state) ?? [];
+        ctx.log.warn('bundle.state_fallback_used', {
           state,
           acceptedVersion: loaded.edition.version,
           consecutiveDays: streak,
           reasons,
         });
-        checks.push(
-          partBehindCheck({
-            kind: 'state',
-            name: state,
-            since: nextFallbackHistory.states[state]?.first_day ?? ctx.today,
-            days: streak,
-            version: loaded.edition.version,
-          }),
-        );
+        checks.push({
+          name: `state_fallback:${state}`,
+          passed: true,
+          detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
+        });
+        if (exceededSet.has(state) || holderDropFallbackStates.has(state)) {
+          ctx.log.warn('bundle.state_fallback_streak_alarm', {
+            state,
+            acceptedVersion: loaded.edition.version,
+            consecutiveDays: streak,
+            reasons,
+          });
+          checks.push(
+            partBehindCheck({
+              kind: 'state',
+              name: state,
+              since: nextFallbackHistory.states[state]?.first_day ?? ctx.today,
+              days: streak,
+              version: loaded.edition.version,
+            }),
+          );
+        }
+      }
+    }
+  }
+  if (opts.kind === 'full' && additiveHeldByState.size > 0) {
+    const activeAdditiveHeld = new Map<string, ReadonlySet<StageId>>();
+    for (const [state, stages] of additiveHeldByState) {
+      if (!fallenBackStates.has(state)) {
+        activeAdditiveHeld.set(state, stages);
+      }
+    }
+    if (activeAdditiveHeld.size > 0) {
+      const flattenAdditiveHeld = (): string[] =>
+        [...activeAdditiveHeld.keys()]
+          .sort(byteOrder)
+          .flatMap((state) =>
+            [...(activeAdditiveHeld.get(state) ?? [])]
+              .sort(byteOrder)
+              .map((stage) => `stage_file_held:${state}:${stage}`),
+          );
+      const acceptedVer = acceptedFullVersion(acceptedLoads);
+      if (acceptedVer === null) {
+        ctx.log.error('bundle.additive_fallback_unavailable', {
+          heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+        return stop('checks_failed', flattenAdditiveHeld());
+      }
+      const loaded = await readAcceptedEdition(
+        ctx,
+        acceptedVer,
+        new Set(activeAdditiveHeld.keys()),
+      );
+      if (!loaded.ok) {
+        ctx.log.error('bundle.additive_fallback_unavailable', {
+          heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+        return stop('checks_failed', flattenAdditiveHeld());
+      }
+      const applied = applyAdditiveFallbacks(rows, loaded.edition.rows, activeAdditiveHeld);
+      rows = applied.rows;
+      for (const item of applied.carried) {
+        ctx.log.warn('bundle.additive_stage_carried_forward', {
+          state: item.state,
+          stage: item.stage,
+          acceptedVersion: loaded.edition.version,
+          count: item.count,
+        });
       }
     }
   }
@@ -2148,16 +2362,29 @@ export async function runBundle(
       }
       return false;
     };
+    const encodeResilient = async <T>(
+      list: readonly T[],
+      schema: z.ZodType<T>,
+      name: string,
+    ): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> => {
+      const checked = filterValidBundleRows(name, list, schema);
+      for (const held of checked.heldRows) {
+        ctx.log.warn('bundle.row_held', {
+          file: held.file,
+          state: held.state,
+          source_key: held.source_key,
+          rule: held.rule,
+        });
+      }
+      return encodeFileAsync(checked.rows, schema, name);
+    };
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
-      const encoded = await encodeFileAsync(
-        rows[name] as readonly unknown[],
-        FILE_SCHEMAS[name],
-        name,
-      );
+      const list = rows[name] as readonly unknown[];
+      clearRowTable(name);
+      const encoded = await encodeResilient(list, FILE_SCHEMAS[name], name);
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable(name);
       if (isWithholdable(name) && activeWithholds.has(name)) {
         const expires = activeWithholds.get(name) ?? 'none';
         checks.push({
@@ -2183,10 +2410,11 @@ export async function runBundle(
       withFilings &&
       shouldEmitReplacement('filings', filingRows.length, { allowConfirmedEmpty: true })
     ) {
-      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
+      const list = filingRows;
+      filingRows = [];
+      const encoded = await encodeResilient(list, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      filingRows = [];
       files.push({
         name: 'filings',
         state: null,
@@ -2207,14 +2435,15 @@ export async function runBundle(
         allowConfirmedEmpty: true,
       })
     ) {
-      const encoded = await encodeFileAsync(
-        resolutions,
+      const list = resolutions;
+      resolutions = [];
+      const encoded = await encodeResilient(
+        list,
         BFieldReportResolutionSchema,
         'field_report_resolutions',
       );
       const path = 'field_report_resolutions.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      resolutions = [];
       files.push({
         name: 'field_report_resolutions',
         state: null,
@@ -2232,10 +2461,11 @@ export async function runBundle(
       withParties &&
       shouldEmitReplacement('parties', parties.parties.length, { allowConfirmedEmpty: true })
     ) {
-      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
+      const list = parties.parties;
+      parties = { parties: [], missing: [] };
+      const encoded = await encodeResilient(list, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      parties = { parties: [], missing: [] };
       files.push({
         name: 'parties',
         state: null,
@@ -2255,14 +2485,11 @@ export async function runBundle(
         allowConfirmedEmpty: true,
       })
     ) {
-      const encoded = await encodeFileAsync(
-        electorContests.contests,
-        BElectorContestSchema,
-        'elector_contests',
-      );
+      const list = electorContests.contests;
+      electorContests = { contests: [], dropped: 0 };
+      const encoded = await encodeResilient(list, BElectorContestSchema, 'elector_contests');
       const path = 'elector_contests.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      electorContests = { contests: [], dropped: 0 };
       files.push({
         name: 'elector_contests',
         state: null,
@@ -2282,14 +2509,15 @@ export async function runBundle(
         allowConfirmedEmpty: true,
       })
     ) {
-      const encoded = await encodeFileAsync(
-        rows.district_registrations ?? [],
+      const list = rows.district_registrations ?? [];
+      clearRowTable('district_registrations');
+      const encoded = await encodeResilient(
+        list,
         BDistrictRegistrationSchema,
         'district_registrations',
       );
       const path = 'district_registrations.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('district_registrations');
       files.push({
         name: 'district_registrations',
         state: null,
@@ -2317,10 +2545,10 @@ export async function runBundle(
           clearRowTable(name);
           continue;
         }
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        clearRowTable(name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        clearRowTable(name);
         files.push({
           name,
           state: null,
@@ -2342,10 +2570,10 @@ export async function runBundle(
           clearRowTable(name);
           continue;
         }
-        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        clearRowTable(name);
+        const encoded = await encodeResilient(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-        clearRowTable(name);
         files.push({
           name,
           state: null,
@@ -2366,10 +2594,11 @@ export async function runBundle(
       })
     ) {
       const name = 'office_pay_years';
-      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const list = rows.office_pay_years;
+      clearRowTable('office_pay_years');
+      const encoded = await encodeResilient(list, BOfficePayYearSchema, name);
       const path = 'office_pay_years.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('office_pay_years');
       files.push({
         name,
         state: null,
@@ -2385,15 +2614,15 @@ export async function runBundle(
     // From revision 35, official contact points; omit cleanly when no rows exist or unready so an
     // empty file is never written.
     const contactPoints = rows.contact_points ?? [];
+    clearRowTable('contact_points');
     if (
       wantsContactPoints &&
       shouldEmitReplacement('contact_points', contactPoints.length, { allowConfirmedEmpty: false })
     ) {
       const name = 'contact_points';
-      const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
+      const encoded = await encodeResilient(contactPoints, BContactPointSchema, name);
       const path = 'contact_points.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
-      clearRowTable('contact_points');
       files.push({
         name,
         state: null,
@@ -2425,7 +2654,9 @@ export async function runBundle(
       git_sha: sha,
       geometry_version: geometryVersion,
       tiger_vintage: null,
-      states: inputs.states.map((s) => s.state).sort(byteOrder),
+      states: [...new Set([...inputs.states.map((s) => s.state), ...fallenBackStates])].sort(
+        byteOrder,
+      ),
       files,
       assets: [
         ...bundleAssets.map((asset) => ({
@@ -2475,6 +2706,90 @@ export async function runBundle(
   const previousFull =
     artifactDir === null || fullManifest === null ? null : await currentManifest(ctx, 'full');
 
+  // Freeze the immutable cutoff manifest and check the monotonic edition guard BEFORE moving the
+  // full pointer so an older full edition can never overwrite a later narrowly scoped update.
+  let frozenCutoffManifest: ReturnType<typeof freezeCutoffManifest> | null = null;
+  let nextGuardState: ReturnType<typeof emptyEditionGuardState> | null = null;
+  if (opts.kind === 'full' && fullManifest !== null) {
+    const previousValidRevision = acceptedFullVersion(acceptedLoads);
+    const expectedStates = [
+      ...new Set([...templateStates, ...inputs.states.map((s) => s.state)]),
+    ].sort(byteOrder);
+    const cutoffStateInputs: StateCutoffInput[] = inputs.states.map((stateInput) => {
+      const reused = fallenBackStates.has(stateInput.state);
+      return {
+        state: stateInput.state,
+        stageMetas: {
+          's01-base': stateInput.base.meta,
+          's02-known': stateInput.known.meta,
+          's02-coops': stateInput.coops.meta,
+          's03-templates': stateInput.templates.meta,
+          's04-expand': stateInput.expand.meta,
+          's05-deadlines': stateInput.deadlines.meta,
+          's09-people': stateInput.people.meta,
+          ...(stateInput.results ? { 's07-results': stateInput.results.meta } : {}),
+          ...(stateInput.money ? { 's07-money': stateInput.money.meta } : {}),
+          ...(stateInput.lean ? { 's11-lean': stateInput.lean.meta } : {}),
+          ...(stateInput.registration ? { 's07-registration': stateInput.registration.meta } : {}),
+        },
+        completeness: reused ? 'reused' : 'complete',
+        reuseAgeDays: reused ? (policy.streaks.get(stateInput.state) ?? 1) : 0,
+        previousValidRevision,
+        reason: reused
+          ? (stateFailures.get(stateInput.state) ?? ['fallback_reused']).join(',')
+          : 'fresh',
+      };
+    });
+    const cutoffTiger = unionDatasets(
+      inputs.states.map((s) => s.base.meta),
+      new Set(['tiger']),
+    )['tiger']?.edition;
+    frozenCutoffManifest = freezeCutoffManifest({
+      editionVersion: fullVersion,
+      day: ctx.today,
+      cutoffAt: ctx.now,
+      schemaVersion: BUNDLE_SCHEMA_VERSION,
+      schemaRevision: deps.writerRevision,
+      geometryVersion,
+      districtMapVintage: cutoffTiger ?? null,
+      scope: { kind: 'full' },
+      expectedStates,
+      stateInputs: cutoffStateInputs,
+      previousValidRevision,
+    });
+    if (!opts.dryRun) {
+      const currentGuard =
+        (await readEditionGuardState(ctx.bucket)) ?? emptyEditionGuardState(ctx.now);
+      const includedDigests = new Map<string, string>();
+      for (const [st, entry] of Object.entries(frozenCutoffManifest.states)) {
+        for (const [stageId, dig] of Object.entries(entry.stage_digests)) {
+          includedDigests.set(`${st}|${stageId}`, dig.sha256);
+        }
+      }
+      const guardDecision = evaluateEditionPromotion(
+        currentGuard,
+        {
+          kind: 'full',
+          version: fullVersion,
+          cutoffAt: frozenCutoffManifest.cutoff_at,
+          publishedAt: ctx.now.toISOString(),
+          cutoffManifestDigest: frozenCutoffManifest.manifest_digest,
+          includedDigests,
+        },
+        ctx.now,
+      );
+      if (!guardDecision.allowed) {
+        ctx.log.error('bundle.monotonic_guard_refused', {
+          version: fullVersion,
+          reason: guardDecision.reason,
+          conflictingVersions: guardDecision.conflictingVersions,
+        });
+        return stop('checks_failed', [guardDecision.reason, ...guardDecision.conflictingVersions]);
+      }
+      nextGuardState = guardDecision.nextState;
+    }
+  }
+
   // 10. Pointers last: geometry first, then full.
   enter('pointers');
   if (!opts.dryRun) {
@@ -2486,6 +2801,12 @@ export async function runBundle(
       );
     }
     if (opts.kind === 'full') {
+      if (frozenCutoffManifest !== null) {
+        await writeCutoffManifest(ctx.bucket, frozenCutoffManifest);
+      }
+      if (nextGuardState !== null) {
+        await writeEditionGuardState(ctx.bucket, nextGuardState);
+      }
       const fullPointer = pointer('full', fullVersion);
       await ctx.bucket.putJson(bucketKeys.pointer('full'), fullPointer, BundlePointerSchema);
       // After the pointer, each carried source with this version, so an hourly filings run that

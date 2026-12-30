@@ -79,7 +79,9 @@ import {
   runFilings,
 } from './filings/run.ts';
 import { localOnlySources } from './filings/local-only.ts';
+import { reconcileFilingAuthorityCoverage } from './filings/coverage-reconcile.ts';
 import { openWindows } from './filings/windows.ts';
+import { runSpecialWatchChecks } from './filings/special-watch-runner.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { localFormsContext, recoveryStates } from './forms/recovery.ts';
@@ -201,7 +203,10 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { rekeySharedExports } from './sources/state-results/rekey.ts';
+import { reconcileResultsRoutes } from './sources/state-results/route-audit.ts';
+import { listStageStates } from './stages/shared/stage-io.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
@@ -361,7 +366,30 @@ import {
   s09Local,
 } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
-import { loadFormsLibrary, loadFormsRefusals, s12Forms } from './stages/s12-forms.ts';
+import { loadFormsLibrary, loadFormsRefusals, makeS12Forms, s12Forms } from './stages/s12-forms.ts';
+import {
+  acquirePublisherLease,
+  planFormShards,
+  readFormsPlan,
+  reconcileFormsPlan,
+  releasePublisherLease,
+  writeFormsPlan,
+} from './forms/plan.ts';
+import {
+  buildSnapshotInventory,
+  readSnapshotInventoryPlan,
+  reconcileSnapshotRun,
+  recordSnapshotOutcomes,
+  writeSnapshotInventoryPlan,
+} from './crawlers/snapshot-plan.ts';
+import { readCutoffManifest } from './bundle/cutoff-manifest.ts';
+import {
+  arrivalFromStageMeta,
+  reconcileLateArrivals,
+  writeLateArrivalReport,
+} from './bundle/late-arrival.ts';
+import type { StageArrival } from './bundle/late-arrival.ts';
+import { checkReportClockFromBucket, verifyLoadedEditionFromBucket } from './ops/readback.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
 import { loadOwnerSaves } from './lib/data-files-owner-saves.ts';
 import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
@@ -369,6 +397,8 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
+import { formatFullEditionAgeAlarm } from './ops/edition-watch.ts';
+import { formatJobAlarm } from './ops/job-alarms.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
@@ -1608,9 +1638,12 @@ function sampleCommand(deps: CliDeps): Command {
 }
 
 const CRAWL_USAGE =
-  'crawl [--state <ST,ST|all>] [--due] [--crawl-scope <full|registered>] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
+  'crawl [--state <ST,ST|all>] [--due] [--unfinished-only] [--crawl-scope <full|registered>] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
 const DUE = 'due';
 const BUDGET_MINUTES = 'budget-minutes';
+const PLAN_ID = 'plan-id';
+const RECONCILE = 'reconcile';
+const UNFINISHED_ONLY = 'unfinished-only';
 /** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
 const SWITCH_ON = '';
 
@@ -1624,15 +1657,17 @@ function crawlCommand(): Command {
     usage: CRAWL_USAGE,
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES, 'crawl-scope']);
+      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES, 'crawl-scope', UNFINISHED_ONLY]);
       const scope = args.flags.get('crawl-scope') ?? 'full';
       const due = args.flags.get(DUE);
+      const unfinishedOnly = args.flags.get(UNFINISHED_ONLY);
       const minutesText = args.flags.get(BUDGET_MINUTES) ?? String(DEFAULT_CRAWL_BUDGET_MINUTES);
       const minutes = /^\d{1,3}$/.test(minutesText) ? Number(minutesText) : Number.NaN;
       const states = args.states;
       if (
         [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
         (due !== undefined && due !== SWITCH_ON) ||
+        (unfinishedOnly !== undefined && unfinishedOnly !== SWITCH_ON) ||
         (scope !== 'full' && scope !== 'registered') ||
         !(minutes >= 1 && minutes <= DEFAULT_CRAWL_BUDGET_MINUTES) ||
         (states !== null && states !== 'all' && states.includes('US'))
@@ -1661,6 +1696,7 @@ function crawlCommand(): Command {
       }
       const module = makeS06Crawl({
         registeredOnly: scope === 'registered',
+        unfinishedOnly: unfinishedOnly === SWITCH_ON,
         budgetMs: minutes * 60_000,
         clock: systemClock,
         dryRun: args.dryRun,
@@ -1718,32 +1754,128 @@ function moneyCommand(module: StageModule, dueModule: StageModule): Command {
 }
 
 const FORMS_USAGE =
-  'forms [--state <ST,ST|all>] [--weekly | --recover-local] [--dry-run] [--plan-out <path>]';
+  'forms [--state <ST,ST|all>] [--weekly | --recover-local] [--dry-run] [--plan-out <path> [--plan-id <id>]] | forms --shard <n> --plan-id <id> [--dry-run] | forms --reconcile --plan-id <id>';
 const WEEKLY = 'weekly';
 const RECOVER_FORMS = 'recover-local';
 
 /**
- * `forms` (PIPE-forms, stage 12): the states with a form list among `--state`; with `--weekly` only
- * those due on today's weekday (the crawl's rotation), the others logged `forms.not_due`.
+ * `forms` (PIPE-forms, stage 12): the states with a form list among `--state`; supports sharded
+ * daily planning (`--plan-out`), per-shard execution with publisher leases and per-form
+ * checkpointing (`--shard`), and post-run reconciliation (`--reconcile`).
  */
 function formsCommand(module: StageModule): Command {
   return {
     name: 'forms',
     usage: FORMS_USAGE,
-    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT) && !args.flags.has(RECONCILE),
     async run(ctx, args, fetcher) {
       const weekly = args.flags.get(WEEKLY);
       const local = args.flags.get(RECOVER_FORMS);
+      const shardFlag = args.flags.get(SHARD_FLAG);
+      const planIdFlag = args.flags.get(PLAN_ID);
+      const reconcileFlag = args.flags.get(RECONCILE);
+      const allowed = new Set([PLAN_OUT, WEEKLY, RECOVER_FORMS, SHARD_FLAG, PLAN_ID, RECONCILE]);
       if (
-        [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && flag !== WEEKLY && flag !== RECOVER_FORMS,
-        ) ||
-        (local !== undefined && (local !== SWITCH_ON || weekly !== undefined || ctx.isCi)) ||
-        (weekly !== undefined && weekly !== SWITCH_ON)
+        [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+        (local !== undefined &&
+          (local !== SWITCH_ON ||
+            weekly !== undefined ||
+            shardFlag !== undefined ||
+            reconcileFlag !== undefined ||
+            ctx.isCi)) ||
+        (weekly !== undefined && weekly !== SWITCH_ON) ||
+        (reconcileFlag !== undefined && reconcileFlag !== SWITCH_ON) ||
+        (shardFlag !== undefined && (!/^\d{1,3}$/.test(shardFlag) || reconcileFlag !== undefined))
       ) {
         console.error(`usage: pnpm run pipeline ${FORMS_USAGE}`);
         return 2;
       }
+
+      const planId = planIdFlag ?? ctx.runId;
+      if (reconcileFlag === SWITCH_ON) {
+        const plan = await readFormsPlan(ctx.bucket, planId);
+        if (plan === null) {
+          ctx.log.error('forms.reconcile_plan_missing', { planId });
+          console.error(`forms plan not found for ${planId}`);
+          return 1;
+        }
+        const reconciliation = await reconcileFormsPlan(ctx, plan);
+        ctx.log.info('forms.reconcile', {
+          planId: reconciliation.planId,
+          ok: reconciliation.ok,
+          plannedStates: reconciliation.plannedStates,
+          plannedForms: reconciliation.plannedForms,
+          completedForms: reconciliation.completedForms,
+          missingCount: reconciliation.missing.length,
+          incompleteShards: reconciliation.incompleteShards,
+        });
+        console.log(
+          `forms_reconcile plan=${reconciliation.planId} planned=${String(reconciliation.plannedForms)} completed=${String(reconciliation.completedForms)} missing=${String(reconciliation.missing.length)}`,
+        );
+        return reconciliation.ok ? 0 : 1;
+      }
+
+      if (shardFlag !== undefined) {
+        const shardIndex = Number(shardFlag);
+        const plan = await readFormsPlan(ctx.bucket, planId);
+        if (plan === null) {
+          ctx.log.error('forms.shard_plan_missing', { planId, shard: shardIndex });
+          console.error(`forms plan not found for ${planId}`);
+          return 1;
+        }
+        const shard = plan.shards.find((entry) => entry.index === shardIndex);
+        if (shard === undefined) {
+          ctx.log.error('forms.shard_not_found', { planId, shard: shardIndex });
+          console.error(`forms plan ${planId} has no shard ${String(shardIndex)}`);
+          return 1;
+        }
+        const owner = `${ctx.runId}-shard-${String(shardIndex)}`;
+        const leased: string[] = [];
+        try {
+          if (!args.dryRun) {
+            for (const host of shard.publishers) {
+              const acquired = await acquirePublisherLease(ctx.bucket, {
+                host,
+                owner,
+                planId,
+                now: ctx.now,
+              });
+              if (!acquired.acquired) {
+                ctx.log.warn('forms.publisher_lease_busy', {
+                  planId,
+                  shard: shardIndex,
+                  host,
+                  holder: acquired.holder.owner,
+                });
+                return 1;
+              }
+              leased.push(host);
+            }
+          }
+          const formIdsByState = new Map(
+            Object.entries(shard.form_ids_by_state).map(([st, ids]) => [st, new Set(ids)]),
+          );
+          const shardedModule =
+            module === s12Forms
+              ? makeS12Forms({
+                  states: () => Promise.resolve(shard.states),
+                  library: (state) => () => loadFormsLibrary(state),
+                  refusals: () => loadFormsRefusals(),
+                  planId,
+                  formIdsByState,
+                })
+              : module;
+          const { exitCode } = await runStage(shardedModule, ctx, shard.states, {
+            dryRun: args.dryRun,
+          });
+          return exitCode;
+        } finally {
+          for (const host of leased) {
+            await releasePublisherLease(ctx.bucket, host, owner);
+          }
+        }
+      }
+
       const listed = await module.states(ctx);
       const wanted = args.states;
       const chosen =
@@ -1779,7 +1911,70 @@ function formsCommand(module: StageModule): Command {
       const { due, notDue } = statesForFormsRun(chosen, ctx.today, weekly !== undefined);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
-        writeFileSync(planOut, `${JSON.stringify({ states: due })}\n`);
+        const ordered = await orderFormRun(ctx, due, false);
+        const plannedWork = [];
+        for (const st of ordered) {
+          try {
+            const [lib, prevState, meta] = await Promise.all([
+              loadFormsLibrary(st),
+              readFormsState(ctx, st),
+              readStageMeta(ctx.bucket, module.id, st),
+            ]);
+            const observedSeconds =
+              meta !== null
+                ? Math.max(
+                    1,
+                    Math.round((Date.parse(meta.finished_at) - Date.parse(meta.started_at)) / 1000),
+                  )
+                : null;
+            let oldestCheckedAt: string | null = null;
+            let hasNeverChecked = false;
+            const prevById = new Map((prevState?.forms ?? []).map((r) => [r.id, r]));
+            for (const entry of lib.entries) {
+              const rec = prevById.get(entry.id);
+              if (!rec || rec.checked_at === null) {
+                hasNeverChecked = true;
+                break;
+              }
+              if (oldestCheckedAt === null || rec.checked_at < oldestCheckedAt) {
+                oldestCheckedAt = rec.checked_at;
+              }
+            }
+            plannedWork.push({
+              state: st,
+              entries: lib.entries,
+              observedSeconds,
+              oldestCheckedAt: hasNeverChecked ? null : oldestCheckedAt,
+            });
+          } catch {
+            // If a test supplies a synthetic state without data/forms/<st>.yaml, keep compatibility.
+            plannedWork.push({
+              state: st,
+              entries: [],
+              observedSeconds: null,
+              oldestCheckedAt: null,
+            });
+          }
+        }
+        const plan = planFormShards(plannedWork, {
+          planId,
+          day: ctx.today,
+          now: ctx.now,
+          cadence: weekly !== undefined ? 'weekly' : 'daily',
+        });
+        if (!args.dryRun && plan.shards.length > 0) {
+          await writeFormsPlan(ctx.bucket, plan);
+        }
+        const payload = {
+          plan_id: plan.plan_id,
+          states: plan.shards.length > 0 ? plan.states : due,
+          shards: plan.shards.map((s) => s.index),
+          total_forms: plan.total_forms,
+          deferred_low_urgency: plan.deferred_low_urgency.length,
+        };
+        const outPath = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, `${JSON.stringify(payload)}\n`);
         return 0;
       }
       const runStates = [...due];
@@ -2188,6 +2383,8 @@ const wavesCommand: Command = {
 const FILINGS_USAGE =
   'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
+const FILINGS_SPECIAL_WATCH_USAGE =
+  'filings special-watch [--state <ST,ST|all>] [--out <path>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
@@ -2570,6 +2767,39 @@ const filingsPublishCommand: Command = {
       await writeFilingsArtifact(ctx, { version: result.publication.version, dir });
     }
     return result.exitCode;
+  },
+};
+
+/**
+ * `filings special-watch`: runs the daily per-order check over `data/filings/special-watch-list.yaml`,
+ * tracking permitted publisher, last comparable check, signed-order status, and carrying overdue
+ * expired watches into explicit review without ever creating vacancies or elections by itself.
+ */
+const filingsSpecialWatchCommand: Command = {
+  name: 'filings special-watch',
+  usage: FILINGS_SPECIAL_WATCH_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if ([...args.flags.keys()].some((flag) => flag !== 'out')) {
+      console.error(`usage: pnpm run pipeline ${FILINGS_SPECIAL_WATCH_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const result = await runSpecialWatchChecks(ctx, {
+      states: args.states === 'all' || args.states === null ? null : args.states,
+    });
+    const out = args.flags.get('out');
+    if (out !== undefined) {
+      const target = isAbsolute(out) ? out : resolve(repoRoot(), out);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    console.log(
+      `${args.dryRun ? 'dry run ' : ''}filings special-watch: ${String(result.totalWatches)} watches, ${String(result.checkedCount)} checked, ${String(result.manualReviewCount)} manual review, ${String(result.expiredInReviewCount)} expired in review`,
+    );
+    return 0;
   },
 };
 
@@ -3124,7 +3354,7 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
 }
 
 const CRAWL_DAILY_USAGE =
-  'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
+  'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--unfinished-only] [--dry-run]';
 const PLAN_OUT_FLAG = 'plan-out';
 const SHARD_FLAG = 'shard';
 const BUDGET_FLAG = 'budget-minutes';
@@ -3159,7 +3389,9 @@ const crawlDailyCommand: Command = {
       planOut === undefined &&
       SHARD_KEY.test(shard) &&
       args.states === null &&
-      flags.every((flag) => flag === SHARD_FLAG || flag === BUDGET_FLAG) &&
+      flags.every(
+        (flag) => flag === SHARD_FLAG || flag === BUDGET_FLAG || flag === UNFINISHED_ONLY,
+      ) &&
       shardBudget(args.flags.get(BUDGET_FLAG)) !== null;
     if (!planning && !sharding) {
       console.error(`usage: pnpm run pipeline ${CRAWL_DAILY_USAGE}`);
@@ -3212,6 +3444,7 @@ const crawlDailyCommand: Command = {
       budgetMinutes: shardBudget(args.flags.get(BUDGET_FLAG)) ?? SHARD_MINUTES,
       termsDecisions: decisions,
       registeredHosts,
+      unfinishedOnly: args.flags.get(UNFINISHED_ONLY) === SWITCH_ON,
     });
     if (outcome === null) {
       console.error(`the day's plan has no shard ${key}`);
@@ -4408,8 +4641,16 @@ const opsSnapshotCommand: Command = {
   async run(ctx, args) {
     const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
     const summaryPath = ctx.env.GITHUB_STEP_SUMMARY;
+    const jobAlarms = result.jobAlarms ?? [];
+    const fullEditionAlarm = result.fullEditionAlarm ?? null;
+    let failed = false;
     if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
-      const report = await deliverySummary(ctx.bucket, result.snapshot);
+      const report = await deliverySummary(ctx.bucket, result.snapshot, {
+        jobAlarms,
+        jobAlarmsNotChecked: result.jobAlarmsStatus === 'not_checked',
+        aiSubmitAlarm: result.aiSubmitAlarm ?? null,
+        fullEditionAlarm,
+      });
       appendFileSync(summaryPath, report.markdown);
       for (const warning of report.warnings)
         console.log('::warning title=Data delivery::' + warning);
@@ -4445,12 +4686,132 @@ const opsSnapshotCommand: Command = {
         console.error(
           `::error title=Office inventory::[${planOutcome.errorCode}] Could not verify edition ${planOutcome.monitoredVersion ?? 'unknown'} (pending checks preserved)`,
         );
-        return 1;
+        failed = true;
       }
+    }
+    if (result.jobAlarmsStatus === 'not_checked') {
+      console.warn('::warning title=Job alarms::not checked');
+    }
+    for (const alarm of jobAlarms) {
+      console.error('::error title=Job alarm::' + formatJobAlarm(alarm));
+    }
+    if (fullEditionAlarm !== null && !fullEditionAlarm.ok) {
+      console.error(
+        '::error title=Full edition age::' + formatFullEditionAgeAlarm(fullEditionAlarm),
+      );
     }
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }
+    if (
+      failed ||
+      (!args.dryRun &&
+        (jobAlarms.length > 0 || (fullEditionAlarm !== null && !fullEditionAlarm.ok)))
+    ) {
+      return 1;
+    }
+    return 0;
+  },
+};
+
+const OPS_RECONCILE_USAGE = 'ops-reconcile [--dry-run]';
+
+/**
+ * Small daily reconciliation scheduled in `pipeline-ops.yml`: verifies the loaded edition via
+ * post-load readback, checks the independent missing-report wall-clock alarm, and compares any
+ * post-cutoff stage arrivals against the frozen cutoff manifest to identify dependent scopes.
+ */
+const opsReconcileCommand: Command = {
+  name: 'ops-reconcile',
+  usage: OPS_RECONCILE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${OPS_RECONCILE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const readback = await verifyLoadedEditionFromBucket(ctx.bucket, {
+      now: ctx.now,
+      write: !args.dryRun,
+    });
+    const clockAlarm = await checkReportClockFromBucket(ctx.bucket, ctx.now);
+    const cutoff = await readCutoffManifest(ctx.bucket);
+    let lateScopes = 0;
+    let lateSuperseded = 0;
+    if (cutoff !== null) {
+      const stagesToCheck = [
+        's01-base',
+        's02-known',
+        's03-templates',
+        's04-expand',
+        's05-deadlines',
+        's06-crawl',
+        's07-results',
+        's09-people',
+        's12-forms',
+      ] as const;
+      const arrivals: StageArrival[] = [];
+      for (const state of cutoff.expected_states) {
+        for (const stage of stagesToCheck) {
+          const meta = await readStageMeta(ctx.bucket, stage, state);
+          if (meta !== null) {
+            arrivals.push(arrivalFromStageMeta(meta, ctx.now));
+          }
+        }
+      }
+      const report = reconcileLateArrivals({ cutoff, arrivals, now: ctx.now });
+      lateScopes = report.scopes.length;
+      lateSuperseded = report.superseded.length;
+      if (!args.dryRun) {
+        await writeLateArrivalReport(ctx.bucket, report);
+      }
+    }
+    const [tableConfigs, snapshots, crawlRegistries, sources, recordedHostModes, stage2States] =
+      await Promise.all([
+        loadTableAdapterConfigs(),
+        loadSnapshotSources(),
+        loadCrawlRegistries(),
+        loadSources(),
+        readRecordedHostModes(ctx.bucket),
+        listStageStates(ctx, 's02-known'),
+      ]);
+    const filingRegistry = buildFilingRegistry(tableConfigs);
+    const electionAuthorities = crawlRegistries.entries
+      .filter((item) => item.category === 'election_authority')
+      .map((item) => item.entry);
+    const localOnly = localOnlySources(filingRegistry.adapters, sources, recordedHostModes);
+    const filingCoverage = reconcileFilingAuthorityCoverage({
+      adapters: filingRegistry.adapters,
+      snapshots,
+      electionAuthorities,
+      sources,
+      localOnly,
+    });
+    const resultsRoutes = reconcileResultsRoutes({
+      stage2States,
+      sourcesByState: STATE_RESULTS_SOURCES,
+    });
+    ctx.log.info('ops.reconcile', {
+      readbackPassed: readback?.passed ?? null,
+      readbackEdition: readback?.loaded_edition ?? null,
+      clockAlarmOk: clockAlarm.ok,
+      clockAlarmReasons: clockAlarm.reasons,
+      lateScopes,
+      lateSuperseded,
+      filingMissingElectionAuthorities: filingCoverage.missingElectionAuthorityStates,
+      filingUncoveredDirectStates: filingCoverage.uncoveredDirectAdapterJurisdictions,
+      filingUnscheduledHourlySources: filingCoverage.unscheduledHourlySources.map((g) => g.id),
+      resultsRobotsOnlyStates: resultsRoutes.robotsOnlyStates,
+      resultsTermsOnlyStates: resultsRoutes.termsOnlyStates,
+      resultsMissingRouteStates: resultsRoutes.missingRouteStates,
+      resultsMissingStage2States: resultsRoutes.missingStage2States,
+    });
+    console.log(
+      `ops_reconcile readback=${readback === null ? 'none' : readback.passed ? 'ok' : 'failed'} clock_alarm=${clockAlarm.ok ? 'ok' : clockAlarm.reasons.join(',')} late_scopes=${String(lateScopes)} superseded=${String(lateSuperseded)} filing_uncovered=${String(filingCoverage.uncoveredDirectAdapterJurisdictions.length)} results_robots_only=${resultsRoutes.robotsOnlyStates.join(',') || 'none'}`,
+    );
     return 0;
   },
 };
@@ -7064,18 +7425,116 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     collectLocalCommand(deps, 'collect-local', COLLECT_LOCAL_USAGE, collectLocalArgs),
     {
       name: 'snapshots',
-      usage: 'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run]',
-      needsFetcher: () => true,
+      usage:
+        'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run] | snapshots --plan-out <path> [--plan-id <id>] [--state <ST,ST|all>] | snapshots --shard <n> --plan-id <id> [--dry-run] | snapshots --reconcile --plan-id <id>',
+      needsFetcher: (args) => !args.flags.has(PLAN_OUT) && !args.flags.has(RECONCILE),
       async run(ctx, args, fetcher) {
         const hourly = args.flags.get(HOURLY);
+        const planOut = args.flags.get(PLAN_OUT);
+        const planIdFlag = args.flags.get(PLAN_ID);
+        const shardFlag = args.flags.get(SHARD_FLAG);
+        const sourceFlag = args.flags.get('source');
+        const reconcileFlag = args.flags.get(RECONCILE);
+        const allowed = new Set([HOURLY, PLAN_OUT, PLAN_ID, SHARD_FLAG, 'source', RECONCILE]);
         if (
-          [...args.flags.keys()].some((flag) => flag !== HOURLY) ||
-          (hourly !== undefined && hourly !== SWITCH_ON)
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (hourly !== undefined && hourly !== SWITCH_ON) ||
+          (reconcileFlag !== undefined && reconcileFlag !== SWITCH_ON) ||
+          (shardFlag !== undefined && !/^\d{1,3}$/.test(shardFlag))
         ) {
-          console.error('usage: pnpm run pipeline snapshots [--state <ST,ST|all>] [--hourly]');
+          console.error(
+            'usage: pnpm run pipeline snapshots [--state <ST,ST|all>] [--hourly] [--plan-out <path>] [--plan-id <id>] [--shard <n>] [--reconcile]',
+          );
           return 2;
         }
+        const planId = planIdFlag ?? ctx.runId;
         let entries = await loadSnapshotSources();
+
+        if (planOut !== undefined) {
+          const inventory = buildSnapshotInventory(entries, {
+            planId,
+            today: ctx.today,
+            now: ctx.now,
+            states: args.states ?? 'all',
+          });
+          if (!args.dryRun) {
+            await writeSnapshotInventoryPlan(ctx.bucket, inventory);
+          }
+          const outPath = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+          mkdirSync(dirname(outPath), { recursive: true });
+          writeFileSync(
+            outPath,
+            `${JSON.stringify({
+              plan_id: inventory.plan_id,
+              shards: inventory.shards.map((s) => s.index),
+              eligible_sources: inventory.eligible_sources,
+              restricted_count: inventory.restricted.length,
+            })}\n`,
+          );
+          console.log(
+            `snapshots_inventory plan=${inventory.plan_id} eligible=${String(inventory.eligible_sources.length)} restricted=${String(inventory.restricted.length)} shards=${String(inventory.shards.length)}`,
+          );
+          return 0;
+        }
+
+        if (reconcileFlag === SWITCH_ON) {
+          const plan = await readSnapshotInventoryPlan(ctx.bucket, planId);
+          if (plan === null) {
+            ctx.log.error('snapshots.reconcile_plan_missing', { planId });
+            console.error(`snapshot plan not found for ${planId}`);
+            return 1;
+          }
+          const registry = await filingRegistry(deps);
+          const hourlyExpected = hourlyEntries(entries, {
+            adapterIds: new Set(registry.adapters.map((adapter) => adapter.id)),
+            open: await openWindows(ctx, ctx.now),
+            now: ctx.now,
+            today: ctx.today,
+          }).map((entry) => entry.source);
+          const summary = await reconcileSnapshotRun(ctx.bucket, plan, {
+            hourlyExpectedSourceIds: hourlyExpected,
+          });
+          ctx.log.info('snapshots.disposition', {
+            planId: summary.planId,
+            ok: summary.ok,
+            expected: summary.expectedCount,
+            eligible: summary.eligibleCount,
+            restricted: summary.restrictedCount,
+            byCategory: summary.countsByCategory,
+            missingEligible: summary.missingEligibleSources.length,
+            failed: summary.failedSources.length,
+            hourlyOverlapCount: summary.hourlyOverlap.expectedHourlyIds.length,
+            hourlyMissingFromDaily: summary.hourlyOverlap.missingFromDailyInventory.length,
+          });
+          console.log(
+            `snapshots_disposition plan=${summary.planId} expected=${String(summary.expectedCount)} saved=${String(summary.countsByCategory.saved)} unchanged=${String(summary.countsByCategory.unchanged)} restriction=${String(summary.countsByCategory.restriction)} missing_dep=${String(summary.countsByCategory.missing_dependency)} parser_error=${String(summary.countsByCategory.parser_error)} transport_error=${String(summary.countsByCategory.transport_error)} missing=${String(summary.missingEligibleSources.length)}`,
+          );
+          return summary.ok ? 0 : 1;
+        }
+
+        let sourceFilter: readonly string[] | undefined;
+        if (shardFlag !== undefined) {
+          const shardIndex = Number(shardFlag);
+          const plan = await readSnapshotInventoryPlan(ctx.bucket, planId);
+          if (plan === null) {
+            ctx.log.error('snapshots.shard_plan_missing', { planId, shard: shardIndex });
+            console.error(`snapshot plan not found for ${planId}`);
+            return 1;
+          }
+          const shard = plan.shards.find((s) => s.index === shardIndex);
+          if (shard === undefined) {
+            ctx.log.error('snapshots.shard_not_found', { planId, shard: shardIndex });
+            console.error(`snapshot plan ${planId} has no shard ${String(shardIndex)}`);
+            return 1;
+          }
+          sourceFilter = shard.sources;
+        } else if (sourceFlag !== undefined) {
+          sourceFilter = sourceFlag
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+
         if (hourly !== undefined) {
           // PIPE-snapshot-archiver: the lists no adapter reads, due this hour, or exactly the run's planned ones.
           const plan = await readRunPlan(ctx.bucket, ctx.runId);
@@ -7098,8 +7557,12 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           const outcomes = await runSnapshots(ctx, entries, {
             includeBlocked: false,
             states: args.states ?? 'all',
+            ...(sourceFilter === undefined ? {} : { sources: sourceFilter }),
             browser: browser.open,
           });
+          if (!args.dryRun && (shardFlag !== undefined || planIdFlag !== undefined)) {
+            await recordSnapshotOutcomes(ctx, planId, outcomes);
+          }
           if (hourly !== undefined && !args.dryRun) {
             // Each changed copy is the run's `registration_list_changed`, by state (PIPE-snapshot-archiver).
             for (const state of [...new Set(outcomes.map((outcome) => outcome.state))].sort()) {
@@ -7200,6 +7663,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     contestsMeasureCommand,
     filingsCommand(deps),
     filingsPublishCommand,
+    filingsSpecialWatchCommand,
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,
@@ -7230,6 +7694,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    opsReconcileCommand,
     snapshotRostersCommand,
     aiForecastCommand,
   ];
@@ -8319,7 +8784,11 @@ export async function main(
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
   const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
-  const replayState = forceSwitch === null ? null : takeReplayState(forceSwitch.argv);
+  const reconcileSwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, RECONCILE);
+  const unfinishedOnlySwitch =
+    reconcileSwitch === null ? null : takeSwitch(reconcileSwitch.argv, UNFINISHED_ONLY);
+  const replayState =
+    unfinishedOnlySwitch === null ? null : takeReplayState(unfinishedOnlySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -8357,6 +8826,8 @@ export async function main(
     artifactAll === null ||
     packAll === null ||
     forceSwitch === null ||
+    reconcileSwitch === null ||
+    unfinishedOnlySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -8426,6 +8897,8 @@ export async function main(
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
       [forceSwitch.on, FORCE],
+      [reconcileSwitch.on, RECONCILE],
+      [unfinishedOnlySwitch.on, UNFINISHED_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

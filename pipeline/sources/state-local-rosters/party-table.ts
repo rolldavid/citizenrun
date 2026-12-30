@@ -322,7 +322,7 @@ const NICKNAME_GROUPS: readonly (readonly string[])[] = [
   ['zachary', 'zach', 'zack'],
 ];
 
-const NICKNAME_INDEX: ReadonlyMap<string, ReadonlySet<string>> = (() => {
+export const NICKNAME_INDEX: ReadonlyMap<string, ReadonlySet<string>> = (() => {
   const map = new Map<string, Set<string>>();
   for (const group of NICKNAME_GROUPS) {
     for (const token of group) {

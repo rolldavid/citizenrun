@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { parseCron } from './lib/cron.ts';
+import { compareEffectiveCronSlots, parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
 import { readSources, scheduleBelowTarget } from './lib/freshness.ts';
 import { repoRoot } from './lib/paths.ts';
@@ -947,12 +947,20 @@ describe('pipeline-bundle.yml', () => {
     ]);
     expect(runs(bundle, 'stages')).toEqual([
       'pnpm run pipeline templates --state "$GROUP"',
-      [
-        'pnpm run pipeline expand --state "$GROUP"',
-        'pnpm run pipeline deadlines --state "$GROUP"',
-      ].join('\n'),
+      'pnpm run pipeline expand --state "$GROUP"',
+      'pnpm run pipeline deadlines --state "$GROUP"',
       'pnpm run pipeline derive --state "$GROUP"',
     ]);
+    const expandStep = stages.steps.find((step) => step.run?.includes('pipeline expand'));
+    expect(expandStep?.if).toContain('!cancelled()');
+    expect(expandStep?.['timeout-minutes']).toBe(60);
+    const deadlinesStep = stages.steps.find((step) => step.run?.includes('pipeline deadlines'));
+    expect(deadlinesStep?.if).toContain('!cancelled()');
+    expect(deadlinesStep?.['timeout-minutes']).toBe(35);
+    const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
+    expect(deriveStep?.if).toContain('!cancelled()');
+    expect(deriveStep?.['continue-on-error']).toBe(true);
+    expect(deriveStep?.['timeout-minutes']).toBe(15);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
@@ -1256,6 +1264,10 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(runs(filingsFlow, id).join('\n'), id).not.toContain('--artifact-dir');
     }
   });
+
+  it('runs the daily special-election watch check in the filings workflow plan job', () => {
+    expect(runs(filingsFlow, 'plan')).toContain('pnpm run pipeline filings special-watch');
+  });
 });
 
 describe('every pipeline workflow', () => {
@@ -1327,7 +1339,7 @@ describe('every pipeline workflow', () => {
       },
       {
         file: 'pipeline-snapshots.yml',
-        job: 'snapshots',
+        job: 'reachability',
         name: 'reachability-${{ github.run_id }}',
       },
     ]);
@@ -1675,7 +1687,9 @@ describe('the stage 6 workflows', () => {
       'crawl',
       'field-reports-pull',
       'field-reports',
+      'forms-plan',
       'forms',
+      'forms-reconcile',
       'browser-probe',
       'collect-plan',
       'collect',
@@ -1695,7 +1709,9 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
     expect(job(crawl, 'field-reports-pull')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'field-reports')['timeout-minutes']).toBe(60);
+    expect(job(crawl, 'forms-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
+    expect(job(crawl, 'forms-reconcile')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
@@ -1742,7 +1758,11 @@ describe('the stage 6 workflows', () => {
       expect(entry['runs-on'], label).toBe('ubuntu-24.04');
       if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.environment, label).toBe('staging');
-      expect(entry.if.startsWith(READY), label).toBe(true);
+      if (label === 'pipeline-crawl.yml forms-reconcile') {
+        expect(entry.if.startsWith(`\${{ !cancelled() && ${READY}`), label).toBe(true);
+      } else {
+        expect(entry.if.startsWith(READY), label).toBe(true);
+      }
     }
     // The crawl jobs run on the daily schedule or a dispatch of the crawl command only.
     expect(job(crawl, 'plan').if).toBe(`${READY} && ${CRAWL_TRIGGER}`);
@@ -1944,6 +1964,39 @@ describe('the stage 6 workflows', () => {
       join(dispatched.dir, 'plan.json'),
     ]);
     expect(dispatched.output).toBe('states=["ZZ"]\n');
+
+    // Half-hour :07 schedule runs only due election_night states and never runs money.
+    const halfHourNight = runResultsPlan(
+      'schedule',
+      '',
+      'all',
+      '3-07',
+      '[{"state":"NC","mode":"canvass"},{"state":"WA","mode":"election_night"}]',
+      '2018',
+      '[]',
+      '7 * * * *',
+      '[{"state":"WA","mode":"election_night"}]',
+    );
+    expect(halfHourNight.filters[0]).toBe(
+      '[.modes[] | select(.mode == "election_night") | {state, mode}]',
+    );
+    expect(halfHourNight.output).toBe(
+      'run_results=true\nrun_money=false\nrun_history=false\nmatrix=[{"state":"WA","mode":"election_night"}]\nbrowser_matrix=[]\nmoney_due=false\n',
+    );
+    const halfHourEmpty = runResultsPlan(
+      'schedule',
+      '',
+      'all',
+      '3-07',
+      '[{"state":"NC","mode":"canvass"}]',
+      '2018',
+      '[]',
+      '7 * * * *',
+      '[]',
+    );
+    expect(halfHourEmpty.output).toBe(
+      'run_results=false\nrun_money=false\nrun_history=false\nmatrix=[]\nbrowser_matrix=[]\nmoney_due=false\n',
+    );
 
     // An input that carries shell syntax stays one argument and runs nothing.
     const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
@@ -2517,6 +2570,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-records.yml', 'dispatch'],
   ['pipeline-results.yml', 'browser-exports'],
   ['pipeline-snapshots.yml', 'snapshots'],
+  ['pipeline-snapshots.yml', 'reachability'],
 ];
 
 describe('the jobs that read browser pages (D-1005)', () => {
@@ -2571,10 +2625,21 @@ describe('the jobs that read browser pages (D-1005)', () => {
     }
   });
 
-  it('pipeline-snapshots runs reachability weekly and writes its artifact to RUNNER_TEMP', () => {
+  it('pipeline-snapshots splits daily inventory, sharded snapshots, disposition and weekly reachability', () => {
     const snapshots = workflow('pipeline-snapshots.yml');
     expect(snapshots.on.schedule.map((entry) => entry.cron)).toEqual(['53 5 * * *', '23 3 * * 0']);
-    const steps = job(snapshots, 'snapshots').steps;
+    expect(Object.keys(snapshots.jobs)).toEqual([
+      'inventory',
+      'snapshots',
+      'disposition',
+      'reachability',
+    ]);
+    expect(job(snapshots, 'snapshots').needs).toBe('inventory');
+    expect(job(snapshots, 'disposition').needs).toEqual(['inventory', 'snapshots']);
+    expect(runs(snapshots, 'inventory').join('\n')).toContain('--plan-out');
+    expect(runs(snapshots, 'snapshots').join('\n')).toContain('--shard');
+    expect(runs(snapshots, 'disposition').join('\n')).toContain('--reconcile');
+    const steps = job(snapshots, 'reachability').steps;
     const reach = steps.find((step) => step.run?.includes('pipeline reachability') === true);
     expect(reach?.run).toContain('--out "$RUNNER_TEMP/reachability.json"');
     const upload = steps.find((step) => (step.uses ?? '').includes('upload-artifact'));
@@ -2683,6 +2748,7 @@ function resultsPlanBin(): string {
       '#!/usr/bin/env bash',
       'printf "%s\\n" "$2" >> "$STUB_JQ"',
       'case "$2" in',
+      '  *election_night*) printf \'%s\\n\' "${STUB_NIGHT_MODES:-$STUB_MODES}" ;;',
       '  *.modes*) printf \'%s\\n\' "$STUB_MODES" ;;',
       '  *select*) printf \'%s\\n\' "$STUB_BROWSER" ;;',
       '  *) printf \'%s\\n\' \'[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\' ;;',
@@ -2714,6 +2780,8 @@ function runResultsPlan(
   modes = '[]',
   fromYear = '2018',
   browser = '[]',
+  schedule = '37 * * * *',
+  nightModes?: string,
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'results-plan-'));
   const bin = resultsPlanBin();
@@ -2728,6 +2796,7 @@ function runResultsPlan(
     env: {
       PATH: `${bin}:/usr/bin:/bin`,
       EVENT: event,
+      SCHEDULE: schedule,
       COMMAND: command,
       STATES: states,
       FROM_YEAR: fromYear,
@@ -2737,6 +2806,7 @@ function runResultsPlan(
       STUB_JQ: filters,
       STUB_DATE: date,
       STUB_MODES: modes,
+      ...(nightModes === undefined ? {} : { STUB_NIGHT_MODES: nightModes }),
       STUB_BROWSER: browser,
     },
   });
@@ -2765,11 +2835,9 @@ function resultsStep(name: string) {
 }
 
 describe('pipeline-results.yml', () => {
-  it('pipeline-results.yml has the hourly cron 37 * * * * and no push trigger', () => {
-    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
-    expect(text('pipeline-results.yml')).toContain(
-      '# hourly: election night, daily through the canvass, Mondays otherwise (D-945)',
-    );
+  it('pipeline-results.yml has the hourly :37 and half-hour :07 crons and no push trigger', () => {
+    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *', '7 * * * *']);
+    expect(text('pipeline-results.yml')).not.toContain('sleep 1800');
     expect(Object.keys(results.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(Object.keys(results.jobs)).toEqual([
       'plan',
@@ -2781,8 +2849,8 @@ describe('pipeline-results.yml', () => {
     ]);
   });
 
-  it("the results job's schedule stays hourly at 37 minutes past, 11:37 UTC included, and its daily canvass run reads every new reader's state", () => {
-    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
+  it("the results job's schedule keeps hourly :37 plus non-sleeping :07 follow-up, and its daily canvass run reads every new reader's state", () => {
+    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *', '7 * * * *']);
     // The state results readers of the results repair are registered, so the plan's daily canvass
     // run (06:00 local, the morning after) reads them with --part state.
     const added = ['AR', 'CO', 'ID', 'MD', 'ND', 'SC'];
@@ -2935,14 +3003,12 @@ describe('pipeline-results.yml', () => {
     );
     expect(lean.env).toEqual({ CERTIFIED_STATES: '${{ steps.results.outputs.certified_states }}' });
     expect(lean.run).toBe('pnpm run pipeline lean --state "$CERTIFIED_STATES"');
-    const second = resultsStep('Results 30 minutes later');
-    expect(second['if']).toBe("matrix.mode == 'election_night'");
-    expect(second.run).toContain('sleep 1800');
     const names = job(results, 'results').steps.map((step) => step['name']);
+    expect(names).not.toContain('Results 30 minutes later');
     expect(names.indexOf('Contest inventory')).toBeLessThan(names.indexOf('Results'));
     expect(names.indexOf('Results')).toBeLessThan(names.indexOf('Lean'));
-    expect(names.indexOf('Lean')).toBeLessThan(names.indexOf('Results 30 minutes later'));
     for (const step of job(results, 'results').steps) {
+      expect(step.run ?? '').not.toContain('sleep 1800');
       expect(step.run ?? '').not.toContain('${{');
     }
     expect(runs(results, 'money')).toEqual([MONEY_STEP]);
@@ -3031,20 +3097,6 @@ describe('pipeline-results.yml', () => {
           { env: { ...env, CERTIFIED_STATES: certifiedStates } },
         );
       }
-      if (mode === 'election_night') {
-        execFileSync(
-          'bash',
-          [
-            '--noprofile',
-            '--norc',
-            '-eo',
-            'pipefail',
-            '-c',
-            resultsStep('Results 30 minutes later').run ?? '',
-          ],
-          { env },
-        );
-      }
       const recorded = readFileSync(calls, 'utf8').split('\n').slice(0, -1);
       rmSync(dir, { recursive: true, force: true });
       return { calls: recorded, certifiedStates };
@@ -3078,14 +3130,10 @@ describe('pipeline-results.yml', () => {
       ),
       'run pipeline lean --state NC',
     ]);
-    // Election night: never requests --certified-out and never starts lean.
+    // Election night: runs one read per scheduled tick with no runner sleep and never starts lean.
     const electionNight = run('election_night', { certifiedStates: ['NC'] });
     expect(electionNight.certifiedStates).toBe('');
-    expect(electionNight.calls).toEqual([
-      'run pipeline results --state NC --part state',
-      'sleep 1800',
-      'run pipeline results --state NC --part state',
-    ]);
+    expect(electionNight.calls).toEqual(['run pipeline results --state NC --part state']);
     // US electoral results: never requests --certified-out and never starts lean.
     const national = run('weekly', { state: 'US', certifiedStates: ['US'] });
     expect(national.certifiedStates).toBe('');
@@ -3158,6 +3206,7 @@ describe('pipeline-results.yml', () => {
     });
     expect(job(results, 'plan').steps[2]?.env).toEqual({
       EVENT: '${{ github.event_name }}',
+      SCHEDULE: '${{ github.event.schedule }}',
       COMMAND: '${{ inputs.command }}',
       FROM_YEAR: "${{ inputs.from_year || '2018' }}",
     });
@@ -3219,6 +3268,39 @@ describe('pipeline-results.yml', () => {
     expect(runResultsPlan('workflow_dispatch', 'spike-fec-selftest', 'all', '1-11').output).toMatch(
       /^run_results=false\nrun_money=false\n/,
     );
+    // Half-hour :07 schedule runs only due election_night states and never runs money.
+    const halfHourNight = runResultsPlan(
+      'schedule',
+      '',
+      'all',
+      '3-07',
+      '[{"state":"NC","mode":"canvass"},{"state":"WA","mode":"election_night"}]',
+      '2018',
+      '[]',
+      '7 * * * *',
+      '[{"state":"WA","mode":"election_night"}]',
+    );
+    expect(halfHourNight.filters[0]).toBe(
+      '[.modes[] | select(.mode == "election_night") | {state, mode}]',
+    );
+    expect(halfHourNight.output).toBe(
+      'run_results=true\nrun_money=false\nrun_history=false\nmatrix=[{"state":"WA","mode":"election_night"}]\nbrowser_matrix=[]\nmoney_due=false\n',
+    );
+    const halfHourEmpty = runResultsPlan(
+      'schedule',
+      '',
+      'all',
+      '3-07',
+      '[{"state":"NC","mode":"canvass"}]',
+      '2018',
+      '[]',
+      '7 * * * *',
+      '[]',
+    );
+    expect(halfHourEmpty.output).toBe(
+      'run_results=false\nrun_money=false\nrun_history=false\nmatrix=[]\nbrowser_matrix=[]\nmoney_due=false\n',
+    );
+
     // An input that carries shell syntax stays one argument and runs nothing.
     const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
     const injected = runResultsPlan('workflow_dispatch', 'all', hostile, '1-11');
@@ -3229,8 +3311,8 @@ describe('pipeline-results.yml', () => {
     }
   });
   it('money runs daily and in deadline windows', () => {
-    // The two money schedules are hours of the hourly cron, so the results job keeps every hour.
-    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
+    // The two money schedules are hours of the :37 hourly cron; :07 is election-night only.
+    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *', '7 * * * *']);
     const body = text('pipeline-results.yml');
     expect(body).toContain('(37 7 * * *)');
     expect(body).toContain('(37 8 * * *)');
@@ -3662,24 +3744,17 @@ describe('the schedules of data/sources.yaml', () => {
       const crons = (flow.on.schedule ?? []).map((row) => row.cron);
       const target = flow.jobs[schedule.job];
       expect(target, where).toBeDefined();
-      if (schedule.workflow === 'pipeline-records-daily.yml' && schedule.job === 'congress') {
-        // The first slot has an additional task. Check the combined schedule against every
-        // source, including the minute, calendar fields and absence of duplicate hours.
-        const slots = crons.filter((cron) => admits(target?.if, cron));
-        expect(slots, where).toHaveLength(2);
-        const { hours, ...calendar } = parseCron(schedule.cron);
-        const actual = slots.flatMap((cron) => {
-          const { hours: times, ...fields } = parseCron(cron);
-          expect(fields, where).toEqual(calendar);
-          return [...times];
-        });
-        expect(
-          actual.sort((a, b) => a - b),
-          where,
-        ).toEqual([...hours].sort((a, b) => a - b));
+      const admitted = crons.filter((cron) => admits(target?.if, cron));
+      if (crons.includes(schedule.cron) && admits(target?.if, schedule.cron)) {
+        expect(admitted, where).toContain(schedule.cron);
       } else {
-        expect(crons, where).toContain(schedule.cron);
-        expect(admits(target?.if, schedule.cron), where).toBe(true);
+        // Semantically equivalent split schedules (such as Congress 01:23 + 03:23-23:23/2)
+        // must match the exact effective firing slots over leap year, DST, and year-end.
+        const cmp = compareEffectiveCronSlots([schedule.cron], admitted);
+        expect(cmp.equivalent, where).toBe(true);
+        expect(cmp.missingSlots, where).toEqual([]);
+        expect(cmp.extraSlots, where).toEqual([]);
+        expect(cmp.duplicateActualSlots, where).toEqual([]);
       }
     }
     expect(jobs).toBeGreaterThan(50);
@@ -3804,7 +3879,12 @@ describe('pipeline-ops.yml', () => {
       './.github/actions/setup',
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
+      'pnpm run pipeline ops-reconcile',
     ]);
+    expect(steps[3]?.env).toEqual({
+      GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
+      GITHUB_REPOSITORY: '${{ github.repository }}',
+    });
     for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
       expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
     }
@@ -3827,6 +3907,7 @@ describe('pipeline-ops.yml', () => {
         type: 'choice',
         options: [
           'ops-snapshot',
+          'ops-reconcile',
           'coverage-diff',
           'office-coverage',
           'results-rekey',
@@ -5542,5 +5623,93 @@ describe('pipeline-crawl-daily.yml', () => {
       'fail-fast': false,
     });
     expect(job(daily, 'crawl')['timeout-minutes']).toBe(150);
+  });
+});
+
+describe('keepalive.yml safety pause protection', () => {
+  it('only re-enables unpaused workflows disabled by inactivity and skips paused or manually disabled workflows', () => {
+    const keepaliveRaw = text('keepalive.yml');
+    const parsed = parse(keepaliveRaw) as {
+      jobs: { enable: { steps: { run?: string; env?: Record<string, string> }[] } };
+    };
+    const step = parsed.jobs.enable.steps.find((s) => typeof s.run === 'string');
+    expect(step?.run).toBeDefined();
+    expect(step?.env?.PAUSE_REGISTRY).toBe('data/workflow-pauses.yaml');
+
+    const dir = mkdtempSync(join(tmpdir(), 'keepalive-test-'));
+    try {
+      const wfDir = join(dir, '.github', 'workflows');
+      const dataDir = join(dir, 'data');
+      const binDir = join(dir, 'bin');
+      mkdirSync(wfDir, { recursive: true });
+      mkdirSync(dataDir, { recursive: true });
+      mkdirSync(binDir, { recursive: true });
+
+      const stubWorkflow = (name: string) =>
+        `name: ${name}\non:\n  schedule:\n    - cron: '17 3 * * *'\n`;
+      writeFileSync(join(wfDir, 'pipeline-paused.yml'), stubWorkflow('pipeline-paused'));
+      writeFileSync(join(wfDir, 'pipeline-manual.yml'), stubWorkflow('pipeline-manual'));
+      writeFileSync(join(wfDir, 'pipeline-inactive.yml'), stubWorkflow('pipeline-inactive'));
+      writeFileSync(join(wfDir, 'pipeline-active.yml'), stubWorkflow('pipeline-active'));
+
+      writeFileSync(
+        join(dataDir, 'workflow-pauses.yaml'),
+        [
+          'version: 1',
+          'paused:',
+          '  - workflow: pipeline-paused.yml',
+          '    reason: Deliberate safety pause during testing.',
+          '    paused_by: rolldavid',
+          "    paused_on: '2026-12-30'",
+          '',
+        ].join('\n'),
+      );
+
+      const enabledLog = join(dir, 'enabled.txt');
+      writeFileSync(
+        join(binDir, 'gh'),
+        [
+          '#!/usr/bin/env bash',
+          'set -euo pipefail',
+          'if [ "$1" = "api" ]; then',
+          '  case "$2" in',
+          '    */pipeline-paused.yml) echo "disabled_inactivity" ;;',
+          '    */pipeline-manual.yml) echo "disabled_manually" ;;',
+          '    */pipeline-inactive.yml) echo "disabled_inactivity" ;;',
+          '    */pipeline-active.yml) echo "active" ;;',
+          '    *) echo "missing" ;;',
+          '  esac',
+          'elif [ "$1" = "workflow" ] && [ "$2" = "enable" ]; then',
+          '  echo "$3" >> "$STUB_ENABLED"',
+          'fi',
+          '',
+        ].join('\n'),
+      );
+      chmodSync(join(binDir, 'gh'), 0o755);
+
+      const stdout = execFileSync('bash', ['-c', step?.run ?? ''], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: {
+          PATH: `${binDir}:/usr/bin:/bin`,
+          GITHUB_REPOSITORY: 'example/repo',
+          PAUSE_REGISTRY: 'data/workflow-pauses.yaml',
+          STUB_ENABLED: enabledLog,
+        },
+      });
+
+      const enabled = existsSync(enabledLog)
+        ? readFileSync(enabledLog, 'utf8').trim().split('\n').filter(Boolean)
+        : [];
+      // Only pipeline-inactive.yml is re-enabled; paused, manual, and active are untouched.
+      expect(enabled).toEqual(['pipeline-inactive.yml']);
+      expect(stdout).toContain('Skipping deliberately paused workflow: pipeline-paused.yml');
+      expect(stdout).toContain(
+        'Skipping manually disabled workflow (not inactivity): pipeline-manual.yml',
+      );
+      expect(stdout).toContain('Re-enabling inactive workflow: pipeline-inactive.yml');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

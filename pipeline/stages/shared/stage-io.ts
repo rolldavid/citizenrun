@@ -14,6 +14,9 @@ import type { RunContext, StageId, StageMeta } from '../../lib/runner.ts';
 /** A listed stage file that is missing, differs from its `_meta.json` or holds a bad line. */
 export class StageFileInvalid extends Error {
   override readonly name = 'StageFileInvalid';
+  readonly stage: StageId;
+  readonly state: string;
+  readonly file: string;
   readonly lineNumber: number | null;
 
   constructor(stage: StageId, state: string, file: string, lineNumber: number | null) {
@@ -22,6 +25,9 @@ export class StageFileInvalid extends Error {
         ? `the stage file ${stage}/${state}/${file} does not match its _meta.json`
         : `the stage file ${stage}/${state}/${file} has an invalid line ${String(lineNumber)}`,
     );
+    this.stage = stage;
+    this.state = state;
+    this.file = file;
     this.lineNumber = lineNumber;
   }
 }

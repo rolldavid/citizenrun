@@ -184,6 +184,7 @@ import {
   loadUncontestedWinnersForState,
 } from './derive/unopposed-holders.ts';
 import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
+import { writeResultsPartCompletion } from './s07-results-plan.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -1243,6 +1244,7 @@ export function combineDistinctDistrictContests(
 
 /** Stage 7's results step with the scratch database `deps.withScratchDb` gives. */
 export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
+  const pendingPartByRun = new Map<string, ResultsPart>();
   return {
     id: 's07-results',
     milestone: 3,
@@ -1254,7 +1256,16 @@ export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
       return withoutUs.length === states.length ? withoutUs : [...withoutUs, 'US'];
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      pendingPartByRun.set(`${ctx.runId}:${state}`, opts.part ?? 'all');
       return runPart(ctx, state, opts, deps);
+    },
+    async afterCommit(ctx, state): Promise<void> {
+      const key = `${ctx.runId}:${state}`;
+      const part = pendingPartByRun.get(key) ?? 'all';
+      pendingPartByRun.delete(key);
+      if (part === 'state' || part === 'all' || part === 'medsl') {
+        await writeResultsPartCompletion(ctx, state, part, ctx.now.toISOString());
+      }
     },
     withFrom(fromYear: number): StageModule {
       return makeS07Results({ ...deps, fromYear });

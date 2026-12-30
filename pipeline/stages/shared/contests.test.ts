@@ -526,6 +526,42 @@ describe('nextScheduledContests', () => {
       ['2030-11-05', 'general', null, 1],
     ]);
   });
+
+  it('respects per-group term_years on mixed-term staggered boards', () => {
+    const id = rulesFor('ID');
+    expect(id).not.toBeNull();
+    if (id === null) return;
+    const citedTerm = (value: number) => ({
+      value,
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-703/',
+      quote:
+        'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years',
+      citation: 'Idaho Code § 31-703',
+    });
+    const commission = ref({
+      slug: 'id-ada-county-board-of-county-commissioners',
+      template_key: 'county-commissioners',
+      office_type_id: 'county-commission',
+      schedule: 'id_county_commission',
+      track_set: 'id_county_partisan',
+      seats: 3,
+      body_size: 3,
+      term_years: null,
+      stagger: [
+        { group: 'A', seats: 1, every: 2, first: 2022, term_years: citedTerm(2) },
+        { group: 'B', seats: 1, every: 4, first: 2022, term_years: citedTerm(4) },
+        { group: 'C', seats: 1, every: 4, first: 2024, term_years: citedTerm(4) },
+      ],
+    });
+    const out = officeContests(commission, 'ID', id, '2026-12-07');
+    expect(out.yearsUnknown).toBe(false);
+    expect(
+      out.contests.filter((c) => c.kind === 'general').map((c) => [c.date, c.seatsUp]),
+    ).toEqual([
+      ['2026-11-03', 2],
+      ['2028-11-07', 2],
+    ]);
+  });
 });
 
 describe('nextRegularContestAfter', () => {

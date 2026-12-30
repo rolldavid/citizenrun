@@ -3,6 +3,7 @@ import type { PipelineEnv } from '../../../env.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { createRunContext } from '../../../lib/runner.ts';
 import { captureLogger } from '../../../testing/capture-log.ts';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { ParseContext } from '../../types.ts';
@@ -131,6 +132,7 @@ describe('Fulton County municipal qualifying adapter', () => {
     const parsed = parseGaFultonQualifying(Buffer.from(FULTON_QUALIFYING_HTML, 'utf8'));
     expect(parsed.errors).toBe(1); // email row dropped
     expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
     expect(
       parsed.rows.map((r) => [
         r.row.name,

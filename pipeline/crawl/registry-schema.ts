@@ -368,6 +368,8 @@ export const BODY_FOUND_VIA = [
   'legistar',
   'nces',
   'civic_platform',
+  'site_table',
+  'name_rule',
   'dotgov',
   'registry',
 ] as const;
