@@ -1,6 +1,6 @@
 import type { PublicPageMeta } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { renderPageHead } from './shell.ts';
+import { closeHeadToRobots, renderPageHead } from './shell.ts';
 
 function meta(canonicalUrl: string, imageUrl: string | null = null): PublicPageMeta {
   return {
@@ -53,5 +53,21 @@ describe('renderPageHead', () => {
     expect(() =>
       renderPageHead(meta('http://localhost:8080.evil.example/x'), 'App', 'http://localhost:8080'),
     ).toThrow('A head URL is not a safe link');
+  });
+});
+
+describe('closeHeadToRobots', () => {
+  const NOINDEX = '<meta name="robots" content="noindex">';
+  const count = (text: string, part: string): number => text.split(part).length - 1;
+
+  it('turns the index tag of a page into noindex', () => {
+    const head = closeHeadToRobots('<title>A</title>\n<meta name="robots" content="index">');
+    expect(head).not.toContain('content="index"');
+    expect(count(head, NOINDEX)).toBe(1);
+  });
+
+  it('adds the tag to a head without one and keeps a noindex head as it is', () => {
+    expect(count(closeHeadToRobots('<title>A</title>'), NOINDEX)).toBe(1);
+    expect(closeHeadToRobots(`<title>A</title>${NOINDEX}`)).toBe(`<title>A</title>${NOINDEX}`);
   });
 });

@@ -617,6 +617,12 @@ describe('loadEnv', () => {
       production: load(deployed('production')),
     };
     expect(Object.values(envs).map((env) => env.isIndexable)).toEqual([false, false, false, true]);
+    expect(Object.values(envs).map((env) => env.closedToRobots)).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
     expect(Object.values(envs).map((env) => env.mapUrlsFromRequestOrigin)).toEqual([
       true,
       false,
