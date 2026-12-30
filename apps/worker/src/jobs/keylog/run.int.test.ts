@@ -177,6 +177,20 @@ describe('J-keylog.run', () => {
     ]);
   });
 
+  it('fails while the bucket refuses, and says besides that the log is behind', async () => {
+    await run();
+    const { bucket, ...rest } = await getTestBucket('backups');
+    const storage = { backups: { ...rest, bucket: `${bucket}-that-is-not-there` } };
+    const refused = () => runJob(keyLogRun, {}, { clock, keyLog, storage });
+    expect((await refused()).outcome).toBe('failed');
+    expect(await alerts()).toEqual([]);
+    clock.advance(3 * 3_600_000);
+    expect((await refused()).outcome).toBe('failed');
+    expect(await alerts()).toEqual([
+      { kind: 'key_log_late', values: { waiting: 0, minutes: 0, signedMinutes: 180 } },
+    ]);
+  });
+
   it('says that the database is behind the log, and ends saying it when that is over', async () => {
     const id = await person();
     await db().update(chatIdentities).set({ listNumber: 5 });

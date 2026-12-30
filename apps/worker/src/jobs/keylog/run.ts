@@ -5,10 +5,11 @@ import type { OpsAlertKind } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { openKeyLog } from '../../lib/key-log.ts';
+import type { WorkerKeyLog } from '../../lib/key-log.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 
-/** The newest state is signed again every hour; a device takes none that is older than a day. */
+/** The newest state is signed again every hour; a device takes none that is six hours old. */
 export const STATE_LATE_SECONDS = 2 * 3600;
 /** How long a changed name may wait before somebody is told. */
 export const NAME_LATE_SECONDS = 3600;
@@ -49,6 +50,27 @@ async function readNames(
   return row;
 }
 
+/** Tells somebody when a name has waited too long or the newest state is old; what it found, for the line. */
+async function tellIfLate(
+  ctx: JobContext,
+  { pool, names }: WorkerKeyLog,
+): Promise<{ waiting: number; refused: number }> {
+  const { waiting, waitedSeconds, refused } = await readNames(ctx.db);
+  const log = new KeyLog({ pool, names });
+  const [newest, first] = [await log.state(), await log.state(0)];
+  const now = Math.floor(ctx.now().getTime() / 1000);
+  // Before the log was begun nothing could wait for it.
+  const waited = Math.min(waitedSeconds, now - (first?.time ?? now));
+  const age = now - (newest?.time ?? 0);
+  if (age > STATE_LATE_SECONDS || waited > NAME_LATE_SECONDS) {
+    await alert(ctx, 'key_log_late', {
+      ...{ waiting, minutes: Math.floor(waited / MINUTE) },
+      signedMinutes: Math.floor(age / MINUTE),
+    });
+  }
+  return { waiting, refused };
+}
+
 /**
  * J-keylog.run, every minute: puts what changed in the lists of devices and in handles into the key log
  * (contracts/04). It keeps no state of its own: what is not logged yet stands in `chat_log_names`.
@@ -65,7 +87,6 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
       await alert(ctx, 'key_log_unset', {});
       return;
     }
-    const { pool, names } = ctx.keyLog;
     let run: LogRun;
     try {
       const writer = await openKeyLog(ctx.keyLog, {
@@ -80,6 +101,8 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
         ctx.log.error('keylog.stopped', { why: error.code });
         return;
       }
+      // The bucket or the database refuses, minute after minute: that names wait is said all the same.
+      await tellIfLate(ctx, ctx.keyLog).catch(() => undefined);
       throw error;
     }
     if (run.end === 'split' || run.end === 'journal_gap') {
@@ -88,19 +111,7 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
       return;
     }
 
-    const { waiting, waitedSeconds, refused } = await readNames(ctx.db);
-    const log = new KeyLog({ pool, names });
-    const [newest, first] = [await log.state(), await log.state(0)];
-    const now = Math.floor(ctx.now().getTime() / 1000);
-    // Before the log was begun nothing could wait for it.
-    const waited = Math.min(waitedSeconds, now - (first?.time ?? now));
-    const age = now - (newest?.time ?? 0);
-    if (age > STATE_LATE_SECONDS || waited > NAME_LATE_SECONDS) {
-      await alert(ctx, 'key_log_late', {
-        ...{ waiting, minutes: Math.floor(waited / MINUTE) },
-        signedMinutes: Math.floor(age / MINUTE),
-      });
-    }
+    const { waiting, refused } = await tellIfLate(ctx, ctx.keyLog);
     if (refused > 0) {
       await alert(ctx, 'key_log_refused', { count: refused });
     }

@@ -1,5 +1,5 @@
 import type { Db } from '@citizenrun/db';
-import { changedSince, LogError, runLog } from '@citizenrun/key-log';
+import { changedSince, LogError, runLog, standing } from '@citizenrun/key-log';
 import type { LogWriter } from '@citizenrun/key-log';
 import { sql } from 'drizzle-orm';
 import { openKeyLog } from '../lib/key-log.ts';
@@ -21,12 +21,15 @@ const BUSY_WAIT_MS = 1000;
 export type ComparedNames = {
   /** Names that changed in the log since the backup. */
   changed: number;
-  /** Epochs the log's own database had lost, made again out of the journal. */
+  /** Epochs the log's own database had lost: made again out of the journal, or to be made with `apply`. */
   caughtUp: number;
-  /** Lists of devices of which the log knows a newer entry than the database: their devices bring it back. */
-  behind: number;
-  /** Names the log did not take for another reason. */
-  refused: number;
+  /**
+   * Lists of devices of which the log knows a newer entry than the database: their devices bring it back.
+   * Null without `apply`: only the comparison itself can say it.
+   */
+  behind: number | null;
+  /** Names the log did not take for another reason. Null as well. */
+  refused: number | null;
 };
 
 export type KeyLogDeps = {
@@ -51,8 +54,10 @@ export async function compareNames(
   const from = Math.floor(since.getTime() / 1000);
   if (!apply) {
     const store = createLogStore(backups);
+    const { epoch, journal } = await standing({ ...keyLog, store });
     const names = await changedSince({ ...keyLog, store }, from);
-    return { changed: names.length, caughtUp: 0, ...(await readRefused(db)) };
+    const caughtUp = Math.max(journal - epoch, 0);
+    return { changed: names.length, caughtUp, behind: null, refused: null };
   }
   const writer = await openKeyLog(keyLog, { db, backups, now });
   const caughtUp = await runToEnd(writer);

@@ -172,12 +172,17 @@ describe('the key log after a restore', () => {
   });
 
   it('is left alone by a rehearsal on a copy, and by a run that only looks', async () => {
-    const { since, seen } = await lost();
+    const { since, seen, old } = await lost();
     const before = await pages();
     expect(await compare(live.log, since, { target: 'scratch' })).toBeNull();
     expect(await compare(live.log, since, { apply: false })).toEqual({
-      ...{ changed: 5, caughtUp: 0, behind: 0, refused: 0 },
+      ...{ changed: 5, caughtUp: 0, behind: null, refused: null },
     });
+    // Also when the log's own database went back: what is lost is counted, and what it cannot know it says.
+    expect(await compare(old, since, { apply: false })).toEqual({
+      ...{ changed: 5, caughtUp: 2, behind: null, refused: null },
+    });
+    expect(await stateOf(old)).toMatchObject({ epoch: 1 });
     expect(await stateOf(live.log)).toEqual(seen);
     expect(await pages()).toBe(before);
   });
