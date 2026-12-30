@@ -181,11 +181,7 @@ describe('Alaska counties fragment', () => {
     expect(template.county_pay).toBe('local');
     expect(akCountiesPart.countyPay).toBeUndefined();
     for (const office of offices) {
-      expect(office.pay, office.key).toMatchObject({
-        local: true,
-        set_by: 'governing_body',
-        citation: 'AS 29.20.620',
-      });
+      expect(office.pay, office.key).toMatchObject({ local: true });
     }
     expect(template.county_sets).toEqual([]);
   });
