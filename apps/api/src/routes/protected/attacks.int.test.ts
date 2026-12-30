@@ -10,6 +10,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
 import {
   CHANGES_PER_DAY,
+  CLAIMS_PER_DAY,
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
@@ -240,6 +241,97 @@ describe('bytes that nobody can read', () => {
     expect(about).toEqual([`chat:${chat}:change:1d`]);
     expect(about.join()).not.toContain(ada.account);
     expect(about.join()).not.toContain(ben.account);
+  });
+});
+
+describe('the devices of others', () => {
+  const ask = (one: TestPhone, people: readonly TestPhone[]) =>
+    one.post('/chat-identities', {
+      people: people.map(({ account }) => ({ account, known: 0, identity: null })),
+      handles: false,
+    });
+  const listsOf = async (one: TestPhone, people: readonly TestPhone[]) =>
+    (await one.took<{ lists: { account: string }[] }>(await ask(one, people))).lists;
+  /** A list of the largest entries there can be, as somebody makes it who wants to stall the server. */
+  const lengthen = ({ account }: TestPhone) =>
+    testApp.deps.db.execute(
+      sql`insert into chat_device_lists (account_id, identity, number, hash, entry)
+          select account_id, identity, n, decode(md5(n::text), 'hex'),
+                 decode(repeat('ab', 16000), 'hex')
+          from chat_identities, generate_series(2, 256) n where account_id = ${account}::uuid`,
+    );
+
+  it('come once for each person, and not in an answer without an end', async () => {
+    const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const eve = await TestPhone.ready(testApp);
+    expect(
+      await listsOf(
+        eve,
+        Array.from({ length: 100 }, () => ada),
+      ),
+    ).toHaveLength(1);
+    await lengthen(ada);
+    expect(await listsOf(eve, [ada, ada])).toHaveLength(1);
+    expect(await listsOf(eve, [ada, ben])).toHaveLength(2);
+    await lengthen(ben);
+    await refused(await ask(eve, [ada, ben]), 'payload_too_large');
+    // What is known already is not sent, so it does not count.
+    const known = await eve.took<{ lists: { identity: string }[] }>(await ask(eve, [ada]));
+    const people = [
+      { account: ada.account, known: 256, identity: known.lists[0]?.identity },
+      { account: ben.account, known: 0, identity: null },
+    ];
+    await eve.took(await eve.post('/chat-identities', { people, handles: false }));
+  });
+
+  it('are shown to who may write to them, and to nobody else', async () => {
+    const [ada, eve] = [
+      await TestPhone.ready(testApp, { dmPolicy: 'none' }),
+      await TestPhone.ready(testApp),
+    ];
+    const devices = [{ account: ada.account, device: ada.device }];
+    expect(await listsOf(eve, [ada, eve])).toMatchObject([{ account: eve.account }]);
+    await refused(await eve.post('/chat-packages', { chat: null, devices }), 'not_found');
+    // Somebody they talk to already goes on.
+    await insertConversation(testApp.deps.db, { users: [ada.account, eve.account] });
+    expect(await listsOf(eve, [ada])).toHaveLength(1);
+    await eve.took(await eve.post('/chat-packages', { chat: null, devices }));
+  });
+
+  it('lose no more than ten keys a day to one person', async () => {
+    const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const eve = await TestPhone.ready(testApp);
+    const devices = [{ account: ada.account, device: ada.device }];
+    const take = (one: TestPhone) => one.post('/chat-packages', { chat: null, devices });
+    for (let n = 0; n < CLAIMS_PER_DAY; n += 1) {
+      await eve.took(await take(eve));
+    }
+    const answer = await take(eve);
+    expect(answer.headers.get('retry-after')).not.toBeNull();
+    await refused(answer, 'later');
+    await ben.took(await take(ben));
+    // The counter names neither of the two.
+    const rows = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
+    const keys = rows.map(({ key }) => key).filter((key) => key.startsWith('pc:'));
+    expect(keys).toHaveLength(2);
+    for (const { account } of [ada, ben, eve]) {
+      expect(keys.join()).not.toContain(account);
+    }
+  });
+
+  it('are checked for one account twenty times a day, however wrong what it sends is', async () => {
+    const eve = await TestPhone.ready(testApp);
+    // The first device of somebody ready was one try.
+    for (let n = 1; n < 20; n += 1) {
+      testApp.deps.clock.advance(10_000);
+      const wrong = { entry: some(), expected: 1, device: null };
+      await refused(await eve.post('/chat-devices/entries', wrong), 'signature_invalid');
+    }
+    testApp.deps.clock.advance(60_000);
+    for (const path of ['/chat-devices/entries', '/chat-devices/reset']) {
+      const body = path.endsWith('reset') ? { entry: some() } : eve.firstEntry();
+      await refused(await eve.post(path, body), 'rate_limited');
+    }
   });
 });
 

@@ -303,6 +303,10 @@ describe('rate-limit policies', () => {
       'protected.devices': [
         { subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' },
       ],
+      'protected.entries': [
+        { subject: 'user', action: 'pce', limit: 10, window: '1m', store: 'db' },
+        { subject: 'user', action: 'pce_day', limit: 20, window: '1d', store: 'db' },
+      ],
       'protected.packages': [
         { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
         { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },

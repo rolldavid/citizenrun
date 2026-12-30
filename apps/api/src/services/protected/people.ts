@@ -1,19 +1,20 @@
 import { users, visibleUser } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import {
   claimPackages,
   peopleAmong,
   peopleShared,
   readDeviceList,
 } from '@citizenrun/messaging/server/protected';
-import { ApiError } from '@citizenrun/shared';
+import { ApiError, startMode } from '@citizenrun/shared';
+import type { DmPolicy } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { canStartConversation } from '../messages/lookup.ts';
 import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
+import { countClaim } from './limits.ts';
 import { writeProtected } from './refusals.ts';
 import type {
   ProtectedClaimBody,
@@ -26,25 +27,66 @@ import type {
 
 const u = alias(users, 'u');
 
-/** Of these people those the viewer may see. */
-async function visibleAmong(
-  deps: Deps,
+/** The most bytes the lists of several people have together in one answer, as they stand on the wire. */
+export const LISTS_BYTES_MAX = 8_000_000;
+
+/** Of these people those the viewer may begin a chat with, or is talking to already. */
+async function whoMayBeWrittenTo(
+  db: Db | Tx,
   viewerId: string,
   people: readonly string[],
-): Promise<string[]> {
-  // index: users_pkey, blocks_pkey
-  const rows = await deps.db.execute<{ id: string }>(
-    sql`select u.id from ${users} ${u}
+): Promise<Set<string>> {
+  const v = sql`${viewerId}::uuid`;
+  // index: users_pkey, blocks_pkey, follows_pkey, conversations_pair_key
+  const rows = await db.execute<{
+    id: string;
+    policy: DmPolicy;
+    followsViewer: boolean;
+    isTalking: boolean;
+  }>(
+    sql`select u.id, u.dm_policy as policy,
+               exists (select 1 from follows f
+                       where f.follower_id = u.id and f.target_type = 'user'
+                         and f.target_id = ${v}) as "followsViewer",
+               exists (select 1 from conversations c
+                       where c.user_a = least(u.id, ${v}) and c.user_b = greatest(u.id, ${v})
+                         and c.status = 'active') as "isTalking"
+        from ${users} ${u}
         where u.id = any(${sql.param([...people])}::uuid[]) and u.onboarding_step = 'done'
           and ${visibleUser(viewerId, u)}`,
     'objects',
   );
-  return rows.map(({ id }) => id);
+  const open = rows.filter(
+    ({ policy, followsViewer, isTalking }) =>
+      isTalking || startMode(policy, followsViewer) !== 'not_allowed',
+  );
+  return new Set([viewerId, ...open.map(({ id }) => id)]);
+}
+
+type Asked = ProtectedIdentitiesBody['people'][number];
+
+/** How many bytes these people's entries have on the wire, from the ones that are known on. */
+async function sizeOfLists(db: Db, asked: readonly Asked[]): Promise<number> {
+  const known = asked.map(({ identity, known: number }) => (identity === null ? 0 : number));
+  // index: chat_identities_current, chat_device_lists_pkey
+  const [row] = await db.execute<{ bytes: string }>(
+    sql`select coalesce(sum(octet_length(e.entry)), 0)::text as bytes
+        from unnest(${sql.param(asked.map(({ account }) => account))}::uuid[],
+                    ${sql.param(asked.map(({ identity }) => identity ?? ''))}::text[],
+                    ${sql.param(known)}::int[]) a (account, identity, known)
+        join chat_identities i on i.account_id = a.account and i.state = 'current'
+        join chat_device_lists e on e.account_id = i.account_id and e.identity = i.identity
+          and e.number > case when i.identity = decode(a.identity, 'hex') then a.known else 0 end`,
+    'objects',
+  );
+  // Four letters stand for three bytes.
+  return Math.ceil((Number(row?.bytes ?? 0) * 4) / 3);
 }
 
 /**
- * The signed lists of people the viewer can see or is in a chat with. Everybody else is left out, like
- * somebody who has no device yet.
+ * The signed lists of people the viewer may write to or is in a chat with. Everybody else is left out,
+ * like somebody who has no device yet. Each person counts once. When the lists of several are too large
+ * together it is 413, and fewer are asked for.
  */
 export async function readIdentities(
   deps: Deps,
@@ -52,47 +94,32 @@ export async function readIdentities(
   body: ProtectedIdentitiesBody,
 ): Promise<ProtectedIdentities> {
   const { userId: accountId } = viewer;
-  const people = body.people.map(({ account }) => account);
-  const allowed = new Set([
-    accountId,
-    ...(await visibleAmong(deps, accountId, people)),
-    ...(await peopleShared(deps.db, { accountId, people })),
-  ]);
+  const once = new Map<string, Asked>();
+  for (const one of body.people) {
+    if (!once.has(one.account)) {
+      once.set(one.account, one);
+    }
+  }
+  const people = [...once.keys()];
+  const open = await whoMayBeWrittenTo(deps.db, accountId, people);
+  const shared = await peopleShared(deps.db, { accountId, people });
+  const asked = [...once.values()].filter(
+    ({ account }) => open.has(account) || shared.has(account),
+  );
+  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) > LISTS_BYTES_MAX) {
+    throw new ApiError('payload_too_large');
+  }
   const lists: ProtectedIdentities['lists'] = [];
-  for (const { account, known, identity } of body.people) {
-    if (allowed.has(account)) {
-      const list = await readDeviceList(deps.db, {
-        accountId: account,
-        known: identity === null ? null : { number: known, identity },
-      });
-      if (list !== null) {
-        lists.push(listAnswer(list));
-      }
+  for (const { account, known, identity } of asked) {
+    const list = await readDeviceList(deps.db, {
+      accountId: account,
+      known: identity === null ? null : { number: known, identity },
+    });
+    if (list !== null) {
+      lists.push(listAnswer(list));
     }
   }
   return { lists };
-}
-
-/** Whether the viewer may begin a chat with this person, or is in one already. */
-async function mayBeginWith(tx: Tx, viewerId: string, recipientId: string): Promise<boolean> {
-  if (recipientId === viewerId) {
-    return true;
-  }
-  const { recipient, mode } = await canStartConversation(tx, { viewerId, recipientId });
-  if (recipient !== 'visible') {
-    return false;
-  }
-  if (mode !== 'not_allowed') {
-    return true;
-  }
-  // index: conversations_pair_key
-  const [pair] = await tx.execute<{ one: number }>(
-    sql`select 1 as one from conversations
-        where user_a = least(${viewerId}::uuid, ${recipientId}::uuid)
-          and user_b = greatest(${viewerId}::uuid, ${recipientId}::uuid) and status = 'active'`,
-    'objects',
-  );
-  return pair !== undefined;
 }
 
 /** Of these people those whose devices the viewer may bring into the chat, or into a new one. */
@@ -106,13 +133,7 @@ async function whoMayBeAdded(
     const inside = new Set(await peopleAmong(tx, { queueId, people: [viewerId, ...people] }));
     return inside.has(viewerId) ? inside : new Set();
   }
-  const allowed = new Set<string>();
-  for (const person of people) {
-    if (await mayBeginWith(tx, viewerId, person)) {
-      allowed.add(person);
-    }
-  }
-  return allowed;
+  return whoMayBeWrittenTo(tx, viewerId, people);
 }
 
 /** One package of each device, of people the viewer may write to; 404 for anybody else. */
@@ -127,6 +148,10 @@ export async function claim(
     const allowed = await whoMayBeAdded(tx, viewer.userId, body.chat, people);
     if (!people.every((person) => allowed.has(person))) {
       throw new ApiError('not_found');
+    }
+    // In one order for all, so that two who ask for the same people never wait for each other.
+    for (const to of people.filter((person) => person !== viewer.userId).sort()) {
+      await countClaim(tx, deps.keyRing, { from: viewer.userId, to }, now);
     }
     const packages = await claimPackages(tx, { devices: body.devices, now });
     return { packages: packages.map((one) => ({ ...one, package: textOf(one.package) })) };

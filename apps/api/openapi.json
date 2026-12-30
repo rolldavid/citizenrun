@@ -32024,7 +32024,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.devices"
+          "rateLimit": "protected.entries"
         },
         "x-errors": [
           "invalid_request",
@@ -32535,7 +32535,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.devices",
+          "rateLimit": "protected.entries",
           "bodyLimitBytes": 655360
         },
         "x-errors": [
@@ -32937,7 +32937,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.devices"
+          "rateLimit": "protected.entries"
         },
         "x-errors": [
           "invalid_request",
@@ -33206,7 +33206,8 @@
           "account_suspended",
           "payload_too_large",
           "not_found",
-          "device_not_active"
+          "device_not_active",
+          "later"
         ],
         "security": [
           {
@@ -33298,7 +33299,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, later.",
             "content": {
               "application/json": {
                 "schema": {

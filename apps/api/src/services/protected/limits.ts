@@ -1,6 +1,8 @@
 import { Buffer } from 'node:buffer';
 import type { Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
+import { keyedHash } from '@citizenrun/shared/crypto';
+import type { KeyRing } from '@citizenrun/shared/crypto';
 import { countWindow, retryAfterSeconds, userKey } from '../../middleware/rate-limit-store.ts';
 
 // What one account may make the server keep. The server cannot read what it is given, so it can only
@@ -25,6 +27,25 @@ export async function countWritten(
   const key = userKey(written.userId, 'protected_kb', '1d');
   if ((await countWindow(tx, key, '1d', now, units)) > WRITTEN_KB_PER_DAY) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  }
+}
+
+/** How often a day one person may take keys of one other person's devices. */
+export const CLAIMS_PER_DAY = 10;
+
+/**
+ * Counts that somebody takes keys of another person's devices: each taking uses some up. The two stand in
+ * the counter as one keyed hash, so that it tells nobody who asked for whom.
+ */
+export async function countClaim(
+  tx: Tx,
+  keyRing: KeyRing,
+  between: { from: string; to: string },
+  now: Date,
+): Promise<void> {
+  const key = `pc:${keyedHash(keyRing, { kind: 'pair', ...between })}:1d`;
+  if ((await countWindow(tx, key, '1d', now)) > CLAIMS_PER_DAY) {
+    throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }
 

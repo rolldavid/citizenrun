@@ -91,7 +91,7 @@ const addChatDeviceEntryRoute = protectedRoute({
   path: '/chat-devices/entries',
   operationId: 'addChatDeviceEntry',
   says: 'The entry is the newest of the list.',
-  rateLimit: 'protected.devices',
+  rateLimit: 'protected.entries',
   body: wire.ProtectedEntryBodySchema,
   answer: wire.ProtectedEntryTakenSchema,
   errors: ['signature_invalid', 'list_changed', 'device_not_active', 'id_conflict'],
@@ -212,7 +212,7 @@ const answerChatPairingRoute = protectedRoute({
   path: '/chat-devices/pairings/{id}',
   operationId: 'answerChatPairing',
   says: 'The new device is on the list and in the own group.',
-  rateLimit: 'protected.devices',
+  rateLimit: 'protected.entries',
   bodyLimitBytes: CHANGE_BODY_BYTES,
   params: wire.ProtectedIdParamsSchema,
   body: wire.ProtectedPairingAnswerBodySchema,
@@ -259,7 +259,7 @@ const resetChatIdentityRoute = protectedRoute({
   path: '/chat-devices/reset',
   operationId: 'resetChatIdentity',
   says: 'A new list begins, and the old devices are out.',
-  rateLimit: 'protected.devices',
+  rateLimit: 'protected.entries',
   body: wire.ProtectedResetBodySchema,
   errors: ['recent_sign_in_required', 'signature_invalid', 'list_changed', 'id_conflict'],
 });
@@ -320,7 +320,7 @@ const claimChatPackagesRoute = protectedRoute({
   rateLimit: 'protected.packages',
   body: wire.ProtectedClaimBodySchema,
   answer: wire.ProtectedClaimedSchema,
-  errors: ['not_found', 'device_not_active'],
+  errors: ['not_found', 'device_not_active', 'later'],
 });
 
 const claimChatPackagesHandler =

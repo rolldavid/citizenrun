@@ -338,6 +338,12 @@ export const RATE_LIMIT_POLICIES = {
   'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
   'protected.write': [{ subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' }],
   'protected.devices': [{ subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' }],
+  // What changes the signed list of the own devices. A request that is refused counts too, for its
+  // signatures were checked; nobody changes devices twenty times a day.
+  'protected.entries': [
+    { subject: 'user', action: 'pce', limit: 10, window: '1m', store: 'db' },
+    { subject: 'user', action: 'pce_day', limit: 20, window: '1d', store: 'db' },
+  ],
   // Each answer uses up packages of the devices it names: forty bring in the largest group.
   'protected.packages': [
     { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
