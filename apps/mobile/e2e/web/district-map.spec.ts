@@ -68,6 +68,8 @@ test.describe('District maps', () => {
     // The streets are credited on the map once they are drawn; after five seconds in view a button is left.
     const credit = page.getByTestId(office.miniMapPart.id('credit'));
     await expect(credit.getByRole('link')).toHaveCount(2, { timeout: 20_000 });
+    // While a pointer rests on the names they stay, and the page has moved under this one.
+    await page.mouse.move(0, 0);
     await expect(credit.getByRole('button')).toBeVisible({ timeout: 20_000 });
     await expect(credit.getByRole('link')).toHaveCount(0);
     const label = await card.getAttribute('aria-label');
