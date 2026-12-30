@@ -1816,6 +1816,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'phl.carto.com',
   'phlcouncil.com',
   'phoenix.gov',
+  'pickettelection.info',
   'piercecountywa.gov',
   'pikecounty.lrseis.com',
   'pinecountymn.gov',
