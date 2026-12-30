@@ -376,3 +376,84 @@ describe('roles.sql', () => {
     expect(ROLES_SQL).not.toMatch(/password '(?!\{\{(?:API|WORKER|BACKUP|ADMIN)_VERIFIER\}\}')/);
   });
 });
+
+describe('key-log.sql', () => {
+  const KEY_LOG_SQL = readFileSync(new URL('../sql/key-log.sql', import.meta.url), 'utf8');
+  let name = '';
+
+  /** What psql does with the script, on a database of this file's own in place of `keylog`. */
+  async function apply(): Promise<void> {
+    const [server = '', inside = ''] = KEY_LOG_SQL.replaceAll(/\bkeylog\b/g, name).split(
+      `\\connect ${name}\n`,
+    );
+    const [before = '', after = ''] = server.split('\\gexec\n');
+    const ask = before.indexOf("select 'create database");
+    await asSuperuser(async (client) => {
+      await client.query(before.slice(0, ask));
+      const { rows } = await client.query<Record<string, string>>(before.slice(ask));
+      for (const statement of rows.flatMap((row) => Object.values(row))) {
+        await client.query(statement);
+      }
+      await client.query(after);
+    });
+    const client = await connect(urlFor(adminUrl, name));
+    await client.query(inside);
+    await client.end();
+  }
+  async function as<T>(role: LoginRole, body: (client: pg.Client) => Promise<T>): Promise<T> {
+    const client = await connect(urlFor(adminUrl, name, role));
+    try {
+      return await body(client);
+    } finally {
+      await client.end();
+    }
+  }
+
+  beforeAll(async () => {
+    name = `os_t_${stampOf(new Date())}_klog${randomBytes(3).toString('hex')}`;
+    await apply();
+    await apply();
+  });
+  afterAll(() =>
+    asSuperuser((client) =>
+      client.query(`drop database if exists ${client.escapeIdentifier(name)} with (force)`),
+    ),
+  );
+
+  it('lets the worker write, the api and the backup read, and nobody else in', async () => {
+    await as('app_worker', async (client) => {
+      await client.query('create table entries (n int)');
+      await client.query('insert into entries values (1)');
+      await client.query('grant select on entries to keylog_reader');
+    });
+    const COUNT = 'select count(*)::int as n from entries';
+    await as('app_api', async (client) => {
+      expect(await one(client, COUNT)).toEqual({ n: 1 });
+      // Not even after it puts its role down: nothing the api may be can write here.
+      for (const role of ['keylog_reader', 'app_owner', 'none']) {
+        await client.query(`set role ${role}`);
+        for (const write of ['insert into entries values (2)', 'create table other (n int)']) {
+          await expect(client.query(write)).rejects.toMatchObject({ code: INSUFFICIENT_PRIVILEGE });
+        }
+      }
+      await expect(client.query('set role keylog_writer')).rejects.toMatchObject({
+        code: INSUFFICIENT_PRIVILEGE,
+      });
+    });
+    await as('app_backup', async (client) => {
+      expect(await one(client, COUNT)).toEqual({ n: 1 });
+    });
+    await expect(as('app_admin', (client) => client.query('select 1'))).rejects.toMatchObject({
+      code: INSUFFICIENT_PRIVILEGE,
+    });
+  });
+
+  it('changes nothing about what the two are in the database of the application', async () => {
+    for (const role of ['app_api', 'app_worker'] as const) {
+      const who = await asRole(role, (client) =>
+        one<{ current: string }>(client, 'select current_user::text as current'),
+      );
+      expect(who.current).toBe('app_owner');
+    }
+  });
+});
