@@ -18,6 +18,8 @@ const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv|short term|unexpired
 
 const CA_ABBREV: readonly (readonly [RegExp, string])[] = [
   [/\bsmud\b/giu, 'sacramento municipal utility district'],
+  [/\bebmud\b/giu, 'east bay municipal utility district'],
+  [/\bac\s+transit\b/giu, 'alameda-contra costa transit district'],
   [/\bunif\.?\s+sch\.?\s+dist\.?\b/giu, 'unified school district'],
   [/\belem\.?\s+sch\.?\s+dist\.?\b/giu, 'elementary school district'],
   [/\bhigh\s+sch\.?\s+dist\.?\b/giu, 'high school district'],
@@ -379,9 +381,9 @@ function resolveCaCountySlug(
     );
   }
 
-  // Water / Irrigation / Sanitary Districts.
+  // Water / Irrigation / Sanitary Districts (supports both Division N and Ward N, e.g. Union Sanitary Ward 3).
   const water =
-    /^(?:(?<nameA>.+?) (?:county water|municipal water|irrigation|sanitary|water) district(?:,? (?:member,? )?(?:board of directors|director))?(?:,? (?:division|div\.?) (?:no\.? )?(?<divA>\d{1,2}))?|(?:member,? )?(?:board of directors|director)(?:,? (?:division|div\.?) (?:no\.? )?(?<divB>\d{1,2}))? - (?<nameB>.+?) (?:county water|municipal water|irrigation|sanitary|water) district)$/u.exec(
+    /^(?:(?<nameA>.+?) (?:county water|municipal water|irrigation|sanitary|water) district(?:,? (?:member,? )?(?:board of directors|director))?(?:,? (?<kindA>division|div\.?|ward) (?:no\.? )?(?<divA>\d{1,2}))?|(?:member,? )?(?:board of directors|director)(?:,? (?<kindB>division|div\.?|ward) (?:no\.? )?(?<divB>\d{1,2}))? - (?<nameB>.+?) (?:county water|municipal water|irrigation|sanitary|water) district)$/u.exec(
       text,
     );
   const waterName = water?.groups?.['nameA'] ?? water?.groups?.['nameB'];
@@ -395,13 +397,15 @@ function resolveCaCountySlug(
     );
     if (unit === null) return null;
     const div = water?.groups?.['divA'] ?? water?.groups?.['divB'];
+    const rawKind = (water?.groups?.['kindA'] ?? water?.groups?.['kindB'] ?? '').toLowerCase();
+    const prefix = rawKind === 'ward' ? 'ward' : 'division';
     if (div !== undefined && electionDate < '2022-01-01') return null;
     return matchOffice(
       parse,
       electionDate,
       unit.key,
       'water-district-board',
-      div === undefined ? null : `:division-${String(Number(div))}`,
+      div === undefined ? null : `:${prefix}-${String(Number(div))}`,
     );
   }
 

@@ -2113,3 +2113,185 @@ export function parseTnUnicoiLocalDirectoryPdf(
 
   return rows;
 }
+
+// ---------------------------------------------------------------------------
+// 18. TN Pickett County Officeholders PDF (`pickettelection.info/OfficeHolders.pdf`, undated)
+// ---------------------------------------------------------------------------
+
+/**
+ * Parses Pickett County Election Commission's undated `OfficeHolders.pdf` (30 local seats across
+ * county constitutional officers, county commissioners, school board, and Byrdstown officials).
+ * Strictly emits `asOf: null` because the official PDF prints no issue date, and strips any
+ * contact text before constructing `DirectoryRow` records.
+ */
+export function parseTnPickettLocalDirectoryPdf(
+  pages: readonly (readonly PdfLine[])[],
+  ctx: SouthParseContext,
+): readonly DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+
+  type PickettSection = 'county' | 'commission' | 'school' | 'byrdstown' | 'skip';
+  let section: PickettSection = 'county';
+
+  for (const page of pages) {
+    for (const line of page) {
+      const fullLine = stripZeroWidth(joinPdfItems(line));
+      if (fullLine === '') continue;
+      if (
+        TN_SKIP_SECTION_RE.test(fullLine) ||
+        /\b(?:federal|state\s+senator|state\s+representative|u\.?s\.?\s+senator|governor)\b/iu.test(
+          fullLine,
+        )
+      ) {
+        section = 'skip';
+        continue;
+      }
+      if (
+        /^pickett\s+county\s+(?:office\s*holders?|elected\s+officials?|officials?)\b/iu.test(
+          fullLine,
+        )
+      ) {
+        section = 'county';
+        continue;
+      }
+      if (/^(?:pickett\s+)?county\s+commission(?:ers?)?$/iu.test(fullLine)) {
+        section = 'commission';
+        continue;
+      }
+      if (/^(?:pickett\s+county\s+)?(?:school\s+board|board\s+of\s+education)$/iu.test(fullLine)) {
+        section = 'school';
+        continue;
+      }
+      if (/^(?:town\s+of\s+)?byrdstown\b/iu.test(fullLine) && !/[-–—:]/u.test(fullLine)) {
+        section = 'byrdstown';
+        continue;
+      }
+      if (section === 'skip') continue;
+
+      // Strip phone numbers (7- or 10-digit), emails, PO boxes, and street addresses before parsing name/office.
+      const scrubPickettContact = (value: string): string =>
+        value
+          .replace(/\S+@\S+/gu, ' ')
+          .replace(/(?:\(?\d{3}\)?[\s.-]?)?\b\d{3}[\s.-]\d{4}\b/gu, ' ')
+          .replace(/\bP\.?\s*O\.?\s*Box\b.*$/iu, ' ')
+          .replace(
+            /\b\d{1,5}\s+[A-Za-z0-9 .]+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Hwy|Highway)\b.*$/iu,
+            ' ',
+          )
+          .replace(/\s+/gu, ' ')
+          .trim();
+
+      const sanitized = scrubPickettContact(fullLine);
+      if (sanitized === '') continue;
+
+      // Support both two-column (`x < 250` office, `x >= 250` name) and delimiter (`Office - Name` / `Office: Name`) rows.
+      const leftCol = stripZeroWidth(joinPdfItems(line.filter((it) => it.x < 250)));
+      const rightCol = scrubPickettContact(
+        stripZeroWidth(joinPdfItems(line.filter((it) => it.x >= 250))),
+      );
+
+      let rawOffice = '';
+      let rawName = '';
+      if (leftCol !== '' && rightCol !== '' && !/^(?:office|position|title)$/iu.test(leftCol)) {
+        rawOffice = leftCol;
+        rawName = rightCol;
+      } else {
+        const delim = /^(.+?)\s*(?:[-–—:]|\t)\s*(.+)$/u.exec(sanitized);
+        if (delim?.[1] !== undefined && delim[2] !== undefined) {
+          rawOffice = delim[1].trim();
+          rawName = delim[2].trim();
+        }
+      }
+      if (rawOffice === '' || rawName === '') continue;
+
+      const holder = parseSouthPerson(rawName);
+      if (holder === null) continue;
+
+      if (section === 'byrdstown' || /\bbyrdstown\b/iu.test(rawOffice)) {
+        const isMayor = /\bmayor\b/iu.test(rawOffice) && !/\balderm/iu.test(rawOffice);
+        const isAlderman = /\balderm(?:an|en)\b/iu.test(rawOffice);
+        if (!isMayor && !isAlderman) continue;
+        pushCleanRow(rows, seen, ctx, {
+          unit: { state: 'TN', kind: 'city', name: 'Byrdstown', county: 'Pickett' },
+          officeTitle: isMayor ? 'Mayor' : 'Board of Aldermen',
+          bodyName: isMayor ? null : 'Board of Aldermen',
+          seat: null,
+          holder,
+          asOf: null,
+          sourceUrl: ctx.sourceUrl,
+          readOn: ctx.readOn,
+        });
+        continue;
+      }
+
+      if (
+        section === 'commission' &&
+        !/\b(?:mayor|sheriff|trustee|clerk|register|assessor|school|road|highway)\b/iu.test(
+          rawOffice,
+        )
+      ) {
+        const distMatch = /(?:district|dist\.?)\s*(\d{1,2})/iu.exec(rawOffice);
+        pushCleanRow(rows, seen, ctx, {
+          unit: { state: 'TN', kind: 'county', name: 'Pickett County', county: 'Pickett' },
+          officeTitle: 'County Commission',
+          bodyName: 'County Commission',
+          seat: distMatch?.[1] ? `District ${distMatch[1]}` : null,
+          holder,
+          asOf: null,
+          sourceUrl: ctx.sourceUrl,
+          readOn: ctx.readOn,
+        });
+        continue;
+      }
+
+      if (
+        section === 'school' &&
+        !/\b(?:mayor|sheriff|trustee|clerk|register|assessor|commission|road|highway)\b/iu.test(
+          rawOffice,
+        )
+      ) {
+        const distMatch = /(?:district|dist\.?|zone)\s*(\d{1,2})/iu.exec(rawOffice);
+        pushCleanRow(rows, seen, ctx, {
+          unit: {
+            state: 'TN',
+            kind: 'school_district',
+            name: tnSchoolName('Pickett'),
+            county: 'Pickett',
+          },
+          officeTitle: 'Board of Education',
+          bodyName: 'Board of Education',
+          seat: distMatch?.[1] ? `District ${distMatch[1]}` : null,
+          holder,
+          asOf: null,
+          sourceUrl: ctx.sourceUrl,
+          readOn: ctx.readOn,
+        });
+        continue;
+      }
+
+      const norm = normalizeTnCountyOffice(rawOffice);
+      if (norm === null) continue;
+      pushCleanRow(rows, seen, ctx, {
+        unit:
+          norm.kind === 'school_district'
+            ? {
+                state: 'TN',
+                kind: 'school_district',
+                name: tnSchoolName('Pickett'),
+                county: 'Pickett',
+              }
+            : { state: 'TN', kind: 'county', name: 'Pickett County', county: 'Pickett' },
+        officeTitle: norm.title,
+        bodyName: norm.bodyName,
+        seat: norm.seat,
+        holder,
+        asOf: null,
+        sourceUrl: ctx.sourceUrl,
+        readOn: ctx.readOn,
+      });
+    }
+  }
+
+  return rows;
+}

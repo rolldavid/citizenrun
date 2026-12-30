@@ -548,6 +548,7 @@ export const SOURCE_IDS = [
   'tn-scott-school-board',
   'tn-van-buren-local-directory',
   'tn-unicoi-local-directory',
+  'tn-pickett-local-directory',
   'or-clatsop-local-directory',
   'or-hood-river-local-directory',
   'id-bingham-local-directory',

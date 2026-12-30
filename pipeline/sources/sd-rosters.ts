@@ -1944,16 +1944,60 @@ const TX_ALIAS_INDEX: ReadonlyMap<string, readonly TxDistrictNameAlias[]> = (() 
 const EMERGENCY_KIND_RE = /\b(?:emergency\s+services?\s+dist(?:r?ict)?|esd)\b/iu;
 const UTILITY_OR_WATER_KIND_RE =
   /\b(?:municipal\s+utility|water\s+control|fresh\s+water|special\s+utility|utility\s+district|drainage\s+district|levee\s+improvement|groundwater|mud|wcid|fwsd|sud)\b/iu;
+const MULTI_COUNTY_ESD_PREFIX_RE =
+  /^\s*([a-z][a-z' ]{1,25}?)\s*(?:-|\/|\band\b|&)\s*([a-z][a-z' ]{1,25}?)\s+count(?:y|ies)\s+(?:emergency\s+services?\s+dist(?:r?ict)?|esd)\b/iu;
+const SINGLE_COUNTY_ESD_PREFIX_RE =
+  /^\s*([a-z][a-z' ]{1,25}?)\s+county\s+(?:emergency\s+services?\s+dist(?:r?ict)?|esd)\b/iu;
+
+function extractMultiCountyEsdPair(name: string): readonly [string, string] | null {
+  const m = MULTI_COUNTY_ESD_PREFIX_RE.exec(name.replace(/\s+/gu, ' ').trim());
+  if (m?.[1] === undefined || m[2] === undefined) return null;
+  const a = m[1].trim().toLowerCase();
+  const b = m[2].trim().toLowerCase();
+  if (a === '' || b === '' || a === b) return null;
+  return [a, b].sort() as [string, string];
+}
+
+function extractSingleCountyEsdName(name: string): string | null {
+  if (MULTI_COUNTY_ESD_PREFIX_RE.test(name)) return null;
+  const m = SINGLE_COUNTY_ESD_PREFIX_RE.exec(name.replace(/\s+/gu, ' ').trim());
+  return m?.[1] !== undefined ? m[1].trim().toLowerCase() : null;
+}
+
+/**
+ * Prevents a multi-county Emergency Services District (such as `Bastrop-Travis Counties ESD 1`)
+ * from ever matching or merging with a single-county Emergency Services District that shares a
+ * primary county and district number (such as `Bastrop County ESD 1`), and prevents two distinct
+ * multi-county ESDs with different county pairs from colliding.
+ */
+export function hasMultiCountyEsdNameConflict(leftName: string, rightName: string): boolean {
+  const leftMulti = extractMultiCountyEsdPair(leftName);
+  const rightMulti = extractMultiCountyEsdPair(rightName);
+  const leftSingle = extractSingleCountyEsdName(leftName);
+  const rightSingle = extractSingleCountyEsdName(rightName);
+  if (leftMulti !== null && rightSingle !== null) return true;
+  if (rightMulti !== null && leftSingle !== null) return true;
+  if (
+    leftMulti !== null &&
+    rightMulti !== null &&
+    (leftMulti[0] !== rightMulti[0] || leftMulti[1] !== rightMulti[1])
+  ) {
+    return true;
+  }
+  return false;
+}
 
 /**
  * Prevents matching a utility/water district with an emergency services district of the same
- * number (e.g. "Fort Bend MUD 5" vs "Fort Bend ESD 5").
+ * number (e.g. "Fort Bend MUD 5" vs "Fort Bend ESD 5"), and prevents multi-county ESDs (e.g.
+ * "Bastrop-Travis Counties ESD 1") from merging with single-county ESDs ("Bastrop County ESD 1").
  */
 export function hasDistrictKindConflict(
   districtName: string,
   districtKind: string | null,
   unitName: string,
 ): boolean {
+  if (hasMultiCountyEsdNameConflict(districtName, unitName)) return true;
   const left = `${districtName} ${districtKind ?? ''}`;
   const leftIsEsd = EMERGENCY_KIND_RE.test(left);
   const rightIsEsd = EMERGENCY_KIND_RE.test(unitName);
@@ -2257,11 +2301,13 @@ function placeDistricts(
       if (compatible) {
         for (let i = 0; i < claimingDistricts.length && compatible; i += 1) {
           for (let j = i + 1; j < claimingDistricts.length; j += 1) {
+            const left = claimingDistricts[i];
+            const right = claimingDistricts[j];
             if (
-              !countiesAreCompatible(
-                claimingDistricts[i]?.county_geoids ?? null,
-                claimingDistricts[j]?.county_geoids ?? null,
-              )
+              (left !== undefined &&
+                right !== undefined &&
+                hasMultiCountyEsdNameConflict(left.name, right.name)) ||
+              !countiesAreCompatible(left?.county_geoids ?? null, right?.county_geoids ?? null)
             ) {
               compatible = false;
               break;
