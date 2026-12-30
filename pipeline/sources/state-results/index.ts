@@ -116,6 +116,7 @@ import { SOURCE as neCanvassBookResults } from './ne-canvass-book.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { neCountyResults } from './ne-county-results.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
+import { njGloucesterCiveraResults } from './civera-archives.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { njCountyPdfResults } from './nj-county-pdfs.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
@@ -244,7 +245,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults, neCanvassBookResults, neCountyResults],
   NH: [nhSosResults],
-  NJ: [njDosResults, njCountyPdfResults],
+  NJ: [njDosResults, njCountyPdfResults, njGloucesterCiveraResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [

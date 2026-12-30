@@ -42,7 +42,7 @@ export function deriveLaElectionFromTermEnd(
   return derived;
 }
 
-/** Keyed by `${unitKey}|${officeTypeId}` (`mayor` or `city-council`). */
+/** Keyed by `${unitKey}|${officeTypeId}` (`mayor`, `city-council`, or `city-officer`). */
 export const LA_MUNICIPAL_REGISTER_CYCLES: ReadonlyMap<string, LaMunicipalElection> = new Map([
   ['census:105729|city-council', { year: 2030, season: 'spring' }],
   ['census:105729|mayor', { year: 2030, season: 'spring' }],
@@ -74,6 +74,7 @@ export const LA_MUNICIPAL_REGISTER_CYCLES: ReadonlyMap<string, LaMunicipalElecti
   ['census:105779|mayor', { year: 2028, season: 'spring' }],
   ['census:105780|mayor', { year: 2029, season: 'spring' }],
   ['census:105788|city-council', { year: 2030, season: 'spring' }],
+  ['census:105788|city-officer', { year: 2030, season: 'spring' }],
   ['census:105788|mayor', { year: 2030, season: 'spring' }],
   ['census:105796|city-council', { year: 2030, season: 'spring' }],
   ['census:105796|mayor', { year: 2030, season: 'spring' }],
@@ -325,7 +326,9 @@ export const LA_MUNICIPAL_REGISTER_CYCLES: ReadonlyMap<string, LaMunicipalElecti
   ['census:212022|mayor', { year: 2028, season: 'fall' }],
   ['census:213175|mayor', { year: 2028, season: 'fall' }],
   ['census:217916|mayor', { year: 2027, season: 'spring' }],
+  ['census:222209|city-officer', { year: 2030, season: 'fall' }],
   ['census:252760|city-council', { year: 2029, season: 'spring' }],
+  ['census:252760|city-officer', { year: 2029, season: 'spring' }],
   ['census:252760|mayor', { year: 2029, season: 'spring' }],
 ]);
 

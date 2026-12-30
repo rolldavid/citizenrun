@@ -1428,6 +1428,16 @@
   strip_words: [county]
   district_from: none
   title: 'Commissioner'
+- state: MA
+  source: medsl
+  office_pattern: '^(?:REPRESENTATIVE )?TOWN MEETING(?: MEMBERS?)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: district
+  title: 'Representative Town Meeting'
+  match_title: true
 
 # --- MD (MEDSL: the place column holds the county; the office string names a city) ---
 - state: MD

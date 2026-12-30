@@ -59,6 +59,7 @@ export const NJ_FIRE_DISTRICTS: DirectorySource = {
   ],
   form: 'pdf',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://www.nj.gov/nj/legal.html',

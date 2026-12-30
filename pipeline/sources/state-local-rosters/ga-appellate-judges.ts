@@ -134,28 +134,41 @@ export async function readGaAppellateJudges(ctx: RunContext): Promise<DirectoryR
   });
   if (scFile.kind !== 'ok') return readFailure(directory, scFile);
 
+  const scParsed = parseGaSupremeHtml(new TextDecoder('utf-8').decode(scFile.bytes), {
+    sourceUrl: scFile.finalUrl,
+    readOn: ctx.today,
+  });
+  if (scParsed === null || scParsed.rows.length > 9) {
+    return { kind: 'format', directory, url: GA_SUPREME_URL };
+  }
+
   const coaFile = await fetchBody(ctx, GA_APPEALS_URL, {
     class: 'adapter',
     maxBytes: MAX_BYTES,
     state: 'GA',
   });
-  if (coaFile.kind !== 'ok') return readFailure(directory, coaFile);
+  if (coaFile.kind !== 'ok') {
+    // When the Court of Appeals host refuses or fails, return the fresh Supreme Court justices
+    // so stage 9 refreshes those nine rows while keeping the previously stored fifteen appeals rows.
+    const clean = cleanRows(scParsed.rows);
+    const isRefused = coaFile.kind === 'refused';
+    return {
+      kind: 'ok',
+      directory,
+      rows: clean.rows,
+      counts: countsOf(clean.rows, 1, clean.droppedContact, scParsed.unread.length),
+      refused: isRefused ? [GA_APPEALS_URL] : [],
+      failed: isRefused ? [] : [GA_APPEALS_URL],
+      unreadLines: [...scParsed.unread],
+    };
+  }
 
-  const scParsed = parseGaSupremeHtml(new TextDecoder('utf-8').decode(scFile.bytes), {
-    sourceUrl: scFile.finalUrl,
-    readOn: ctx.today,
-  });
   const coaParsed = parseGaAppealsHtml(new TextDecoder('utf-8').decode(coaFile.bytes), {
     sourceUrl: coaFile.finalUrl,
     readOn: ctx.today,
   });
-  if (
-    scParsed === null ||
-    coaParsed === null ||
-    scParsed.rows.length > 9 ||
-    coaParsed.rows.length > 15
-  ) {
-    return { kind: 'format', directory, url: GA_SUPREME_URL };
+  if (coaParsed === null || coaParsed.rows.length > 15) {
+    return { kind: 'format', directory, url: GA_APPEALS_URL };
   }
 
   const allRows = [...scParsed.rows, ...coaParsed.rows];

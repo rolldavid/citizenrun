@@ -258,7 +258,15 @@ describe('North Dakota municipal fragment', () => {
       ],
       ['township-clerk', null],
       ['township-treasurer', null],
-      ['township-assessor', null],
+      [
+        'township-assessor',
+        {
+          name_pattern: null,
+          population_min: null,
+          population_max: null,
+          unit_keys: [],
+        },
+      ],
     ]);
     for (const key of [FARGO, BISMARCK, MINOT, MAPLETON, MENOKEN_TOWNSHIP]) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
@@ -283,7 +291,6 @@ describe('North Dakota municipal fragment', () => {
       ['Mapleton city Mayor', 'mayor', 1, false],
     ]);
     expect(unitOffices(MENOKEN_TOWNSHIP)).toEqual([
-      ['Menoken township Assessor', 'township-officer', 1, false],
       ['Menoken township Board of Supervisors', 'township-board', 3, false],
       ['Menoken township Clerk', 'township-officer', 1, false],
       ['Menoken township Treasurer', 'township-officer', 1, false],
@@ -351,15 +358,51 @@ describe('North Dakota municipal fragment', () => {
   });
 
   it('township officers are elected at the annual meeting in March with no papers filed', () => {
-    // N.D.C.C. 58-04-01 & 58-05-04: supervisors annually in March; clerk & treasurer even-year March; assessor undated.
+    // N.D.C.C. 58-04-01 & 58-05-04: supervisors annually in March; clerk & treasurer even-year March;
+    // township-assessor is hidden by default until a county list names a township's own assessor.
     expect(
       electionDates(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').length,
     ).toBeGreaterThan(0);
     expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Clerk').length).toBeGreaterThan(0);
     expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Treasurer').length).toBeGreaterThan(0);
-    expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([]);
+    expect(
+      officesOf(run, MENOKEN_TOWNSHIP).filter((o) => o.title === 'Menoken township Assessor'),
+    ).toEqual([]);
     const supervisors = officeByTitle(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors');
     expect([supervisors.seats, supervisors.body_size, supervisors.partisan]).toEqual([3, 3, false]);
+  });
+
+  it('brings township-assessor back only for a township explicitly listed in applies_to.unit_keys', async () => {
+    const withOwnAssessor = fragmentText.replace(
+      '          unit_keys: []',
+      `          unit_keys:\n            - ${MENOKEN_TOWNSHIP}`,
+    );
+    const customDir = await mkdtemp(join(tmpdir(), 'nd-assessor-optin-'));
+    try {
+      const customFragPath = join(customDir, 'municipal.yaml');
+      await writeFile(customFragPath, withOwnAssessor);
+      const customWhole = await fragmentTemplateForTest(customFragPath);
+      const customTemplatePath = join(customDir, 'nd.yaml');
+      await writeFile(customTemplatePath, customWhole.text);
+      const customRun = await runPilotExpansion({
+        templatePath: customTemplatePath,
+        rules: withStubbedIds(customWhole.template),
+        units: await loadPilotUnits(FIXTURE),
+        today: TODAY,
+        now: NOW,
+      });
+      const titles = officesOf(customRun, MENOKEN_TOWNSHIP)
+        .map((o) => o.title)
+        .sort();
+      expect(titles).toEqual([
+        'Menoken township Assessor',
+        'Menoken township Board of Supervisors',
+        'Menoken township Clerk',
+        'Menoken township Treasurer',
+      ]);
+    } finally {
+      await rm(customDir, { recursive: true, force: true });
+    }
   });
 
   it('a city filer petitions by four p.m. of the sixty-fourth day before the election', () => {
@@ -568,7 +611,6 @@ describe('North Dakota statute pass, municipal', () => {
       [MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors', 'township-supervisors'],
       [MENOKEN_TOWNSHIP, 'Menoken township Clerk', 'township-clerk'],
       [MENOKEN_TOWNSHIP, 'Menoken township Treasurer', 'township-treasurer'],
-      [MENOKEN_TOWNSHIP, 'Menoken township Assessor', 'township-assessor'],
     ];
     for (const [unit, title, key] of cases) {
       expect(powerRows(unit, title), title).toEqual(entryRows(key));
@@ -605,7 +647,7 @@ describe('North Dakota statute pass, municipal', () => {
       'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.',
       `${CENCODE}t40c57-1.pdf`,
     ]);
-    expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
+    expect(entryRows('township-assessor')).toEqual([
       [
         'property-assessment',
         3,
@@ -675,7 +717,7 @@ describe('North Dakota statute pass, municipal', () => {
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {
-    for (const key of ['township-clerk', 'township-treasurer', 'township-assessor']) {
+    for (const key of ['township-clerk', 'township-treasurer']) {
       const e = entry(key);
       expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
         'township-officer',
@@ -684,15 +726,26 @@ describe('North Dakota statute pass, municipal', () => {
         null,
       ]);
     }
-    // 58-05-02: one clerk, one assessor (unless the meeting made the office appointive) and one
-    // treasurer; the supervisors are the board.
+    const assessorEntry = entry('township-assessor');
+    expect([
+      assessorEntry.office_type,
+      assessorEntry.schedule,
+      assessorEntry.track_set,
+      assessorEntry.applies_to,
+    ]).toEqual([
+      'township-officer',
+      ND_MUNI_TOWNSHIP_MEETING,
+      ND_MUNI_MEETING,
+      { name_pattern: null, population_min: null, population_max: null, unit_keys: [] },
+    ]);
+    // 58-05-02: one clerk and one treasurer by default; township-assessor is hidden by default
+    // because most townships appoint or contract assessment to the county.
     expect(
       officesOf(merged, MENOKEN_TOWNSHIP)
         .filter((o) => o.office_type_id === 'township-officer')
         .map((o) => [o.title, o.seats, o.placeholder])
         .sort(byTitle),
     ).toEqual([
-      ['Menoken township Assessor', 1, false],
       ['Menoken township Clerk', 1, false],
       ['Menoken township Treasurer', 1, false],
     ]);
@@ -707,7 +760,7 @@ describe('North Dakota statute pass, municipal', () => {
       citation: 'N.D.C.C. § 58-09-02',
     });
     expect(entry('township-assessor').pay_range).toBeNull();
-    for (const title of ['Clerk', 'Treasurer', 'Assessor', 'Board of Supervisors']) {
+    for (const title of ['Clerk', 'Treasurer', 'Board of Supervisors']) {
       const o = mergedOffice(MENOKEN_TOWNSHIP, `Menoken township ${title}`);
       expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
     }

@@ -3249,6 +3249,22 @@
       "state": "TX",
       "status": "law",
       "notes": "Texas May 1, 2027 uniform election filing window opens January 13, 2027 for Panhandle Groundwater Conservation District (Tex. Elec. Code secs. 143.007 and 144.005)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/nj-bergen-ballots.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Bergen County NJ sample ballots."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/nj-salem-party.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Salem County NJ party committee list."
     }
   ]
 }

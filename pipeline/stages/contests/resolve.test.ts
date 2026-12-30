@@ -672,12 +672,102 @@ describe('inventoryOfficeSlug', () => {
     ).toBe('zz-at-large');
   });
 
-  it('a placeholder is never the office', () => {
-    const placeholder = office({
+  it('matches a placeholder-marked board only when its size is known and voters elect it', () => {
+    const electedKnownSize = office({
       slug: 'zz-fixtureville',
       identity: 'census:900010|placeholder|tiger:place:9900010',
+      placeholder: false,
+      seat_count_known: true,
+      chosen_by: 'elected',
     });
-    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [placeholder])).toBeNull();
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [electedKnownSize])).toBe(
+      'zz-fixtureville',
+    );
+    // When only the whole board exists, At Large, Ward 1, and 001 all resolve to the board.
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|at-large', [electedKnownSize])).toBe(
+      'zz-fixtureville',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|ward-1', [electedKnownSize])).toBe(
+      'zz-fixtureville',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|001', [electedKnownSize])).toBe(
+      'zz-fixtureville',
+    );
+    // Once a per-seat office exists on the board, numbered contests do not fall back to the whole board.
+    const ward2 = office({
+      slug: 'zz-fixtureville-ward-2',
+      identity: 'census:900010|council|parent_fallback:census:900010:ward-2',
+      district_key: 'parent_fallback:census:900010:ward-2',
+    });
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|ward-1', [electedKnownSize, ward2]),
+    ).toBeNull();
+
+    const electedInPartKnownSize = office({
+      slug: 'zz-fixtureville-part',
+      identity: 'census:900010|placeholder|tiger:place:9900010',
+      placeholder: false,
+      seat_count_known: true,
+      chosen_by: 'elected_in_part',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [electedInPartKnownSize])).toBe(
+      'zz-fixtureville-part',
+    );
+
+    // Still-placeholder or unknown-size boards are always refused even when marked elected.
+    for (const unsized of [
+      office({
+        slug: 'zz-fixtureville-placeholder-true',
+        identity: 'census:900010|placeholder|tiger:place:9900010',
+        placeholder: true,
+        seat_count_known: false,
+        chosen_by: 'elected',
+      }),
+      office({
+        slug: 'zz-fixtureville-placeholder-only',
+        identity: 'census:900010|placeholder|tiger:place:9900010',
+        placeholder: true,
+        chosen_by: 'elected',
+      }),
+      office({
+        slug: 'zz-fixtureville-unsized',
+        identity: 'census:900010|placeholder|tiger:place:9900010',
+        placeholder: false,
+        seat_count_known: false,
+        chosen_by: 'elected',
+      }),
+      office({
+        slug: 'zz-fixtureville-no-meta',
+        identity: 'census:900010|placeholder|tiger:place:9900010',
+      }),
+    ]) {
+      expect(
+        inventoryOfficeSlug('ZZ|census:900010|city-council|all', [unsized]),
+        unsized.slug,
+      ).toBeNull();
+    }
+
+    // Appointed, non-elected, or unknown-selection boards must never take an election winner.
+    for (const chosen_by of [
+      'appointed',
+      'not_elected',
+      'landowners',
+      'unknown',
+      null,
+      undefined,
+    ]) {
+      const nonElected = office({
+        slug: 'zz-fixtureville-appointed',
+        identity: 'census:900010|placeholder|tiger:place:9900010',
+        placeholder: false,
+        seat_count_known: true,
+        ...(chosen_by !== undefined ? { chosen_by } : {}),
+      });
+      expect(
+        inventoryOfficeSlug('ZZ|census:900010|city-council|all', [nonElected]),
+        String(chosen_by),
+      ).toBeNull();
+    }
   });
 });
 

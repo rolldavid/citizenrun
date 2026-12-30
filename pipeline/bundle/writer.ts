@@ -163,6 +163,7 @@ import {
   applyDeadlineNotices,
   applyPlausibility,
   applyPrecinctRamp,
+  countOneKnownSeatMultiHolderOffices,
   deriveFitsDayJob,
   emitBundleDirectoryFunnelLogs,
   freshenRows,
@@ -2530,6 +2531,15 @@ export async function runBundle(
       }
     }
   }
+  const oneKnownSeatMultiHolders = countOneKnownSeatMultiHolderOffices(
+    rows.offices,
+    rows.officeholders,
+  );
+  ctx.log.info('bundle.one_known_seat_multi_holders', {
+    nonPlaceholder: oneKnownSeatMultiHolders.nonPlaceholder,
+    placeholder: oneKnownSeatMultiHolders.placeholder,
+    total: oneKnownSeatMultiHolders.total,
+  });
   const published = {
     status: 'published' as const,
     fullVersion: opts.kind === 'full' ? fullVersion : null,
@@ -2541,6 +2551,7 @@ export async function runBundle(
     fileRows,
     assets: bundleAssets.length,
     formAssets: forms.found.length,
+    oneKnownSeatMultiHolders: oneKnownSeatMultiHolders.nonPlaceholder,
     dryRun: opts.dryRun,
   });
   // The promotion artifact, after everything is published: a failure here fails the run, and the

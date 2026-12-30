@@ -38,6 +38,7 @@ export const VT_TOWN_MEETINGS: DirectorySource = {
   hosts: ['static.electionresults.vermont.gov'],
   form: 'json',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://www.vermont.gov/policies',

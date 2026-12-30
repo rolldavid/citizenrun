@@ -138,6 +138,7 @@ export type ResultsSourceId =
   | 'nd-enr-results'
   | 'nh-sos-results'
   | 'nj-dos-results'
+  | 'nj-gloucester-civera'
   | 'nm-sos-results'
   | 'nv-sos-results'
   | 'nv-clark-results'

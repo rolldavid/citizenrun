@@ -1231,10 +1231,33 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         if (ref.office_type_id !== 'mayor') continue;
         mayorUnitByOfficeKey.set(ref.slug, ref.jurisdiction_key);
       }
+      const confirmedElectedOffices = new Set<string>();
+      const refBySlug = new Map(chartered.output.officeRefs.map((ref) => [ref.slug, ref]));
+      const noteConfirmedOfficeKey = (officeKey: string): void => {
+        confirmedElectedOffices.add(officeKey);
+        const ref = refBySlug.get(officeKey);
+        if (ref !== undefined) {
+          confirmedElectedOffices.add(`${ref.jurisdiction_key}|${ref.office_type_id}`);
+          if (ref.template_key !== null) {
+            confirmedElectedOffices.add(
+              `${ref.jurisdiction_key}|${ref.office_type_id}|${ref.template_key}`,
+            );
+          }
+        }
+      };
       for (const result of stateResults ?? []) {
+        noteConfirmedOfficeKey(result.office_key);
         const unitKey = mayorUnitByOfficeKey.get(result.office_key);
         if (unitKey !== undefined) {
           electedMayorUnits.add(unitKey);
+        }
+      }
+      for (const election of chartered.output.elections) {
+        if (
+          election.election_date >= '2027-01-01' &&
+          (election.kind === 'special' || election.source_key.startsWith('special:'))
+        ) {
+          noteConfirmedOfficeKey(election.office_key);
         }
       }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
@@ -1246,6 +1269,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         checkedAt: ctx.now.toISOString(),
         today: ctx.today,
         electedMayorUnits,
+        confirmedElectedOffices,
       });
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 && boardSized.planned === 0 && boardSized.removed === 0

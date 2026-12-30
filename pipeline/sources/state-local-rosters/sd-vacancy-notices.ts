@@ -52,6 +52,7 @@ export const SD_VACANCY_NOTICES: DirectorySource = {
   hosts: ['sdpublicnotices.com'],
   form: 'html',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://sdpublicnotices.com/robots.txt',

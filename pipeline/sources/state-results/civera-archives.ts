@@ -1293,9 +1293,16 @@ export function parseCiveraV1Html(
  * Wraps any verified public county/city ElectionStats archive (v1 or v2) as a `StateResultsSource`.
  * Refuses to construct a source for any staging host (`*.elstats2.civera.com`).
  */
-export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateResultsSource {
+export function createCiveraArchiveSource(
+  archive: CiveraArchiveConfig,
+  options?: {
+    readonly sourceId?: ResultsSourceId | undefined;
+    readonly countyScoped?: boolean | undefined;
+  },
+): StateResultsSource {
   assertPublicCiveraHost(archive.host, archive.tenant);
-  const sourceId = `${archive.state.toLowerCase()}-county-results` as ResultsSourceId;
+  const sourceId =
+    options?.sourceId ?? (`${archive.state.toLowerCase()}-county-results` as ResultsSourceId);
   const historyFrom = archive.historyFrom ?? DEFAULT_HISTORY_FROM;
 
   if (archive.version === 'v2') {
@@ -1309,6 +1316,7 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
       // Spread archive backfill calls to 1 past date per run so ElectionStats hosts do not 429.
       backfillListedDates: true,
       backfillLimit: 1,
+      ...(options?.countyScoped === true ? { countyScoped: true } : {}),
       parserVersion: 1,
 
       async listDates(ctx: RunContext): Promise<readonly string[] | null> {
@@ -1390,3 +1398,21 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
 
   return source;
 }
+
+/** Verified Gloucester County, NJ ElectionStats v2 archive configuration. */
+export const GLOUCESTER_NJ_ARCHIVE: CiveraArchiveConfig = (() => {
+  const found = CIVERA_PUBLIC_ARCHIVES.find((a) => a.tenant === 'gloucesternj');
+  if (found === undefined) {
+    throw new Error('gloucesternj missing from CIVERA_PUBLIC_ARCHIVES');
+  }
+  return found;
+})();
+
+/** Gloucester County, NJ ElectionStats CSV results source (county committees and local contests). */
+export const njGloucesterCiveraResults: StateResultsSource = createCiveraArchiveSource(
+  GLOUCESTER_NJ_ARCHIVE,
+  {
+    sourceId: 'nj-gloucester-civera',
+    countyScoped: true,
+  },
+);

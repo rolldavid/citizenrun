@@ -558,6 +558,7 @@ describe('runStateResults', () => {
       'nh-sos-results',
       'nj-county-results',
       'nj-dos-results',
+      'nj-gloucester-civera',
       'nm-sos-results',
       'nv-clark-results',
       'nv-sos-results',
