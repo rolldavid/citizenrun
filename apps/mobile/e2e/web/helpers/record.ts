@@ -340,6 +340,13 @@ export function setSampleVotes(value: 'on' | 'off'): { id: string; slug: string 
     .parse(stateScript(['sample-votes', value]));
 }
 
+/** Made-up money of a made-up person, for a seed that holds none; `off` closes the money again. */
+export function setSampleMoney(value: 'on' | 'off'): { id: string; slug: string } {
+  return z
+    .object({ id: z.uuid(), slug: z.string().min(1) })
+    .parse(stateScript(['sample-money', value]));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Picks.
 
