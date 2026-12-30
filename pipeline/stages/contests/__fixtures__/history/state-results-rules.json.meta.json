@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "bdca72153ddedb8e61885a0f7c95508080cedbfd52cf7867565b9cfe03b23fb6",
+  "sha256": "122db48a6c73555e309ba1d3edfe38a839d639046202f929aee171602fa83104",
   "contentType": "application/json",
   "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
