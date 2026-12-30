@@ -404,6 +404,7 @@
   "coldLoad": {
     "note": "Everything a cold load of the page downloads, in gzipped bytes: the measured page and one percent. This is a second watch beside the limits above. It raises none of them, and a ceiling only goes down.",
     "ceilings": {
+      "index": 540537,
       "(tabs)/explore?view|office": 1229051,
       "(tabs)/explore": 788325,
       "office/[slug]/index": 735818,
