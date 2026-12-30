@@ -41,10 +41,15 @@ import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import {
-  loadDiscoveredCountyDirectories,
-  loadDiscoveredMeetingPortals,
+  isOfficialDiscoveredEntry,
+  loadAllDiscoveredRegistries,
+  routeDiscoveredRegistriesForState,
 } from '../lib/exa-discovered.ts';
-import type { DiscoveredCountyDirectory, DiscoveredMeetingPortal } from '../lib/exa-discovered.ts';
+import type {
+  AllDiscoveredRegistries,
+  DiscoveredCountyDirectory,
+  DiscoveredMeetingPortal,
+} from '../lib/exa-discovered.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -244,6 +249,7 @@ export type ListingFacts = {
   readonly school?: SchoolSite;
   readonly city?: string | null;
   readonly county?: string | null;
+  readonly county_geoid?: string | null;
   readonly zip?: string | null;
 };
 
@@ -1525,6 +1531,8 @@ export type BodiesRegisters = {
   readonly discoveredPortals?: readonly DiscoveredMeetingPortal[];
   /** Live-verified county directories from `data/discovered/exa-county-directories.json`. */
   readonly discoveredCountyDirectories?: readonly DiscoveredCountyDirectory[];
+  /** All 7 live-verified discovered registries from `data/discovered/exa-*.json`. */
+  readonly discoveredRegistries?: AllDiscoveredRegistries;
 };
 
 function isLinkOnly(entry: SourceEntry): boolean {
@@ -1532,7 +1540,7 @@ function isLinkOnly(entry: SourceEntry): boolean {
 }
 
 /**
- * Returns crawlable discovered meeting portal URLs matching a state code.
+ * Returns crawlable official discovered meeting portal URLs matching a state code.
  * CivicClerk portals are metadata-only (`crawlable: false`) and are never returned as crawl targets.
  */
 export function discoveredCrawlablePortalsForState(
@@ -1540,18 +1548,19 @@ export function discoveredCrawlablePortalsForState(
   portals: readonly DiscoveredMeetingPortal[],
 ): readonly DiscoveredMeetingPortal[] {
   const code = state.toUpperCase();
-  return portals.filter((portal) => portal.crawlable && portal.state === code);
+  return portals.filter(
+    (portal) => portal.crawlable && portal.state === code && isOfficialDiscoveredEntry(portal),
+  );
 }
 
 /** The registers from `data/`. */
 export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
-  const sources = await loadSources();
-  const registries = await loadCrawlRegistries();
-  const verified = await loadGoverningBodies();
-  const legistar = await loadLegistarDiscovery();
-  const [discoveredPortals, discoveredCountyDirectories] = await Promise.all([
-    loadDiscoveredMeetingPortals(),
-    loadDiscoveredCountyDirectories(),
+  const [sources, registries, verified, legistar, discoveredRegistries] = await Promise.all([
+    loadSources(),
+    loadCrawlRegistries(),
+    loadGoverningBodies(),
+    loadLegistarDiscovery(),
+    loadAllDiscoveredRegistries(),
   ]);
   return {
     termsDecisions: new Map(registries.termsDecisions.map((row) => [row.host, row.decision])),
@@ -1560,8 +1569,9 @@ export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
     ),
     verifiedUnits: new Set(verified.map((entry) => entry.unit_key)),
     legistarClients: legistar.clients,
-    discoveredPortals,
-    discoveredCountyDirectories,
+    discoveredPortals: discoveredRegistries.meetingPortals,
+    discoveredCountyDirectories: discoveredRegistries.countyDirectories,
+    discoveredRegistries,
   };
 }
 
@@ -2930,6 +2940,7 @@ export async function stateListing(
         school_level_description: row.school_level_description,
         city: row.city,
         county: row.county_area_name,
+        county_geoid: row.fips_county !== null ? `${row.fips_state}${row.fips_county}` : null,
         zip: row.zip,
       });
     }
@@ -3094,10 +3105,58 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       const fromHeldDiscoveries = (options.heldDiscoveries ?? heldDiscoveryCandidatesForState)(
         state,
       );
-      const extra = mergeExtraCandidates(
+      let extra = mergeExtraCandidates(
         mergeExtraCandidates(fromExtra, fromSiteTables),
         fromHeldDiscoveries,
       );
+      const discovered = registers.discoveredRegistries;
+      if (discovered !== undefined) {
+        const countyUnitByGeoid = new Map<string, string>();
+        for (const unit of jurisdictions) {
+          if (unit.state !== state || unit.kind !== 'county') continue;
+          if (!unit.source_key.startsWith('census:')) continue;
+          const geoid = listing.get(unit.source_key.slice('census:'.length))?.county_geoid ?? null;
+          if (geoid !== null && !countyUnitByGeoid.has(geoid)) {
+            countyUnitByGeoid.set(geoid, unit.source_key);
+          }
+        }
+        const routed = routeDiscoveredRegistriesForState(state, discovered, {
+          countyUnitByGeoid,
+          excludedHosts: registers.excludedHosts,
+        });
+        const crawlablePortalsAll = discoveredCrawlablePortalsForState(
+          state,
+          registers.discoveredPortals ?? discovered.meetingPortals,
+        );
+        extra = mergeExtraCandidates(extra, routed.bodyCandidatesByUnit);
+        const blockedByReason = new Map<string, number>();
+        for (const item of routed.blockedUnitKeys) {
+          blockedByReason.set(item.reason, (blockedByReason.get(item.reason) ?? 0) + 1);
+        }
+        ctx.log.info('bodies.discovered_registries', {
+          state,
+          body_candidate_units: routed.bodyCandidatesByUnit.size,
+          county_directories: routed.countyDirectories.length,
+          election_notices: routed.electionNotices.length,
+          unverified_cancellation_leads: routed.unverifiedCancellationLeads.length,
+          minutes_and_votes: routed.minutesAndVotes.length,
+          compensation_schedules: routed.compensationSchedules.length,
+          ballot_measures: routed.ballotMeasures.length,
+          campaign_finance: routed.campaignFinance.length,
+          how_to_run: routed.howToRun.length,
+          party_precincts: routed.partyPrecincts.length,
+          crawlable_portals: routed.crawlablePortals.length,
+          crawlable_portals_total: crawlablePortalsAll.length,
+          vendor_mirrors: routed.vendorMirrors.length,
+          metadata_only_portals: routed.metadataOnlyPortals.length,
+          gis_boundary_layers: routed.gisBoundaryLayers.length,
+          blocked_unit_keys: routed.blockedUnitKeys.length,
+          unofficial_skipped: routed.unofficialSkipped,
+          ...Object.fromEntries(
+            [...blockedByReason.entries()].map(([reason, count]) => [`blocked_${reason}`, count]),
+          ),
+        });
+      }
       const directory = await storedUnitDomains(ctx);
       const registered = directory
         ? unitDomains(state, jurisdictions, directory.rows)

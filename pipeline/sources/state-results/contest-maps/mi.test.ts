@@ -740,4 +740,165 @@ describe('Michigan county result placement', () => {
     const rawText = readFileSync(join(repoRoot(), 'data', 'clarity-elections.yaml'), 'utf8');
     expect(rawText).toContain('iosco-county-mi/elections/NovemberGeneral2026');
   });
+
+  it('binds Michigan county road commission contests cleanly and NEVER falls back to Register of Deeds, Drain Commissioner, or Surveyor', () => {
+    const algerCounty = {
+      key: 'census:26003',
+      kind: 'county' as const,
+      name: 'Alger County',
+      parentKey: null,
+    };
+    const menomineeCounty = {
+      key: 'census:26109',
+      kind: 'county' as const,
+      name: 'Menominee County',
+      parentKey: null,
+    };
+    const deeds: ContestOffice = {
+      slug: 'mi-alger-register-of-deeds',
+      title: 'Alger County Register of Deeds',
+      districtKey: 'tiger:county:26003',
+      officeTypeId: 'county-row-other',
+      jurisdictionKey: 'census:26003',
+      placeholder: false,
+      seats: 1,
+    };
+    const drain: ContestOffice = {
+      slug: 'mi-alger-drain-commissioner',
+      title: 'Alger County Drain Commissioner',
+      districtKey: 'tiger:county:26003',
+      officeTypeId: 'county-row-other',
+      jurisdictionKey: 'census:26003',
+      placeholder: false,
+      seats: 1,
+    };
+    const surveyor: ContestOffice = {
+      slug: 'mi-alger-surveyor',
+      title: 'Alger County Surveyor',
+      districtKey: 'tiger:county:26003',
+      officeTypeId: 'county-row-other',
+      jurisdictionKey: 'census:26003',
+      placeholder: false,
+      seats: 1,
+    };
+    const road: ContestOffice = {
+      slug: 'mi-alger-road-commissioner',
+      title: 'Alger County Road Commissioner',
+      districtKey: 'tiger:county:26003',
+      officeTypeId: 'county-row-other',
+      jurisdictionKey: 'census:26003',
+      placeholder: false,
+      seats: 3,
+    };
+
+    const roadRow = {
+      ...row('Road Commissioner 6 Year Term (1) Position'),
+      jurisdiction_text: 'Alger County',
+    };
+    const countyRoadRow = {
+      ...row('County Road Commissioner 6 Year Term (1) Position'),
+      jurisdiction_text: 'Alger County',
+    };
+    const prefixedRoadRow = {
+      ...row('Alger County Road Commissioner Partial Term Ending 12/31/2028 (1) Position'),
+      jurisdiction_text: 'Alger County',
+    };
+
+    // 1. All three non-road roles, no calendar, no road seat -> abstain (null).
+    expect(
+      resolveOffice(roadRow, {
+        ...context(deeds, drain, surveyor),
+        jurisdictions: [algerCounty, menomineeCounty],
+      }),
+    ).toBeNull();
+
+    // 2. Only Register of Deeds remains -> MUST NEVER fall back to Register of Deeds!
+    expect(
+      resolveOffice(roadRow, {
+        ...context(deeds),
+        jurisdictions: [algerCounty],
+      }),
+    ).toBeNull();
+
+    // 3. All three non-road roles present and ONLY Register of Deeds / Drain / Surveyor has a dated election -> MUST NEVER cross-bind!
+    for (const datedSlug of [deeds.slug, drain.slug, surveyor.slug]) {
+      expect(
+        resolveOffice(roadRow, {
+          ...context(deeds, drain, surveyor),
+          jurisdictions: [algerCounty],
+          elections: [
+            {
+              key: `elec-${datedSlug}`,
+              officeSlug: datedSlug,
+              kind: 'general',
+              date: '2026-11-03',
+              party: null,
+            },
+          ],
+        }),
+        datedSlug,
+      ).toBeNull();
+    }
+
+    // 4. All three non-road roles + Road Commissioner (same broad office_type_id) -> binds cleanly to Road Commissioner!
+    const fullCtx: ParseContext = {
+      ...context(deeds, drain, surveyor, road),
+      jurisdictions: [algerCounty, menomineeCounty],
+    };
+    expect(resolveOffice(roadRow, fullCtx)).toBe(road.slug);
+    expect(resolveOffice(countyRoadRow, fullCtx)).toBe(road.slug);
+    expect(resolveOffice(prefixedRoadRow, fullCtx)).toBe(road.slug);
+    expect(
+      resolveOffice(
+        { ...row('Board of County Road Commissioners'), jurisdiction_text: 'Alger County' },
+        fullCtx,
+      ),
+    ).toBe(road.slug);
+
+    // 5. Conflicting county prefix is a hard hold (returns null).
+    expect(
+      resolveOffice(
+        { ...row('Menominee County Road Commissioner'), jurisdiction_text: 'Alger County' },
+        fullCtx,
+      ),
+    ).toBeNull();
+
+    // 6. Road millage and highway staff are rejected.
+    expect(
+      resolveOffice(
+        { ...row('Alger County Road Millage'), jurisdiction_text: 'Alger County' },
+        fullCtx,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        { ...row('Alger County Road Manager'), jurisdiction_text: 'Alger County' },
+        fullCtx,
+      ),
+    ).toBeNull();
+
+    // 7. Ambiguous duplicate road commission offices on the same county without unique date -> abstain.
+    const roadSeat2: ContestOffice = {
+      ...road,
+      slug: 'mi-alger-road-commissioner-partial',
+      title: 'Alger County Road Commissioner',
+    };
+    expect(
+      resolveOffice(roadRow, {
+        ...context(deeds, road, roadSeat2),
+        jurisdictions: [algerCounty],
+      }),
+    ).toBeNull();
+
+    // 8. Register of Deeds, Drain Commissioner, and Surveyor each bind strictly to their own role.
+    expect(
+      resolveOffice({ ...row('Register of Deeds'), jurisdiction_text: 'Alger County' }, fullCtx),
+    ).toBe(deeds.slug);
+    expect(
+      resolveOffice({ ...row('Drain Commissioner'), jurisdiction_text: 'Alger County' }, fullCtx),
+    ).toBe(drain.slug);
+    expect(
+      resolveOffice({ ...row('County Surveyor'), jurisdiction_text: 'Alger County' }, fullCtx),
+    ).toBe(surveyor.slug);
+  });
 });

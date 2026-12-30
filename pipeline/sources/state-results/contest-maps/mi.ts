@@ -128,25 +128,86 @@ function identity(row: AllowedFilingRow): Identity | null {
     : { officeTypeId: statewide[0], title: statewide[1], districtKey: STATE };
 }
 
-const MI_COUNTY_ROLES: Readonly<Record<string, string>> = {
-  'county executive': 'county-executive',
-  executive: 'county-executive',
-  sheriff: 'sheriff',
-  'county sheriff': 'sheriff',
-  'county clerk': 'county-clerk',
-  'county clerk and register of deeds': 'county-clerk',
-  clerk: 'county-clerk',
-  'county treasurer': 'county-treasurer',
-  treasurer: 'county-treasurer',
-  'prosecuting attorney': 'district-attorney',
-  'county prosecuting attorney': 'district-attorney',
-  'register of deeds': 'county-row-other',
-  'drain commissioner': 'county-row-other',
-  'water resources commissioner': 'county-row-other',
-  'road commissioner': 'county-row-other',
-  'county surveyor': 'county-row-other',
-  'county commissioner': 'county-commission',
-  commissioner: 'county-commission',
+type MiCountyRoleSpec = {
+  readonly officeTypeIds: readonly string[];
+  /**
+   * Canonical role predicate over the normalized candidate office title. Mandatory for shared
+   * office types (`county-row-other`) so road commissioners, registers of deeds, drain
+   * commissioners, and surveyors can NEVER fall back onto one another.
+   */
+  readonly matchesOfficeTitle?: (normalizedTitle: string) => boolean;
+};
+
+const isRoadCommissionTitle = (t: string): boolean =>
+  /\broad\s+commission(?:er)?s?\b/u.test(t) &&
+  !/\b(?:register\s+of\s+deeds|drain|water\s+resources|surveyor|millage|engineer|manager|superintendent|highway)\b/u.test(
+    t,
+  );
+
+const isRegisterOfDeedsTitle = (t: string): boolean =>
+  /\bregister\s+of\s+deeds\b/u.test(t) && !/\bcounty\s+clerk\b/u.test(t);
+
+const isDrainCommissionerTitle = (t: string): boolean =>
+  /\b(?:drain|water\s+resources)\s+commissioner\b/u.test(t) && !/\broad\b/u.test(t);
+
+const isCountySurveyorTitle = (t: string): boolean =>
+  /\bsurveyor\b/u.test(t) && !/\b(?:register\s+of\s+deeds|drain|road)\b/u.test(t);
+
+const MI_COUNTY_ROAD_ROLE_SPEC: MiCountyRoleSpec = {
+  officeTypeIds: ['county-row-other', 'county-road-commission', 'road-commission'],
+  matchesOfficeTitle: isRoadCommissionTitle,
+};
+
+const MI_COUNTY_ROLES: Readonly<Record<string, MiCountyRoleSpec>> = {
+  'county executive': { officeTypeIds: ['county-executive'] },
+  executive: { officeTypeIds: ['county-executive'] },
+  sheriff: { officeTypeIds: ['sheriff'] },
+  'county sheriff': { officeTypeIds: ['sheriff'] },
+  'county clerk': { officeTypeIds: ['county-clerk'] },
+  'county clerk and register of deeds': { officeTypeIds: ['county-clerk'] },
+  clerk: { officeTypeIds: ['county-clerk'] },
+  'county treasurer': { officeTypeIds: ['county-treasurer'] },
+  treasurer: { officeTypeIds: ['county-treasurer'] },
+  'prosecuting attorney': { officeTypeIds: ['district-attorney'] },
+  'county prosecuting attorney': { officeTypeIds: ['district-attorney'] },
+  'register of deeds': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isRegisterOfDeedsTitle,
+  },
+  'county register of deeds': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isRegisterOfDeedsTitle,
+  },
+  'drain commissioner': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isDrainCommissionerTitle,
+  },
+  'county drain commissioner': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isDrainCommissionerTitle,
+  },
+  'water resources commissioner': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isDrainCommissionerTitle,
+  },
+  'road commissioner': MI_COUNTY_ROAD_ROLE_SPEC,
+  'county road commissioner': MI_COUNTY_ROAD_ROLE_SPEC,
+  'road commission': MI_COUNTY_ROAD_ROLE_SPEC,
+  'county road commission': MI_COUNTY_ROAD_ROLE_SPEC,
+  'board of county road commissioners': MI_COUNTY_ROAD_ROLE_SPEC,
+  'road commission member': MI_COUNTY_ROAD_ROLE_SPEC,
+  'member of county road commission': MI_COUNTY_ROAD_ROLE_SPEC,
+  'member of the board of county road commissioners': MI_COUNTY_ROAD_ROLE_SPEC,
+  'county surveyor': {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isCountySurveyorTitle,
+  },
+  surveyor: {
+    officeTypeIds: ['county-row-other'],
+    matchesOfficeTitle: isCountySurveyorTitle,
+  },
+  'county commissioner': { officeTypeIds: ['county-commission'] },
+  commissioner: { officeTypeIds: ['county-commission'] },
 };
 
 const MI_TOWNSHIP_ROLES: Readonly<
@@ -335,7 +396,12 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
       .replace(/\s+\b\d{1,2}\s*yr\.?\b/giu, '')
       .replace(/\s*[-–—]\s*/gu, ' '),
   );
-  if (stripped === '' || /\b(?:proposal|millage|bond|levy|judge|justice|court)\b/u.test(stripped)) {
+  if (
+    stripped === '' ||
+    /\b(?:proposal|millage|bond|levy|judge|justice|court|engineer|highway\s+superintendent|road\s+manager|managing\s+director)\b/u.test(
+      stripped,
+    )
+  ) {
     return null;
   }
 
@@ -518,26 +584,38 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   const countyOfficerMatch =
-    /^(?:(?<county>[a-z .'-]+?) county )?(?<role>county executive|executive|county sheriff|sheriff|county clerk and register of deeds|county clerk|clerk|county treasurer|treasurer|county prosecuting attorney|prosecuting attorney|register of deeds|drain commissioner|water resources commissioner|road commissioner|county surveyor)$/u.exec(
+    /^(?:(?<county>[a-z .'-]+?) county )?(?<role>county executive|executive|county sheriff|sheriff|county clerk and register of deeds|county clerk|clerk|county treasurer|treasurer|county prosecuting attorney|prosecuting attorney|county register of deeds|register of deeds|county drain commissioner|drain commissioner|water resources commissioner|member of the board of county road commissioners|member of county road commission|board of county road commissioners|county road commissioner|road commissioner|county road commission|road commission member|road commission|county surveyor|surveyor)$/u.exec(
       stripped,
     );
   if (countyOfficerMatch !== null) {
-    const unit = miUniqueUnit(
-      parse,
-      'county',
-      countyOfficerMatch.groups?.['county'] || (row.jurisdiction_text ?? ''),
-      ['county'],
-    );
-    const officeTypeId = MI_COUNTY_ROLES[countyOfficerMatch.groups?.['role'] ?? ''];
-    if (unit !== null && officeTypeId !== undefined) {
-      return miPickUniqueOffice(
-        parse.offices.filter(
-          (o) =>
-            !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === officeTypeId,
-        ),
-        row,
-        parse,
+    const namedCounty = (countyOfficerMatch.groups?.['county'] ?? '').trim();
+    const roleKey = countyOfficerMatch.groups?.['role'] ?? '';
+    const roleSpec = MI_COUNTY_ROLES[roleKey];
+    if (roleSpec === undefined) return null;
+
+    // Resolve reporting county first; when an explicit county prefix also appears in the office
+    // text, require it to agree with the reporting county (a conflicting named county is a hold).
+    const namedUnit =
+      namedCounty !== '' ? miUniqueUnit(parse, 'county', namedCounty, ['county']) : null;
+    if (namedCounty !== '' && namedUnit === null) return null;
+    const reportingUnit =
+      row.jurisdiction_text !== null && row.jurisdiction_text.trim() !== ''
+        ? miUniqueUnit(parse, 'county', row.jurisdiction_text, ['county'])
+        : null;
+    if (namedUnit !== null && reportingUnit !== null && namedUnit.key !== reportingUnit.key) {
+      return null;
+    }
+    const unit = namedUnit ?? reportingUnit;
+    if (unit !== null) {
+      const candidates = parse.offices.filter(
+        (o) =>
+          !o.placeholder &&
+          o.jurisdictionKey === unit.key &&
+          roleSpec.officeTypeIds.includes(o.officeTypeId) &&
+          (roleSpec.matchesOfficeTitle === undefined ||
+            roleSpec.matchesOfficeTitle(normaliseOfficeText(o.title))),
       );
+      return miPickUniqueOffice(candidates, row, parse);
     }
   }
 

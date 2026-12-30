@@ -16,12 +16,16 @@ import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
+  BY_DISTRICT_NO_LINE_NOTE,
   VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
+  computeDistrictLineCoverage,
   findBoardSizeSourceStateMismatches,
   inferBoardSizeSourceState,
+  isOklahomaMunicipalResidencyWard,
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
+  normalizeBoardArrangement,
   verifiedBoardSizesForState,
 } from './board-sizes.ts';
 
@@ -2111,17 +2115,20 @@ describe('verified board sizes', () => {
       expect(iaSeatsByKey.get(unitKey), `IA audit-resolved board: ${unitKey}`).toBe(expectedSeats);
     }
 
-    // Michigan district libraries: 32 appointed boards removed with source URLs; Brighton Area,
-    // Cromaine, Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
-    const miLibraryRemovals = file.removals.filter(
+    // Michigan district libraries: 32 appointed boards removed with source URLs (plus 91 appointed
+    // Michigan special districts in non-elected-special-districts.yaml); Brighton Area, Cromaine,
+    // Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
+    const miAppointedRemovals = file.removals.filter(
       (r) =>
         r.state === 'MI' &&
         r.office_type_id === 'special-district-other' &&
         r.reason === 'appointed_not_elected',
     );
+    const miLibraryRemovals = miAppointedRemovals.filter((r) => r.proof_strength === undefined);
     expect(miLibraryRemovals).toHaveLength(32);
-    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
-    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
+    expect(miAppointedRemovals).toHaveLength(123);
+    expect(miAppointedRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
+    expect(miAppointedRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
     for (const unitKey of [
       'census:149750', // Brighton Area District Library
       'census:128588', // Cromaine District Library
@@ -4714,5 +4721,218 @@ describe('verified board sizes', () => {
       .flatMap((gt) => gt.offices)
       .find((o) => o.key === 'wi-muni-city-mayor');
     expect(mayorOffice?.applies_to?.exclude_unit_keys).toContain('census:177137');
+  });
+});
+
+describe('arrangement district bridge and four-way district-line coverage breakdown', () => {
+  it('bridges arrangement district to by_district and respects the Oklahoma municipal residency-ward caveat', () => {
+    expect(normalizeBoardArrangement('district')).toBe('by_district');
+    expect(normalizeBoardArrangement('at_large')).toBe('at_large');
+    expect(normalizeBoardArrangement('mixed')).toBe('mixed');
+    expect(normalizeBoardArrangement(undefined)).toBeNull();
+
+    const okWholeUnit = new Set(['census:991101|city-council']);
+    expect(
+      isOklahomaMunicipalResidencyWard({
+        state: 'OK',
+        officeTypeId: 'city-council',
+        unitKey: 'census:991101',
+        wholeUnitVoters: okWholeUnit,
+      }),
+    ).toBe(true);
+    expect(
+      normalizeBoardArrangement('district', {
+        state: 'OK',
+        officeTypeId: 'city-council',
+        unitKey: 'census:991101',
+        wholeUnitVoters: okWholeUnit,
+      }),
+    ).toBe('at_large');
+    expect(
+      normalizeBoardArrangement('district', {
+        state: 'OK',
+        officeTypeId: 'city-council',
+        unitKey: 'census:991102',
+        wholeUnitVoters: okWholeUnit,
+      }),
+    ).toBe('by_district');
+  });
+
+  it('wires arrangement onto already-sized and graduated boards without breaking seat_count_known and computes the 4-way coverage breakdown', () => {
+    const file = {
+      schema_version: 1 as const,
+      sources: [
+        { url: 'https://www.zz-state.example.test/boards', quote: 'Official board sizes.' },
+      ],
+      sizes: [
+        {
+          state: 'ZZ',
+          unit_key: 'census:990001',
+          office_type_id: 'county-commission',
+          seats: 5,
+          basis: 'official_source' as const,
+          source: 0,
+          arrangement: 'district' as const,
+        },
+        {
+          state: 'ZZ',
+          unit_key: 'census:990002',
+          office_type_id: 'school-board',
+          seats: 7,
+          basis: 'official_source' as const,
+          source: 0,
+          arrangement: 'at_large' as const,
+        },
+        {
+          state: 'ZZ',
+          unit_key: 'census:990003',
+          office_type_id: 'city-council',
+          seats: 3,
+          basis: 'official_source' as const,
+          source: 0,
+          arrangement: 'district' as const,
+        },
+      ],
+      removals: [],
+    };
+    const stateData = verifiedBoardSizesForState(file, 'ZZ');
+
+    const offices = [
+      // Already-sized whole-body county commission marked arrangement: district -> flagged for line search.
+      sampleOffice({
+        source_key: 'zz-sample-county-commission',
+        slug: 'zz-sample-county-commission',
+        jurisdiction_key: 'census:990001',
+        district_key: 'tiger:county:99001',
+        office_type_id: 'county-commission',
+        placeholder: false,
+        seats: 5,
+        body_size: 5,
+      }),
+      // Graduated school board marked at_large -> provenAtLarge.
+      sampleOffice({
+        source_key: 'zz-sample-school-board',
+        slug: 'zz-sample-school-board',
+        jurisdiction_key: 'census:990002',
+        district_key: 'tiger:unsd:9900002',
+        office_type_id: 'school-board',
+        placeholder: true,
+        seat_count_known: false,
+        seats: 1,
+        body_size: null,
+      }),
+      // City council seat already on an exact ward GIS line -> seatsWithLine.
+      sampleOffice({
+        source_key: 'zz-sample-city-council-ward-1',
+        slug: 'zz-sample-city-council-ward-1',
+        jurisdiction_key: 'census:990003',
+        district_key: 'ward:9900003:ward-1',
+        office_type_id: 'city-council',
+        placeholder: false,
+        seats: 3,
+        body_size: 3,
+      }),
+      // Multi-seat board with unknown arrangement and seat_count_known: false preserved.
+      sampleOffice({
+        source_key: 'zz-unknown-town-board',
+        slug: 'zz-unknown-town-board',
+        jurisdiction_key: 'census:990004',
+        district_key: 'tiger:cousub:9900100004',
+        office_type_id: 'township-board',
+        placeholder: false,
+        seat_count_known: false,
+        seats: 4,
+        body_size: 4,
+      }),
+    ];
+
+    const refs = [
+      sampleRef({
+        slug: 'zz-sample-county-commission',
+        jurisdiction_key: 'census:990001',
+        district_key: 'tiger:county:99001',
+        office_type_id: 'county-commission',
+        seats: 5,
+        body_size: 5,
+      }),
+      sampleRef({
+        slug: 'zz-sample-school-board',
+        jurisdiction_key: 'census:990002',
+        district_key: 'tiger:unsd:9900002',
+        office_type_id: 'school-board',
+        seat_count_known: false,
+        seats: 1,
+        body_size: null,
+      }),
+      sampleRef({
+        slug: 'zz-sample-city-council-ward-1',
+        jurisdiction_key: 'census:990003',
+        district_key: 'ward:9900003:ward-1',
+        office_type_id: 'city-council',
+        seats: 3,
+        body_size: 3,
+      }),
+      sampleRef({
+        slug: 'zz-unknown-town-board',
+        jurisdiction_key: 'census:990004',
+        district_key: 'tiger:cousub:9900100004',
+        office_type_id: 'township-board',
+        seat_count_known: false,
+        seats: 4,
+        body_size: 4,
+      }),
+    ];
+
+    const applied = applyVerifiedBoardSizes({
+      data: stateData,
+      offices,
+      officeRefs: refs,
+      officePowers: [],
+      checkedAt: '2026-12-30T00:00:00.000Z',
+    });
+
+    expect(applied.sized).toBe(1);
+    expect(applied.arrangementWired).toBe(3);
+    const countyRef = applied.officeRefs.find((r) => r.slug === 'zz-sample-county-commission');
+    expect(countyRef?.seat_arrangement).toBe('by_district');
+    expect(countyRef?.needs_boundary_search).toBe(true);
+    expect(countyRef?.district_line_note).toBe(BY_DISTRICT_NO_LINE_NOTE);
+
+    // seat_count_known cleared on graduated board, untouched on unrelated unknown board.
+    expect(
+      applied.officeRefs.find((r) => r.slug === 'zz-sample-school-board')?.seat_count_known,
+    ).toBeUndefined();
+    expect(
+      applied.officeRefs.find((r) => r.slug === 'zz-unknown-town-board')?.seat_count_known,
+    ).toBe(false);
+
+    const coverage = computeDistrictLineCoverage({
+      state: 'ZZ',
+      offices: applied.offices,
+      officeRefs: applied.officeRefs,
+    });
+    expect(coverage.totalSeats).toBe(19);
+    expect(coverage.seatsWithLine).toBe(3);
+    expect(coverage.provenAtLarge).toBe(7);
+    expect(coverage.byDistrictWithoutLine).toBe(5);
+    expect(coverage.arrangementUnknown).toBe(4);
+    expect(
+      coverage.seatsWithLine +
+        coverage.provenAtLarge +
+        coverage.byDistrictWithoutLine +
+        coverage.arrangementUnknown,
+    ).toBe(coverage.totalSeats);
+    expect(coverage.boundarySearchBoards).toEqual([
+      {
+        state: 'ZZ',
+        unitKey: 'census:990001',
+        officeSlug: 'zz-sample-county-commission',
+        officeTypeId: 'county-commission',
+        seats: 5,
+        arrangement: 'by_district',
+        note: BY_DISTRICT_NO_LINE_NOTE,
+        oklahomaResidencyWardCaveat: false,
+      },
+    ]);
   });
 });

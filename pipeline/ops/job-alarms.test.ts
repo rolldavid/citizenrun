@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
 import {
   DEFAULT_MONITORED_JOBS,
+  HOURLY_JOB_ALARM_LOOKBACK_HOURS,
   MONEY_JOB_ALARM_MAX_AGE_HOURS,
   WorkflowJobsNotCheckedError,
+  evaluateHourlyJobAlarms,
   evaluateKnownFailureAlarms,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
@@ -384,6 +386,84 @@ describe('workflow job-level alarms', () => {
           }),
       }),
     ).rejects.toThrow(WorkflowJobsNotCheckedError);
+  });
+
+  it('monitors all blocking jobs with staleness age limits and evaluates hourly 3h alarms root-first', () => {
+    const requiredBlocking: readonly (readonly [string, string])[] = [
+      ['pipeline-records.yml', 'states-plan'],
+      ['pipeline-records.yml', 'states-build'],
+      ['pipeline-records.yml', 'documents-bundle'],
+      ['pipeline-records.yml', 'promote'],
+      ['pipeline-bundle.yml', 'plan'],
+      ['pipeline-bundle.yml', 'pay-repair'],
+      ['pipeline-bundle.yml', 'promote'],
+      ['pipeline-crawl.yml', 'crawl'],
+      ['pipeline-crawl-registered.yml', 'crawl'],
+      ['pipeline-results.yml', 'history'],
+      ['pipeline-results.yml', 'results'],
+    ];
+    for (const [workflow, job] of requiredBlocking) {
+      const spec = DEFAULT_MONITORED_JOBS.find((s) => s.workflow === workflow && s.job === job);
+      expect(spec, `${workflow}#${job}`).toBeDefined();
+      expect(spec?.maxAgeHours, `${workflow}#${job} maxAgeHours`).toBeGreaterThan(0);
+    }
+
+    expect(HOURLY_JOB_ALARM_LOOKBACK_HOURS).toBe(3);
+
+    // In hourly 3h mode: daily jobs with no run in the last 3h do NOT false-alarm;
+    // when a root planner (plan) and downstream job (bundle) both fail in the 3h window,
+    // only the root blocking job is reported for that workflow, ordered root-first.
+    const hourly = evaluateHourlyJobAlarms({
+      now: NOW,
+      lookbackHours: 3,
+      jobs: [
+        {
+          workflow: 'pipeline-bundle.yml',
+          runId: 801,
+          event: 'schedule',
+          jobName: 'bundle',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T09:15:00.000Z',
+          completedAt: '2026-12-26T09:20:00.000Z',
+        },
+        {
+          workflow: 'pipeline-bundle.yml',
+          runId: 801,
+          event: 'schedule',
+          jobName: 'plan',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T09:07:00.000Z',
+          completedAt: '2026-12-26T09:08:00.000Z',
+        },
+        {
+          workflow: 'pipeline-results.yml',
+          runId: 802,
+          event: 'schedule',
+          jobName: 'history',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T10:07:00.000Z',
+          completedAt: '2026-12-26T10:09:00.000Z',
+        },
+        // Failure older than 3 hours is excluded from the 3-hour hourly lookback.
+        {
+          workflow: 'pipeline-snapshots.yml',
+          runId: 790,
+          event: 'schedule',
+          jobName: 'snapshots',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T05:53:00.000Z',
+          completedAt: '2026-12-26T06:00:00.000Z',
+        },
+      ],
+    });
+    expect(hourly.alarms.map((a) => `${a.workflow}:${a.jobName}`)).toEqual([
+      'pipeline-bundle.yml:plan',
+      'pipeline-results.yml:history',
+    ]);
   });
 });
 

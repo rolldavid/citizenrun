@@ -5,15 +5,24 @@ import { NO_FETCHER } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  buildWatchedSnapshotPointer,
   collectWatchedSnapshotPointers,
+  compareCandidateListSections,
+  diffParentPageLinks,
+  extractCandidateListSection,
+  inspectFilingOfficePages,
+  isSequentialIdWalk,
   readWatchedSnapshotPointers,
+  reconcileCandidateListAgainstResult,
   resolvePublicPageChanges,
   resolvePublicPageChangesFromBucket,
+  routeChangedCandidateListPage,
   toPublicRegistrationPageChange,
   watchedRegistrationChanges,
   watchedRegistrationSnapshots,
   writeWatchedSnapshotPointers,
 } from './watched.ts';
+import type { ParseContext } from './types.ts';
 
 function event(overrides: Partial<ChangeEvent> = {}): ChangeEvent {
   return {
@@ -310,5 +319,319 @@ describe('watchedRegistrationSnapshots and internal snapshot pointer resolution'
       'https://www.zz-fixture.example.test/zz-candidates/county-east',
       'https://www.zz-fixture.example.test/zz-candidates/county-west',
     ]);
+  });
+});
+
+function sampleParseContext(): ParseContext {
+  return {
+    state: 'MO',
+    today: '2027-01-15',
+    checkedAt: '2027-01-15T12:00:00.000Z',
+    jurisdictions: [
+      { key: 'census:990001', kind: 'county', name: 'Sample County', parentKey: null },
+      { key: 'census:990010', kind: 'city', name: 'Sampleville', parentKey: 'census:990001' },
+      { key: 'census:990099', kind: 'county', name: 'Other County', parentKey: null },
+    ],
+    districts: [],
+    offices: [
+      {
+        slug: 'mo-sampleville-mayor',
+        title: 'Sampleville Mayor',
+        jurisdictionKey: 'census:990010',
+        districtKey: 'tiger:place:9900010',
+        officeTypeId: 'mayor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-sample-county-commission',
+        title: 'Sample County Commissioner District 1',
+        jurisdictionKey: 'census:990001',
+        districtKey: 'ward:99001:district-1',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-other-county-sheriff',
+        title: 'Other County Sheriff',
+        jurisdictionKey: 'census:990099',
+        districtKey: 'tiger:county:99099',
+        officeTypeId: 'sheriff',
+        seats: 1,
+        placeholder: false,
+      },
+    ],
+    elections: [
+      {
+        key: 'el-1',
+        officeSlug: 'mo-sampleville-mayor',
+        date: '2027-04-06',
+        kind: 'general',
+        party: null,
+      },
+      {
+        key: 'el-2',
+        officeSlug: 'mo-sample-county-commission',
+        date: '2027-04-06',
+        kind: 'general',
+        party: null,
+      },
+      {
+        key: 'el-3',
+        officeSlug: 'mo-other-county-sheriff',
+        date: '2027-04-06',
+        kind: 'general',
+        party: null,
+      },
+    ],
+    tracks: [],
+    officeholders: [],
+  };
+}
+
+describe('candidate-list section diff and universal routing', () => {
+  it('ignores daily menu and footer changes and detects only list-section changes', () => {
+    const day1 = `
+      <html><body>
+        <header><nav>Menu Item A | Weather Alert 12/29</nav></header>
+        <main>
+          <h1>Candidate Filings</h1>
+          <h2>Sampleville Mayor</h2>
+          <p>Vote for 1</p>
+          <ul><li>Jordan Sample</li><li>Taylor Example</li></ul>
+        </main>
+        <footer>Last Updated 2026-12-29</footer>
+      </body></html>
+    `;
+    const day2ChromeOnly = `
+      <html><body>
+        <header><nav>Menu Item A | Holiday Closure 12/30 | New Banner</nav></header>
+        <main>
+          <h1>Candidate Filings</h1>
+          <h2>Sampleville Mayor</h2>
+          <p>Vote for 1</p>
+          <ul><li>Jordan Sample</li><li>Taylor Example</li></ul>
+        </main>
+        <footer>Last Updated 2026-12-30 | Copyright 2027</footer>
+      </body></html>
+    `;
+    const day3NewCandidate = day2ChromeOnly.replace(
+      '<li>Taylor Example</li>',
+      '<li>Taylor Example</li><li>Morgan Fixture</li>',
+    );
+
+    expect(extractCandidateListSection(day1).sectionText).not.toContain('Weather Alert');
+    expect(compareCandidateListSections(day1, day2ChromeOnly).changed).toBe(false);
+    expect(compareCandidateListSections(day2ChromeOnly, day3NewCandidate).changed).toBe(true);
+  });
+
+  it('routes changed candidate_list_page directly, enforcing jurisdiction/day match and plausible candidate counts', async () => {
+    const pointer = buildWatchedSnapshotPointer(
+      event({ state: 'MO', page_kind: 'candidate_list_page', kind: 'changed' }),
+    );
+    if (pointer === null) throw new Error('expected pointer');
+
+    const html = `
+      <html><body>
+        <main>
+          <h2>Sampleville Mayor</h2>
+          <p>Vote for 1</p>
+          <p>Jordan Sample</p>
+          <p>Taylor Example</p>
+          <h2>Other County Sheriff</h2>
+          <p>Casey Outside</p>
+          <h2>Sample County Commissioner District 1</h2>
+          ${Array.from({ length: 18 }, (_, i) => `<p>Person${String.fromCharCode(65 + i)} Dumpname</p>`).join('\n')}
+        </main>
+      </body></html>
+    `;
+
+    const routed = await routeChangedCandidateListPage({
+      pointer,
+      currentBody: html,
+      previousBody: null,
+      parse: sampleParseContext(),
+      electionDate: '2027-04-06',
+      jurisdictionKey: 'census:990001',
+    });
+
+    expect(routed.routed).toBe(true);
+    expect(routed.sectionChanged).toBe(true);
+    expect(routed.accepted.map((c) => [c.officeSlug, c.candidateName])).toEqual([
+      ['mo-sampleville-mayor', 'Jordan Sample'],
+      ['mo-sampleville-mayor', 'Taylor Example'],
+    ]);
+    // Other County is rejected (wrong county), and the 18-name dump for 1 seat is rejected (implausible count).
+    expect(routed.rejectedContests).toEqual([
+      { officeText: 'Other County Sheriff', candidateCount: 1, reason: 'no_matching_contest' },
+      {
+        officeText: 'Sample County Commissioner District 1',
+        candidateCount: 18,
+        reason: 'implausible_candidate_count',
+      },
+    ]);
+    expect(routed.needsReaderAlarm).toBe(false);
+
+    // A changed candidate_list_page with no matched contests rings needsReaderAlarm.
+    const unmatched = await routeChangedCandidateListPage({
+      pointer,
+      currentBody: '<main><h2>Unknown Office Title</h2><p>Jordan Sample</p></main>',
+      previousBody: null,
+      parse: sampleParseContext(),
+      electionDate: '2027-04-06',
+      jurisdictionKey: 'census:990001',
+    });
+    expect(unmatched.accepted).toEqual([]);
+    expect(unmatched.needsReaderAlarm).toBe(true);
+  });
+});
+
+describe('filing-page finder helper', () => {
+  it('saves an address only when >= 3 name rows appear near an office keyword and rejects job portals', () => {
+    const jobPortalHtml = `
+      <html><head><title>County Careers and Job Openings</title></head>
+      <body><main>
+        <h1>Current Job Postings</h1>
+        <p>Apply online for a job. Equal Opportunity Employer.</p>
+        <h2>County Clerk</h2>
+        <p>Alex Sample</p><p>Jordan Example</p><p>Casey Fixture</p>
+      </main></body></html>
+    `;
+    const thinHomeHtml = `
+      <html><body><main>
+        <h1>Elections Home</h1>
+        <h2>Mayor</h2>
+        <p>Jordan Sample</p>
+        <p>Taylor Example</p>
+      </main></body></html>
+    `;
+    const candidatePageHtml = `
+      <html><body><main>
+        <h1>2027 Candidate Filings</h1>
+        <h2>City Council</h2>
+        <ul>
+          <li>Jordan Sample</li>
+          <li>Taylor Example</li>
+          <li>Morgan Fixture</li>
+        </ul>
+      </main></body></html>
+    `;
+
+    const result = inspectFilingOfficePages([
+      { kind: 'home', url: 'https://www.zz-county.example.test/', html: thinHomeHtml },
+      {
+        kind: 'election',
+        url: 'https://www.governmentjobs.com/careers/zzcounty',
+        html: jobPortalHtml,
+      },
+      {
+        kind: 'candidate',
+        url: 'https://www.zz-county.example.test/elections/candidates',
+        html: candidatePageHtml,
+      },
+    ]);
+
+    expect(result.savedUrl).toBe('https://www.zz-county.example.test/elections/candidates');
+    expect(result.savedKind).toBe('candidate');
+    expect(result.evaluations.find((e) => e.kind === 'election')?.rejectedReason).toBe(
+      'job_portal',
+    );
+    expect(result.evaluations.find((e) => e.kind === 'home')?.rejectedReason).toBe(
+      'insufficient_candidate_rows',
+    );
+
+    // Rejects a job portal even on a county domain when no valid candidate page exists.
+    const onlyJob = inspectFilingOfficePages([
+      {
+        kind: 'candidate',
+        url: 'https://www.zz-county.example.test/human-resources/openings',
+        html: jobPortalHtml,
+      },
+    ]);
+    expect(onlyJob.savedUrl).toBeNull();
+    expect(onlyJob.evaluations[0]?.rejectedReason).toBe('job_portal');
+  });
+});
+
+describe('parent-page link watching and 4-outcome list-vs-result reconciliation', () => {
+  it('watches parent-page links for dated and opaque filenames and refuses sequential ID walks', () => {
+    const prevHtml = `
+      <a href="/DocumentCenter/View/9014">Candidate Listing 2026</a>
+      <a href="/wp-content/uploads/2026/08/2026-Candidate-List.pdf">2026 List</a>
+    `;
+    const currHtml = `
+      <a href="/DocumentCenter/View/9014">Candidate Listing 2026</a>
+      <a href="/DocumentCenter/View/10542">2027 Official Candidate Listing</a>
+      <a href="/wp-content/uploads/2027/02/2027-02-15-Candidate-List.pdf">2027 Candidate List</a>
+    `;
+
+    const diff = diffParentPageLinks(
+      prevHtml,
+      currHtml,
+      'https://www.zz-county.example.test/elections',
+    );
+    expect(diff.added).toEqual([
+      {
+        url: 'https://www.zz-county.example.test/DocumentCenter/View/10542',
+        label: '2027 Official Candidate Listing',
+        linkKind: 'opaque_id',
+      },
+      {
+        url: 'https://www.zz-county.example.test/wp-content/uploads/2027/02/2027-02-15-Candidate-List.pdf',
+        label: '2027 Candidate List',
+        linkKind: 'dated_filename',
+      },
+    ]);
+
+    expect(
+      isSequentialIdWalk([
+        'https://www.zz-county.example.test/DocumentCenter/View/9014',
+        'https://www.zz-county.example.test/DocumentCenter/View/9015',
+        'https://www.zz-county.example.test/DocumentCenter/View/9016',
+      ]),
+    ).toBe(true);
+    expect(
+      isSequentialIdWalk([
+        'https://www.zz-county.example.test/DocumentCenter/View/9014',
+        'https://www.zz-county.example.test/DocumentCenter/View/10542',
+      ]),
+    ).toBe(false);
+  });
+
+  it('classifies all 4 reconciliation outcomes and allows 1-letter surname edit distance for the same office', () => {
+    const recon = reconcileCandidateListAgainstResult({
+      listedCandidates: [
+        { candidateName: 'Jordan Sample', office: 'Mayor', body: 'Sampleville' },
+        { candidateName: 'Taylor Smoth', office: 'City Council', body: 'Sampleville' },
+        { candidateName: 'Morgan Unopposed', office: 'Mayor', body: 'Quiet Town' },
+        { candidateName: 'Casey Drainage', office: 'Board Director', body: 'West Drainage Board' },
+        { candidateName: 'Riley Missing', office: 'City Council', body: 'Sampleville' },
+        { candidateName: 'Alex Faroff', office: 'City Council', body: 'Sampleville' },
+      ],
+      resultCandidates: [
+        { candidateName: 'Jordan Sample', office: 'Mayor', body: 'Sampleville' },
+        { candidateName: 'Taylor Smith', office: 'City Council', body: 'Sampleville' },
+        { candidateName: 'Alex Different', office: 'City Council', body: 'Sampleville' },
+      ],
+      noVoteHeldBodies: new Set(['Quiet Town']),
+    });
+
+    expect(
+      recon.items.map((item) => [item.candidateName, item.outcome, item.surnameEditDistance]),
+    ).toEqual([
+      ['Jordan Sample', 'found', 0],
+      ['Taylor Smoth', 'found', 1],
+      ['Morgan Unopposed', 'no_vote_held', null],
+      ['Casey Drainage', 'body_not_in_result', null],
+      ['Riley Missing', 'not_found', null],
+      ['Alex Faroff', 'not_found', null],
+    ]);
+    expect(recon.counts).toEqual({
+      found: 2,
+      no_vote_held: 1,
+      body_not_in_result: 1,
+      not_found: 2,
+    });
   });
 });

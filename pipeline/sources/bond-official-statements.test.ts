@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   BOND_ADVISOR_PORTALS,
   buildWordPressMediaUrl,
+  extractBondBoardMetadata,
   extractSaleDateFromOsText,
   parseBondOfficialStatementRoster,
   parseBondTermEnd,
   parseHtmlBondListings,
   parseWordPressMediaListing,
+  projectBondBoardLines,
 } from './bond-official-statements.ts';
 
 describe('BOND_ADVISOR_PORTALS and portal listing parsers', () => {
@@ -272,5 +274,147 @@ describe('parseBondOfficialStatementRoster', () => {
       precision: 'year',
       year: 2028,
     });
+  });
+
+  it('projects 2D multi-column NY school board tables (paired names, stacked roles, dotted leaders) into one trustee per cell', () => {
+    const multiColOsText = `
+      PRELIMINARY OFFICIAL STATEMENT DATED AUGUST 3, 2026
+      HARBORVIEW UNION FREE SCHOOL DISTRICT
+      SUFFOLK COUNTY, NEW YORK
+
+      2026-2027
+      BOARD OF EDUCATION
+
+      President                        First Vice President
+      Alice Mercer                     Brian Holloway
+
+      Claire O'Donnell ........ Second Vice President
+      David Morales, - Trustee         Elena Vance, Trustee
+      Grace Lin, Jr., Trustee
+      Henry Park
+      Irene Solis                      Secretary
+
+      DISTRICT OFFICIALS
+      Dr. Jordan Avery                 Superintendent of Schools
+
+      THE DISTRICT
+      The Board of Education consists of seven (7) members elected by the qualified voters of the
+      District for three-year overlapping terms. Candidates must satisfy a one-year residency
+      requirement prior to election.
+    `;
+
+    const projected = projectBondBoardLines([
+      'President                        First Vice President',
+      'Alice Mercer                     Brian Holloway',
+      "Claire O'Donnell ........ Second Vice President",
+      'David Morales, - Trustee         Elena Vance, Trustee',
+      'Grace Lin, Jr., Trustee',
+      'Henry Park',
+    ]);
+    expect(projected).toHaveLength(7);
+
+    const result = parseBondOfficialStatementRoster(multiColOsText, {
+      today: '2026-12-30',
+      lastElectionDate: '2026-05-19',
+      serviceEffectiveDate: '2026-07-01',
+      issuerName: 'Harborview Union Free School District',
+      state: 'NY',
+      portalId: 'munistat',
+    });
+
+    expect(result.evidenceDate).toBe('2026-08-03');
+    expect(result.boardYear).toBe('2026-2027');
+    expect(result.serviceWindowStatus).toBe('current');
+    expect(result.metadata).toEqual({
+      boardYear: '2026-2027',
+      explicitBoardSize: 7,
+      annualElectionCount: null,
+      termYears: 3,
+      electionMethod: 'elected',
+    });
+    expect(result.completeness).toEqual({
+      status: 'complete',
+      explicitBoardSize: 7,
+      observedCount: 7,
+      shortfall: 0,
+    });
+    expect(result.records.map((r) => [r.name, r.role])).toEqual([
+      ['Alice Mercer', 'President'],
+      ['Brian Holloway', 'First Vice President'],
+      ["Claire O'Donnell", 'Second Vice President'],
+      ['David Morales', 'Trustee'],
+      ['Elena Vance', 'Trustee'],
+      ['Grace Lin, Jr.', 'Trustee'],
+      ['Henry Park', null],
+    ]);
+    // Standalone Secretary is held until voting status is confirmed, and Superintendent is stopped.
+    expect(result.rejected).toContainEqual(
+      expect.objectContaining({
+        candidateName: 'Irene Solis',
+        reason: 'excluded_unconfirmed_voting_role',
+      }),
+    );
+    expect(result.records.some((r) => r.name.includes('Jordan Avery'))).toBe(false);
+  });
+
+  it('validates completeness shortfalls, separates annual election allotments, checks election language, and guards pre-July service windows', () => {
+    const shortfallOsText = `
+      OFFICIAL STATEMENT DATED AUGUST 12, 2026
+      MAPLEWOOD CENTRAL SCHOOL DISTRICT
+
+      Board of Education (2026-2027)
+      Alice Mercer      Brian Holloway
+      Claire Morales    David Park
+      Elena Solis       Frank Rivera
+
+      The Board of Education consists of seven (7) members serving three-year overlapping terms.
+    `;
+    const shortfall = parseBondOfficialStatementRoster(shortfallOsText, {
+      today: '2026-12-30',
+      lastElectionDate: '2026-05-19',
+      serviceEffectiveDate: '2026-07-01',
+      issuerName: 'Maplewood Central School District',
+      state: 'NY',
+    });
+    // Retains explicit 7-member capacity and flags a 1-member shortfall without shrinking or inventing a vacancy.
+    expect(shortfall.completeness).toEqual({
+      status: 'shortfall',
+      explicitBoardSize: 7,
+      observedCount: 6,
+      shortfall: 1,
+    });
+    // Heading alone cannot prove election method.
+    expect(shortfall.metadata.electionMethod).toBe('unconfirmed');
+
+    // Separate capacity (9) from annual contest allotment (3 elected annually), and guard May-to-June outgoing window.
+    const mayWindowText = `
+      PRELIMINARY OFFICIAL STATEMENT DATED MAY 26, 2026
+      NORTHRIDGE CENTRAL SCHOOL DISTRICT
+
+      Board of Education
+      Alice Mercer, President          Brian Holloway, Vice President
+
+      The District is governed by a nine-member Board of Education elected by district voters for
+      three-year overlapping terms, with three members elected annually.
+    `;
+    const meta = extractBondBoardMetadata(mayWindowText);
+    expect(meta.explicitBoardSize).toBe(9);
+    expect(meta.annualElectionCount).toBe(3);
+    expect(meta.termYears).toBe(3);
+    expect(meta.electionMethod).toBe('elected');
+
+    const mayResult = parseBondOfficialStatementRoster(mayWindowText, {
+      today: '2026-12-30',
+      lastElectionDate: '2026-05-19',
+      serviceEffectiveDate: '2026-07-01',
+      issuerName: 'Northridge Central School District',
+      state: 'NY',
+    });
+    expect(mayResult.serviceWindowStatus).toBe('outgoing_pre_effective');
+    expect(mayResult.records).toHaveLength(0);
+    expect(mayResult.rejected.map((r) => r.reason)).toEqual([
+      'pre_effective_service_window',
+      'pre_effective_service_window',
+    ]);
   });
 });

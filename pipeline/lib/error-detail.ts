@@ -131,22 +131,41 @@ function issuePath(path: unknown): string {
   return out;
 }
 
+function maskIssueMessage(message: string): string {
+  return maskQuoted(message.slice(0, READ_MAX).replace(/\s+/g, ' ').trim())
+    .replace(DECIMAL, '[number]')
+    .replace(STREET_ADDRESS, '[address]')
+    .replace(PO_BOX, '[address]');
+}
+
 function issueLine(issue: unknown): string {
   if (issue === null || typeof issue !== 'object') {
     return 'issue';
   }
   const field = (name: string): unknown => Reflect.get(issue, name);
   const code = field('code');
-  const parts = [`path ${issuePath(field('path'))}`];
-  parts.push(`code ${typeof code === 'string' && WORD.test(code) ? code : 'unknown'}`);
+  const codeWord = typeof code === 'string' && WORD.test(code) ? code : 'unknown';
+  const parts = [`path ${issuePath(field('path'))}`, `code ${codeWord}`];
+  let hasStructuredDetail = false;
   const expected = field('expected');
   if (typeof expected === 'string' && WORD.test(expected)) {
     parts.push(`expected ${expected}`);
+    hasStructuredDetail = true;
   }
   for (const bound of ['minimum', 'maximum']) {
     const value = field(bound);
     if ((typeof value === 'number' && Number.isSafeInteger(value)) || typeof value === 'bigint') {
       parts.push(`${bound} ${String(value)}`);
+      hasStructuredDetail = true;
+    }
+  }
+  if (codeWord === 'custom' || !hasStructuredDetail) {
+    const rawMessage = field('message');
+    if (typeof rawMessage === 'string') {
+      const masked = maskIssueMessage(rawMessage);
+      if (masked !== '') {
+        parts.push(`message ${masked}`);
+      }
     }
   }
   return parts.join(' ');
