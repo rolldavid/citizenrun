@@ -933,25 +933,7 @@ export function parseKsLocalHtmlDetailed(
       continue;
     }
 
-    const starred = candidates.filter((c) => c.starred);
-    if (starred.length === 0) {
-      withheld.push({ heading: rawHeading, reason: 'no_verified_winner' });
-      continue;
-    }
-
-    const minWinnerVotes = Math.min(...starred.map((c) => c.votes));
-    if (minWinnerVotes < KS_LOCAL_MIN_VERIFIED_WINNER_VOTES) {
-      withheld.push({ heading: rawHeading, reason: 'low_vote_winner' });
-      continue;
-    }
-
-    const nonStarred = candidates.filter((c) => !c.starred);
-    if (nonStarred.some((c) => c.votes >= minWinnerVotes)) {
-      withheld.push({ heading: rawHeading, reason: 'tie_at_cutoff' });
-      continue;
-    }
-
-    // Merge duplicate lines for the same candidate name (preserving writeIn flag).
+    // Merge duplicate lines for the same candidate name (preserving writeIn and starred flags).
     const merged = new Map<
       string,
       {
@@ -959,6 +941,7 @@ export function parseKsLocalHtmlDetailed(
         readonly partyText: string | null;
         votes: number;
         writeIn: boolean;
+        starred: boolean;
       }
     >();
     for (const candidate of candidates) {
@@ -970,15 +953,97 @@ export function parseKsLocalHtmlDetailed(
           partyText: candidate.partyText,
           votes: candidate.votes,
           writeIn: candidate.writeIn,
+          starred: candidate.starred,
         });
       } else {
         existing.votes += candidate.votes;
         existing.writeIn = existing.writeIn && candidate.writeIn;
+        existing.starred = existing.starred || candidate.starred;
       }
     }
 
-    const sortedCandidates = [...merged.values()].sort(
-      (a, b) => b.votes - a.votes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    const mergedCandidates = [...merged.values()];
+    const starred = mergedCandidates.filter((c) => c.starred);
+    if (starred.length === 0) {
+      withheld.push({ heading: rawHeading, reason: 'no_verified_winner' });
+      continue;
+    }
+
+    // Judge each starred winner individually rather than holding the entire contest:
+    // (1) every starred candidate with >= 3 votes who has strictly more votes than every unstarred
+    //     candidate is shown;
+    // (2) in a tie, the star marks the official winner of the tiebreaker/draw and is shown;
+    // (3) a starred candidate with 1 or 2 votes is also shown (preserving vote count metadata);
+    // (4) zero-vote starred entries or stars strictly behind an unstarred candidate are not marked.
+    const nonStarred = mergedCandidates.filter((c) => !c.starred);
+    const maxNonStarredVotes =
+      nonStarred.length > 0 ? Math.max(...nonStarred.map((c) => c.votes)) : 0;
+
+    let qualifiedWinnerCount = 0;
+    let sawZeroVoteStar = false;
+    const judgedCandidates: {
+      readonly name: string;
+      readonly partyText: string | null;
+      readonly votes: number;
+      readonly writeIn: boolean;
+      readonly isWinner?: true;
+    }[] = [];
+    for (const candidate of mergedCandidates) {
+      if (!candidate.starred) {
+        judgedCandidates.push({
+          name: candidate.name,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          writeIn: candidate.writeIn,
+        });
+        continue;
+      }
+      if (candidate.votes < 1) {
+        sawZeroVoteStar = true;
+        judgedCandidates.push({
+          name: candidate.name,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          writeIn: candidate.writeIn,
+        });
+        continue;
+      }
+      if (candidate.votes < maxNonStarredVotes) {
+        judgedCandidates.push({
+          name: candidate.name,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          writeIn: candidate.writeIn,
+        });
+        continue;
+      }
+      qualifiedWinnerCount += 1;
+      judgedCandidates.push({
+        name: candidate.name,
+        partyText: candidate.partyText,
+        votes: candidate.votes,
+        writeIn: candidate.writeIn,
+        isWinner: true,
+      });
+    }
+
+    if (qualifiedWinnerCount === 0) {
+      withheld.push({
+        heading: rawHeading,
+        reason: sawZeroVoteStar ? 'low_vote_winner' : 'tie_at_cutoff',
+      });
+      continue;
+    }
+
+    const sortedCandidates = judgedCandidates.sort(
+      (a, b) =>
+        b.votes - a.votes ||
+        ((a.isWinner === true ? 1 : 0) !== (b.isWinner === true ? 1 : 0)
+          ? a.isWinner === true
+            ? -1
+            : 1
+          : 0) ||
+        (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
     );
 
     tallies.push({
@@ -1020,7 +1085,7 @@ export const SOURCE: StateResultsSource = {
   uncertifiedCopy: true,
   severalPerDate: true,
   backfillListedDates: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   certifiedStored(): Promise<boolean> {
     return Promise.resolve(false);

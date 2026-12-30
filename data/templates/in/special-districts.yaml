@@ -303,3 +303,112 @@ special_districts:
       unit_keys:
         - census:252873
     offices: []
+  - key: 'regional-water-sewer-waste-district'
+    enabling_statute:
+      value: 'IC 13-26 (regional water, sewage, and solid waste districts)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/13'
+      quote: 'The board of trustees of a district is the governing body of the district.'
+      citation: 'IC 13-26-4-1'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/13'
+      quote: 'If an order establishing a district provides for the appointment of trustees, the trustees shall be appointed as provided in the order.'
+      citation: 'IC 13-26-4-3'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*(?:gnaw bone|lake of the woods)).*(?:regional\s+)?(?:sewer|sanitary|water|wastewater|waste).*district$'
+        - '^northwest jasper regional district$'
+    offices: []
+  - key: 'new-harmony-bridge-authority'
+    enabling_statute:
+      value: 'IC 8-16-15.5 (New Harmony and Wabash River Bridge Authority)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'The New Harmony and Wabash River bridge authority is established.'
+      citation: 'IC 8-16-15.5-2'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'The bridge authority consists of five (5) members appointed as follows:'
+      citation: 'IC 8-16-15.5-3'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - 'new harmony.*bridge authority'
+    offices: []
+  - key: 'park-and-recreation-district'
+    enabling_statute:
+      value: 'IC 36-10-3 (park and recreation boards)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A fiscal body of a unit may adopt an ordinance creating a department of parks and recreation.'
+      citation: 'IC 36-10-3-3'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'A municipal board consists of four (4) members to be appointed by the executive of the municipality.'
+      citation: 'IC 36-10-3-4(a)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'park'
+    offices: []
+  - key: 'municipal-building-corporation'
+    enabling_statute:
+      value: 'IC 36-9-13 (building authorities and corporations)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Within sixty (60) days after the adoption of the concurrent resolution under section 5 of this chapter, a board of building authority trustees shall be appointed.'
+      citation: 'IC 36-9-13-6(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Within sixty (60) days after the adoption of the concurrent resolution under section 5 of this chapter, a board of building authority trustees shall be appointed.'
+      citation: 'IC 36-9-13-6(a)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - 'building corp'
+    offices: []
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'IC 8-10-5 (local port authorities)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'A port authority created in accordance with the provisions of this chapter shall be governed by a board of directors.'
+      citation: 'IC 8-10-5-5(a)'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/8'
+      quote: 'Members of a board of directors of a port authority created by the exclusive action of a municipal corporation shall consist of the number of members it deems necessary and be appointed by the mayor with the advice and consent of the common council.'
+      citation: 'IC 8-10-5-5(a)'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - 'port authority$'
+    offices: []
+  - key: 'metropolitan-planning-organization'
+    enabling_statute:
+      value: 'IC 36-7-7.6 (regional planning commissions and metropolitan planning organizations)'
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'The commission consists of the following members:'
+      citation: 'IC 36-7-7.6-4'
+    elected:
+      value: false
+      source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+      quote: 'Members appointed under this section serve at the pleasure of the appointing authority.'
+      citation: 'IC 36-7-7.6-4'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - 'metropolitan planning organization$'
+    offices: []

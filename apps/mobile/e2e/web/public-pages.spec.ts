@@ -337,14 +337,17 @@ function layoutShift(page: Page): Promise<number> {
 
 /** Keeps the app's scripts back until `release`, so the server's view is painted before them. */
 async function holdScripts(page: Page): Promise<{ release: () => void }> {
-  const { promise, resolve } = Promise.withResolvers<undefined>();
+  let release = (): void => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   await page.route('**/_expo/static/js/**', async (route) => {
-    await promise;
+    await released;
     await route.continue();
   });
   return {
     release: () => {
-      resolve(undefined);
+      release();
     },
   };
 }

@@ -4,11 +4,13 @@ import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import {
+  canonicalizeSantaCruzUrl,
   countNewSanBernardinoNov2026RosterMatches,
   mergeSanBernardinoRosterAndInLieu,
   parseSacramentoOfficialsPage,
   parseSanBernardinoHtmlPage,
   parseSanBernardinoInLieuPdf,
+  parseSantaCruzAllBoardLinks,
   parseSantaCruzBoardPage,
   parseSantaCruzCategoryLinks,
   parseSonomaSpecialDistrictRoster,
@@ -498,6 +500,104 @@ describe('ca-registrar-directories', () => {
         expect(result.rows[0]?.unit.name).toBe('Citrus Heights');
         expect(result.rows[0]?.seat).toBe('District 1');
       }
+    });
+
+    it('canonicalizes Santa Cruz board URLs to one spelling and follows every linked board page without duplicates', async () => {
+      const base =
+        'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty.aspx';
+      expect(
+        canonicalizeSantaCruzUrl(
+          'http://VotesCount.SantaCruzCountyCA.gov/home/publicofficialsroster/electedofficialsofsantacruzcounty/City/Capitola.aspx?tab=1#top',
+          base,
+        ),
+      ).toBe(
+        'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/City/Capitola.aspx',
+      );
+
+      const mixedHtml = `
+        <a href="http://votescount.santacruzcountyca.gov/home/publicofficialsroster/electedofficialsofsantacruzcounty/City/Capitola.aspx?v=2">Capitola</a>
+        <a href="/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/city/capitola.aspx#roster">Capitola Dup</a>
+        <a href="/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/FireDistricts/CentralFire.aspx">Central Fire</a>
+        <a href="/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/FireDistricts.aspx">Category Index</a>
+      `;
+      const allBoards = parseSantaCruzAllBoardLinks(mixedHtml, base);
+      expect(allBoards).toEqual([
+        {
+          url: 'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/City/Capitola.aspx',
+          kind: 'city',
+        },
+        {
+          url: 'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/FireDistricts/CentralFire.aspx',
+          kind: 'special_district',
+        },
+      ]);
+
+      const entry = {
+        directory: 'ca-santa-cruz-local-directory',
+        state: 'CA',
+        county: 'Santa Cruz',
+        county_geoid: '06087',
+        publisher: 'Santa Cruz County Elections',
+        landing_url: base,
+        edition_link: { href_pattern: null, text_pattern: null, direct_url: base, pick: 'direct' },
+        format: 'html',
+        shape: 'ca_registrar_directory',
+        term_date_order: 'after_name',
+        skip_words: ['appointed', 'vacant'],
+        expected_refresh_by: '2028-12-15',
+        turnover_hold_on: null,
+        edition_date: null,
+        last_election_date: '2026-11-03',
+        effective_from: null,
+        expected_kinds: ['city', 'school_district', 'special_district'],
+        county_board: null,
+        column_split: false,
+        title_after_name: false,
+        name_order: 'first_last',
+        max_bytes: 5_000_000,
+        notes: null,
+      } as CountyLocalDirectoryEntry;
+
+      const boardAUrl =
+        'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/City/Capitola.aspx';
+      const boardBUrl =
+        'https://votescount.santacruzcountyca.gov/Home/Publicofficialsroster/ElectedOfficialsofSantaCruzCounty/FireDistricts/CentralFire.aspx';
+      const seenBoardFetches: string[] = [];
+
+      const ctx = {
+        now: new Date('2026-12-29T12:00:00.000Z'),
+        fetcher: {
+          stream: async (
+            req: { readonly url: string },
+            consumer: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
+          ) => {
+            let html = '<html><body></body></html>';
+            if (req.url === base) {
+              html = mixedHtml;
+            } else if (req.url === SANTA_CRUZ_CATEGORIES[0]?.url) {
+              html = `<a href="http://votescount.santacruzcountyca.gov/home/publicofficialsroster/electedofficialsofsantacruzcounty/City/Capitola.aspx#dup">Cap</a>`;
+            } else if (req.url === boardAUrl) {
+              seenBoardFetches.push(req.url);
+              html = `<body>\n<div>Kids Page</div>\n<div>Capitola City Council</div>\n<table><tr><td>Clara Vance</td><td>Next Election: General 2028</td></tr></table></body>`;
+            } else if (req.url === boardBUrl) {
+              seenBoardFetches.push(req.url);
+              html = `<body>\n<div>Kids Page</div>\n<div>Central Fire Protection District</div>\n<table><tr><th>Director</th><th>Term of office - 4 years</th></tr><tr><td>Owen Mercer</td><td>Next Election: General 2028</td></tr></table></body>`;
+            }
+            await consumer(Readable.from([Buffer.from(html, 'utf8')]));
+            return { kind: 'streamed', status: 200, finalUrl: req.url, aborted: false };
+          },
+        },
+      } as unknown as RunContext;
+
+      const res = await readCaRegistrarDirectory(ctx, entry);
+      expect(res.kind).toBe('ok');
+      if (res.kind !== 'ok') return;
+      // Each canonical board page is fetched exactly once even though linked from both landing and category with mixed spellings.
+      expect(seenBoardFetches).toEqual([boardAUrl, boardBUrl]);
+      expect(res.rows.map((r) => [r.unit.name, r.holder?.full, r.sourceUrl])).toEqual([
+        ['Capitola', 'Clara Vance', boardAUrl],
+        ['Central Fire Protection District', 'Owen Mercer', boardBUrl],
+      ]);
     });
   });
 });

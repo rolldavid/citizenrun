@@ -284,6 +284,13 @@ export const VA_TOWN_ALIASES: Readonly<Record<string, string>> = {
   'pamplin city': 'Pamplin City',
 };
 
+/**
+ * Virginia towns whose charters were repealed and therefore no longer exist as municipal
+ * governments (Virginia Department of Elections Town Council election schedule, revised
+ * 2026-09-02, page 3: Glen Lyn citizens voted to repeal the town charter in December 2024).
+ */
+const DISSOLVED_VA_TOWNS: ReadonlySet<string> = new Set(['glen lyn']);
+
 /** Documented Virginia county aliases matching Census GUS unit names. */
 export const VA_COUNTY_ALIASES: Readonly<Record<string, string>> = {
   'king & queen': 'King and Queen',
@@ -625,7 +632,7 @@ export function normalizeVirginiaUnit(
   if (/\bTown Council\b/iu.test(office)) {
     const townSource = district !== '' ? district : paren !== null ? paren : locality;
     const townName = normalizeVaTownName(townSource);
-    if (townName === '') return [];
+    if (townName === '' || DISSOLVED_VA_TOWNS.has(townName.toLowerCase())) return [];
     const seat = extractTownWardSeat(district, office);
     return [
       {
@@ -646,7 +653,7 @@ export function normalizeVirginiaUnit(
   if (/^Recorder\b/iu.test(office)) {
     const townSource = district !== '' ? district : (paren ?? locality);
     const townName = normalizeVaTownName(townSource);
-    if (townName === '') return [];
+    if (townName === '' || DISSOLVED_VA_TOWNS.has(townName.toLowerCase())) return [];
     return [
       {
         state: 'VA',
@@ -666,7 +673,7 @@ export function normalizeVirginiaUnit(
   if (/^Vice\s+Mayor\b/iu.test(office)) {
     const townSource = district !== '' ? district : (paren ?? locality);
     const townName = normalizeVaTownName(townSource);
-    if (townName === '') return [];
+    if (townName === '' || DISSOLVED_VA_TOWNS.has(townName.toLowerCase())) return [];
     return [
       {
         state: 'VA',
@@ -702,7 +709,7 @@ export function normalizeVirginiaUnit(
     }
     const townSource = district !== '' ? district : (paren ?? locality);
     const townName = normalizeVaTownName(townSource);
-    if (townName === '') return [];
+    if (townName === '' || DISSOLVED_VA_TOWNS.has(townName.toLowerCase())) return [];
     return [
       {
         state: 'VA',
@@ -877,7 +884,7 @@ export function normalizeVirginiaUnit(
       (isCountyLoc && district !== '' && district.toUpperCase() !== locality.toUpperCase());
     if (isTownOfficer) {
       const townName = normalizeVaTownName(district !== '' ? district : (paren ?? ''));
-      if (townName === '') return [];
+      if (townName === '' || DISSOLVED_VA_TOWNS.has(townName.toLowerCase())) return [];
       return [
         {
           state: 'VA',
@@ -1168,33 +1175,50 @@ const BUILTIN_ANNUAL_4YR_LABELS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Derives multi-class label keys and 2-year term keys from `va.ts` schedule rows so any label the
- * state schedule elects in two distinct years within a 4-year term preserves both active classes,
- * while 2-year full-turnover councils replace the prior class cleanly.
+ * Derives multi-class label keys, printed term lengths, and scheduled election years from `va.ts`
+ * schedule rows so any label the state schedule elects in two distinct years within a 4-year term
+ * preserves both active classes, while 2-year full-turnover councils replace the prior class
+ * cleanly and printed 4-year terms (such as Stanardsville Town Council) are never misread as 2
+ * years. Normalizes schedule town/county/city aliases (e.g. `Mt. Crawford` -> `Mount Crawford`)
+ * and joins town district rows (`District A/B/C`) to ENR ward labels (`Ward A/B/C`, e.g. Courtland).
  */
 export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): {
   readonly twoClassKeys: ReadonlySet<string>;
   readonly twoYearTermKeys: ReadonlySet<string>;
+  readonly scheduledTermYears: ReadonlyMap<string, number>;
+  readonly scheduledElectionYears: ReadonlyMap<string, readonly number[]>;
+  readonly bodyTwoYearTermKeys: ReadonlySet<string>;
   readonly bodySeatCounts: ReadonlyMap<string, number>;
 } {
   const twoClassKeys = new Set<string>();
   const twoYearTermKeys = new Set<string>();
+  const scheduledTermYears = new Map<string, number>();
+  const scheduledElectionYears = new Map<string, readonly number[]>();
+  const bodyTermSets = new Map<string, Set<number>>();
   const bodySeatCounts = new Map<string, number>();
   for (const row of scheduleRows) {
     if (row.officeTitle === null) continue;
     const isSchool = row.officeTitle === 'School Board';
     const unitKind: DirectoryUnitKind = isSchool ? 'school_district' : (row.unit.kind ?? 'county');
+    const normalizedBaseName =
+      row.unit.kind === 'town'
+        ? normalizeVaTownName(row.unit.name)
+        : row.unit.kind === 'county'
+          ? normalizeVaCountyName(row.unit.name)
+          : row.unit.kind === 'city'
+            ? normalizeVaCityName(row.unit.name)
+            : row.unit.name;
     const unitName = isSchool
       ? row.unit.kind === 'county'
-        ? row.unit.name === 'Alleghany'
+        ? normalizedBaseName === 'Alleghany'
           ? 'Alleghany Highlands Public Schools'
-          : `${row.unit.name} County Public Schools`
+          : `${normalizedBaseName} County Public Schools`
         : row.unit.kind === 'city'
-          ? `${row.unit.name} City Public Schools`
+          ? `${normalizedBaseName} City Public Schools`
           : row.unit.kind === 'town'
-            ? `${row.unit.name} Town Public Schools`
-            : `${row.unit.name} Public Schools`
-      : row.unit.name;
+            ? `${normalizedBaseName} Town Public Schools`
+            : `${normalizedBaseName} Public Schools`
+      : normalizedBaseName;
     const bKey = bodyKeyOf({
       kind: unitKind,
       name: unitName,
@@ -1203,31 +1227,80 @@ export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): 
     if (row.bodySize !== null && row.bodySize > 0) {
       bodySeatCounts.set(bKey, row.bodySize);
     }
-    const key = labelKeyOf({
-      kind: unitKind,
-      name: unitName,
-      officeTitle: row.officeTitle,
-      seat: row.seat,
-    });
-    if (row.termYears === 2) {
-      twoYearTermKeys.add(key);
-      continue;
+    if (row.termYears !== null && row.termYears > 0) {
+      const termSet = bodyTermSets.get(bKey) ?? new Set<number>();
+      termSet.add(row.termYears);
+      bodyTermSets.set(bKey, termSet);
     }
-    const years = [...row.electionYears].sort((a, b) => a - b);
-    const term = row.termYears ?? 4;
-    if (term >= 4 && years.length >= 2) {
-      // Two election years separated by less than the term length means staggered active classes.
-      for (let i = 1; i < years.length; i += 1) {
-        const prev = years[i - 1];
-        const curr = years[i];
-        if (prev !== undefined && curr !== undefined && curr - prev < term) {
-          twoClassKeys.add(key);
-          break;
+    const keysForRow: string[] = [
+      labelKeyOf({
+        kind: unitKind,
+        name: unitName,
+        officeTitle: row.officeTitle,
+        seat: row.seat,
+      }),
+    ];
+    // Town schedules such as Courtland print `District A`, `District B`, `District C` where ENR
+    // election winners files report `Ward A`, `Ward B`, `Ward C`. Index both spellings so they join.
+    if (
+      unitKind === 'town' &&
+      row.officeTitle === 'Town Council' &&
+      row.seat !== null &&
+      /^District\s+([A-Z0-9]+)$/iu.test(row.seat)
+    ) {
+      const wardSeat = row.seat.replace(/^District\s+/iu, 'Ward ');
+      keysForRow.push(
+        labelKeyOf({
+          kind: unitKind,
+          name: unitName,
+          officeTitle: row.officeTitle,
+          seat: wardSeat,
+        }),
+      );
+    }
+    const years = [...new Set(row.electionYears)].sort((a, b) => a - b);
+    for (const key of keysForRow) {
+      if (row.termYears !== null && row.termYears > 0) {
+        scheduledTermYears.set(key, row.termYears);
+      }
+      if (years.length > 0) {
+        const merged = [...new Set([...(scheduledElectionYears.get(key) ?? []), ...years])].sort(
+          (a, b) => a - b,
+        );
+        scheduledElectionYears.set(key, merged);
+      }
+      if (row.termYears === 2) {
+        twoYearTermKeys.add(key);
+        continue;
+      }
+      const term = row.termYears ?? 4;
+      if (term >= 4 && years.length >= 2) {
+        // Two election years separated by less than the term length means staggered active classes.
+        for (let i = 1; i < years.length; i += 1) {
+          const prev = years[i - 1];
+          const curr = years[i];
+          if (prev !== undefined && curr !== undefined && curr - prev < term) {
+            twoClassKeys.add(key);
+            break;
+          }
         }
       }
     }
   }
-  return { twoClassKeys, twoYearTermKeys, bodySeatCounts };
+  const bodyTwoYearTermKeys = new Set<string>();
+  for (const [bKey, terms] of bodyTermSets) {
+    if (terms.size === 1 && terms.has(2)) {
+      bodyTwoYearTermKeys.add(bKey);
+    }
+  }
+  return {
+    twoClassKeys,
+    twoYearTermKeys,
+    scheduledTermYears,
+    scheduledElectionYears,
+    bodyTwoYearTermKeys,
+    bodySeatCounts,
+  };
 }
 
 function personKeyOfRaw(raw: string): string | null {
@@ -1440,9 +1513,14 @@ export function buildVirginiaWinnersRoster(input: {
   readonly droppedContact: number;
 } {
   const holds = input.vacatedHolds ?? VA_VACATED_SEAT_HOLDS;
-  const { twoClassKeys, twoYearTermKeys, bodySeatCounts } = indexScheduleMultiClass(
-    input.scheduleRows ?? [],
-  );
+  const {
+    twoClassKeys,
+    twoYearTermKeys,
+    scheduledTermYears,
+    scheduledElectionYears,
+    bodyTwoYearTermKeys,
+    bodySeatCounts,
+  } = indexScheduleMultiClass(input.scheduleRows ?? []);
   const confirmedHolders = input.confirmedHolderKeys ?? new Set<string>();
   const knownSeats = new Map<string, number>();
   for (const [bKey, count] of Object.entries(VA_KNOWN_BOARD_SEATS)) {
@@ -1540,17 +1618,31 @@ export function buildVirginiaWinnersRoster(input: {
     }
     const bKey = bodyKeyOf(sampleTarget);
     const knownBodySeats = knownSeats.get(bKey);
-    const isTwoYear = twoYearTermKeys.has(key);
-    const mode = classModeFor(key, group, twoClassKeys, twoYearTermKeys, knownBodySeats);
+    const explicitScheduleTermYears = scheduledTermYears.get(key) ?? null;
+    const isTwoYear =
+      twoYearTermKeys.has(key) ||
+      (explicitScheduleTermYears === null &&
+        (sampleTarget.seat === null || sampleTarget.seat === 'At Large') &&
+        bodyTwoYearTermKeys.has(bKey));
+    const mode = classModeFor(
+      key,
+      group,
+      twoClassKeys,
+      isTwoYear ? new Set([...twoYearTermKeys, key]) : twoYearTermKeys,
+      knownBodySeats,
+    );
 
     const regulars = group.filter((r) => !r.isSpecial);
     const specials = group.filter((r) => r.isSpecial);
     const regularYears = [...new Set(regulars.map((r) => r.electionYear))].sort((a, b) => a - b);
-    const termYears = defaultTermYears(
-      sampleTarget,
-      mode,
-      isTwoYear || isInferredTwoYearCouncil(sampleTarget, mode, regulars, knownBodySeats),
-    );
+    const termYears =
+      explicitScheduleTermYears !== null
+        ? explicitScheduleTermYears
+        : defaultTermYears(
+            sampleTarget,
+            mode,
+            isTwoYear || isInferredTwoYearCouncil(sampleTarget, mode, regulars, knownBodySeats),
+          );
 
     // Determine which regular years are active classes for this seat label.
     const activeRegularYears = new Set<number>();
@@ -1595,17 +1687,15 @@ export function buildVirginiaWinnersRoster(input: {
       activeRegulars.every((r) => r.seats === 1) &&
       activeRegulars.length <= 1;
 
-    // Rest-of-term (unexpired term) detection for single-seat odd-year Virginia offices:
-    // - When a one-seat county board, county school board, or county/city constitutional officer
-    //   had its full-term election in an odd year (e.g. 2023 or 2025) and votes again in an even
-    //   year (e.g. 2024 or 2026) without "Special" in the contest heading while that full term is
-    //   still running, the winner fills ONLY the remainder of the running full term.
-    // - For counties, county school boards, and shared (joint) constitutional contests (where the
-    //   regular cycle follows county years, e.g. 2023 -> 2027), a vote in an intervening odd year
-    //   (such as 2025 for a 2023-2027 shared sheriff term in Rockbridge and Lexington) likewise
-    //   fills only the remainder of the running full term. Independent cities voting alone (such
-    //   as Emporia, Falls Church, and Norton sheriffs in 2025) keep their regular city cycle.
-    // - Norfolk, Newport News, and multi-seat/multi-class labels are excluded.
+    // Rest-of-term (unexpired term) detection for single-seat Virginia offices:
+    // 1. Odd-year county boards, county school boards, and county/city constitutional officers
+    //    that vote again in an even year without "Special" while their full term is still running.
+    // 2. Counties, county school boards, and shared (joint) constitutional contests voting in an
+    //    intervening odd year while their running full term has not expired.
+    // 3. Single-seat 4-year city or town mayors whose vote falls off their scheduled 4-year cycle
+    //    (e.g. Lexington city Mayor 2024/2028 re-voted in 2026; Brodnax town Mayor 2027/2031
+    //    voted in 2025), filling only the remainder of the running 4-year term.
+    // Norfolk, Newport News, and multi-seat/multi-class labels are excluded.
     let runningFullTermYear: number | null = null;
     const isSharedContest = group.some((r) => Boolean(r.target.jointContestKey));
     const eligibleEvenRestOfTerm =
@@ -1626,17 +1716,43 @@ export function buildVirginiaWinnersRoster(input: {
       activeRegulars.length === 1 &&
       regulars.every((r) => r.seats === 1) &&
       newestRegularYear !== null &&
-      !REST_OF_TERM_EXCLUDED_UNITS.has(sampleTarget.name.toLowerCase()) &&
-      (eligibleEvenRestOfTerm || eligibleOddRestOfTerm)
+      !REST_OF_TERM_EXCLUDED_UNITS.has(sampleTarget.name.toLowerCase())
     ) {
-      const contestYears = [
-        ...new Set([...regularYears, ...(regularSingleSeatContestYears.get(key) ?? [])]),
-      ].sort((a, b) => a - b);
-      const prevOdd = contestYears.find(
-        (y) => y < newestRegularYear && y % 2 === 1 && newestRegularYear < y + termYears,
-      );
-      if (prevOdd !== undefined) {
-        runningFullTermYear = prevOdd;
+      if (eligibleEvenRestOfTerm || eligibleOddRestOfTerm) {
+        const contestYears = [
+          ...new Set([...regularYears, ...(regularSingleSeatContestYears.get(key) ?? [])]),
+        ].sort((a, b) => a - b);
+        const prevOdd = [...contestYears]
+          .reverse()
+          .find((y) => y < newestRegularYear && y % 2 === 1 && newestRegularYear < y + termYears);
+        if (prevOdd !== undefined) {
+          runningFullTermYear = prevOdd;
+        }
+      } else if (
+        sampleTarget.officeTitle === 'Mayor' &&
+        (sampleTarget.kind === 'city' || sampleTarget.kind === 'town') &&
+        termYears >= 4
+      ) {
+        const schedYears = scheduledElectionYears.get(key) ?? [];
+        if (schedYears.length > 0 && !schedYears.includes(newestRegularYear)) {
+          const nextScheduled = schedYears.find(
+            (y) => y > newestRegularYear && y < newestRegularYear + termYears,
+          );
+          if (nextScheduled !== undefined) {
+            runningFullTermYear = nextScheduled - termYears;
+          }
+        }
+        if (runningFullTermYear === null && explicitScheduleTermYears !== null) {
+          const contestYears = [
+            ...new Set([...regularYears, ...(regularSingleSeatContestYears.get(key) ?? [])]),
+          ].sort((a, b) => a - b);
+          const prevFull = [...contestYears]
+            .reverse()
+            .find((y) => y < newestRegularYear && newestRegularYear < y + termYears);
+          if (prevFull !== undefined) {
+            runningFullTermYear = prevFull;
+          }
+        }
       }
     }
 

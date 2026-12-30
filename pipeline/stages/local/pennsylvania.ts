@@ -3,7 +3,7 @@ import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE } from '../../sources/state-local-rosters/pa.ts';
 import {
   paRosterEvidence,
-  completePaGroup,
+  resolvePaGroup,
 } from '../../sources/state-local-rosters/pa-statewide.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
@@ -307,18 +307,18 @@ export function pennsylvaniaSeats(input: {
   }
   for (const [target, group] of groups) {
     // Never reconstruct a group by joining fragments of different reports.
-    if (
-      new Set(group.map((g) => g.row.read_on)).size !== 1 ||
-      group.length > target.size ||
-      !completePaGroup(
-        group.map((g) => g.e),
-        target.size,
-      )
-    )
-      continue;
+    if (new Set(group.map((g) => g.row.read_on)).size !== 1) continue;
+    const resolved = resolvePaGroup(
+      group.map((g) => g.e),
+      target.size,
+    );
+    if (resolved === null) continue;
+    const keptEvidence = new Set(resolved);
     const { unit, slug, size } = target;
     const office = { unit, slug, size };
-    for (const { row } of group) placed.set(row, office);
+    for (const { row, e } of group) {
+      if (keptEvidence.has(e)) placed.set(row, office);
+    }
   }
   return placed;
 }

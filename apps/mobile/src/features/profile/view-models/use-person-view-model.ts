@@ -14,7 +14,7 @@ import { askForAccount } from '@/lib/pending-action';
 import { useAssumedPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
-import { openShare } from '@/lib/shares-open';
+import { openShare, sharesOpen } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
@@ -172,30 +172,38 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   const sendInMessage = signedIn && detail !== undefined ? detail : null;
   const personKey = detail?.id ?? null;
   const share = useCallback(() => {
-    if (
-      personKey !== null &&
-      openShare({
+    const openMenu = (): void => {
+      openShareMenu(
+        {
+          kind: 'link',
+          url: publicPageUrl(`/c/${shareSlug}`),
+          title: shareName ?? shareSlug,
+        },
+        {
+          extras: {
+            sendInMessage:
+              sendInMessage === null ? null : { type: 'person', person: sendInMessage },
+          },
+        },
+      );
+    };
+    if (personKey === null) {
+      openMenu();
+      return;
+    }
+    // A visitor sends no messages. A press that waits to know who is here opens the window only for
+    // somebody with an account.
+    const toSend = sharesOpen() ? sendInMessage : (detail ?? null);
+    openShare(
+      {
         type: 'person',
         key: personKey,
         path: `/c/${shareSlug}`,
-        message: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-      })
-    ) {
-      return;
-    }
-    openShareMenu(
-      {
-        kind: 'link',
-        url: publicPageUrl(`/c/${shareSlug}`),
-        title: shareName ?? shareSlug,
+        message: toSend === null ? null : { type: 'person', person: toSend },
       },
-      {
-        extras: {
-          sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-        },
-      },
+      openMenu,
     );
-  }, [openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
+  }, [openShareMenu, personKey, detail, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.

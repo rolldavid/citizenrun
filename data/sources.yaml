@@ -5214,6 +5214,8 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:30'
   state: NC
   url_template: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/{yyyy_mm_dd}/results_pct_{yyyymmdd}.zip
   list_format: zip_csv
@@ -5245,6 +5247,8 @@
   ci_status: unknown
   hosts: [results.vote.wa.gov, results.votewa.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: WA
   url_template: https://results.vote.wa.gov/results/{yyyymmdd}/export/{yyyymmdd}_AllCounties.csv
   list_format: csv_file
@@ -5510,6 +5514,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: CO
   robots_decisions:
     - {
@@ -5525,7 +5531,7 @@
         checked_on: 2026-12-05,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6006,6 +6012,8 @@
   ci_status: unknown
   hosts: [www.enr-scvotes.org, scvotes.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: SC
   certified_label: Official Results
   robots_decisions:
@@ -6578,6 +6586,8 @@
   ci_status: unknown
   hosts: [www.ri.gov, rigov.s3.amazonaws.com, electionresults.ri.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: RI
   robots_decisions:
     - {
@@ -6599,7 +6609,7 @@
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. Robots, electionresults.ri.gov: /robots.txt answered 404 on 2026-12-26, so every path is allowed. Elections from 2024 specials onward are read from the Board of Elections Enhanced Voting API on electionresults.ri.gov (jurisdiction listing and each election's /data JSON with isOfficialResults; verified live on 2026StatewideGeneralElection with 345 candidate contests and 108 ballot measures). Historical 2018-2024 elections remain on www.ri.gov/election/results/ (statewide.json on rigov.s3.amazonaws.com and fixed-width <kind><year>l.zip). Election-night reading: none is allowed."
+  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. Robots, electionresults.ri.gov: /robots.txt answered 404 on 2026-12-26, so every path is allowed. Elections from 2024 specials onward are read from the Board of Elections Enhanced Voting API on electionresults.ri.gov (jurisdiction listing and each election's /data JSON with isOfficialResults; verified live on 2026StatewideGeneralElection with 345 candidate contests and 108 ballot measures). Historical 2018-2024 elections remain on www.ri.gov/election/results/ (statewide.json on rigov.s3.amazonaws.com and fixed-width <kind><year>l.zip). Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6861,6 +6871,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: IA
   robots_decisions:
     - {
@@ -6876,7 +6888,7 @@
         checked_on: 2026-12-21,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. Verified on 2026-12-23: /IA/127077/ (2026 General, version 387428) and /IA/127774/ (2026 Special SD 11, version 387861) omit detailxml.zip (404) and publish json/en/summary.json (200, 274 contests for 2026 General). No certified label is printed in detail.xml or summary.json, so certifiedLabel is null. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. Verified on 2026-12-23: /IA/127077/ (2026 General, version 387428) and /IA/127774/ (2026 Special SD 11, version 387861) omit detailxml.zip (404) and publish json/en/summary.json (200, 274 contests for 2026 General). No certified label is printed in detail.xml or summary.json, so certifiedLabel is null. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6900,6 +6912,8 @@
   ci_status: unknown
   hosts: [results.sos.ga.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: GA
   robots_decisions:
     - {
@@ -6914,7 +6928,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, results.sos.ga.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists 119 official elections (2018-2026); each election /data JSON returns statewide contests, candidate party codes, write-ins, and isOfficialResults (verified live on 2024NovGen with 295 contests and 432 candidates, and 11032026GeneralAndSpecialElection with 273 contests). Election-night reading: none is allowed.'
+  notes: 'Robots, results.sos.ga.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists 119 official elections (2018-2026); each election /data JSON returns statewide contests, candidate party codes, write-ins, and isOfficialResults (verified live on 2024NovGen with 295 contests and 432 candidates, and 11032026GeneralAndSpecialElection with 273 contests). Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6967,6 +6981,8 @@
   ci_status: unknown
   hosts: [electionresults.sd.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: SD
   robots_decisions:
     - {
@@ -6975,7 +6991,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, electionresults.sd.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. One of two South Dakota results sources: server-rendered statewide race cards at /resultsSW.aspx?type=SWR&map=CTY[&eid=<id>] for 2018-2026 primaries and generals (verified live on 2022, 2024, and 2026). Election-night reading: none is allowed.'
+  notes: 'Robots, electionresults.sd.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. One of two South Dakota results sources: server-rendered statewide race cards at /resultsSW.aspx?type=SWR&map=CTY[&eid=<id>] for 2018-2026 primaries and generals (verified live on 2022, 2024, and 2026). Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7031,6 +7047,8 @@
   ci_status: unknown
   hosts: [electionresults.utah.gov, vote.utah.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: UT
   certified_label: Official Canvass
   robots_decisions:
@@ -7052,7 +7070,7 @@
         rule: null,
         checked_on: 2026-12-26,
       }
-  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: none is allowed.'
+  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7076,6 +7094,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:30'
   state: WV
   certified_label: Official Results
   robots_decisions:
@@ -7091,7 +7111,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Statewide Clarity ENR sites linked from sos.wv.gov/elections/election-data/historical-election-results-and-turnout cover all 2018-2026 primary and general elections (10 verified sites; e.g., 2024 General 122766 with 129 contests and 218 choices, 2024 Primary 120641 with 538 contests, 2026 General 127496 with 126 contests). json/en/electionsettings.json prints "Official Results" once certified. Election-night reading: none is allowed.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Statewide Clarity ENR sites linked from sos.wv.gov/elections/election-data/historical-election-results-and-turnout cover all 2018-2026 primary and general elections (10 verified sites; e.g., 2024 General 122766 with 129 contests and 218 choices, 2024 Primary 120641 with 538 contests, 2026 General 127496 with 126 contests). json/en/electionsettings.json prints "Official Results" once certified. Election-night reading: permitted after 19:30 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7196,6 +7216,8 @@
   ci_status: unknown
   hosts: [app.enhancedvoting.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: AZ
   robots_decisions:
     - {
@@ -7210,7 +7232,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: "Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election's /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: none is allowed."
+  notes: "Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election's /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals."
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7397,6 +7419,8 @@
   ci_status: unknown
   hosts: [results.texas-election.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: TX
   robots_decisions:
     - {
@@ -7406,7 +7430,7 @@
         checked_on: 2026-12-23,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
-  notes: 'Robots, results.texas-election.com checked 2026-12-23: /robots.txt serves the SPA HTML shell (no robots.txt rules), so every path is allowed. Verified on 2026-12-23: /static/data/Version.json returns {"___versionNo":404}, /static/data/ElectionConstants_404.json lists statewide elections from 2019 through 2024 with official flag O="Y", and /static/data/election/<id>/<ver>/County.json returns 200 OK holding per-county candidate vote counts across all 254 Texas counties. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  notes: 'Robots, results.texas-election.com checked 2026-12-23: /robots.txt serves the SPA HTML shell (no robots.txt rules), so every path is allowed. Verified on 2026-12-23: /static/data/Version.json returns {"___versionNo":404}, /static/data/ElectionConstants_404.json lists statewide elections from 2019 through 2024 with official flag O="Y", and /static/data/election/<id>/<ver>/County.json returns 200 OK holding per-county candidate vote counts across all 254 Texas counties. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -41778,6 +41802,44 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ky-dlg-cities
+  kind: crawl_host
+  name: 'Kentucky Department for Local Government Municipal Directory'
+  publisher: 'Kentucky Department for Local Government'
+  url: https://kydlgweb.ky.gov/Entities/16_CityHome.cfm
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public municipal directory published by the Kentucky Department for Local Government; the Commonwealth of Kentucky disclaimer places no restriction on automated access or reuse, and kydlgweb.ky.gov/robots.txt allows /Entities/16_CityHome.cfm, /Entities/16_CityList.cfm, and /Entities/16_CityView.cfm. Reads only Mayor and City Council / City Commission names and titles, dropping all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KY
+  hosts: [kydlgweb.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityHome.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityList.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityView.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: kydlgweb.ky.gov/robots.txt (HTTP 200) allows /Entities/ under User-agent *. Reads each Kentucky city page for Mayor and City Council / City Commission members while skipping appointed staff and stripping all street addresses, phone numbers, and emails at parse time; pages carry no edition date (asOf is null so dated 2026 election results win after handover).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-gov-county-websites
   kind: crawl_host
   name: 'Commonwealth of Pennsylvania County Election Officials Directory (County Websites)'
@@ -62552,7 +62614,7 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the title line and reading `Local Filing Office Name` as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, normalizes known clerk city aliases, never opens individual disclosure PDFs, and discards all address or contact columns.'
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`) with `documentTypeCode: DTPFDS`, keeping January-July municipal filings whose statement year matches the current cycle, seating a city only when filer count does not exceed council plus mayor (holding over-count cities and never fabricating wards or posts), holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, discarding all address/contact columns, and supporting the 2027+ nightly public filer list as an early-warning signal of new officers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -63998,6 +64060,8 @@
   ci_status: unknown
   hosts: [api.danecounty.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: WI
   notes: 'Lists elections from 2018 onward via /api/v1/elections/list and downloads contest tallies and turnout via /api/v1/elections/electionresults/<id>, certifying only Official Canvass payloads.'
   cadence: on_publication
@@ -64018,7 +64082,27 @@
   attribution: Wisconsin County Clerks and Boards of Canvassers
   robots_checked_on: 2026-12-26
   ci_status: unknown
-  hosts: [www.co.portage.wi.gov]
+  hosts:
+    - www.buffalocountywi.gov
+    - www.burnettcountywi.gov
+    - www.chippewacountywi.gov
+    - dunncountywi.govoffice2.com
+    - gcinternetwebsite.co.grant.wi.gov
+    - www.iowacountywi.gov
+    - www.kewauneeco.org
+    - www.marquettecountywi.gov
+    - www.co.menominee.wi.us
+    - county.milwaukee.gov
+    - www.co.pepin.wi.us
+    - www.polkcountywi.gov
+    - www.co.portage.wi.gov
+    - www.co.sauk.wi.us
+    - www.sawyercounty.gov
+    - www.co.shawano.wi.us
+    - co.trempealeau.wi.us
+    - co.washburn.wi.us
+    - www.waupacacounty-wi.gov
+    - cms1files.revize.com
   results_host: true
   certified_label: Official Results
   state: WI
@@ -64043,6 +64127,8 @@
   ci_status: unknown
   hosts: [elections.clarkcountynv.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: NV
   notes: 'Reads the active Clark County summary results HTML page with Vote For counts and turnout metadata, saving dated snapshots and certifying only when an Official banner is present.'
   cadence: on_publication
@@ -66676,6 +66762,8 @@
   ci_status: unknown
   hosts: [static.electionresults.vermont.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: VT
   fetch_class: adapter
   notes: 'Static JSON election index and per-office shards (federal, statewide, senate, house, county, town). Drops County Wide, District Wide, and STATE WIDE summary rows before summing town votes; skips ballot questions; retains town Justice of the Peace winners only where explicitly marked.'
@@ -67554,8 +67642,8 @@
   hosts:
     - www.mctotx.org
   fetch_class: adapter
-  notes: Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.
-  cadence: monthly
+  notes: Discovers Governing Body Information PDF forms dynamically each week from the Montgomery County Tax Office index page (including 2025/2026 folders), keeps the newest form per taxing body by timestamp, holds inactive state-register districts, reads AcroForm Taxing Unit Name and Member NameRow1..Row5 fields via unpdf, and discards all contact fields.
+  cadence: weekly
   schedule:
     workflow: pipeline-local.yml
     job: local-bodies
@@ -77925,7 +78013,7 @@
   robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MO
-  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com]
+  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com, raw.githubusercontent.com]
   results_host: true
   fetch_class: adapter
   notes: 'Reads direct official county election exports for Missouri charter and general-law counties alongside the pinned county-archive-official manifest; enforces county containment, strips personal contact data, and keeps election-night exports unofficial until post-canvass certification.'
@@ -80892,6 +80980,311 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mt-dawson-local-directory
+  kind: crawl_host
+  name: 'Dawson County 2026 Board Listing'
+  publisher: 'Dawson County'
+  url: https://www.dawsonmt.gov/2026%20Board%20Listing%20for%20website%20COPY.pdf?t=202604151222190
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county PDF board listing showing district board members and term end dates; excludes appointed boards and dissolved districts; public record facts only.'
+  licence_spdx: null
+  attribution: 'Dawson County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30021'
+  hosts: [www.dawsonmt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-beaverhead-local-directory
+  kind: crawl_host
+  name: 'Beaverhead County Commissioners Acclamation Minutes'
+  publisher: 'Beaverhead County Board of County Commissioners'
+  url: https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county commissioners minutes seating elected special-district trustees by acclamation; public record facts only.'
+  licence_spdx: null
+  attribution: 'Beaverhead County Board of County Commissioners'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30001'
+  hosts: [beaverheadcountymt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; handles both acclamation and acclimation spellings and skips unmatched Wise River Fire District, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-gardiner-resort-directory
+  kind: crawl_host
+  name: 'Gardiner Resort Area District Board of Directors'
+  publisher: 'Gardiner Resort Area District'
+  url: https://www.gardinerresorttax.com/about
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official special district board page listing elected directors and term end dates; excludes paid manager and administrative staff; public record facts only.'
+  licence_spdx: null
+  attribution: 'Gardiner Resort Area District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30067'
+  hosts: [www.gardinerresorttax.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-petroleum-winnett-directory
+  kind: crawl_host
+  name: 'Petroleum County Letter on Town of Winnett Officials'
+  publisher: 'Petroleum County'
+  url: https://petroleumcountymt.org/wp-content/uploads/2025/11/Meeting001.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county letter recording elected Town of Winnett officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Petroleum County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30069'
+  hosts: [petroleumcountymt.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-purcellville-council
+  kind: crawl_host
+  name: 'Town of Purcellville Town Council Bios'
+  publisher: 'Town of Purcellville, Virginia'
+  url: https://www.purcellvilleva.gov/524/Council-Bios
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Purcellville Council Bios page. Streams strictly in memory, retains only Council Member entries whose printed term ends in 2028 (ignoring the Mayor and 2026-ending bios), marks the staying 2024 winner elected and the interim appointee appointed with null termEnd (serving until the March 9, 2027 special election winner takes oath), and leaves the third vacated seat empty.'
+  licence_spdx: null
+  attribution: 'Town of Purcellville, Virginia'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: VA
+  hosts: [www.purcellvilleva.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.purcellvilleva.gov/524/Council-Bios',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.purcellvilleva.gov allows /524/Council-Bios. Streams in memory with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-billerica-town-meeting
+  kind: crawl_host
+  name: 'Town of Billerica Town Meeting Members'
+  publisher: 'Town of Billerica, Massachusetts'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Billerica DocumentCenter PDF listing Town Meeting Members across 12 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses and ZIP codes.'
+  licence_spdx: null
+  attribution: 'Town of Billerica, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [billerica.gov]
+  robots_decisions:
+    - {
+        url: 'https://billerica.gov/DocumentCenter/View/13489/All-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on billerica.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-winchester-town-meeting
+  kind: crawl_host
+  name: 'Town of Winchester Town Meeting Members'
+  publisher: 'Town of Winchester, Massachusetts'
+  url: https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Winchester DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Winchester, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.winchester.us]
+  robots_decisions:
+    - {
+        url: 'https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.winchester.us allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-burlington-town-meeting
+  kind: crawl_host
+  name: 'Town of Burlington Town Meeting Members'
+  publisher: 'Town of Burlington, Massachusetts'
+  url: https://www.burlington.org/DocumentCenter/View/884/Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Burlington DocumentCenter PDF listing Town Meeting Members across 7 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and Term Expires year (ignoring Member Since), and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Burlington, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.burlington.org]
+  robots_decisions:
+    - {
+        url: 'https://www.burlington.org/DocumentCenter/View/884/Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.burlington.org allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-walpole-town-meeting
+  kind: crawl_host
+  name: 'Town of Walpole Representative Town Meeting Roster'
+  publisher: 'Town of Walpole, Massachusetts'
+  url: https://www.walpole-ma.gov/923/Current-RTM-Roster
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Walpole Representative Town Meeting roster PDF across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, sworn member name, and spring term year, holds members lacking an oath date, and discards email addresses.'
+  licence_spdx: null
+  attribution: 'Town of Walpole, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.walpole-ma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.walpole-ma.gov/923/Current-RTM-Roster',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.walpole-ma.gov allows /923/Current-RTM-Roster. Streams strictly in memory and drops all email addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-swampscott-town-meeting
+  kind: crawl_host
+  name: 'Town of Swampscott Town Meeting Members'
+  publisher: 'Town of Swampscott, Massachusetts'
+  url: https://www.swampscottma.gov/DocumentCenter/View/8246
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Swampscott DocumentCenter PDF listing Town Meeting Members across 6 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, and discards home addresses and attendance columns.'
+  licence_spdx: null
+  attribution: 'Town of Swampscott, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.swampscottma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.swampscottma.gov/DocumentCenter/View/8246',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.swampscottma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address and attendance columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-milford-town-meeting
+  kind: crawl_host
+  name: 'Town of Milford Town Meeting Members'
+  publisher: 'Town of Milford, Massachusetts'
+  url: https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Milford DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, spring term year, and printed opening counts (reading No before Openings as zero, marking openings vacant, and stopping at At Large), and discards street addresses.'
+  licence_spdx: null
+  attribution: 'Town of Milford, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [milfordma.gov]
+  robots_decisions:
+    - {
+        url: 'https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on milfordma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-needham-town-meeting
+  kind: crawl_host
+  name: 'Town of Needham Town Meeting Members'
+  publisher: 'Town of Needham, Massachusetts'
+  url: https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Needham DocumentCenter PDF listing Town Meeting Members across Precincts A through J. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, stops at At Large, discards street addresses, and notes image-only blocks.'
+  licence_spdx: null
+  attribution: 'Town of Needham, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [needhamma.gov]
+  robots_decisions:
+    - {
+        url: 'https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on needhamma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-stoughton-town-meeting
+  kind: crawl_host
+  name: 'Town of Stoughton Town Meeting Representatives'
+  publisher: 'Town of Stoughton, Massachusetts'
+  url: https://stoughton.org/DocumentCenter/View/7126/TMM-Reps
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Stoughton DocumentCenter scanned PDF listing Town Meeting Representatives across 8 precincts. Streams strictly in memory without storing a raw copy, parses OCR lines for precinct, member name, and spring term year only, and discards address, committee, email, and phone fields.'
+  licence_spdx: null
+  attribution: 'Town of Stoughton, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [stoughton.org]
+  robots_decisions:
+    - {
+        url: 'https://stoughton.org/DocumentCenter/View/7126/TMM-Reps',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on stoughton.org allows /DocumentCenter/View/. Streams strictly in memory; returns format when no embedded text layer or OCR text is provided.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: ca-county-files
   kind: crawl_host
   name: 'California county certified primary and general election files (2026)'

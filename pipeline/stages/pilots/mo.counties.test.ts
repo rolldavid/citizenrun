@@ -337,7 +337,7 @@ describe('Missouri counties fragment', () => {
       ]),
     );
     expect(electionDates(classes, JOHNSON, 'Johnson County Treasurer')).toEqual(
-      sorted(ELECTED_2026),
+      sorted(ELECTED_2028),
     );
     expect(electionDates(classes, JOHNSON, 'Johnson County Emergency Services Board')).toEqual([
       ['2026-04-07', 'general', null],
