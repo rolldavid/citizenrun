@@ -1,0 +1,834 @@
+schema_version: 1
+sources:
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 12 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 6 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 9 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 8 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 7 seats'
+  - url: https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx
+    quote: 'Vote for N on the certified county recap, November 2026: 10 seats'
+  - url: https://enr.indianavoters.in.gov/site/download/AllOfficeResults.csv
+  - url: https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json
+sizes:
+  - state: KY
+    unit_key: census:105367
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'county recap sheet, November 2026: vote for 12'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127570
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127573
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 2
+    derived_from: 'county recap sheet, November 2026: vote for 9'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127581
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 3
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:127590
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from: 'county recap sheet, November 2026: vote for 7'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165837
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 5
+    derived_from: 'county recap sheet, November 2026: vote for 10'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165849
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from: 'county recap sheet, November 2026: vote for 7'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165933
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165952
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 3
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165959
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 3
+    derived_from: 'county recap sheet, November 2026: vote for 8'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:165991
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:183875
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:204552
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:204565
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'county recap sheet, November 2026: vote for 12'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208149
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 2
+    derived_from: 'county recap sheet, November 2026: vote for 9'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208173
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: KY
+    unit_key: census:208178
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'county recap sheet, November 2026: vote for 6'
+    arrangement: at_large
+  - state: IN
+    unit_key: census:116443
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179299
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:104266
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179270
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:203130
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:213013
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:104280
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116465
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116437
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:104271
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179347
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179261
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179267
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179322
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179300
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:201751
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179246
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:188235
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:104286
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116488
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:104287
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:104285
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116466
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179244
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:203129
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179305
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:203142
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116480
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116473
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116498
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116463
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116449
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:210272
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116451
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179312
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116453
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:203131
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 1, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:179306
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116477
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116467
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116469
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:104283
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179308
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179257
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:126532
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:179335
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116470
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116435
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:104293
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179336
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116450
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:179237
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:203134
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:116496
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:104291
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 4, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:210295
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:179301
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:116468
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:104278
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 4, 2024: 3, 2026: 4)'
+    grade: A
+  - state: IN
+    unit_key: census:179266
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 3, 2024: 2, 2026: 3)'
+    grade: A
+  - state: IN
+    unit_key: census:179286
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'distinct school board winners on Indiana ENR ballots (2022: 2, 2024: 3, 2026: 2)'
+    grade: A
+  - state: IN
+    unit_key: census:125993
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163467
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163468
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:190103
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163506
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163516
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:126019
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163519
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163521
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:204414
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:103812
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163579
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163598
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163614
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163616
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163625
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 7 council seats on 2022-2026 ballots and 7 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:193264
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163634
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:126070
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163640
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:103877
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 5 council seats on 2022-2026 ballots and 5 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163685
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163695
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+  - state: IN
+    unit_key: census:163704
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 3 council seats on 2022-2026 ballots and 3 members in the Indiana municipal directory
+    grade: A
+removals: []

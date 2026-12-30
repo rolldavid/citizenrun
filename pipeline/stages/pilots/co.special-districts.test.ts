@@ -179,7 +179,7 @@ describe('Colorado special districts', () => {
       ['sanitation-district', true],
       ['water-conservancy-district', false],
       ['health-service-district', true],
-      ['conservation-district', false],
+      ['conservation-district', true],
       ['metropolitan-district', true],
       ['park-and-recreation-district', true],
       ['cemetery-district', false],
@@ -191,7 +191,7 @@ describe('Colorado special districts', () => {
       ['housing-authority', false],
       ['drainage-district', false],
       ['irrigation-district', false],
-      ['groundwater-management-district', false],
+      ['groundwater-management-district', true],
       ['conservancy-district-flood', false],
       ['appointed-regional-metropolitan-district', false],
       ['grand-valley-drainage-district', true],
@@ -205,7 +205,9 @@ describe('Colorado special districts', () => {
         (b) =>
           b.elected.value &&
           b.key !== 'regional-transportation-district' &&
-          b.key !== 'grand-valley-drainage-district',
+          b.key !== 'grand-valley-drainage-district' &&
+          b.key !== 'conservation-district' &&
+          b.key !== 'groundwater-management-district',
       )
       .map((b) => {
         const [office] = b.offices;
@@ -431,9 +433,35 @@ describe('Colorado special districts', () => {
     expect(offices(LIBRARY)).toEqual([]);
   });
 
-  it('a landowner-voter district gets no office', () => {
-    // 35-70-104 (3): only landowners vote for conservation district supervisors.
-    expect(offices(CONSERVATION)).toEqual([]);
+  it('owner-approved landowner conservation and taxpaying-elector groundwater districts emit restricted-electorate placeholder offices with no Title 32 elections', async () => {
+    // C.R.S. 35-70-104(3), 107(1)(a)(I): landowner-elected conservation district supervisors.
+    // C.R.S. 37-90-121, 126, 127: taxpaying-elector groundwater management district directors.
+    expect(offices(CONSERVATION)).toEqual([
+      [
+        'Kiowa County Conservation District Board of Supervisors',
+        'soil-water-conservation-board',
+        1,
+        true,
+        `county_approx:${CONSERVATION}`,
+      ],
+    ]);
+    expect(dates(CONSERVATION)).toEqual([[]]);
+
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const conservation = template.special_districts.find((b) => b.key === 'conservation-district');
+    const groundwater = template.special_districts.find(
+      (b) => b.key === 'groundwater-management-district',
+    );
+    expect(conservation?.elected.value).toBe(true);
+    expect(conservation?.offices[0]?.placeholder).toBe(true);
+    expect(conservation?.offices[0]?.schedule).toBe('co_district_restricted');
+    expect(conservation?.offices[0]?.eligibility[0]?.value).toContain('landowner');
+
+    expect(groundwater?.elected.value).toBe(true);
+    expect(groundwater?.offices[0]?.placeholder).toBe(true);
+    expect(groundwater?.offices[0]?.schedule).toBe('co_district_restricted');
+    expect(groundwater?.offices[0]?.term_years?.value).toBe(4);
+    expect(groundwater?.offices[0]?.eligibility[0]?.value).toContain('taxpaying elector');
   });
 
   it("the transit district's directors carry letters", () => {

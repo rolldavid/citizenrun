@@ -29,6 +29,10 @@ export const KY_KACO_DIRECTORY_URL =
   'https://www.kaco.org/county-information/county-officials-directory/?coId=All&title=All';
 export const KY_KACO_PAGE_URL =
   'https://www.kaco.org/county-information/county-officials-directory/';
+export const KY_KACO_WINNERS_PAGE_URL = 'https://www.kaco.org/county-information/election-results/';
+export const KY_KACO_WINNERS_2026_ELECTION_DATE = '2026-11-03';
+export const KY_KACO_WINNERS_2026_EFFECTIVE_FROM = '2027-01-04';
+export const KY_KACO_PVA_2026_EFFECTIVE_FROM = '2026-12-07';
 export const KY_COUNTY_COUNT = 120;
 
 export const KY_KACO_OFFICIALS: DirectorySource = {
@@ -79,6 +83,28 @@ const KY_OFFICE_MAP: Readonly<Record<string, KyOfficeSpec>> = Object.freeze({
   'county commissioner': { officeTitle: 'Commissioner', bodyName: 'Fiscal Court' },
 });
 
+const KY_WINNERS_OFFICE_MAP: Readonly<Record<string, KyOfficeSpec>> = Object.freeze({
+  ...KY_OFFICE_MAP,
+  sheriff: { officeTitle: 'Sheriff', bodyName: null },
+  'judge/executive': { officeTitle: 'Judge/Executive', bodyName: null },
+  clerk: { officeTitle: 'Clerk', bodyName: null },
+  attorney: { officeTitle: 'Attorney', bodyName: null },
+  coroner: { officeTitle: 'Coroner', bodyName: null },
+  jailer: { officeTitle: 'Jailer', bodyName: null },
+  'property valuation administrator': {
+    officeTitle: 'Property Valuation Administrator',
+    bodyName: null,
+  },
+  pva: { officeTitle: 'Property Valuation Administrator', bodyName: null },
+  magistrate: { officeTitle: 'Magistrate', bodyName: 'Fiscal Court' },
+  commissioner: { officeTitle: 'Commissioner', bodyName: 'Fiscal Court' },
+});
+
+const KY_CONSOLIDATED_UNITS: Readonly<Record<string, string>> = Object.freeze({
+  'louisville/jefferson county metro government': 'Jefferson County',
+  'lexington-fayette urban county': 'Fayette County',
+});
+
 const SPECIAL_KY_COUNTIES: Readonly<Record<string, string>> = Object.freeze({
   MCCRACKEN: 'McCracken',
   MCCREARY: 'McCreary',
@@ -88,9 +114,10 @@ const SPECIAL_KY_COUNTIES: Readonly<Record<string, string>> = Object.freeze({
 
 /** Normalizes a Kentucky county heading into canonical `<Name> County` form. */
 export function normalizeKyCountyName(raw: string): string | null {
-  const cleaned = words(raw)
-    .replace(/\s+County$/iu, '')
-    .trim();
+  const collapsed = words(raw);
+  const consolidated = KY_CONSOLIDATED_UNITS[collapsed.toLowerCase()];
+  if (consolidated !== undefined) return consolidated;
+  const cleaned = collapsed.replace(/\s+County$/iu, '').trim();
   if (cleaned === '' || !/^[A-Za-z][A-Za-z .'-]{1,35}$/u.test(cleaned)) return null;
   const special = SPECIAL_KY_COUNTIES[cleaned.toUpperCase()];
   if (special !== undefined) return `${special} County`;
@@ -230,16 +257,35 @@ export function kyCommonwealthAttorneyTitle(countyName: string): string | null {
   return circuit !== undefined ? `Commonwealth's Attorney, ${circuit}` : null;
 }
 
-/** Counties merged with their city: the unit's offices keep the county's own titles. */
-const KY_MERGED_UNIT_COUNTY: Readonly<Record<string, string>> = Object.freeze({
-  'Lexington-Fayette urban county': 'Fayette County',
-  'Louisville/Jefferson County metro government': 'Jefferson County',
-});
+/** Normalizes a KACo 2026 winners district label (`Dist. 1` -> `District 1`, `Central` -> `Central`). */
+export function normalizeKyKacoDistrict(raw: string | null | undefined): string | null {
+  const cleaned = words(raw ?? '');
+  if (cleaned === '') return null;
+  const numDist = /^(?:dist\.?|district)\s*0*([1-8])$/iu.exec(cleaned);
+  if (numDist?.[1] !== undefined) return `District ${numDist[1]}`;
+  const bareNum = /^0*([1-8])$/u.exec(cleaned);
+  if (bareNum?.[1] !== undefined) return `District ${bareNum[1]}`;
+  const letterDist = /^(?:dist\.?|district)\s+([A-Z]{1,2})$/iu.exec(cleaned);
+  if (letterDist?.[1] !== undefined) return `District ${letterDist[1].toUpperCase()}`;
+  const named = /^(central|east|eastern|west|western|north|south)$/iu.exec(cleaned);
+  if (named?.[1] !== undefined) {
+    const lower = named[1].toLowerCase();
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }
+  return cleaned;
+}
 
 /** Maps a KACo Kentucky county official row to its canonical template office title. */
-export function kyKacoOfficialTitle(unit: string, role: string): string | null {
-  const unitName = KY_MERGED_UNIT_COUNTY[unit] ?? unit;
-  if (!/^[A-Za-z][A-Za-z .'-]{1,35} County$/u.test(unitName)) return null;
+export function kyKacoOfficialTitle(
+  unitName: string,
+  role: string,
+  seat?: string | null,
+): string | null {
+  const consolidated = KY_CONSOLIDATED_UNITS[words(unitName).toLowerCase()];
+  const county =
+    consolidated ?? (/^[A-Za-z][A-Za-z .'-]{1,35} County$/u.test(unitName) ? unitName : null);
+  if (county === null) return null;
+  const normalizedSeat = normalizeKyKacoDistrict(seat);
   switch (role) {
     case 'Sheriff':
     case 'Judge/Executive':
@@ -249,10 +295,19 @@ export function kyKacoOfficialTitle(unit: string, role: string): string | null {
     case 'Coroner':
     case 'Jailer':
     case 'Property Valuation Administrator':
+      return `${county} ${role}`;
     case 'Magistrate':
-      return `${unitName} ${role}`;
+      if (normalizedSeat !== null && /^District [1-8]$/u.test(normalizedSeat)) {
+        return `${county} Magistrate, ${normalizedSeat}`;
+      }
+      return `${county} Magistrate`;
+    case 'Commissioner':
+      if (normalizedSeat !== null && /^District (?:[1-3]|[A-C])$/u.test(normalizedSeat)) {
+        return `${county} Commissioner, ${normalizedSeat}`;
+      }
+      return null;
     case "Commonwealth's Attorney":
-      return `${unitName} Commonwealth's Attorney`;
+      return `${county} Commonwealth's Attorney`;
     default:
       return null;
   }
@@ -340,6 +395,210 @@ export function parseKyKacoOfficialsHtml(
       byteOrder((a.holder?.full ?? '').toLowerCase(), (b.holder?.full ?? '').toLowerCase()),
   );
   return { rows, unread: withoutContact(unread) };
+}
+
+function parseCsvRecords(text: string): string[][] {
+  const records: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i] ?? '';
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(cell);
+      if (row.some((value) => value.trim() !== '')) {
+        records.push(row);
+      }
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some((value) => value.trim() !== '')) {
+    records.push(row);
+  }
+  return records;
+}
+
+const KY_WINNERS_PARTY_MAP: Readonly<Record<string, string | null>> = Object.freeze({
+  republican: 'Republican',
+  democratic: 'Democratic',
+  democrat: 'Democratic',
+  independent: 'Independent',
+  libertarian: 'Libertarian',
+  nonpartisan: null,
+});
+
+export type KyKacoWinnerRow = {
+  readonly county: string;
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly district: string | null;
+  readonly seat: string | null;
+  readonly holder: NonNullable<DirectoryRow['holder']>;
+  readonly party: string | null;
+  readonly markedIncumbent: boolean;
+  readonly effective_from: string;
+  readonly directoryRow: DirectoryRow;
+};
+
+/**
+ * Parses a KACo 2026 county election winners CSV (`county,office,district,name,party,marked_incumbent`)
+ * into dated rows effective `2027-01-04` (`2026-12-07` for Property Valuation Administrators).
+ * Supports magistrates (120 counties), commissioners (with district labels), and row officers,
+ * dropping any contact data through `cleanRows`.
+ */
+export function parseKyKacoWinnersCsv(
+  csvText: string,
+  source: { readonly sourceUrl?: string; readonly readOn: string },
+  options?: {
+    readonly offices?: readonly string[];
+    readonly minCounties?: number;
+  },
+): {
+  readonly winners: readonly KyKacoWinnerRow[];
+  readonly rows: readonly DirectoryRow[];
+  readonly unread: readonly string[];
+} | null {
+  if (!IsoDateSchema.safeParse(source.readOn).success) return null;
+  const records = parseCsvRecords(csvText.replace(/^\uFEFF/u, ''));
+  if (records.length < 2) return null;
+
+  const header = (records[0] ?? []).map((col) => col.trim().toLowerCase());
+  const colIndex = (name: string): number => header.indexOf(name);
+  const idxCounty = colIndex('county');
+  const idxOffice = colIndex('office');
+  const idxDistrict = colIndex('district');
+  const idxName = colIndex('name');
+  const idxParty = colIndex('party');
+  const idxIncumbent = colIndex('marked_incumbent');
+  if (idxCounty === -1 || idxOffice === -1 || idxName === -1) return null;
+
+  const allowedOffices =
+    options?.offices !== undefined
+      ? new Set(options.offices.map((o) => words(o).toLowerCase()))
+      : null;
+  const minCounties = options?.minCounties ?? 1;
+  const sourceUrl = source.sourceUrl ?? KY_KACO_WINNERS_PAGE_URL;
+
+  const counties = new Set<string>();
+  const seen = new Set<string>();
+  const winners: KyKacoWinnerRow[] = [];
+  const unread: string[] = [];
+
+  for (const record of records.slice(1)) {
+    const rawCounty = words(record[idxCounty] ?? '');
+    const countyName = normalizeKyCountyName(rawCounty);
+    if (countyName === null) {
+      if (rawCounty !== '') unread.push(`invalid_county:${rawCounty}`);
+      continue;
+    }
+
+    const rawOffice = words(record[idxOffice] ?? '');
+    const spec = KY_WINNERS_OFFICE_MAP[rawOffice.toLowerCase()];
+    if (spec === undefined) {
+      if (rawOffice !== '') unread.push(`unknown_office:${countyName}:${rawOffice}`);
+      continue;
+    }
+    if (allowedOffices !== null && !allowedOffices.has(spec.officeTitle.toLowerCase())) {
+      continue;
+    }
+
+    const rawDistrict = idxDistrict === -1 ? '' : words(record[idxDistrict] ?? '');
+    const seat = normalizeKyKacoDistrict(rawDistrict);
+    const rawName = cleanPersonName(record[idxName] ?? '');
+    if (rawName === '' || BLOCKED_NAME.test(rawName)) {
+      continue;
+    }
+    const holder = holderName(rawName);
+    if (holder === null || hasUnsafeComma(rawName, holder)) {
+      unread.push(`${countyName} | ${rawOffice} | ${rawName}`);
+      continue;
+    }
+
+    const rawParty = idxParty === -1 ? '' : words(record[idxParty] ?? '');
+    const party = rawParty === '' ? null : (KY_WINNERS_PARTY_MAP[rawParty.toLowerCase()] ?? null);
+    const markedIncumbent =
+      idxIncumbent !== -1 && /^true$/iu.test(words(record[idxIncumbent] ?? ''));
+    const effectiveFrom =
+      spec.officeTitle === 'Property Valuation Administrator'
+        ? KY_KACO_PVA_2026_EFFECTIVE_FROM
+        : KY_KACO_WINNERS_2026_EFFECTIVE_FROM;
+
+    const dedupKey = `${countyName.toLowerCase()}|${spec.officeTitle.toLowerCase()}|${(seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    const row = directoryRow({
+      directory: KY_KACO_OFFICIALS.key,
+      unit: { state: 'KY', name: countyName, kind: 'county', county: null },
+      officeTitle: spec.officeTitle,
+      bodyName: spec.bodyName,
+      seat,
+      holder,
+      party,
+      termStart: effectiveFrom,
+      selection: 'elected',
+      sourceUrl,
+      quote: words(
+        `${countyName} | ${spec.officeTitle}${seat ? ` | ${seat}` : ''} | ${holder.full}${party ? ` | ${party}` : ''} | effective ${effectiveFrom}`,
+      ),
+      readOn: source.readOn,
+      asOf: KY_KACO_WINNERS_2026_ELECTION_DATE,
+    });
+    const cleaned = cleanRows([row]);
+    if (cleaned.rows.length === 0) continue;
+
+    counties.add(countyName);
+    winners.push({
+      county: countyName,
+      officeTitle: spec.officeTitle,
+      bodyName: spec.bodyName,
+      district: rawDistrict === '' ? null : rawDistrict,
+      seat,
+      holder,
+      party,
+      markedIncumbent,
+      effective_from: effectiveFrom,
+      directoryRow: cleaned.rows[0] ?? row,
+    });
+  }
+
+  if (counties.size < minCounties) return null;
+
+  winners.sort(
+    (a, b) =>
+      byteOrder(a.county.toLowerCase(), b.county.toLowerCase()) ||
+      byteOrder(a.officeTitle.toLowerCase(), b.officeTitle.toLowerCase()) ||
+      byteOrder((a.seat ?? '').toLowerCase(), (b.seat ?? '').toLowerCase()) ||
+      byteOrder(a.holder.full.toLowerCase(), b.holder.full.toLowerCase()),
+  );
+  return {
+    winners,
+    rows: winners.map((w) => w.directoryRow),
+    unread: withoutContact(unread),
+  };
 }
 
 /** Reads the Kentucky Association of Counties County Officials Directory through the fetcher. */

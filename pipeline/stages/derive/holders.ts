@@ -3488,6 +3488,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           if (candidateWinners.length < office.seats) {
             partialWinnerCertifiedYears.add(cycleYearOf(candidateResult, electing));
           }
+          if (candidateSeatId !== null) {
+            seenSeatedSeatIds.add(candidateSeatId);
+          }
           seatedCohorts.push({ result: candidateResult, claim });
           if (office.seats === 1) break;
           continue;

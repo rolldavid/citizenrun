@@ -269,6 +269,7 @@ import type {
   DirectoryReadAudit,
   DirectoryUnitKind,
 } from '../sources/state-local-rosters/types.ts';
+import { txTmlFallback } from '../sources/state-local-rosters/tx-tml.ts';
 import {
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
@@ -13250,7 +13251,7 @@ async function runRosters(
     state === 'WA'
       ? waElectionFallback(stateHoldings, officeholders, input.vacancies)
       : txResolvedHoldings !== null
-        ? txResolvedHoldings
+        ? txTmlFallback(txResolvedHoldings, officeholders, input.vacancies)
         : wyBudgetResolved !== null
           ? wyBudgetResolved.holdings
           : stateHoldings;

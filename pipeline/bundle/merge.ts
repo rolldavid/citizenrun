@@ -697,6 +697,14 @@ function dropOfficeValues(
     seats_up_next: row.seats_up_next,
   });
   if (seatsUp !== null) drop(seatsUp.check, ['seats_up_next', 'vacant_seats_up_next']);
+  if (
+    row.vacant_seats_up_next !== null &&
+    (row.seats_up_next === null ||
+      row.vacant_seats_up_next > row.seats_up_next ||
+      row.vacant_seats_up_next > row.seats)
+  ) {
+    drop('vacant_exceeds_seats_up', ['vacant_seats_up_next']);
+  }
   if (row.term_years !== null) {
     const failure = checkTerm(row.term_years);
     if (failure !== null) drop(failure.check, ['term_years']);

@@ -766,4 +766,35 @@ describe('applyBodyPagePlaceholders', () => {
     );
     expect(noLegalSizes.graduated.replaced).toBe(0);
   });
+
+  it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {
+    const bad = {
+      ...office({
+        source_key: 'zz-bad-council',
+        slug: 'zz-bad-council',
+      }),
+      // Empty title triggers BOfficeSchema.safeParse failure when attempting to graduate.
+      title: '',
+    };
+    const good = office({
+      source_key: 'zz-good-council',
+      slug: 'zz-good-council',
+    });
+    const out = applyBodyPagePlaceholders({
+      facts: [
+        fact(bad.slug, 'body_size', 5, 'The City Council has five members.'),
+        fact(good.slug, 'body_size', 7, 'The City Council has seven members.'),
+      ],
+      offices: [bad, good],
+      officeRefs: [officeRef(bad), officeRef(good)],
+    });
+    expect(out.skippedInvalid).toBe(1);
+    expect(out.replaced).toBe(1);
+    expect(out.offices.find((o) => o.slug === bad.slug)).toEqual(bad);
+    expect(out.offices.find((o) => o.slug === good.slug)).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+  });
 });

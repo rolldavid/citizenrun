@@ -200,6 +200,7 @@ describe('the alarm of a lane', () => {
       version: fixtureVersion('2027-01-15T14:00:00Z', 'full'),
       status: 'loaded',
       loadedAt: new Date('2027-01-15T14:20:00Z'),
+      publishedAt: new Date('2027-01-15T14:00:00Z'),
       stats: MATCHED,
       lanes: { ...LIVE, people: lane('p3') },
     });

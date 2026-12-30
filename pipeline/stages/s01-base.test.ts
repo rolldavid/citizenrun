@@ -1747,6 +1747,72 @@ describe('stage 1: websites', () => {
     });
   });
 
+  it('sends any invalid listed address (not only parked domains) to discovery and recovers a live .gov site', async () => {
+    const deadCitySite = 'dead-city-site.example.org';
+    const liveGovSite = 'fixturetown-de.gov';
+    const dotgovCsv = `${DOTGOV_HEADER.join(',')}\n${liveGovSite},City,City of Fixturetown,,Fixturetown,DE,\n`;
+    const { bucket, ctx } = scriptedRun((url) => {
+      if (url === DOTGOV_URL) {
+        return { kind: 'body', contentType: 'text/csv', body: dotgovCsv };
+      }
+      if (url === `https://${liveGovSite}/`) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: '<html><head><title>City of Fixturetown, DE</title></head><body><h1>City of Fixturetown</h1></body></html>',
+        };
+      }
+      if (url.startsWith(WIKIDATA_SPARQL)) {
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: '{"results":{"bindings":[]}}',
+        };
+      }
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    }, WEBSITES_NOW);
+    await writeParsedListing(ctx, [listingRow('990010', 'CITY OF FIXTURETOWN', deadCitySite)]);
+    const previous: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE']),
+      async run(_ctx, _state, opts) {
+        const files = [
+          await opts.out.writeRows('jurisdictions', [
+            siteUnit('990010', 'city', 'Fixturetown city'),
+            jurisdiction(null, 'state', null),
+          ]),
+          await opts.out.writeRows('districts', [
+            districtRow('tiger:place:1000010', 'census:990010'),
+          ]),
+          await opts.out.writeRows('coverage', [{ name: 'units:city', value: 1 }]),
+        ];
+        return {
+          files,
+          checks: [],
+          datasets: {},
+        };
+      },
+    };
+    expect((await runStage(previous, ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const rows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    expect(rows.find((r) => r.source_key === 'census:990010')?.website).toBe(
+      `https://${liveGovSite}/`,
+    );
+    const counters = Object.fromEntries(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((c) => [c.name, c.value]),
+    );
+    expect(counters).toMatchObject({
+      units_with_website: 1,
+      website_invalid: 1,
+      'website_discovered:dotgov': 1,
+    });
+  });
+
   it('a state with no stage 1 output, and the nation, fail without writing', async () => {
     const { bucket, ctx } = scriptedRun(() => undefined, WEBSITES_NOW);
     const out: StageOutput = {

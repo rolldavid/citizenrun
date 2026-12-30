@@ -1038,20 +1038,22 @@ export function tallyToResult(input: {
     input.officeSlug.length >= 3 && input.officeSlug.slice(0, 3).toLowerCase() === 'ar-'
       ? arkansasWinnerThreshold('AR', input.electionDate, input.kind, input.officeTypeId)
       : null;
+  const explicitMajorityRule: WinnerThresholdRule | null =
+    input.requireMajority === 'ar_municipal_40_20'
+      ? 'ar_municipal'
+      : input.requireMajority === 'strict_majority' || input.requireMajority === true
+        ? 'majority'
+        : null;
   const thresholdRule: WinnerThresholdRule | null =
     magnitude !== 1
       ? null
-      : input.winnerThreshold !== undefined
+      : input.winnerThreshold !== undefined && input.winnerThreshold !== null
         ? input.winnerThreshold
-        : input.requireMajority === 'ar_municipal_40_20'
-          ? 'ar_municipal'
-          : input.requireMajority === 'strict_majority'
-            ? 'majority'
-            : inferredArThreshold !== null
-              ? inferredArThreshold
-              : input.requireMajority === true
-                ? 'majority'
-                : null;
+        : explicitMajorityRule !== null
+          ? explicitMajorityRule
+          : input.winnerThreshold === null
+            ? null
+            : inferredArThreshold;
   const topEntry = topSlice[0];
   const runnerUpVotes = ranked[1]?.votes ?? 0;
   const lacksThreshold =

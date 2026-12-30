@@ -541,6 +541,8 @@ describe('the registered sources', () => {
       'ca-ceda-school-results',
       'ca-county-results',
       'enhanced-voting',
+      'civera-archives',
+      'ca-county-files',
       'county-archive-official',
     ]);
     // California county sources backfill listed past dates (such as the June 2026 primary) during scheduled runs.
@@ -638,6 +640,8 @@ describe('the registered sources', () => {
           s.id === 'oh-county-canvass' ||
           s.id === 'md-municipal-results' ||
           s.id === 'wy-november-canvass' ||
+          s.id === 'civera-archives' ||
+          s.id === 'ca-county-files' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

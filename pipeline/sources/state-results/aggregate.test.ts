@@ -1857,6 +1857,9 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
     expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null)).toBe(
       'zz-mayor|2025-11-04|general|',
     );
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null, null)).toBe(
+      'zz-mayor|2025-11-04|general|',
+    );
     expect(resultSourceKey('zz-mayor', '2025-11-04', 'primary', 'democratic')).toBe(
       'zz-mayor|2025-11-04|primary|democratic',
     );
@@ -1905,5 +1908,13 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
         seatKey: null,
       }),
     ).toBe(4);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Supervisors', magnitude: 1 },
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'chancellor',
+      }),
+    ).toBe(1);
   });
 });

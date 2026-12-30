@@ -1455,6 +1455,166 @@ describe('Enhanced Voting countywide results', () => {
     ).toBeUndefined();
   });
 
+  it('returns undefined for WA charter county officers absent from the calendar so inventory rules can place them', () => {
+    const charterCounty = 'San Juan County';
+    const charterKey = 'census:530055';
+    const charterFips = '53055';
+    const charterOffice = {
+      slug: 'wa-san-juan-county-assessor',
+      title: 'San Juan County Assessor',
+      officeTypeId: 'county-assessor',
+      jurisdictionKey: charterKey,
+      districtKey: 'tiger:county:' + charterFips,
+      placeholder: false,
+      seats: 1,
+    };
+    const charterParse: ParseContext = {
+      ...wa.parse,
+      jurisdictions: [{ key: charterKey, name: charterCounty, kind: 'county', parentKey: null }],
+      districts: [
+        { key: charterOffice.districtKey, jurisdictionKey: charterKey, name: charterCounty },
+      ],
+      offices: [charterOffice],
+      elections: [],
+    };
+    const charterInv: InventoryResolveContext = {
+      units: [
+        {
+          key: charterKey,
+          name: charterCounty,
+          kind: 'county',
+          folded: 'san juan county',
+          active: true,
+          countyGeoids: [charterFips],
+        },
+      ],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        {
+          ...tally,
+          contestName: 'Assessor',
+          jurisdictionText: charterCounty,
+          partyText: null,
+          electionLabel: '2026 General',
+        },
+        general,
+        'https://results.votewa.gov/results/public/api/elections/san-juan-county-wa/20261103/data',
+        charterParse,
+        source,
+        charterInv,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('checks the calendar before unexpired wording flips an Enhanced Voting contest to special', () => {
+    const cuyahogaKey = 'census:390035';
+    const ohUnits = [
+      {
+        key: cuyahogaKey,
+        name: 'Cuyahoga County',
+        kind: 'county' as const,
+        folded: 'cuyahoga county',
+        active: true,
+        countyGeoids: ['39035'],
+      },
+    ];
+    const ohSheriff = {
+      slug: 'oh-cuyahoga-sheriff',
+      title: 'Cuyahoga County Sheriff',
+      officeTypeId: 'sheriff',
+      jurisdictionKey: cuyahogaKey,
+      districtKey: 'tiger:county:39035',
+      placeholder: false,
+      seats: 1,
+    };
+    const ohParse: ParseContext = {
+      state: 'OH',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:OH', name: 'Ohio', kind: 'state', parentKey: null },
+        { key: cuyahogaKey, name: 'Cuyahoga County', kind: 'county', parentKey: null },
+      ],
+      districts: [],
+      offices: [ohSheriff],
+      elections: [
+        {
+          key: 'oh-cuyahoga-sheriff|2026-05-05|primary|democratic',
+          officeSlug: 'oh-cuyahoga-sheriff',
+          kind: 'primary',
+          party: 'democratic',
+          date: '2026-05-05',
+        },
+        {
+          key: 'oh-cuyahoga-sheriff|2026-11-03|general|',
+          officeSlug: 'oh-cuyahoga-sheriff',
+          kind: 'general',
+          party: null,
+          date: general,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const ohInv: InventoryResolveContext = { units: ohUnits, offices: [], rules: [] };
+    const ohUrl =
+      'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/PE2026/data';
+
+    // Calendar primary stays primary with party preserved, tagged short-term.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'County Sheriff (Unexpired Term)',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: 'Democratic',
+          electionLabel: '2026 Primary Election',
+        },
+        '2026-05-05',
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toEqual({
+      officeSlug: 'oh-cuyahoga-sheriff',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: 'oh-cuyahoga-sheriff|2026-05-05|primary|democratic',
+      seatKey: 'short-term',
+    });
+
+    // Calendar general with Unexpired Term becomes special + short-term.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'County Sheriff (Unexpired Term)',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: null,
+          electionLabel: '2026 General Election',
+        },
+        general,
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toEqual({
+      officeSlug: 'oh-cuyahoga-sheriff',
+      kind: 'special',
+      party: null,
+      electionKey: null,
+      seatKey: 'short-term',
+    });
+  });
+
   it('uses a matching calendar primary before falling back to title-based unexpired special classification', () => {
     const primaryDate = '2026-05-05';
     const ohUnit = {
@@ -1539,6 +1699,7 @@ describe('Enhanced Voting countywide results', () => {
       kind: 'primary',
       party: 'democratic',
       electionKey: 'oh-cleveland-mayor|2026-05-05|primary|democratic',
+      seatKey: 'short-term',
     });
   });
 });

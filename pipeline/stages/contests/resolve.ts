@@ -65,7 +65,7 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
 const LABEL_WORD =
   /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|PL\.?|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|PRECINCT|PCT\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|PLACE|PL\.?|SEAT)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
+  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|PRECINCT|PCT\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|SEAT|PLACE|PL\.?)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_ORDINAL_NUM =
   /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
@@ -754,6 +754,100 @@ function findUnit(
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
 }
 
+const TITLE_TAIL =
+  /[ ,;-]+\(?(?:(?:full|partial|unexpired|short|regular|new|\d|two|three|four|five|six|yr|year)?[- ]{0,3}(?:full[- ]|partial[- ]|unexpired[- ])?(?:(?:\d|two|three|four|five|six)[- ]{0,3})?(?:years?|yrs?)\.?(?:[- ](?:full |partial |unexpired )?terms?)?|(?:full|partial|short|regular|unexpired)[- ]terms?|(?:partial |full )?(?:unexpired )?term (?:ending|expiring|expires|ends)[ :]*[\d/]+|unexpired|unexp\.?|(?:to )?fill (?:an? |the )?vacancy|vacancy|(?:vote (?:for|on)|elect)(?: not more than| up to| any)? [\w]+|vote for [\w ]+(?:\([\w ]+\))?)\)?[-, ]*$/iu;
+
+const TITLE_SHORT =
+  /\b(?:unexp\w*|partial|short term|vacancy|to fill|special election)\b|\bUTE ?(?=\d)|\bterm (?:ending|expiring)|\(?\b(?:1|2|3|one|two|three)[- ]{0,3}(?:years?|yrs?)\b/iu;
+
+const SPELLED_NUMBERS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+};
+
+const SPELLED_SEAT_NUMBER =
+  /\b(district|ward|position|place|seat|zone) (twenty[- ])?(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/giu;
+
+const EXCLUDES_SHORT_TERM_PATTERN = /\(\?!.*(?:vacancy|unexpired)/iu;
+
+/**
+ * Strips term-length phrases, party prefixes/suffixes, vote-for instructions, and spelled-out seat
+ * numbers from a copy of a contest title before placing rules run. The original raw title is kept
+ * untouched for provenance and marker checks; `short` records whether short-term/vacancy wording
+ * was present.
+ */
+export function cleanTitle(raw: string): { readonly title: string; readonly short: boolean } {
+  let t = raw.replace(/&amp;/gu, '&').replace(/\s+/gu, ' ').trim();
+  const short = TITLE_SHORT.test(t);
+  t = t
+    .replace(/^(?:special election for |special (?!district\b))/iu, '')
+    .replace(/^(?:dem|rep|democratic|republican)(?: - | )/iu, '')
+    .replace(/[ -]+(?:dem|rep|democratic|republican)$/iu, '');
+  t = t
+    .replace(
+      / ?\((?:unexpired|partial|full|\d[- ]{0,3}ye?a?r|one|two|three|four|five|six|to fill)[^)]*\)/giu,
+      '',
+    )
+    .replace(/ (?:- )?(?:partial )?(?:unexpired )?term (?:ending|expiring) [\d/]+/iu, '')
+    .replace(/,? \d[- ]year term\b/iu, '');
+  for (let i = 0; i < 4; i += 1) {
+    const next = t.replace(TITLE_TAIL, '').trim();
+    if (next === t || next === '') break;
+    t = next;
+  }
+  t = t.replace(
+    SPELLED_SEAT_NUMBER,
+    (whole: string, kind: string, twenty: string | undefined, num: string) => {
+      const value = SPELLED_NUMBERS[num.toLowerCase()];
+      if (value === undefined) return whole;
+      if (twenty !== undefined && value >= 10) return whole;
+      return `${kind} ${String((twenty !== undefined ? 20 : 0) + value)}`;
+    },
+  );
+  t = t
+    .replace(/ ?\b[2468][ -]?(?:yr|year)s?\b\.?(?: ?(?:full )?term)?/giu, '')
+    .replace(/ ?\(\)/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  const half = /^(.{6,}) \1$/iu.exec(t);
+  if (half?.[1] !== undefined) t = half[1];
+  return { title: t, short };
+}
+
+/** One spelling for `Saint`/`St`, `Mount`/`Mt`, `Fort`/`Ft`, `Heights`/`Hts`, and no spaces. */
+function squeezeUnitName(folded: string): string {
+  return folded
+    .replace(/\bsaint\b/gu, 'st')
+    .replace(/\bmount\b/gu, 'mt')
+    .replace(/\bfort\b/gu, 'ft')
+    .replace(/\bheights\b/gu, 'hts')
+    .replace(/\bpoint\b/gu, 'pt')
+    .replace(/\band\b/gu, '')
+    .replace(/\bnorth\b/gu, 'n')
+    .replace(/\bsouth\b/gu, 's')
+    .replace(/\beast\b/gu, 'e')
+    .replace(/\bwest\b/gu, 'w')
+    .replace(/ /gu, '');
+}
+
 const NEW_ENGLAND_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'RI', 'VT']);
 
 /**
@@ -802,6 +896,11 @@ const LA_CONSOLIDATED_PARISH_CITY: Readonly<Record<string, string>> = {
 
 function normalizeSpecialDistrict(text: string): string {
   return text
+    .replace(/\bdists?\b/gu, 'district')
+    .replace(/\b0+(?=\d)/gu, '')
+    .replace(/\bpublic hospital\b/gu, 'hospital')
+    .replace(/\bparks? (?:and )?rec(?:reation)?\b/gu, 'park recreation')
+    .replace(/\bnumber\b/gu, 'no')
     .replace(/\bfire protection districts?\b/gu, 'fire district')
     .replace(/\bfire dists?\b/gu, 'fire district')
     .replace(/\bwater and sewer districts?\b/gu, 'water sewer district')
@@ -866,8 +965,15 @@ function findCountyPrefixedSpecialDistrict(
   // common district wording (e.g., "FIRE DISTRICT 3" -> "Skagit County Fire Protection District 3").
   const words = foldedWords(rule.strip_words);
   const targetStripped = foldUnitName(name, rule.strip_words);
-  const targetNorm = normalizeSpecialDistrict(foldUnitName(name, []));
   const countyPrefixes = [`${countyBase} county `, `${countyBase} `];
+  let wholeTarget = foldUnitName(name, []);
+  for (const prefix of countyPrefixes) {
+    if (wholeTarget.startsWith(prefix)) {
+      wholeTarget = wholeTarget.slice(prefix.length);
+      break;
+    }
+  }
+  const targetNorm = normalizeSpecialDistrict(wholeTarget);
   const hits: UnitIndexEntry[] = [];
   for (const unit of units) {
     if (
@@ -1027,105 +1133,11 @@ export function parseInventoryKey(key: string): {
     : { state, unitKey, officeTypeId, label, role };
 }
 
-const TITLE_TAIL =
-  /[ ,;-]+\(?(?:(?:full|partial|unexpired|short|regular|new|\d|two|three|four|five|six|yr|year)?[- ]{0,3}(?:full[- ]|partial[- ]|unexpired[- ])?(?:(?:\d|two|three|four|five|six)[- ]{0,3})?(?:years?|yrs?)\.?(?:[- ](?:full |partial |unexpired )?terms?)?|(?:full|partial|short|regular|unexpired)[- ]terms?|(?:partial |full )?(?:unexpired )?term (?:ending|expiring|expires|ends)[ :]*[\d/]+|unexpired|unexp\.?|(?:to )?fill (?:an? |the )?vacancy|vacancy|(?:vote (?:for|on)|elect)(?: not more than| up to| any)? [\w]+|vote for [\w ]+(?:\([\w ]+\))?)\)?[-, ]*$/iu;
-
-const TITLE_SHORT =
-  /\b(?:unexp\w*|partial|short term|vacancy|to fill|special election)\b|\bUTE ?(?=\d)|\bterm (?:ending|expiring)|\(?\b(?:1|2|3|one|two|three)[- ]{0,3}(?:years?|yrs?)\b/iu;
-
-const SPELLED_NUMBERS: Readonly<Record<string, number>> = {
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-  eleven: 11,
-  twelve: 12,
-  thirteen: 13,
-  fourteen: 14,
-  fifteen: 15,
-  sixteen: 16,
-  seventeen: 17,
-  eighteen: 18,
-  nineteen: 19,
-  twenty: 20,
-};
-
-const SPELLED_SEAT_NUMBER =
-  /\b(district|ward|position|place|seat|zone) (twenty[- ])?(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/giu;
-
-const EXCLUDES_SHORT_TERM_PATTERN = /\(\?!.*(?:vacancy|unexpired)/iu;
-
 /**
- * Strips term-length phrases, party prefixes/suffixes, vote-for instructions, and spelled-out seat
- * numbers from a copy of a contest title before placing rules run. The original raw title is kept
- * untouched for provenance and marker checks; `short` records whether short-term/vacancy wording
- * was present.
- */
-export function cleanTitle(raw: string): { readonly title: string; readonly short: boolean } {
-  let t = raw.replace(/&amp;/gu, '&').replace(/\s+/gu, ' ').trim();
-  const short = TITLE_SHORT.test(t);
-  t = t
-    .replace(/^(?:special election for |special (?!district\b))/iu, '')
-    .replace(/^(?:dem|rep|democratic|republican)(?: - | )/iu, '')
-    .replace(/[ -]+(?:dem|rep|democratic|republican)$/iu, '');
-  t = t
-    .replace(
-      / ?\((?:unexpired|partial|full|\d[- ]{0,3}ye?a?r|one|two|three|four|five|six|to fill)[^)]*\)/giu,
-      '',
-    )
-    .replace(/ (?:- )?(?:partial )?(?:unexpired )?term (?:ending|expiring) [\d/]+/iu, '')
-    .replace(/,? \d[- ]year term\b/iu, '');
-  for (let i = 0; i < 4; i += 1) {
-    const next = t.replace(TITLE_TAIL, '').trim();
-    if (next === t || next === '') break;
-    t = next;
-  }
-  t = t.replace(
-    SPELLED_SEAT_NUMBER,
-    (whole: string, kind: string, twenty: string | undefined, num: string) => {
-      const value = SPELLED_NUMBERS[num.toLowerCase()];
-      if (value === undefined) return whole;
-      if (twenty !== undefined && value >= 10) return whole;
-      return `${kind} ${String((twenty !== undefined ? 20 : 0) + value)}`;
-    },
-  );
-  t = t
-    .replace(/ ?\b[2468][ -]?(?:yr|year)s?\b\.?(?: ?(?:full )?term)?/giu, '')
-    .replace(/ ?\(\)/gu, '')
-    .replace(/\s+/gu, ' ')
-    .trim();
-  const half = /^(.{6,}) \1$/iu.exec(t);
-  if (half?.[1] !== undefined) t = half[1];
-  return { title: t, short };
-}
-
-/** One spelling for `Saint`/`St`, `Mount`/`Mt`, `Fort`/`Ft`, `Heights`/`Hts`, and no spaces. */
-function squeezeUnitName(folded: string): string {
-  return folded
-    .replace(/\bsaint\b/gu, 'st')
-    .replace(/\bmount\b/gu, 'mt')
-    .replace(/\bfort\b/gu, 'ft')
-    .replace(/\bheights\b/gu, 'hts')
-    .replace(/\bpoint\b/gu, 'pt')
-    .replace(/\band\b/gu, '')
-    .replace(/\bnorth\b/gu, 'n')
-    .replace(/\bsouth\b/gu, 's')
-    .replace(/\beast\b/gu, 'e')
-    .replace(/\bwest\b/gu, 'w')
-    .replace(/ /gu, '');
-}
-
-/**
- * Places one contest: tries rules of the state and source whose anchored pattern matches the office
- * text in file order. When a matching rule finds no unit of its kind (`unit_not_found`), later
- * matching rules for another unit kind are tried; ambiguity or an unreadable seat label stops
- * immediately.
+ * Places one contest: tries rules of the state and source whose anchored pattern matches the raw
+ * office text in file order. When no rule places the raw title (or a matched title only fails on
+ * unit lookup), tries a cleaned copy (`cleanTitle`) in file order while keeping the raw title on
+ * `group` for provenance and skipping rules that explicitly exclude vacancy/unexpired titles.
  */
 export function placeGroup<G extends PlaceableGroup>(
   group: G,
@@ -1530,9 +1542,7 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     text: placed.rule.title,
     required: placed.rule.match_title === true,
   });
-  if (match === null) {
-    return { reason: 'no_office' };
-  }
+  if (match === null) return { reason: 'no_office' };
   const officeSlug = match.office.slug;
   if (
     placed.rule.state === 'IN' &&
@@ -1557,8 +1567,9 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
         : null;
   const matched = match.office;
   const mismatch = contestTitleWordMismatch(group.officeText, matched.title);
+  let titleMismatch: ContestTitleMismatch | undefined;
   if (mismatch !== null && matched.title !== undefined && matched.title !== null) {
-    const report: ContestTitleMismatch = {
+    titleMismatch = {
       contestRole: mismatch.contestRole,
       officeRole: mismatch.officeRole,
       contestText: group.officeText,
@@ -1566,12 +1577,12 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
       officeSlug,
       key: placed.key,
     };
-    ctx.onTitleMismatch?.(report);
-    return seatLabel === null
-      ? { officeSlug, key: placed.key, titleMismatch: report }
-      : { officeSlug, key: placed.key, seatLabel, titleMismatch: report };
+    ctx.onTitleMismatch?.(titleMismatch);
   }
-  return seatLabel === null
-    ? { officeSlug, key: placed.key }
-    : { officeSlug, key: placed.key, seatLabel };
+  return {
+    officeSlug,
+    key: placed.key,
+    ...(seatLabel !== null ? { seatLabel } : {}),
+    ...(titleMismatch !== undefined ? { titleMismatch } : {}),
+  };
 }

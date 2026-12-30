@@ -5,10 +5,15 @@ import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
+import { parseYaml } from '../../lib/yaml.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { repoRoot } from '../shared/repo.ts';
 import {
   VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
@@ -4552,5 +4557,272 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats).toBe(5);
     expect(out.offices[0]?.body_size).toBe(5);
     expect(out.officeRefs[0]?.seats).toBe(5);
+  });
+
+  it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter' }],
+        sizes: [
+          {
+            state: 'AL',
+            unit_key: 'census:010001',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+          {
+            state: 'AL',
+            unit_key: 'census:010002',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'AL',
+    );
+    const badOffice = {
+      ...sampleOffice({
+        source_key: 'al-bad-city-council',
+        slug: 'al-bad-city-council',
+        jurisdiction_key: 'census:010001',
+        office_type_id: 'city-council',
+        placeholder: true,
+      }),
+      // Invalid title forces BOfficeSchema.safeParse failure when attempting to graduate.
+      title: '',
+    };
+    const goodOffice = sampleOffice({
+      source_key: 'al-good-city-council',
+      slug: 'al-good-city-council',
+      jurisdiction_key: 'census:010002',
+      office_type_id: 'city-council',
+      placeholder: true,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [badOffice, goodOffice],
+      officeRefs: [
+        sampleRef({
+          slug: badOffice.slug,
+          jurisdiction_key: badOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: goodOffice.slug,
+          jurisdiction_key: goodOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.skippedInvalid).toBe(1);
+    expect(out.sized).toBe(1);
+    expect(out.offices.find((o) => o.slug === badOffice.slug)).toEqual(badOffice);
+    expect(out.offices.find((o) => o.slug === goodOffice.slug)).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+  });
+
+  it('loads supplementary Indiana school/council and Kentucky city-council board sizes', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const inData = verifiedBoardSizesForState(file, 'IN');
+    const kyData = verifiedBoardSizesForState(file, 'KY');
+    expect(inData.sizes.get('census:116443|school-board')?.seats).toBe(5);
+    expect(inData.sizes.get('census:179299|school-board')?.seats).toBe(7);
+    expect(inData.sizes.get('census:163616|city-council')?.seats).toBe(5);
+    expect(kyData.sizes.get('census:105367|city-council')?.seats).toBe(12);
+    expect(kyData.sizes.get('census:127573|city-council')?.seats).toBe(9);
+  });
+
+  it('restores template term_years with citation when graduating a placeholder office, and lets an explicit size-row term_years win', async () => {
+    const utTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ut')), 'ut'),
+    );
+    const schoolTypeIndex = utTemplate.government_types.findIndex(
+      (g) => g.kind === 'school_district',
+    );
+    const schoolEntryIndex = utTemplate.government_types[schoolTypeIndex]?.offices.findIndex(
+      (o) => o.key === 'local-board-of-education',
+    );
+    expect(schoolTypeIndex).toBeGreaterThanOrEqual(0);
+    expect(schoolEntryIndex).toBeGreaterThanOrEqual(0);
+    const termPath = `government_types.${String(schoolTypeIndex)}.offices.${String(schoolEntryIndex)}.term_years`;
+    const templateOut: TemplateOutput = {
+      schema_version: 1,
+      state: 'UT',
+      template: utTemplate,
+      grounded: {
+        [termPath]: {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+      },
+      checked_at: '2026-12-20T00:00:00.000Z',
+    };
+
+    const file = await loadVerifiedBoardSizes();
+    const utData = verifiedBoardSizesForState(file, 'UT');
+    const utSchoolRows = [...utData.sizes.values()].filter(
+      (row) => row.officeTypeId === 'school-board',
+    );
+    expect(utSchoolRows.length).toBeGreaterThanOrEqual(37);
+
+    const offices = utSchoolRows.map((row, idx) =>
+      sampleOffice({
+        source_key: `ut-school-${String(idx)}`,
+        slug: `ut-school-${String(idx)}`,
+        jurisdiction_key: row.unitKey,
+        district_key: `tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        office_type_id: 'school-board',
+        title: `Utah School District ${String(idx)} Board of Education`,
+        placeholder: true,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        partisan: false,
+      }),
+    );
+    const refs = utSchoolRows.map((row, idx) =>
+      sampleRef({
+        slug: `ut-school-${String(idx)}`,
+        identity: `${row.unitKey}|local-board-of-education|tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        template_key: 'local-board-of-education',
+        office_type_id: 'school-board',
+        jurisdiction_key: row.unitKey,
+        jurisdiction_kind: 'school_district',
+        district_key: `tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+      }),
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data: utData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices,
+      officeRefs: refs,
+      officePowers: [],
+      template: templateOut,
+    });
+
+    expect(out.sized).toBe(utSchoolRows.length);
+    for (const office of out.offices) {
+      expect(office.placeholder, office.slug).toBe(false);
+      expect(office.term_years, office.slug).toBe(4);
+      expect(office.field_meta.term_years, office.slug).toMatchObject({
+        rule_citation: 'Utah Code 20A-14-203(2)(a)',
+        confidence: 'medium',
+        checked_at: '2026-12-20T00:00:00.000Z',
+      });
+    }
+    for (const ref of out.officeRefs) {
+      expect(ref.term_years, ref.slug).toBe(4);
+    }
+
+    // Explicit term_years on a size row overrides the template's cited term_years.
+    const overrideData = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://example.gov/ut-district-charter',
+            quote: 'Five board members elected for two-year terms.',
+          },
+        ],
+        sizes: [
+          {
+            state: 'UT',
+            unit_key: 'census:114387',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'charter_or_official_record',
+            source: 0,
+            term_years: 2,
+          },
+        ],
+        removals: [],
+      },
+      'UT',
+    );
+    const overridden = applyVerifiedBoardSizes({
+      data: overrideData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ut-override-school',
+          slug: 'ut-override-school',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          placeholder: true,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ut-override-school',
+          template_key: 'local-board-of-education',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+      template: templateOut,
+    });
+    expect(overridden.offices[0]?.term_years).toBe(2);
+    expect(overridden.offices[0]?.field_meta.term_years).toEqual({
+      source_url: 'https://example.gov/ut-district-charter',
+      quote: 'Five board members elected for two-year terms.',
+      confidence: 'medium',
+      checked_at: '2026-12-26T00:00:00.000Z',
+    });
+    expect(overridden.officeRefs[0]?.term_years).toBe(2);
+
+    // Step-3 placeholder with no template_key stays term_years: null when the size row omits it.
+    const unlinked = applyVerifiedBoardSizes({
+      data: utData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ut-unlinked-school',
+          slug: 'ut-unlinked-school',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          placeholder: true,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ut-unlinked-school',
+          template_key: null,
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+      template: templateOut,
+    });
+    expect(unlinked.sized).toBe(1);
+    expect(unlinked.offices[0]?.term_years).toBeNull();
+    expect(unlinked.offices[0]?.field_meta.term_years).toBeUndefined();
+    expect(unlinked.officeRefs[0]?.term_years).toBeNull();
   });
 });

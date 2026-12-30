@@ -555,6 +555,8 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-32.htm'
           quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
           citation: 'C.R.S. 32-1-305.5(2)(a)'
+  # Owner-approved restricted-electorate district: qualified Colorado electors who own land within
+  # the conservation district elect a staggered board of supervisors (C.R.S. 35-70-104(3), 107).
   - key: 'conservation-district'
     enabling_statute:
       value: 'C.R.S. 35-70 (Soil Conservation Act): conservation districts'
@@ -562,10 +564,10 @@ special_districts:
       quote: 'The governing body of the district shall consist of a board of supervisors, who shall be elected by the qualified electors of the district at an election conducted as provided in section 35-70-105.'
       citation: 'C.R.S. 35-70-107(1)(a)(I)'
     elected:
-      value: false
+      value: true
       source_url: 'https://olls.info/crs/crs2026-title-35.htm'
-      quote: 'Every person who is a qualified elector of this state and who owns land within the proposed or existing district is entitled to vote at any election of a proposed or existing district on any matter concerning the organization, operation, consolidation, or dissolution of such district.'
-      citation: 'C.R.S. 35-70-104(3)'
+      quote: 'The governing body of the district shall consist of a board of supervisors, who shall be elected by the qualified electors of the district at an election conducted as provided in section 35-70-105.'
+      citation: 'C.R.S. 35-70-107(1)(a)(I)'
     classifier:
       function_names:
         - '59 - OTHER NATURAL RESOURCES'
@@ -573,7 +575,40 @@ special_districts:
         - '97 - NATURAL RESOURCES AND WATER SUPPLY'
       name_patterns:
         - '^(?!.*\bwater\b).*\bconservation dist'
-    offices: []
+    offices:
+      - key: 'conservation-district-board'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'co_district_restricted'
+        track_set: 'co_district_self_nomination'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'landowner restricted electorate: qualified elector of Colorado who owns land within the district'
+            source_url: 'https://olls.info/crs/crs2026-title-35.htm'
+            quote: 'Every person who is a qualified elector of this state and who owns land within the proposed or existing district is entitled to vote at any election of a proposed or existing district on any matter concerning the organization, operation, consolidation, or dissolution of such district.'
+            citation: 'C.R.S. 35-70-104(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'metropolitan-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): metropolitan districts'
@@ -1368,6 +1403,8 @@ special_districts:
         - census:206170
         - census:206190
     offices: []
+  # Owner-approved restricted-electorate district: taxpaying electors of each division elect board
+  # members for four-year terms under C.R.S. 37-90-121, 126, and 127.
   - key: groundwater-management-district
     enabling_statute:
       value: C.R.S. 37-90-121, 126, 127 (taxpaying electors vote) (groundwater management district)
@@ -1377,7 +1414,7 @@ special_districts:
         of the district
       citation: C.R.S. 37-90-121, 126, 127 (taxpaying electors vote)
     elected:
-      value: false
+      value: true
       source_url: https://olls.info/crs/crs2026-title-37.htm
       quote:
         the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
@@ -1403,7 +1440,48 @@ special_districts:
         - census:144093
         - census:216240
         - census:251217
-    offices: []
+    offices:
+      - key: groundwater-management-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://olls.info/crs/crs2026-title-37.htm
+          quote:
+            the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
+            of the district
+          citation: C.R.S. 37-90-121, 126, 127
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: co_district_restricted
+        track_set: co_district_self_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: 'taxpaying elector restricted electorate: taxpaying electors of the division of the groundwater management district'
+            source_url: https://olls.info/crs/crs2026-title-37.htm
+            quote:
+              the members shall be elected for terms of four years by the plurality vote of the taxpaying electors of the division
+              of the district
+            citation: C.R.S. 37-90-121, 126, 127
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: conservancy-district-flood
     enabling_statute:
       value: C.R.S. 37-3-101; water conservancy 37-45-114 (conservancy district (flood))

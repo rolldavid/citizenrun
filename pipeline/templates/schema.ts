@@ -116,6 +116,8 @@ export const StaggerGroupSchema = z.strictObject({
   seats: z.int().min(1),
   every: z.int().min(1).max(12), // elected in years y with (y - first) mod every = 0
   first: z.int().min(1990).max(2100),
+  // Optional per-seat term length for mixed-term boards whose seats serve different statutory terms.
+  term_years: cited(z.number().positive().max(15)).optional(),
 });
 
 export const WeekdayNameSchema = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
