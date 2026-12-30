@@ -195,6 +195,8 @@ describe('a room as it opens', () => {
     server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
     const gone = await open('group');
     expect(gone.vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    // Nothing says that there is such a group.
+    expect(gone.vm()).not.toHaveProperty('wasMember');
     gone.unmount();
     writeMeToCache(queryClient.get(), fixtureMe());
     const bad = renderHookWithClient(() => useRoomViewModel('group', 'not-a-room'));
@@ -556,7 +558,7 @@ describe('a room as it is read', () => {
     server.member = false;
     server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
     await advance(10_000);
-    expect(vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    expect(vm()).toMatchObject({ status: 'error', code: 'not_found', wasMember: true });
     expect(client.getQueryData(groupKeys.members(ROOM_ID))).toBeUndefined();
     expect(client.getQueryData(groupKeys.sent(ROOM_ID))).toBeUndefined();
     expect(storage.get(DRAFT)).toBeNull();

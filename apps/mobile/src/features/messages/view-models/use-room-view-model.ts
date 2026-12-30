@@ -494,6 +494,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     () => undefined,
     online,
   );
+  if (state.status === 'error' && state.code === 'not_found' && room?.kind === 'group') {
+    // The server says the same to everybody; that the person was in it is known here alone.
+    return { status: 'error', code: 'not_found', onRetry: nothing, wasMember: true };
+  }
   if (state.status !== 'ready') return state;
   const refreshing = accessQuery.isRefetching;
 

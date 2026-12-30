@@ -572,6 +572,18 @@ describe('a discussion for somebody who is not in it', () => {
     expect(screen.getByTestId('messages.record')).toBeTruthy();
   });
 
+  it('says that a group is closed to who was in it, and to a stranger no more than of any address', async () => {
+    const drawn = await draw(fixtures.roomNoAccess);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'You no longer have access to this group.',
+    );
+    drawn.unmount();
+    await draw(fixtures.roomNotFound);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'This conversation is not available.',
+    );
+  });
+
   it('goes back to the list of chats on a phone', async () => {
     setCanGoBack(false);
     await draw(fixtures.roomOutside);

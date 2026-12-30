@@ -39,9 +39,12 @@ export function ThreadStateFrame({
 export function ThreadStateView({
   vm,
   onBack,
+  wasMember = false,
 }: {
   vm: Exclude<DrawnState<ViewState<unknown>, unknown>, { status: 'ready' }>;
   onBack: (() => void) | null;
+  /** The person was in this group, as this device knows. */
+  wasMember?: boolean;
 }): JSX.Element {
   const { t } = useInboxT();
   // The chair has red in it, which no chat draws.
@@ -56,7 +59,7 @@ export function ThreadStateView({
               kind="empty"
               art="none"
               headingLevel={1}
-              title={t('messages:thread.notFound')}
+              title={wasMember ? t('messages:thread.noAccess') : t('messages:thread.notFound')}
               testID="messages.thread-not-found"
             />
           ) : (

@@ -8107,6 +8107,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomNotFound',
     auth: 'none',
   },
+  {
+    id: 'messages-room-no-access',
+    path: '/dev/screens/messages-room/roomNoAccess',
+    auth: 'none',
+  },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
   {
     id: 'messages-new-new-chat-paused',
