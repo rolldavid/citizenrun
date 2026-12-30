@@ -220,6 +220,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-elections',
     'ca-solano-disclosure-boards',
     'ca-humboldt-disclosure-boards',
+    'ca-coe-school-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
   ],
@@ -545,6 +546,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-will-clerk-feed',
     'il-macoupin-clerk-feed',
     'il-county-boards',
+    'il-comptroller-afr',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
   IN: [
@@ -749,6 +751,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mi-monroe-precinct-delegates',
     'mi-clinton-officials',
     'mi-calhoun-precinct-delegates',
+    'mi-treasury-f65',
     ...countyLocalDirectoryReaders('MI')
       .map(([key]) => key)
       .filter((key) => !MI_TOWNSHIP_REBUILD_READERS.some(([existing]) => existing === key)),
@@ -782,6 +785,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('MN').map(([key]) => key),
     'mn-paper-town-notices',
     'mn-town-board-pages',
+    'mn-osa-local-roster',
   ],
   MO: [
     'mo-sos-county-officials',
@@ -968,6 +972,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-cattaraugus-republican-committee',
     'ny-putnam-county-committee',
     'us-county-office-pages',
+    'ny-osc-local-officials',
+    'ny-boces-school-boards',
     ...countyLocalDirectoryReaders('NY').map(([key]) => key),
   ],
   OH: [
@@ -1083,6 +1089,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'oh-greene-officials',
     'oh-seneca-officials',
     'oh-columbiana-officials',
+    'oh-auditor-hinkle',
   ],
   OK: [
     'ok-okc-council',
@@ -1495,6 +1502,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-manitowoc-officials',
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
     'wi-type-a-spring-notices',
+    'wi-cesa-school-boards',
   ],
   WV: [
     'wv-county-courts',

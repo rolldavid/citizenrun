@@ -56,7 +56,14 @@ export type StateStatementPublisher =
   | 'ky-klec-fds'
   | 'vt-ethics-fds'
   | 'nj-dca-fds'
-  | 'nj-doe-school-ethics';
+  | 'nj-doe-school-ethics'
+  | 'ca-fppc-form700'
+  | 'fl-ethics-sei'
+  | 'oh-ethics-fds'
+  | 'pa-ethics-sfi'
+  | 'ma-ethics-sfi'
+  | 'nj-elec-pfds'
+  | 'va-coia-sei';
 
 /** A state's published final disposition about a named person, as EthicsDocument is for Congress. */
 export type StateEthicsDocument = Omit<EthicsDocument, 'publisher'> & {
