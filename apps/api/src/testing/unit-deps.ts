@@ -71,6 +71,7 @@ export function createUnitDeps(
     fontDir: noService(),
     realtime: null,
     keyLog: null,
+    openKeyLog: null,
     logs,
   };
 }

@@ -164,6 +164,34 @@ describe('the key log beside the lists of devices', () => {
     expect(counted).toEqual([]);
   });
 
+  it('never gives a proof of a newer list than the one it gives', async () => {
+    const { ann, ben } = await two(at.testApp);
+    const name: LogName = { type: 'account', account: ben.account };
+    await at.put(name);
+    const { deps } = at.testApp;
+    const real = deps.keyLog;
+    if (real === null) throw new Error('There is no log.');
+    // Ben's list grows, and the log has it, at the moment in which ann's question is answered.
+    const lookup = async (asks: LogName) => {
+      await db().execute(sql`with next as (
+          insert into chat_device_lists (account_id, identity, number, entry, hash, created_at)
+          select account_id, identity, number + 1, entry, hash, created_at from chat_device_lists
+          where account_id = ${ben.account}::uuid returning account_id)
+        update chat_identities i set list_number = 2 from next where i.account_id = next.account_id`);
+      await at.put(name);
+      return real.lookup(asks);
+    };
+    Object.assign(deps, { keyLog: { lookup } });
+    const { lists } = await ann.took<ProtectedIdentities>(
+      await ann.post('/chat-identities', asked([ben], false)),
+    );
+    const [list] = lists;
+    if (list?.proof == null) throw new Error('There is no proof.');
+    const { value } = await checkLookup(await keysOf(at), name, read(list.proof));
+    expect(value).toMatchObject({ number: 2 });
+    expect(list.entries).toHaveLength(2);
+  });
+
   it('gives a device what stands under its own account and handle, from the number it knows on', async () => {
     const { ann } = await two(at.testApp);
     await refused(await ann.get('/chat-log/own'), 'not_found');
@@ -205,7 +233,7 @@ describe('the key log beside the lists of devices', () => {
     const { deps } = at.testApp;
     const real = deps.keyLog;
     const setLog = (keyLog: KeyLog | null): void => {
-      Object.assign(deps, { keyLog });
+      Object.assign(deps, { keyLog, openKeyLog: keyLog });
     };
     setLog(null);
     await bare();
@@ -276,6 +304,57 @@ describe('the key log for whoever watches it', () => {
     for (const { account } of [ann, ben]) {
       expect(answers.join()).not.toContain(account);
     }
+  });
+
+  it('takes nothing from the proofs, however much is asked of it without an account', async () => {
+    const { ann, ben } = await two(at.testApp);
+    await at.put({ type: 'account', account: ben.account });
+    const silent = { connect: () => new Promise<never>(() => undefined) };
+    Object.assign(at.testApp.deps, {
+      openKeyLog: new KeyLog({ pool: silent, names: at.writer.names }),
+    });
+    const { request } = at.testApp;
+    const flood = [
+      ...Array.from({ length: 40 }, () => request.get('/v1/chat-log/state?epoch=1')),
+      ...Array.from({ length: 10 }, () => request.get('/v1/chat-log/follow?from=0&to=1')),
+    ];
+    const proofOfBen = async () => {
+      const { lists } = await ann.took<ProtectedIdentities>(
+        await ann.post('/chat-identities', asked([ben])),
+      );
+      return lists[0]?.proof;
+    };
+    // While the others wait for an answer, and also when they were told that there is none.
+    expect(await proofOfBen()).toMatchObject({ type: 'lookup' });
+    for (const answer of await Promise.all(flood)) await refused(answer, 'unavailable');
+    expect(await proofOfBen()).toMatchObject({ type: 'lookup' });
+    await refused(await request.get('/v1/chat-log/state'), 'unavailable');
+  });
+
+  it('reads the newest state once for all who ask within a second', async () => {
+    let reads = 0;
+    const { pool } = at.writer;
+    const counted = {
+      connect: () => {
+        reads += 1;
+        return pool.connect();
+      },
+    };
+    Object.assign(at.testApp.deps, {
+      openKeyLog: new KeyLog({ pool: counted, names: at.writer.names }),
+    });
+    const { request } = at.testApp;
+    const ask = async (): Promise<number> => {
+      const answer = await request.get('/v1/chat-log/state');
+      expect(answer.status).toBe(200);
+      return (await answer.json<KeyLogState>()).state.epoch;
+    };
+    expect(new Set(await Promise.all(Array.from({ length: 60 }, ask)))).toEqual(new Set([0]));
+    expect(reads).toBe(1);
+    // And not longer: a device compares what it is shown with what others saw.
+    const { ann } = await two(at.testApp);
+    await at.put({ type: 'account', account: ann.account });
+    await expect.poll(ask, { timeout: 5000 }).toBe(1);
   });
 
   it('refuses what is no epoch, and says when the log has not come that far', async () => {

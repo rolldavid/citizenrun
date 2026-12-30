@@ -115,6 +115,10 @@ export async function readIdentities(
   if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) + proofBytes > LISTS_BYTES_MAX) {
     throw new ApiError('payload_too_large');
   }
+  // Before the lists: one that changes in between is newer than its proof, as a list is before the log has
+  // it, and a proof is never of a list that the answer does not have.
+  const accounts = body.proofs === true ? asked.map(({ account }) => account) : [];
+  const said = await proofsOf(deps, viewer, { accounts, handles: body.handles });
   const found: StoredList[] = [];
   for (const { account, known, identity } of asked) {
     const list = await readDeviceList(deps.db, {
@@ -125,8 +129,6 @@ export async function readIdentities(
       found.push(list);
     }
   }
-  const accounts = body.proofs === true ? found.map(({ account }) => account) : [];
-  const said = await proofsOf(deps, viewer, { accounts, handles: body.handles });
   const lists = found.map((list) => listAnswer(list, said.get(list.account)));
   return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };
 }

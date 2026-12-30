@@ -15,11 +15,14 @@ import type { KeyLogOwn, KeyLogState, ProtectedDeviceList } from './wire.ts';
 
 /** Values of other people the log is asked for by one person in an hour. Beyond it their lists come without. */
 export const LOOKUPS_PER_HOUR = 600;
-/** The log gets this long for one answer. All readers of a process share one connection. */
+/** The log gets this long for one answer. All who ask the same reader of a process share its connection. */
 const WAIT_MS = 3000;
 /** After it gave none in time nobody waits for it again for so long. */
 const REST_MS = 30_000;
 const restsUntil = new WeakMap<KeyLog, number>();
+/** The newest state is read once for all who ask for it within this time. */
+const NEWEST_MS = 1000;
+const newestOf = new WeakMap<KeyLog, { until: number; state: Promise<SignedState | null> }>();
 /** A proof with its signature as it stands on the wire, at most; with a handle there are two. */
 const PROOF_BYTES = 12_000;
 
@@ -38,30 +41,35 @@ const proofOf = (proof: Proof): NonNullable<ProtectedDeviceList['proof']> => ({
 
 const isOn = (deps: Deps): Promise<boolean> => flagsOf(deps).isOn('protected_key_log');
 
-/** Asks the log. Whatever goes wrong with it is `unavailable`, with one line that names nobody. */
-async function ask<T>(deps: Deps, work: (log: KeyLog) => Promise<T>): Promise<T> {
+/**
+ * Asks the log, `openKeyLog` for whoever has no account. Whatever goes wrong with it is `unavailable`, with
+ * one line that names nobody.
+ */
+async function ask<T>(
+  deps: Deps,
+  work: (log: KeyLog) => Promise<T>,
+  log: KeyLog | null = deps.keyLog,
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    if (deps.keyLog === null) {
+    if (log === null) {
       throw new LogError('no_log');
     }
-    if ((restsUntil.get(deps.keyLog) ?? 0) > performance.now()) {
+    if ((restsUntil.get(log) ?? 0) > performance.now()) {
       throw new Error('The key log gave no answer a moment ago.');
     }
     const late = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
-        if (deps.keyLog !== null) {
-          restsUntil.set(deps.keyLog, performance.now() + REST_MS);
-        }
+        restsUntil.set(log, performance.now() + REST_MS);
         reject(new Error('The key log took too long.'));
       }, WAIT_MS);
     });
-    return await Promise.race([work(deps.keyLog), late]);
+    return await Promise.race([work(log), late]);
   } catch (error) {
     const why = error instanceof LogError ? error.code : 'no_answer';
     deps.logger.warn('keylog.unavailable', { why });
     // The job in the worker tells of everything else. Only the API sees that its own secret is not there.
-    if (deps.keyLog === null || why === 'wrong_key') {
+    if (log === null || why === 'wrong_key') {
       await tellOfSecret(deps);
     }
     throw new ApiError('unavailable');
@@ -98,10 +106,24 @@ async function requireLog(deps: Deps): Promise<void> {
   }
 }
 
+function newestState(log: KeyLog): Promise<SignedState | null> {
+  const known = newestOf.get(log);
+  if (known !== undefined && known.until > performance.now()) {
+    return known.state;
+  }
+  const state = log.state();
+  newestOf.set(log, { until: performance.now() + NEWEST_MS, state });
+  return state;
+}
+
 /** The state of an epoch, or the newest; 404 when the log has not come that far. */
 export async function readLogState(deps: Deps, epoch: number | null): Promise<KeyLogState> {
   await requireLog(deps);
-  const state = await ask(deps, (log) => log.state(epoch));
+  const state = await ask(
+    deps,
+    (log) => (epoch === null ? newestState(log) : log.state(epoch)),
+    deps.openKeyLog,
+  );
   if (state === null) {
     throw new ApiError('not_found');
   }
@@ -114,7 +136,8 @@ export async function followLog(
   { from, to }: { from: number; to: number },
 ): Promise<{ proof: string }> {
   await requireLog(deps);
-  return { proof: base64url(await ask(deps, (log) => log.follow(from, to))) };
+  const steps = await ask(deps, (log) => log.follow(from, to), deps.openKeyLog);
+  return { proof: base64url(steps) };
 }
 
 /** What stands under the own account and the own handle; 404 until the first of it is logged. */

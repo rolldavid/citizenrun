@@ -63,6 +63,8 @@ export type Deps = {
   realtime: { hub: Hub } | null;
   /** The key log of protected chats, to read; null while its secret is not set. */
   keyLog: KeyLog | null;
+  /** The same over a connection of its own, for the routes that anybody may ask without an account. */
+  openKeyLog: KeyLog | null;
   /** Which builds have Chats, in place of CHATS_CLIENT_MIN; for tests. */
   chatsClientMin?: typeof CHATS_CLIENT_MIN;
 };
@@ -200,6 +202,7 @@ export async function createDeps(
     fontDir: options.fontDir,
     realtime: null,
     keyLog: keyLog?.log ?? null,
+    openKeyLog: keyLog?.open ?? null,
     close: async () => {
       await queue.stop();
       await pool.end();

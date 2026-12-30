@@ -210,6 +210,7 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     fontDir: FONT_DIR,
     realtime: overrides.realtime ?? null,
     keyLog: overrides.keyLog ?? null,
+    openKeyLog: overrides.keyLog ?? null,
   };
   const app = createApp(deps, { devMailbox: devMailboxEnabled(env) });
   const resetStatementCount = (): void => {
