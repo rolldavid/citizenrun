@@ -89,6 +89,8 @@ async function runToEnd(writer: LogWriter): Promise<number> {
         break;
       case 'split':
       case 'journal_gap':
+      case 'wrong_key':
+      case 'unproven':
         throw new LogError('stopped');
     }
   }
