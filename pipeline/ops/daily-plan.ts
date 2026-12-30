@@ -9,6 +9,17 @@ import { OWNER_SAVES_FILE } from '../lib/data-files-owner-saves.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { STATE_ADAPTERS, adapterScope } from '../money/state/adapters.ts';
 import { scanTemplateDir } from '../templates/load.ts';
+import {
+  DEFAULT_POST_TURNOVER_OFFSETS_DAYS,
+  OfficeSpineWatchSchema,
+  loadTurnoverWindows,
+  planDailyEngineDispatch,
+  type DailyEngineDispatchPlan,
+  type OfficeSpineWatch,
+  type TurnoverWindowsFile,
+} from './collection/engine-spine.ts';
+import type { SiteHealthSnapshot } from './collection/site-health.ts';
+import { z } from 'zod';
 
 export const DEFAULT_TARGET_FLOOR = 0.95;
 export const DEFAULT_MIN_ADAPTERS_PER_STATE = 4;
@@ -225,6 +236,8 @@ export type DailyGapPlan = {
     readonly byState: readonly StateAdapterCoverageAudit[];
   };
   readonly workQueue: readonly DailyPlanWorkItem[];
+  /** Present when engine-spine office watches are provided or present in `pipeline-state/`. */
+  readonly engineDispatch?: DailyEngineDispatchPlan;
 };
 
 export type RegisteredAdapterRef = {
@@ -239,6 +252,10 @@ export type DailyPlanOptions = {
   readonly minAdaptersPerState?: number;
   readonly registeredAdapters?: readonly RegisteredAdapterRef[];
   readonly maxWorkItems?: number;
+  readonly engineWatches?: readonly OfficeSpineWatch[];
+  readonly siteHealth?: SiteHealthSnapshot | null;
+  readonly turnoverWindows?: TurnoverWindowsFile;
+  readonly today?: string;
 };
 
 const STATE_FILE_RE = /^([a-z]{2})(?:\.run-plan)?\.ts$/u;
@@ -1389,6 +1406,26 @@ export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<Da
     .slice(0, maxWorkItems)
     .map((item, idx) => ({ rank: idx + 1, ...item }));
 
+  let engineDispatch: DailyEngineDispatchPlan | undefined;
+  let watches = options.engineWatches;
+  if (watches === undefined) {
+    const defaultWatchesPath = join(root, 'pipeline-state', 'engine-watches.json');
+    if (existsSync(defaultWatchesPath)) {
+      const raw: unknown = JSON.parse(await readFile(defaultWatchesPath, 'utf8'));
+      watches = z.array(OfficeSpineWatchSchema).parse(raw);
+    }
+  }
+  if (watches !== undefined) {
+    const windows: TurnoverWindowsFile = options.turnoverWindows ??
+      (await loadTurnoverWindows(join(root, 'data'))) ?? {
+        schema_version: 1,
+        verification_offsets_days: [...DEFAULT_POST_TURNOVER_OFFSETS_DAYS],
+        windows: [],
+      };
+    const day = options.today ?? new Date().toISOString().slice(0, 10);
+    engineDispatch = planDailyEngineDispatch(watches, options.siteHealth ?? null, windows, day);
+  }
+
   return {
     targetFloor,
     laneSummaries,
@@ -1399,6 +1436,7 @@ export async function buildDailyPlan(options: DailyPlanOptions = {}): Promise<Da
     stateResults,
     stateAdapters,
     workQueue,
+    ...(engineDispatch !== undefined ? { engineDispatch } : {}),
   };
 }
 

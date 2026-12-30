@@ -130,6 +130,10 @@ import {
   OH_DEMOCRATIC_COUNTY_CHAIRS,
   readOhioDemocraticChairs,
 } from '../../../sources/state-local-rosters/oh-party-batch9.ts';
+import {
+  OH_AUDITOR_HINKLE,
+  readOhAuditorHinkle,
+} from '../../../sources/audit-rosters/oh-auditor-hinkle.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [OH_COURTS.key, readOhCourts],
@@ -178,6 +182,7 @@ export const READERS: readonly DirectoryReader[] = [
   [OH_WOOD_REPUBLICAN_CENTRAL_COMMITTEE.key, (ctx) => readOhWoodRepublicanCentralCommittee(ctx)],
   [OH_DEMOCRATIC_OFFICERS.key, (ctx) => readOhDemocraticOfficers(ctx)],
   ...OH_BATCH23_READERS,
+  [OH_AUDITOR_HINKLE.key, (ctx) => readOhAuditorHinkle(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

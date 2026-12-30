@@ -5,6 +5,49 @@
 // pages, and defers early-January turnover states until after handover.
 import { IsoDateSchema, SlugSchema, SourceKeySchema, StateCodeSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  evaluateFieldChangeGuards,
+  evaluateGapLatch,
+  findActiveTurnoverWindows,
+  loadTurnoverWindows,
+  loadTurnoverWindowsSync,
+  planDailyEngineDispatch,
+  postTurnoverCheckDates,
+  turnoverWindowDeferralDate,
+} from './engine-spine.ts';
+import type {
+  DailyEngineDispatchPlan,
+  EvaluateFieldChangeGuardsInput,
+  EvaluateFieldChangeGuardsResult,
+  GapLatchEvaluationInput,
+  GapLatchEvaluationResult,
+  OfficeFieldRoute,
+  OfficeSpineWatch,
+  TurnoverOfficeKind,
+  TurnoverWindowsFile,
+} from './engine-spine.ts';
+
+export {
+  evaluateFieldChangeGuards,
+  evaluateGapLatch,
+  findActiveTurnoverWindows,
+  loadTurnoverWindows,
+  loadTurnoverWindowsSync,
+  planDailyEngineDispatch,
+  postTurnoverCheckDates,
+  turnoverWindowDeferralDate,
+};
+export type {
+  DailyEngineDispatchPlan,
+  EvaluateFieldChangeGuardsInput,
+  EvaluateFieldChangeGuardsResult,
+  GapLatchEvaluationInput,
+  GapLatchEvaluationResult,
+  OfficeFieldRoute,
+  OfficeSpineWatch,
+  TurnoverOfficeKind,
+  TurnoverWindowsFile,
+};
 
 /** States whose local boards hand over in the first days of January; defer reads until after handover. */
 export const EARLY_JANUARY_TURNOVER_STATES: ReadonlySet<string> = new Set([
@@ -237,15 +280,39 @@ function effectiveDoorTurn(addr: KnownAddressInput, hasListedSite: boolean): 1 |
   return 3;
 }
 
+/** Maps a gap-ledger `OfficeFamily` to the corresponding statutory turnover calendar kind. */
+export function officeFamilyToTurnoverKind(family: OfficeFamily): TurnoverOfficeKind | null {
+  switch (family) {
+    case 'municipal_board':
+      return 'municipal_board';
+    case 'township_board':
+      return 'township_board';
+    case 'school_board':
+      return 'school_board';
+    case 'special_district_board':
+      return 'special_district_board';
+    case 'county_board':
+      return 'county_board';
+    case 'county_office':
+      return 'county_office';
+    case 'court':
+      return 'judicial';
+    case 'other':
+      return null;
+  }
+}
+
 /**
  * Joins every open office (counted strictly from last-edition holders) with all non-static known
- * addresses for its unit, marks unread doors, defers early-January turnover states, and orders
- * rows so Turn 1 bodies without a listed site come first and county offices & courts come last.
+ * addresses for its unit, marks unread doors, defers early-January turnover states (and all-season
+ * statutory turnover windows when `turnoverWindows` is supplied), and orders rows so Turn 1 bodies
+ * without a listed site come first and county offices & courts come last.
  */
 export function buildGapLedger(input: {
   readonly day: string;
   readonly offices: readonly OpenOfficeInput[];
   readonly addresses: readonly KnownAddressInput[];
+  readonly turnoverWindows?: TurnoverWindowsFile | null | undefined;
 }): GapLedger {
   let excludedStaticUrls = 0;
   const addressesByUnit = new Map<string, KnownAddressInput[]>();
@@ -273,7 +340,18 @@ export function buildGapLedger(input: {
 
     totalOpenSeats += openSeats;
     const countyOrCourtLast = isCountyOfficeOrCourt(office.officeFamily);
-    const deferredUntil = earlyJanuaryDeferralDate(office.state, input.day);
+    const janDeferral = earlyJanuaryDeferralDate(office.state, input.day);
+    const turnoverKind = officeFamilyToTurnoverKind(office.officeFamily);
+    const seasonalDeferral =
+      input.turnoverWindows != null && turnoverKind !== null
+        ? turnoverWindowDeferralDate(input.turnoverWindows, office.state, turnoverKind, input.day)
+        : null;
+    const deferredUntil =
+      janDeferral !== null && seasonalDeferral !== null
+        ? janDeferral >= seasonalDeferral
+          ? janDeferral
+          : seasonalDeferral
+        : (janDeferral ?? seasonalDeferral);
 
     const rawDoors = addressesByUnit.get(`${office.state}|${office.unitKey}`) ?? [];
     const dedup = new Map<string, GapLedgerDoor>();

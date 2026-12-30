@@ -18,6 +18,7 @@ import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
+  FetcherUnavailableError,
   StageOutputMismatchError,
   StageOutputMissingError,
   readStageMeta,
@@ -47,7 +48,7 @@ import {
   readListing,
 } from '../sources/state-results/store.ts';
 import type { StateResultsSource, StoredExport } from '../sources/state-results/types.ts';
-import { ResultsFormatError } from '../sources/state-results/types.ts';
+import { ResultsFetchError, ResultsFormatError } from '../sources/state-results/types.ts';
 import { termStartDate } from '../templates/term-start.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -893,8 +894,27 @@ export async function resultsPlanStates(
     if (state === 'NC') {
       for (const date of (await readListing(ctx, state))?.dates ?? []) dates.add(date);
     } else {
+      // Every source but North Carolina's lists its dates without a request (the Clarity sites
+      // of data/clarity-elections.yaml) or not at all. If a live-listing source still tries to
+      // fetch under the no-outside-requests planner stub, skip its dates rather than aborting
+      // the 50-state plan.
       for (const source of sources) {
-        for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        try {
+          for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        } catch (error) {
+          if (
+            !(error instanceof ResultsFetchError) &&
+            !(error instanceof FetcherUnavailableError) &&
+            !(error instanceof Error && error.message.includes('makes no outside request'))
+          ) {
+            throw error;
+          }
+          ctx.log.warn('results_plan.list_dates_skipped', {
+            state,
+            source: source.id,
+            error: error instanceof Error ? error.name : 'unknown',
+          });
+        }
       }
     }
     const reader = sources
