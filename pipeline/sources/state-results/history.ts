@@ -215,6 +215,53 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+const WARD_LABEL_RE =
+  /\b(?:ward\s*(?:no\.?\s*)?(\d{1,2}|[a-z])|(\d{1,2})(?:st|nd|rd|th)\s+ward)\b/iu;
+
+function extractWardKey(contestName: string): string | null {
+  const m = WARD_LABEL_RE.exec(contestName);
+  if (m === null) return null;
+  const raw = (m[1] ?? m[2] ?? '').trim().toLowerCase();
+  return raw === '' ? null : `ward:${raw}`;
+}
+
+function combineDistinctWardResults(
+  entries: readonly {
+    readonly row: BResult;
+    readonly contestName: string;
+    readonly officeTypeId: string | null;
+  }[],
+): BResult | null {
+  if (entries.length < 2) return null;
+  if (entries.some((e) => e.officeTypeId !== 'city-council')) return null;
+  const wards = new Set<string>();
+  for (const e of entries) {
+    const ward = extractWardKey(e.contestName);
+    if (ward === null || wards.has(ward)) return null;
+    wards.add(ward);
+  }
+  const firstEntry = entries[0];
+  if (firstEntry === undefined) return null;
+  const first = firstEntry.row;
+  const candidates = entries
+    .flatMap((e) => e.row.candidates)
+    .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+  const winners = candidates.filter((c) => c.winner);
+  const totalVotes = entries.reduce((sum, e) => sum + (e.row.total_votes ?? 0), 0);
+  const certified = entries.every((e) => e.row.certified);
+  const contested = entries.some((e) => e.row.contested);
+  const topWinnerVotes = winners[0]?.votes ?? null;
+  return {
+    ...first,
+    total_votes: totalVotes > 0 ? totalVotes : null,
+    winner_votes: topWinnerVotes,
+    margin_votes: null,
+    contested,
+    candidates,
+    certified,
+  };
+}
+
 type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
 
 /**
@@ -281,7 +328,11 @@ function historyRows(input: {
   });
   counts.unmapped += partition.withheldCount;
 
-  const rows: BResult[] = [];
+  const rows: {
+    readonly row: BResult;
+    readonly contestName: string;
+    readonly officeTypeId: string | null;
+  }[] = [];
   const termsByKey = new Map<string, ContestTermRow>();
   const emitHistoryRow = (
     tally: ContestTally,
@@ -290,6 +341,8 @@ function historyRows(input: {
     sourceUrl: string,
   ): void => {
     const office = offices.get(contest.officeSlug);
+    const knownSeatCount = input.seatCountKnown.get(contest.officeSlug);
+    const effectiveOfficeSeats = knownSeatCount === false ? null : office?.seats;
     const allowOfficeSizeFallback =
       typeof source.allowOfficeSizeFallback === 'function'
         ? source.allowOfficeSizeFallback(tally)
@@ -297,10 +350,10 @@ function historyRows(input: {
     const magnitude = resolveContestMagnitude({
       tally,
       seatsUpNext: input.seatsUpNext.get(contest.officeSlug),
-      officeSeats: office?.seats,
+      officeSeats: effectiveOfficeSeats,
       electionDate: date,
       stagger: input.stagger.get(contest.officeSlug),
-      seatCountKnown: input.seatCountKnown.get(contest.officeSlug),
+      seatCountKnown: knownSeatCount,
       officePlaceholder: office?.placeholder,
       allowOfficeSizeFallback,
     });
@@ -331,7 +384,7 @@ function historyRows(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
-      officeSeats: input.seatCountKnown.get(contest.officeSlug) === false ? null : office?.seats,
+      officeSeats: effectiveOfficeSeats,
       electionKey: contest.electionKey,
       turnoutClass,
       certified,
@@ -346,7 +399,11 @@ function historyRows(input: {
       return;
     }
     counts.mapped += 1;
-    rows.push(built);
+    rows.push({
+      row: built,
+      contestName: tally.contestName,
+      officeTypeId: office?.officeTypeId ?? null,
+    });
     const parsedTerm = parseContestTerm(tally.contestName, { electionDate: date });
     if (parsedTerm !== null) {
       termsByKey.set(built.source_key, toContestTermRow(built.source_key, parsedTerm));
@@ -373,20 +430,33 @@ function historyRows(input: {
     );
   }
   // Rows that share a source key cannot be told apart (an unexpired term beside the regular seat,
-  // or one office's contest in several county sites' exports): none of them is kept, as on the
-  // window path.
-  const byKey = new Map<string, BResult[]>();
-  for (const row of rows) {
-    byKey.set(row.source_key, [...(byKey.get(row.source_key) ?? []), row]);
+  // or one office's contest in several county sites' exports): drop them UNLESS every colliding
+  // row is a distinct ward of the same whole-council office on the same election date.
+  const byKey = new Map<
+    string,
+    {
+      readonly row: BResult;
+      readonly contestName: string;
+      readonly officeTypeId: string | null;
+    }[]
+  >();
+  for (const item of rows) {
+    byKey.set(item.row.source_key, [...(byKey.get(item.row.source_key) ?? []), item]);
   }
   const kept: BResult[] = [];
   for (const list of byKey.values()) {
     const [only] = list;
     if (list.length === 1 && only !== undefined) {
-      kept.push(only);
+      kept.push(only.row);
     } else {
-      counts.mapped -= list.length;
-      counts.unmapped += list.length;
+      const mergedWards = combineDistinctWardResults(list);
+      if (mergedWards !== null) {
+        kept.push(mergedWards);
+        counts.mapped -= list.length - 1;
+      } else {
+        counts.mapped -= list.length;
+        counts.unmapped += list.length;
+      }
     }
   }
   const keptKeys = new Set(kept.map((r) => r.source_key));
@@ -604,11 +674,15 @@ export async function runHistory(
       (row) => [row.source_key, row.turnout_class],
     ),
   );
+  const aggregatedRead =
+    source.aggregateDateExports === undefined
+      ? read
+      : source.aggregateDateExports(read, { log: ctx.log });
   const { rows, contestTerms } = historyRows({
     ctx,
     source,
     date,
-    exports: read,
+    exports: aggregatedRead,
     parse: parseContext,
     inventory: options.inventory ?? null,
     seatsUpNext,

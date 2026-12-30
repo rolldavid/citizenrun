@@ -31,7 +31,13 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:490005', kind: 'county', name: 'Piute County', parentKey: null },
   { key: 'census:490006', kind: 'county', name: 'Cache County', parentKey: null },
   { key: 'census:490007', kind: 'county', name: 'Carbon County', parentKey: null },
+  { key: 'census:490008', kind: 'county', name: 'Beaver County', parentKey: null },
   { key: 'census:490100', kind: 'city', name: 'Salt Lake City city', parentKey: null },
+  { key: 'census:490101', kind: 'city', name: 'West Jordan city', parentKey: null },
+  { key: 'census:490102', kind: 'city', name: 'Ogden city', parentKey: null },
+  { key: 'census:490103', kind: 'city', name: 'Beaver city', parentKey: null },
+  { key: 'census:490104', kind: 'city', name: 'Alta town', parentKey: null },
+  { key: 'census:490200', kind: 'school_district', name: 'Davis School District', parentKey: null },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -269,6 +275,60 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'ut-west-jordan-city-mayor',
+    title: 'West Jordan city Mayor',
+    jurisdictionKey: 'census:490101',
+    districtKey: 'tiger:place:4982950',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-west-jordan-city-council',
+    title: 'West Jordan city Council',
+    jurisdictionKey: 'census:490101',
+    districtKey: 'tiger:place:4982950',
+    officeTypeId: 'city-council',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-ogden-city-council',
+    title: 'Ogden city Council',
+    jurisdictionKey: 'census:490102',
+    districtKey: 'tiger:place:4955980',
+    officeTypeId: 'city-council',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-beaver-city-mayor',
+    title: 'Beaver city Mayor',
+    jurisdictionKey: 'census:490103',
+    districtKey: 'tiger:place:4904060',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-alta-town-council',
+    title: 'Alta town Council',
+    jurisdictionKey: 'census:490104',
+    districtKey: 'tiger:place:4900650',
+    officeTypeId: 'city-council',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ut-davis-school-board',
+    title: 'Davis School District Board of Education',
+    jurisdictionKey: 'census:490200',
+    districtKey: 'tiger:unsd:4900240',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -349,6 +409,34 @@ describe('UT results contest map', () => {
     expect(resolveOffice(row('Salt Lake City Mayor'), PARSE)).toBe('ut-slc-city-mayor');
     expect(resolveOffice(row('Salt Lake City Council, District 4'), PARSE)).toBe(
       'ut-slc-city-council-4',
+    );
+  });
+
+  it('resolves municipal district, ward, seat, at-large, and term-suffixed titles while skipping unnamed county-level municipal titles', () => {
+    expect(resolveOffice(row('West Jordan City Mayor (4 Year Term)'), PARSE)).toBe(
+      'ut-west-jordan-city-mayor',
+    );
+    expect(resolveOffice(row('West Jordan City Council District 2'), PARSE)).toBe(
+      'ut-west-jordan-city-council',
+    );
+    expect(resolveOffice(row('West Jordan City Council At-Large (4 Year)'), PARSE)).toBe(
+      'ut-west-jordan-city-council',
+    );
+    expect(resolveOffice(row('Ogden City Council Municipal Ward 1'), PARSE)).toBe(
+      'ut-ogden-city-council',
+    );
+    expect(resolveOffice(row('Ogden City Council At Large Seat C'), PARSE)).toBe(
+      'ut-ogden-city-council',
+    );
+    expect(resolveOffice(row('Town of Alta Council Member 2 Year'), PARSE)).toBe(
+      'ut-alta-town-council',
+    );
+    // Salt Lake City models per-district offices: an unmodeled district number stays null.
+    expect(resolveOffice(row('Salt Lake City Council District 6'), PARSE)).toBeNull();
+    // Beaver County 2023 contests that omit the city name must never misplace onto Beaver city.
+    expect(resolveOffice(row('Mayor', { jurisdiction_text: 'Beaver County' }), PARSE)).toBeNull();
+    expect(resolveOffice(row('Davis School Board Precinct 3'), PARSE)).toBe(
+      'ut-davis-school-board',
     );
   });
 

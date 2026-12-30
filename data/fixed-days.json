@@ -3241,6 +3241,62 @@
       "state": "MN",
       "status": "law",
       "notes": "Example statutory first-Monday-of-January effective date in Minnesota Iron Range township guard type annotation."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-25",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio R.C. 3511.16 100-day UOCAVA notice date for the November 2, 2027 municipal and township general election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-09-17",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio R.C. 3511.16 46-day final UOCAVA notice date for the November 2, 2027 municipal and township general election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-02",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio statutory November 2, 2027 odd-year municipal and township general election date (R.C. 3501.01(B))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "AZ",
+      "target": "pipeline/sources/state-local-rosters/az-gila-school-boards.ts",
+      "status": "review",
+      "notes": "Arizona school district governing board terms ending December 31, 2026 expire on January 1, 2027 (A.R.S. 15-427); Gila County superintendent page only loads post-2026 terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "AZ",
+      "target": "pipeline/sources/state-local-rosters/az-greenlee-school-boards.ts",
+      "status": "review",
+      "notes": "Arizona school district governing board terms ending December 31, 2026 expire on January 1, 2027 (A.R.S. 15-427); Greenlee County school boards PDF only loads post-2026 terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "state": "NV",
+      "target": "pipeline/sources/state-local-rosters/nv-mineral-eureka.ts",
+      "status": "law",
+      "notes": "Nevada Mineral County general election district winners take office on the first Monday in January 2027 (NRS 318.080 / NRS 318.090)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-02",
+      "target": "pipeline/sources/state-local-rosters/oh-franklin-2027-schedule.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Franklin County Board of Elections 2027 General Election Schedule election date (R.C. 3501.01(B))."
     }
   ]
 }

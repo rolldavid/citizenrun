@@ -520,4 +520,142 @@ describe('AZ results contest map', () => {
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NV' })).toBeNull();
   });
+
+  it('resolves Board Member prefix, USD/SD/FD abbreviations, and fire, water, sanitary, hospital, and technical boards', () => {
+    const boardParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        {
+          key: 'census:177936',
+          kind: 'school_district',
+          name: 'Sierra Vista Unified District',
+          parentKey: null,
+        },
+        {
+          key: 'census:100306',
+          kind: 'school_district',
+          name: 'Apache Elementary District (4178)',
+          parentKey: null,
+        },
+        {
+          key: 'census:213773',
+          kind: 'school_district',
+          name: 'Cochise Technology District',
+          parentKey: null,
+        },
+        {
+          key: 'census:141324',
+          kind: 'special_district',
+          name: 'Palominas Fire District',
+          parentKey: null,
+        },
+        {
+          key: 'census:141331',
+          kind: 'special_district',
+          name: 'Naco Sanitary District',
+          parentKey: null,
+        },
+        {
+          key: 'census:141328',
+          kind: 'special_district',
+          name: 'San Pedro Valley Hospital District',
+          parentKey: null,
+        },
+        {
+          key: 'census:141348',
+          kind: 'special_district',
+          name: 'Green Valley Water',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'az-sierra-vista-usd',
+          title: 'Sierra Vista Unified District Governing Board',
+          jurisdictionKey: 'census:177936',
+          districtKey: 'census:177936',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-apache-esd',
+          title: 'Apache Elementary District (4178) Governing Board',
+          jurisdictionKey: 'census:100306',
+          districtKey: 'census:100306',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-cochise-tech',
+          title: 'Cochise Technology District Governing Board',
+          jurisdictionKey: 'census:213773',
+          districtKey: 'census:213773',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-palominas-fire',
+          title: 'Palominas Fire District Board',
+          jurisdictionKey: 'census:141324',
+          districtKey: 'census:141324',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-naco-sanitary',
+          title: 'Naco Sanitary District Board',
+          jurisdictionKey: 'census:141331',
+          districtKey: 'census:141331',
+          officeTypeId: 'sanitary-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-san-pedro-hospital',
+          title: 'San Pedro Valley Hospital District Board of Directors',
+          jurisdictionKey: 'census:141328',
+          districtKey: 'census:141328',
+          officeTypeId: 'hospital-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-green-valley-water',
+          title: 'Green Valley Water Board',
+          jurisdictionKey: 'census:141348',
+          districtKey: 'census:141348',
+          officeTypeId: 'water-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(resolveOffice(row('Board Member Sierra Vista USD 68'), boardParse)).toBe(
+      'az-sierra-vista-usd',
+    );
+    expect(resolveOffice(row('Board Member - Apache SD #10'), boardParse)).toBe('az-apache-esd');
+    expect(resolveOffice(row('Board Member Cochise Technology District'), boardParse)).toBe(
+      'az-cochise-tech',
+    );
+    expect(resolveOffice(row('Board Member Palominas FD'), boardParse)).toBe('az-palominas-fire');
+    expect(resolveOffice(row('Palominas Fire District Board Member'), boardParse)).toBe(
+      'az-palominas-fire',
+    );
+    expect(resolveOffice(row('Board Member Naco Sanitary District'), boardParse)).toBe(
+      'az-naco-sanitary',
+    );
+    expect(
+      resolveOffice(row('San Pedro Valley Hospital District Board of Directors'), boardParse),
+    ).toBe('az-san-pedro-hospital');
+    expect(resolveOffice(row('Board Member Green Valley WID'), boardParse)).toBe(
+      'az-green-valley-water',
+    );
+  });
 });

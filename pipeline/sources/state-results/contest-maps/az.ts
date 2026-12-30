@@ -173,6 +173,9 @@ function azCity(
 
 function expandAzSchoolTokens(value: string): string {
   return normaliseOfficeText(value)
+    .replace(/\s*\(\d{3,5}\)/gu, ' ')
+    .replace(/\s*\(stedy\)/gu, ' ')
+    .replace(/\bj\.?\s*u\.?\s*s\.?\s*d\.?\b/gu, 'joint unified school district')
     .replace(/\bu\.?\s*s\.?\s*d\.?\b/gu, 'unified school district')
     .replace(/\be\.?\s*s\.?\s*d\.?\b/gu, 'elementary school district')
     .replace(/\bu\.?\s*h\.?\s*s\.?\s*d\.?\b/gu, 'union high school district')
@@ -249,11 +252,11 @@ function azSchool(
       if (unitBase === baseNoNum) return true;
       // Also allow matching when contest omitted "unified"/"elementary"/"union high" (e.g. `Holbrook SD #3` vs `Holbrook Unified School District`).
       const looseRaw = baseNoNum
-        .replace(/\b(?:unified|elementary|union high|high)\b/gu, '')
+        .replace(/\b(?:joint unified|union high|unified|elementary|high)\b/gu, '')
         .replace(/\s+/gu, ' ')
         .trim();
       const looseUnit = unitBase
-        .replace(/\b(?:unified|elementary|union high|high)\b/gu, '')
+        .replace(/\b(?:joint unified|union high|unified|elementary|high)\b/gu, '')
         .replace(/\s+/gu, ' ')
         .trim();
       return looseRaw !== '' && looseRaw === looseUnit;
@@ -266,9 +269,13 @@ function azSchool(
 
 function cleanAzSpecialDistrict(value: string): string {
   return normaliseOfficeText(value)
+    .replace(/\bfire\s*(?:&|and)\s*medical(?:\s+(?:authority|district))?\b/gu, 'fire district')
+    .replace(/\bvolunteer\s+fire\s+district\b/gu, 'fire district')
+    .replace(/\bfire\s+protection\s+district\b/gu, 'fire district')
     .replace(/\bf\.?\s*d\.?\b/gu, 'fire district')
     .replace(/\bdwid\b/gu, 'domestic water improvement district')
-    .replace(/\bfire\s*(?:&|and)\s*medical(?:\s+(?:authority|district))?\b/gu, 'fire district')
+    .replace(/\bwid\b/gu, 'water improvement district')
+    .replace(/\bcommunity\s+hospital\s+district\b/gu, 'hospital district')
     .replace(/\bhealth\s*care\s+district\b/gu, 'hospital district')
     .replace(/\bcted\b/gu, 'career technical education district')
     .replace(/\bjted\b/gu, 'joint technical education district')
@@ -305,7 +312,26 @@ function azSpecialDistrict(
     row,
     parse,
   );
-  return matched.length === 1 ? (matched[0] ?? null) : null;
+  if (matched.length === 1) return matched[0] ?? null;
+  const noDistrict = (v: string) =>
+    cleanAzSpecialDistrict(v)
+      .replace(/\s+(?:no\s+)?0*\d{1,3}$/u, '')
+      .replace(
+        /\b(?:domestic water improvement|water improvement|regional sanitary|special health care)\b/gu,
+        (m) =>
+          m.includes('water') ? 'water' : m.includes('sanitary') ? 'sanitary' : 'health care',
+      )
+      .replace(/\bdistrict\b/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+  const stripped = noDistrict(raw);
+  if (stripped === '') return null;
+  const strippedFound = narrowByCounty(
+    units.filter((unit) => noDistrict(unit.name) === stripped),
+    row,
+    parse,
+  );
+  return strippedFound.length === 1 ? (strippedFound[0] ?? null) : null;
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -551,7 +577,7 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
   {
     id: 'community-college-board',
     test: rx(
-      String.raw`(?:governing board )?(?<school>[a-z ]+? community college(?: district)?)(?: governing)?(?: board(?: member)?)?(?: (?<atlarge>at[- ]large)| precinct (?<n>[1-5]))?`,
+      String.raw`(?:(?:governing )?board(?: member)? )?(?<school>[a-z ]+? community college(?: district)?)(?: governing)?(?: board(?: member)?)?(?: (?<atlarge>at[- ]large)| (?:precinct|district) (?<n>[1-5]))?`,
     ),
     resolve: (m, row, parse) => {
       const school = azSchool(m.groups?.['school'] ?? '', row, parse);
@@ -579,9 +605,9 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
     },
   },
   {
-    id: 'school-board',
+    id: 'technical-education-board',
     test: rx(
-      String.raw`(?:(?:member of the )?(?:governing|school) board(?: member)? |board member |trustee )?(?<school>[a-z0-9 '&.-]+? (?:(?:unified|elementary|union high|high)(?: school district| sd)?|usd|esd|uhsd|hsd|school district|sd|public schools?|career technical education district|joint technical education district|technical education district|cted|jted)(?: (?:no )?\d{1,3})?)(?: (?:governing|school)? ?board(?: member)?| board member| member| trustee)?(?: (?:district|ward) (?<n>[1-5]))?`,
+      String.raw`(?:(?:member of the )?(?:governing |district )?board(?: of (?:directors|trustees))? )?(?:member )?(?<school>[a-z0-9 .#'&-]+? (?:technology district|(?:career |joint )?technical education district(?: of [a-z ]+)?|institute of technology(?: district)?|vocational education(?: district)?|vocational district|jted|cted)(?: (?:no\.? |#)?\d{1,3})?)(?: governing)?(?: board(?: member)?| member| trustee)?(?: (?:district|ward) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const school = azSchool(m.groups?.['school'] ?? '', row, parse);
@@ -594,11 +620,12 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
       );
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
+        const byDist = pickOne(
           seats.filter((office) => seatMatches(office, school.key, 'district', n)),
           row,
           parse,
         );
+        if (byDist !== null) return byDist;
       }
       return pickOne(
         seats.filter((office) => !/,\s*district\s+\d+/iu.test(office.title)),
@@ -608,9 +635,101 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
     },
   },
   {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?:(?:member of the )?(?:governing|school) board(?: member)? |board member |trustee )?(?<school>[a-z0-9 .#'&-]+? (?:(?:joint )?unified|elementary|union high|high|jusd|uhsd|usd|esd|hsd|school district|sd|public schools?)(?: school district| district| sd)?(?: (?:no\.? |#)?\d{1,3})?)(?: (?:governing|school)? ?board(?: member)?| board member| member| trustee)?(?: (?:district|ward) (?<n>[1-5]))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const school = azSchool(m.groups?.['school'] ?? '', row, parse);
+      if (school === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === school.key &&
+          office.officeTypeId === 'school-board',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        const byDist = pickOne(
+          seats.filter((office) => seatMatches(office, school.key, 'district', n)),
+          row,
+          parse,
+        );
+        if (byDist !== null) return byDist;
+      }
+      return pickOne(
+        seats.filter((office) => !/,\s*district\s+\d+/iu.test(office.title)),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'fire-district-board',
+    test: rx(
+      String.raw`(?:(?:fire district |governing |district )?board(?: of (?:directors|trustees))? )?(?:member )?(?<dist>[a-z0-9 .#'&-]+? (?:fire(?: (?:&|and) medical| protection)? district|volunteer fire district|fire(?: (?:&|and) medical)?|fd)(?: (?:no\.? |#)?\d{1,3})?)(?: governing)?(?: board(?: of directors)?(?: member)?)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const dist = azSpecialDistrict(m.groups?.['dist'] ?? '', row, parse);
+      if (dist === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === dist.key &&
+            office.officeTypeId === 'fire-district-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'hospital-district-board',
+    test: rx(
+      String.raw`(?:(?:governing |district )?board(?: of directors)? )?(?:member )?(?<dist>[a-z0-9 .#'&-]+? (?:(?:community )?hospital|(?:special )?health ?care) district)(?: board(?: of directors)?(?: member)?| director)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const dist = azSpecialDistrict(m.groups?.['dist'] ?? '', row, parse);
+      if (dist === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === dist.key &&
+            office.officeTypeId === 'hospital-district-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'water-sanitary-district-board',
+    test: rx(
+      String.raw`(?:(?:governing |district )?board(?: of directors)? )?(?:member )?(?<dist>[a-z0-9 .#'&-]+? (?:(?:domestic )?water(?: improvement)? district|dwid|wid|(?:regional )?sanitary district|wastewater(?: improvement)? district))(?: board(?: of directors)?(?: member)?| director)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const dist = azSpecialDistrict(m.groups?.['dist'] ?? '', row, parse);
+      if (dist === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === dist.key &&
+            (office.officeTypeId === 'water-district-board' ||
+              office.officeTypeId === 'sanitary-district-board' ||
+              office.officeTypeId === 'special-district-other'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'special-district-board',
     test: rx(
-      String.raw`(?:(?:governing )?board(?: member| of directors)? |director |trustee )?(?<dist>[a-z0-9 '&.-]+? (?:fire(?: (?:&|and) medical)?(?: protection)?(?: district| authority)?|fd|domestic water improvement district|dwid|water(?: conservation)?(?: improvement)? district|irrigation(?: and drainage)? district|sanitary district|hospital district|health ?care district|career technical education district|joint technical education district|technical education district|cted|jted)(?: (?:no )?\d{1,3})?)(?: (?:governing )?board(?: member| of directors)?| board member| director)?`,
+      String.raw`(?:(?:governing )?board(?: member| of directors)? |director |trustee )?(?<dist>[a-z0-9 .#'&-]+? (?:fire(?: (?:&|and) medical)?(?: protection)?(?: district| authority)?|fd|domestic water improvement district|dwid|water(?: conservation)?(?: improvement)? district|irrigation(?: and drainage)? district|sanitary district|hospital district|health ?care district|career technical education district|joint technical education district|technical education district|cted|jted)(?: (?:no\.? |#)?\d{1,3})?)(?: (?:governing )?board(?: member| of directors)?| board member| director)?`,
     ),
     resolve: (m, row, parse) => {
       const unit = azSpecialDistrict(m.groups?.['dist'] ?? '', row, parse);
@@ -621,6 +740,7 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
         'sanitary-district-board',
         'hospital-district-board',
         'special-district-board',
+        'special-district-other',
         'school-board',
       ]);
       const seats = parse.offices.filter(

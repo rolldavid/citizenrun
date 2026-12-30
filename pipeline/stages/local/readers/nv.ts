@@ -38,6 +38,12 @@ import {
   NV_CONSERVATION_REPORTS,
   readNvConservationReports,
 } from '../../../sources/state-local-rosters/nv-conservation-reports.ts';
+import {
+  NV_EUREKA_DISTRICTS,
+  NV_MINERAL_DISTRICT_RESULTS,
+  readNvEurekaDistricts,
+  readNvMineralDistrictResults,
+} from '../../../sources/state-local-rosters/nv-mineral-eureka.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NV_CLARK_COMMISSION.key, readClarkCommission],
@@ -48,6 +54,8 @@ export const READERS: readonly DirectoryReader[] = [
   [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],
   [NV_LEAGUE_MUNICIPAL.key, readNvLeagueMunicipal],
   [NV_CONSERVATION_REPORTS.key, (ctx) => readNvConservationReports(ctx)],
+  [NV_MINERAL_DISTRICT_RESULTS.key, readNvMineralDistrictResults],
+  [NV_EUREKA_DISTRICTS.key, readNvEurekaDistricts],
   [NV_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key, (ctx) => readNvDemocraticStateCentralCommittee(ctx)],
   [NV_REPUBLICAN_COUNTY_CHAIRS.key, (ctx) => readNvRepublicanCountyChairs(ctx)],
   ...NV_DOUGLAS_GID_READERS,

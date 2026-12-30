@@ -415,6 +415,7 @@ describe('the register files', () => {
       'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
+      'ma-town-results',
       'md-municipal-results',
       'md-sbe-results',
       'md-sbe-results-dem',
@@ -1014,6 +1015,7 @@ describe('sourceHostRules', () => {
       'www.pa.gov',
       'www.ri.gov',
       'www.sdvote.com',
+      'www.sec.state.ma.us',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
@@ -4159,13 +4161,13 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(517);
+    expect(entries).toHaveLength(523);
     expect(ca).toHaveLength(18);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(29);
     expect(il).toHaveLength(45);
-    expect(mn).toHaveLength(48);
+    expect(mn).toHaveLength(54);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(17);
     expect(ks).toHaveLength(37);
@@ -4193,7 +4195,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(517);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(523);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(34);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4296,6 +4298,7 @@ describe('data/county-local-directories.yaml', () => {
     ).toBe(true);
     expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
       'Otter Tail',
+      'Cottonwood',
       'Aitkin',
       'McLeod',
       'Grant',

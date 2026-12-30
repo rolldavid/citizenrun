@@ -59,6 +59,8 @@ export type ContestTally = {
   readonly noBallotCandidate?: boolean | undefined;
   /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
   readonly unitCode?: string | null | undefined;
+  /** Optional contest group heading from the source export (e.g. town heading on county ballots). */
+  readonly contestGroupText?: string | null | undefined;
 };
 
 export type StoredExport = {
@@ -127,6 +129,7 @@ export type ResultsSourceId =
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
+  | 'ma-town-results'
   | 'md-municipal-results'
   | 'md-sbe-results'
   | 'md-sbe-results-dem'

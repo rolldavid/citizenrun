@@ -549,11 +549,73 @@ function normalizedClarityHeading(contestName: string): string {
     .toLowerCase();
 }
 
+function normalizedClarityCandidateKey(name: string): string {
+  return name.replace(/\s+/gu, ' ').trim().toLowerCase();
+}
+
+function sumClarityCountySlices(slices: readonly ContestTally[]): ContestTally {
+  const [first] = slices;
+  if (first === undefined) {
+    throw new Error('sumClarityCountySlices requires at least one tally');
+  }
+  const byCandidate = new Map<
+    string,
+    {
+      readonly name: string;
+      partyText: string | null;
+      votes: number;
+      writeIn: boolean;
+    }
+  >();
+  let writeInTotal = 0;
+  let magnitude: number | null = null;
+  for (const slice of slices) {
+    writeInTotal += slice.writeInTotal;
+    if (slice.magnitude !== null && slice.magnitude > 0) {
+      magnitude = magnitude === null ? slice.magnitude : Math.max(magnitude, slice.magnitude);
+    }
+    for (const candidate of slice.candidates) {
+      const key = normalizedClarityCandidateKey(candidate.name);
+      const existing = byCandidate.get(key);
+      if (existing === undefined) {
+        byCandidate.set(key, {
+          name: candidate.name,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          writeIn: candidate.writeIn,
+        });
+      } else {
+        existing.votes += candidate.votes;
+        existing.partyText ??= candidate.partyText;
+        existing.writeIn = existing.writeIn && candidate.writeIn;
+      }
+    }
+  }
+  const candidates = [...byCandidate.values()].sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  );
+  return {
+    contestName: first.contestName,
+    districtText: first.districtText,
+    jurisdictionText: null,
+    partyText: first.partyText,
+    electionLabel: first.electionLabel,
+    magnitude,
+    candidates,
+    writeInTotal,
+  };
+}
+
 /**
  * Deduplicates county-child exports against the statewide export of the same date: any contest
  * already reported statewide (or excluded by `excludeCountyContest`, such as multi-county
  * legislative districts that look local on county pages) is omitted from county child slices so
  * statewide contests are never duplicated or split across counties.
+ *
+ * When `mergeMultiCountyChildren` is true, any remaining contest reported by two or more distinct
+ * counties (matched by `multiCountyContestKey`, defaulting to the normalized contest heading) has
+ * its candidate votes and write-in totals summed across all participating counties BEFORE winner
+ * ranking, emitting a single combined tally (`jurisdictionText: null`) and removing partial slices.
  */
 export function dedupeClarityCountyChildren(
   exports: readonly {
@@ -561,7 +623,11 @@ export function dedupeClarityCountyChildren(
     readonly tallies: readonly ContestTally[];
     readonly certifiedStated: boolean;
   }[],
-  options?: { readonly excludeCountyContest?: (tally: ContestTally) => boolean },
+  options?: {
+    readonly excludeCountyContest?: (tally: ContestTally) => boolean;
+    readonly mergeMultiCountyChildren?: boolean;
+    readonly multiCountyContestKey?: (tally: ContestTally) => string | null;
+  },
 ): readonly {
   readonly stored: StoredExport;
   readonly tallies: readonly ContestTally[];
@@ -574,14 +640,69 @@ export function dedupeClarityCountyChildren(
       statewideHeadings.add(normalizedClarityHeading(tally.contestName));
     }
   }
-  return exports.map((item) => {
+  const filtered = exports.map((item) => {
     if (clarityCountyFromUrl(item.stored.url) === null) return item;
-    const filtered = item.tallies.filter((tally) => {
+    const kept = item.tallies.filter((tally) => {
       if (statewideHeadings.has(normalizedClarityHeading(tally.contestName))) return false;
       if (options?.excludeCountyContest?.(tally) === true) return false;
       return true;
     });
-    return { ...item, tallies: filtered };
+    return { ...item, tallies: kept };
+  });
+
+  if (options?.mergeMultiCountyChildren !== true) {
+    return filtered;
+  }
+
+  type GroupBucket = {
+    readonly firstIndex: number;
+    readonly counties: Set<string>;
+    readonly slices: ContestTally[];
+  };
+  const groups = new Map<string, GroupBucket>();
+  filtered.forEach((item, index) => {
+    const countyFromUrl = clarityCountyFromUrl(item.stored.url);
+    if (countyFromUrl === null) return;
+    for (const tally of item.tallies) {
+      const key =
+        options.multiCountyContestKey?.(tally) ?? normalizedClarityHeading(tally.contestName);
+      if (key === '') continue;
+      const county = (tally.jurisdictionText ?? countyFromUrl).trim().toLowerCase();
+      let bucket = groups.get(key);
+      if (bucket === undefined) {
+        bucket = { firstIndex: index, counties: new Set(), slices: [] };
+        groups.set(key, bucket);
+      }
+      bucket.counties.add(county);
+      bucket.slices.push(tally);
+    }
+  });
+
+  const mergedByFirstIndex = new Map<number, ContestTally[]>();
+  const mergedKeys = new Set<string>();
+  for (const [key, bucket] of groups) {
+    if (bucket.counties.size < 2) continue;
+    mergedKeys.add(key);
+    const list = mergedByFirstIndex.get(bucket.firstIndex) ?? [];
+    list.push(sumClarityCountySlices(bucket.slices));
+    mergedByFirstIndex.set(bucket.firstIndex, list);
+  }
+  if (mergedKeys.size === 0) {
+    return filtered;
+  }
+
+  return filtered.map((item, index) => {
+    if (clarityCountyFromUrl(item.stored.url) === null) return item;
+    const remaining = item.tallies.filter((tally) => {
+      const key =
+        options.multiCountyContestKey?.(tally) ?? normalizedClarityHeading(tally.contestName);
+      return !mergedKeys.has(key);
+    });
+    const mergedHere = mergedByFirstIndex.get(index);
+    if (mergedHere === undefined || mergedHere.length === 0) {
+      return { ...item, tallies: remaining };
+    }
+    return { ...item, tallies: sortTallies([...remaining, ...mergedHere]) };
   });
 }
 
@@ -971,6 +1092,10 @@ export type ClaritySourceOptions = {
   readonly includeCountyChildren?: boolean;
   /** Optional predicate to exclude non-local contests from county-child exports. */
   readonly excludeCountyContest?: (tally: ContestTally) => boolean;
+  /** Sum county-child tallies spanning two or more counties before winner ranking. */
+  readonly mergeMultiCountyChildren?: boolean;
+  /** Optional canonical grouping key for summing multi-county contests across county children. */
+  readonly multiCountyContestKey?: (tally: ContestTally) => string | null;
 };
 
 /**
@@ -1145,12 +1270,17 @@ export function claritySource(
               readonly certifiedStated: boolean;
             }[],
           ) =>
-            dedupeClarityCountyChildren(
-              exports,
-              options.excludeCountyContest === undefined
-                ? undefined
-                : { excludeCountyContest: options.excludeCountyContest },
-            ),
+            dedupeClarityCountyChildren(exports, {
+              ...(options.excludeCountyContest !== undefined
+                ? { excludeCountyContest: options.excludeCountyContest }
+                : {}),
+              ...(options.mergeMultiCountyChildren !== undefined
+                ? { mergeMultiCountyChildren: options.mergeMultiCountyChildren }
+                : {}),
+              ...(options.multiCountyContestKey !== undefined
+                ? { multiCountyContestKey: options.multiCountyContestKey }
+                : {}),
+            }),
         }
       : {}),
   };

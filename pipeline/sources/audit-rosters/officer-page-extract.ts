@@ -315,8 +315,8 @@ export function checkOfficerFreshness(input: {
   readonly termEnd: string | null;
   readonly today: string;
 }): FreshnessReason | null {
-  if (isTermEndAfterToday(input.termEnd, input.today)) {
-    return 'term_end_future';
+  if (input.termEnd !== null) {
+    return isTermEndAfterToday(input.termEnd, input.today) ? 'term_end_future' : null;
   }
   if (
     input.asOfDate !== null &&
@@ -348,7 +348,10 @@ export function isAppointedBoardText(text: string): boolean {
 }
 
 const ELECTED_SECTION_HEADING_RE =
-  /^\s*(?:official\s+roster|elected\s+(?:officials|officers|board|representatives|members|leaders|county\s+officials)|governing\s+(?:board|body)(?:\s+and\s+principal\s+employees?)?|board\s+members|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|education|regents)(?:\s+and\s+principal\s+employees?)?|(?:city|town|village|borough|township|county)\s+(?:council|board|commission|officials|directory)|mayor\s+and\s+(?:city|town|village)?\s*council|county\s+officers|selectboard|roll\s+call|certificate\s+of\s+(?:adoption|budget|audit))\b/iu;
+  /^\s*(?:(?:official\s+roster|elected\s+(?:officials|officers|board|representatives|members|leaders|county\s+officials)|municipal\s+officials|governing\s+(?:board|body)(?:\s+and\s+principal\s+employees?)?|board\s+members|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|education|regents)(?:\s+and\s+principal\s+employees?)?|(?:city|town|village|borough|township|county)\s+(?:council|board|commission|officials|directory)|mayor\s+and\s+(?:city|town|village)?\s*council|county\s+officers|selectboard|roll\s+call|certificate\s+of\s+(?:adoption|budget|audit))\b|council\s*(?:members?)?\s*:?\s*$)/iu;
+
+const COUNCIL_BLOCK_HEADING_RE =
+  /^\s*(?:(?:city|town|village|borough|common)\s+)?council(?:\s*members?|\s+at[-\s]?large)?\s*:?\s*$/iu;
 
 const APPOINTED_SECTION_HEADING_RE =
   /^\s*(?:appointed\s+(?:officials|officers|staff|management|board|members)|administrative\s+(?:officials|officers|staff|personnel)|administration\b|administrators?\b|school\s+officials|principal\s+employees?|management\s+(?:officials|staff|team)|executive\s+(?:staff|management|officers|team)|key\s+(?:staff|personnel)|principal\s+administrative|independent\s+auditors?|certified\s+public\s+accountants?|department\s+heads?|(?:town|city)\s+departments?|(?:district|city|town|village|county|college|executive)\s+(?:staff|administration|officials)|central\s+office|cabinet\b|business\s+office|superintendent(?:\s+of\s+schools)?|legal\s+counsel|consultants?|other\s+(?:officials|staff)|constitutional\s+officers|planning\s+(?:commission|board)|budget\s+committee|advisory\s+(?:board|committee)|staff\s*:?)\s*(?:\([^)]{0,60}\))?\s*(?:$|:|\s+as\s+of\b)/iu;
@@ -525,7 +528,7 @@ const APPOINTED_OR_STAFF_TITLE_RE =
   /\b(?:appointed|ex[-\s]?officio|interim|acting|city\s+manager|town\s+manager|village\s+manager|township\s+manager|county\s+manager|district\s+manager|general\s+manager|office\s+manager|business\s+manager|administrator|executive\s+director|finance\s+director|finance\s+officer|chief\s+financial\s+officer|chief\s+operating\s+officer|chief\s+academic\s+officer|chief\s+administrative\s+officer|chief\s+executive\s+officer|college\s+president|university\s+president|provost|dean\b|cfo|cao|ceo|coo|cpa|independent\s+auditor|auditor\s+firm|legal\s+counsel|general\s+counsel|district\s+counsel|city\s+attorney|town\s+attorney|village\s+attorney|county\s+counsel|solicitor|engineer|police\s+chief|chief\s+of\s+police|fire\s+chief|superintendent|public\s+works|human\s+resources|hr\s+director|building\s+inspector|zoning|planning\s+director|recording\s+secretary|deputy\s+clerk|assistant\s+clerk|bookkeeper|accountant|receiver|conservator|principal\s+employee)\b/iu;
 
 const ELECTED_TITLE_RE =
-  /\b(?:mayor|vice\s+mayor|mayor\s+pro\s+tem(?:pore)?|deputy\s+mayor|council\s*member|councilmember|councilman|councilwoman|councilor|councillor|alderman|alderwoman|alderperson|trustee|president|vice\s+president|commissioner|supervisor|selectman|selectwoman|selectperson|selectboard|director|regent|board\s+member|member|chairman|chairwoman|chairperson|chair|vice\s+chair(?:man|woman|person)?|secretary[-\s/]treasurer|secretary|treasurer|town\s+clerk|township\s+clerk|village\s+clerk|city\s+clerk|borough\s+clerk|county\s+clerk|clerk|assessor|tax\s+collector|collector|constable|warden|burgess|freeholder|legislator|register\s+of\s+deeds|sheriff|coroner|auditor|comptroller|controller|judge|probate\s+judge)\b/iu;
+  /\b(?:mayor|vice\s+mayor|mayor\s+pro\s+tem(?:pore)?|deputy\s+mayor|(?:city|town|village|common)\s+council|council\s*member|councilmember|councilman|councilwoman|councilor|councillor|council|alderman|alderwoman|alderperson|trustee|president|vice\s+president|commissioner|supervisor|selectman|selectwoman|selectperson|selectboard|director|regent|board\s+member|member|chairman|chairwoman|chairperson|chair|vice\s+chair(?:man|woman|person)?|secretary[-\s/]treasurer|secretary|treasurer|(?:city|town|village)\s+recorder|recorder|town\s+clerk|township\s+clerk|village\s+clerk|city\s+clerk|borough\s+clerk|county\s+clerk|clerk|assessor|tax\s+collector|collector|constable|warden|burgess|freeholder|legislator|register\s+of\s+deeds|sheriff|coroner|auditor|comptroller|controller|judge|probate\s+judge)\b/iu;
 
 const PLACEHOLDER_NAME_RE =
   /\b(?:vacan\w*|unknown|open\s+seat|open|tbd|to\s+be\s+determined|unfilled|deceased|resigned|former|none|n\/a|pending|elected|appointed|council|board|district|township|village|municipality|county|office|seat|ward|term|expires|fiscal|audit|budget|total|page|subtotal|official\s+roster|name\s+title|title\s+name|position|administrators?|administrative|principal\s+employees?)\b/iu;
@@ -613,6 +616,20 @@ function extractTermEndFromFragment(text: string): {
       return {
         termEnd: normalized,
         remainder: words(text.replace(labeled[0], ' ')),
+      };
+    }
+  }
+
+  const fullDateRange =
+    /\b(?:\d{1,2}\/\d{1,2}\/\d{2,4}|[a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}-\d{2})\s*(?:[-–—]|\bto\b|\bthrough\b|\bthru\b)\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|[a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}-\d{2})\b/iu.exec(
+      text,
+    );
+  if (fullDateRange?.[1] !== undefined) {
+    const normalized = normalizeAuditDate(fullDateRange[1]);
+    if (normalized !== null) {
+      return {
+        termEnd: normalized,
+        remainder: words(text.replace(fullDateRange[0], ' ')),
       };
     }
   }
@@ -1491,6 +1508,7 @@ export function extractOfficersFromPdfPages(
     let implicitBoardTitle: string | null = null;
     let rightStaffSplitCol: number | null = null;
     let rightStaffTabIdx: number | null = null;
+    let activeBlockTitle: string | null = null;
 
     for (const entry of cleanedLines) {
       const twoColHeader = detectTwoColumnBoardAndStaffHeader(entry.raw);
@@ -1498,6 +1516,7 @@ export function extractOfficersFromPdfPages(
         section = 'elected';
         rightStaffSplitCol = twoColHeader.splitCol;
         rightStaffTabIdx = twoColHeader.tabSplitIdx;
+        activeBlockTitle = null;
         const implied = implicitTitleForBoardHeading(twoColHeader.leftHeading);
         if (implied !== null) implicitBoardTitle = implied;
         continue;
@@ -1523,6 +1542,7 @@ export function extractOfficersFromPdfPages(
       const rollCall = parseRollCallLine(line, pageNumber);
       if (rollCall.length > 0 && section !== 'appointed') {
         candidates.push(...rollCall.map((c) => ({ ...c, pageHasTerms })));
+        activeBlockTitle = null;
         continue;
       }
 
@@ -1531,6 +1551,7 @@ export function extractOfficersFromPdfPages(
         if (detectedOrder !== null) {
           columnOrder = detectedOrder;
         }
+        activeBlockTitle = null;
         continue;
       }
 
@@ -1540,6 +1561,7 @@ export function extractOfficersFromPdfPages(
         rightStaffTabIdx = null;
         const implied = implicitTitleForBoardHeading(line);
         if (implied !== null) implicitBoardTitle = implied;
+        activeBlockTitle = COUNCIL_BLOCK_HEADING_RE.test(line) ? 'Council Member' : null;
         if (isAppointedBoardText(line)) {
           boardRejectedAppointed = true;
           break;
@@ -1551,6 +1573,7 @@ export function extractOfficersFromPdfPages(
         implicitBoardTitle = null;
         rightStaffSplitCol = null;
         rightStaffTabIdx = null;
+        activeBlockTitle = null;
         continue;
       }
 
@@ -1567,6 +1590,7 @@ export function extractOfficersFromPdfPages(
       const detectedOrder = detectHeaderOrder(line);
       if (detectedOrder !== null) {
         columnOrder = detectedOrder;
+        activeBlockTitle = null;
         continue;
       }
 
@@ -1581,6 +1605,45 @@ export function extractOfficersFromPdfPages(
       }
       if (parsed.officers.length > 0) {
         candidates.push(...parsed.officers.map((officer) => ({ ...officer, pageHasTerms })));
+        // When a WV Municipal Officials page lists `Council   Alice Smith   2027` followed by
+        // indented/unlabeled `Bob Jones   2027` rows, carry the council block forward.
+        activeBlockTitle = parsed.officers.some((o) => /\bcouncil/iu.test(o.officeTitle))
+          ? 'Council Member'
+          : null;
+        continue;
+      }
+      if (parsed.droppedAppointed > 0) {
+        activeBlockTitle = null;
+        continue;
+      }
+
+      // Grouped block under a Council heading (e.g. WV State Auditor Municipal Officials pages
+      // printing `Town Council:` followed by `Name   07/01/2023 - 06/30/2027` lines).
+      if (activeBlockTitle !== null) {
+        if (/\b(?:appointed\s+by|appointed\)|\(appointed|ex[-\s]?officio)\b/iu.test(line)) {
+          droppedAppointedRows += 1;
+          continue;
+        }
+        const extracted = extractTermEndFromFragment(line);
+        const holder = parseOfficerHolder(extracted.remainder);
+        if (holder !== null) {
+          const quoteParts = [activeBlockTitle, holder.full, extracted.termEnd].filter(
+            (part): part is string => part !== null && part !== '',
+          );
+          candidates.push({
+            officeTitle: activeBlockTitle,
+            seat: null,
+            role: null,
+            holder,
+            termStart: null,
+            termEnd: extracted.termEnd,
+            pageNumber,
+            quote: words(quoteParts.join(' — ')),
+            pageHasTerms,
+          });
+        } else if (isAppointedOrStaffTitle(line)) {
+          activeBlockTitle = null;
+        }
       }
     }
 

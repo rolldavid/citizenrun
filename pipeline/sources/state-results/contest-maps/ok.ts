@@ -50,7 +50,71 @@ function statewide(parse: ParseContext, type: string, title: string): string | n
   );
 }
 
-function local(parse: ParseContext, name: string, place: string): string | null {
+function normalizeOkPlace(raw: string): string {
+  return raw.replace(/\bleflore\b/gu, 'le flore');
+}
+
+function cleanSchoolName(raw: string, stripNumber: boolean): string {
+  let s = raw
+    .replace(
+      /\b(?:board of education|public schools?|independent school district|elementary school district|dependent school district|technology center school district|technology center|tech center|school district|isd|esd|usd)\b/gu,
+      ' ',
+    )
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (stripNumber) {
+    s = s
+      .replace(/\b(?:no\.?\s*)?(?:[ic]-?\d{1,3}|#\d{1,3}|\d{1,3})\b$/u, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+  }
+  return s;
+}
+
+function matchOkSchoolBoard(parse: ParseContext, place: string): string | null {
+  const normPlace = normalizeOkPlace(place);
+  if (normPlace === '' || /\bfire\b/u.test(normPlace)) return null;
+
+  // Prefer exact title or numbered-district match first so same-named districts (e.g. two Wilsons)
+  // disambiguate when numbered and safely return null when ambiguous.
+  const exact = one(parse, 'school-board', (o) => {
+    const base = normaliseOfficeText(o.title)
+      .replace(/\s+board of education$/u, '')
+      .trim();
+    return base === normPlace || cleanSchoolName(base, false) === cleanSchoolName(normPlace, false);
+  });
+  if (exact !== null) return exact;
+
+  const stripped = cleanSchoolName(normPlace, true);
+  if (stripped === '') return null;
+  return one(parse, 'school-board', (o) => {
+    const base = normaliseOfficeText(o.title)
+      .replace(/\s+board of education$/u, '')
+      .trim();
+    return cleanSchoolName(base, true) === stripped;
+  });
+}
+
+function matchWholeCityCouncil(parse: ParseContext, city: string): string | null {
+  // Never collapse a ward/district race onto a city that models individual ward/district seats.
+  const hasWardSeats = parse.offices.some(
+    (o) =>
+      !o.placeholder &&
+      o.officeTypeId === 'city-council' &&
+      normaliseOfficeText(o.title).startsWith(`${city} city council, `),
+  );
+  if (hasWardSeats) return null;
+  return one(
+    parse,
+    'city-council',
+    (o) =>
+      /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+      normaliseOfficeText(o.title) === `${city} city city council`,
+  );
+}
+
+function local(parse: ParseContext, name: string, rawPlace: string): string | null {
+  const place = normalizeOkPlace(rawPlace);
   if (/^[a-z][a-z .'-]* county$/u.test(place)) {
     const commissioner =
       /^for county commissioner district (?:no\. )?([1-3])(?: \(unexpired term\))?$/u.exec(name);
@@ -89,96 +153,129 @@ function local(parse: ParseContext, name: string, place: string): string | null 
     }
   }
 
-  const mayor = /^for mayor(?: \(unexpired term\))? (city|town) of ([a-z][a-z .'-]*)$/u.exec(name);
-  if (mayor?.[1] && mayor[2]) {
-    const [, kind, muni] = mayor;
-    if (place !== `${kind} of ${muni}`) return null;
-    return one(
-      parse,
-      'mayor',
-      (o) =>
-        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
-        normaliseOfficeText(o.title) === `${muni} ${kind} mayor`,
-    );
-  }
-
-  const cityAuditor = /^for city auditor(?: \(unexpired term\))? city of ([a-z][a-z .'-]*)$/u.exec(
-    name,
-  );
-  if (cityAuditor?.[1]) {
-    const city = cityAuditor[1];
-    if (place !== `city of ${city}`) return null;
-    return one(
-      parse,
-      'city-officer',
-      (o) =>
-        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
-        normaliseOfficeText(o.title) === `${city} city city auditor`,
-    );
-  }
-
-  const townOfficer =
-    /^for town (clerk|treasurer)(?: \(unexpired term\))? town of ([a-z][a-z .'-]*)$/u.exec(name);
-  if (townOfficer?.[1] && townOfficer[2]) {
-    const [, role, town] = townOfficer;
-    if (place !== `town of ${town}`) return null;
-    return one(
-      parse,
-      'city-officer',
-      (o) =>
-        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
-        normaliseOfficeText(o.title) === `${town} town town ${role}`,
-    );
-  }
-
-  const townBoard =
-    /^for (?:board of trustees|trustee)(?: \(unexpired term\))? town of ([a-z][a-z .'-]*)$/u.exec(
+  // School board contests: `FOR BOARD MEMBER OFFICE NO. 1 ...`, `FOR SCHOOL BOARD MEMBER ...`,
+  // `FOR MEMBER OF THE BOARD OF EDUCATION ...`, `FOR OFFICE NO. 2 ...` with school district place.
+  const isSchoolContest =
+    /^for (?:(?:school )?board(?: of education)? member|member(?: of the)? board of education|board of education|(?:office|seat|post|district|zone)(?: no\.?)? \d{1,2})\b/u.test(
       name,
     );
-  if (townBoard?.[1]) {
-    const town = townBoard[1];
-    if (place !== `town of ${town}`) return null;
-    return one(
-      parse,
-      'city-council',
-      (o) =>
-        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
-        normaliseOfficeText(o.title) === `${town} town board of trustees`,
-    );
+  const isMunicipalPlace = /^(?:city|town) of /u.test(place);
+  if (isSchoolContest && !isMunicipalPlace && !/\bfire\b/u.test(name) && !/\bfire\b/u.test(place)) {
+    const placedSchool = matchOkSchoolBoard(parse, place);
+    if (placedSchool !== null) return placedSchool;
   }
 
-  const wholeCouncil =
-    /^for (?:city )?council(?: member)?(?: at[- ]large)?(?: \(unexpired term\))? city of ([a-z][a-z .'-]*)$/u.exec(
-      name,
-    );
-  if (wholeCouncil?.[1]) {
-    const city = wholeCouncil[1];
-    if (place !== `city of ${city}`) return null;
-    return one(
-      parse,
-      'city-council',
-      (o) =>
-        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
-        normaliseOfficeText(o.title) === `${city} city city council`,
-    );
+  // Extract municipal kind and name from `place` (`CITY OF X` / `TOWN OF X`).
+  const placeMuni = /^(city|town) of ([a-z][a-z .'-]*)$/u.exec(place);
+  const strippedName = name
+    .replace(/\s*\((?:unexpired|short|partial) term\)/gu, '')
+    .replace(/\s+unexpired term$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  // If the contest name explicitly embeds another city/town, require it to agree with `place`.
+  const embeddedMuni = / (city|town) of ([a-z][a-z .'-]*)$/u.exec(strippedName);
+  if (embeddedMuni?.[1] && embeddedMuni[2]) {
+    if (place !== `${embeddedMuni[1]} of ${embeddedMuni[2]}`) return null;
+  }
+  const coreName =
+    embeddedMuni !== null ? strippedName.slice(0, embeddedMuni.index).trim() : strippedName;
+
+  if (placeMuni?.[1] && placeMuni[2]) {
+    const [, kind, muni] = placeMuni;
+
+    if (/^for mayor(?: at[- ]large)?$/u.test(coreName)) {
+      return one(
+        parse,
+        'mayor',
+        (o) =>
+          /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${muni} ${kind} mayor`,
+      );
+    }
+
+    if (kind === 'city' && /^for city auditor$/u.test(coreName)) {
+      return one(
+        parse,
+        'city-officer',
+        (o) =>
+          /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${muni} city city auditor`,
+      );
+    }
+
+    const clerkTreasurer = /^for (?:(?:town|city) )?clerk[- /]?treasurer$/u.exec(coreName);
+    if (clerkTreasurer !== null) {
+      return one(
+        parse,
+        'city-officer',
+        (o) =>
+          /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${muni} ${kind} ${kind} clerk-treasurer`,
+      );
+    }
+
+    const townOfficer = /^for (?:town )?(clerk|treasurer)$/u.exec(coreName);
+    if (kind === 'town' && townOfficer?.[1]) {
+      const role = townOfficer[1];
+      return one(
+        parse,
+        'city-officer',
+        (o) =>
+          /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${muni} town town ${role}`,
+      );
+    }
+
+    // Town Board of Trustees (with optional ward / office / seat / at-large qualifier).
+    if (
+      kind === 'town' &&
+      /^for (?:(?:town )?board of trustees|(?:town )?trustee(?:s)?)(?: (?:(?:ward|district|office|seat|place|position)(?: no\.?)? [1-9]\d?|no\.? [1-9]\d?|at[- ]large))*$/u.test(
+        coreName,
+      )
+    ) {
+      return one(
+        parse,
+        'city-council',
+        (o) =>
+          /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${muni} town board of trustees`,
+      );
+    }
+
+    if (kind === 'city') {
+      // Explicit ward or district council seat (`FOR COUNCIL [MEMBER] WARD/DISTRICT N`).
+      const wardCouncil =
+        /^for (?:city )?(?:council ?(?:member|man|woman|person)?|councilor|commissioner)(?: (?:office|seat|place|position)(?: no\.?)? [1-9]\d?)? (ward|district) (?:no\.? )?([1-9]\d?)(?: (?:office|seat|place|position)(?: no\.?)? [1-9]\d?)?$/u.exec(
+          coreName,
+        );
+      if (wardCouncil?.[1] && wardCouncil[2]) {
+        const [, unit, number] = wardCouncil;
+        const suffix = `${unit}-${number}`;
+        const exactWard = one(
+          parse,
+          'city-council',
+          (o) =>
+            normaliseOfficeText(o.title) === `${muni} city council, ${unit} ${number}` &&
+            (o.districtKey === `parent_fallback:${o.jurisdictionKey}:${suffix}` ||
+              (/^ward:40\d{5}:/u.test(o.districtKey) && o.districtKey.endsWith(`:${suffix}`))),
+        );
+        if (exactWard !== null) return exactWard;
+        return matchWholeCityCouncil(parse, muni);
+      }
+
+      // Whole-council, at-large, numbered office/seat/place, or city commissioner contests.
+      const generalCouncil =
+        /^for (?:(?:city )?(?:council ?(?:member|man|woman|person)?|councilor|commissioner)(?: (?:(?:office|seat|place|position)(?: no\.?)? [1-9]\d?|no\.? [1-9]\d?|at[- ]large))?|ward (?:no\.? )?[1-9]\d? (?:city )?(?:council ?(?:member|man|woman|person)?|councilor|commissioner))$/u.exec(
+          coreName,
+        );
+      if (generalCouncil !== null) {
+        return matchWholeCityCouncil(parse, muni);
+      }
+    }
   }
 
-  const council =
-    /^for (?:council|council member) (ward|district) ([1-9]\d?)(?: \(unexpired term\))? city of ([a-z][a-z .'-]*)$/u.exec(
-      name,
-    );
-  if (!council) return null;
-  const [, unit, number, city] = council;
-  if (!unit || !number || !city || place !== `city of ${city}`) return null;
-  const suffix = `${unit}-${number}`;
-  return one(
-    parse,
-    'city-council',
-    (o) =>
-      normaliseOfficeText(o.title) === `${city} city council, ${unit} ${number}` &&
-      (o.districtKey === `parent_fallback:${o.jurisdictionKey}:${suffix}` ||
-        (/^ward:40\d{5}:/u.test(o.districtKey) && o.districtKey.endsWith(`:${suffix}`))),
-  );
+  return null;
 }
 
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {

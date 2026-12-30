@@ -20,6 +20,10 @@ import {
   streamTransient,
 } from './batch23-shared.ts';
 import {
+  unitBelongsToCounty,
+  type CountyScopedJurisdiction,
+} from './county-directory-block-readers.ts';
+import {
   directoryRow,
   holderName,
   officialUrl,
@@ -191,6 +195,23 @@ const OTTER_TAIL_NOVEMBER_TOWNS = townSet([
   'Trondhjem',
 ]);
 
+const COTTONWOOD_NOVEMBER_TOWNS = townSet([
+  'Amboy',
+  'Amo',
+  'Ann',
+  'Dale',
+  'Germantown',
+  'Great Bend',
+  'Highwater',
+  'Lakeside',
+  'Midway',
+  'Mountain Lake',
+  'Southbrook',
+  'Springfield',
+  'Storden',
+  'Westbrook',
+]);
+
 export const MN_COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, MnCountyTownPageProfile>> = {
   'mn-otter-tail-townships-directory': {
     directory: 'mn-otter-tail-townships-directory',
@@ -271,6 +292,19 @@ export const MN_COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, MnCountyTownP
     novemberTowns: STEARNS_NOVEMBER_TOWNS,
     knownTowns: STEARNS_ALL_TOWNS,
   },
+  'mn-cottonwood-townships-directory': {
+    directory: 'mn-cottonwood-townships-directory',
+    county: 'Cottonwood',
+    countyGeoid: '27033',
+    indexUrl: 'https://www.cottonwoodcountymn.gov/government/township_officials/',
+    indexKind: 'html',
+    marchTownsOnly: false,
+    allowedRoles: 'all_elected',
+    minLastMod: null,
+    turnoverHoldOn: '2027-03-09',
+    novemberTowns: COTTONWOOD_NOVEMBER_TOWNS,
+    knownTowns: null,
+  },
 };
 
 export function getMnCountyTownPageProfile(directory: string): MnCountyTownPageProfile | null {
@@ -285,18 +319,17 @@ export function getMnCountyTownPageProfile(directory: string): MnCountyTownPageP
 export function isMnNovemberTown(
   profile: MnCountyTownPageProfile,
   townName: string,
-  units: readonly BJurisdiction[] = [],
+  units: readonly CountyScopedJurisdiction[] = [],
 ): boolean {
   const norm = normalizeTownKey(townName);
   if (norm === '') return false;
   if (units.length > 0) {
-    const countyParent = `county:${profile.countyGeoid}`;
     const matched = units.find(
       (u) =>
         u.state === 'MN' &&
         u.census_active &&
         u.kind === 'township' &&
-        u.parent_key === countyParent &&
+        unitBelongsToCounty(u, profile.countyGeoid) &&
         normalizeTownKey(u.name) === norm,
     );
     if (matched !== undefined) {
@@ -368,6 +401,24 @@ function parseTownNameFromLink(
     if (!m?.[1]) return null;
     const slug = m[1];
     if (/^(?:index|elections?|meetings?|contact|calendar|news|page)$/iu.test(slug)) return null;
+    return formatTownDisplayName(cleanText !== '' ? cleanText : slug);
+  }
+
+  if (profile.directory === 'mn-cottonwood-townships-directory') {
+    if (
+      lowerPath === '/government/township_officials/' ||
+      lowerPath === '/government/township_officials/index.php'
+    ) {
+      return null;
+    }
+    const m = /\/government\/township_officials\/([a-z0-9_-]+?)(?:\.php|\.html?)?\/?$/iu.exec(
+      lowerPath,
+    );
+    if (!m?.[1]) return null;
+    const slug = m[1];
+    if (/^(?:index|elections?|meetings?|contact|calendar|news|page|city_officials)$/iu.test(slug)) {
+      return null;
+    }
     return formatTownDisplayName(cleanText !== '' ? cleanText : slug);
   }
 
@@ -813,9 +864,17 @@ export function parseMnCountyTownPage(
 
   for (let i = 0; i < textLines.length; i++) {
     const line = textLines[i] ?? '';
-    const colon = /^([^:]{2,70}):\s+(.+)$/u.exec(line);
+    const colon = /^([^:]{2,70}):\s*(.+)$/u.exec(line);
     if (colon?.[1] !== undefined && colon[2] !== undefined) {
       pairs.push({ roleRaw: words(colon[1]), valueRaw: words(colon[2]) });
+      continue;
+    }
+    const glued =
+      /^(Town\s+Board\s+Chair(?:person|man|woman)?|Vice[\s-]+Chair(?:person|man|woman)?|Chair(?:person|man|woman)?|Supervisor(?:\s*(?:Seat\s*)?[A-E1-5])?|Clerk\s*[-/&]\s*Treasurer|Clerk|Treasurer)(?=[A-Z][a-z])(.+)$/u.exec(
+        line,
+      );
+    if (glued?.[1] !== undefined && glued[2] !== undefined) {
+      pairs.push({ roleRaw: words(glued[1]), valueRaw: words(glued[2]) });
       continue;
     }
     const dash = /^([A-Za-z][A-Za-z0-9 ./'-]{2,55}?)\s+[-–—]\s+(.+)$/u.exec(line);

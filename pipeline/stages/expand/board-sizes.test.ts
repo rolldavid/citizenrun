@@ -12,6 +12,8 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
   VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
+  findBoardSizeSourceStateMismatches,
+  inferBoardSizeSourceState,
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
   verifiedBoardSizesForState,
@@ -4030,5 +4032,388 @@ describe('verified board sizes', () => {
       replaces_default: true,
     });
     expect(file.sources[fredenberg?.source ?? -1]?.url).toBe('https://fredenberg.org/board/');
+  });
+
+  it('supports source_url and seat_plan_source_url on board-size rows without shifting proof links across merges', async () => {
+    const baseRow = {
+      state: 'TX',
+      unit_key: 'census:999001',
+      office_type_id: 'city-council',
+      seats: 7,
+      basis: 'official_source' as const,
+    };
+    // Must provide exactly one of source or source_url.
+    expect(VerifiedBoardSizeRowSchema.safeParse(baseRow).success).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source: 0,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(true);
+
+    const dir = await mkdtemp(join(tmpdir(), 'board-size-source-url-'));
+    try {
+      await mkdir(join(dir, 'data', 'board-size-rules'), { recursive: true });
+      await writeFile(
+        join(dir, 'data', 'verified-board-sizes.yaml'),
+        [
+          'schema_version: 1',
+          'sources:',
+          '  - url: https://www.pasadenatx.gov/city-council',
+          '    quote: Pasadena elects eight council members.',
+          '  - url: https://www.tcole.texas.gov/document/constables.xlsx',
+          '    quote: Statewide constable precinct roster.',
+          'sizes:',
+          '  - state: TX',
+          '    unit_key: census:999001',
+          '    office_type_id: city-council',
+          '    seats: 8',
+          '    basis: official_source',
+          '    source: 0',
+          '  - state: TX',
+          '    unit_key: census:999002',
+          '    office_type_id: county-row-other',
+          '    seats: 4',
+          '    basis: official_source',
+          '    source_url: https://www.tcole.texas.gov/document/constables.xlsx',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      await writeFile(
+        join(dir, 'data', 'board-size-rules', 'branch-a.yaml'),
+        [
+          'schema_version: 1',
+          'sources: []',
+          'sizes:',
+          '  - state: PA',
+          '    unit_key: census:999003',
+          '    office_type_id: township-board',
+          '    seats: 9',
+          '    basis: official_source',
+          '    source_url: https://apps.dced.pa.gov/MunicipalOfficials/example',
+          '    quote: Nine commissioners by ward.',
+          '    seat_plan_source_url: https://www.alleghenycounty.pa.gov/elections/example',
+          '    seat_plan_quote: Staggered 4-year terms.',
+          '    groups:',
+          '      - seats: 5',
+          '        every: 4',
+          '        first: 2025',
+          '      - seats: 4',
+          '        every: 4',
+          '        first: 2027',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      const loaded = await loadVerifiedBoardSizes(dir);
+      const tx = verifiedBoardSizesForState(loaded, 'TX');
+      expect(tx.sizes.get('census:999002|county-row-other')).toMatchObject({
+        seats: 4,
+        sourceUrl: 'https://www.tcole.texas.gov/document/constables.xlsx',
+        quote: 'Statewide constable precinct roster.',
+      });
+      const pa = verifiedBoardSizesForState(loaded, 'PA');
+      expect(pa.sizes.get('census:999003|township-board')).toMatchObject({
+        seats: 9,
+        sourceUrl: 'https://apps.dced.pa.gov/MunicipalOfficials/example',
+        quote: 'Nine commissioners by ward.',
+        seatPlanSourceUrl: 'https://www.alleghenycounty.pa.gov/elections/example',
+        seatPlanQuote: 'Staggered 4-year terms.',
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('enforces that every board-size row state agrees with its proof source state (or cites a national source)', async () => {
+    const [file, sourcesList] = await Promise.all([loadVerifiedBoardSizes(), loadSources()]);
+    const hostStates = new Map<string, Set<string>>();
+    for (const src of sourcesList) {
+      const hosts = new Set<string>(src.hosts ?? []);
+      if (typeof src.url === 'string') {
+        try {
+          hosts.add(new URL(src.url).hostname);
+        } catch {
+          // ignore malformed URLs
+        }
+      }
+      for (const host of hosts) {
+        const lower = host.toLowerCase();
+        const set = hostStates.get(lower) ?? new Set<string>();
+        set.add(src.state);
+        hostStates.set(lower, set);
+      }
+    }
+    const singleStateHostMap = new Map<string, string>();
+    for (const [host, states] of hostStates) {
+      const nonNational = [...states].filter((s) => s !== 'US');
+      if (nonNational.length === 1 && !states.has('US') && nonNational[0] !== undefined) {
+        singleStateHostMap.set(host, nonNational[0]);
+      }
+    }
+
+    expect(findBoardSizeSourceStateMismatches(file, singleStateHostMap)).toEqual([]);
+
+    // National/federal hosts are always allowed for any state.
+    expect(inferBoardSizeSourceState('https://www2.census.gov/example.zip')).toBe('US');
+    expect(inferBoardSizeSourceState('https://nces.ed.gov/ccd/example')).toBe('US');
+    expect(inferBoardSizeSourceState('https://ce.naco.org/?dset=Government%20Structure')).toBe(
+      'US',
+    );
+
+    // Cross-state domain mismatch (TX row citing CA state source) is caught.
+    const crossStateDomain = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://elections.cdn.sos.ca.gov/example.pdf' }],
+        sizes: [
+          {
+            state: 'TX',
+            unit_key: 'census:999010',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(crossStateDomain).toHaveLength(1);
+    expect(crossStateDomain[0]).toMatchObject({
+      kind: 'domain_state_mismatch',
+      state: 'TX',
+      sourceState: 'CA',
+    });
+
+    // Index-shift corruption where a TX row and a CA row both point to the same local city URL is caught.
+    const sharedLocalUrl = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.cityofexample.org/council' }],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:999011',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'TX',
+            unit_key: 'census:999012',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(sharedLocalUrl).toHaveLength(1);
+    expect(sharedLocalUrl[0]).toMatchObject({
+      kind: 'shared_non_national_url',
+      sourceState: 'CA,TX',
+    });
+  });
+
+  it('carries the template term_years onto graduated placeholder offices and lets size-row term_years win when it differs', () => {
+    const utCouncilSlug = 'ut-west-jordan-city-council';
+    const utSchoolSlug = 'ut-davis-school-district-board-of-education';
+    const overrideTermSlug = 'ut-vineyard-city-council';
+    const template = {
+      state: 'UT',
+      schema_version: 1,
+      checked_at: '2026-12-20T00:00:00.000Z',
+      grounded: {
+        'government_types.0.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+        'government_types.1.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'b'.repeat(64),
+        },
+      },
+      template: {
+        schema_version: 1,
+        state: 'UT',
+        government_types: [
+          {
+            key: 'municipality',
+            kind: 'city',
+            offices: [
+              {
+                key: 'city-council',
+                office_type: 'city-council',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html',
+                  quote:
+                    'The officers elected shall continue in the office to which they were elected for four years',
+                  citation: 'Utah Code 10-3-201(1)',
+                },
+              },
+            ],
+          },
+          {
+            key: 'school-district',
+            kind: 'school_district',
+            offices: [
+              {
+                key: 'local-board-of-education',
+                office_type: 'school-board',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S203_2025121120260208.html',
+                  quote:
+                    'The term of office for an individual elected to a local board of education is four years',
+                  citation: 'Utah Code 20A-14-203(2)(a)',
+                },
+              },
+            ],
+          },
+        ],
+        special_districts: [],
+        statewide: [],
+        party_committee: { offices: [] },
+      },
+    } as unknown as Parameters<typeof applyVerifiedBoardSizes>[0]['template'];
+
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json' },
+        ],
+        sizes: [
+          {
+            state: 'UT',
+            unit_key: 'census:490101',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490200',
+            office_type_id: 'school-board',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490105',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            term_years: 2,
+          },
+        ],
+        removals: [],
+      },
+      'UT',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      template,
+      offices: [
+        sampleOffice({
+          slug: utCouncilSlug,
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: utSchoolSlug,
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: overrideTermSlug,
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: utCouncilSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: utSchoolSlug,
+          template_key: 'local-board-of-education',
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: overrideTermSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    const council = out.offices.find((o) => o.slug === utCouncilSlug);
+    const school = out.offices.find((o) => o.slug === utSchoolSlug);
+    const override = out.offices.find((o) => o.slug === overrideTermSlug);
+    expect(council?.term_years).toBe(4);
+    expect(council?.field_meta['term_years']?.rule_citation).toBe('Utah Code 10-3-201(1)');
+    expect(out.officeRefs.find((r) => r.slug === utCouncilSlug)?.term_years).toBe(4);
+    expect(school?.term_years).toBe(4);
+    expect(school?.field_meta['term_years']?.rule_citation).toBe('Utah Code 20A-14-203(2)(a)');
+    expect(out.officeRefs.find((r) => r.slug === utSchoolSlug)?.term_years).toBe(4);
+    // Size-row term_years overrides the template's 4-year term.
+    expect(override?.term_years).toBe(2);
+    expect(out.officeRefs.find((r) => r.slug === overrideTermSlug)?.term_years).toBe(2);
   });
 });

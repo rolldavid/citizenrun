@@ -1503,7 +1503,7 @@ function resolveResultContestUnchecked(
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
-  if (source?.id === 'mi-sos-results' || source?.id === 'ok-sos-results') {
+  if (source?.id === 'mi-sos-results') {
     const year = Number(electionDate.slice(0, 4));
     if (
       party !== null ||
@@ -1512,6 +1512,25 @@ function resolveResultContestUnchecked(
       electionDate !== novemberElectionDay(year)
     )
       return null;
+    // An unexpired seat on the same ballot needs independent special-election evidence.
+    const partial = /\b(?:unexpired|partial) term\b/iu.test(tally.contestName);
+    const kind = partial ? 'special' : 'general';
+    const compatible = elections.filter((e) => e.kind === kind && e.party === null);
+    if ((partial || elections.length > 0) && compatible.length !== 1) return null;
+    return { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null };
+  }
+  if (source?.id === 'ok-sos-results') {
+    const month = electionDate.slice(5, 7);
+    const year = Number(electionDate.slice(0, 4));
+    // Oklahoma holds statewide general elections on even-year November election day and local
+    // municipal/school/special elections on statutory dates in February, April, June, and August
+    // (26 O.S. §§ 3-101, 13A-103; 11 O.S. § 16-103).
+    const isEvenNovemberGeneral =
+      year % 2 === 0 && month === '11' && electionDate === novemberElectionDay(year);
+    const isOkLocalMonth =
+      /^20\d{2}-\d{2}-\d{2}$/u.test(electionDate) &&
+      (month === '02' || month === '04' || month === '06' || month === '08');
+    if (party !== null || (!isEvenNovemberGeneral && !isOkLocalMonth)) return null;
     // An unexpired seat on the same ballot needs independent special-election evidence.
     const partial = /\b(?:unexpired|partial) term\b/iu.test(tally.contestName);
     const kind = partial ? 'special' : 'general';
@@ -1572,6 +1591,21 @@ function resolveResultContestUnchecked(
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
   // A date outside the expand window, or a special election: the source says what it was.
+  const wvLocalOffice = parse.offices.find((o) => o.slug === officeSlug);
+  if (
+    state === 'WV' &&
+    party === null &&
+    wvLocalOffice !== undefined &&
+    /-05-/u.test(electionDate) &&
+    !/^(?:DEM|REP|MTN|LBN|LIB)\s+/iu.test(tally.contestName) &&
+    (wvLocalOffice.officeTypeId === 'city-council' ||
+      wvLocalOffice.officeTypeId === 'mayor' ||
+      wvLocalOffice.officeTypeId === 'city-officer' ||
+      wvLocalOffice.officeTypeId === 'school-board' ||
+      wvLocalOffice.officeTypeId === 'soil-water-conservation-board')
+  ) {
+    return { officeSlug, kind: 'general', party: null, electionKey: null };
+  }
   const kind = kindFromSource(state, tally, electionDate, parse, source?.id);
   if (kind === null) {
     return null;

@@ -167,7 +167,6 @@ describe('Oklahoma municipal family', () => {
     for (const [key, name] of [
       [JONES, 'Jones town'],
       [LUTHER, 'Luther town'],
-      [SPERRY, 'Sperry town'],
     ] as const) {
       expect(rows(key), name).toEqual([
         [`${name} Board of Trustees`, 'city-council', 1, false],
@@ -175,6 +174,11 @@ describe('Oklahoma municipal family', () => {
         [`${name} Town Treasurer`, 'city-officer', 1, false],
       ]);
     }
+    // Sperry elects a combined Town Clerk-Treasurer under 11 O.S. § 12-112 instead of two offices.
+    expect(rows(SPERRY), 'Sperry town').toEqual([
+      ['Sperry town Board of Trustees', 'city-council', 1, false],
+      ['Sperry town Town Clerk-Treasurer', 'city-officer', 1, false],
+    ]);
   });
 
   it('the cited city values reach the offices', () => {
@@ -378,8 +382,10 @@ describe('Oklahoma statute pass, municipal', () => {
       'tulsa-auditor',
       'ok-muni-town-clerk',
       'ok-muni-town-treasurer',
+      'ok-muni-town-clerk-treasurer',
       'ok-muni-meeting-clerk',
       'ok-muni-meeting-treasurer',
+      'ok-muni-meeting-clerk-treasurer',
     ]) {
       expect(mergedEntry(key).powers, key).toEqual([]);
     }
@@ -471,7 +477,11 @@ describe('Oklahoma statute pass, municipal', () => {
     expect(termStartDate(secondMondayAfterElection, 2025, { electionDate: '2025-04-01' })).toBe(
       '2025-04-14',
     );
-    const datedKeys = new Set(['ok-muni-town-clerk', 'ok-muni-town-treasurer']);
+    const datedKeys = new Set([
+      'ok-muni-town-clerk',
+      'ok-muni-town-treasurer',
+      'ok-muni-town-clerk-treasurer',
+    ]);
     for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
       if (datedKeys.has(entry.key)) {
         expect(mergedEntry(entry.key).term_start?.value, entry.key).toEqual(

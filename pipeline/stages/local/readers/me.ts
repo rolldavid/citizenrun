@@ -20,6 +20,10 @@ import {
   ME_DEMOCRATIC_STATE_COMMITTEE,
   readMeDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/me-party-batch1.ts';
+import {
+  ME_TOWN_REPORTS,
+  readMeTownReports,
+} from '../../../sources/state-local-rosters/new-england-town-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
@@ -27,6 +31,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
   [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
   [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
+  [ME_TOWN_REPORTS.key, (ctx) => readMeTownReports(ctx)],
   civicPatchVerifiedReader('ME'),
 ];
 

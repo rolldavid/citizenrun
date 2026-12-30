@@ -925,9 +925,13 @@ export function placeholderEntryOffice(
 ): DraftOffice {
   const identity = officeIdentity(unit.key, entry.key, unit.ownDistrictKey);
   const partisan = entry.partisan?.value ?? null;
+  const termYears = entry.term_years?.value ?? null;
   const fieldMeta: Record<string, FieldMetaRow> = {};
   if (entry.partisan !== null) {
     fieldMeta['partisan'] = citedMeta(ctx.out, `${path}.partisan`, entry.partisan);
+  }
+  if (entry.term_years !== null) {
+    fieldMeta['term_years'] = citedMeta(ctx.out, `${path}.term_years`, entry.term_years);
   }
   return {
     identity,
@@ -940,7 +944,7 @@ export function placeholderEntryOffice(
       placeholder: true,
       seats: 1,
       body_size: null,
-      term_years: null,
+      term_years: termYears,
       term_limit_terms: null,
       partisan,
       party_selection: null,
@@ -971,7 +975,7 @@ export function placeholderEntryOffice(
       stagger_group: null,
       seats: 1,
       body_size: null,
-      term_years: null,
+      term_years: termYears,
       pay_annual_cents: null,
       pay_range: null,
       template_seats: null,

@@ -40,6 +40,10 @@ import {
   SD_VACANCY_NOTICES,
   readSdVacancyNotices,
 } from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
+import {
+  SD_TRIPP_TOWNSHIP_BOND_MINUTES,
+  readSdTrippTownshipBondMinutes,
+} from '../../../sources/state-local-rosters/sd-tripp-bond-minutes.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
@@ -54,6 +58,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
   [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
   ...countyLocalDirectoryReaders('SD'),
+  [SD_TRIPP_TOWNSHIP_BOND_MINUTES.key, readSdTrippTownshipBondMinutes],
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
 ];
 

@@ -20,7 +20,9 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { checkSeats } from '../../lib/plausibility.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
-import type { StaggerGroup } from '../../templates/schema.ts';
+import { citedConfidence } from '../../templates/output.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
+import type { OfficeEntry, StaggerGroup } from '../../templates/schema.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -58,8 +60,12 @@ export const VerifiedBoardSizeRowSchema = z
       'official_source',
       'census_1992',
     ]),
-    source: z.int().min(0),
+    source: z.int().min(0).optional(),
+    source_url: SafeUrlSchema.optional(),
+    quote: z.string().min(1).max(2000).nullable().optional(),
     seat_plan_source: z.int().min(0).optional(),
+    seat_plan_source_url: SafeUrlSchema.optional(),
+    seat_plan_quote: z.string().min(1).max(2000).nullable().optional(),
     derived_from: z.string().min(1).max(2000).optional(),
     arrangement: z.enum(['at_large', 'district', 'mixed']).optional(),
     grade: z.enum(['A', 'B']).optional(),
@@ -82,6 +88,27 @@ export const VerifiedBoardSizeRowSchema = z
     effective_from: IsoDateSchema.optional(),
   })
   .superRefine((row, ctx) => {
+    if (row.source === undefined && row.source_url === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['source'],
+        message: 'row must specify either source (index) or source_url',
+      });
+    }
+    if (row.source !== undefined && row.source_url !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['source_url'],
+        message: 'row must not specify both source and source_url',
+      });
+    }
+    if (row.seat_plan_source !== undefined && row.seat_plan_source_url !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['seat_plan_source_url'],
+        message: 'row must not specify both seat_plan_source and seat_plan_source_url',
+      });
+    }
     if (row.term !== undefined && row.term_years !== undefined && row.term !== row.term_years) {
       ctx.addIssue({
         code: 'custom',
@@ -133,7 +160,19 @@ export const VerifiedBoardSizesFileSchema = z.strictObject({
   removals: z.array(VerifiedBoardRemovalRowSchema),
 });
 
-export type VerifiedBoardSizesFile = z.infer<typeof VerifiedBoardSizesFileSchema>;
+export type VerifiedBoardSizeRowInput = z.infer<typeof VerifiedBoardSizeRowSchema>;
+export type VerifiedBoardSizeRow = Omit<VerifiedBoardSizeRowInput, 'source'> & {
+  readonly source: number;
+};
+
+export type VerifiedBoardSizesFileInput = z.infer<typeof VerifiedBoardSizesFileSchema>;
+
+export type VerifiedBoardSizesFile = {
+  readonly schema_version: 1;
+  readonly sources: readonly z.infer<typeof VerifiedBoardSourceSchema>[];
+  readonly sizes: readonly VerifiedBoardSizeRow[];
+  readonly removals: readonly z.infer<typeof VerifiedBoardRemovalRowSchema>[];
+};
 
 export type VerifiedBoardSizeEntry = {
   readonly state: string;
@@ -213,23 +252,113 @@ function groupsSeatSum(groups: readonly StaggerGroup[]): number {
   return groups.reduce((sum, group) => sum + group.seats, 0);
 }
 
-function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoardSizesFile {
-  const parsed = parseYamlWith(text, label, VerifiedBoardSizesFileSchema);
+function sourceEntryKey(url: string, quote: string | null | undefined): string {
+  return `${url}\0${quote ?? ''}`;
+}
+
+function resolveOrRegisterSource(
+  sources: z.infer<typeof VerifiedBoardSourceSchema>[],
+  sourceIndexByExact: Map<string, number>,
+  sourceIndexByUrl: Map<string, number>,
+  url: string,
+  quote: string | null | undefined,
+): number {
+  if (quote !== undefined) {
+    const exactKey = sourceEntryKey(url, quote);
+    const exactIdx = sourceIndexByExact.get(exactKey);
+    if (exactIdx !== undefined) return exactIdx;
+  } else {
+    const urlIdx = sourceIndexByUrl.get(url);
+    if (urlIdx !== undefined) return urlIdx;
+  }
+  const idx = sources.length;
+  const entry: z.infer<typeof VerifiedBoardSourceSchema> =
+    quote === undefined ? { url } : { url, quote };
+  sources.push(entry);
+  sourceIndexByExact.set(sourceEntryKey(url, quote), idx);
+  if (!sourceIndexByUrl.has(url)) {
+    sourceIndexByUrl.set(url, idx);
+  }
+  return idx;
+}
+
+function normalizeVerifiedBoardSizesFile(
+  parsed: VerifiedBoardSizesFileInput,
+  label: string,
+): VerifiedBoardSizesFile {
+  const sources = [...parsed.sources];
+  const sourceIndexByExact = new Map<string, number>();
+  const sourceIndexByUrl = new Map<string, number>();
+  for (let i = 0; i < sources.length; i += 1) {
+    const src = sources[i];
+    if (src === undefined) continue;
+    sourceIndexByExact.set(sourceEntryKey(src.url, src.quote), i);
+    if (!sourceIndexByUrl.has(src.url)) {
+      sourceIndexByUrl.set(src.url, i);
+    }
+  }
+
   const seen = new Set<string>();
+  const sizes: VerifiedBoardSizeRow[] = [];
   for (const row of parsed.sizes) {
-    if (parsed.sources[row.source] === undefined) {
-      throw new Error(`${label}: invalid source index ${String(row.source)}`);
+    let resolvedSource: number;
+    if (row.source !== undefined) {
+      if (sources[row.source] === undefined) {
+        throw new Error(`${label}: invalid source index ${String(row.source)}`);
+      }
+      resolvedSource = row.source;
+    } else if (row.source_url !== undefined) {
+      resolvedSource = resolveOrRegisterSource(
+        sources,
+        sourceIndexByExact,
+        sourceIndexByUrl,
+        row.source_url,
+        row.quote,
+      );
+    } else {
+      throw new Error(`${label}: row missing both source and source_url`);
     }
-    if (row.seat_plan_source !== undefined && parsed.sources[row.seat_plan_source] === undefined) {
-      throw new Error(`${label}: invalid seat_plan_source index ${String(row.seat_plan_source)}`);
+
+    let resolvedPlanSource: number | undefined;
+    if (row.seat_plan_source !== undefined) {
+      if (sources[row.seat_plan_source] === undefined) {
+        throw new Error(`${label}: invalid seat_plan_source index ${String(row.seat_plan_source)}`);
+      }
+      resolvedPlanSource = row.seat_plan_source;
+    } else if (row.seat_plan_source_url !== undefined) {
+      resolvedPlanSource = resolveOrRegisterSource(
+        sources,
+        sourceIndexByExact,
+        sourceIndexByUrl,
+        row.seat_plan_source_url,
+        row.seat_plan_quote,
+      );
     }
+
     const key = `${row.state}|${row.unit_key}|${row.office_type_id}|${row.template_key ?? ''}`;
     if (seen.has(key)) {
       throw new Error(`${label}: duplicate size row ${key}`);
     }
     seen.add(key);
+
+    sizes.push({
+      ...row,
+      source: resolvedSource,
+      ...(resolvedPlanSource !== undefined ? { seat_plan_source: resolvedPlanSource } : {}),
+    });
   }
-  return parsed;
+
+  return {
+    schema_version: 1,
+    sources,
+    sizes,
+    removals: parsed.removals,
+  };
+}
+
+function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoardSizesFile {
+  const parsed = parseYamlWith(text, label, VerifiedBoardSizesFileSchema);
+  return normalizeVerifiedBoardSizesFile(parsed, label);
 }
 
 /**
@@ -237,23 +366,27 @@ function parseVerifiedBoardSizesFile(text: string, label: string): VerifiedBoard
  * then rule files in sorted filename order) take precedence for duplicate `(state, unit_key,
  * office_type_id)` size entries; a supplementary entry with matching `seats` may fill in missing
  * seat-plan fields (`groups`, `schedule`, `track_set`, `term`/`term_years`).
- * office_type_id)` entries, except when a supplementary row explicitly marks `replaces_default` or
- * `adjust_for_elected_mayor` and the earlier row does not — in that case the existing row is
- * updated in place rather than silently skipped.
+ * Entries marked `replaces_default` or `adjust_for_elected_mayor` replace earlier rows that lack
+ * those flags. Both numeric `source` indices and direct `source_url` references are resolved
+ * cleanly without shifting proof links across merges.
  */
 export function mergeVerifiedBoardSizesFiles(
-  base: VerifiedBoardSizesFile,
-  supplements: readonly VerifiedBoardSizesFile[],
+  baseInput: VerifiedBoardSizesFileInput,
+  supplementInputs: readonly VerifiedBoardSizesFileInput[],
 ): VerifiedBoardSizesFile {
-  if (supplements.length === 0) {
+  const base = normalizeVerifiedBoardSizesFile(baseInput, 'verified-board-sizes');
+  if (supplementInputs.length === 0) {
     return base;
   }
+  const supplements = supplementInputs.map((file, idx) =>
+    normalizeVerifiedBoardSizesFile(file, `verified-board-sizes:supplement[${String(idx)}]`),
+  );
   const sources = [...base.sources];
   const sourceIndex = new Map<string, number>();
   for (let i = 0; i < sources.length; i += 1) {
     const src = sources[i];
     if (src !== undefined) {
-      sourceIndex.set(`${src.url}\0${src.quote ?? ''}`, i);
+      sourceIndex.set(sourceEntryKey(src.url, src.quote), i);
     }
   }
   const sizes = [...base.sizes];
@@ -277,7 +410,7 @@ export function mergeVerifiedBoardSizesFiles(
   for (const file of supplements) {
     const remap: number[] = [];
     for (const src of file.sources) {
-      const key = `${src.url}\0${src.quote ?? ''}`;
+      const key = sourceEntryKey(src.url, src.quote);
       let idx = sourceIndex.get(key);
       if (idx === undefined) {
         idx = sources.length;
@@ -404,9 +537,10 @@ export function loadVerifiedBoardSizes(root: string = repoRoot()): Promise<Verif
 
 /** Builds per-state lookup maps keyed by `${unit_key}|${office_type_id}` (and by `template_key` when set). */
 export function verifiedBoardSizesForState(
-  file: VerifiedBoardSizesFile,
+  fileInput: VerifiedBoardSizesFileInput,
   state: string,
 ): StateVerifiedBoardSizes {
+  const file = normalizeVerifiedBoardSizesFile(fileInput, 'verified-board-sizes');
   const sizes = new Map<string, VerifiedBoardSizeEntry>();
   const sizesByTemplateKey = new Map<string, VerifiedBoardSizeEntry>();
   for (const row of file.sizes) {
@@ -474,6 +608,223 @@ export function verifiedBoardSizesForState(
   return { sizes, sizesByTemplateKey, removals };
 }
 
+const STATE_NAME_TO_CODE: Readonly<Record<string, string>> = {
+  alabama: 'AL',
+  alaska: 'AK',
+  arizona: 'AZ',
+  arkansas: 'AR',
+  california: 'CA',
+  colorado: 'CO',
+  connecticut: 'CT',
+  delaware: 'DE',
+  florida: 'FL',
+  georgia: 'GA',
+  hawaii: 'HI',
+  idaho: 'ID',
+  illinois: 'IL',
+  indiana: 'IN',
+  iowa: 'IA',
+  kansas: 'KS',
+  kentucky: 'KY',
+  louisiana: 'LA',
+  maine: 'ME',
+  maryland: 'MD',
+  massachusetts: 'MA',
+  michigan: 'MI',
+  minnesota: 'MN',
+  mississippi: 'MS',
+  missouri: 'MO',
+  montana: 'MT',
+  nebraska: 'NE',
+  nevada: 'NV',
+  newhampshire: 'NH',
+  newjersey: 'NJ',
+  newmexico: 'NM',
+  newyork: 'NY',
+  northcarolina: 'NC',
+  northdakota: 'ND',
+  ohio: 'OH',
+  oklahoma: 'OK',
+  oregon: 'OR',
+  pennsylvania: 'PA',
+  rhodeisland: 'RI',
+  southcarolina: 'SC',
+  southdakota: 'SD',
+  tennessee: 'TN',
+  texas: 'TX',
+  utah: 'UT',
+  vermont: 'VT',
+  virginia: 'VA',
+  washington: 'WA',
+  westvirginia: 'WV',
+  wisconsin: 'WI',
+  wyoming: 'WY',
+  dc: 'DC',
+};
+
+const VALID_STATE_CODES: ReadonlySet<string> = new Set(Object.values(STATE_NAME_TO_CODE));
+
+const NATIONAL_BOARD_SIZE_HOST_SUFFIXES: readonly string[] = [
+  'census.gov',
+  'ed.gov',
+  'fac.gov',
+  'govinfo.gov',
+  'congress.gov',
+  'usa.gov',
+  'naco.org',
+  'osf.io',
+  'arcgis.com',
+  'amazonaws.com',
+  'storage.googleapis.com',
+  'drive.google.com',
+  'website-files.com',
+  'revize.com',
+  'municode.com',
+  'ecode360.com',
+  'amlegal.com',
+  'legistar.com',
+  'codepublishing.com',
+];
+
+function isNationalBoardSizeHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return NATIONAL_BOARD_SIZE_HOST_SUFFIXES.some(
+    (suffix) => lower === suffix || lower.endsWith(`.${suffix}`),
+  );
+}
+
+/**
+ * Infers the US state code of a board-size proof URL from authoritative domain labels
+ * (`*.<st>.gov`, `*.<st>.us`, `*.<statename>.gov`, `*-<st>.gov`) or a single-state host map built
+ * from `data/sources.yaml`. Returns `'US'` for national/federal hosts and `null` when a local
+ * `.com`/`.org`/`.gov` domain carries no unambiguous state indicator.
+ */
+export function inferBoardSizeSourceState(
+  url: string,
+  singleStateHostMap?: ReadonlyMap<string, string>,
+): string | null {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (isNationalBoardSizeHost(host)) return 'US';
+
+  const tldCode = /(?:^|\.)(?:state\.)?([a-z]{2})\.(?:gov|us)$/u.exec(host);
+  if (tldCode?.[1] !== undefined) {
+    const code = tldCode[1].toUpperCase();
+    if (VALID_STATE_CODES.has(code)) return code;
+  }
+
+  const stateNameGov = /(?:^|\.)([a-z]+)\.gov$/u.exec(host);
+  if (stateNameGov?.[1] !== undefined) {
+    const code = STATE_NAME_TO_CODE[stateNameGov[1]];
+    if (code !== undefined) return code;
+  }
+
+  const hyphenCodeGov = /-([a-z]{2})\.gov$/u.exec(host);
+  if (hyphenCodeGov?.[1] !== undefined) {
+    const code = hyphenCodeGov[1].toUpperCase();
+    if (VALID_STATE_CODES.has(code)) return code;
+  }
+
+  const fromRegistry = singleStateHostMap?.get(host);
+  if (fromRegistry !== undefined) {
+    return fromRegistry;
+  }
+
+  return null;
+}
+
+export type BoardSizeSourceStateMismatch = {
+  readonly kind: 'domain_state_mismatch' | 'shared_non_national_url';
+  readonly state: string;
+  readonly sourceState: string;
+  readonly unitKey: string;
+  readonly officeTypeId: string;
+  readonly field: 'source' | 'seat_plan_source';
+  readonly url: string;
+};
+
+/**
+ * Checks every size row in a verified-board-sizes dataset to verify that the row's state and its
+ * cited proof source agree (or the source is national/federal), and that no non-national exact URL
+ * is cited across multiple states (which catches index-shift corruption across branch merges).
+ */
+export function findBoardSizeSourceStateMismatches(
+  fileInput: VerifiedBoardSizesFileInput,
+  singleStateHostMap?: ReadonlyMap<string, string>,
+): readonly BoardSizeSourceStateMismatch[] {
+  const file = normalizeVerifiedBoardSizesFile(fileInput, 'verified-board-sizes');
+  const mismatches: BoardSizeSourceStateMismatch[] = [];
+  const statesByExactUrl = new Map<string, Set<string>>();
+  const firstRowByExactUrl = new Map<
+    string,
+    {
+      readonly state: string;
+      readonly unitKey: string;
+      readonly officeTypeId: string;
+      readonly field: 'source' | 'seat_plan_source';
+    }
+  >();
+
+  for (const row of file.sizes) {
+    const checks: readonly (readonly ['source' | 'seat_plan_source', number | undefined])[] = [
+      ['source', row.source],
+      ['seat_plan_source', row.seat_plan_source],
+    ];
+    for (const [field, idx] of checks) {
+      if (idx === undefined) continue;
+      const src = file.sources[idx];
+      if (src === undefined) continue;
+      const inferred = inferBoardSizeSourceState(src.url, singleStateHostMap);
+      if (inferred !== null && inferred !== 'US' && inferred !== row.state) {
+        mismatches.push({
+          kind: 'domain_state_mismatch',
+          state: row.state,
+          sourceState: inferred,
+          unitKey: row.unit_key,
+          officeTypeId: row.office_type_id,
+          field,
+          url: src.url,
+        });
+      }
+      if (inferred !== 'US') {
+        const set = statesByExactUrl.get(src.url) ?? new Set<string>();
+        set.add(row.state);
+        statesByExactUrl.set(src.url, set);
+        if (!firstRowByExactUrl.has(src.url)) {
+          firstRowByExactUrl.set(src.url, {
+            state: row.state,
+            unitKey: row.unit_key,
+            officeTypeId: row.office_type_id,
+            field,
+          });
+        }
+      }
+    }
+  }
+
+  for (const [url, states] of statesByExactUrl) {
+    if (states.size <= 1) continue;
+    const sorted = [...states].sort();
+    const first = firstRowByExactUrl.get(url);
+    if (first === undefined) continue;
+    mismatches.push({
+      kind: 'shared_non_national_url',
+      state: first.state,
+      sourceState: sorted.join(','),
+      unitKey: first.unitKey,
+      officeTypeId: first.officeTypeId,
+      field: first.field,
+      url,
+    });
+  }
+
+  return mismatches;
+}
+
 export type ApplyVerifiedBoardSizesInput = {
   readonly data: StateVerifiedBoardSizes;
   readonly offices: readonly BOffice[];
@@ -484,6 +835,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly today?: string | undefined;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
+  /** Optional state template used to carry cited `term_years` onto graduated blank offices when the size row sets no term. */
+  readonly template?: TemplateOutput | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -553,6 +906,50 @@ function fieldMetaFromEntry(
   });
 }
 
+type TemplateTermInfo = {
+  readonly termYears: number;
+  readonly meta: FieldMetaRow;
+};
+
+function indexTemplateTerms(
+  template: TemplateOutput | undefined,
+  checkedAt: string,
+): ReadonlyMap<string, TemplateTermInfo> {
+  const byKey = new Map<string, TemplateTermInfo>();
+  if (template === undefined) return byKey;
+  const register = (entry: OfficeEntry, path: string): void => {
+    if (entry.term_years === null || byKey.has(entry.key)) return;
+    const at = `${path}.term_years`;
+    byKey.set(entry.key, {
+      termYears: entry.term_years.value,
+      meta: FieldMetaRowSchema.parse({
+        source_url: entry.term_years.source_url,
+        quote: entry.term_years.quote,
+        rule_citation: entry.term_years.citation,
+        confidence: citedConfidence(template, at),
+        checked_at: template.grounded[at]?.checked_at ?? checkedAt,
+      }),
+    });
+  };
+  template.template.government_types.forEach((group, i) => {
+    group.offices.forEach((entry, j) => {
+      register(entry, `government_types.${String(i)}.offices.${String(j)}`);
+    });
+  });
+  template.template.special_districts.forEach((block, i) => {
+    block.offices.forEach((entry, j) => {
+      register(entry, `special_districts.${String(i)}.offices.${String(j)}`);
+    });
+  });
+  template.template.statewide.forEach((entry, i) => {
+    register(entry, `statewide.${String(i)}`);
+  });
+  template.template.party_committee.offices.forEach((entry, i) => {
+    register(entry, `party_committee.offices.${String(i)}`);
+  });
+  return byKey;
+}
+
 /**
  * Applies verified board sizes, seat-plan overrides (`groups`, `schedule`, `track_set`,
  * `term`/`term_years`), and blank removals onto stage 4's offices, office refs, and powers:
@@ -617,6 +1014,22 @@ export function applyVerifiedBoardSizes(
   }
 
   const refBySlug = new Map<string, OfficeRefRow>(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const templateTermsByKey = indexTemplateTerms(input.template, input.checkedAt);
+  const inheritedTermFor = (
+    office: BOffice,
+    templateKey: string | null,
+    explicitTermYears: number | undefined,
+  ): { readonly termYears: number; readonly meta: FieldMetaRow | null } | null => {
+    if (explicitTermYears !== undefined || office.term_years !== null) return null;
+    if (templateKey !== null) {
+      const fromTemplate = templateTermsByKey.get(templateKey);
+      if (fromTemplate !== undefined) {
+        return { termYears: fromTemplate.termYears, meta: fromTemplate.meta };
+      }
+    }
+    const fromRef = refBySlug.get(office.slug)?.term_years ?? null;
+    return fromRef !== null ? { termYears: fromRef, meta: null } : null;
+  };
   const removedSlugs = new Set<string>();
   const updatedSlugs = new Set<string>();
   const refPatchBySlug = new Map<string, RefPatch>();
@@ -715,6 +1128,19 @@ export function applyVerifiedBoardSizes(
           confidence: templateEntry.quote === null ? 'low' : 'medium',
           checked_at: input.checkedAt,
         });
+        const templatePlanMeta =
+          templateEntry.termYears !== undefined
+            ? fieldMetaFromEntry(
+                templateEntry.seatPlanSourceUrl ?? templateEntry.sourceUrl,
+                templateEntry.seatPlanSourceUrl !== undefined
+                  ? (templateEntry.seatPlanQuote ?? null)
+                  : templateEntry.quote,
+                input.checkedAt,
+              )
+            : null;
+        const inherited = inheritedTermFor(office, templateKey, templateEntry.termYears);
+        const resolvedTermYears = templateEntry.termYears ?? inherited?.termYears;
+        const resolvedTermMeta = templatePlanMeta ?? inherited?.meta ?? null;
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -722,6 +1148,7 @@ export function applyVerifiedBoardSizes(
           ...office.field_meta,
           seats: meta,
           body_size: meta,
+          ...(resolvedTermMeta !== null ? { term_years: resolvedTermMeta } : {}),
         };
         if (staggerInvalidated) {
           delete nextFieldMeta.seats_up_next;
@@ -733,12 +1160,14 @@ export function applyVerifiedBoardSizes(
           seats: targetSeats,
           body_size: targetBodySize,
           ...(staggerInvalidated ? { seats_up_next: null } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
           field_meta: nextFieldMeta,
         });
         refPatchBySlug.set(next.slug, {
           seats: next.seats,
           body_size: next.body_size,
           clearSeatCountKnown: true,
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -831,6 +1260,9 @@ export function applyVerifiedBoardSizes(
         }) === null
       ) {
         const sizeMeta = fieldMetaFromEntry(entry.sourceUrl, entry.quote, input.checkedAt);
+        const inherited = inheritedTermFor(office, templateKey, entry.termYears);
+        const resolvedTermYears = entry.termYears ?? inherited?.termYears;
+        const resolvedTermMeta = planMeta ?? inherited?.meta ?? null;
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -838,7 +1270,7 @@ export function applyVerifiedBoardSizes(
           ...office.field_meta,
           seats: sizeMeta,
           body_size: sizeMeta,
-          ...(planMeta !== null ? { term_years: planMeta } : {}),
+          ...(resolvedTermMeta !== null ? { term_years: resolvedTermMeta } : {}),
         };
         if (staggerInvalidated) {
           delete fieldMeta.seats_up_next;
@@ -850,7 +1282,7 @@ export function applyVerifiedBoardSizes(
           seats: targetSeats,
           body_size: targetBodySize,
           seats_up_next: nextSeatsUpNext,
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
           field_meta: fieldMeta,
         });
         const appliedPlan =
@@ -865,7 +1297,7 @@ export function applyVerifiedBoardSizes(
           ...(appliedGroups !== undefined ? { stagger: appliedGroups } : {}),
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);

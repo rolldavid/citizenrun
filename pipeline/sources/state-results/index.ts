@@ -100,6 +100,7 @@ import {
 } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
+import { maTownResults } from './ma-town-results.ts';
 import { MD_SOURCES } from './md.ts';
 import { mdMunicipalResults } from './md-municipal.ts';
 import { SOURCE as meSosResults } from './me.ts';
@@ -233,7 +234,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
-  MA: [maSosResults],
+  MA: [maSosResults, maTownResults],
   MD: [...MD_SOURCES, mdMunicipalResults],
   ME: [meSosResults],
   MI: [miSosResults, miCountyPdfResults, miMarquetteArchiveResults],
@@ -653,14 +654,46 @@ function bumpYear(years: Map<string, YearTally>, date: string, field: keyof Year
 }
 
 /**
+ * States where missing statutory certification dates are left empty on purpose and must never be
+ * borrowed from another contest on the same ballot.
+ */
+export const NO_BORROW_CERTIFICATION_STATES: ReadonlySet<string> = new Set([
+  'AK',
+  'AR',
+  'CO',
+  'CT',
+  'ID',
+]);
+
+/** Latest statutory certification date among all contests on the same election `date`, or null. */
+export function latestBallotCertificationDate(
+  date: string,
+  certification: ReadonlyMap<string, string>,
+): string | null {
+  const needle = `|${date}|`;
+  let latest: string | null = null;
+  for (const [key, certifiedOn] of certification.entries()) {
+    if (!key.includes(needle)) continue;
+    if (latest === null || certifiedOn > latest) {
+      latest = certifiedOn;
+    }
+  }
+  return latest;
+}
+
+/**
  * Whether a result row is certified:
- * 1. When a statutory certification date is known (`certifiedOn`), require both `today > certifiedOn`
- *    and that the export itself was fetched after `certifiedOn` (blocking election-night files).
- * 2. When no statutory certification date is recorded, accept an export whose source explicitly
- *    marks it official/certified (`certifiedStated`) provided it was fetched more than two days
- *    after election day.
- * 3. For an archived election without a direct certification row, consult the state rules module
- *    for the election year and require both `today` and the export's fetch date to be past it.
+ * 1. When a stage-4 statutory certification date is known (`certifiedOn`), require both
+ *    `today > certifiedOn` and that the export was fetched/verified strictly after `certifiedOn`.
+ * 2. When no direct stage-4 certification date is recorded, accept an export whose source
+ *    explicitly marks it official/certified (`certifiedStated`) provided it was fetched more than
+ *    two days after election day.
+ * 3. Otherwise, consult the state rules module (`archivedCertification`) immediately — not only
+ *    after the election is archived — and require both `today` and the fetch/verification date to
+ *    be strictly past that statutory day.
+ * 4. When no statutory date is returned for the office, except in `NO_BORROW_CERTIFICATION_STATES`
+ *    where missing dates stay empty on purpose, fall back to the latest statutory certification
+ *    date of the same ballot date.
  */
 export function certifiedOf(input: {
   readonly today: string;
@@ -671,6 +704,8 @@ export function certifiedOf(input: {
   readonly certifiedStated: boolean;
   readonly certification: ReadonlyMap<string, string>;
   readonly archivedCertification: ((contest: ArchivedContest) => string | null) | null;
+  readonly state?: string | null;
+  readonly sameBallotCertifiedOn?: string | null;
 }): boolean {
   const { contest, today } = input;
   const effectiveAt =
@@ -692,7 +727,6 @@ export function certifiedOf(input: {
   if (input.certifiedStated && fetchedDate > addDays(input.date, 2)) {
     return true;
   }
-  if (!isArchivedDate(input.date, today)) return false;
   const directRuled =
     input.archivedCertification?.({
       officeSlug: contest.officeSlug,
@@ -714,7 +748,18 @@ export function certifiedOf(input: {
         }) ?? null)
       : null;
   const ruled = directRuled ?? sameDayGeneral;
-  return ruled !== null && today > ruled && fetchedDate > ruled;
+  if (ruled !== null) {
+    return today > ruled && fetchedDate > ruled;
+  }
+  const stateCode = (input.state ?? contest.officeSlug.slice(0, 2)).toUpperCase();
+  if (NO_BORROW_CERTIFICATION_STATES.has(stateCode)) {
+    return false;
+  }
+  const sameBallot =
+    input.sameBallotCertifiedOn !== undefined
+      ? input.sameBallotCertifiedOn
+      : latestBallotCertificationDate(input.date, input.certification);
+  return sameBallot !== null && today > sameBallot && fetchedDate > sameBallot;
 }
 
 export { isCountyScopedSource } from './contest.ts';
@@ -994,6 +1039,7 @@ function rowsOfDate(input: {
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
 
+  const sameBallotCertifiedOn = latestBallotCertificationDate(date, input.certification);
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
     input.source.unofficial !== true &&
     input.source.uncertifiedCopy !== true &&
@@ -1007,6 +1053,8 @@ function rowsOfDate(input: {
       certifiedStated: item.certifiedStated,
       certification: input.certification,
       archivedCertification: input.archivedCertification,
+      state,
+      sameBallotCertifiedOn,
     });
 
   const scopedResolved: typeof resolved = [];

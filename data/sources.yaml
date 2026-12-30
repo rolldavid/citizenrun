@@ -42900,6 +42900,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ut-pmn-minutes
+  kind: crawl_host
+  name: 'Utah Public Notice Website Meeting Minutes Roll-Call Reader'
+  publisher: 'Utah Division of Archives and Records Service'
+  url: https://www.utah.gov/pmn/list/entities.html?id=3
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2026-12-29
+  basis: 'Official Utah Public Notice Website meeting minutes for municipalities and elected special districts; State of Utah disclaimer permits viewing, copying, and distributing public web page information without restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Utah Division of Archives and Records Service'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: UT
+  hosts: [www.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.utah.gov/pmn/list/entities.html?id=3',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: reads newest Meeting Minutes attachments on Utah PMN public body pages for open towns and elected special districts, extracting elected roll-call members with meeting dates while excluding staff, guests, partial-name roll calls, and clerk contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ak-juneau-assembly
   kind: crawl_host
   name: 'City and Borough of Juneau Assembly Members'
@@ -62950,9 +62976,10 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: OK
-  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests.'
+  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests. Owner hand-save item: ok-filings-extract.'
   cadence: daily
   schedule: { none: 'Opt-in non-scheduled adapter; host refused plain HTTP client with 403.' }
+  owner_item: ok-filings-extract
 
 - id: id-soil-water
   kind: crawl_host
@@ -66181,7 +66208,59 @@
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50, including the 2026 school district election cancellation PDF; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-gila-school-boards
+  kind: crawl_host
+  name: 'Gila County School Superintendent — Governing Board Members'
+  publisher: 'Gila County School Superintendent'
+  url: https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public directory of Gila County school district, CVIT technical district, and Gila Community College governing board members published by the Gila County School Superintendent. No restrictive terms published; strips all private phone numbers, emails, and addresses at parse time and retains only name, district, and term-end year.'
+  licence_spdx: null
+  attribution: 'Gila County School Superintendent'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [www.gilacountyaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Gila County school, CVIT, and Gila Community College board members; strips private phones, emails, and addresses in memory at parse time and retains only name, district, and term-end year.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-greenlee-school-boards
+  kind: crawl_host
+  name: 'Greenlee County — School Boards Roster'
+  publisher: 'Greenlee County Elections / School Superintendent'
+  url: https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public PDF listing Greenlee County school board members and next election year ("Must run in YYYY"). No restrictive terms published; excludes 2026-ending terms and non-active Eagle Elementary District 45.'
+  licence_spdx: null
+  attribution: 'Greenlee County Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [greenlee.az.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Greenlee County school board members (Clifton, Duncan, Morenci, Blue) and next election years from the official county PDF; excludes expired 2026 terms and non-active Eagle Elementary.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -80462,4 +80541,346 @@
   fetch_class: adapter
   notes: 'Reads the Montana State Library ASPeN Positions table monthly in memory, keeping only North Lake County Public Library (Lake County), North Valley Public Library (Ravalli County), and Plains Public Library District (Sanders County) with role Board Chair or Board Member (Public Library). Page prints no date or term end.'
   cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-town-results
+  kind: crawl_host
+  name: 'Massachusetts Municipal Town Election Result Papers'
+  publisher: 'Massachusetts Towns and Town Clerks'
+  url: https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official annual town election result tables published by Massachusetts town clerks on each municipality official website. Contests are proved arithmetically (candidate votes plus blanks plus write-ins equal total, and total agrees with vote-for times ballots cast), winners are selected strictly by top vote totals, close margins are held 30 days for recounts, and personal contact data is stripped in memory.'
+  licence_spdx: null
+  attribution: 'Massachusetts Towns and Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  results_host: true
+  fetch_class: crawl
+  notes: 'Reads 193 verified municipal election result papers across 67 Massachusetts towns (2022-2026), tracks 20 regional school district voting rules and 97 additional towns with known result addresses, routes Town Housing Authority contests to special-district units, enforces 1 request/second rate limiting and immediate stop on robot checks, and keeps unofficial/preliminary papers uncertified.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: nh-town-reports
+  kind: crawl_host
+  name: 'New Hampshire Municipal Annual Town Reports'
+  publisher: 'New Hampshire Towns and Municipalities'
+  url: https://www.nh.gov/municipal/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on New Hampshire municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'New Hampshire Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  fetch_class: crawl
+  notes: 'Reads verified New Hampshire annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, suffix preservation, two-name seat holding, and second-Tuesday-in-March term expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-town-reports
+  kind: crawl_host
+  name: 'Vermont Municipal Annual Town Reports'
+  publisher: 'Vermont Towns and Municipalities'
+  url: https://www.vermont.gov/towns
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Vermont municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces first-Tuesday-in-March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Vermont Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  fetch_class: crawl
+  notes: 'Reads verified Vermont annual town reports from data/new-england-town-reports.yaml alongside Vermont state directories and town-meeting election feeds with column splitting, heading open/close isolation, and March Town Meeting Day expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-town-reports
+  kind: crawl_host
+  name: 'Maine Municipal Annual Town Reports'
+  publisher: 'Maine Towns and Municipalities'
+  url: https://www.maine.gov/portal/government/municipal.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Maine municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March-June town-meeting turnover so ended terms are never published, excludes per-meeting moderators (30-A M.R.S. 2524), and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Maine Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: ME
+  fetch_class: crawl
+  notes: 'Reads verified Maine annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, March-June turnover expiration, and nightly January 15+ edition discovery.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-councils
+  kind: crawl_host
+  name: 'Alaska Small City Council Official Pages'
+  publisher: 'Alaska Municipalities'
+  url: https://www.coldbayak.org/mayor_council
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska municipal council pages for Cold Bay, King Cove, Whale Pass, and Kwethluk; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipalities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - www.coldbayak.org
+    - cityofkingcove.com
+    - cityofwhalepass.com
+    - cityofkwethluk.com
+  fetch_class: adapter
+  notes: 'Reads four Alaska small-city council pages (Cold Bay, King Cove, Whale Pass, Kwethluk); drops expired terms and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-school-boards
+  kind: crawl_host
+  name: 'Alaska Borough and City School Board Official Pages'
+  publisher: 'Alaska School Districts'
+  url: https://nwarctic.org/school_board/members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska school district board pages for Northwest Arctic, Denali, Ketchikan, Kodiak, Sitka, Lake and Peninsula, and Bristol Bay; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska School Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - nwarctic.org
+    - www.denaliborough.org
+    - www.kgbsd.org
+    - www.kibsd.org
+    - www.sitkaschools.org
+    - www.lpsd.com
+    - www.bristolbayboroughak.us
+  fetch_class: adapter
+  notes: 'Reads seven Alaska school board pages; drops expired terms, clerks, student representatives, and Coast Guard liaisons.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-mineral-district-results
+  kind: crawl_host
+  name: 'Mineral County Clerk-Treasurer Election Results (TV and Water Districts)'
+  publisher: 'Mineral County Clerk-Treasurer'
+  url: https://www.mineralcountynv.us/government/clerk_treasurer/election.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mineral County Clerk-Treasurer election results page; public record election outcomes only.'
+  licence_spdx: null
+  attribution: 'Mineral County Clerk-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32021'
+  hosts: [www.mineralcountynv.us]
+  fetch_class: adapter
+  notes: 'Reads official Mineral County general election results for Mineral Television District 1 (3 seats) and Walker Lake General Improvement District (2 seats).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-eureka-districts
+  kind: crawl_host
+  name: 'Eureka County Television and Conservation District Boards'
+  publisher: 'Eureka County, Nevada'
+  url: https://www.eurekacountynv.gov/departments/tv-district/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Eureka County Television District page and Eureka County Boards list PDF; public record names, boards, and term years only with private emails, phones, and addresses dropped in memory.'
+  licence_spdx: null
+  attribution: 'Eureka County, Nevada'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32011'
+  hosts: [www.eurekacountynv.gov]
+  fetch_class: adapter
+  notes: 'Reads Eureka County Television District trustees (5 seats) and active Eureka Conservation District supervisors (2027+ terms); excludes ex-officio Devil''s Gate GID and all contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-goodhue-townships
+  kind: crawl_host
+  name: 'Goodhue County Township Officers Map Layer'
+  publisher: 'Goodhue County Auditor-Treasurer'
+  url: https://services5.arcgis.com/zCDVc272xQCnwjzc/arcgis/rest/services/Township_Election_Management/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Goodhue County ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (town, officer name, and term expiration only); home addresses, phones, and emails are never requested.'
+  licence_spdx: null
+  attribution: 'Goodhue County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27049'
+  hosts: [services5.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads Goodhue County township supervisors, clerks, and treasurers across 21 townships; skips Red Wing and drops expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-st-louis-townships
+  kind: crawl_host
+  name: 'St. Louis County Township Officers Map Layer'
+  publisher: 'St. Louis County Auditor'
+  url: https://services3.arcgis.com/PBz5hDp35DPCX9Xs/arcgis/rest/services/Township_and_City_Officers/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official St. Louis County Auditor ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (jurisdiction and officer name fields only); stops gracefully if sign-in is required.'
+  licence_spdx: null
+  attribution: 'St. Louis County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27137'
+  hosts: [services3.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads organized St. Louis County township officers (73 towns) while dropping unorganized areas and stopping gracefully when authentication is required.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-tripp-township-bond-minutes
+  kind: crawl_host
+  name: 'Tripp County Commission Minutes (Township Clerk and Treasurer Bonds)'
+  publisher: 'Tripp County Auditor'
+  url: https://trippcounty.us/trippcountyminutes.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Tripp County Commission meeting minutes PDFs approving township clerk and treasurer bonds; public record facts only.'
+  licence_spdx: null
+  attribution: 'Tripp County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46123'
+  hosts: [trippcounty.us]
+  fetch_class: adapter
+  notes: 'Scans April 1 to June 10 Tripp County Commission minutes PDFs mentioning Twp and Bonds, extracting all 86 Clerk and Treasurer rows across 43 organized townships while preserving dual-post holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-swift-townships-directory
+  kind: crawl_host
+  name: 'Swift County Township Officials Directory'
+  publisher: 'Swift County Auditor'
+  url: https://swiftcounty.gov/index.asp?SEC=7283B0CD-FCCB-4D37-BE20-F401CC9913A7
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Swift County Auditor HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Swift County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27151'
+  hosts: [swiftcounty.gov]
+  fetch_class: adapter
+  notes: 'Swift County township officials HTML tables covering 21 townships; drops expired March 2026 terms and preserves Supervisor vs Chair titles.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-cottonwood-townships-directory
+  kind: crawl_host
+  name: 'Cottonwood County Township Officials Directory'
+  publisher: 'Cottonwood County Auditor-Treasurer'
+  url: https://www.cottonwoodcountymn.gov/government/township_officials/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Cottonwood County Auditor-Treasurer per-township HTML pages; public record facts only with contact details stripped in memory.'
+  licence_spdx: null
+  attribution: 'Cottonwood County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27033'
+  hosts: [www.cottonwoodcountymn.gov]
+  fetch_class: adapter
+  notes: 'Cottonwood County 18-page township officials directory; handles run-together role labels and strips contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kanabec-townships-directory
+  kind: crawl_host
+  name: 'Kanabec County Township Information Directory'
+  publisher: 'Kanabec County Auditor-Treasurer'
+  url: https://www.kanabeccounty.org/community/township_information/index.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kanabec County Auditor-Treasurer township directory HTML page; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kanabec County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27065'
+  hosts: [www.kanabeccounty.org]
+  fetch_class: adapter
+  notes: 'Kanabec County 2026 township directory covering 15 townships while excluding listed cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-watonwan-townships-directory
+  kind: crawl_host
+  name: 'Watonwan County Township Officials Directory'
+  publisher: 'Watonwan County Auditor-Treasurer'
+  url: https://www.watonwancountymn.gov/122/Township-Officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Watonwan County Auditor-Treasurer HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Watonwan County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27165'
+  hosts: [www.watonwancountymn.gov]
+  fetch_class: adapter
+  notes: 'Watonwan County April 2026 township officials HTML directory covering 12 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-dodge-townships-directory
+  kind: crawl_host
+  name: 'Dodge County Officials Listing (Townships)'
+  publisher: 'Dodge County Administration'
+  url: https://cms4files.revize.com/dodgecountymn/Administration/2026%20County%20Officials%20Listing.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Dodge County Officials Listing PDF; public record facts only with contact fields stripped in memory.'
+  licence_spdx: null
+  attribution: 'Dodge County Administration'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27039'
+  hosts: [cms4files.revize.com]
+  fetch_class: adapter
+  notes: 'Dodge County May 2026 officials listing PDF covering 12 townships; drops expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-mille-lacs-townships-directory
+  kind: crawl_host
+  name: 'Mille Lacs County Cities and Townships Directory'
+  publisher: 'Mille Lacs County Auditor-Treasurer'
+  url: https://www.millelacs.mn.gov/2335/Cities-Townships
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mille Lacs County Auditor-Treasurer HTML directory table of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mille Lacs County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27095'
+  hosts: [www.millelacs.mn.gov]
+  fetch_class: adapter
+  notes: 'Mille Lacs County 2026 township matrix table covering 17 townships.'
+  cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

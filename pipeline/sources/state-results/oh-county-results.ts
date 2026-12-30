@@ -32,6 +32,8 @@ import type {
 import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
 import { ohBoeResultPdfUrl } from './oh-boe-county-pdfs.ts';
 import type { OhBoeCountyLayout } from './oh-boe-county-pdfs.ts';
+import { ocrOhCountyPdfLines } from './oh-county-ocr.ts';
+import type { OhPdfOcrOptions } from './oh-county-ocr.ts';
 import { extractOhMiContestTerm } from './oh-mi-local-terms.ts';
 import { ContestAccumulator, cleanCell, decodeText, sortTallies, stripBom } from './read.ts';
 import { parseSmartResultsXml } from './smartresults.ts';
@@ -449,10 +451,31 @@ const PARTY_SUFFIX_RE =
 const PARTY_PREFIX_RE = /^(?<party>REP|DEM|LIB|IND|GRN|NP)\s+(?<name>.+)$/u;
 
 const SKIP_REPORT_LINE_RE =
-  /^(?:summary\s+results\s+report|election\s+summary(?:\s+report)?|statement\s+of\s+votes\s+cast|official\s+(?:results|summary|canvass|final|election\s+results)|certified\s+(?:official|final|canvass|results)|final\s+official|unofficial\s+(?:results|summary|canvass|election\s+results)|page\s+\d+(?:\s+of\s+\d+)?|run\s+time|run\s+date|printed\s+on|canvass\s+date|registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported|counted)|times\s+(?:cast|counted|blanked)|statistics|electionware|dominion\s+voting|hart\s+intercivic|over\s*votes?\b|under\s*votes?\b|cast\s+votes?\b)/iu;
+  /^(?:summary\s+results\s+report|election\s+summary(?:\s+report)?|statement\s+of\s+votes\s+cast|official\s+(?:results|summary|canvass|final|election\s+results)|certified\s+(?:official|final|canvass|results)|final\s+official|unofficial\s+(?:results|summary|canvass|election\s+results)|page\s+\d+(?:\s+of\s+\d+)?|run\s+time|run\s+date|printed\s+on|canvass\s+date|registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|number\s+of\s+precincts\b|precincts?\s+(?:reporting|reported|counted)|(?:\d+\s+of\s+\d+\s+|\d+\s+)precincts?\s+(?:reporting|reported|counted)\b|times\s+(?:cast|counted|blanked)|statistics|electionware|dominion\s+voting|hart\s+intercivic|(?:over|under)\s*votes?\s*$|cast\s+votes?\b)/iu;
 
 const COLUMN_HEADER_RE =
-  /^(?:(?:candidate|choice)\s+)?(?:party\s+)?(?:(?:total|vote\s*%|pct\.?|%|election\s+day|early\s+voting|absentee|mail(?:-in)?|provisional|in-person)(?:\s+|$))+$/iu;
+  /^(?:(?:candidate|choice|party|total|vote\s*%|pct\.?|%|election|day|early|voting|absentee|mail(?:-in)?|provisional|in-person|polls?)(?:\s+|$))+$/iu;
+
+const OVER_UNDER_VOTES_LINE_RE = /^(?:over|under)\s*votes?:?\s+([\d,]+)/iu;
+
+const TITLE_TRAILING_STATS_RE =
+  /\s+(?:registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported)|\d+\s+of\s+\d+\s+precincts?)\b.*$/iu;
+
+function cleanContestHeadingLine(line: string): string {
+  const withoutStats = line.replace(TITLE_TRAILING_STATS_RE, '').trim();
+  const base = withoutStats !== '' ? withoutStats : line;
+  // Delaware County PDFs sometimes print the exact same contest heading twice on one line.
+  const words = base.split(/\s+/u);
+  if (words.length >= 4 && words.length % 2 === 0) {
+    const half = words.length / 2;
+    const first = words.slice(0, half).join(' ');
+    const second = words.slice(half).join(' ');
+    if (first.toLowerCase() === second.toLowerCase()) {
+      return first;
+    }
+  }
+  return base;
+}
 
 const TOTAL_LINE_RE =
   /^(?:total\s+votes\s+cast|contest\s+totals?|total\s+votes|total)\s*[:–—-]?\s*([\d,]+)(?:\s+[\d.,%\s]+)?$/iu;
@@ -679,6 +702,14 @@ function parseCandidateLabel(raw: string): {
   return { kind: 'candidate', name, partyText, writeIn: false };
 }
 
+export type OhCountyDroppedContest = {
+  readonly contestName: string;
+  readonly reason: 'total_mismatch' | 'missing_printed_total';
+  readonly printedTotal: number | null;
+  readonly sumVotes: number;
+  readonly residual: number;
+};
+
 export type OhCountyParseResult = {
   readonly official: boolean;
   readonly electionLabel: string | null;
@@ -687,13 +718,15 @@ export type OhCountyParseResult = {
   readonly skippedNonCandidates: number;
   readonly deduplicatedContests: number;
   readonly failedTotalCheck: number;
+  readonly droppedContests: readonly OhCountyDroppedContest[];
+  readonly usedOcr?: boolean;
 };
 
 /**
  * Parses extracted lines from an Ohio county election summary PDF into canonical `ContestTally`
  * records. Enforces unofficial/election-night guards, skips ballot levies/issues, rejects
  * `"No Valid Petition Filed"` placeholders, deduplicates repeated report copies, and verifies
- * candidate sums against printed contest totals.
+ * candidate sums against printed contest totals (accounting for over/under votes when printed).
  */
 export function parseOhCountyPdfLines(
   rawLines: readonly string[],
@@ -701,6 +734,10 @@ export function parseOhCountyPdfLines(
     readonly county: string;
     readonly electionLabel?: string | null | undefined;
     readonly electionNightOnly?: boolean | undefined;
+    /** When true (required for OCR scans), drops any contest lacking a verified printed total. */
+    readonly requirePrintedTotal?: boolean | undefined;
+    /** Optional structured logger callback invoked whenever a contest fails total verification. */
+    readonly onDroppedContest?: ((dropped: OhCountyDroppedContest) => void) | undefined;
   },
 ): OhCountyParseResult {
   const lines = rawLines
@@ -715,6 +752,7 @@ export function parseOhCountyPdfLines(
       skippedNonCandidates: 0,
       deduplicatedContests: 0,
       failedTotalCheck: 0,
+      droppedContests: [],
     };
   }
 
@@ -725,6 +763,7 @@ export function parseOhCountyPdfLines(
   const electionLabel = opts.electionLabel ?? 'November 7, 2023 General Election';
 
   const tallies: ContestTally[] = [];
+  const droppedContests: OhCountyDroppedContest[] = [];
   const seenSignatures = new Set<string>();
   let skippedIssues = 0;
   let skippedNonCandidates = 0;
@@ -743,6 +782,7 @@ export function parseOhCountyPdfLines(
   let rawChoiceLabels: string[] = [];
   let writeInTotal = 0;
   let printedTotal: number | null = null;
+  let residual = 0;
 
   const reset = (): void => {
     currentTitle = null;
@@ -752,6 +792,24 @@ export function parseOhCountyPdfLines(
     rawChoiceLabels = [];
     writeInTotal = 0;
     printedTotal = null;
+    residual = 0;
+  };
+
+  const recordDrop = (
+    contestName: string,
+    reason: OhCountyDroppedContest['reason'],
+    sumVotes: number,
+  ): void => {
+    failedTotalCheck += 1;
+    const dropped: OhCountyDroppedContest = {
+      contestName,
+      reason,
+      printedTotal,
+      sumVotes,
+      residual,
+    };
+    droppedContests.push(dropped);
+    opts.onDroppedContest?.(dropped);
   };
 
   const flush = (): void => {
@@ -759,7 +817,7 @@ export function parseOhCountyPdfLines(
       reset();
       return;
     }
-    const cleanTitle = stripVoteForClause(currentTitle);
+    const cleanTitle = cleanContestHeadingLine(stripVoteForClause(currentTitle));
     const isBallotIssue =
       BALLOT_ISSUE_TITLE_RE.test(cleanTitle) ||
       (rawChoiceLabels.length > 0 &&
@@ -771,8 +829,17 @@ export function parseOhCountyPdfLines(
     }
 
     const sumVotes = rawEntries.reduce((sum, entry) => sum + entry.votes, 0) + writeInTotal;
-    if (printedTotal !== null && printedTotal !== sumVotes) {
-      failedTotalCheck += 1;
+    if (opts.requirePrintedTotal === true && printedTotal === null) {
+      recordDrop(cleanTitle, 'missing_printed_total', sumVotes);
+      reset();
+      return;
+    }
+    if (
+      printedTotal !== null &&
+      printedTotal !== sumVotes &&
+      printedTotal !== sumVotes + residual
+    ) {
+      recordDrop(cleanTitle, 'total_mismatch', sumVotes);
       reset();
       return;
     }
@@ -825,6 +892,11 @@ export function parseOhCountyPdfLines(
   };
 
   for (const line of lines) {
+    const uv = OVER_UNDER_VOTES_LINE_RE.exec(line);
+    if (uv?.[1] !== undefined && rawChoiceLabels.length > 0) {
+      residual += Number(uv[1].replaceAll(',', ''));
+      continue;
+    }
     if (
       SKIP_REPORT_LINE_RE.test(line) ||
       COLUMN_HEADER_RE.test(line) ||
@@ -845,7 +917,7 @@ export function parseOhCountyPdfLines(
 
     const voteFor = parseVoteFor(line);
     if (voteFor !== null) {
-      const stripped = stripVoteForClause(line);
+      const stripped = cleanContestHeadingLine(stripVoteForClause(line));
       if (stripped !== '' && (rawChoiceLabels.length > 0 || writeInTotal > 0)) {
         flush();
       }
@@ -890,8 +962,18 @@ export function parseOhCountyPdfLines(
     if (rawChoiceLabels.length > 0 || writeInTotal > 0) {
       flush();
     }
+    // Vote For N was read and no candidate followed yet: keep the office heading instead of
+    // replacing it with a table header line (e.g. "1 precincts reported out of 1 total", "Day").
+    if (
+      currentTitle !== null &&
+      currentMagnitude !== null &&
+      rawChoiceLabels.length === 0 &&
+      writeInTotal === 0
+    ) {
+      continue;
+    }
     if (line.length >= 3 && line.length <= 180 && !/^\d[\d,.\s%]*$/u.test(line)) {
-      currentTitle = line;
+      currentTitle = cleanContestHeadingLine(line);
       currentMagnitude = parseVoteFor(line);
       awaitingCandidates = true;
     }
@@ -906,10 +988,15 @@ export function parseOhCountyPdfLines(
     skippedNonCandidates,
     deduplicatedContests,
     failedTotalCheck,
+    droppedContests,
   };
 }
 
-/** Parses raw bytes of an Ohio county result PDF into canonical `ContestTally` records. */
+/**
+ * Parses raw bytes of an Ohio county result PDF into canonical `ContestTally` records.
+ * When `ocrFallback` is enabled and text extraction yields zero lines (scanned PDF), falls back
+ * to `pdftoppm` + `tesseract` OCR with strict printed-total verification (`requirePrintedTotal`).
+ */
 export async function parseOhCountyPdf(
   raw: Uint8Array,
   opts: {
@@ -917,13 +1004,30 @@ export async function parseOhCountyPdf(
     readonly layout?: OhBoeCountyLayout | undefined;
     readonly electionLabel?: string | null | undefined;
     readonly electionNightOnly?: boolean | undefined;
+    readonly requirePrintedTotal?: boolean | undefined;
+    readonly ocrFallback?: boolean | undefined;
+    readonly ocrOptions?: OhPdfOcrOptions | undefined;
+    readonly onDroppedContest?: ((dropped: OhCountyDroppedContest) => void) | undefined;
   },
 ): Promise<OhCountyParseResult> {
   const lines = await extractOhCountyPdfLines(raw, opts.layout ?? 'single_column');
+  if (lines.length === 0 && opts.ocrFallback === true) {
+    const ocrLines = await ocrOhCountyPdfLines(raw, opts.ocrOptions);
+    const result = parseOhCountyPdfLines(ocrLines, {
+      county: opts.county,
+      electionLabel: opts.electionLabel,
+      electionNightOnly: opts.electionNightOnly,
+      requirePrintedTotal: true,
+      onDroppedContest: opts.onDroppedContest,
+    });
+    return { ...result, usedOcr: true };
+  }
   return parseOhCountyPdfLines(lines, {
     county: opts.county,
     electionLabel: opts.electionLabel,
     electionNightOnly: opts.electionNightOnly,
+    requirePrintedTotal: opts.requirePrintedTotal,
+    onDroppedContest: opts.onDroppedContest,
   });
 }
 
@@ -1012,6 +1116,7 @@ export function parseOhCountySmartResultsXml(
     skippedNonCandidates,
     deduplicatedContests: 0,
     failedTotalCheck: 0,
+    droppedContests: [],
   };
 }
 
@@ -1020,6 +1125,7 @@ export function parseOhCountySmartResultsXml(
 const OH_COUNTY_LOCAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'mayor',
   'city-council',
+  'city-officer',
   'township-board',
   'township-officer',
 ]);
