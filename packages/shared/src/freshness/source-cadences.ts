@@ -172,6 +172,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://dos.ny.gov/',
     'https://dpi.wi.gov/about-dpi',
     'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf',
+    'https://ears.opm.ct.gov/Public/Report.aspx',
     'https://eec.illinois.gov/publications/disciplinary-decisions.html',
     'https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf',
     'https://efilingapps.fec.gov/rss/generate?preDefinedFilingType=ALL',

@@ -12,6 +12,8 @@ import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { subDistrictLabel } from '../../../lib/district-keys.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat, SeatLabelSpec } from './sole-board.ts';
 
 export type ArContestRule = {
   readonly id: string;
@@ -20,7 +22,7 @@ export type ArContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 /** Parsed city and single-seat specifier from an Arkansas municipal council contest title. */
@@ -362,10 +364,33 @@ function tokenPresent(text: string, pattern: string): boolean {
   return new RegExp(`(?:^|[^a-z0-9])(?:${pattern})(?=$|[^a-z0-9])`, 'u').test(text);
 }
 
+function arCouncilSeatSpec(parsed: ArCouncilContest): SeatLabelSpec | null {
+  if (parsed.ward !== null && parsed.position !== null) {
+    return {
+      kind: 'ward',
+      value: parsed.ward,
+      subKind: 'position',
+      subValue: parsed.position,
+    };
+  }
+  if (parsed.district !== null && parsed.position !== null) {
+    return {
+      kind: 'district',
+      value: parsed.district,
+      subKind: 'position',
+      subValue: parsed.position,
+    };
+  }
+  if (parsed.ward !== null) return { kind: 'ward', value: parsed.ward };
+  if (parsed.district !== null) return { kind: 'district', value: parsed.district };
+  if (parsed.position !== null) return { kind: 'position', value: parsed.position };
+  return null;
+}
+
 /**
  * True when a single-seat `city-council` office matches the exact ward/district/position of a
- * parsed council contest. Rejects whole-board (`seats !== 1`) and unlabeled offices so a single
- * council contest never replaces an entire council board.
+ * parsed council contest. Sole multi-seat council boards are resolved separately via
+ * `resolveBoardSeat` with an explicit RS-06.1 seat label.
  */
 function officeMatchesCouncilSeat(
   office: ContestOffice,
@@ -742,20 +767,32 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   },
   {
     // Single-seat municipal council contests (`City Council Ward 1 Position 2`, `Alderman`,
-    // `Council Member`, `C.M.`, `CC`, `City Director`, `W1 P2`). Maps only to the matching
-    // single-seat office (`seats === 1`), never to a whole multi-seat board.
+    // `Council Member`, `C.M.`, `CC`, `City Director`, `W1 P2`). Maps to an exact single-seat
+    // office when present, or falls back to the city's sole multi-seat council board with an
+    // explicit RS-06.1 seat label (never crossing onto a mismatched board).
     id: 'municipal-council',
     test: /^(?=.*\b(?:ward|district|dist\.?|position|pos\.?|po\.?|seat|w-?\d{1,2}\s+p-?\d{1,2})).+$/u,
     resolve: (_m, row, parse) => {
       const parsed = parseArCouncilContest(row.office_text);
       if (parsed === null) return null;
+      const seat = arCouncilSeatSpec(parsed);
+      if (seat === null) return null;
       const cityKey = arUnitKey(parse, 'city', parsed.city, ['city', 'town']);
       if (cityKey === null) return null;
-      return pickOne(
-        parse.offices.filter((office) => officeMatchesCouncilSeat(office, cityKey, parsed)),
-        row,
-        parse,
+      const councilOffices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === cityKey &&
+          office.officeTypeId === 'city-council',
       );
+      return resolveBoardSeat({
+        offices: councilOffices,
+        matched: councilOffices.filter((office) =>
+          officeMatchesCouncilSeat(office, cityKey, parsed),
+        ),
+        seat,
+        pickOne: (candidates) => pickOne(candidates, row, parse),
+      });
     },
   },
   {
@@ -798,8 +835,19 @@ export function arContestRuleOf(
   return null;
 }
 
+/** The office slug and optional seat label of the first matching rule; null when none fits. */
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
+  const found = arContestRuleOf(row.office_text);
+  if (found === null) return null;
+  const placed = found.rule.resolve(found.match, row, parse);
+  if (placed === null) return null;
+  return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+}
+
 /** The slug of the one office the first matching rule places; null when no rule matches or a rule finds none or several. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const found = arContestRuleOf(row.office_text);
-  return found === null ? null : found.rule.resolve(found.match, row, parse);
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

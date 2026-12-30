@@ -777,6 +777,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'eac.gov',
   'eadn-wc01-3627135.nxedge.io',
   'eagleriverfire.org',
+  'ears.opm.ct.gov',
   'easthaven-ct.gov',
   'eastlongmeadowma.gov',
   'eastprovidenceri.gov',

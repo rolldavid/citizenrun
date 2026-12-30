@@ -11,9 +11,13 @@ import {
 import { toGeoid } from '../../openstates-districts/mn.ts';
 import { isVoidMnTownshipElectionByCensusKey } from '../mn-void-elections.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat, SubDistrictKind } from './sole-board.ts';
 
 const STATE_KEY = 'state:MN';
 const STATE_FIPS = '27';
+
+export type MnResolvedOffice = ResolvedOfficeWithSeat;
 
 export type MnResultsContestRule = {
   readonly id: string;
@@ -22,7 +26,7 @@ export type MnResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | MnResolvedOffice | null;
 };
 
 const JUDICIAL_DISTRICTS: Readonly<Record<number, string>> = {
@@ -105,7 +109,7 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
   if (/^\d{4,5}(?:-\d+)?$/u.test(trimmed)) return null;
   const norm = normaliseOfficeText(trimmed);
   const parsed =
-    /^(?:(?:congressional |senate |commissioner |judicial )?(?:district|dist|ward|seat) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
+    /^(?:(?:congressional |senate |commissioner |judicial )?(?:(?:sub)?district|dist|ward|seat|position|pos) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
       norm,
     )?.[1];
   if (parsed === undefined) return null;
@@ -627,7 +631,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city )?council(?: member)?(?: (?<atlarge>at[- ]large)| ward (?<n>\d{1,2}))?(?: \((?<city2>[a-z .'-]+)\))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city )?council(?: member)?(?: (?<atlarge>at[- ]large)| (?<seatKind>ward|district|seat|position) (?<n>\d{1,2}))?(?: \((?<city2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const city = mnCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
@@ -638,13 +642,39 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
-      const n = m.groups?.['atlarge'] ? null : readNumber(m, row);
-      if (n !== null) {
+      const isAtLarge = Boolean(
+        m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? ''),
+      );
+      if (isAtLarge) {
+        const atLargeOffices = seats.filter((office) =>
+          normaliseOfficeText(office.title).endsWith('at large'),
+        );
+        const resolved = resolveBoardSeat({
+          offices: seats,
+          matched: atLargeOffices,
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+        if (resolved !== null) return resolved;
         return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
+          seats.filter((office) => !/,\s*ward\s+\d+/iu.test(office.title)),
           row,
           parse,
         );
+      }
+      const n = readNumber(m, row);
+      if (n !== null) {
+        const rawKind = (
+          m.groups?.['seatKind'] ??
+          /\b(ward|district|seat|position)\b/iu.exec(row.district_text ?? '')?.[1] ??
+          'ward'
+        ).toLowerCase() as SubDistrictKind;
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
+          seat: { kind: rawKind, value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(
         seats.filter((office) => !/,\s*ward\s+\d+/iu.test(office.title)),
@@ -676,22 +706,37 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'township-officer',
     test: rx(
-      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? (?<role>clerk|treasurer)(?: \((?<twp2>[a-z .'-]+)\))?`,
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? (?<role>clerk|treasurer)(?:(?:\s*-\s*|\s+)treasurer)?(?: \((?<twp2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
       const role = m.groups?.['role'] ?? '';
       if (twp === null || (role !== 'clerk' && role !== 'treasurer')) return null;
       if (isVoidMnTownshipElectionByCensusKey(row.election_date, twp.key, role)) return null;
-      const wanted = `${normaliseOfficeText(twp.name)} ${role}`;
+      const isJoint = /\bclerk(?:\s*-\s*|\s+)treasurer\b/iu.test(cleanHeading(row.office_text));
+      const twpNorm = normaliseOfficeText(twp.name);
+      const offices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === twp.key &&
+          office.officeTypeId === 'township-officer',
+      );
+      if (isJoint) {
+        const jointWanted = `${twpNorm} clerk treasurer`;
+        const joint = pickOne(
+          offices.filter(
+            (office) =>
+              normaliseOfficeText(office.title).replace(/-/gu, ' ').replace(/\s+/gu, ' ') ===
+              jointWanted,
+          ),
+          row,
+          parse,
+        );
+        if (joint !== null) return joint;
+      }
+      const wanted = `${twpNorm} ${role}`;
       return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === twp.key &&
-            office.officeTypeId === 'township-officer' &&
-            normaliseOfficeText(office.title) === wanted,
-        ),
+        offices.filter((office) => normaliseOfficeText(office.title) === wanted),
         row,
         parse,
       );
@@ -700,7 +745,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| (?:sub)?district (?<n>\d{1,2}))?(?: \((?<school2>[^)]+)\))?`,
+      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| (?<seatKind>(?:sub)?district|position|seat) (?<n>\d{1,2}))?(?: \((?<school2>[^)]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const school = mnSchool(m.groups?.['school1'] || m.groups?.['school2'] || '', row, parse);
@@ -712,19 +757,27 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
           office.officeTypeId === 'school-board',
       );
       if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
-        return pickOne(
-          seats.filter((office) => normaliseOfficeText(office.title).endsWith('at large')),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => normaliseOfficeText(office.title).endsWith('at large')),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, school.key, 'district', n)),
-          row,
-          parse,
-        );
+        const rawKind = (
+          m.groups?.['seatKind'] ??
+          /\b((?:sub)?district|position|seat)\b/iu.exec(row.district_text ?? '')?.[1] ??
+          'district'
+        ).toLowerCase();
+        const kind = (rawKind === 'subdistrict' ? 'district' : rawKind) as SubDistrictKind;
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, school.key, 'district', n)),
+          seat: { kind, value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(
         seats.filter((office) => !/,\s*(?:district\s+\d+|at large)/iu.test(office.title)),
@@ -735,7 +788,10 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): MnResolvedOffice | null {
   if (parse.state !== 'MN') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
@@ -744,8 +800,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

@@ -7,6 +7,7 @@ import {
   CT_SOTS_BASE_URL,
   CT_SOTS_REGISTER,
   CT_SOTS_REGIONAL_URL,
+  ctStaleTownsByWinnerMatch,
   parseCtOfficerNames,
   parseCtRegionalSchoolBoards,
   parseCtRegisterTownPage,
@@ -56,27 +57,29 @@ const SAMPLE_TOWN_HTML = `<!doctype html>
 <body>
 <main>
   <p>Register and Manual Spring 2026</p>
+  <h2>Choose The Town You Wish To View</h2>
+  <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Ignored Banner [R].</p>
   <h2>ANDOVER. Tolland County.</h2>
-  <p>Tel., (860) 742-7305. P.O. Box 328, Andover 06232. clerk@andoverct.org</p>
-  <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Jeffrey Maguire [R]; Paula King [D]; Adrian Mandeville [R].
-  Board of Education.--Shannon Louden [D], Chm.; Gerard Cremé [R]; Celeste Willard [U]; Brian St. Pierre [D]; Caitlin Greenhouse [R].
+  <p>Tel., (860) 555-0101. P.O. Box 100, Andover 06000. clerk@example.test</p>
+  <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Jordan Example [R]; Morgan Sample [D]; Taylor Placeholder [R].
+  Board of Education.--Casey Fiction [D], Chm.; Avery Testcase [R]; Quinn Synthetic [U]; Riley St. Pierre [D]; Skyler Mockup [R].
   Regional Board of Education.--Should Be Skipped [D].
-  Town Clerk.--Carol Lee [R].
-  Town Manager.--Eric Anderson.
-  Chief of Police.--John Patrol.
-  Inland Wetlands Commission.--Wayne Marsh [D].</p>
+  Town Clerk.--Devon Sample [R].
+  Town Manager.--Ellis Appointed.
+  Chief of Police.--Finley Patrol.
+  Inland Wetlands Commission.--Harper Wetland [D].</p>
 
   <h2>HARTFORD. Hartford County.</h2>
-  <p>CITY OFFICERS.--Mayor.--Arunan Arulampalam [D].
-  City Council.--Shirley Surgeon [D], Pres.; Thomas Clarke II [D]; Kelly Bilodeau [D]; Joshua Michtom [W].
-  Corporation Counsel.--Howard Rifkin.</p>
+  <p>CITY OFFICERS.--Mayor.--Avery Mayor [D].
+  City Council.--Rowan Pres [D], Pres.; Cameron Clarke II [D]; Dakota Council [D]; Emerson Working [W].
+  Corporation Counsel.--Logan Counsel.</p>
 
   <h2>BOROUGH OF BANTAM. Litchfield County.</h2>
-  <p>BOROUGH OFFICERS.--Warden.--Richard Sheldon [R].
-  Board of Burgesses.--Curtis Banno [D]; Laura Mitchell [R]; David Park [U].</p>
+  <p>BOROUGH OFFICERS.--Warden.--Parker Warden [R].
+  Board of Burgesses.--Reese Burgess [D]; Sawyer Member [R]; Sidney Sample [U].</p>
 
   <h2>HADDAM. Middlesex County.</h2>
-  <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Robert McGarry [R]; Kate Anderson [D].</p>
+  <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Stale First [R]; Stale Second [D].</p>
 </main>
 </body>
 </html>`;
@@ -87,7 +90,7 @@ const SAMPLE_REGIONAL_HTML = `<!doctype html>
 <main>
   <p>Register and Manual Spring 2026</p>
   <h3>Regional School District No. 1</h3>
-  <p>Bd. Members.--Patricia Mechare [D], Chm.; Jonathan Moore [R]; Jennifer Weigel [D]; Scott Fellows [R]; Keith Bond [U]; Margaret Rice [D]. Supt.--Lisa Carter.</p>
+  <p>Bd. Members.--Peyton Chair [D], Chm.; Kendall Board [R]; Hayden Member [D]; Drew Sample [R]; Blake Testcase [U]; Jamie Fiction [D]. Supt.--Toby Supt.</p>
   <h3>Region 2</h3>
   <p>Bd. Members.--Only One [D]; Too Few [R]. Supt.--Sam Hill.</p>
 </main>
@@ -97,14 +100,14 @@ const SAMPLE_REGIONAL_HTML = `<!doctype html>
 describe('Connecticut SOTS Register and Manual Section VII reader', () => {
   it('splits officer blocks while preserving St. surnames and abbreviations', () => {
     const blocks = splitCtOfficerBlocks(
-      'Board of Selectmen.--First Selectman, Brian St. Pierre [D]; Paula King [R]. Board of Finance.--Diane St. John [R], Chm.',
+      'Board of Selectmen.--First Selectman, Riley St. Pierre [D]; Morgan Sample [R]. Board of Finance.--Dana St. John [R], Chm.',
     );
     expect(blocks).toHaveLength(2);
-    expect(blocks[0]).toContain('Brian St. Pierre');
-    expect(blocks[1]).toContain('Diane St. John');
+    expect(blocks[0]).toContain('Riley St. Pierre');
+    expect(blocks[1]).toContain('Dana St. John');
   });
 
-  it('parses towns, consolidated cities, and boroughs while excluding appointed staff, stale towns, regional duplicates, and PII', () => {
+  it('parses towns, consolidated cities, and boroughs while excluding appointed staff, stale towns, non-town headings, regional duplicates, and PII', () => {
     const parsed = parseCtRegisterTownPage(SAMPLE_TOWN_HTML, {
       sourceUrl: `${CT_SOTS_BASE_URL}towns---a-b`,
       readOn: '2026-12-24',
@@ -123,7 +126,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'town',
       'Andover',
       'First Selectman',
-      'Jeffrey Maguire',
+      'Jordan Example',
       'Republican',
       'First Selectman',
     ]);
@@ -131,7 +134,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'school_district',
       'Andover School District',
       'Board of Education Member',
-      'Brian St. Pierre',
+      'Riley St. Pierre',
       'Democratic',
       null,
     ]);
@@ -139,7 +142,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'school_district',
       'Andover School District',
       'Board of Education Member',
-      'Shannon Louden',
+      'Casey Fiction',
       'Democratic',
       'Chair',
     ]);
@@ -147,7 +150,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'city',
       'Hartford',
       'Mayor',
-      'Arunan Arulampalam',
+      'Avery Mayor',
       'Democratic',
       null,
     ]);
@@ -155,7 +158,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'borough',
       'Bantam',
       'Warden',
-      'Richard Sheldon',
+      'Parker Warden',
       'Republican',
       null,
     ]);
@@ -163,33 +166,95 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'borough',
       'Bantam',
       'Burgess',
-      'Curtis Banno',
+      'Reese Burgess',
       'Democratic',
       null,
     ]);
 
     const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Choose The Town');
+    expect(serialized).not.toContain('Ignored Banner');
     expect(serialized).not.toContain('Should Be Skipped');
-    expect(serialized).not.toContain('Eric Anderson');
-    expect(serialized).not.toContain('John Patrol');
-    expect(serialized).not.toContain('Howard Rifkin');
-    expect(serialized).not.toContain('Wayne Marsh');
-    expect(serialized).not.toContain('Robert McGarry');
-    expect(serialized).not.toContain('742-7305');
-    expect(serialized).not.toContain('andoverct.org');
-    expect(serialized).not.toContain('Box 328');
+    expect(serialized).not.toContain('Ellis Appointed');
+    expect(serialized).not.toContain('Finley Patrol');
+    expect(serialized).not.toContain('Logan Counsel');
+    expect(serialized).not.toContain('Harper Wetland');
+    expect(serialized).not.toContain('Stale First');
+    expect(serialized).not.toContain('555-0101');
+    expect(serialized).not.toContain('example.test');
+    expect(serialized).not.toContain('Box 100');
     expect(parsed.unread.some((line) => line.includes('Haddam'))).toBe(true);
+  });
+
+  it('parses linked strong/b town headings, loose-text towns, br-preceded headings, and boards after Representative Town Meeting', () => {
+    const complexHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <p><a href="#farmington"><strong>FARMINGTON</strong></a>. Hartford County. TOWN OFFICERS. Town Council, Jordan Linked, Morgan Linked.--Board of Education, Taylor School, Casey School.</p>
+      <p><a href="#glastonbury"><b>GLASTONBURY</b></a>. Hartford County. TOWN OFFICERS. Town Council, Avery Bold, Quinn Bold.</p>
+      <p>PLAINVILLE. Hartford County. TOWN OFFICERS. Town Council, Riley Plain.<br>PLYMOUTH. Litchfield County. TOWN OFFICERS. Mayor, Skyler Plymouth.--Town Council, Devon Plymouth, Ellis Plymouth.</p>
+      DARIEN. Fairfield County. TOWN OFFICERS. Board of Selectmen, 1st, Finley Darien, Harper Darien.--Representative Town Meeting, Ignored Rtm One, Ignored Rtm Two.--Board of Finance, Logan Finance, Parker Finance.--Board of Education, Reese Darien, Sawyer Darien.
+      EASTFORD. Windham County. TOWN OFFICERS. Board of Selectmen, 1st, Sidney Eastford, Peyton Eastford.
+      KILLINGWORTH. Middlesex County. TOWN OFFICERS. Board of Selectmen, 1st, Kendall Killing, Hayden Killing.
+      PRESTON. New London County. TOWN OFFICERS. Board of Selectmen, 1st, Drew Preston, Blake Preston.
+      WINCHESTER. (Consolidated Town and City of Winsted) Litchfield County. TOWN OFFICERS. Board of Finance, Jamie Winsted, Toby Winsted.
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(complexHtml, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---f-g`,
+      readOn: '2026-12-29',
+    });
+
+    const summary = parsed.rows.map((r) => [
+      r.unit.kind,
+      r.unit.name,
+      r.officeTitle,
+      r.holder?.full,
+    ]);
+    expect(summary).toContainEqual(['town', 'Farmington', 'Council Member', 'Jordan Linked']);
+    expect(summary).toContainEqual([
+      'school_district',
+      'Farmington School District',
+      'Board of Education Member',
+      'Taylor School',
+    ]);
+    expect(summary).toContainEqual(['town', 'Glastonbury', 'Council Member', 'Avery Bold']);
+    expect(summary).toContainEqual(['town', 'Plainville', 'Council Member', 'Riley Plain']);
+    expect(summary).toContainEqual(['town', 'Plymouth', 'Mayor', 'Skyler Plymouth']);
+    expect(summary).toContainEqual(['town', 'Plymouth', 'Council Member', 'Devon Plymouth']);
+    // Ensure Plymouth did not bleed into Plainville.
+    expect(
+      summary.some((entry) => entry[1] === 'Plainville' && entry[3] === 'Skyler Plymouth'),
+    ).toBe(false);
+    // Loose-text towns + boards listed after Representative Town Meeting in Darien.
+    expect(summary).toContainEqual(['town', 'Darien', 'First Selectman', 'Finley Darien']);
+    expect(summary).toContainEqual(['town', 'Darien', 'Board of Finance Member', 'Logan Finance']);
+    expect(summary).toContainEqual([
+      'school_district',
+      'Darien School District',
+      'Board of Education Member',
+      'Reese Darien',
+    ]);
+    expect(JSON.stringify(parsed.rows)).not.toContain('Ignored Rtm');
+    expect(summary).toContainEqual(['town', 'Eastford', 'First Selectman', 'Sidney Eastford']);
+    expect(summary).toContainEqual(['town', 'Killingworth', 'First Selectman', 'Kendall Killing']);
+    expect(summary).toContainEqual(['town', 'Preston', 'First Selectman', 'Drew Preston']);
+    expect(summary).toContainEqual([
+      'town',
+      'Winchester',
+      'Board of Finance Member',
+      'Jamie Winsted',
+    ]);
   });
 
   it('parses inline uppercase town headings including Shelton and Winchester and routes Board of Education to school districts', () => {
     const inlineHtml = `<!doctype html><html><body><main>
       <p>Register and Manual Spring 2026</p>
-      <p>SHELTON. Fairfield County. CITY OFFICERS.--Mayor.--Mark Lauretti [R].
-      Board of Education.--Kathy Yolish [R], Chm.; Amy Romano [D].</p>
+      <p>SHELTON. Fairfield County. CITY OFFICERS.--Mayor.--Jordan Shelton [R].
+      Board of Education.--Morgan Shelton [R], Chm.; Taylor Shelton [D].</p>
       <p>WINCHESTER. (Consolidated Town and City of Winsted) Litchfield County.
-      TOWN OFFICERS.--Board of Finance.--Nora Mocarski [D]; Steven Sedlack [R].
-      Board of Assessment Appeals.--Linda Groppo [D]; John Wiarda [R].
-      Constables.--George Closson [R]; David Villa [D].</p>
+      TOWN OFFICERS.--Board of Finance.--Casey Winsted [D]; Avery Winsted [R].
+      Board of Assessment Appeals.--Quinn Winsted [D]; Riley Winsted [R].
+      Constables.--Skyler Winsted [R]; Devon Winsted [D].</p>
     </main></body></html>`;
 
     const parsed = parseCtRegisterTownPage(inlineHtml, {
@@ -202,29 +267,29 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       r.officeTitle,
       r.holder?.full,
     ]);
-    expect(summary).toContainEqual(['city', 'Shelton', 'Mayor', 'Mark Lauretti']);
+    expect(summary).toContainEqual(['city', 'Shelton', 'Mayor', 'Jordan Shelton']);
     expect(summary).toContainEqual([
       'school_district',
       'Shelton School District',
       'Board of Education Member',
-      'Kathy Yolish',
+      'Morgan Shelton',
     ]);
     expect(summary).toContainEqual([
       'town',
       'Winchester',
       'Board of Finance Member',
-      'Nora Mocarski',
+      'Casey Winsted',
     ]);
     expect(summary).toContainEqual([
       'town',
       'Winchester',
       'Board of Assessment Appeals Member',
-      'Linda Groppo',
+      'Quinn Winsted',
     ]);
-    expect(summary).toContainEqual(['town', 'Winchester', 'Constable', 'George Closson']);
+    expect(summary).toContainEqual(['town', 'Winchester', 'Constable', 'Skyler Winsted']);
   });
 
-  it('parses regional school boards with minimum five members and holds undersized boards', () => {
+  it('parses regional school boards with colon, dash, and comma delimiters and holds undersized boards', () => {
     const parsed = parseCtRegionalSchoolBoards(SAMPLE_REGIONAL_HTML, {
       sourceUrl: CT_SOTS_REGIONAL_URL,
       readOn: '2026-12-24',
@@ -238,8 +303,45 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     });
     expect(parsed.rows[0]?.termYears).toBe(4);
     expect(parsed.rows[0]?.bodySize).toBe(6);
-    expect(JSON.stringify(parsed.rows)).not.toContain('Lisa Carter');
+    expect(JSON.stringify(parsed.rows)).not.toContain('Toby Supt');
     expect(parsed.unread.some((line) => line.includes('Regional School District 2'))).toBe(true);
+
+    const commaRegionalHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <p>Region 4. Bd. Members, Chm., Jordan Region [D]; Morgan Region [R]; Taylor Region [D]; Casey Region [R]; Avery Region [U]; Quinn Region [D]. Supt., Ignored Supt.</p>
+    </main></body></html>`;
+    const commaParsed = parseCtRegionalSchoolBoards(commaRegionalHtml, {
+      sourceUrl: CT_SOTS_REGIONAL_URL,
+      readOn: '2026-12-29',
+    });
+    expect(commaParsed.rows).toHaveLength(6);
+    expect(commaParsed.rows.find((r) => r.holder?.full === 'Jordan Region')?.role).toBe('Chair');
+    expect(commaParsed.rows[0]?.unit.name).toBe('Regional School District 4');
+    expect(JSON.stringify(commaParsed.rows)).not.toContain('Ignored Supt');
+  });
+
+  it('flags towns as stale when fewer than 60% of recent ballot winners appear in Register rows', () => {
+    const parsed = parseCtRegisterTownPage(
+      `<!doctype html><html><body><main>
+        <h2>ANDOVER. Tolland County.</h2>
+        <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Jordan Fresh [R]; Morgan Fresh [D]; Taylor Fresh [R].</p>
+        <h2>ASHFORD. Tolland County.</h2>
+        <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Old Alpha [R]; Old Beta [D]; Taylor Shared [R].</p>
+      </main></body></html>`,
+      {
+        sourceUrl: `${CT_SOTS_BASE_URL}towns---a-b`,
+        readOn: '2026-12-29',
+      },
+    );
+    const stale = ctStaleTownsByWinnerMatch(
+      parsed.rows,
+      new Map([
+        ['Andover', ['Jordan Fresh', 'Morgan Fresh', 'Taylor Fresh']],
+        ['Ashford', ['New Winner One', 'New Winner Two', 'Taylor Shared']],
+      ]),
+    );
+    expect(stale.has('ashford')).toBe(true);
+    expect(stale.has('andover')).toBe(false);
   });
 
   it('streams town and regional pages strictly in memory without caching to bucket', async () => {
@@ -280,7 +382,7 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     const liveFormatHtml = `<!doctype html><html><body><main>
       <p>Register and Manual Spring 2026</p>
       <h2>ASHFORD. Tolland County.</h2>
-      <p>TOWN OFFICERS. Town Clerk, Sherri Mutch.--Board of Selectmen, 1st, William Falletti, Roger Phillips, Cathryn Silver-Smith.--Planning &amp; Zoning Commission, Jeffrey Silver-Smith, Alex Hastillo, Mark Brault; Alternates, Skip Alternate, Second Alternate.--Zoning Board of Appeals, Alice Parker, Robert Green, Dana White.--Library Board of Directors, Carol Stone, David Reed.--Police Commission, Helen Brooks, Thomas Gray.--Water Pollution Control Authority, Frank Miller, Linda Cole.</p>
+      <p>TOWN OFFICERS. Town Clerk, Jordan Clerk.--Board of Selectmen, 1st, Morgan First, Taylor Select, Casey Silver-Sample.--Planning &amp; Zoning Commission, Avery Silver-Sample, Quinn Planner, Riley Planner; Alternates, Skip Alternate, Second Alternate.--Zoning Board of Appeals, Alice Parker, Robert Green, Dana White.--Library Board of Directors, Carol Stone, David Reed.--Police Commission, Helen Brooks, Thomas Gray.--Water Pollution Control Authority, Frank Miller, Linda Cole.</p>
     </main></body></html>`;
 
     const parsed = parseCtRegisterTownPage(liveFormatHtml, {
@@ -292,14 +394,14 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     expect(summary).toContainEqual([
       'Ashford',
       'First Selectman',
-      'William Falletti',
+      'Morgan First',
       'First Selectman',
     ]);
-    expect(summary).toContainEqual(['Ashford', 'Selectman', 'Roger Phillips', null]);
+    expect(summary).toContainEqual(['Ashford', 'Selectman', 'Taylor Select', null]);
     expect(summary).toContainEqual([
       'Ashford',
       'Planning and Zoning Commission Member',
-      'Alex Hastillo',
+      'Quinn Planner',
       null,
     ]);
     expect(summary).toContainEqual([

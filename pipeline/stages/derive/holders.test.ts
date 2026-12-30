@@ -15,8 +15,10 @@ import {
   comparePageHolderToResult,
   deriveHolders,
   isCertifiedRetained,
+  newestGenerals,
   requiresArkansasLocalRunoff,
   requiresGeorgiaMayNonpartisanRunoff,
+  resultSeatKey,
   seatClaim,
   startedVotes,
 } from './holders.ts';
@@ -5335,6 +5337,109 @@ describe('derived holders', () => {
         since: '2027-01-06',
         term_end: '2029-01-03',
       }),
+    ]);
+  });
+
+  it('derives all winners from multi-contest board results carrying distinct seat keys on the same date', () => {
+    const slug = 'va-spotsylvania-board-of-supervisors';
+    const districts = [
+      ['battlefield', 'Jordan Battlefield'],
+      ['berkeley', 'Morgan Berkeley'],
+      ['chancellor', 'Taylor Chancellor'],
+      ['courtland', 'Casey Courtland'],
+      ['lee-hill', 'Avery Leehill'],
+      ['livingston', 'Quinn Livingston'],
+      ['salem', 'Riley Salem'],
+    ] as const;
+    const results: BResult[] = districts.map(([seat, winner]) =>
+      result(slug, '2023-11-07', {
+        source_key: `${slug}|2023-11-07|general||${seat}`,
+        candidates: [
+          { name: winner, party: null, votes: 1500, winner: true },
+          { name: `${winner} Opponent`, party: null, votes: 900, winner: false },
+        ],
+      }),
+    );
+
+    expect(resultSeatKey(`${slug}|2023-11-07|general||chancellor`)).toBe('chancellor');
+    expect(resultSeatKey(`${slug}|2023-11-07|general|`)).toBeNull();
+    expect(newestGenerals(results)).toHaveLength(7);
+
+    const out = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 7, term_years: 4 })],
+        results,
+      }),
+    );
+    expect(out.officeholders).toHaveLength(7);
+    expect(out.people.map((p) => p.name).sort()).toEqual(districts.map(([, name]) => name).sort());
+
+    // A later special election for one named district replaces only that district's cohort.
+    const specialChancellor = result(slug, '2025-11-04', {
+      source_key: `${slug}|2025-11-04|special||chancellor-short-term`,
+      kind: 'special',
+      candidates: [{ name: 'Skyler Special', party: null, votes: 800, winner: true }],
+    });
+    const afterSpecial = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 7, term_years: 4 })],
+        results: [...results, specialChancellor],
+        contestTerms: new Map([
+          [
+            specialChancellor.source_key,
+            toContestTermRow(specialChancellor.source_key, {
+              kind: 'short',
+              years: 2,
+              start: null,
+              end: '2028-01-01',
+            }),
+          ],
+        ]),
+        termStarts: new Map([[slug, { month: 1, day: 1, nth_weekday: null, year_offset: 1 }]]),
+      }),
+    );
+    const seatedNames = afterSpecial.people.map((p) => p.name).sort();
+    expect(seatedNames).toContain('Skyler Special');
+    expect(seatedNames).toContain('Jordan Battlefield');
+    expect(seatedNames).not.toContain('Taylor Chancellor');
+  });
+
+  it('emits pending elects for every distinct seat contest on an upcoming handover date', () => {
+    const slug = 'mn-sample-city-council';
+    const janStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const results: BResult[] = [
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||ward-1`,
+        candidates: [{ name: 'Jordan Electone', party: null, votes: 400, winner: true }],
+      }),
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||seat-2`,
+        candidates: [{ name: 'Morgan Electtwo', party: null, votes: 410, winner: true }],
+      }),
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||position-3`,
+        candidates: [{ name: 'Taylor Electthree', party: null, votes: 420, winner: true }],
+      }),
+    ];
+    const out = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 5, term_years: 4 })],
+        results,
+        termStarts: new Map([[slug, janStart]]),
+      }),
+    );
+    expect(out.elects.map((e) => e.name).sort()).toEqual([
+      'Jordan Electone',
+      'Morgan Electtwo',
+      'Taylor Electthree',
     ]);
   });
 });

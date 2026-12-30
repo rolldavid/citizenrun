@@ -1,7 +1,12 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './mn.ts';
+import { resolveOffice, resolveOfficeWithSeat } from './mn.ts';
+import { resolveResultContest } from '../contest.ts';
+import { resolveContestMagnitude, tallyToResult } from '../aggregate.ts';
+import { repeatedResults } from '../index.ts';
+import { deriveHolders } from '../../../stages/derive/holders.ts';
+import { office as fixtureOffice } from '../../../bundle/testing/rows.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -904,5 +909,233 @@ describe('MN results contest map', () => {
         parseLocal,
       ),
     ).toBe('mn-acoma-township-board-of-supervisors');
+  });
+
+  it('places council ward/seat/position contests and school subdistrict/seat/position contests onto sole multi-seat boards with distinct seat keys and resolves Clerk - Treasurer', () => {
+    const boardParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        { key: 'census:270901', kind: 'city', name: 'Springfield city', parentKey: null },
+        {
+          key: 'census:270902',
+          kind: 'school_district',
+          name: 'Springfield Public School District',
+          parentKey: null,
+        },
+        { key: 'census:270903', kind: 'township', name: 'Oakwood township', parentKey: null },
+        { key: 'census:270904', kind: 'township', name: 'Birchwood township', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'mn-springfield-city-council',
+          title: 'Springfield city City Council',
+          jurisdictionKey: 'census:270901',
+          districtKey: 'census:270901',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-springfield-school-board',
+          title: 'Springfield Public School District School Board',
+          jurisdictionKey: 'census:270902',
+          districtKey: 'census:270902',
+          officeTypeId: 'school-board',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-oakwood-township-clerk-treasurer',
+          title: 'Oakwood township Clerk-Treasurer',
+          jurisdictionKey: 'census:270903',
+          districtKey: 'census:270903',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-birchwood-township-clerk',
+          title: 'Birchwood township Clerk',
+          jurisdictionKey: 'census:270904',
+          districtKey: 'census:270904',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+
+    // Three seat-labelled contests on one whole-unit council board get distinct seat labels.
+    expect(
+      resolveOfficeWithSeat(
+        row('Council Member Ward 1 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-city-council', seatLabel: 'ward-1' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Council Member Seat 2 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-city-council', seatLabel: 'seat-2' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Council Member Position 3 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-city-council', seatLabel: 'position-3' });
+
+    // School board subdistrict, position, seat, and at-large all place onto the sole board.
+    expect(
+      resolveOfficeWithSeat(
+        row('School Board Member Subdistrict 1 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-school-board', seatLabel: 'district-1' });
+    expect(
+      resolveOfficeWithSeat(
+        row('School Board Member Position 2 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-school-board', seatLabel: 'position-2' });
+    expect(
+      resolveOfficeWithSeat(
+        row('School Board Member Seat 3 (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-school-board', seatLabel: 'seat-3' });
+    expect(
+      resolveOfficeWithSeat(
+        row('School Board Member At Large (Springfield)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toEqual({ officeSlug: 'mn-springfield-school-board', seatLabel: 'at-large' });
+
+    // Clerk - Treasurer resolves cleanly to both joint Clerk-Treasurer and Clerk township offices.
+    expect(
+      resolveOffice(
+        row('Town Clerk - Treasurer (Oakwood Township)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toBe('mn-oakwood-township-clerk-treasurer');
+    expect(
+      resolveOffice(
+        row('Town Clerk - Treasurer (Birchwood Township)', { election_date: '2026-11-03' }),
+        boardParse,
+      ),
+    ).toBe('mn-birchwood-township-clerk');
+
+    // End-to-end: 3 council contests on one board resolve to 3 distinct 5-part result keys,
+    // pass repeatedResults without collision, and seat all 3 distinct winners in deriveHolders.
+    const date = '2026-11-03';
+    const tallies = [
+      {
+        contestName: 'Council Member Ward 1 (Springfield)',
+        districtText: null,
+        jurisdictionText: null,
+        partyText: null,
+        electionLabel: 'General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Jordan Wardone', partyText: null, votes: 420, writeIn: false },
+          { name: 'Alex Runnerup', partyText: null, votes: 310, writeIn: false },
+        ],
+      },
+      {
+        contestName: 'Council Member Seat 2 (Springfield)',
+        districtText: null,
+        jurisdictionText: null,
+        partyText: null,
+        electionLabel: 'General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Morgan Seattwo', partyText: null, votes: 510, writeIn: false },
+          { name: 'Casey Runnerup', partyText: null, votes: 290, writeIn: false },
+        ],
+      },
+      {
+        contestName: 'Council Member Position 3 (Springfield)',
+        districtText: null,
+        jurisdictionText: null,
+        partyText: null,
+        electionLabel: 'General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Taylor Posthree', partyText: null, votes: 480, writeIn: false },
+          { name: 'Quinn Runnerup', partyText: null, votes: 260, writeIn: false },
+        ],
+      },
+    ];
+    const resolved = tallies.map((tally) => {
+      const contest = resolveResultContest(
+        'MN',
+        tally,
+        date,
+        'https://example.test/mn.txt',
+        boardParse,
+      );
+      if (contest === null) throw new Error(`unmapped contest: ${tally.contestName}`);
+      return { tally, contest };
+    });
+    const isRepeated = repeatedResults(date, resolved);
+    expect(resolved.map((r) => isRepeated(r.contest))).toEqual([false, false, false]);
+
+    const resultRows = resolved.map(({ tally, contest }) => {
+      const mag = resolveContestMagnitude({
+        tally,
+        seatsUpNext: 3,
+        officeSeats: 5,
+        seatKey: contest.seatKey,
+      });
+      expect(mag).toBe(1);
+      const built = tallyToResult({
+        tally,
+        officeSlug: contest.officeSlug,
+        officeTypeId: 'city-council',
+        electionDate: date,
+        kind: contest.kind,
+        party: contest.party,
+        seatKey: contest.seatKey,
+        magnitude: mag,
+        officeSeats: 5,
+        electionKey: null,
+        turnoutClass: 'midterm_general',
+        certified: true,
+        sourceUrl: 'https://example.test/mn.txt',
+        checkedAt: '2026-12-01T00:00:00.000Z',
+      });
+      if ('skipped' in built) throw new Error(`unexpected skip: ${built.skipped}`);
+      return built;
+    });
+    expect(resultRows.map((r) => r.source_key)).toEqual([
+      'mn-springfield-city-council|2026-11-03|general||ward-1',
+      'mn-springfield-city-council|2026-11-03|general||seat-2',
+      'mn-springfield-city-council|2026-11-03|general||position-3',
+    ]);
+
+    const derived = deriveHolders({
+      today: '2027-01-15',
+      offices: [fixtureOffice('mn-springfield-city-council', { seats: 5, term_years: 4 })],
+      results: resultRows,
+      resultsCheckedAt: '2026-12-01T00:00:00.000Z',
+      datasetOf: () => 'mn-sos-results',
+      holders: [],
+      people: new Map(),
+      termStarts: new Map([
+        [
+          'mn-springfield-city-council',
+          { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        ],
+      ]),
+    });
+    expect(derived.people.map((p) => p.name).sort()).toEqual([
+      'Jordan Wardone',
+      'Morgan Seattwo',
+      'Taylor Posthree',
+    ]);
   });
 });

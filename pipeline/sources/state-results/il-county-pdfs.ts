@@ -14,6 +14,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import { parseCountyCanvassPdf } from './county-canvass-pdf.ts';
 import type { CountyCanvassParseResult } from './county-canvass-pdf.ts';
+import { cleanCanvassContestTitle } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -190,13 +191,27 @@ export async function parseIlCountyAbstractPdf(
   entry: Pick<IlCountyPdfEntry, 'county' | 'date'>,
 ): Promise<CountyCanvassParseResult> {
   const year = entry.date.slice(0, 4);
-  return parseCountyCanvassPdf(raw, {
+  const parsed = await parseCountyCanvassPdf(raw, {
     sourceId: SOURCE_ID,
     jurisdictionText: entry.county,
     electionLabel: `${year} Consolidated Election`,
     requireExplicitCertification: false,
     skipBallotQuestions: true,
   });
+  const cleanTally = (tally: ContestTally): ContestTally | null => {
+    const cleaned = cleanCanvassContestTitle(tally.contestName);
+    return cleaned === '' ? null : { ...tally, contestName: cleaned };
+  };
+  const contests = parsed.contests.flatMap((record) => {
+    const tally = cleanTally(record.tally);
+    return tally === null ? [] : [{ ...record, tally }];
+  });
+  const tallies = contests.map((record) => record.tally);
+  const withheld = parsed.withheld.flatMap((record) => {
+    const tally = cleanTally(record.tally);
+    return tally === null ? [] : [{ ...record, contestName: tally.contestName, tally }];
+  });
+  return { ...parsed, contests, tallies, withheld };
 }
 
 export const ilCountyPdfResults: StateResultsSource = {

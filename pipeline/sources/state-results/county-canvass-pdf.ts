@@ -5,7 +5,13 @@
 // certification guard, a self-verifying arithmetic gate, city vote-for hold rules, and
 // cross-county district aggregation.
 import { getDocumentProxy } from 'unpdf';
-import { ContestAccumulator, cleanCell, sortTallies } from './read.ts';
+import {
+  ContestAccumulator,
+  cleanCanvassContestTitle,
+  cleanCell,
+  isCanvassTitleNoiseLine,
+  sortTallies,
+} from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 import {
@@ -2078,7 +2084,8 @@ function resolvePrintedTotalRow(panel: OpenSovPanel): readonly (number | null)[]
 }
 
 function evaluateSovPanel(panel: OpenSovPanel): VerifiedSovPanel {
-  const cleanedTitle = cleanCanvassContestTitle(stripVoteForClause(panel.rawTitle));
+  const stripped = stripVoteForClause(panel.rawTitle);
+  const cleanedTitle = cleanCanvassContestTitle(stripped) || stripped;
   const { contestName, partyText } = extractContestPrimaryParty(cleanedTitle);
   const flags = extractContestFlags(panel.rawTitle);
 
@@ -2964,7 +2971,8 @@ function parseContestOverviewDocument(
     open = null;
     if (current.candidates.length === 0 && current.writeInTotal === 0) return;
 
-    let fullTitle = current.rawTitle;
+    let fullTitle = cleanCanvassContestTitle(current.rawTitle) || current.rawTitle;
+    if (isCanvassTitleNoiseLine(fullTitle)) return;
     if (
       current.place !== null &&
       /^(?:Town|Village|City)\s+of\s+/iu.test(current.place) &&
@@ -3315,8 +3323,12 @@ export function parseCountyCanvassLines(
       return;
     }
 
-    const cleanedTitle = cleanCanvassContestTitle(stripVoteForClause(current.rawTitle));
+    const strippedVoteFor = stripVoteForClause(current.rawTitle);
+    const cleanedTitle = cleanCanvassContestTitle(strippedVoteFor) || strippedVoteFor;
     const { contestName, partyText: contestParty } = extractContestPrimaryParty(cleanedTitle);
+    if (contestName === '' || isCanvassTitleNoiseLine(contestName)) {
+      return;
+    }
     const flags = extractContestFlags(current.rawTitle);
 
     if (skipQuestions) {
@@ -3675,11 +3687,17 @@ export function parseCountyCanvassLines(
     if (state.open !== null) {
       closeContest();
     }
+    if (isCanvassTitleNoiseLine(line)) {
+      continue;
+    }
     const inlineVoteFor = parseVoteFor(line);
     if (inlineVoteFor !== null) {
       notePendingMagnitude(inlineVoteFor);
     }
-    pendingHeading.push(line);
+    const cleanedLine = cleanCanvassContestTitle(line);
+    if (cleanedLine !== '') {
+      pendingHeading.push(cleanedLine);
+    }
   }
 
   closeContest();

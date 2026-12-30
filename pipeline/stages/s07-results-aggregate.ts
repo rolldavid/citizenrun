@@ -117,7 +117,11 @@ const NON_VOTE_WRITEIN_TOKEN =
 
 /** Whole-label non-vote tally/status lines (blanks, over/undervotes, spoiled/void, totals, no-candidate notices). */
 const NON_VOTE_OTHER_LABEL =
-  /^[\W_]*(?:(?:over|under)[ -]?votes?|blanks?(?: votes?| ballots?)?|none of (?:the|these) (?:above|candidates)|no (?:vote|preference|nomination|candidate)s?(?: filed)?|no (?:other )?(?:valid )?(?:petitions?|candidates?|filings?)(?: filed)?|(?:not )?(?:in)?valid ?\d?|not qualified ?\d*|not assigned|uncommitted|withdrawn|disqualified|(?:unknown )?candidate|unresolved|spoiled|void|(?:machine\/)?polling place total|total(?:s| votes?(?: cast)?)?|same day registration(?: \(sdr\))?)[\W_]*$/iu;
+  /^[\W_]*(?:(?:over|under)[ -]?votes?(?: counts?)?|blanks?(?: votes?| ballots?)?|none of (?:the|these) (?:above|candidates)|no (?:vote|preference|nomination|nominee|candidate)s?(?: (?:made|filed|nominated|has filed|have filed))?|no one filed|no (?:other )?(?:valid )?(?:petitions?|candidates?|filings?)(?: filed)?|vacant|(?:not )?(?:in)?valid ?\d?|not qualified ?\d*|not assigned|uncommitted|withdrawn|disqualified|(?:unknown )?candidate|unresolved|spoiled|void|(?:machine\/)?polling place total|total(?:s| votes?(?: cast)?)?|same day registration(?: \(sdr\))?)[\W_]*$/iu;
+
+/** Leading or trailing bracketed party tag on a marker line (e.g. `(NON) NO CANDIDATE FILED`). */
+const LEADING_PARTY_TAG = /^(?:\([A-Za-z]{1,6}\)|\[[A-Za-z]{1,6}\])\s+/u;
+const TRAILING_PARTY_TAG = /\s+(?:\([A-Za-z]{1,6}\)|\[[A-Za-z]{1,6}\])$/u;
 
 /** Whole-label scattering/miscellaneous/other aggregate buckets. */
 const AGGREGATE_OTHER_VOTE_LABEL =
@@ -172,22 +176,31 @@ export function medslKind(stage: string, special: boolean): ElectionKind | null 
 /** How a candidate name is treated: a candidate, a non-vote marker, or an aggregate write-in total. */
 export function nameRole(name: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
   const normalized = name.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  const unprefixed = normalized
+    .replace(LEADING_PARTY_TAG, '')
+    .replace(TRAILING_PARTY_TAG, '')
+    .trim();
   const upper = normalized.toUpperCase();
+  const unprefixedUpper = unprefixed.toUpperCase();
   // A row with no name (Utah's 2024 file writes some) names nobody, so its votes are no one's.
-  if (upper === '' || NON_CANDIDATE_NAMES.has(upper)) {
+  if (upper === '' || NON_CANDIDATE_NAMES.has(upper) || NON_CANDIDATE_NAMES.has(unprefixedUpper)) {
     return 'non_vote';
   }
-  if (AGGREGATE_WRITEIN_NAMES.has(upper)) {
+  if (AGGREGATE_WRITEIN_NAMES.has(upper) || AGGREGATE_WRITEIN_NAMES.has(unprefixedUpper)) {
     return 'aggregate_writein';
   }
-  if (WRITEIN_VOTE_LABEL.test(normalized)) {
-    return NON_VOTE_WRITEIN_TOKEN.test(normalized) ? 'non_vote' : 'aggregate_writein';
-  }
-  if (NON_VOTE_OTHER_LABEL.test(normalized)) {
-    return 'non_vote';
-  }
-  if (AGGREGATE_OTHER_VOTE_LABEL.test(normalized)) {
-    return 'aggregate_writein';
+  for (const candidate of unprefixed !== normalized && unprefixed !== ''
+    ? [normalized, unprefixed]
+    : [normalized]) {
+    if (WRITEIN_VOTE_LABEL.test(candidate)) {
+      return NON_VOTE_WRITEIN_TOKEN.test(candidate) ? 'non_vote' : 'aggregate_writein';
+    }
+    if (NON_VOTE_OTHER_LABEL.test(candidate)) {
+      return 'non_vote';
+    }
+    if (AGGREGATE_OTHER_VOTE_LABEL.test(candidate)) {
+      return 'aggregate_writein';
+    }
   }
   return 'candidate';
 }
