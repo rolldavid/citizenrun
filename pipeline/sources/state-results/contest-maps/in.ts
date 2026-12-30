@@ -246,7 +246,7 @@ function inTownship(
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const norm = normaliseOfficeText(raw)
-    .replace(/(?: civil)? township$/u, '')
+    .replace(/(?: civil)? (?:township|twp\.?)$/u, '')
     .trim();
   if (norm === '') return null;
   const compact = norm.replace(/\s+/gu, '');
@@ -845,23 +845,30 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'township-office',
     test: rx(
-      String.raw`(?:(?<countyLead>[a-z .'-]+?) county )?(?:(?<twp>[a-z .'-]+?) (?:(?:township|twp\.?|town) )?(?<role>trustee|(?:advisory )?board|assessor|constable)(?: members?)?|township (?<role2>trustee|(?:advisory )?board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) (?:township|twp\.?))?|(?<role3>constable) of(?: the)?(?: marion(?: county)?)? small claims(?: court)? (?<twp3>[a-z .'-]+?) (?:township|twp\.?))(?: (?<county>[a-z .'-]+?) county)?`,
+      String.raw`(?:(?<countyLead>[a-z .'-]+?) county )?(?:(?<twp>[a-z .'-]+?) (?:township|twp\.?|town) (?<role>trustee|advisory board|board|assessor|constable)(?: members?)?|(?:township|twp\.?) (?<role2>trustee|advisory board|board|assessor|constable)(?: members?)?(?: (?:of )?(?<twp2>[a-z .'-]+?) (?:township|twp\.?))?|(?<role3>constable) of(?: the)?(?: marion(?: county)?)? small claims(?: court)? (?<twp3>[a-z .'-]+?) (?:township|twp\.?)|(?<twpBare>[a-z .'-]+?) (?<roleBare>advisory board|trustee))(?: (?<county>[a-z .'-]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
-      const rawTwp = (m.groups?.['twp'] || m.groups?.['twp2'] || m.groups?.['twp3'] || '').trim();
-      if (/\b(?:school|city|county)\b/iu.test(rawTwp)) return null;
+      const bareTwp = m.groups?.['twpBare'] ?? '';
+      if (
+        bareTwp !== '' &&
+        /\b(?:township|twp|school|library|town|city|county|fire|park|hospital|cemetery|board|council|district|sanitary|conservancy|utility)\b/iu.test(
+          bareTwp,
+        )
+      ) {
+        return null;
+      }
       const twp = inTownship(
-        rawTwp,
+        m.groups?.['twp'] || bareTwp || m.groups?.['twp2'] || m.groups?.['twp3'] || '',
         m.groups?.['county'] || m.groups?.['countyLead'] || '',
         row,
         parse,
       );
-      const rawRole = (
+      const rawRole =
         m.groups?.['role'] ||
+        m.groups?.['roleBare'] ||
         m.groups?.['role2'] ||
         m.groups?.['role3'] ||
-        ''
-      ).trim();
+        '';
       const role = rawRole === 'advisory board' ? 'board' : rawRole;
       if (twp === null || role === '') return null;
       const type = role === 'board' ? 'township-board' : 'township-officer';

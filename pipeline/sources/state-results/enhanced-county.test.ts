@@ -1355,4 +1355,91 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('uses a matching calendar primary before falling back to title-based unexpired special classification', () => {
+    const primaryDate = '2026-05-05';
+    const ohUnit = {
+      key: 'census:39035',
+      name: 'Cuyahoga County',
+      kind: 'county' as const,
+      folded: 'cuyahoga county',
+      active: true,
+      countyGeoids: ['39035'],
+    };
+    const cityUnit = {
+      key: 'census:3916000',
+      name: 'Cleveland city',
+      kind: 'city' as const,
+      folded: 'cleveland city',
+      active: true,
+      countyGeoids: ['39035'],
+    };
+    const ohParse: ParseContext = {
+      state: 'OH',
+      today: '2026-12-23',
+      checkedAt: '2026-12-23T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:OH', name: 'Ohio', kind: 'state', parentKey: null },
+        { key: ohUnit.key, name: ohUnit.name, kind: 'county', parentKey: null },
+        { key: cityUnit.key, name: cityUnit.name, kind: 'city', parentKey: null },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'oh-cleveland-mayor',
+          title: 'Mayor, Cleveland city',
+          officeTypeId: 'mayor',
+          jurisdictionKey: cityUnit.key,
+          districtKey: 'tiger:place:3916000',
+          placeholder: false,
+          seats: 1,
+        },
+      ],
+      elections: [
+        {
+          key: 'oh-cleveland-mayor|2026-05-05|primary|democratic',
+          officeSlug: 'oh-cleveland-mayor',
+          kind: 'primary',
+          party: 'democratic',
+          date: primaryDate,
+        },
+        {
+          key: 'oh-cleveland-mayor|2026-05-05|primary|republican',
+          officeSlug: 'oh-cleveland-mayor',
+          kind: 'primary',
+          party: 'republican',
+          date: primaryDate,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const ohInv: InventoryResolveContext = {
+      units: [ohUnit, cityUnit],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'Mayor of Cleveland (Unexpired Term)',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: 'Democratic',
+          electionLabel: '2026 Primary Election',
+        },
+        primaryDate,
+        'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/PE2026/data',
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toEqual({
+      officeSlug: 'oh-cleveland-mayor',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: 'oh-cleveland-mayor|2026-05-05|primary|democratic',
+    });
+  });
 });

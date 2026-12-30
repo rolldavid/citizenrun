@@ -255,6 +255,11 @@ function classMetadata(kind: string): {
   }
 }
 
+/** First Monday of January of the current even-year municipal term cycle. */
+export function paCycleStart(day: string): string {
+  return firstMonday(paTurnoverYear(day));
+}
+
 // A nightly workbook has independent last-edit dates for staggered seats.
 // Evaluate each row by its own running term and own edit day rather than a
 // single global cycle, without blanking the first week of January. When only
