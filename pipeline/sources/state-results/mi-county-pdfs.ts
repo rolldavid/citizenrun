@@ -68,7 +68,19 @@ export type MiCountyElectionFile = {
   readonly url: string;
   readonly format: MiCountyFileFormat;
   readonly verified: boolean;
+  /** True when the file is an election-night/unofficial print requiring a second certified proof. */
+  readonly electionNightPrint?: boolean | undefined;
+  /** True when winners from this file must wait for corroboration from a second official source. */
+  readonly requiresSecondProof?: boolean | undefined;
+  /** True when the county document host refused automated requests (403/WAF). */
+  readonly refused?: boolean | undefined;
   readonly note?: string | undefined;
+};
+
+export type MiSupplementalCountyResultFile = MiCountyElectionFile & {
+  readonly countyFips: string;
+  readonly county: string;
+  readonly year: MiGeneralYear;
 };
 
 export type MiCountyPdfCatalogEntry = {
@@ -155,6 +167,12 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'dominion_sov',
         verified: true,
       },
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://alconacountymi.com/wp-content/uploads/2022/11/General-2022-Spreadsheet.pdf',
+        format: 'dominion_sov',
+        verified: false,
+      },
     },
   },
   {
@@ -224,6 +242,13 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'dominion_summary',
         verified: true,
       },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.antrimcountymi.gov/SOVC%20Official%20Election%20Results.pdf',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2024 paper is a statement of votes of 191 pages, text',
+      },
     },
   },
   {
@@ -233,7 +258,26 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.arenaccountymi.gov/docs/Clerk/Election',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.arenaccountymi.gov/docs/Clerk/Election%20Results/2022/Official%20Nov%208,%202022%20ElectionSummaryReportRPT.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.arenaccountymi.gov/docs/Clerk/Election%20Results/2024/Official%202024%20Nov%20Gen%20Elec%20Summary%20Report.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.arenaccountymi.gov/Docs/Clerk/ELECTION%20RESULTS/2026/Nov%2026%20Official%20ElectionSummaryReportRPT.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26013',
@@ -242,7 +286,26 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.baragacounty.org/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://keweenawbay.org/wp-content/uploads/General-Election-11.08.2022-Summary-Report.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://keweenawbay.org/wp-content/uploads/OFFICIAL-General-Election-11.05.2024-Election-Summary-Report.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://keweenawbay.org/wp-content/uploads/OFFICIAL-General-Election-11.03.2026-Election-Summary-Report.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26015',
@@ -251,7 +314,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.barrycounty.org/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.barrycounty.org/Departments%20&%20Officials/Officials/County%20Clerk/ElectionResults/ElectionSummaryReportRPT11152022.pdf',
+        format: 'dominion_summary',
+        verified: false,
+        note: '2024 is a scan of 51 pages; the 2022 link of the page gives 404',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.barrycounty.org/Departments%20&%20Officials/Officials/County%20Clerk/Elections/Election%20Results/2024/ESR%20OFFICIAL%20RESULTS.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2024 is a scan of 51 pages; the 2022 link of the page gives 404',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.barrycounty.org/Departments%20&%20Officials/Officials/County%20Clerk/Elections/11.12.26%20ElectionSummaryReportRPT%20Final.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2024 is a scan of 51 pages; the 2022 link of the page gives 404',
+      },
+    },
   },
   {
     countyFips: '26017',
@@ -260,7 +345,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.baycountymi.gov/departments/clerk/elections/election_results.php',
     format: 'ess_electionware',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/November%203,%202026%20Official%20Summary%20Results.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: 'older years lie on the same document host that refuses: closed',
+      },
+    },
   },
   {
     countyFips: '26019',
@@ -269,7 +362,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.benzieco.gov/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.benzieco.gov/Benzie%2011.5.2024%20Results.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.benzieco.gov/11.3.2026%20Prec%20Results.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26025',
@@ -294,7 +400,16 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.charlevoixcounty.org/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://charlevoixcountymi.documents-on-demand.com/document/6a044947-a82a-460f-9edf-80c885bd1d2a/Statement%20Of%20Votes%20Cast%20Nov%2026.PDF',
+        format: 'dominion_sov',
+        verified: false,
+        refused: true,
+        note: 'document host refuses (403): closed, link only',
+      },
+    },
   },
   {
     countyFips: '26031',
@@ -311,6 +426,18 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         verified: false,
         note: 'Host robots.txt disallows /*.pdf.',
       },
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.cheboygancounty.net/wp-content/uploads/2022/11/11-08-2022-General-Election-Official-Results.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.cheboygancounty.net/wp-content/uploads/2026/11/11-3-2026-Official-November-General-Results.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
     },
   },
   {
@@ -320,7 +447,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.chippewacountymi.gov/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.chippewacountymi.gov/api/media/file/e149d8_0f0b49d94c8c49d6ad7a1f0713e98ee6.pdf',
+        format: 'dominion_sov',
+        verified: false,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.chippewacountymi.gov/api/media/file/Official%20Election%20Sumary%20Report%202026.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26037',
@@ -329,7 +469,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.clinton-county.org/1165/Precinct-Delegates',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.clinton-county.org/DocumentCenter/View/9150/November-5-2024-Official-Results',
+        format: 'dominion_sov',
+        verified: true,
+        note: 'November 2026 not on the archive page yet (only May and August). Township contests carry no township name in the title; the precinct lines have it',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.clinton-county.org/Archive.aspx?ADID=15686',
+        format: 'county_pdf',
+        verified: false,
+        note: 'November 2026 not on the archive page yet (only May and August). Township contests carry no township name in the title; the precinct lines have it',
+      },
+    },
   },
   {
     countyFips: '26039',
@@ -338,7 +493,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://crawfordco.org/',
     format: 'county_pdf',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://crawfordco.org/wp-content/uploads/2026/11/Official-total-results-with-Bear-Lake-11.3.2026.docx',
+        format: 'county_pdf',
+        verified: true,
+        note: 'Word file',
+      },
+    },
   },
   {
     countyFips: '26043',
@@ -347,7 +510,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.dickinsoncountymi.gov/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.dickinsoncountymi.gov/Documents%20Center/Election%20Info/nov%202022%20stment%20of%20votes.pdf',
+        format: 'dominion_sov',
+        verified: false,
+        note: 'scans; the 2026 file is a precinct table of state contests, no school contest seen in 10 pages',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.dickinsoncountymi.gov/Documents%20Center/Election%20Info/11-2024%20Election%2097-190.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'scans; the 2026 file is a precinct table of state contests, no school contest seen in 10 pages',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.dickinsoncountymi.gov/Documents%20Center/Election%20Info/2026/Official%20November%202026%20results.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'scans; the 2026 file is a precinct table of state contests, no school contest seen in 10 pages',
+      },
+    },
   },
   {
     countyFips: '26051',
@@ -373,6 +558,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         verified: false,
         note: 'Host robots.txt redirects to a Disallow: / policy for wildcard crawlers.',
       },
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.gogebic.gov/document_center/Clerk/Elections/SCV%2011.8.22%20Official%20Results.pdf',
+        format: 'dominion_sov',
+        verified: false,
+        note: 'one address (StatementOfVotesCastRPT.pdf) has served November 2025 and November 2026: store the file with its date',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.gogebic.gov/document_center/Clerk/Official%20Statement%20of%20Votes%20Cast%20with%20Certification%2011.5.2024.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'one address (StatementOfVotesCastRPT.pdf) has served November 2025 and November 2026: store the file with its date',
+      },
     },
   },
   {
@@ -389,6 +588,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'hart_cumulative',
         verified: true,
       },
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.hillsdalecounty.gov/images/elections/resultuploads/archive/2022NovGen/Official_Cumulative_Results_Nov_2022.pdf',
+        format: 'hart_cumulative',
+        verified: true,
+        note: 'Township contests carry no township name in this layout: the precinct report has it',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.hillsdalecounty.gov/images/elections/resultuploads/Official_Cumulative_Results-11-13-2024_01-51-58_PM.pdf',
+        format: 'hart_cumulative',
+        verified: true,
+        note: 'Township contests carry no township name in this layout: the precinct report has it',
+      },
     },
   },
   {
@@ -398,7 +611,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.houghtoncounty.net/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://houghtoncounty.net/docs/11.8.22%20ELEC%20SUM%20RESULTS.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.houghtoncounty.net/docs/11.5.24%20ELEC%20SUM%20RESULTS.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26063',
@@ -432,6 +658,13 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'scan',
         verified: true,
         note: 'Image-only canvass scan requiring OCR.',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://ironmi.com/wp-content/uploads/2024/11/ElectionSummaryReportRPT-3.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: 'main holds the scanned statement of 2026; the summary beside it (this address) has text and the word OFFICIAL',
       },
     },
   },
@@ -470,7 +703,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.kalkaskacounty.net/',
     format: 'county_pdf',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.kalkaskacounty.net/Kalkaska%20County%20Board%20of%20Canvassers%20Final%20Determination%2011-5-24%20General%20Election.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'sentence layout: "That NAME received the number of votes, N for the office of ...", scan, read well',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.kalkaskacounty.net/2026%20Certification%20of%20Votes%20Cast%2011-3-2026.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'sentence layout: "That NAME received the number of votes, N for the office of ...", scan, read well',
+      },
+    },
   },
   {
     countyFips: '26083',
@@ -479,7 +727,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.keweenawcountyonline.org/',
     format: 'scan',
     accessStatus: 'scan_ocr_needed',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://keweenawcountyonline.org/docs/Election_Summary_November_5_2024.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2026 is a scan of 7 pages, read well',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://keweenawcountyonline.org/docs/Election_Summary_November_3_2026.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2026 is a scan of 7 pages, read well',
+      },
+    },
   },
   {
     countyFips: '26087',
@@ -489,7 +752,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
       'https://www.lapeercountymi.gov/departments/clerk/election___voter_information/election_results.php',
     format: 'scan',
     accessStatus: 'scan_ocr_needed',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.lapeercountymi.gov/Official%20November%20%208,%2020022%20ElectionSummaryReportRPT.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2026 is a scan of 390 pages, 2024 a scan of 44 pages, both official',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.lapeercountymi.gov/Official%20Election%20Results%2011.05.24.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2026 is a scan of 390 pages, 2024 a scan of 44 pages, both official',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.lapeercountymi.gov/nov%203.%202026.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2026 is a scan of 390 pages, 2024 a scan of 44 pages, both official',
+      },
+    },
   },
   {
     countyFips: '26091',
@@ -498,7 +783,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.electionlenawee.com/past-election-results/2026/',
     format: 'dominion_summary',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.electionlenawee.com/past-election-results/2022/',
+        format: 'county_pdf',
+        verified: false,
+        note: '2024: last pair on the page of that year (the pairs above it are February, May and August); partial canvasses and write-ins for 2026 are separate files',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.electionlenawee.com/app/download/14952225230/OFFICIAL_ElectionSummaryReportRPT+%281%29.pdf?t=1741893684',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2024: last pair on the page of that year (the pairs above it are February, May and August); partial canvasses and write-ins for 2026 are separate files',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.electionlenawee.com/app/download/15000445130/OFFICIAL_ElectionSummaryReportRPT.pdf?t=1796330627',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2024: last pair on the page of that year (the pairs above it are February, May and August); partial canvasses and write-ins for 2026 are separate files',
+      },
+    },
   },
   {
     countyFips: '26093',
@@ -533,6 +840,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         verified: true,
         note: 'Image-only canvass scan requiring OCR.',
       },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.mackinaccounty.net/wp-content/media/Election-Summary-Report-General-Election.pdf',
+        format: 'scan',
+        verified: false,
+        electionNightPrint: true,
+        requiresSecondProof: true,
+        note: '2024 file is a scan of an election-night print (5 November 2024, 23:01): not official',
+      },
     },
   },
   {
@@ -542,7 +858,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.manisteecountymi.gov/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.manisteecountymi.gov/DocumentCenter/View/2900',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2024 paper has 4,706 pages and 30 MB: use the summary if the county adds one',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.manisteecountymi.gov/DocumentCenter/View/3107',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2024 paper has 4,706 pages and 30 MB: use the summary if the county adds one',
+      },
+    },
   },
   {
     countyFips: '26105',
@@ -560,7 +891,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.mecostacounty.org/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.mecostacounty.org/clerk/Vote%20Results/Nov%202022%20Statement%20of%20Votes%20Cast.pdf',
+        format: 'dominion_sov',
+        verified: false,
+        note: 'scans of 93 and 164 pages',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.mecostacounty.org/clerk/Vote%20Results/Nov%202024%20Statement%20of%20Votes%20Cast%20Official.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'scans of 93 and 164 pages',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.mecostacounty.org/Nov%2026%20Official%20Statement%20of%20Votes.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'scans of 93 and 164 pages',
+      },
+    },
   },
   {
     countyFips: '26109',
@@ -576,6 +929,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'dominion_sov',
         verified: true,
       },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.menomineecountymi.gov/i/f/files/Clerk/electionsummaryreport_11_5_2024.pdf',
+        format: 'dominion_summary',
+        verified: false,
+        electionNightPrint: true,
+        requiresSecondProof: true,
+        note: '2024 file was printed on election night (6 November 2024, 0:21): not official. 2026: star marks the elected, and the paper names a tie-break',
+      },
     },
   },
   {
@@ -585,7 +947,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.missaukee.org/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.missaukee.org/StatementOfVotesCastRPT.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.missaukee.org/Final%20Statement%20of%20Votes%20Cast.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26117',
@@ -594,7 +969,24 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.montcalm.us/955/August-4-2026-Election-Results',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.montcalm.us/DocumentCenter/View/4987',
+        format: 'dominion_sov',
+        verified: false,
+        electionNightPrint: true,
+        requiresSecondProof: true,
+        note: '2024 file is marked unofficial (printed 6 November 2024): take View/4988 or the canvass report from the same page. Township contests carry no township name in this layout',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.montcalm.us/DocumentCenter/View/6395',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2024 file is marked unofficial (printed 6 November 2024): take View/4988 or the canvass report from the same page. Township contests carry no township name in this layout',
+      },
+    },
   },
   {
     countyFips: '26119',
@@ -612,7 +1004,26 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://co.muskegon.mi.us/523/Election-Results-Archive',
     format: 'dominion_summary',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.co.muskegon.mi.us/DocumentCenter/View/14594/2022-11-08-Cumulative-Results',
+        format: 'hart_cumulative',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://co.muskegon.mi.us/DocumentCenter/View/18513/2024-11-05_Cumulative_Results',
+        format: 'hart_cumulative',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://co.muskegon.mi.us/DocumentCenter/View/22403/2026-11-03_Cumulative_Results',
+        format: 'hart_cumulative',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26127',
@@ -628,6 +1039,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'dominion_sov',
         verified: true,
       },
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://oceana.mi.us/wp-content/uploads/2026/12/Results-per-Precinct.pdf',
+        format: 'dominion_sov',
+        verified: false,
+        note: '2024 "official summary" holds county contests only, no school or township',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://oceana.mi.us/wp-content/uploads/2026/12/Official-Oceana-Summary-of-Votes-Cast-Report.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2024 "official summary" holds county contests only, no school or township',
+      },
     },
   },
   {
@@ -637,7 +1062,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.ogemawcountymi.gov/',
     format: 'scan',
     accessStatus: 'scan_ocr_needed',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.ocmi.us/wp-content/uploads/November-8-2022-Election-Results.pdf',
+        format: 'scan',
+        verified: false,
+        note: 'own table of school contests, official; 2026 only in a Google Drive folder',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.ocmi.us/wp-content/uploads/School_Election_Results_110524.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'own table of school contests, official; 2026 only in a Google Drive folder',
+      },
+    },
   },
   {
     countyFips: '26131',
@@ -732,7 +1172,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://stclaircountyclerk.org/Page/Elections_2026_Election_Information',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://stclaircountyclerk.org/Public/File/november_2024_statement_of_votes_summary_pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: 'Is an Enhanced Voting county (tenant st.-clair-county-mi): main lists it among the counties without a results site. 2024 paper printed 6 November 2024 and holds no school contest; small precincts are masked',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://stclaircountyclerk.org/Public/File/statementofvotescastrpt_local_seats_and_proposals_pdf',
+        format: 'scan',
+        verified: true,
+        note: 'Is an Enhanced Voting county (tenant st.-clair-county-mi): main lists it among the counties without a results site. 2024 paper printed 6 November 2024 and holds no school contest; small precincts are masked',
+      },
+    },
   },
   {
     countyFips: '26151',
@@ -741,7 +1196,22 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.sanilaccounty.net/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.sanilaccounty.gov/Documents/Departments/County%20Clerk/Election%20Information/Elections%20Results/2024/StatementOfVotesCast-%20Nov52024.pdf',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2026: written canvass, "The whole number of votes given for the office of ...", text of fair quality',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.sanilaccounty.gov/OFFICIAL%20CANVASS%20OF%20VOTES%20CAST%20-%20COUNTY001.pdf',
+        format: 'dominion_sov',
+        verified: true,
+        note: '2026: written canvass, "The whole number of votes given for the office of ...", text of fair quality',
+      },
+    },
   },
   {
     countyFips: '26153',
@@ -750,7 +1220,29 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     clerkUrl: 'https://www.schoolcraftcounty.net/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: "https://www.schoolcraftcounty.net/media/usercontent/Nov%20'22%20Statement%20of%20Votes.pdf",
+        format: 'dominion_sov',
+        verified: false,
+        note: '2026 is a scan of 29 pages',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.schoolcraftcounty.net/media/usercontent/OFFICIAL%20ElectionSummaryReportRPT.pdf',
+        format: 'dominion_summary',
+        verified: true,
+        note: '2026 is a scan of 29 pages',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.schoolcraftcounty.net/media/usercontent/OFFICIAL%20Statement%20of%20Votes.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2026 is a scan of 29 pages',
+      },
+    },
   },
   {
     countyFips: '26157',
@@ -766,6 +1258,13 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'scan',
         verified: true,
         note: 'Image-only canvass scan requiring OCR.',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.tuscolacounty.org/elections/2024/11/2024-11%20Summary%20Report%20-%20Official.pdf',
+        format: 'scan',
+        verified: true,
+        note: '2024 is a scan of 41 pages, official',
       },
     },
   },
@@ -783,6 +1282,20 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'county_pdf',
         verified: true,
         note: 'Washtenaw public ElectionStats v1 archive for November 2022 general contests.',
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://electionresults.ewashtenaw.org/electionreporting/nov2024/index.jsp',
+        format: 'county_pdf',
+        verified: false,
+        note: 'web pages, one per election, marked official',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://electionresults.ewashtenaw.org/electionreporting/nov2026/index.jsp',
+        format: 'county_pdf',
+        verified: false,
+        note: 'web pages, one per election, marked official',
       },
     },
   },
@@ -803,6 +1316,165 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     },
   },
 ]);
+
+/**
+ * Supplemental official county result PDFs for Michigan counties that also publish a live
+ * Enhanced Voting, Clarity, or ElectionStats portal (second-proof official copies), plus
+ * alternate text summaries where the primary catalog entry is an image scan.
+ */
+export const MI_SUPPLEMENTAL_COUNTY_RESULT_FILES: readonly MiSupplementalCountyResultFile[] =
+  Object.freeze([
+    {
+      countyFips: '26035',
+      county: 'Clare County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://www.clareclerkrod.com/November%205,%202024%20Summary%20Report%20Official.pdf',
+      format: 'dominion_summary',
+      verified: false,
+      note: 'official second paper beside Enhanced Voting',
+    },
+    {
+      countyFips: '26035',
+      county: 'Clare County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://www.clareclerkrod.com/November%203,%202026%20Summary%20Report.pdf',
+      format: 'scan',
+      verified: false,
+      note: 'official second paper beside Enhanced Voting',
+    },
+    {
+      countyFips: '26047',
+      county: 'Emmet County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://www.emmetcounty.org/Documents/Government/Election%20Info/New%20Election%20Info%202024/Nov24-official-summary.pdf',
+      format: 'dominion_summary',
+      verified: true,
+      note: 'official second paper beside Clarity; 2026 only in a Google Drive folder',
+    },
+    {
+      countyFips: '26065',
+      county: 'Ingham County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://clerk.ingham.org/Department/County%20Clerk/Elections/Election%20Results/OFFICIALInghamNovember2026StatementOfVotesCastRPT.pdf',
+      format: 'dominion_sov',
+      verified: false,
+      note: 'official second paper beside Enhanced Voting; write-ins certified in a separate file',
+    },
+    {
+      countyFips: '26071',
+      county: 'Iron County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://ironmi.com/wp-content/uploads/2026/11/ElectionSummaryReportRPT-1.pdf',
+      format: 'dominion_summary',
+      verified: true,
+      note: 'Official text Election Summary Report beside the scanned statement of votes.',
+    },
+    {
+      countyFips: '26089',
+      county: 'Leelanau County',
+      year: '2022',
+      electionDate: '2022-11-08',
+      url: 'https://www.leelanau.gov/Documents/Department/Clerk/Election%20Results/november_2022_official_general_election_results.pdf',
+      format: 'dominion_sov',
+      verified: false,
+      note: 'official second paper beside Enhanced Voting; certified canvass 2024 as well',
+    },
+    {
+      countyFips: '26089',
+      county: 'Leelanau County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://www.leelanau.gov/Documents/Department/Clerk/Election%20Results/leelanau_county_official_statement_of_votes_cast_report_general_election_11_5.pdf',
+      format: 'dominion_sov',
+      verified: true,
+      note: 'official second paper beside Enhanced Voting; certified canvass 2024 as well',
+    },
+    {
+      countyFips: '26103',
+      county: 'Marquette County',
+      year: '2022',
+      electionDate: '2022-11-08',
+      url: 'https://www.co.marquette.mi.us/ElectionInfo/2022/November/Results/ElectionSummaryReport.pdf',
+      format: 'scan',
+      verified: false,
+      note: 'official summaries of 2022 (scan), 2024 and 2026 on the county site: newer than the archive page',
+    },
+    {
+      countyFips: '26103',
+      county: 'Marquette County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://www.co.marquette.mi.us/ElectionInfo/2024/November/ElectionSummaryReportNov2024.pdf',
+      format: 'dominion_summary',
+      verified: true,
+      note: 'official summaries of 2022 (scan), 2024 and 2026 on the county site: newer than the archive page',
+    },
+    {
+      countyFips: '26103',
+      county: 'Marquette County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://www.co.marquette.mi.us/ElectionInfo/2026/Nov2026/ElectionSummaryReportRPT.pdf',
+      format: 'dominion_summary',
+      verified: true,
+      note: 'official summaries of 2022 (scan), 2024 and 2026 on the county site: newer than the archive page',
+    },
+    {
+      countyFips: '26133',
+      county: 'Osceola County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://www.osceola-county.org/Official%20StatementOfVotesCastRPT.pdf',
+      format: 'dominion_sov',
+      verified: true,
+      note: 'official second paper beside Enhanced Voting',
+    },
+    {
+      countyFips: '26145',
+      county: 'Saginaw County',
+      year: '2022',
+      electionDate: '2022-11-08',
+      url: 'https://www.saginawcountymi.gov/media/h5ilhasw/november-2022-contest-overview-data-report-3.pdf',
+      format: 'dominion_sov',
+      verified: false,
+      note: 'contest overview from the vendor, no word official on the link',
+    },
+    {
+      countyFips: '26145',
+      county: 'Saginaw County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://www.saginawcountymi.gov/media/cy2hwb20/november-2024-summary-results.pdf',
+      format: 'dominion_summary',
+      verified: false,
+      note: 'contest overview from the vendor, no word official on the link',
+    },
+    {
+      countyFips: '26155',
+      county: 'Shiawassee County',
+      year: '2024',
+      electionDate: '2024-11-05',
+      url: 'https://shiawassee.net/wp-content/uploads/2024/12/Statement-of-Votes-County-General-Election-Nov-2024-Shiawassee-County.pdf',
+      format: 'dominion_sov',
+      verified: false,
+      note: 'official second paper beside Enhanced Voting',
+    },
+    {
+      countyFips: '26155',
+      county: 'Shiawassee County',
+      year: '2026',
+      electionDate: '2026-11-03',
+      url: 'https://shiawassee.net/wp-content/uploads/2026/11/SOVC-Complete-General-Election-11-3-2026.pdf',
+      format: 'dominion_sov',
+      verified: true,
+      note: 'official second paper beside Enhanced Voting',
+    },
+  ]);
 
 export type MiOddYearMunicipalPdfEntry = {
   readonly place: string;
@@ -881,7 +1553,14 @@ export function verifiedMiCountyFiles(year?: MiGeneralYear): readonly {
     for (const y of ['2022', '2024', '2026'] as const) {
       if (year !== undefined && y !== year) continue;
       const file = entry.files[y];
-      if (file !== undefined && file.verified && file.format !== 'scan') {
+      if (
+        file !== undefined &&
+        file.verified &&
+        file.format !== 'scan' &&
+        file.electionNightPrint !== true &&
+        file.requiresSecondProof !== true &&
+        file.refused !== true
+      ) {
         out.push({ entry, year: y, file });
       }
     }

@@ -20,6 +20,7 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
   ],
   'https://unioncountyvotes.com/elected-officials/': [
     'nj-union-democratic-committee',
+    'nj-union-local-directory',
     'nj-union-republican-committee',
   ],
   'https://www.atlanticcountyclerk.org/atlantic-county-committee-list/': [

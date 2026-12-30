@@ -125,19 +125,72 @@ function mchenry(html: string) {
   return entries;
 }
 
+const ND_NON_BOARD_ROLE_RE =
+  /^(?:assessor|road\s+overseer|fire\s+director|weed\s+(?:control|officer|inspector)|zoning(?:\s+administrator)?|constable)$/iu;
+
+const ND_MERGED_CLERK_TREASURER_RE = /^clerk\s*[/&-]\s*treasurer$|^clerk\s+treasurer$/iu;
+
+/**
+ * Normalizes a North Dakota township officer title:
+ * - Fixes common spelling errors (e.g. `Chariman` -> `Chairman`, `Supervisior` -> `Supervisor`).
+ * - Strips co-listed non-board duties (e.g. `Chairman / Road Overseer` -> `Chairman`,
+ *   `Supervisor / Fire Director` -> `Supervisor`) and ignores pure non-board titles.
+ * - Never splits merged `Clerk/Treasurer` (NDCC 58-05-02).
+ */
+export function normalizeNdTownshipTitle(
+  rawTitle: string,
+): 'Chairman' | 'Supervisor' | 'Clerk' | 'Treasurer' | null {
+  const cleaned = words(rawTitle);
+  if (cleaned === '') return null;
+  if (ND_MERGED_CLERK_TREASURER_RE.test(cleaned)) return null;
+
+  const parts = cleaned
+    .split('/')
+    .map((p) => words(p))
+    .filter((p) => p !== '');
+  if (parts.length === 0) return null;
+
+  let hasChair = false;
+  let hasSupervisor = false;
+  let hasClerk = false;
+  let hasTreasurer = false;
+
+  for (const part of parts) {
+    if (ND_NON_BOARD_ROLE_RE.test(part)) continue;
+    if (/^(?:chair(?:man|woman|person|men)?|chariman|chiarman|chairpeson)$/iu.test(part)) {
+      hasChair = true;
+    } else if (/^(?:supervis(?:or|ior|er)|suprvisor)$/iu.test(part)) {
+      hasSupervisor = true;
+    } else if (/^clerk$/iu.test(part)) {
+      hasClerk = true;
+    } else if (/^(?:treasurer|tresurer|treasuer)$/iu.test(part)) {
+      hasTreasurer = true;
+    } else {
+      // Unknown or disqualified role (e.g. "Former Chairman", "Acting Supervisor").
+      return null;
+    }
+  }
+
+  // Never split a merged Clerk/Treasurer into either separate office.
+  if (hasClerk && hasTreasurer) return null;
+  if (hasChair) return 'Chairman';
+  if (hasSupervisor) return 'Supervisor';
+  if (hasClerk) return 'Clerk';
+  if (hasTreasurer) return 'Treasurer';
+  return null;
+}
+
 export function ndOfficer(s: Source, entry: Entry, day: string) {
-  const { town, title, name, years } = entry;
+  const { town, name, years } = entry;
   const pdf = s.county === 'Stutsman';
+  const title = normalizeNdTownshipTitle(entry.title);
+  if (title === null) return null;
   const single = title === 'Clerk' || title === 'Treasurer';
-  if (
-    !ndPeriod(day) ||
-    !town ||
-    !/^[A-Za-z.' -]+$/.test(town) ||
-    (!single && title !== 'Chairman' && title !== 'Supervisor')
-  )
-    return null;
+  if (!ndPeriod(day) || !town || !/^[A-Za-z.' -]+$/.test(town)) return null;
   const term = pdf ? /^(202[456])-(202[789])$/.exec(years) : null;
-  if (pdf && (!term || Number(term[2]) - Number(term[1]) !== (single ? 2 : 3))) return null;
+  const maxSpan = single ? 2 : 3;
+  const span = term ? Number(term[2]) - Number(term[1]) : 0;
+  if (pdf && (!term || span < 1 || span > maxSpan)) return null;
   if (!pdf && years) return null;
   const holder = holderName(name);
   if (
@@ -167,6 +220,22 @@ export function ndOfficer(s: Source, entry: Entry, day: string) {
   return rowCarriesContact(row) ? null : row;
 }
 
+function acceptNdOfficeBucket(
+  candidates: readonly DirectoryRow[],
+  maxSeats: number,
+): readonly DirectoryRow[] {
+  const unique: DirectoryRow[] = [];
+  const seenNames = new Set<string>();
+  for (const row of candidates) {
+    const key = nameKey(row.holder?.first ?? null, row.holder?.last ?? null);
+    if (key === null || seenNames.has(key)) continue;
+    seenNames.add(key);
+    unique.push(row);
+  }
+  // Final sanity guard: never emit more holders than seats for an office.
+  return unique.length <= maxSeats ? unique : [];
+}
+
 export function parseNdTownships(
   s: Source,
   data: string | readonly Line[],
@@ -188,6 +257,10 @@ export function parseNdTownships(
   }
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
+    // Parse each line independently so one unknown/non-board title, empty cell, expired term, or
+    // duplicate person drops only that line rather than the whole township. One person may hold
+    // two distinct offices (e.g. Chairman and Clerk); two supervisors may share the same end year.
+    // In McHenry HTML tables, unnamed rows following Chairman represent the other two supervisors.
     const chairIdx = !pdf ? group.findIndex((e) => e.title === 'Chairman') : -1;
     const resolvedGroup =
       !pdf && chairIdx >= 0
@@ -195,33 +268,28 @@ export function parseNdTownships(
             e.title === '' && idx > chairIdx ? { ...e, title: 'Supervisor' } : e,
           )
         : group;
-    const named = resolvedGroup.map((e) => ndOfficer(s, e, day)).filter((r) => r !== null);
-    if (
-      new Set(named.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null))).size !==
-      named.length
-    )
-      continue;
-    // Keep clear per-role rows with strict capacity caps (at most one chair,
-    // three supervisors in Stutsman or one named chair in McHenry, one clerk,
-    // one treasurer). Never split a merged Clerk/Treasurer office (NDCC 58-05-02).
-    const rawChairs = group.filter((e) => e.title === 'Chairman').length;
-    const rawBoard = group.filter(
-      (e) => e.title === 'Chairman' || (pdf && e.title === 'Supervisor'),
-    ).length;
-    const rawClerks = group.filter((e) => e.title === 'Clerk').length;
-    const rawTreasurers = group.filter((e) => e.title === 'Treasurer').length;
-    const allowBoard = rawChairs <= 1 && rawBoard <= (pdf ? 3 : 1);
-    const allowClerk = rawClerks === 1;
-    const allowTreasurer = rawTreasurers === 1;
-    for (const row of named) {
-      if (row.officeTitle === 'Chairman' || row.officeTitle === 'Supervisor') {
-        if (allowBoard) rows.push(row);
-      } else if (row.officeTitle === 'Clerk') {
-        if (allowClerk) rows.push(row);
-      } else if (row.officeTitle === 'Treasurer') {
-        if (allowTreasurer) rows.push(row);
+    const boardCandidates: DirectoryRow[] = [];
+    const clerkCandidates: DirectoryRow[] = [];
+    const treasurerCandidates: DirectoryRow[] = [];
+
+    for (const entry of resolvedGroup) {
+      const parsed = ndOfficer(s, entry, day);
+      if (parsed === null) continue;
+      if (parsed.officeTitle === 'Chairman' || parsed.officeTitle === 'Supervisor') {
+        boardCandidates.push(parsed);
+      } else if (parsed.officeTitle === 'Clerk') {
+        clerkCandidates.push(parsed);
+      } else if (parsed.officeTitle === 'Treasurer') {
+        treasurerCandidates.push(parsed);
       }
     }
+
+    const chairCount = boardCandidates.filter((r) => r.officeTitle === 'Chairman').length;
+    if (chairCount <= 1) {
+      rows.push(...acceptNdOfficeBucket(boardCandidates, 3));
+    }
+    rows.push(...acceptNdOfficeBucket(clerkCandidates, 1));
+    rows.push(...acceptNdOfficeBucket(treasurerCandidates, 1));
   }
   if (!rows.length) return bad;
   return {

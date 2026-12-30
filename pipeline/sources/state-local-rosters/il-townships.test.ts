@@ -42,15 +42,20 @@ function fixture(fips = '17001') {
     state: 'IL',
     census_active: true,
   });
-  const records = ['Board of Trustees', 'Supervisor', 'Clerk', 'Highway Commissioner'].map(
-    (label, i) =>
-      office('il-fixture-' + String(i), {
-        title: u.name + ' ' + label,
-        jurisdiction_key: u.source_key,
-        district_key: 'tiger:cousub:' + fips + '00001',
-        office_type_id: i < 2 ? 'township-board' : 'township-officer',
-        seats: i === 0 ? 4 : 1,
-      }),
+  const records = [
+    'Board of Trustees',
+    'Supervisor',
+    'Clerk',
+    'Highway Commissioner',
+    'Assessor',
+  ].map((label, i) =>
+    office('il-fixture-' + String(i), {
+      title: u.name + ' ' + label,
+      jurisdiction_key: u.source_key,
+      district_key: 'tiger:cousub:' + fips + '00001',
+      office_type_id: i < 2 ? 'township-board' : i === 4 ? 'county-assessor' : 'township-officer',
+      seats: i === 0 ? 4 : 1,
+    }),
   );
   const refs = records.map((r, i) =>
     officeRef(r.slug, {
@@ -64,8 +69,13 @@ function fixture(fips = '17001') {
       schedule: 'il_township',
       term_years: 4,
       template_key:
-        ['township-trustees', 'township-supervisor', 'township-clerk', 'highway-commissioner'][i] ??
-        null,
+        [
+          'township-trustees',
+          'township-supervisor',
+          'township-clerk',
+          'highway-commissioner',
+          'township-assessor',
+        ][i] ?? null,
     }),
   );
   return {
@@ -85,6 +95,7 @@ describe('Illinois township registers', () => {
       ...rows('Supervisors', ['Rory Tester']),
       ...rows('Clerks', ['Alex Fixture']),
       ...rows('Highway Commissioners', ['Sam Sample']),
+      ...rows('Assessors', ['Casey Placeholder']),
     );
     expect(JSON.stringify(f.rows)).not.toContain('private');
     const placed = placeDirectoryRows(f);
@@ -96,12 +107,13 @@ describe('Illinois township registers', () => {
       'il-fixture-1',
       'il-fixture-2',
       'il-fixture-3',
+      'il-fixture-4',
     ]);
     expect(
       placed.holdings.every((h) => !h.since && !h.termEnd && h.proof.quote?.endsWith('2029')),
     ).toBe(true);
   });
-  it('rejects amended table shapes, incomplete groups, dated-out entries and assessors', () => {
+  it('rejects amended table shapes, incomplete groups, dated-out entries and unlisted headings', () => {
     const page = html('Trustees', people);
     for (const changed of [
       page.replace('Name', 'Address'),
@@ -115,7 +127,8 @@ describe('Illinois township registers', () => {
     expect(rows('Trustees', people.slice(1))).toHaveLength(0);
     expect(rows('Trustees', ['Taylor Sample, Jr.', ...people.slice(1)])).toHaveLength(4);
     expect(rows('Trustees', ['Sample, Taylor', ...people.slice(1)])).toHaveLength(0);
-    expect(rows('Assessors', ['Rory Tester'])).toHaveLength(0);
+    expect(rows('Assessors', ['Casey Placeholder'])).toHaveLength(1);
+    expect(rows('Collectors', ['Rory Tester'])).toHaveLength(0);
     expect(parseAdamsTownships(page, 'Trustees', '2029-01-01')).toBeNull();
   });
   it('holds ambiguous townships, duplicate names, split seats and stale or inconsistent proofs without fallback', () => {
@@ -284,20 +297,87 @@ describe('Sangamon clerk township registers', () => {
       suffix: 'jr',
     });
   });
-  it('holds competing terms, missing or extra trustees, notes and malformed headings', () => {
+  it('drops only bad single trustee lines, accepts shifted year cells and 2025* appointments, handles Mdl columns, and rejects over-seat boards', () => {
     const page = clerkTable();
     expect(sangamonTownEntries([page], 'Other')).toBeNull();
     expect(sangamonTownEntries([page, page], 'Fixture')).toBeNull();
     expect(sangamonTownEntries([page.filter((c) => c.str !== 'Last Name')], 'Fixture')).toBeNull();
+
+    // More than 4 trustees (overflow) still drops the entire trustee group, keeping Clerk.
+    expect(
+      sangamonTownEntries(
+        [page.concat({ str: 'Trustee', x: 22, y: 310, width: 10 })],
+        'Fixture',
+      )?.map((r) => r.role),
+    ).toEqual(['Clerk']);
+
+    // A bad/missing/stale single trustee line drops ONLY that line (keeping the other 3 trustees + Clerk).
     for (const next of [
       page.filter((c) => c.y !== 510),
-      page.concat({ str: 'Trustee', x: 22, y: 310, width: 10 }),
       page.concat({ str: 'Appointed 2026', x: 751, y: 510, width: 10 }),
       page.map((c) => (c.str === '2025' && c.y === 510 ? { ...c, str: '2024' } : c)),
       page.map((c) => (c.str === '2029' && c.y === 510 ? { ...c, x: 679 } : c)),
       page.map((c) => (c.str === 'Taylor' ? { ...c, x: 233 } : c)),
-    ])
-      expect(sangamonTownEntries([next], 'Fixture')?.map((r) => r.role)).toEqual(['Clerk']);
+    ]) {
+      expect(sangamonTownEntries([next], 'Fixture')?.map((r) => r.role)).toEqual([
+        'Clerk',
+        'Trustee',
+        'Trustee',
+        'Trustee',
+      ]);
+    }
+
+    // Verify 3 surviving Sangamon trustees place cleanly via placeDirectoryRows (not dropped as a group).
+    const threeTrustees = sangamonTownEntries([page.filter((c) => c.y !== 510)], 'Fixture') ?? [];
+    const placedThree = placeDirectoryRows({
+      ...fixture('17167'),
+      rows: threeTrustees
+        .map(({ role, first, last, appointed }) =>
+          illinoisTownOfficer(
+            sangamon,
+            'Fixture',
+            role,
+            first + ' ' + last,
+            today,
+            appointed ? 'appointed' : 'elected',
+          ),
+        )
+        .map((r) => (r ? directoryHolderOf(r) : null))
+        .filter((r) => r !== null),
+    });
+    expect(placedThree.holdings).toHaveLength(4);
+
+    // Shifted year cells (> 5pt off column header, still nearest to Begins/Ends) are accepted.
+    const shiftedYears = page.map((c) => {
+      if (c.str === '2025') return { ...c, x: 622 };
+      if (c.str === '2029') return { ...c, x: 664 };
+      return c;
+    });
+    expect(sangamonTownEntries([shiftedYears], 'Fixture')).toHaveLength(5);
+
+    // Trailing `*` (`2025*` with `Appointed 2026` note) is recognized as appointed without dropping the board.
+    const withAppointed = page
+      .map((c) => (c.str === '2025' && c.y === 510 ? { ...c, str: '2025*' } : c))
+      .concat({ str: 'Appointed 2026', x: 751, y: 510, width: 10 });
+    const parsedAppointed = sangamonTownEntries([withAppointed], 'Fixture') ?? [];
+    expect(parsedAppointed).toHaveLength(5);
+    expect(parsedAppointed.find((e) => e.first === 'Taylor')?.appointed).toBe(true);
+    expect(parsedAppointed.filter((e) => !e.appointed)).toHaveLength(4);
+    const apptRow = illinoisTownOfficer(
+      sangamon,
+      'Fixture',
+      'Trustee',
+      'Taylor Sample',
+      today,
+      'appointed',
+    );
+    expect(apptRow?.selection).toBe('appointed');
+
+    // Middle-initial `Mdl` column between First Name and Last Name is tolerated cleanly.
+    const withMdl = page
+      .concat({ str: 'Mdl', x: 132, y: 540, width: 10 })
+      .concat({ str: 'M.', x: 130, y: 510, width: 10 });
+    expect(sangamonTownEntries([withMdl], 'Fixture')).toHaveLength(5);
   });
   it('stops on refusal, a changed directory or an unreviewed file host', async () => {
     const bucket = createMemoryBucket();

@@ -49,15 +49,16 @@ export const isIllinoisTownship = (key: string) => illinoisTownships.some((s) =>
 // The directory gives an end year, not the handover date. Recheck before that year.
 export const ilTownPeriod = (day: string) => day >= '2026-12-21' && day < '2029-01-01';
 
-// Assessors may cover more than one township. Only take the four township-specific offices.
+// Five Adams County township office pages (trustees, clerks, highway commissioners, supervisors, assessors).
 const pages = [
   { heading: 'Trustees', path: 'trustees/', size: 88 },
   { heading: 'Clerks', path: 'clerks/', size: 23 },
   { heading: 'Highway Commissioners', path: 'highway-commissioners/', size: 22 },
   { heading: 'Supervisors', path: 'supervisors/', size: 23 },
+  { heading: 'Assessors', path: 'assessors/', size: 23 },
 ];
 const unsafe =
-  /\b(?:vacant|vacancy|open|unfilled|not|none|pending|tbd|unknown|elect|former|acting|retired|resigned|deceased|interim|deputy|assistant|appointed|appointment|commissioner|clerk|trustee|supervisor|township|office|and|or)\b/i;
+  /\b(?:vacant|vacancy|open|unfilled|not|none|pending|tbd|unknown|elect|former|acting|retired|resigned|deceased|interim|deputy|assistant|appointed|appointment|commissioner|clerk|trustee|supervisor|assessor|township|office|and|or)\b/i;
 
 // Every other table under a named paragraph: City of X, Village of X, School Board, Library.
 function jasperOtherBodies(html: string | Buffer, day: string): DirectoryRow[] {
@@ -139,6 +140,7 @@ export function illinoisTownOfficer(
   title: string,
   name: string,
   day: string,
+  selection: 'elected' | 'appointed' = 'elected',
 ) {
   const clerk = s.key === sangamon.key;
   const table = s.key === jasper.key ? 'Jasper' : s.key === clinton.key ? 'Clinton' : null;
@@ -164,6 +166,7 @@ export function illinoisTownOfficer(
     readOn: day,
     termStart: clerk ? '2025' : null,
     termEnd: '2029',
+    selection: clerk && selection === 'appointed' ? 'appointed' : null,
     asOf: null,
     sourceUrl: clerk || table ? s.url : s.url + page.path,
     quote: table
@@ -266,8 +269,15 @@ async function readSangamonTownships(ctx: RunContext): Promise<DirectoryRead> {
     const entries = sangamonTownEntries(await pdfItems(file.bytes), town);
     if (!entries) continue;
     const accepted = [];
-    for (const { role, first, last } of entries) {
-      const row = illinoisTownOfficer(sangamon, town, role, first + ' ' + last, ctx.today);
+    for (const { role, first, last, appointed } of entries) {
+      const row = illinoisTownOfficer(
+        sangamon,
+        town,
+        role,
+        first + ' ' + last,
+        ctx.today,
+        appointed ? 'appointed' : 'elected',
+      );
       if (
         row?.holder &&
         words([row.holder.first, row.holder.middle].filter(Boolean).join(' ')) === first &&
@@ -276,7 +286,7 @@ async function readSangamonTownships(ctx: RunContext): Promise<DirectoryRead> {
         accepted.push(row);
     }
     const trustees = accepted.filter((r) => r.officeTitle === 'Trustee').length;
-    rows.push(...accepted.filter((r) => r.officeTitle !== 'Trustee' || trustees === 4));
+    rows.push(...accepted.filter((r) => r.officeTitle !== 'Trustee' || trustees <= 4));
   }
   if (!rows.length) return invalid;
   return {
