@@ -18,6 +18,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -80,7 +81,7 @@ function byteOrder(a: string, b: string): number {
 }
 
 function isActiveTermEnd(termEnd: string, readOn: string): boolean {
-  return termEnd >= AZ_GILA_MIN_TERM_END && termEnd >= readOn;
+  return termEnd >= AZ_GILA_MIN_TERM_END && !isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 /** Normalizes Gila County school/college/technical district headings into canonical unit names. */

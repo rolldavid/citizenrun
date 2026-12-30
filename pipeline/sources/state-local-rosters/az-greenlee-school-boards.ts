@@ -17,6 +17,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -72,7 +73,7 @@ function byteOrder(a: string, b: string): number {
 }
 
 function isActiveTermEnd(termEnd: string, readOn: string): boolean {
-  return termEnd >= AZ_GREENLEE_MIN_TERM_END && termEnd >= readOn;
+  return termEnd >= AZ_GREENLEE_MIN_TERM_END && !isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 /** Normalizes Greenlee County PDF school headings into canonical Arizona school district names. */

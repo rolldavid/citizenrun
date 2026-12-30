@@ -4071,6 +4071,15 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     expect(classifyOfficeHeading('Zoning Administrator.....', 'town', [], 'WI')).toMatchObject({
       kind: 'closed',
     });
+    expect(classifyOfficeHeading('Library Board', 'township', [], 'MI')).toMatchObject({
+      kind: 'closed',
+    });
+    expect(classifyOfficeHeading('Library Board of Trustees', 'township', [], 'MI')).toMatchObject({
+      kind: 'closed',
+    });
+    expect(classifyOfficeHeading('Assessor', 'township', [], 'MI')).toMatchObject({
+      kind: 'closed',
+    });
     expect(classifyOfficeHeading('County Board Supervisor', 'city', [], 'WI')).toMatchObject({
       kind: 'closed',
     });
@@ -4674,6 +4683,7 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
         'Office Hours: Mon - Fri 9:00 AM - 4:00 PM',
         'Tue & Thu 1:00 PM - 5:00 PM',
         'Hannah Sample 123 Main St, Allegany NY 14706',
+        'Town of Ashford',
         'Town Clerk: Mon-Fri 8:30 AM - 4:00 PM',
         'Ivan Sample',
       ],

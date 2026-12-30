@@ -3196,6 +3196,38 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-01",
+      "state": "AZ",
+      "target": "pipeline/sources/state-local-rosters/az-gila-school-boards.ts",
+      "status": "review",
+      "notes": "Arizona school district governing board terms ending December 31, 2026 expire on January 1, 2027 (A.R.S. 15-427); Gila County superintendent page only loads post-2026 terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "AZ",
+      "target": "pipeline/sources/state-local-rosters/az-greenlee-school-boards.ts",
+      "status": "review",
+      "notes": "Arizona school district governing board terms ending December 31, 2026 expire on January 1, 2027 (A.R.S. 15-427); Greenlee County school boards PDF only loads post-2026 terms."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "state": "NV",
+      "target": "pipeline/sources/state-local-rosters/nv-mineral-eureka.ts",
+      "status": "law",
+      "notes": "Nevada Mineral County general election district winners take office on the first Monday in January 2027 (NRS 318.080 / NRS 318.090)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Illinois 105th General Assembly regular session convenes on the second Wednesday in January 2027 (Ill. Const. art. IV, sec. 5(a))."
+    },
+    {
+      "finder": "line",
       "day": "2027-11-02",
       "target": "pipeline/sources/state-local-rosters/oh-franklin-2027-schedule.ts",
       "state": "OH",
