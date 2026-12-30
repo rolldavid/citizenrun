@@ -2553,6 +2553,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'wisdems.org',
   'wisgop.org',
   'wkyt.com',
+  'wna.eclipping.org',
   'woodcountywi.gov',
   'woodford-county.org',
   'woodstocktownship.com',

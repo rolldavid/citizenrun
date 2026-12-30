@@ -3,9 +3,11 @@ import { formatCompact } from '../i18n/format/compact.ts';
 import { formatWholeMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { roundDiv } from '../num/rounding.ts';
+import type { LocalSetBy } from '../bundle/schemas.ts';
 import type { FieldMeta, OfficeDetail } from '../schemas/index.ts';
 import { filledAt } from '../text/filled-at.ts';
 import { payMinimum } from '../text/pay-minimum.ts';
+import { paySetByFallback } from '../text/pay-set-by.ts';
 import { officeDepthOf } from './depth.ts';
 import type { OfficeDepth, Proof } from './depth.types.ts';
 import { toDisplayValue } from './display-value.ts';
@@ -57,7 +59,7 @@ export function words(text: string | null): DisplayValue {
  * never as the pay (D-317). Null where neither is known, or its sources do not agree.
  */
 export function presentPayFact(
-  office: OfficeDetail,
+  office: OfficeDetail & { readonly paySetBy?: LocalSetBy | null | undefined },
   t: TFunction,
   ctx: PageCtx,
   depth: OfficeDepth = officeDepthOf(office),
@@ -96,15 +98,24 @@ export function presentPayFact(
       : null;
   }
   const min = payMinimum(office);
-  return min === null || !agreed(depth.proofs['payMinCents'])
-    ? null
-    : {
-        ...base,
-        testID: `${OFFICE_TEST_IDS.field}-payMinCents`,
-        value: words(formatPayFigure(min.cents, t, ctx)),
-        qualifier: 'atLeast',
-        line: t('office:pay.atLeastCaption', { period: payPeriodLabel(min.period, t) }),
-      };
+  if (min !== null && agreed(depth.proofs['payMinCents'])) {
+    return {
+      ...base,
+      testID: `${OFFICE_TEST_IDS.field}-payMinCents`,
+      value: words(formatPayFigure(min.cents, t, ctx)),
+      qualifier: 'atLeast',
+      line: t('office:pay.atLeastCaption', { period: payPeriodLabel(min.period, t) }),
+    };
+  }
+  const setByLine = paySetByFallback(office);
+  if (setByLine !== null && agreed(depth.proofs['paySetBy'])) {
+    return {
+      ...base,
+      testID: `${OFFICE_TEST_IDS.field}-paySetBy`,
+      value: words(setByLine),
+    };
+  }
+  return null;
 }
 
 /** What stands under the pay: its period, and that benefits come with it. */
