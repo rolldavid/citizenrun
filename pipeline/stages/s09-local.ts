@@ -1642,6 +1642,7 @@ import {
 import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
 import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
+import { inferExpiringBoardSeats } from './derive/holders.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { keepWinnerFirstDays } from './local/winner-first-day.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
@@ -1649,6 +1650,7 @@ import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { loadStateElections } from './shared/elections-io.ts';
 import { resolveTermStarts } from './shared/term-starts.ts';
 import type { TermStartTemplate } from './shared/term-starts.ts';
+import { isDynamicPrintedDate } from './shared/turnover.ts';
 import {
   PLACEHOLDER_BODY_MAX_SEATS,
   PLACEHOLDER_BODY_OFFICE_TYPES,
@@ -6019,8 +6021,11 @@ export function placeDirectoryRows(input: {
         ...(row.office_title ? { officeTitle: row.office_title } : {}),
         ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
         ...(sharedPersonOfficeKey !== undefined ? { sharedPersonOfficeKey } : {}),
-        // A list dated on the day of its reading states no day of its own.
-        ...(row.as_of !== undefined && row.as_of < row.read_on ? { listedOn: row.as_of } : {}),
+        // A list dated on the day of its reading or 1 day before (US date vs 03:17 UTC read)
+        // states no independent publication date of its own.
+        ...(row.as_of !== undefined && !isDynamicPrintedDate(row.as_of, row.read_on)
+          ? { listedOn: row.as_of }
+          : {}),
         ...(row.first_seen_on === undefined ? {} : { firstSeenOn: row.first_seen_on }),
       });
     }
@@ -14084,13 +14089,70 @@ async function runRosters(
   });
   add('', kept.counts);
   for (const person of kept.people) mergedPeople.set(person.source_key, person);
+  // When only part of a multi-seat board is up and the current roster omits term ends,
+  // use certified winners from one term earlier and seat labels to mark expiring seats
+  // with `seat_up_next: true` so new certified winners take office cleanly without guessing.
+  const voteOfficeBySlug = new Map(voteOffices.map((o) => [o.slug, o]));
+  const keptByOffice = new Map<string, BOfficeholder[]>();
+  for (const row of kept.officeholders) {
+    if (row.until !== null) continue;
+    const list = keptByOffice.get(row.office_key) ?? [];
+    list.push(row);
+    keptByOffice.set(row.office_key, list);
+  }
+  const markedUpNextKeys = new Set<string>();
+  for (const [officeKey, members] of keptByOffice) {
+    const office = voteOfficeBySlug.get(officeKey);
+    if (office === undefined || office.seats <= 1) continue;
+    const votes = votesOf(officeKey);
+    const fullVotes = votes.filter((v) => !v.special);
+    const latestVote = fullVotes[0];
+    if (latestVote === undefined || latestVote.term !== 'running') continue;
+    const sameDayVotes = fullVotes.filter(
+      (v) => v.result.election_date === latestVote.result.election_date,
+    );
+    const winnerCount = sameDayVotes.reduce((sum, v) => sum + v.winners.length, 0);
+    if (winnerCount === 0 || winnerCount >= office.seats) continue;
+    const expiring = inferExpiringBoardSeats({
+      sourced: members,
+      claimFrom: latestVote.firstDay,
+      electionDate: latestVote.result.election_date,
+      termYears: office.term_years,
+      sameDay: sameDayVotes.map((v) => v.result),
+      prior: fullVotes
+        .filter((v) => v.result.election_date < latestVote.result.election_date)
+        .map((v) => v.result),
+      readingsOf: (h) => {
+        const person = mergedPeople.get(h.person_key);
+        if (person === undefined) return [];
+        const parts = parseName(person.name, 'auto');
+        return nameKeyReadings(parts);
+      },
+      partsOf: (h) => {
+        const person = mergedPeople.get(h.person_key);
+        return person === undefined ? null : parseName(person.name, 'auto');
+      },
+    });
+    // Only apply inferred seat_up_next when it does not exceed the number of seats elected.
+    if (expiring.size > 0 && expiring.size <= winnerCount) {
+      for (const key of expiring) markedUpNextKeys.add(key);
+    }
+  }
+  const annotatedHolders =
+    markedUpNextKeys.size === 0
+      ? kept.officeholders
+      : kept.officeholders.map((row) =>
+          row.seat_up_next === null && markedUpNextKeys.has(row.source_key)
+            ? { ...row, seat_up_next: true }
+            : row,
+        );
   const afterVote = holdListsOlderThanVote({
     state,
     today: ctx.today,
     heldBefore,
     offices: voteOffices,
     votesOf,
-    officeholders: kept.officeholders,
+    officeholders: annotatedHolders,
     people: kept.people,
     daysOf,
   });

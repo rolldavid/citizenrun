@@ -670,11 +670,15 @@ describe('Missouri statute pass, court', () => {
         'RSMo 478.010.1',
       ]);
     }
-    // No section read states when an associate circuit judge on the party ballot takes office.
+    // Associate circuit judges on the party ballot also enter on January 1 next following their
+    // election (RSMo 478.010.1).
     const partisanAssociates = entries.filter((e) => e.schedule === 'mo_court_associate');
     expect(partisanAssociates).toHaveLength(13);
     for (const entry of partisanAssociates) {
-      expect(entry.term_start, entry.key).toBeNull();
+      expect([entry.term_start?.value, entry.term_start?.citation], entry.key).toEqual([
+        JANUARY_FIRST_AFTER,
+        'RSMo 478.010.1',
+      ]);
     }
     // The expansion's template output carries them as written.
     const output = (key: string) =>
@@ -687,10 +691,10 @@ describe('Missouri statute pass, court', () => {
       'supreme-court-judge',
       'circuit-1-judge',
       'associate-circuit-judge-retention-3',
+      'associate-circuit-judge-1',
     ]) {
       expect(output(key), key).toEqual(mergedEntry(key).term_start);
       expect(output(key)?.value, key).toEqual(JANUARY_FIRST_AFTER);
     }
-    expect(output('associate-circuit-judge-1')).toBeNull();
   });
 });

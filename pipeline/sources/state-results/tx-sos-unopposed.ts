@@ -7,15 +7,18 @@
 // Under Texas Election Code §§ 146.022, 146.023, and 146.025, write-in votes in the general
 // election for state and county officers count only for declared write-in candidates, who are
 // included on the Secretary of State's qualified candidate list. When a single-seat county contest
-// has exactly one qualified ballot candidate and zero opponents (including zero declared
-// write-ins), that candidate is recorded as an unopposed winner with `total_votes: null` and
-// `contested: false` (never fabricating vote counts). Write-in-only contests are held, and all
-// personal contact fields (street/mailing addresses, phone/fax numbers, emails, voter IDs) are
-// dropped immediately on read.
+// has exactly one accepted candidate (party or declared write-in) and zero opponents, that
+// candidate is recorded as an unopposed winner with `total_votes: null` and `contested: false`
+// (never fabricating vote counts). Non-county district boards (such as Brazoria Drainage
+// District 4) are excluded, and all personal contact fields (street/mailing addresses, phone/fax
+// numbers, emails, voter IDs) are dropped immediately on read.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { novemberElectionDay } from '@citizenrun/rules';
 import { looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
+import { extractAllowListedCivixCandidate } from '../../filings/adapters/tx-sos/civix.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { containsPii } from '../state-local-rosters/unopposed-winners.ts';
 import { parseTxElectionDate } from './tx.ts';
@@ -38,7 +41,15 @@ export const TX_SOS_UNOPPOSED_FIRST_YEAR = 2022;
 export const TX_KNOWN_GENERAL_ELECTION_IDS: Readonly<Record<string, string>> = Object.freeze({
   '2022-11-08': '47009',
   '2024-11-05': '49664',
+  '2026-11-03': '53815',
 });
+
+/**
+ * Optional environment variable pointing to a local saved Civix qualified-candidate JSON file
+ * or a directory containing `*-<electionId>.json` snapshots (for environments where the live
+ * host refuses plain HTTP clients). Never commit saved files or personal contact details.
+ */
+export const TX_SOS_UNOPPOSED_SNAPSHOT_ENV = 'TX_SOS_UNOPPOSED_SNAPSHOT_PATH' as const;
 
 export type TxQualifiedElectionOption = {
   readonly electionId: string;
@@ -58,7 +69,29 @@ export type TxQualifiedCandidate = {
 const INACTIVE_STATUS_RE =
   /\b(?:withdrew|withdrawn|rejected|disqualified|ineligible|removed|deceased|cancelled|canceled|inactive)\b/iu;
 
-const INACTIVE_STATUS_CODES = new Set(['W', 'WD', 'R', 'RJ', 'D', 'DQ', 'I', 'IN', 'X']);
+const INACTIVE_STATUS_CODES = new Set([
+  'W',
+  'WD',
+  'WDE',
+  'R',
+  'RJ',
+  'D',
+  'DI',
+  'DQ',
+  'I',
+  'IN',
+  'X',
+]);
+
+/** Special-district board offices that appear in county lists but are not county commissioners. */
+const EXCLUDED_DISTRICT_BOARD_RE = /\b(?:brazoria\s+(?:county\s+)?)?drainage\s+district\b/iu;
+
+/** True when a contest belongs to a non-county district board (such as Brazoria Drainage District 4). */
+export function isExcludedTxCountyContest(county: string, office: string): boolean {
+  if (EXCLUDED_DISTRICT_BOARD_RE.test(office)) return true;
+  if (/\bbrazoria\b/iu.test(county) && /\bdrainage\b/iu.test(office)) return true;
+  return false;
+}
 
 const WRITE_IN_RE = /\bwrite[\s-]*in\b/iu;
 
@@ -155,25 +188,39 @@ function normalizeCountyName(raw: string): string {
   return base === '' ? '' : `${base} County`;
 }
 
-function normalizeContestGroupingKey(office: string): {
+function normalizeContestGroupingKey(
+  county: string,
+  office: string,
+): {
   readonly key: string;
   readonly unexpired: boolean;
 } {
   const unexpired = UNEXPIRED_MARKER_RE.test(office);
-  const folded = office
+  const isLaSalle = /^la\s*salle\s+county$/iu.test(county);
+  let folded = office
     .normalize('NFKC')
     .toUpperCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .replace(/\bUNEXPIRED(?: TERM)?\b/gu, ' ')
     .replace(/\bPARTIAL TERM\b/gu, ' ')
     .replace(/\bPCT\b/gu, 'PRECINCT')
-    .replace(/\bPRECINCT NO 0*(\d+)\b/gu, 'PRECINCT $1')
-    .replace(/\bPRECINCT 0*(\d+)\b/gu, 'PRECINCT $1')
+    .replace(/\bPRECINCT\s+NO\s+0*(\d+)\b/gu, 'PRECINCT $1')
+    .replace(/\bPRECINCT\s+0*(\d+)\b/gu, 'PRECINCT $1')
+    .replace(/\bPRECINCT\s+0*(\d+)\s*([A-Z])\b/gu, 'PRECINCT $1$2')
     .replace(/\bCO COMM\b/gu, 'COUNTY COMMISSIONER')
     .replace(/\bCOUNTY COMM\b/gu, 'COUNTY COMMISSIONER')
     .replace(/^COMMISSIONER PRECINCT ([1-4])$/u, 'COUNTY COMMISSIONER PRECINCT $1')
     .replace(/\s+/gu, ' ')
     .trim();
+  // La Salle County numbers some justice/constable precincts with county-specific sub-precinct
+  // labels (e.g. Precinct 1 vs Precinct 2/3/4 or Precinct 4A); normalize Commissioner Precinct
+  // variants cleanly while keeping distinct La Salle precinct labels separate.
+  if (isLaSalle) {
+    folded = folded
+      .replace(/^COMMISSIONER\s+0*([1-4])$/u, 'COUNTY COMMISSIONER PRECINCT $1')
+      .replace(/^COUNTY COMMISSIONER\s+0*([1-4])$/u, 'COUNTY COMMISSIONER PRECINCT $1')
+      .replace(/\bPRECINCT\s+NO\s+0*([1-9]\d*[A-Z]?)\b/gu, 'PRECINCT $1');
+  }
   return { key: `${folded}|${unexpired ? 'unexpired' : 'regular'}`, unexpired };
 }
 
@@ -354,21 +401,19 @@ export function parseTxQualifiedCandidatesJson(jsonText: string): readonly TxQua
   for (const item of entries) {
     if (typeof item !== 'object' || item === null || Array.isArray(item)) continue;
     const rec = item as Record<string, unknown>;
-    const str = (key: string): string =>
-      typeof rec[key] === 'string' ? normalizeWhitespace(rec[key]) : '';
-    const office = str('txOfficeName');
-    const name = stripIncumbentTag(str('txFullNameBallot'));
-    const county = normalizeCountyName(str('txCountyName'));
+    const allowed = extractAllowListedCivixCandidate(rec);
+    const office = allowed.office ?? '';
+    const name = allowed.name === null ? '' : stripIncumbentTag(allowed.name);
+    const county = normalizeCountyName(allowed.county ?? '');
     if (office === '' || name === '' || county === '') continue;
-    const partyRaw = str('cdParty');
-    const filingStatus = str('cdFilingStatus') || str('cdStatus');
-    const declStatus = str('cdDeclarationStatus');
-    const flActive = rec['flActive'];
+    const partyRaw = allowed.party ?? '';
+    const filingStatus = allowed.filingStatus ?? '';
+    const declStatus = allowed.declarationStatus ?? '';
     const partyInfo = normalizePartyText(partyRaw);
     const writeIn =
       isWriteInMarker(partyRaw, filingStatus, office) ||
       isWriteInMarker(partyRaw, declStatus, office);
-    const active = flActive !== false && isStatusActive(filingStatus, declStatus);
+    const active = allowed.activeFlag !== false && isStatusActive(filingStatus, declStatus);
     out.push({
       county,
       office,
@@ -379,6 +424,44 @@ export function parseTxQualifiedCandidatesJson(jsonText: string): readonly TxQua
     });
   }
   return out;
+}
+
+/**
+ * Serializes parsed qualified candidates into a minimal, contact-free JSON array containing only
+ * county, office, ballot name, party, status, and active flag so no address, phone, email, or
+ * other private contact detail is ever retained or stored.
+ */
+export function sanitizeTxQualifiedCandidatesToJsonBytes(raw: Uint8Array): Uint8Array {
+  const candidates = parseTxQualifiedCandidates(raw);
+  const minimal = candidates.map((c) => ({
+    txCountyName: c.county.replace(/\s+County$/iu, ''),
+    txOfficeName: c.office,
+    txFullNameBallot: c.name,
+    cdParty: c.writeIn ? 'W' : (c.party ?? ''),
+    cdFilingStatus: c.active ? 'A' : 'W',
+    flActive: c.active,
+  }));
+  return new TextEncoder().encode(JSON.stringify(minimal));
+}
+
+/**
+ * Resolves an optional local saved Civix snapshot file path for `electionId` from a direct file
+ * path or a directory containing `*-<electionId>.json` files. Returns null when absent.
+ */
+export function resolveTxLocalSnapshotPath(
+  electionId: string,
+  configuredPath: string | null | undefined,
+): string | null {
+  const trimmed = configuredPath?.trim() ?? '';
+  if (trimmed === '' || !existsSync(trimmed)) return null;
+  const stat = statSync(trimmed);
+  if (stat.isFile()) return trimmed;
+  if (!stat.isDirectory()) return null;
+  const suffix = `-${electionId}.json`;
+  const match = readdirSync(trimmed)
+    .filter((name) => name.endsWith(suffix) || name === `${electionId}.json`)
+    .sort()[0];
+  return match === undefined ? null : join(trimmed, match);
 }
 
 const COUNTY_HEADING_RE = /^(?:county\s*[:=-]\s*)?([A-Za-z][A-Za-z .'-]{1,40})\s+county$/iu;
@@ -607,12 +690,14 @@ export function parseTxQualifiedCandidatesHtml(html: string): readonly TxQualifi
 /**
  * Derives unopposed general election county tallies from a parsed list of qualified Texas SOS
  * candidates under Tex. Elec. Code §§ 146.022–146.025:
- * - Drops inactive/withdrawn/rejected candidates.
- * - Groups remaining qualified candidates by county, normalized office, and regular vs unexpired.
- * - Counts declared write-ins as opponents (1 ballot candidate + 1 write-in = contested -> held).
- * - Holds write-in-only contests (zero ballot candidates -> held).
+ * - Drops inactive/withdrawn/rejected candidates and non-county district boards (such as Brazoria
+ *   Drainage District 4).
+ * - Groups remaining accepted candidates by county, normalized office, and regular vs unexpired.
+ * - Counts declared write-ins as accepted candidates (1 party candidate + 1 declared write-in =
+ *   contested -> excluded; 1 sole accepted party or declared write-in candidate with no second
+ *   accepted candidate = unopposed winner without a vote).
  * - Emits one unopposed no-votes `ContestTally` (`unopposedNoVotes: true`, `votes: 0`,
- *   `isWinner: true`) for each contest with exactly one qualified non-write-in candidate.
+ *   `isWinner: true`) for each unopposed contest; votes stay empty/null downstream.
  */
 export function deriveTxUnopposedCountyTallies(
   candidates: readonly TxQualifiedCandidate[],
@@ -631,8 +716,9 @@ export function deriveTxUnopposedCountyTallies(
     const office = normalizeWhitespace(candidate.office);
     const name = stripIncumbentTag(candidate.name);
     if (county === '' || office === '' || name === '') continue;
+    if (isExcludedTxCountyContest(county, office)) continue;
 
-    const { key } = normalizeContestGroupingKey(office);
+    const { key } = normalizeContestGroupingKey(county, office);
     const groupKey = `${county.toUpperCase()}|${key}`;
     let group = groups.get(groupKey);
     if (group === undefined) {
@@ -650,7 +736,7 @@ export function deriveTxUnopposedCountyTallies(
     const qualified = [...group.members.values()];
     if (qualified.length !== 1) continue;
     const sole = qualified[0];
-    if (sole === undefined || sole.writeIn) continue;
+    if (sole === undefined) continue;
     if (!isSafeCandidateName(sole.name)) continue;
     tallies.push({
       contestName: group.office,
@@ -664,7 +750,7 @@ export function deriveTxUnopposedCountyTallies(
           name: sole.name,
           partyText: sole.party,
           votes: 0,
-          writeIn: false,
+          writeIn: sole.writeIn,
           isWinner: true,
         },
       ],
@@ -803,6 +889,58 @@ export const SOURCE: StateResultsSource = {
     const electionId = await resolveGeneralElectionId(ctx, date);
     if (electionId === null) return null;
 
+    const sourceUrl = `${TX_SOS_QUALIFIED_URL}#idElection=${electionId}&cdOfficeType=C`;
+    const localSnapshotPath =
+      resolveTxLocalSnapshotPath(electionId, ctx.env.TX_SOS_UNOPPOSED_SNAPSHOT_PATH) ??
+      resolveTxLocalSnapshotPath(electionId, ctx.env.OWNER_SAVES_DIR);
+    if (localSnapshotPath !== null) {
+      const rawDiskBytes = new Uint8Array(readFileSync(localSnapshotPath));
+      // Strip all addresses, phone numbers, emails, and private contact details before storing.
+      const sanitizedBytes = sanitizeTxQualifiedCandidatesToJsonBytes(rawDiskBytes);
+      const key = exportKey(
+        SOURCE,
+        date,
+        ctx.today,
+        storedFileName(`${electionId}-county-candidates.json`),
+      );
+      const written = await ctx.bucket.putBytes(key, sanitizedBytes, 'application/json');
+      if (previous !== null && previous.sha256 === written.sha256) {
+        const verifiedAt = ctx.now.toISOString();
+        const sidecarKey = `${previous.objectKey}.json`;
+        const existingSidecar = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
+        if (existingSidecar !== null) {
+          await ctx.bucket.putJson(
+            sidecarKey,
+            { ...existingSidecar, verified_at: verifiedAt },
+            ExportSidecarSchema,
+          );
+        }
+        return null;
+      }
+      const fetchedAt = ctx.now.toISOString();
+      await ctx.bucket.putJson(
+        `${key}.json`,
+        {
+          url: sourceUrl,
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+      return {
+        date,
+        objectKey: key,
+        url: sourceUrl,
+        sha256: written.sha256,
+        etag: null,
+        lastModified: null,
+        fetchedAt,
+      };
+    }
+
     const fetched = await ctx.fetcher.fetch({
       url: TX_SOS_QUALIFIED_URL,
       class: 'adapter',
@@ -823,7 +961,6 @@ export const SOURCE: StateResultsSource = {
       throw new ResultsFetchError(SOURCE_ID, 'not_cached');
     }
 
-    const sourceUrl = `${TX_SOS_QUALIFIED_URL}#idElection=${electionId}&cdOfficeType=C`;
     if (previous !== null && previous.sha256 === fetched.sha256) {
       const verifiedAt = ctx.now.toISOString();
       const sidecarKey = `${previous.objectKey}.json`;

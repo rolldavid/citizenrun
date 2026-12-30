@@ -46,7 +46,12 @@ import {
 } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import type { SeatStateRow, TurnoverEvidenceRow } from '../stages/derive/output.ts';
 import { normalizeSeatLabel } from '../stages/derive/vacancies.ts';
-import { effectiveEvidenceDate, evaluateTurnoverFreshness } from '../stages/shared/turnover.ts';
+import {
+  effectiveEvidenceDate,
+  evaluateTurnoverFreshness,
+  isFutureRunningTermEnd,
+  isOutgoingTermEnd,
+} from '../stages/shared/turnover.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { doublePeople } from './double-people.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
@@ -996,9 +1001,9 @@ function assembleState(
       if (heldEnded !== null && heldEnded <= effectiveToday) {
         return true;
       }
-      const activeFutureTerm = holder.term_end !== null && holder.term_end > claimFrom;
+      const activeFutureTerm = isFutureRunningTermEnd(holder.term_end, claimFrom);
       const termEnded =
-        (holder.term_end !== null && holder.term_end <= claimFrom) ||
+        isOutgoingTermEnd(holder.term_end, claimFrom) ||
         (!activeFutureTerm &&
           (holder.since === null || holder.since < claimFrom) &&
           (office.seats === 1 || holder.seat_up_next === true || uniqueDerived >= office.seats));
@@ -1014,6 +1019,16 @@ function assembleState(
       // A year-end baseline snapshot only applies to winners whose term starts strictly after the
       // baseline capture date; never let it resurrect a prior-cycle winner over an appointee.
       const baselineApplies = claimFrom > baselineCutoff;
+      const hParts = personPartsOf(sourcedPeopleByKey.get(holder.person_key));
+      const baseNames = baselineNamesByOffice.get(holder.office_key);
+      const baseParts = baselinePartsByOffice.get(holder.office_key) ?? [];
+      const matchesDerived = derivedCohort.some((derived) => samePerson(holder, derived));
+      const inBaseline =
+        baselineApplies &&
+        hParts !== null &&
+        ((baseNames !== undefined && nameKeyReadings(hParts).some((k) => baseNames.has(k))) ||
+          baseParts.some((p) => samePersonByKnownNickname(hParts, p)));
+
       if (
         evRow !== undefined &&
         (evRow.printed_date !== null ||
@@ -1023,17 +1038,24 @@ function assembleState(
               evRow.current_text_hash !== null ||
               evRow.baseline_captured_on !== null)))
       ) {
+        // Do not let a printed date alone protect an incumbent who was present in the pre-turnover
+        // baseline copy when a certified winner with a cited statutory start date is on file; a
+        // genuinely new post-handover appointee is absent from the baseline copy and stays protected.
+        const suppressPrintedDate =
+          inBaseline &&
+          !matchesDerived &&
+          (evRow.text_changed_on === null || evRow.text_changed_on < claimFrom);
         const evidence = effectiveEvidenceDate(
           baselineApplies
             ? {
-                printedDate: evRow.printed_date,
+                printedDate: suppressPrintedDate ? null : evRow.printed_date,
                 textChangedOn: evRow.text_changed_on,
                 baselineTextHash: evRow.baseline_text_hash,
                 currentTextHash: evRow.current_text_hash,
                 baselineCapturedOn: evRow.baseline_captured_on,
               }
             : {
-                printedDate: evRow.printed_date,
+                printedDate: suppressPrintedDate ? null : evRow.printed_date,
                 textChangedOn: evRow.text_changed_on,
               },
         );
@@ -1048,18 +1070,8 @@ function assembleState(
         if (decision.status === 'superseded_by_winner') return true;
       }
 
-      if (baselineApplies) {
-        const hParts = personPartsOf(sourcedPeopleByKey.get(holder.person_key));
-        const baseNames = baselineNamesByOffice.get(holder.office_key);
-        const baseParts = baselinePartsByOffice.get(holder.office_key) ?? [];
-        const matchesDerived = derivedCohort.some((derived) => samePerson(holder, derived));
-        const inBaseline =
-          hParts !== null &&
-          ((baseNames !== undefined && nameKeyReadings(hParts).some((k) => baseNames.has(k))) ||
-            baseParts.some((p) => samePersonByKnownNickname(hParts, p)));
-        if (!matchesDerived && inBaseline) {
-          return true;
-        }
+      if (baselineApplies && !matchesDerived && inBaseline) {
+        return true;
       }
 
       const checkedAt = holder.field_meta['person']?.checked_at ?? null;
@@ -1415,6 +1427,20 @@ function assembleState(
       };
       delete nextHolder.term_ended_on;
       rows.officeholders[at] = nextHolder;
+    } else if (
+      fact.field === 'term_ended_on' &&
+      typeof fact.value === 'string' &&
+      IsoDateSchema.safeParse(fact.value).success &&
+      holder.until === null &&
+      (holder.term_ended_on ?? null) === null &&
+      meta.source_url !== null &&
+      !isFutureRunningTermEnd(holder.term_end, fact.value)
+    ) {
+      rows.officeholders[at] = {
+        ...holder,
+        term_ended_on: fact.value,
+        field_meta: { ...holder.field_meta, term_ended_on: meta },
+      };
     }
   }
 
