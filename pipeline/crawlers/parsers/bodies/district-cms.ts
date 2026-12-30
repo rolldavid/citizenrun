@@ -63,7 +63,47 @@ const STOP_HEADING =
 
 /** Non-voting staff, officers, and non-current statuses rejected in school/district CMS cards. */
 const REJECTED_ROLE_OR_STATUS =
-  /\b(?:superintendent|assistant\s+superintendent|deputy\s+superintendent|associate\s+superintendent|principal|vice\s+principal|assistant\s+principal|teacher|faculty|counselor|coach|nurse|librarian|custodian|secretary|clerk|attorney|counsel|solicitor|administrator|business\s+manager|general\s+manager|district\s+manager|city\s+manager|town\s+manager|executive\s+director|managing\s+director|director\s+of(?!\s+(?:(?:the\s+)?board\b|(?:district|dist\.?|division|div\.?|ward|precinct|pct\.?|zone|area|seat|sub-?district|region)\b))|chief\s+(?:executive|financial|operating|academic|information|technology|of\s+staff)|cfo\b|ceo\b|coo\b|coordinator|specialist|analyst|engineer|assistant|aide|liaison|receptionist|bookkeeper|accountant|auditor|consultant|inspector|planner|assessor|collector|staff|employee|student|ex[- ]?officio|non[- ]?voting|recording|emerit(?:us|a)|former|past|previous|retired|resigned|candidate|nominee|elect\b|vacant|vacancy|open\s+seat|unfilled|interim|deceased)\b/iu;
+  /\b(?:superintendent|assistant\s+superintendent|deputy\s+superintendent|associate\s+superintendent|principal|vice\s+principal|assistant\s+principal|teacher|faculty|counselor|coach|nurse|librarian|custodian|secretary|clerk|attorney|counsel|solicitor|administrator|business\s+manager|general\s+manager|district\s+manager|city\s+manager|town\s+manager|executive\s+director|managing\s+director|director\s+of(?!\s+(?:(?:the\s+)?board\b|(?:district|dist\.?|division|div\.?|ward|precinct|pct\.?|zone|area|seat|sub-?district|region)\b))|chief\s+(?:executive|financial|operating|academic|information|technology|of\s+staff)|cfo\b|ceo\b|coo\b|coordinator|specialist|analyst|engineer|assistant|aide|liaison|receptionist|bookkeeper|accountant|auditor|consultant|inspector|planner|assessor|collector|staff|employee|student|ex[- ]?officio|non[- ]?voting|recording|emerit(?:us|a)|former|past|previous|retired|resigned|candidate|nominee|elect\b|vacant|vacancy|open\s+seat|unfilled|interim|deceased|tbd|tba|to\s+be\s+(?:determined|announced))\b/iu;
+
+const EX_OFFICIO_OR_SCHOOL_MAYOR =
+  /\bex[- ]?officio\b|\bnon[- ]?voting\b|^(?:hon(?:orable)?\.?\s+)?mayor\b/iu;
+
+const ACTION_WORD_PREFIX_RE = /^(?:send\s+(?:an?\s+)?e-?mail\s+to|e-?mail|contact|message)\s+/iu;
+const ACTION_WORD_SUFFIX_RE =
+  /\s*(?:[-–—|:]\s*)?(?:e-?mail(?:\s+me)?|contact(?:\s+me)?|send\s+e-?mail|view\s+bio|read\s+bio)$/iu;
+
+const SPLIT_VICE_LINE_RE =
+  /^(?:(?:school\s+)?(?:board|governing\s+board|committee)\s+)?vice[- ]?$/iu;
+const SPLIT_CHAIR_PRES_LINE_RE =
+  /^(?:chair(?:person|man|woman)?|president)(?:\s*(?:[,–—|/-].*|\(.*\)))?$/iu;
+
+const TRAILING_ENDED_TERM_RE =
+  /^(?:term\s+ended|ended\s+term|former\s+member|retired\s+\d{4}|resigned\s+\d{4})\b/iu;
+
+function stripActionWordsFromName(raw: string): {
+  readonly cleaned: string;
+  readonly stripped: boolean;
+} {
+  const trimmed = words(raw);
+  const next = words(trimmed.replace(ACTION_WORD_PREFIX_RE, '').replace(ACTION_WORD_SUFFIX_RE, ''));
+  if (next === '' || next === trimmed) return { cleaned: trimmed, stripped: false };
+  return { cleaned: next, stripped: true };
+}
+
+function recombineSplitOfficerLines(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const cur = lines[i] ?? '';
+    const next = lines[i + 1];
+    if (next !== undefined && SPLIT_VICE_LINE_RE.test(cur) && SPLIT_CHAIR_PRES_LINE_RE.test(next)) {
+      out.push(words(`${cur.replace(/-\s*$/u, '').trim()} ${next.trim()}`));
+      i += 1;
+      continue;
+    }
+    out.push(cur);
+  }
+  return out;
+}
 
 const BOARD_MEMBER_TITLE =
   /\b(?:(?:school\s+|governing\s+|district\s+)?board\s+(?:member|president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|trustee|director|commissioner|supervisor)|(?:vice[- ]|co[- ]|deputy[- ])?(?:president|chair(?:man|woman|person)?)(?:\s+pro[- ]?tem(?:pore)?)?|president\s+pro[- ]?tem(?:pore)?|trustee|director|commissioner|supervisor|council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|select(?:man|woman|person)|select\s?board(?:\s+member)?|mayor(?:\s+pro[- ]?tem(?:pore)?)?|vice[- ]mayor|legislator|freeholder|regent|member|representative)\b/iu;
@@ -83,7 +123,7 @@ const CARD_SELECTORS = {
   finalsite: '.fsConstituentItem, .fsBoardMember',
   apptegy: '.staff-card, .contact-box, .staff-info',
   schoolCms:
-    '.staff-member, .sw-directory-item, .staff-block, .user-card, .board-member-card, .board-member, .member-card, .director-card, .trustee-card, .bio-card, .edlio-staff-member, .ps-user-card',
+    '.staff-member, .sw-directory-item, .staff-block, .user-card, .board-member-card, .board-member, .member-card, .director-card, .trustee-card, .bio-card, .edlio-staff-member, .ps-user-card, .ps-staff-card, .ps-board-member, [data-ps-card], [data-ps-member]',
 } as const;
 
 const FINALSITE_NAME_SEL = '.fsFullName, .fsName, h2, h3, h4';
@@ -95,17 +135,20 @@ const FINALSITE_LINK_SEL =
 const APPTEGY_NAME_SEL = '.name, .staff-name, h2, h3, h4';
 const APPTEGY_META_SEL = '.title, .staff-title, .position, .role, .department, .bio, p';
 
-const SCHOOL_CMS_NAME_SEL = '.staff-name, .user-name, .member-name, .name, .card-title, h2, h3, h4';
+const SCHOOL_CMS_NAME_SEL =
+  '.ps-staff-name, .ps-user-name, .ps-name, .staff-name, .user-name, .member-name, .name, .card-title, h2, h3, h4';
 const SCHOOL_CMS_META_SEL =
-  '.staff-title, .staff-position, .user-title, .member-title, .member-role, .title, .position, .role, .seat, .district, .term, .card-subtitle, .bio, p, li, dd';
+  '.ps-staff-title, .ps-user-title, .ps-role, .ps-area, .ps-term, .staff-title, .staff-position, .user-title, .member-title, .member-role, .title, .position, .role, .seat, .district, .term, .card-subtitle, .bio, p, li, dd';
 
 function linesOf($: CheerioAPI, el: Selection): string[] {
   const inner = el.html() ?? '';
   const wrapped = `<main><div>${inner}</div></main>`;
-  return extractHtmlText(wrapped)
-    .split('\n')
-    .map(words)
-    .filter((line) => line !== '');
+  return recombineSplitOfficerLines(
+    extractHtmlText(wrapped)
+      .split('\n')
+      .map(words)
+      .filter((line) => line !== ''),
+  );
 }
 
 function oneLine($: CheerioAPI, el: Selection): string {
@@ -286,14 +329,21 @@ type CardBuildInput = {
   readonly helpers: DistrictCmsHelpers;
 };
 
-function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound | null {
+function buildCardMember(
+  $: CheerioAPI,
+  input: CardBuildInput,
+  schoolBoard = false,
+): DistrictCmsFound | null {
   const { card, nameEl, linkEl, pageUrl, keys, helpers } = input;
-  const rawName = words(input.nameText);
+  const rawNameOriginal = words(input.nameText);
+  const actionStripped = stripActionWordsFromName(rawNameOriginal);
+  const rawName = actionStripped.cleaned;
   if (
     rawName === '' ||
     rawName.length > 140 ||
     looksPersonal(rawName) ||
-    REJECTED_ROLE_OR_STATUS.test(rawName)
+    REJECTED_ROLE_OR_STATUS.test(rawName) ||
+    (schoolBoard && EX_OFFICIO_OR_SCHOOL_MAYOR.test(rawName))
   ) {
     return null;
   }
@@ -310,7 +360,9 @@ function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound
 
   for (const inlineTitle of parsedName.titles) {
     const parsed = parseInlineRoleMetadata(inlineTitle, helpers);
-    if (parsed.rejected) return null;
+    if (parsed.rejected || (schoolBoard && EX_OFFICIO_OR_SCHOOL_MAYOR.test(inlineTitle))) {
+      return null;
+    }
     if (parsed.seat !== null && seat === null) seat = parsed.seat;
     if (parsed.term !== null && term === null) {
       term = parsed.term;
@@ -321,7 +373,8 @@ function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound
     }
   }
 
-  for (const metaLine of input.metaLines) {
+  const normalizedMetaLines = recombineSplitOfficerLines(input.metaLines);
+  for (const metaLine of normalizedMetaLines) {
     const clean = words(metaLine);
     if (
       clean === '' ||
@@ -331,8 +384,17 @@ function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound
     ) {
       continue;
     }
+    // Stop cleanly right after a valid member when a trailing non-member heading or ended-term
+    // line sits at the end of the same block (Mechanicville / Silver Creek boundary tightening).
+    if (
+      (titleParts.length > 0 || seat !== null) &&
+      ((STOP_HEADING.test(clean) && !BOARD_MEMBER_TITLE.test(clean)) ||
+        (term !== null && TRAILING_ENDED_TERM_RE.test(clean)))
+    ) {
+      break;
+    }
     const parsed = parseInlineRoleMetadata(clean, helpers);
-    if (parsed.rejected) return null;
+    if (parsed.rejected || (schoolBoard && EX_OFFICIO_OR_SCHOOL_MAYOR.test(clean))) return null;
     if (parsed.seat !== null && seat === null) {
       seat = parsed.seat;
       primaryMetaLine ??= clean;
@@ -350,21 +412,40 @@ function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound
   }
 
   const titleText = titleParts.length === 0 ? null : titleParts.join(', ').slice(0, 200);
-  if (titleText !== null && REJECTED_ROLE_OR_STATUS.test(titleText)) return null;
+  if (
+    titleText !== null &&
+    (REJECTED_ROLE_OR_STATUS.test(titleText) ||
+      (schoolBoard && EX_OFFICIO_OR_SCHOOL_MAYOR.test(titleText)))
+  ) {
+    return null;
+  }
   if (helpers.roleOfTitle(titleText, seat) === null) return null;
 
   const cardLines = linesOf($, card);
-  const nameIdx = lineIndex(cardLines, rawName);
+  const nameIdx =
+    lineIndex(cardLines, rawName) !== -1
+      ? lineIndex(cardLines, rawName)
+      : lineIndex(cardLines, rawNameOriginal);
   if (nameIdx === -1) return null;
 
   let quote: string | null = null;
   if (primaryMetaLine !== null) {
     const metaIdx = lineIndex(cardLines, primaryMetaLine);
     quote = contactFreeSpan(cardLines, nameIdx, metaIdx);
+    if (quote !== null && actionStripped.stripped) {
+      const strippedQuote = words(`${rawName} ${primaryMetaLine}`);
+      if (!looksPersonal(strippedQuote) && isQuoteGrounded(strippedQuote, keys)) {
+        quote = strippedQuote;
+      }
+    }
   }
   if (quote === null && parsedName.titles.length > 0) {
-    const line = cardLines[nameIdx] ?? '';
+    const line = actionStripped.stripped ? rawName : (cardLines[nameIdx] ?? '');
     if (!looksPersonal(line)) quote = line;
+  }
+  if (quote === null && actionStripped.stripped && primaryMetaLine !== null) {
+    const fallback = words(`${rawName} ${primaryMetaLine}`);
+    if (!looksPersonal(fallback)) quote = fallback;
   }
   if (quote === null || !isQuoteGrounded(quote, keys)) return null;
 
@@ -381,13 +462,18 @@ function buildCardMember($: CheerioAPI, input: CardBuildInput): DistrictCmsFound
     termQuote = candidate;
   }
 
+  // Drop link target whenever an action word (`Email <Name>`, `Contact <Name>`) was stripped.
+  const memberPage = actionStripped.stripped
+    ? null
+    : memberPageOf(linkEl.length > 0 ? linkEl : nameEl, pageUrl);
+
   return {
     family: 'district_cms',
     nameText: cleanNameInput,
     titleText,
     seatText: seat,
     term: termQuote === null ? null : term,
-    memberPage: memberPageOf(linkEl.length > 0 ? linkEl : nameEl, pageUrl),
+    memberPage,
     quote,
     termQuote,
   };
@@ -517,16 +603,20 @@ function structuredCmsCards(
             (line) => line.toLowerCase() !== nameText.toLowerCase() && line.length <= 140,
           );
     const linkEl = linkSelector === '' ? nameEl : el.find(linkSelector).first();
-    const built = buildCardMember($, {
-      card: el,
-      nameText,
-      nameEl,
-      metaLines: fallbackLines,
-      linkEl,
-      pageUrl,
-      keys,
-      helpers,
-    });
+    const built = buildCardMember(
+      $,
+      {
+        card: el,
+        nameText,
+        nameEl,
+        metaLines: fallbackLines,
+        linkEl,
+        pageUrl,
+        keys,
+        helpers,
+      },
+      scope.schoolBoard,
+    );
     if (built !== null) results.push(built);
   }
   return finalizeCohort(results, helpers);
@@ -578,16 +668,20 @@ function semanticBioCards(
     if (bodyLines.length === 0) continue;
 
     // Orientation A: heading is the member's name (optionally with role/seat), body holds metadata.
-    const asName = buildCardMember($, {
-      card: el,
-      nameText: headingText,
-      nameEl: headingEl,
-      metaLines: bodyLines.slice(0, 4),
-      linkEl: headingEl.find('a[href]').first(),
-      pageUrl,
-      keys,
-      helpers,
-    });
+    const asName = buildCardMember(
+      $,
+      {
+        card: el,
+        nameText: headingText,
+        nameEl: headingEl,
+        metaLines: bodyLines.slice(0, 4),
+        linkEl: headingEl.find('a[href]').first(),
+        pageUrl,
+        keys,
+        helpers,
+      },
+      scope.schoolBoard,
+    );
     if (asName !== null) {
       results.push(asName);
       continue;
@@ -595,16 +689,20 @@ function semanticBioCards(
 
     // Orientation B: heading is the seat/role (`Trustee Area 4 — 2024–2028`), first body line is name.
     const firstBody = bodyLines[0] ?? '';
-    const asSeatHeading = buildCardMember($, {
-      card: el,
-      nameText: firstBody,
-      nameEl: el,
-      metaLines: [headingText, ...bodyLines.slice(1, 3)],
-      linkEl: el.find('a[href]').first(),
-      pageUrl,
-      keys,
-      helpers,
-    });
+    const asSeatHeading = buildCardMember(
+      $,
+      {
+        card: el,
+        nameText: firstBody,
+        nameEl: el,
+        metaLines: [headingText, ...bodyLines.slice(1, 3)],
+        linkEl: el.find('a[href]').first(),
+        pageUrl,
+        keys,
+        helpers,
+      },
+      scope.schoolBoard,
+    );
     if (asSeatHeading !== null) results.push(asSeatHeading);
   }
   return finalizeCohort(results, helpers);
@@ -673,7 +771,10 @@ function definitionListCmsRoster(
       if (dtText === '' || ddTexts.length === 0) continue;
       if (
         REJECTED_ROLE_OR_STATUS.test(dtText) ||
-        ddTexts.some((l) => REJECTED_ROLE_OR_STATUS.test(l))
+        ddTexts.some((l) => REJECTED_ROLE_OR_STATUS.test(l)) ||
+        (scope.schoolBoard &&
+          (EX_OFFICIO_OR_SCHOOL_MAYOR.test(dtText) ||
+            ddTexts.some((l) => EX_OFFICIO_OR_SCHOOL_MAYOR.test(l))))
       ) {
         continue;
       }
@@ -716,17 +817,21 @@ function definitionListCmsRoster(
       let termSource: string | null = term !== null ? nameText : null;
       let primaryMeta: string | null = null;
 
+      let rejectedInline = false;
       for (const inlineTitle of parsedName.titles) {
         const parsed = parseInlineRoleMetadata(inlineTitle, helpers);
-        if (parsed.rejected) {
-          aborted = true;
+        if (
+          parsed.rejected ||
+          (scope.schoolBoard && EX_OFFICIO_OR_SCHOOL_MAYOR.test(inlineTitle))
+        ) {
+          rejectedInline = true;
           break;
         }
         if (parsed.seat !== null && seat === null) seat = parsed.seat;
         if (parsed.title !== null && !titleParts.includes(parsed.title))
           titleParts.push(parsed.title);
       }
-      if (aborted) break;
+      if (rejectedInline) continue;
 
       let rejectedMeta = false;
       for (const line of metaLines) {
@@ -808,6 +913,23 @@ function definitionListCmsRoster(
 }
 
 /**
+ * Refuses overwriting an explicitly verified governing-body size with a partial roster count.
+ * Returns `true` when `extractedCount` is strictly positive yet fewer than `verifiedSize`.
+ */
+export function refusesPartialOverVerifiedSize(
+  extractedCount: number,
+  verifiedSize: number | null | undefined,
+): boolean {
+  return (
+    verifiedSize !== null &&
+    verifiedSize !== undefined &&
+    verifiedSize > 0 &&
+    extractedCount > 0 &&
+    extractedCount < verifiedSize
+  );
+}
+
+/**
  * Extracts verified governing-body members from school-board and special-district CMS layouts:
  * Finalsite extended constituent cards, Apptegy / Thrillshare staff-card boards,
  * SchoolMessenger / SharpSchool / Blackboard / Edlio / ParentSquare bio cards, semantic
@@ -818,8 +940,12 @@ export function readDistrictCmsMembers(
   pageUrl: string,
   keys: TextKeys,
   helpers: DistrictCmsHelpers,
+  opts?: { readonly verifiedSize?: number | null },
 ): DistrictCmsFound[] {
   const root = mainContentRoot($);
+  const checkSize = (list: DistrictCmsFound[]): DistrictCmsFound[] =>
+    refusesPartialOverVerifiedSize(list.length, opts?.verifiedSize) ? [] : list;
+
   const finalsite = structuredCmsCards(
     $,
     root,
@@ -831,7 +957,7 @@ export function readDistrictCmsMembers(
     keys,
     helpers,
   );
-  if (finalsite.length >= 2) return finalsite;
+  if (finalsite.length >= 2) return checkSize(finalsite);
 
   const apptegy = structuredCmsCards(
     $,
@@ -844,7 +970,7 @@ export function readDistrictCmsMembers(
     keys,
     helpers,
   );
-  if (apptegy.length >= 2) return apptegy;
+  if (apptegy.length >= 2) return checkSize(apptegy);
 
   const schoolCms = structuredCmsCards(
     $,
@@ -857,12 +983,12 @@ export function readDistrictCmsMembers(
     keys,
     helpers,
   );
-  if (schoolCms.length >= 2) return schoolCms;
+  if (schoolCms.length >= 2) return checkSize(schoolCms);
 
   const dl = definitionListCmsRoster($, root, pageUrl, keys, helpers);
-  if (dl.length >= 2) return dl;
+  if (dl.length >= 2) return checkSize(dl);
 
-  return semanticBioCards($, root, pageUrl, keys, helpers);
+  return checkSize(semanticBioCards($, root, pageUrl, keys, helpers));
 }
 
 // --- Nuxt Published-Page School Board Roster Parser (Data-Only, Strictly Bounded) ----------------

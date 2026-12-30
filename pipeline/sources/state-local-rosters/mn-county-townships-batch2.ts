@@ -478,27 +478,110 @@ export function parseMnBentonTownshipsPdf(
   const seen = new Set<string>();
   let currentTown = '';
 
-  for (const page of pages) {
-    for (const line of groupPdfLines(page, 2)) {
-      const col0 = lineSlice(line, 50, 194);
-      const colPos = lineSlice(line, 195, 284);
-      const colName = lineSlice(line, 285, 465);
+  const PAREN_TAG_RE =
+    /\s*\(([^)]*(?:chair(?:man|person)?|chm|vice\s+chair(?:man|person)?|appointed|appt\.?|app'?t|elected)[^)]*)\)\s*/giu;
+  const BENTON_HEADING_SKIP_RE =
+    /^(?:BENTON\s+COUNTY|TOWNSHIP\s+OFFICERS?|TOWNSHIP:?|POSITION|NAME|ADDRESS|PHONE|EMAIL|MEETING|TERM|ELECTED|APPOINTED)\b/iu;
 
-      const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP\b/u.exec(col0);
-      if (twpMatch !== null) {
-        currentTown = titleCasePlace(twpMatch[1] ?? '');
+  const extractParenMeta = (
+    raw: string,
+  ): { readonly cleaned: string; readonly role: string | null; readonly appointed: boolean } => {
+    let role: string | null = null;
+    let appointed = false;
+    const cleaned = raw
+      .replace(PAREN_TAG_RE, (_match, inner: string) => {
+        if (/\bvice\s+chair(?:man|person)?\b/iu.test(inner)) {
+          role = 'Vice Chair';
+        } else if (/\b(?:chair(?:man|person)?|chm)\b/iu.test(inner)) {
+          role = 'Chair';
+        }
+        if (/\b(?:appointed|appt\.?|app'?t)\b/iu.test(inner)) {
+          appointed = true;
+        }
+        return ' ';
+      })
+      .replace(/\s+/gu, ' ')
+      .trim();
+    return { cleaned, role, appointed };
+  };
+
+  for (const page of pages) {
+    const lines = groupPdfLines(page, 2);
+    const consumedTownshipCol0 = new Set<number>();
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (line === undefined) continue;
+      const col0 = lineSlice(line, 50, 194);
+      const colPosRaw = lineSlice(line, 195, 284);
+      const colNameRaw = lineSlice(line, 285, 465);
+
+      if (!consumedTownshipCol0.has(i) && col0 !== '') {
+        const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP\b/u.exec(col0);
+        if (twpMatch !== null) {
+          currentTown = titleCasePlace(twpMatch[1] ?? '');
+        } else if (
+          /^[A-Z][A-Z .'-]+$/u.test(col0) &&
+          !BENTON_HEADING_SKIP_RE.test(col0) &&
+          i + 1 < lines.length
+        ) {
+          const nextLine = lines[i + 1];
+          const nextCol0 = nextLine === undefined ? '' : lineSlice(nextLine, 50, 194);
+          const splitMatch = /^(?:([A-Z][A-Z .'-]+?)\s+)?TOWNSHIP\b/u.exec(nextCol0);
+          if (splitMatch !== null) {
+            const combined = [col0, splitMatch[1] ?? '']
+              .filter((part) => part.trim() !== '')
+              .join(' ');
+            currentTown = titleCasePlace(combined);
+            consumedTownshipCol0.add(i + 1);
+          }
+        }
       }
-      if (currentTown === '' || colPos === '' || colName === '' || /^POSITION$/iu.test(colPos)) {
+
+      if (
+        currentTown === '' ||
+        colPosRaw === '' ||
+        colNameRaw === '' ||
+        /^POSITION$/iu.test(colPosRaw)
+      ) {
         continue;
       }
-      const office = normalizeMnOffice(colPos);
+
+      const posMeta = extractParenMeta(colPosRaw);
+      const nameMeta = extractParenMeta(colNameRaw);
+      const office = normalizeMnOffice(posMeta.cleaned);
       if (office === null) continue;
 
-      const holder = parseRosterPerson(colName);
+      const holder = parseRosterPerson(nameMeta.cleaned);
       if (holder === null) {
-        unread.push(`${currentTown} | ${colPos} | ${colName}`);
+        unread.push(`${currentTown} | ${colPosRaw} | ${colNameRaw}`);
         continue;
       }
+
+      // Inspect term/appointment column items (to the right of name) without retaining PII.
+      let appointed = posMeta.appointed || nameMeta.appointed;
+      let termEnd: string | null = null;
+      for (const pdfItem of line) {
+        if (pdfItem.x < 465) continue;
+        const tok = pdfItem.str.trim();
+        if (tok === '') continue;
+        if (/\b(?:appointed|appt\.?|app'?t)\b/iu.test(tok)) {
+          appointed = true;
+        }
+        const termYearMatch =
+          /^(?:\d{1,2}\/(?:\d{1,2}\/)?)?(20[2-4]\d)$|^20\d\d\s*[-–—]\s*(20[2-4]\d)$|^term(?:\s+ends?)?\s*:?\s*(20[2-4]\d)$|^(?:elected|appt\.?|appointed)\s*[-/:]?\s*(20[2-4]\d)$/iu.exec(
+            tok,
+          );
+        const year =
+          termYearMatch?.[1] ?? termYearMatch?.[2] ?? termYearMatch?.[3] ?? termYearMatch?.[4];
+        if (year !== undefined) {
+          termEnd = year;
+        }
+      }
+
+      const role = posMeta.role ?? nameMeta.role ?? office.role;
+      const selection = appointed ? 'appointed' : 'elected';
+
       const key = `${currentTown.toLowerCase()}|${office.officeTitle}|${holder.full.toLowerCase()}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -510,11 +593,12 @@ export function parseMnBentonTownshipsPdf(
           officeTitle: office.officeTitle,
           bodyName: office.bodyName,
           holder,
-          role: office.role,
-          selection: 'elected',
+          role,
+          termEnd,
+          selection,
           sourceUrl: source.sourceUrl,
           quote: words(
-            `${currentTown} Township | ${office.role ?? office.officeTitle} | ${holder.full}`,
+            `${currentTown} Township | ${role ?? office.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
           ),
           readOn: source.readOn,
         }),

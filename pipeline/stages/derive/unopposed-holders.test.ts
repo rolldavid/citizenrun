@@ -33,12 +33,17 @@ import {
   buildOkUnopposedEvidenceRows,
   collectUnopposedEvidence,
   loadUncontestedWinnersForState,
+  loadUncontestedWinnersWithReceipt,
   matchUnopposedWinnersToOffices,
   resolveUnopposedWinnersToUnifiedInputs,
   toUnopposedEvidenceRow,
   unopposedWinnersToResults,
 } from './unopposed-holders.ts';
-import type { JurisdictionMatchInfo, UnopposedEvidenceInput } from './unopposed-holders.ts';
+import type {
+  JurisdictionMatchInfo,
+  UnopposedEvidenceInput,
+  UnopposedRoutingReceipt,
+} from './unopposed-holders.ts';
 import { mergeUnifiedWinnersIntoResults } from './winner-writer.ts';
 
 function makeOffice(overrides: Partial<BOffice> & { slug: string; title: string }): BOffice {
@@ -1134,39 +1139,53 @@ describe('unopposed-winners derivation wiring', () => {
       }),
     ];
 
-    // Full 5-member board page sourced for Lone Grove (omitting old sole filer Arthur Cole).
-    const loneGroveNames = [
-      'Bill Brooks',
-      'Elena Vargas',
-      'Marcus Patel',
-      'Clara Foster',
-      'Owen Dawson',
+    // Full 5-member board pages sourced for Carter Wilson (confirming Hannah Brooks), Okmulgee
+    // Wilson (confirming David Gomez), and Lone Grove (omitting old sole filer Arthur Cole).
+    // Any school district lacking a full board roster fails closed!
+    const sourcedBoards: readonly (readonly [string, string, readonly string[]])[] = [
+      [
+        'ok-wilson-carter-board-of-education',
+        'wc',
+        ['Hannah Brooks', 'Robin Park', 'Dana Lin', 'Pat Cole', 'Sam Ortiz'],
+      ],
+      [
+        'ok-wilson-okmulgee-board-of-education',
+        'wo',
+        ['David Gomez', 'Alex Grant', 'Jamie Reed', 'Quinn Shaw', 'Avery Lane'],
+      ],
+      [
+        'ok-lone-grove-board-of-education',
+        'lg',
+        ['Bill Brooks', 'Elena Vargas', 'Marcus Patel', 'Clara Foster', 'Owen Dawson'],
+      ],
     ];
     const people = new Map<string, BPerson>();
     const sourced: BOfficeholder[] = [];
-    for (let i = 0; i < loneGroveNames.length; i += 1) {
-      const name = loneGroveNames[i];
-      if (name === undefined) continue;
-      const pKey = `local:ok:lg-${String(i)}`;
-      people.set(
-        pKey,
-        BPersonSchema.parse(
-          basePerson(pKey, {
-            slug: `lg-${String(i)}`,
-            name,
-            first_name: name.split(' ')[0] ?? null,
-            last_name: name.split(' ')[1] ?? null,
-            origin: { created_by: 'bundle', key: pKey, datasets: ['ok-school-boards'] },
-          }),
-        ),
-      );
-      sourced.push(
-        BOfficeholderSchema.parse(
-          baseHolder('ok-lone-grove-board-of-education', pKey, {
-            source_key: `h:lg:${String(i)}`,
-          }),
-        ),
-      );
+    for (const [officeKey, prefix, names] of sourcedBoards) {
+      for (let i = 0; i < names.length; i += 1) {
+        const name = names[i];
+        if (name === undefined) continue;
+        const pKey = `local:ok:${prefix}-${String(i)}`;
+        people.set(
+          pKey,
+          BPersonSchema.parse(
+            basePerson(pKey, {
+              slug: `${prefix}-${String(i)}`,
+              name,
+              first_name: name.split(' ')[0] ?? null,
+              last_name: name.split(' ')[1] ?? null,
+              origin: { created_by: 'bundle', key: pKey, datasets: ['ok-school-boards'] },
+            }),
+          ),
+        );
+        sourced.push(
+          BOfficeholderSchema.parse(
+            baseHolder(officeKey, pKey, {
+              source_key: `h:${prefix}:${String(i)}`,
+            }),
+          ),
+        );
+      }
     }
 
     const fakeCtx = {
@@ -1176,35 +1195,238 @@ describe('unopposed-winners derivation wiring', () => {
     } as unknown as RunContext;
 
     const rules = await loadUnopposedRules();
+    const receipts: UnopposedRoutingReceipt[] = [];
     const inputs = await loadUncontestedWinnersForState(fakeCtx, 'OK', {
       offices,
       jurisdictions,
       rules,
       sourced,
       people,
+      onReceipt: (receipt) => {
+        receipts.push(receipt);
+      },
     });
 
-    const bySlug = new Map(inputs.map((item) => [item.officeSlug, item.winner.candidateName]));
-    // Two Wilson districts disambiguated cleanly by county!
-    expect(bySlug.get('ok-wilson-carter-board-of-education')).toBe('Hannah Brooks');
-    expect(bySlug.get('ok-wilson-okmulgee-board-of-education')).toBe('David Gomez');
+    const bySlug = new Map(inputs.map((item) => [item.officeSlug, item]));
+    // Two Wilson districts disambiguated cleanly by county, preserving seat & contest width=1
+    // and never fabricating an electionDate from expectedSeatingDate or auto-certifying!
+    const carterWilson = bySlug.get('ok-wilson-carter-board-of-education');
+    expect(carterWilson?.winner).toMatchObject({
+      candidateName: 'Hannah Brooks',
+      seat: 'Office No. 2',
+      magnitude: 1,
+      electionDate: null,
+    });
+    expect(carterWilson?.certified).toBe(false);
+    expect(carterWilson?.noVote?.seats).toBe(1);
+
+    const okmulgeeWilson = bySlug.get('ok-wilson-okmulgee-board-of-education');
+    expect(okmulgeeWilson?.winner).toMatchObject({
+      candidateName: 'David Gomez',
+      seat: 'Office No. 2',
+      magnitude: 1,
+      electionDate: null,
+    });
+    expect(okmulgeeWilson?.certified).toBe(false);
     // Zero December 2026 filers, zero replaced old filers (Hale), zero Lone Grove old filer (Cole)!
     expect(inputs.some((i) => i.winner.candidateName.includes('December'))).toBe(false);
     expect(inputs.some((i) => i.winner.candidateName.includes('Hale'))).toBe(false);
     expect(inputs.some((i) => i.winner.candidateName.includes('Mercer'))).toBe(false);
     expect(inputs.some((i) => i.winner.candidateName.includes('Cole'))).toBe(false);
     // All six county office types matched cleanly (including County Clerk vs Court Clerk)!
-    expect(bySlug.get('ok-grady-county-commissioner-district-1')).toBe('Maren Sutton');
-    expect(bySlug.get('ok-grady-county-assessor')).toBe('Leo Vance');
-    expect(bySlug.get('ok-grady-county-treasurer')).toBe('Sitting Treasurer');
-    expect(bySlug.get('ok-grady-county-clerk')).toBe('Nora Clerk');
-    expect(bySlug.get('ok-grady-county-court-clerk')).toBe('Owen Court');
-    expect(bySlug.get('ok-grady-county-sheriff')).toBe('Grant Sheriff');
+    expect(bySlug.get('ok-grady-county-commissioner-district-1')?.winner.candidateName).toBe(
+      'Maren Sutton',
+    );
+    expect(bySlug.get('ok-grady-county-assessor')?.winner.candidateName).toBe('Leo Vance');
+    expect(bySlug.get('ok-grady-county-treasurer')?.winner.candidateName).toBe('Sitting Treasurer');
+    expect(bySlug.get('ok-grady-county-clerk')?.winner.candidateName).toBe('Nora Clerk');
+    expect(bySlug.get('ok-grady-county-court-clerk')?.winner.candidateName).toBe('Owen Court');
+    expect(bySlug.get('ok-grady-county-sheriff')?.winner.candidateName).toBe('Grant Sheriff');
     // State Senate District 17 unexpired sole filer matched!
-    expect(bySlug.get('ok-state-senate-district-17')).toBe('Rachel Dawson');
+    expect(bySlug.get('ok-state-senate-district-17')?.winner.candidateName).toBe('Rachel Dawson');
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]?.acceptedCount).toBe(inputs.length);
 
-    // Also verify buildOkUnopposedEvidenceRows directly reports held sole filers.
+    // Without board rosters, buildOkUnopposedEvidenceRows fails closed on school sole filers!
     const direct = buildOkUnopposedEvidenceRows(filingsBytes, { asOf: '2027-01-07' });
     expect(direct.heldSoleFilers.some((h) => h.candidateName === 'Hale, Jordan')).toBe(true);
+    expect(
+      direct.heldSoleFilers.some(
+        (h) => h.candidateName === 'Brooks, Hannah' && h.reason === 'missing_board_roster',
+      ),
+    ).toBe(true);
+    expect(direct.rows.some((r) => r.candidateName === 'Hannah Brooks')).toBe(false);
+  });
+
+  it('guards direct officeSlug matches when county is missing on either side and exposes structured routing receipts (CR-84)', async () => {
+    const rules = await loadUnopposedRules();
+    const flCityOffice = makeOffice({
+      slug: 'fl-oakwood-city-council',
+      jurisdiction_key: 'census:fl-oakwood',
+      title: 'Oakwood City Council',
+      office_type_id: 'city-council',
+      seats: 1,
+    });
+    const mnTownshipOffice = makeOffice({
+      slug: 'mn-benton-sauk-rapids-supervisor',
+      jurisdiction_key: 'census:mn-sauk-rapids',
+      title: 'Sauk Rapids Township Supervisor',
+      office_type_id: 'township-trustee',
+      seats: 1,
+    });
+
+    // Office missing county in jurisdiction map: mismatched unit/authority MUST be rejected even
+    // when officeSlug is pre-supplied, while matching unit+authority passes!
+    const flJurisdictions = new Map<string, JurisdictionMatchInfo>([
+      ['census:fl-oakwood', { name: 'Oakwood', county: null }],
+    ]);
+    const flResolved = resolveUnopposedWinnersToUnifiedInputs({
+      state: 'FL',
+      offices: [flCityOffice],
+      jurisdictions: flJurisdictions,
+      rules,
+      rows: [
+        // Wrong unit name with missing county -> refused!
+        toUnopposedEvidenceRow(
+          {
+            path: 'explicit_status_flag',
+            state: 'FL',
+            county: null,
+            jurisdiction: 'Pinecrest',
+            officeTitle: 'City Council',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Wrong Unit',
+            holder: {
+              full: 'Wrong Unit',
+              first: 'Wrong',
+              middle: null,
+              last: 'Unit',
+              suffix: null,
+              nickname: null,
+            },
+            party: null,
+            magnitude: 1,
+            statusFlag: 'Unopposed',
+            sourceFormat: 'fl-unopposed',
+            statutoryBasis: 'F.S. 101.151(7)',
+            sourceUrl: 'https://dos.elections.myflorida.com/candidates.csv',
+            quote: 'Pinecrest City Council | Wrong Unit',
+          },
+          { officeSlug: flCityOffice.slug },
+        ),
+        // Matching unit + authority with missing county -> accepted!
+        toUnopposedEvidenceRow(
+          {
+            path: 'explicit_status_flag',
+            state: 'FL',
+            county: null,
+            jurisdiction: 'Oakwood',
+            officeTitle: 'City Council',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Avery Morgan',
+            holder: {
+              full: 'Avery Morgan',
+              first: 'Avery',
+              middle: null,
+              last: 'Morgan',
+              suffix: null,
+              nickname: null,
+            },
+            party: null,
+            magnitude: 1,
+            statusFlag: 'Unopposed',
+            sourceFormat: 'fl-unopposed',
+            statutoryBasis: 'F.S. 101.151(7)',
+            sourceUrl: 'https://dos.elections.myflorida.com/candidates.csv',
+            quote: 'Oakwood City Council | Avery Morgan',
+          },
+          { officeSlug: flCityOffice.slug },
+        ),
+      ],
+    });
+    expect(flResolved.inputs.map((i) => i.winner.candidateName)).toEqual(['Avery Morgan']);
+    expect(flResolved.unmatched.map((u) => u.winner.candidateName)).toEqual(['Wrong Unit']);
+    expect(flResolved.receipt).toMatchObject({
+      state: 'FL',
+      totalRows: 2,
+      acceptedCount: 1,
+      heldByRuleCount: 0,
+      unmatchedCount: 1,
+    });
+    expect(flResolved.receipt.unmatchedKeys).toEqual([
+      'fl-oakwood-city-council|City Council|Wrong Unit',
+    ]);
+
+    // MN township supervisor routes to Class C canvass hold and appears in receipt.heldKeys!
+    const mnResolved = resolveUnopposedWinnersToUnifiedInputs({
+      state: 'MN',
+      offices: [mnTownshipOffice],
+      jurisdictions: new Map<string, JurisdictionMatchInfo>([
+        ['census:mn-sauk-rapids', { name: 'Sauk Rapids Township', county: 'Benton County' }],
+      ]),
+      rules,
+      rows: [
+        toUnopposedEvidenceRow(
+          {
+            path: 'set_subtraction',
+            state: 'MN',
+            county: 'Benton County',
+            jurisdiction: 'Sauk Rapids Township',
+            officeTitle: 'Township Supervisor',
+            seat: null,
+            electionDate: '2026-11-03',
+            candidateName: 'Riley Park',
+            holder: {
+              full: 'Riley Park',
+              first: 'Riley',
+              middle: null,
+              last: 'Park',
+              suffix: null,
+              nickname: null,
+            },
+            party: null,
+            magnitude: 1,
+            statusFlag: 'Sole Filer',
+            sourceFormat: 'set-subtraction',
+            statutoryBasis: null,
+            sourceUrl: 'https://candidates.sos.mn.gov/filings.csv',
+            quote: 'Sauk Rapids Township Supervisor | Riley Park',
+          },
+          { officeSlug: mnTownshipOffice.slug },
+        ),
+      ],
+    });
+    expect(mnResolved.inputs).toEqual([]);
+    expect(mnResolved.receipt).toMatchObject({
+      state: 'MN',
+      acceptedCount: 0,
+      heldByRuleCount: 1,
+      heldKeys: ['mn-benton-sauk-rapids-supervisor|Riley Park'],
+    });
+    expect(mnResolved.heldByRule[0]).toMatchObject({
+      ruleClass: 'C',
+      policy: 'writein_can_beat',
+    });
+
+    // loadUncontestedWinnersWithReceipt returns empty structured receipt when no stored rows exist.
+    const emptyCtx = {
+      today: '2027-01-07',
+      now: new Date('2027-01-07T12:00:00.000Z'),
+      bucket: createMemoryBucket(),
+    } as unknown as RunContext;
+    const emptyRes = await loadUncontestedWinnersWithReceipt(emptyCtx, 'MN', {
+      offices: [mnTownshipOffice],
+      jurisdictions: [],
+      rules,
+    });
+    expect(emptyRes.receipt).toMatchObject({
+      state: 'MN',
+      totalRows: 0,
+      acceptedCount: 0,
+      heldByRuleCount: 0,
+      unmatchedCount: 0,
+    });
   });
 });

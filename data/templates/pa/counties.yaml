@@ -2766,6 +2766,19 @@ government_types:
           quote: 'The term of a constable in a city of the second class, city of the second class A, city of the third class, borough, incorporated town or township is six years.'
           citation: '44 Pa.C.S. § 7111'
         term_limit_terms: null
+        # Six-year constable terms begin on the first Monday in January following the municipal
+        # election (e.g., 2028-01-03 after the 2027-11-02 municipal election; 44 Pa.C.S. § 7111).
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: '44 Pa.C.S. § 7111; Pa. Const. art. IX, sec. 4 (first Monday in January following municipal election)'
         schedule: 'pa_county_municipal'
         track_set: 'pa_county_partisan'
         partisan:
@@ -2811,6 +2824,19 @@ government_types:
           quote: 'The term of a constable in a city of the second class, city of the second class A, city of the third class, borough, incorporated town or township is six years.'
           citation: '44 Pa.C.S. § 7111'
         term_limit_terms: null
+        # Six-year constable terms begin on the first Monday in January following the municipal
+        # election (e.g., 2028-01-03 after the 2027-11-02 municipal election; 44 Pa.C.S. § 7111).
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: '44 Pa.C.S. § 7111; Pa. Const. art. IX, sec. 4 (first Monday in January following municipal election)'
         schedule: 'pa_county_municipal'
         track_set: 'pa_county_partisan'
         partisan:

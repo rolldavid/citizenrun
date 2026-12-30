@@ -69,6 +69,7 @@ import { vaElections } from './va-elections/adapter.ts';
 import { vtSos, vtSosPrimaryElection } from './vt-sos/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
+import { wiLocal2027 } from './wi-local-2027/adapter.ts';
 import { wvSos } from './wv-sos/adapter.ts';
 import { wySos, wySosPrimaryElection } from './wy-sos/adapter.ts';
 
@@ -153,6 +154,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vtSosPrimaryElection,
   waFinance,
   waSos,
+  wiLocal2027,
   notices('WI'),
   wvSos,
   wySos,

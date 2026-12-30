@@ -17,11 +17,21 @@ import {
   extractWisconsinSpringNotice,
 } from '../statutory-notices.ts';
 import type {
+  WisconsinCandidateFilingEvent,
+  WisconsinLocalFilingCalendar,
   WisconsinNoncandidacyFiling,
   WisconsinSpringNoticeExtraction,
   WisconsinTypeASeat,
   WisconsinTypeAUnit,
 } from '../statutory-notices.ts';
+import {
+  detectMultiBodyCountyTypeANotice,
+  parseWiMultiBodyTypeANotice,
+} from '../../filings/adapters/wi-county-filings/parse.ts';
+import type {
+  WiMultiBodyTypeAGovernmentKind,
+  WiScopedTypeAPosition,
+} from '../../filings/adapters/wi-county-filings/parse.ts';
 import { streamTransient } from './batch23-shared.ts';
 import { cleanRows, countsOf, directoryRow, holderName, readFailure } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnitKind } from './types.ts';
@@ -53,7 +63,7 @@ export const WI_TYPE_A_SPRING_NOTICES: DirectorySource = {
   url: 'https://www.townofelba.com/news-and-notices/notice-of-spring-election-town-of-elba/',
   hosts: [],
   form: 'html',
-  cadence: 'weekly',
+  cadence: 'daily',
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-27' },
   fields: ['officeTitle', 'seat', 'holder', 'termEnd', 'termYears', 'selection'],
   notes:
@@ -165,12 +175,39 @@ export type VillageOptionalOfficeAssessment = {
   readonly citation: string;
 };
 
+export type ScopedWiNoncandidacyEvent = WisconsinNoncandidacyFiling & {
+  readonly censusKey: string;
+  readonly county: string;
+  readonly unitKind: WiSpringNoticeSite['unitKind'];
+  readonly unitName: string;
+  readonly sourceUrl: string;
+};
+
+export type ScopedWiCandidateFilingEvent = WisconsinCandidateFilingEvent & {
+  readonly censusKey: string;
+  readonly county: string;
+  readonly unitKind: WiSpringNoticeSite['unitKind'];
+  readonly unitName: string;
+  readonly sourceUrl: string;
+};
+
 export type ParsedWiSpringSiteNotice = {
   readonly site: WiSpringNoticeSite;
   readonly extraction: WisconsinSpringNoticeExtraction;
   readonly rows: readonly DirectoryRow[];
   readonly noncandidacyFilings: readonly WisconsinNoncandidacyFiling[];
+  readonly candidateFilings: readonly WisconsinCandidateFilingEvent[];
+  readonly filingCalendar: WisconsinLocalFilingCalendar | null;
   readonly villageOptionalOffices: readonly VillageOptionalOfficeAssessment[];
+  /** True when the hosted document is a multi-body county Type A notice (e.g. Brown / Marinette). */
+  readonly isMultiBodyCountyNotice: boolean;
+  /** Number of foreign-government seats blocked from being stamped with the hosting site's unit. */
+  readonly foreignScopeBlockedCount: number;
+  /**
+   * Positions parsed with their own embedded governing unit separated from `hostingUrl` and
+   * `publishingAuthority` when a multi-body county Type A notice is detected.
+   */
+  readonly scopedPositions: readonly WiScopedTypeAPosition[];
 };
 
 const VILLAGE_PRESIDENT_RE = /\b(?:village\s+)?president\b/iu;
@@ -252,10 +289,82 @@ export function assessVillageOptionalOffices(
   });
 }
 
+function normalizeUnitNameForScope(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\b(?:town|village|city)\s+of\s+/gu, '')
+    .replace(
+      /\b(?:area|unified|community|joint|union\s+high)?\s*school\s+district(?:\s+of)?\b/gu,
+      '',
+    )
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function siteKindToMultiBodyKind(
+  kind: WiSpringNoticeSite['unitKind'],
+): WiMultiBodyTypeAGovernmentKind {
+  return kind === 'school' ? 'school_district' : kind;
+}
+
+function embeddedUnitMatchesSite(
+  site: WiSpringNoticeSite,
+  govKind: WiMultiBodyTypeAGovernmentKind | WisconsinTypeAUnit['kind'],
+  govName: string,
+): boolean {
+  const expectedKind = siteKindToMultiBodyKind(site.unitKind);
+  const actualKind = govKind === 'school' ? 'school_district' : govKind;
+  if (actualKind !== expectedKind) return false;
+  return normalizeUnitNameForScope(govName) === normalizeUnitNameForScope(site.unitName);
+}
+
+function scopedPositionToDirectoryRow(
+  site: WiSpringNoticeSite,
+  position: WiScopedTypeAPosition,
+  readOn: string,
+): DirectoryRow | null {
+  const holder =
+    position.vacant || position.incumbentName === null ? null : holderName(position.incumbentName);
+  if (!position.vacant && holder === null) return null;
+  const seatSummary =
+    position.seatLabel !== null
+      ? `${position.officeTitle} (${position.seatLabel})`
+      : position.officeTitle;
+  const quote = position.vacant
+    ? `${seatSummary}: Vacant (Spring Election ${position.electionDate})`
+    : `${seatSummary}: ${holder?.full ?? ''} (term ends ${position.termEndDate ?? '2027-04'})`;
+  return directoryRow({
+    directory: SOURCE_IDS[0],
+    unit: {
+      state: 'WI',
+      county: position.county,
+      kind: toDirectoryUnitKind(site.unitKind),
+      name: position.governingUnit.name,
+    },
+    officeTitle: position.officeTitle,
+    seat: position.seatLabel,
+    holder,
+    termEnd: position.termEndDate,
+    termYears: position.termYears,
+    selection: 'elected',
+    electionMonth: 4,
+    electionYears: [Number(position.electionDate.slice(0, 4))],
+    sourceUrl: position.hostingUrl,
+    quote,
+    readOn,
+    ...(position.vacant ? { vacant: true } : {}),
+  });
+}
+
 /**
- * Parses extracted notice text for one verified Wisconsin unit into `DirectoryRow`s (Type A
- * incumbents & explicit vacant seats) plus structured EL-163 noncandidacy filings (which flag
- * upcoming April 2027 open races without emptying the current seat before April 2027).
+ * Parses extracted notice text (or raw HTML) for one verified Wisconsin unit into `DirectoryRow`s
+ * (Type A incumbents & explicit vacant seats) plus structured EL-163 noncandidacy filings and
+ * direct school candidate filing events.
+ *
+ * Enforces the multi-body county Type A scope guard: refuses to stamp the hosting `site`'s unit
+ * onto foreign-government rows when a town or school website hosts a county-wide combined Type A
+ * PDF (e.g. Brown County or Marinette County), separating publishing authority / hosting URL from
+ * each seat's own governing unit.
  */
 export function parseWiSpringSiteNoticeText(
   site: WiSpringNoticeSite,
@@ -263,12 +372,63 @@ export function parseWiSpringSiteNoticeText(
   readOn: string,
 ): ParsedWiSpringSiteNotice {
   const fallbackUnit: WisconsinTypeAUnit = { kind: site.unitKind, name: site.unitName };
-  const extraction = extractWisconsinSpringNotice(rawText, { fallbackUnit });
+  const extraction = extractWisconsinSpringNotice(rawText, {
+    fallbackUnit,
+    sourceUrl: site.noticeUrl,
+  });
+
+  // Multi-body county Type A scope guard BEFORE seatToDirectoryRow attributes site's unit.
+  const multiBody = detectMultiBodyCountyTypeANotice(rawText, site.county);
+  if (multiBody.isMultiBody) {
+    const parsedCounty = parseWiMultiBodyTypeANotice({
+      text: rawText,
+      countyName: multiBody.countyHint ?? site.county,
+      publishingAuthority: `${multiBody.countyHint ?? site.county} County Clerk`,
+      hostingUrl: site.noticeUrl,
+    });
+    const rows: DirectoryRow[] = [];
+    let foreignScopeBlockedCount = 0;
+
+    for (const pos of parsedCounty.positions) {
+      if (embeddedUnitMatchesSite(site, pos.governingUnit.kind, pos.governingUnit.name)) {
+        const row = scopedPositionToDirectoryRow(site, pos, readOn);
+        if (row !== null) rows.push(row);
+      } else {
+        // Refuse to stamp the hosting site's unit onto foreign-government rows!
+        foreignScopeBlockedCount += 1;
+      }
+    }
+
+    return {
+      site,
+      extraction,
+      rows: cleanRows(rows).rows,
+      noncandidacyFilings: [],
+      candidateFilings: [],
+      filingCalendar: extraction.filingCalendar ?? null,
+      villageOptionalOffices: [],
+      isMultiBodyCountyNotice: true,
+      foreignScopeBlockedCount,
+      scopedPositions: parsedCounty.positions,
+    };
+  }
 
   const rows: DirectoryRow[] = [];
+  let foreignScopeBlockedCount = 0;
   for (const notice of extraction.typeANotices) {
-    // Guard against a municipal site inadvertently hosting a school district notice
-    if (notice.isSchoolNotice && site.unitKind !== 'school') continue;
+    // Guard against a municipal site inadvertently hosting a school district notice or another unit's notice
+    if (notice.isSchoolNotice && site.unitKind !== 'school') {
+      foreignScopeBlockedCount += notice.seats.length;
+      continue;
+    }
+    if (
+      notice.unitSure &&
+      notice.unit !== null &&
+      !embeddedUnitMatchesSite(site, notice.unit.kind, notice.unit.name)
+    ) {
+      foreignScopeBlockedCount += notice.seats.length;
+      continue;
+    }
     for (const seat of notice.seats) {
       const row = seatToDirectoryRow(site, seat, readOn, notice.electionDate);
       if (row !== null) rows.push(row);
@@ -281,27 +441,69 @@ export function parseWiSpringSiteNoticeText(
     noncandidacyFilings.push(...nc.filings);
   }
 
+  const candidateFilings: WisconsinCandidateFilingEvent[] = [];
+  for (const cf of extraction.candidateFilings ?? []) {
+    if (cf.isSchoolNotice && site.unitKind !== 'school') continue;
+    candidateFilings.push(cf);
+  }
+
   return {
     site,
     extraction,
     rows: cleanRows(rows).rows,
     noncandidacyFilings,
+    candidateFilings,
+    filingCalendar: extraction.filingCalendar ?? null,
     villageOptionalOffices: assessVillageOptionalOffices(site, extraction, rawText),
+    isMultiBodyCountyNotice: false,
+    foreignScopeBlockedCount,
+    scopedPositions: [],
   };
 }
 
+export type WiSpringDirectoryRead =
+  | (Extract<DirectoryRead, { readonly kind: 'ok' }> & {
+      readonly noncandidacyFilings: readonly ScopedWiNoncandidacyEvent[];
+      readonly candidateFilings: readonly ScopedWiCandidateFilingEvent[];
+      readonly foreignScopeBlockedCount: number;
+    })
+  | Exclude<DirectoryRead, { readonly kind: 'ok' }>;
+
+export type WiSpringNoticesReadWithEvents = {
+  readonly read: WiSpringDirectoryRead;
+  readonly noncandidacyFilings: readonly ScopedWiNoncandidacyEvent[];
+  readonly candidateFilings: readonly ScopedWiCandidateFilingEvent[];
+  readonly filingCalendars: readonly {
+    readonly censusKey: string;
+    readonly unitName: string;
+    readonly sourceUrl: string;
+    readonly calendar: WisconsinLocalFilingCalendar;
+  }[];
+  readonly villageOptionalOffices: readonly VillageOptionalOfficeAssessment[];
+  readonly foreignScopeBlockedCount: number;
+};
+
 /**
- * Fetches and parses the verified Wisconsin municipal and school spring-election notices.
- * Respects per-host robots.txt via `streamTransient`, never persists raw pages to storage,
- * skips refused or failed hosts cleanly without clearing prior data, and strips all personal
- * contact data in memory.
+ * Fetches and parses the verified Wisconsin municipal and school spring-election notices,
+ * returning both the directory read (with sitting incumbents intact under the empty-seat guard)
+ * and forwarded noncandidacy / direct candidate filing events cleanly separated.
  */
-export async function readWiSpringNotices(
+export async function readWiSpringNoticesWithEvents(
   ctx: RunContext,
   sites?: readonly WiSpringNoticeSite[],
-): Promise<DirectoryRead> {
+): Promise<WiSpringNoticesReadWithEvents> {
   const catalog = sites ?? (await loadWiSpringNoticeSites());
   const allRows: DirectoryRow[] = [];
+  const allNoncandidacy: ScopedWiNoncandidacyEvent[] = [];
+  const allCandidateFilings: ScopedWiCandidateFilingEvent[] = [];
+  const filingCalendars: {
+    readonly censusKey: string;
+    readonly unitName: string;
+    readonly sourceUrl: string;
+    readonly calendar: WisconsinLocalFilingCalendar;
+  }[] = [];
+  const villageOptionalOffices: VillageOptionalOfficeAssessment[] = [];
+  let foreignScopeBlockedCount = 0;
   const refused: string[] = [];
   const failed: string[] = [];
   const decoder = new TextDecoder('utf-8');
@@ -319,30 +521,78 @@ export async function readWiSpringNotices(
     }
     pagesRead += 1;
 
-    let text: string;
+    let rawContent: string;
     try {
-      text =
+      rawContent =
         site.format === 'pdf' || isPdfBytes(res.bytes, null)
           ? await extractPdfNoticeText(res.bytes)
-          : extractHtmlNoticeText(decoder.decode(res.bytes));
+          : decoder.decode(res.bytes);
     } catch {
       failed.push(site.noticeUrl);
       continue;
     }
 
-    const parsed = parseWiSpringSiteNoticeText(site, text, ctx.today);
+    const parsed = parseWiSpringSiteNoticeText(site, rawContent, ctx.today);
     allRows.push(...parsed.rows);
+    foreignScopeBlockedCount += parsed.foreignScopeBlockedCount;
+    villageOptionalOffices.push(...parsed.villageOptionalOffices);
+
+    for (const nc of parsed.noncandidacyFilings) {
+      allNoncandidacy.push({
+        ...nc,
+        censusKey: site.censusKey,
+        county: site.county,
+        unitKind: site.unitKind,
+        unitName: site.unitName,
+        sourceUrl: site.noticeUrl,
+      });
+    }
+    for (const cf of parsed.candidateFilings) {
+      allCandidateFilings.push({
+        ...cf,
+        censusKey: site.censusKey,
+        county: site.county,
+        unitKind: site.unitKind,
+        unitName: site.unitName,
+        sourceUrl: site.noticeUrl,
+      });
+    }
+    if (parsed.filingCalendar !== null) {
+      filingCalendars.push({
+        censusKey: site.censusKey,
+        unitName: site.unitName,
+        sourceUrl: site.noticeUrl,
+        calendar: parsed.filingCalendar,
+      });
+    }
   }
 
   if (pagesRead === 0 && failed.length > 0 && refused.length === 0) {
-    return readFailure(SOURCE_IDS[0], {
+    const failedRead = readFailure(SOURCE_IDS[0], {
       kind: 'fetch_error',
       url: catalog[0]?.noticeUrl ?? WI_TYPE_A_SPRING_NOTICES.url,
     });
+    const read: WiSpringDirectoryRead =
+      failedRead.kind === 'ok'
+        ? {
+            ...failedRead,
+            noncandidacyFilings: [],
+            candidateFilings: [],
+            foreignScopeBlockedCount: 0,
+          }
+        : failedRead;
+    return {
+      read,
+      noncandidacyFilings: [],
+      candidateFilings: [],
+      filingCalendars: [],
+      villageOptionalOffices: [],
+      foreignScopeBlockedCount: 0,
+    };
   }
 
   const cleaned = cleanRows(allRows);
-  return {
+  const read: WiSpringDirectoryRead = {
     kind: 'ok',
     directory: SOURCE_IDS[0],
     rows: cleaned.rows,
@@ -350,5 +600,30 @@ export async function readWiSpringNotices(
     refused,
     failed,
     unreadLines: [],
+    noncandidacyFilings: allNoncandidacy,
+    candidateFilings: allCandidateFilings,
+    foreignScopeBlockedCount,
   };
+  return {
+    read,
+    noncandidacyFilings: allNoncandidacy,
+    candidateFilings: allCandidateFilings,
+    filingCalendars,
+    villageOptionalOffices,
+    foreignScopeBlockedCount,
+  };
+}
+
+/**
+ * Fetches and parses the verified Wisconsin municipal and school spring-election notices.
+ * Respects per-host robots.txt via `streamTransient`, never persists raw pages to storage,
+ * skips refused or failed hosts cleanly without clearing prior data, strips personal contact
+ * data in memory, and forwards extracted noncandidacy & filing events without emptying sitting seats.
+ */
+export async function readWiSpringNotices(
+  ctx: RunContext,
+  sites?: readonly WiSpringNoticeSite[],
+): Promise<WiSpringDirectoryRead> {
+  const result = await readWiSpringNoticesWithEvents(ctx, sites);
+  return result.read;
 }

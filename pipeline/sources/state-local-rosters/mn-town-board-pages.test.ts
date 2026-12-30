@@ -160,4 +160,71 @@ describe('mn-town-board-pages', () => {
     );
     expect(northBranchRows.map((r) => r.holder?.full)).toEqual(['Valid Sup']);
   });
+
+  it('supports scoped <img alt> fallback for Miltona-style pages, preserves seat labels (A-E / 1-5), handles combined Clerk/Treasurer without double-counting, and respects section boundaries (CR-54)', () => {
+    const miltonaPage = {
+      county: 'Douglas',
+      town: 'Miltona',
+      censusKey: 'census:167910',
+      url: 'https://miltonatownship.example.org/board',
+      boardSeats: 3 as const,
+      electedClerk: false,
+      electedTreasurer: false,
+      electionSchedule: 'march' as const,
+      standalone: true,
+    };
+    const miltonaHtml = `
+      <main>
+        <h1>Township Board of Supervisors</h1>
+        <img src="/img/group.jpg" alt="Board photo" />
+        <img src="/img/s1.jpg" alt="Chair Seat A: Avery Quill" />
+        <img src="/img/s2.jpg" alt="Supervisor Seat B: Blake Marrow" />
+        <img src="/img/s3.jpg" alt="Supervisor Seat C: Casey Vale" />
+        <img src="/img/clerk.jpg" alt="Clerk/Treasurer: Appointed Staff" />
+        <h2>Road Supervision</h2>
+        <img src="/img/road.jpg" alt="Supervisor Seat D: Road Crew" />
+      </main>
+    `;
+    const miltonaRows = parseMnTownBoardPage(miltonaHtml, miltonaPage, '2026-12-30');
+    expect(miltonaRows.map((r) => [r.officeTitle, r.role, r.seat, r.holder?.full])).toEqual([
+      ['Supervisor', 'Chair', 'Seat A', 'Avery Quill'],
+      ['Supervisor', null, 'Seat B', 'Blake Marrow'],
+      ['Supervisor', null, 'Seat C', 'Casey Vale'],
+    ]);
+
+    // Combined Clerk/Treasurer and numeric seats + section boundary exclusion.
+    const combinedPage = {
+      county: 'St. Louis',
+      town: 'Fixture',
+      censusKey: 'census:999999',
+      url: 'https://fixturetwp.example.org/officers',
+      boardSeats: 5 as const,
+      electedClerk: true,
+      electedTreasurer: true,
+      electionSchedule: 'march' as const,
+      standalone: true,
+    };
+    const combinedHtml = `
+      <main>
+        <h1>Town Officers</h1>
+        <p>Supervisor 1: Dana North (2025-2028)</p>
+        <p>Supervisor 2: Emery Lane (2026-2029)</p>
+        <p>Chair Seat 3: Finley Harper (2024-2027)</p>
+        <p>Clerk/Treasurer: Gray Mercer (2026-2028)</p>
+        <p>Clerk: Gray Mercer (2026-2028)</p>
+        <p>Treasurer: Gray Mercer (2026-2028)</p>
+        <h2>Committees</h2>
+        <p>Supervisor: Should Exclude Committee</p>
+        <h2>Deputies</h2>
+        <p>Clerk: Should Exclude Deputy</p>
+      </main>
+    `;
+    const combinedRows = parseMnTownBoardPage(combinedHtml, combinedPage, '2026-12-30');
+    expect(combinedRows.map((r) => [r.officeTitle, r.role, r.seat, r.holder?.full])).toEqual([
+      ['Supervisor', null, 'Seat 1', 'Dana North'],
+      ['Supervisor', null, 'Seat 2', 'Emery Lane'],
+      ['Supervisor', 'Chair', 'Seat 3', 'Finley Harper'],
+      ['Clerk-Treasurer', null, null, 'Gray Mercer'],
+    ]);
+  });
 });

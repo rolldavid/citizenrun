@@ -3,6 +3,7 @@
 // Official Canvass, Organizational Meeting, Revenue Neutral Rate roll-call, Oath of Office,
 // Incumbent Directors) with strict full-name/surname-only rejection, county+state disambiguation,
 // freshness enforcement (publishedDate >= lastElectionDate), and in-memory PII stripping.
+import { load as loadHtml } from 'cheerio';
 import { hasOrganisationWord, looksPersonal, parseName } from '@citizenrun/shared';
 
 export const SOURCE_IDS = ['statutory-notices'] as const;
@@ -1792,12 +1793,16 @@ export const WI_SPRING_2027_NONCANDIDACY_DEADLINE: IsoDate = '2026-12-28';
 export const WI_SPRING_2027_FILING_DEADLINE: IsoDate = '2027-01-05';
 /** Extended 72-hour candidate filing deadline when an incumbent neither files EL-163 nor runs. */
 export const WI_SPRING_2027_EXTENDED_FILING_DEADLINE: IsoDate = '2027-01-08';
+/** Conditional 2027 Wisconsin Spring Primary date (third Tuesday in February, if required). */
+export const WI_SPRING_2027_PRIMARY_DATE: IsoDate = '2027-02-16';
+/** Local write-in registration cutoff (Friday before the April 6, 2027 Spring Election, noon). */
+export const WI_SPRING_2027_WRITE_IN_DEADLINE: IsoDate = '2027-04-02';
 
 const WI_OFFICE_RE =
   /(?:(?:Town|Township|Village|City|County|School|Municipal|Common|District|Board|Council|Sanitary|Education|of)\s+)*(?:Chair(?:person|man|woman)?|Supervisors?|Trustees?|President|Mayor|Alder(?:person|man|woman|men)?s?|Council\s?(?:person|member|man|woman|or)s?|Clerk(?:\s?\/?\s?Treasurer)?|Treasurer|Assessor|Constable|Municipal\s+Judge|Judge|(?:School\s+)?Board\s+Mem(?:bers?)?|Members?|Commissioners?|Directors?|Comptroller)/giu;
 
 const WI_STOP_WORDS: ReadonlySet<string> = new Set(
-  `town village city succeed present april march february january december november tuesday monday sunday wednesday thursday friday saturday board term terms school district districts office offices incumbent incumbents notice election elections wisconsin county state street road hall ward wards public highway avenue all seat seats at large year years yr number no numbered expires expiring expire expiration position positions area zone branch court the vacant appointed lane drive name two one three four five six seven circuit education justice supreme appeals spring party legal of and for to in is are on by with rural regular unexpired full listed will begin beginning begins ending held currently there this that which candidates candidate individuals who person persons up if each member supervisor trustee clerk treasurer north south east west joint unified i ii iii iv v below above as following unless otherwise stated indicated whose have submitted non candidacy forms caucus between description or from length ce o citywide date papers filed updated posted given done dated photo id division motor vehicles acceptable additional information general requirements ballot placement nomination declaration campaign finance registration statement primary timeline event important due dates polling place hours vote my related news skip main content menu search home further hereby`.split(
+  `town village city succeed present april march february january december november tuesday monday sunday wednesday thursday friday saturday board term terms school district districts office offices incumbent incumbents notice election elections wisconsin county state street road hall ward wards public highway avenue all seat seats at large year years yr number no numbered expires expiring expire expiration position positions area zone branch court the vacant appointed lane drive name two one three four five six seven circuit education justice supreme appeals spring party legal of and for to in is are on by with rural regular unexpired full listed will begin beginning begins ending held currently there this that which candidates candidate individuals who person persons up if each member supervisor trustee clerk treasurer north south east west joint unified i ii iii iv v below above as following unless otherwise stated indicated whose have submitted non candidacy forms caucus between description or from length ce o citywide date papers filed filing log updated posted given done dated photo id division motor vehicles acceptable additional information general requirements ballot placement nomination declaration campaign finance registration statement primary timeline event important due dates polling place hours vote my related news skip main content menu search home further hereby`.split(
     ' ',
   ),
 );
@@ -1826,7 +1831,7 @@ const WI_NOTICE_START_RE =
 const WI_VACANT_TOKEN_RE = /\b(?:vacant|vacancy|open\s+(?:position|seat)|unfilled)\b/giu;
 
 const WI_END_RE =
-  /FURTHER GIVEN|If a primary|first day to circulate|DONE in|Dated(?:\s+this|\s*:)|Prepared\s+by|Notice\s+given|This\s+notice\s+given|Posted\s+by|Updated\s*:|Office\s+Terms|A description of|Additional\s+Information|Acceptable\s+Photo\s+ID|General\s+Information|Requirements\s+for\s+Ballot|Election\s+Timeline|Candidate\s+Filing\s+Updates|Polling\s+Place|Other\s+Resources|Related\s+News|Meet\s+Our\s+Staff|Filing\s+Location|Nomination\s+papers\b|WNAXLP|NOTICE (?:OF|IS|TOWN|VILLAGE|CITY|HEREBY)|foregoing|For Candidates|Caucus for|(?:who have|have) submitted non|Voters may|candidates (?:who )?receiv|individuals who receive|The caucus|Incumbents not|If\s+you\s+(?:are\s+interested|have\s+any\s+questions)|please\s+(?:feel\s+free\s+to\s+)?(?:call|contact)|\/s\/|____+/iu;
+  /FURTHER GIVEN|If a primary|first day to circulate|DONE in|Dated(?:\s+this|\s*:)|Prepared\s+by|Notice\s+given|This\s+notice\s+given|Posted\s+by|Updated\s*:|Office\s+Terms|A description of|Additional\s+Information|Acceptable\s+Photo\s+ID|General\s+Information|Requirements\s+for\s+Ballot|Election\s+Timeline|Candidate\s+Filing\s+(?:Updates|Log)|Polling\s+Place|Other\s+Resources|Related\s+News|Meet\s+Our\s+Staff|Filing\s+Location|Nomination\s+papers\b|WNAXLP|NOTICE (?:OF|IS|TOWN|VILLAGE|CITY|HEREBY)|foregoing|For Candidates|Caucus for|(?:who have|have) submitted non|Voters may|candidates (?:who )?receiv|individuals who receive|The caucus|Incumbents not|If\s+you\s+(?:are\s+interested|have\s+any\s+questions)|please\s+(?:feel\s+free\s+to\s+)?(?:call|contact)|\/s\/|____+/iu;
 
 const WI_NONCAND_TAIL_RE =
   /(?:By\s+filing\s+the\s+Notification|This\s+information\s+is\s+being\s+posted|Except\s+as\s+otherwise\s+provided|Notice\s+given\s+on|This\s+notice\s+given|Posted\s+by|Dated\s+this|Done\s+in\b|Updated\s*:|Note\s+from\s+|Town\s+residents\s+interested|Residents\s+interested|If\s+you\s+(?:are\s+interested|have\s+any\s+questions)|please\s+(?:feel\s+free\s+to\s+)?(?:call|contact)|Meet\s+Our\s+Staff|Reference:\s*Section|NOTICE\s+IS\s+FURTHER\s+GIVEN|Nomination\s+papers\s+and|\/s\/|____+)/iu;
@@ -1950,12 +1955,56 @@ export type WisconsinTypeANotice = {
 export type ExtractWisconsinNoticeOptions = {
   /** Optional unit metadata when reading an official unit site whose notice omits a unit header. */
   readonly fallbackUnit?: WisconsinTypeAUnit | null;
+  /** Optional source URL or filename to detect filename-vs-body election date discrepancies. */
+  readonly sourceUrl?: string | null;
+  readonly filename?: string | null;
+};
+
+/**
+ * Direct school-district or municipal candidate declaration / anonymous ordinal filing event
+ * extracted from a Wisconsin spring election notice. Never joined by surname-only to an older
+ * incumbent, never assigned a party, and never auto-promoted to ballot or withdrawal.
+ */
+export type WisconsinCandidateFilingEvent = {
+  readonly kind: 'candidate_declaration' | 'anonymous_ordinal_filing';
+  readonly unit: WisconsinTypeAUnit | null;
+  readonly isSchoolNotice: boolean;
+  readonly office: string;
+  readonly seatLabel: string | null;
+  /** Full candidate name, or null for anonymous/ordinal-only entries (never guessed from incumbents). */
+  readonly candidateName: string | null;
+  /** Ordinal number when a notice lists anonymous filings ("Incumbent #1", "2nd filing"). */
+  readonly ordinal: number | null;
+  readonly filedDate: IsoDate | null;
+  readonly electionDate: IsoDate | null;
+  readonly matchedToIncumbent: false;
+  readonly party: null;
+  readonly filingStage: 'declared_or_filed';
+};
+
+export type WisconsinLocalFilingCalendar = {
+  readonly electionDate: IsoDate | null;
+  readonly noncandidacyDeadline: IsoDate | null;
+  readonly filingDeadline: IsoDate | null;
+  readonly conditionalExtensionDeadline: IsoDate | null;
+  /** Local time cutoff for conditional Jan 8 extension when printed (e.g. '16:30' or '17:00'). */
+  readonly conditionalExtensionCutoffTime: string | null;
+  /** True when the notice states the conditional extension conditions (no timely EL-163 & incumbent not running). */
+  readonly conditionalExtensionApplicable: boolean;
+  /** Local office reopening timestamp when printed (e.g. '2027-01-04T08:00'). */
+  readonly reopeningCue: string | null;
+  readonly springPrimaryDate: IsoDate | null;
+  readonly writeInDeadlineDate: IsoDate | null;
+  readonly writeInDeadlineTime: string | null;
+  readonly reviewFlags: readonly string[];
 };
 
 export type WisconsinSpringNoticeExtraction = {
   readonly noticeKind: 'type_a' | 'noncandidacy' | 'type_a_and_noncandidacy' | 'none';
   readonly typeANotices: readonly WisconsinTypeANotice[];
   readonly noncandidacyNotices: readonly WisconsinNoncandidacyNotice[];
+  readonly candidateFilings?: readonly WisconsinCandidateFilingEvent[];
+  readonly filingCalendar?: WisconsinLocalFilingCalendar;
 };
 
 /**
@@ -1999,14 +2048,18 @@ function htmlToNoticeLines(raw: string): string {
 function parseUsDateToIso(raw: string): IsoDate | null {
   const trimmed = raw.trim();
   if (isValidIsoDate(trimmed)) return trimmed;
-  const slash = /\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/.exec(trimmed);
-  if (slash !== null) {
-    const month = String(Number(slash[1])).padStart(2, '0');
-    const day = String(Number(slash[2])).padStart(2, '0');
-    const yearRaw = slash[3] ?? '';
-    const year = yearRaw.length === 2 ? `20${yearRaw}` : yearRaw;
-    const candidate = `${year}-${month}-${day}`;
-    return isValidIsoDate(candidate) ? candidate : null;
+  const numeric = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/.exec(trimmed);
+  if (numeric !== null) {
+    const monthNum = Number(numeric[1]);
+    const dayNum = Number(numeric[2]);
+    const yearRaw = numeric[3] ?? '';
+    if (monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
+      const month = String(monthNum).padStart(2, '0');
+      const day = String(dayNum).padStart(2, '0');
+      const year = yearRaw.length === 2 ? `20${yearRaw}` : yearRaw;
+      const candidate = `${year}-${month}-${day}`;
+      if (isValidIsoDate(candidate)) return candidate;
+    }
   }
   const named =
     /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
@@ -3230,7 +3283,7 @@ export function extractWisconsinNoncandidacyNotices(
 
   // Pattern H: Footnote style "*Bill Hurtley has filed his Noncandidacy paperwork December 9, 2026." (Evansville)
   const footnoteRe =
-    /\*?\s*([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})\s+has\s+filed\s+(?:his|her|their|a)\s+Non[-\s]?candidacy\s+(?:paperwork|form|notice|notification)(?:\s+(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}))?/giu;
+    /\*?\s*([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})\s+has\s+filed\s+(?:his|her|their|a)\s+Non[-\s]?candidacy\s+(?:paperwork|form|notice|notification)(?:\s+(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}))?/giu;
   for (const m of text.matchAll(footnoteRe)) {
     const personName = (m[1] ?? '').trim();
     const filedDate = m[2] ? parseUsDateToIso(m[2]) : null;
@@ -3265,6 +3318,229 @@ export function extractWisconsinNoncandidacyNotices(
         });
       }
     }
+  }
+
+  // Pattern I: Chippewa Falls-style HTML tables (require actual <th> headers, M.D.YYYY dates, ignore candidate PDF links)
+  if (/<table\b/iu.test(rawText)) {
+    const $ = loadHtml(normalizeNoticeLigatures(rawText));
+    $('script, style, noscript').remove();
+    for (const table of $('table').toArray()) {
+      const headerRows = $(table).find('tr').toArray();
+      const firstTr = headerRows[0];
+      if (firstTr === undefined) continue;
+      const thCells = $(firstTr).find('th').toArray();
+      // Require actual table headers (`<th>`) so headerless layout tables are never misparsed.
+      if (thCells.length < 2) continue;
+      const headers = thCells.map((th) => $(th).text().replace(/\s+/gu, ' ').trim().toLowerCase());
+      const headingBefore = $(table)
+        .prevAll('h1, h2, h3, h4, h5, p, strong, caption')
+        .first()
+        .text();
+      const captionText = $(table).find('caption').text();
+      const tableContext = `${captionText} ${headingBefore} ${headers.join(' ')}`;
+      const isNoncandTable =
+        /\b(?:non[-\s]?candidac|el-?163|not\s+seeking)\b/iu.test(tableContext) ||
+        (headers.some((h) => /\bincumbent\b/iu.test(h)) && !/\bcandidate\b/iu.test(tableContext));
+      if (!isNoncandTable) continue;
+
+      const nameCol = headers.findIndex((h) => /\b(?:incumbent|name)\b/iu.test(h));
+      const seatCol = headers.findIndex((h) =>
+        /\b(?:office|seat|area|zone|district|ward|position)\b/iu.test(h),
+      );
+      const dateCol = headers.findIndex((h) => /\b(?:date|filed|received|submitted)\b/iu.test(h));
+      if (nameCol === -1) continue;
+
+      for (const tr of headerRows.slice(1)) {
+        const tds = $(tr).find('td').toArray();
+        if (tds.length < 2) continue;
+        // Strip candidate PDF links carrying private fields while preserving visible cell text
+        const cellText = (idx: number): string => {
+          const td = tds[idx];
+          if (td === undefined) return '';
+          const clone = $(td).clone();
+          clone.find('a[href$=".pdf"], a[href*=".pdf?"]').each((_, a) => {
+            const label = $(a).text().trim();
+            if (
+              /^(?:view|download|pdf|form|link|file|declaration|nomination)$/iu.test(label) ||
+              /\.pdf$/iu.test(label)
+            ) {
+              $(a).remove();
+            } else {
+              $(a).replaceWith(label);
+            }
+          });
+          return stripNoticePii(clone.text().replace(/\s+/gu, ' ').trim()).cleaned;
+        };
+
+        const rawName = cellText(nameCol);
+        const rawSeat = seatCol >= 0 ? cellText(seatCol) : '';
+        const rawDate = dateCol >= 0 ? cellText(dateCol) : '';
+        const parsedDate = rawDate !== '' ? parseUsDateToIso(rawDate) : null;
+        const parsedFromSeat =
+          rawSeat !== '' ? parseWisconsinOfficeAndSeat(rawSeat, unitKind) : null;
+        const parsedSeat =
+          parsedFromSeat !== null
+            ? parsedFromSeat.seatLabel
+            : rawSeat !== ''
+              ? normalizeSeatLabel(rawSeat)
+              : null;
+        const officeInput =
+          parsedFromSeat !== null
+            ? rawSeat
+            : schoolFlag
+              ? 'School Board Member'
+              : 'Governing Body Member';
+        addFiling(rawName, officeInput, parsedSeat, parsedDate);
+      }
+    }
+  }
+
+  // Pattern J: Pulaski-style repeated-date noncandidacy blocks
+  // (e.g., "At Large - Alex Mercer - December 2, 2026" or "December 2, 2026\nAt-Large: Alex Mercer\nZone 5: Jordan Vance"
+  // or "Seat: Zone 5\nIncumbent: Jordan Vance\nDate Filed: December 2, 2026").
+  {
+    const lines = body
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    let inNoncandSection = WI_PURE_NONCAND_HEADER_RE.test(body.slice(0, 600));
+    let activeBlockDate: IsoDate | null = null;
+    let pendingSeat: string | null = null;
+    let pendingIncumbent: string | null = null;
+
+    const SEAT_TOKEN_RE =
+      /\b(At[-\s]Large|Zone\s*[A-Z0-9]+|Area\s*[A-Z0-9]+|Seat\s*#?\s*\d+|District\s*#?\s*\d+|Ward\s*#?\s*\d+)\b/iu;
+
+    for (const line of lines) {
+      if (/\b(?:non[-\s]?candidac|el-?163|not\s+seeking\s+re[-\s]?election)\b/iu.test(line)) {
+        inNoncandSection = true;
+      }
+      if (
+        /\b(?:declaration\s+of\s+candidacy|candidates?\s+who\s+have\s+filed|candidate\s+filings?)\b/iu.test(
+          line,
+        ) &&
+        !/\bnon[-\s]?candidac/iu.test(line)
+      ) {
+        inNoncandSection = false;
+        activeBlockDate = null;
+        pendingSeat = null;
+        pendingIncumbent = null;
+        continue;
+      }
+      if (!inNoncandSection) continue;
+
+      // Standalone date heading for a multi-seat block (e.g. "December 2, 2026" or "Filed December 2, 2026:")
+      const lineDate = parseUsDateToIso(line);
+      if (
+        lineDate !== null &&
+        !/\b(?:april\s+\d|january\s+5|january\s+8|published|posted)\b/iu.test(line) &&
+        line
+          .replace(/\b(?:filed|received|date|on|notification\s+of\s+non[-\s]?candidacy|:)\b/giu, '')
+          .trim().length <= 24
+      ) {
+        activeBlockDate = lineDate;
+        continue;
+      }
+
+      // Key-value seat block ("Seat: At Large" / "Zone: Zone 5" followed by "Incumbent: ..." and "Date Filed: ...")
+      const kvSeat = /^(?:Seat|Zone|Area|Position|District)\s*:\s*(.+)$/iu.exec(line);
+      if (kvSeat?.[1] !== undefined) {
+        pendingSeat = normalizeSeatLabel(kvSeat[1]);
+        continue;
+      }
+      const kvInc = /^Incumbent\s*:\s*(.+)$/iu.exec(line);
+      if (kvInc?.[1] !== undefined) {
+        pendingIncumbent = kvInc[1].trim();
+        continue;
+      }
+      const kvDate =
+        /^(?:Date\s+(?:Notification\s+)?Filed|Non[-\s]?candidacy\s+Filed|Filed|Received)\s*:\s*(.+)$/iu.exec(
+          line,
+        );
+      if (kvDate?.[1] !== undefined && pendingIncumbent !== null) {
+        const dt = parseUsDateToIso(kvDate[1]) ?? activeBlockDate;
+        addFiling(
+          pendingIncumbent,
+          schoolFlag ? 'School Board Member' : 'Governing Body Member',
+          pendingSeat,
+          dt,
+        );
+        pendingSeat = null;
+        pendingIncumbent = null;
+        continue;
+      }
+
+      // Inline seat + name + optional date ("At Large - Alex Mercer - December 2, 2026" or "Zone 5: Jordan Vance (12/2/2026)")
+      const seatMatch = SEAT_TOKEN_RE.exec(line);
+      if (seatMatch?.[1] !== undefined) {
+        const seatLbl = normalizeSeatLabel(seatMatch[1]);
+        const inlineDate = !/\b(?:april\s+\d|january\s+5|january\s+8|published|posted)\b/iu.test(
+          line,
+        )
+          ? parseUsDateToIso(line)
+          : null;
+        const withoutSeatAndDate = line
+          .replace(seatMatch[0], ' ')
+          .replace(
+            /\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2}\b/giu,
+            ' ',
+          )
+          .replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/gu, ' ')
+          .replace(
+            /\b(?:notification\s+of\s+non[-\s]?candidacy|non[-\s]?candidacy|form\s+el-?163|filed|received|on|school\s+board\s+member|board\s+member)\b/giu,
+            ' ',
+          )
+          .replace(/[()[\]:–—-]+/gu, ' ')
+          .replace(/\s+/gu, ' ')
+          .trim();
+        const candidate = cleanWisconsinIncumbentName(withoutSeatAndDate);
+        const effectiveDate = inlineDate ?? activeBlockDate;
+        if (
+          candidate !== null &&
+          (inlineDate !== null || activeBlockDate !== null || /\bnon[-\s]?candidac/iu.test(line))
+        ) {
+          addFiling(
+            candidate,
+            schoolFlag ? 'School Board Member' : 'Governing Body Member',
+            seatLbl,
+            effectiveDate,
+          );
+        }
+      }
+    }
+  }
+
+  // Pattern K: Belleville / Spring Valley prose noncandidacy sentences
+  // ("Alex Mercer[, School Board Member,] filed a Notification of Noncandidacy on December 4, 2026"
+  // or "Notification of Noncandidacy received December 4, 2026 from Alex Mercer")
+  const proseSubjectFiledRe =
+    /\b([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})(?:,\s*([^,\n]{3,60}?),?)?\s+(?:has\s+)?filed\s+a\s+(?:Notice|Notification)\s+of\s+Non[-\s]?candidacy(?:\s*\(Form\s+EL-163\))?(?:[^.\n]{0,80}?\bon\s+([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}))?/giu;
+  for (const m of body.matchAll(proseSubjectFiledRe)) {
+    const rawName = (m[1] ?? '').trim();
+    const rawRole = (m[2] ?? '').trim();
+    const filedDt = m[3] ? parseUsDateToIso(m[3]) : null;
+    const officeVal =
+      rawRole !== '' && parseWisconsinOfficeAndSeat(rawRole, unitKind) !== null
+        ? rawRole
+        : schoolFlag
+          ? 'School Board Member'
+          : 'Governing Body Member';
+    addFiling(rawName, officeVal, null, filedDt);
+  }
+
+  const proseReceivedDateFromRe =
+    /(?:Notice|Notification)\s+of\s+Non[-\s]?candidacy(?:\s*\(Form\s+EL-163\))?\s+(?:was\s+)?(?:received|filed)\s+(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\s+from\s+([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})(?:,\s*([^.\n]{3,60}))?/giu;
+  for (const m of body.matchAll(proseReceivedDateFromRe)) {
+    const filedDt = parseUsDateToIso(m[1] ?? '');
+    const rawName = (m[2] ?? '').trim();
+    const rawRole = (m[3] ?? '').trim();
+    const officeVal =
+      rawRole !== '' && parseWisconsinOfficeAndSeat(rawRole, unitKind) !== null
+        ? rawRole
+        : schoolFlag
+          ? 'School Board Member'
+          : 'Governing Body Member';
+    addFiling(rawName, officeVal, null, filedDt);
   }
 
   const deadlineMentionOnly =
@@ -3563,10 +3839,398 @@ export function extractWisconsinTypeANotices(
   return out;
 }
 
+function parseClockTime24h(raw: string): string | null {
+  const lower = raw.toLowerCase().trim();
+  if (/\bnoon\b/u.test(lower)) return '12:00';
+  const m = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/iu.exec(lower);
+  if (m === null) return null;
+  let hour = Number(m[1]);
+  const minute = Number(m[2] ?? '0');
+  if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+  const isPm = (m[3] ?? '').startsWith('p');
+  if (isPm && hour < 12) hour += 12;
+  if (!isPm && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+function extractFilenameElectionDate(sourceOrFilename: string | null | undefined): IsoDate | null {
+  if (!sourceOrFilename) return null;
+  const normalized = sourceOrFilename.replace(/(?:_|%20)+/gu, ' ');
+  const named = /\b(April|Apr)[-\s]+(\d{1,2})[-\s,]+(20\d{2})\b/iu.exec(normalized);
+  if (named?.[2] !== undefined && named[3] !== undefined) {
+    const iso = `${named[3]}-04-${String(Number(named[2])).padStart(2, '0')}`;
+    return isValidIsoDate(iso) ? iso : null;
+  }
+  const num = /\b0?4[-./](\d{1,2})[-./](20\d{2})\b/u.exec(normalized);
+  if (num?.[1] !== undefined && num[2] !== undefined) {
+    const iso = `${num[2]}-04-${String(Number(num[1])).padStart(2, '0')}`;
+    return isValidIsoDate(iso) ? iso : null;
+  }
+  return null;
+}
+
+/**
+ * Extracts Wisconsin local filing calendar milestones (Jan 5 deadline, conditional Jan 8 extension
+ * including earlier local time cutoffs, Jan 4 office reopening cues, Feb 16 spring primary,
+ * April 2 noon write-in cutoff, and Spring Valley filename-vs-body date discrepancy review flags).
+ */
+export function extractWisconsinLocalFilingCalendar(
+  rawText: string,
+  options: ExtractWisconsinNoticeOptions = {},
+): WisconsinLocalFilingCalendar {
+  const plainLines = htmlToNoticeLines(rawText);
+  const schoolFlag =
+    isWisconsinSchoolNoticeText(plainLines) || options.fallbackUnit?.kind === 'school';
+  const dates = extractWisconsinDates(plainLines, schoolFlag);
+  const reviewFlags: string[] = [];
+
+  // Always trust body election date over filename/URL when they disagree (Spring Valley rule).
+  const filenameDate =
+    extractFilenameElectionDate(options.filename) ?? extractFilenameElectionDate(options.sourceUrl);
+  const electionDate = dates.electionDate ?? filenameDate;
+  if (dates.electionDate !== null && filenameDate !== null && dates.electionDate !== filenameDate) {
+    reviewFlags.push('filename_body_election_date_mismatch');
+  }
+
+  // Flag holiday dates (e.g., Dec 25 deadline) or stale prior-year headings (e.g., 2026 on 2027 notice)
+  if (/\b(?:December|Dec\.?)\s+25,?\s+2026\b/iu.test(plainLines)) {
+    reviewFlags.push('holiday_date_review');
+  }
+  const head = plainLines.slice(0, 300);
+  if (electionDate?.startsWith('2027-') && /\b2026\s+(?:Spring\s+)?Election\b/iu.test(head)) {
+    reviewFlags.push('stale_prior_year_heading');
+  }
+
+  const noncandidacyDeadline =
+    /\b(?:Dec(?:ember)?\.?\s+28,?\s+2026|12[/.-]28[/.-]2026)\b/iu.test(plainLines) ||
+    electionDate === WI_SPRING_2027_ELECTION_DATE
+      ? WI_SPRING_2027_NONCANDIDACY_DEADLINE
+      : null;
+
+  const filingDeadline =
+    /\b(?:Jan(?:uary)?\.?\s+5,?\s+2027|1[/.-]5[/.-]2027|01[/.-]05[/.-]2027)\b/iu.test(plainLines) ||
+    electionDate === WI_SPRING_2027_ELECTION_DATE
+      ? WI_SPRING_2027_FILING_DEADLINE
+      : null;
+
+  // Conditional extension (Jan 8, with optional earlier local cutoff time e.g. 4:30 p.m.)
+  const extMatch =
+    /(?:extend(?:ed|s)?|72\s+hours?|January\s+8,?\s+2027|Jan\.?\s+8,?\s+2027)[^.\n]{0,120}/iu.exec(
+      plainLines,
+    );
+  const conditionalExtensionApplicable =
+    extMatch !== null &&
+    /\b(?:Jan(?:uary)?\.?\s+8|72\s+hours?|exten(?:d|sion))\b/iu.test(extMatch[0]);
+  const conditionalExtensionDeadline =
+    conditionalExtensionApplicable || filingDeadline === WI_SPRING_2027_FILING_DEADLINE
+      ? WI_SPRING_2027_EXTENDED_FILING_DEADLINE
+      : null;
+  const extTimeContext =
+    /Jan(?:uary)?\.?\s+8(?:,?\s+2027)?[^\n]{0,45}/iu.exec(plainLines)?.[0] ??
+    /[^\n]{0,45}Jan(?:uary)?\.?\s+8(?:,?\s+2027)?/iu.exec(plainLines)?.[0] ??
+    '';
+  const conditionalExtensionCutoffTime =
+    parseClockTime24h(extTimeContext) ?? (conditionalExtensionDeadline !== null ? '17:00' : null);
+
+  // Office reopening cue (e.g., Belleville "reopens Monday, January 4, 2027 at 8:00 a.m.")
+  let reopeningCue: string | null = null;
+  const reopenMatch =
+    /\bre-?open(?:s|ing)?\b[^.\n]{0,90}?(Jan(?:uary)?\.?\s+\d{1,2}(?:,?\s+2027)?)(?:[^.\n]{0,30}?\bat\s+(\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?|noon))?/iu.exec(
+      plainLines,
+    );
+  if (reopenMatch !== null) {
+    const rawDate = /20\d{2}/u.test(reopenMatch[1] ?? '')
+      ? (reopenMatch[1] ?? '')
+      : `${reopenMatch[1] ?? ''}, 2027`;
+    const iso = parseUsDateToIso(rawDate);
+    if (iso !== null) {
+      const time = reopenMatch[2] ? parseClockTime24h(reopenMatch[2]) : null;
+      reopeningCue = time !== null ? `${iso}T${time}` : iso;
+    }
+  }
+
+  // Spring primary (Feb 16, 2027 if required)
+  const springPrimaryDate = /\b(?:Feb(?:ruary)?\.?\s+16,?\s+2027|spring\s+primary)\b/iu.test(
+    plainLines,
+  )
+    ? WI_SPRING_2027_PRIMARY_DATE
+    : null;
+
+  // Write-in registration cutoff (e.g., April 2, 2027 at noon / 12:00 p.m.)
+  let writeInDeadlineDate: IsoDate | null = null;
+  let writeInDeadlineTime: string | null = null;
+  const writeInMatch = /\bwrite[-\s]?in\b[^\n]{0,140}/iu.exec(plainLines);
+  if (writeInMatch !== null) {
+    const seg = writeInMatch[0];
+    const wiDateRaw =
+      /(Apr(?:il)?\.?\s+\d{1,2}(?:,?\s+2027)?|\d{1,2}[/.-]\d{1,2}[/.-]2027)/iu.exec(seg)?.[1] ??
+      null;
+    if (wiDateRaw !== null) {
+      const withYear = /20\d{2}/u.test(wiDateRaw) ? wiDateRaw : `${wiDateRaw}, 2027`;
+      writeInDeadlineDate = parseUsDateToIso(withYear);
+      writeInDeadlineTime = parseClockTime24h(seg) ?? '12:00';
+    }
+  }
+
+  return {
+    electionDate,
+    noncandidacyDeadline,
+    filingDeadline,
+    conditionalExtensionDeadline,
+    conditionalExtensionCutoffTime,
+    conditionalExtensionApplicable,
+    reopeningCue,
+    springPrimaryDate,
+    writeInDeadlineDate,
+    writeInDeadlineTime,
+    reviewFlags,
+  };
+}
+
+const ORDINAL_WORD_MAP: Readonly<Record<string, number>> = Object.freeze({
+  '1st': 1,
+  first: 1,
+  '2nd': 2,
+  second: 2,
+  '3rd': 3,
+  third: 3,
+  '4th': 4,
+  fourth: 4,
+  '5th': 5,
+  fifth: 5,
+});
+
+/**
+ * Extracts direct Wisconsin school-district candidate filing events (Chippewa Falls HTML tables
+ * with filed-date-first `M-D-YYYY` ignoring candidate PDF links, Belleville declarations never
+ * joined by surname-only to older incumbents, and Elkhart Lake-Glenbeulah anonymous ordinal-only
+ * filings that never guess which incumbent filed).
+ */
+export function extractWisconsinSchoolFilingEvents(
+  rawText: string,
+  options: ExtractWisconsinNoticeOptions = {},
+): readonly WisconsinCandidateFilingEvent[] {
+  const plainLines = htmlToNoticeLines(rawText);
+  const scrubbed = stripNoticePii(plainLines);
+  const text = scrubbed.cleaned;
+  if (isWisconsinFallNotice(text)) return [];
+
+  const schoolFlag = isWisconsinSchoolNoticeText(text) || options.fallbackUnit?.kind === 'school';
+  const unit = parseWisconsinUnit(text.slice(0, 1200), schoolFlag) ?? options.fallbackUnit ?? null;
+  const unitKind = unit?.kind ?? (schoolFlag ? 'school' : null);
+  const calendar = extractWisconsinLocalFilingCalendar(rawText, options);
+  const electionDate = calendar.electionDate;
+  const defaultOffice = schoolFlag ? 'School Board Member' : 'Governing Body Member';
+
+  const events: WisconsinCandidateFilingEvent[] = [];
+  const seen = new Set<string>();
+
+  const pushNamed = (
+    rawName: string,
+    rawOffice: string,
+    seatOverride: string | null,
+    filedDate: IsoDate | null,
+  ): void => {
+    const cleanName = cleanWisconsinIncumbentName(rawName);
+    if (cleanName === null) return;
+    const parsedOffice = parseWisconsinOfficeAndSeat(rawOffice, unitKind) ?? {
+      office: defaultOffice,
+      seatLabel: null,
+      isStaffClerk: false,
+      isJudge: false,
+    };
+    if (parsedOffice.isStaffClerk) return;
+    const seatLabel = seatOverride ?? parsedOffice.seatLabel;
+    const key = `named|${cleanName.toLowerCase()}|${parsedOffice.office.toLowerCase()}|${(seatLabel ?? '').toLowerCase()}|${filedDate ?? ''}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    events.push({
+      kind: 'candidate_declaration',
+      unit,
+      isSchoolNotice: schoolFlag,
+      office: parsedOffice.office,
+      seatLabel,
+      candidateName: cleanName,
+      ordinal: null,
+      filedDate,
+      electionDate,
+      matchedToIncumbent: false,
+      party: null,
+      filingStage: 'declared_or_filed',
+    });
+  };
+
+  const pushOrdinal = (
+    ordinal: number,
+    rawOffice: string,
+    seatOverride: string | null,
+    filedDate: IsoDate | null,
+  ): void => {
+    const parsedOffice = parseWisconsinOfficeAndSeat(rawOffice, unitKind) ?? {
+      office: defaultOffice,
+      seatLabel: null,
+      isStaffClerk: false,
+      isJudge: false,
+    };
+    if (parsedOffice.isStaffClerk) return;
+    const seatLabel = seatOverride ?? parsedOffice.seatLabel;
+    const key = `ordinal|${String(ordinal)}|${parsedOffice.office.toLowerCase()}|${(seatLabel ?? '').toLowerCase()}|${filedDate ?? ''}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    events.push({
+      kind: 'anonymous_ordinal_filing',
+      unit,
+      isSchoolNotice: schoolFlag,
+      office: parsedOffice.office,
+      seatLabel,
+      candidateName: null,
+      ordinal,
+      filedDate,
+      electionDate,
+      matchedToIncumbent: false,
+      party: null,
+      filingStage: 'declared_or_filed',
+    });
+  };
+
+  // 1. Chippewa Falls-style HTML candidate-filed tables (require actual <th> headers,
+  //    accept filed date column FIRST with M-D-YYYY, ignore candidate PDF links carrying private data).
+  if (/<table\b/iu.test(rawText)) {
+    const $ = loadHtml(normalizeNoticeLigatures(rawText));
+    $('script, style, noscript').remove();
+    for (const table of $('table').toArray()) {
+      const trs = $(table).find('tr').toArray();
+      const firstTr = trs[0];
+      if (firstTr === undefined) continue;
+      const thCells = $(firstTr).find('th').toArray();
+      if (thCells.length < 2) continue;
+      const headers = thCells.map((th) => $(th).text().replace(/\s+/gu, ' ').trim().toLowerCase());
+      const headingBefore = $(table)
+        .prevAll('h1, h2, h3, h4, h5, p, strong, caption')
+        .first()
+        .text();
+      const captionText = $(table).find('caption').text();
+      const tableContext = `${captionText} ${headingBefore} ${headers.join(' ')}`;
+
+      // Skip noncandidacy tables (handled by extractWisconsinNoncandidacyNotices) and plain Type A tables
+      if (/\b(?:non[-\s]?candidac|el-?163)\b/iu.test(tableContext)) continue;
+      const isCandidateTable =
+        headers.some((h) => /\bcandidate\b/iu.test(h)) ||
+        (/\b(?:candidate|declaration|filed)\b/iu.test(tableContext) &&
+          headers.some((h) => /\b(?:date|filed|received)\b/iu.test(h)));
+      if (!isCandidateTable) continue;
+
+      const nameCol = headers.findIndex((h) => /\b(?:candidate|name)\b/iu.test(h));
+      const dateCol = headers.findIndex((h) => /\b(?:date|filed|received|submitted)\b/iu.test(h));
+      const seatCol = headers.findIndex((h) =>
+        /\b(?:office|seat|area|zone|district|ward|position)\b/iu.test(h),
+      );
+      if (nameCol === -1) continue;
+
+      for (const tr of trs.slice(1)) {
+        const tds = $(tr).find('td').toArray();
+        if (tds.length < 2) continue;
+        const cellText = (idx: number): string => {
+          const td = tds[idx];
+          if (td === undefined) return '';
+          const clone = $(td).clone();
+          // Ignore candidate PDF links containing private fields (addresses, signatures, phones)
+          clone.find('a[href$=".pdf"], a[href*=".pdf?"]').each((_, a) => {
+            const label = $(a).text().trim();
+            if (
+              /^(?:view|download|pdf|form|link|file|declaration|nomination|papers)$/iu.test(
+                label,
+              ) ||
+              /\.pdf$/iu.test(label)
+            ) {
+              $(a).remove();
+            } else {
+              $(a).replaceWith(label);
+            }
+          });
+          return stripNoticePii(clone.text().replace(/\s+/gu, ' ').trim()).cleaned;
+        };
+
+        const rawName = cellText(nameCol);
+        const rawDate = dateCol >= 0 ? cellText(dateCol) : '';
+        const rawSeat = seatCol >= 0 ? cellText(seatCol) : '';
+        const filedDate = rawDate !== '' ? parseUsDateToIso(rawDate) : null;
+        const parsedFromSeat =
+          rawSeat !== '' ? parseWisconsinOfficeAndSeat(rawSeat, unitKind) : null;
+        const seatLbl =
+          parsedFromSeat !== null
+            ? parsedFromSeat.seatLabel
+            : rawSeat !== ''
+              ? normalizeSeatLabel(rawSeat)
+              : null;
+        const officeInput = parsedFromSeat !== null ? rawSeat : defaultOffice;
+
+        // Check if the candidate cell is an anonymous ordinal entry instead of a named candidate
+        const ordMatch =
+          /^(?:(?:incumbent|candidate|filing)\s*#?\s*(\d{1,2})|(1st|2nd|3rd|4th|5th|first|second|third)\s+(?:incumbent|candidate|filing))\b/iu.exec(
+            rawName,
+          );
+        if (ordMatch !== null) {
+          const ordNum =
+            ordMatch[1] !== undefined
+              ? Number(ordMatch[1])
+              : (ORDINAL_WORD_MAP[(ordMatch[2] ?? '').toLowerCase()] ?? null);
+          if (ordNum !== null) {
+            pushOrdinal(ordNum, officeInput, seatLbl, filedDate);
+            continue;
+          }
+        }
+        pushNamed(rawName, officeInput, seatLbl, filedDate);
+      }
+    }
+  }
+
+  // 2. Belleville-style prose candidate declarations
+  //    ("Jordan Mercer filed a Declaration of Candidacy on December 22, 2026" or
+  //     "Declaration of Candidacy received December 22, 2026: Jordan Mercer")
+  const tailMatch = WI_NONCAND_TAIL_RE.exec(text);
+  const body = tailMatch !== null ? text.slice(0, tailMatch.index) : text;
+
+  const declSubjectRe =
+    /\b([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})\s+(?:has\s+)?filed\s+a\s+Declaration\s+of\s+Candidacy(?:\s*\(Form\s+EL-162\))?(?:[^.\n]{0,80}?\bon\s+([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}))?/giu;
+  for (const m of body.matchAll(declSubjectRe)) {
+    pushNamed(m[1] ?? '', defaultOffice, null, m[2] ? parseUsDateToIso(m[2]) : null);
+  }
+
+  const declReceivedRe =
+    /Declaration\s+of\s+Candidacy(?:\s*\(Form\s+EL-162\))?\s+(?:was\s+)?(?:received|filed)\s+(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\s*(?:from|:)\s*([A-Z][A-Za-z'’.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'’.-]+){1,3})/giu;
+  for (const m of body.matchAll(declReceivedRe)) {
+    pushNamed(m[2] ?? '', defaultOffice, null, parseUsDateToIso(m[1] ?? ''));
+  }
+
+  // 3. Elkhart Lake-Glenbeulah-style anonymous/unsigned ordinal-only filings
+  //    ("Incumbent #1 filed on December 21, 2026", "2nd Incumbent filing - 12/21/2026",
+  //     "Filing #1 (Incumbent) received 12/21/2026")
+  //    NEVER guess which named incumbent on the election notice filed!
+  const ordinalLinePatterns: readonly RegExp[] = [
+    /\b(?:Incumbent|Candidate|Filing)\s*#\s*(\d{1,2})(?:\s*\([^)]*\))?[^.\n]{0,60}?(?:filed|received|submitted|[-–—:])\s*(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/giu,
+    /\b(?:Incumbent|Candidate|Filing)\s+(\d{1,2})\s*(?:\([^)]*\))?\s*(?:filed|received|submitted|[-–—:])\s*(?:on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/giu,
+    /\b(1st|2nd|3rd|4th|5th|first|second|third)\s+(?:incumbent|candidate)\s+(?:filing|declaration)[^.\n]{0,50}?(?:on\s+|[-–—:]\s*)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/giu,
+  ];
+  for (const re of ordinalLinePatterns) {
+    for (const m of body.matchAll(re)) {
+      const ordTok = (m[1] ?? '').toLowerCase();
+      const ordNum = ORDINAL_WORD_MAP[ordTok] ?? Number(ordTok);
+      const filedDt = parseUsDateToIso(m[2] ?? '');
+      if (Number.isInteger(ordNum) && ordNum >= 1 && ordNum <= 20 && filedDt !== null) {
+        pushOrdinal(ordNum, defaultOffice, null, filedDt);
+      }
+    }
+  }
+
+  return events;
+}
+
 /**
  * Combined Wisconsin spring-election notice extractor cleanly distinguishing Type A incumbent
  * notices from Notification of Noncandidacy (EL-163) notices, or returning both when a single
- * municipal/school election page carries both an incumbent roster and filed noncandidacies.
+ * municipal/school election page carries both an incumbent roster and filed noncandidacies,
+ * alongside direct school candidate filing events and the local filing calendar.
  */
 export function extractWisconsinSpringNotice(
   rawText: string,
@@ -3574,6 +4238,8 @@ export function extractWisconsinSpringNotice(
 ): WisconsinSpringNoticeExtraction {
   const typeANotices = extractWisconsinTypeANotices(rawText, options);
   const noncandidacyNotices = extractWisconsinNoncandidacyNotices(rawText, options);
+  const candidateFilings = extractWisconsinSchoolFilingEvents(rawText, options);
+  const filingCalendar = extractWisconsinLocalFilingCalendar(rawText, options);
   const hasTypeA = typeANotices.some((n) => n.seats.length > 0 || n.incumbents.length > 0);
   const hasFiledNoncand = noncandidacyNotices.some((n) => n.filings.length > 0);
 
@@ -3586,7 +4252,13 @@ export function extractWisconsinSpringNotice(
     noticeKind = 'noncandidacy';
   }
 
-  return { noticeKind, typeANotices, noncandidacyNotices };
+  return {
+    noticeKind,
+    typeANotices,
+    noncandidacyNotices,
+    candidateFilings,
+    filingCalendar,
+  };
 }
 
 function extractTypeAIncumbentsPass(cleanedBody: string): ExtractionPassOutput {

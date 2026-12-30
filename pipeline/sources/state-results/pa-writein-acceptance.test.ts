@@ -268,4 +268,86 @@ describe('Pennsylvania Dauphin write-in acceptance-status gate', () => {
     });
     expect(filterServablePaWriteInAwards(result)).toHaveLength(0);
   });
+
+  it('supports constable and high_constable write-in acceptance/declination gating while rejecting deputy constable', () => {
+    expect(normalizePaBoardRole('Constable')).toBe('constable');
+    expect(normalizePaBoardRole('High Constable')).toBe('high_constable');
+    expect(normalizePaBoardRole('high_constable')).toBe('high_constable');
+    expect(normalizePaBoardRole('Deputy Constable')).toBeNull();
+
+    const csv = [
+      'county,office,precinct_as_printed,status,page,line',
+      'Northampton,Constable,Bethlehem City Ward 2,accepted,1,4',
+      'Northampton,Constable,Hanover Township,declined,1,8',
+      'Beaver,High Constable,Darlington Borough,accepted,2,3',
+    ].join('\n');
+
+    const statusRows = parsePaAcceptanceStatusCsv(csv);
+    expect(statusRows.map((r) => [r.county, r.role, r.acceptanceStatus])).toEqual([
+      ['Northampton', 'constable', 'accepted'],
+      ['Northampton', 'constable', 'declined'],
+      ['Beaver', 'high_constable', 'accepted'],
+    ]);
+
+    const result = joinPaWriteInAcceptanceStatus({
+      awards: [
+        {
+          awardId: 'pa-constable-accepted',
+          county: 'Northampton',
+          precinctRaw: 'Bethlehem City Ward 2',
+          role: 'constable',
+          winnerName: 'Jordan R. Patel',
+          status: 'certified_writein_winner',
+          electionDate: '2027-11-02',
+        },
+        {
+          awardId: 'pa-constable-declined',
+          county: 'Northampton',
+          precinctRaw: 'Hanover Township',
+          role: 'constable',
+          winnerName: 'Morgan T. Ellis',
+          status: 'certified_writein_winner',
+          electionDate: '2027-11-02',
+        },
+        {
+          awardId: 'pa-high-constable-accepted',
+          county: 'Beaver',
+          precinctRaw: 'Darlington Borough',
+          role: 'high_constable',
+          winnerName: 'Devon K. Alvarez',
+          status: 'certified_writein_winner',
+          electionDate: '2027-11-02',
+        },
+        {
+          awardId: 'pa-constable-unverified',
+          county: 'Erie',
+          precinctRaw: 'Millcreek Township',
+          role: 'constable',
+          winnerName: 'Casey L. Brooks',
+          status: 'certified_writein_winner',
+          electionDate: '2027-11-02',
+        },
+      ],
+      statusRows,
+    });
+
+    expect(
+      filterServablePaWriteInAwards(result).map((d) => [d.awardId, d.role, d.winnerName]),
+    ).toEqual([
+      ['pa-constable-accepted', 'constable', 'Jordan R. Patel'],
+      ['pa-high-constable-accepted', 'high_constable', 'Devon K. Alvarez'],
+    ]);
+    expect(historicalDeclinedPaWriteInAwards(result).map((d) => d.awardId)).toEqual([
+      'pa-constable-declined',
+    ]);
+    expect(result.decisions.find((d) => d.awardId === 'pa-constable-declined')).toMatchObject({
+      canSeatAsServingHolder: false,
+      preserveHistoricalAward: true,
+      establishesCurrentVacancy: false,
+    });
+    expect(result.decisions.find((d) => d.awardId === 'pa-constable-unverified')).toMatchObject({
+      category: 'missing_status_hold',
+      canSeatAsServingHolder: false,
+    });
+  });
 });

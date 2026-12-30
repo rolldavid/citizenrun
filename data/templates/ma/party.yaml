@@ -3,9 +3,9 @@
 # city and a town committee in every town at the presidential primaries (M.G.L. c. 52, s. 2), with
 # three to thirty-five members that each committee fixes for its own ward or town (c. 52, s. 9).
 # One entry covers both, on every party jurisdiction: the number of members differs by ward and
-# town, so the entry carries no count (08 section 5.6 rule 2). The state committee members, one man
-# and one woman from each senatorial district (c. 52, s. 1), are elected by a legislative district
-# and are not in this fragment (contract gap 12).
+# town, so the entry carries no count (08 section 5.6 rule 2). State committee members — one man
+# and one woman from each of the 40 senatorial districts (M.G.L. c. 52, § 1) — are expanded per
+# `tiger:sldu` district on the state party jurisdiction (`party_scope: 'sldu'`).
 schema_version: 1
 state: 'MA'
 calendar_pages:
@@ -98,3 +98,45 @@ party_committee:
       wikidata_position: null
       roster_url: null
       placeholder: true
+    # State committee members: one man and one woman elected from each of the 40 state senatorial
+    # districts at the presidential primaries for 4-year terms (M.G.L. c. 52, § 1; 40 × 2 × 2 = 160 seats).
+    - key: 'state-committee-member'
+      office_type: 'party-committee'
+      party_scope: 'sldu'
+      applies_to: null
+      title: '{jurisdiction} State Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 2
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section1'
+          quote: 'one man and one woman from each senatorial district'
+          citation: 'M.G.L. c. 52, § 1'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
+        quote: 'Nomination papers of candidates for election to state, ward and town committees at presidential primaries shall be filed with the state secretary on or before the third Tuesday in November of the year preceding said presidential primaries.'
+        citation: 'M.G.L. c. 52, § 1; M.G.L. c. 53, § 48'
+      term_limit_terms: null
+      term_start: null
+      schedule: 'ma_party_presidential_primary'
+      track_set: 'ma_party_ward_town_committee'
+      partisan:
+        value: true
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section1'
+        quote: 'Each political party shall have a state committee'
+        citation: 'M.G.L. c. 52, § 1'
+      powers: []
+      pay:
+        local: true
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

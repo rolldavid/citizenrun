@@ -604,6 +604,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.chippewacountymn.gov/DocumentCenter/View/4462/2026-Town-Board-List',
     'https://www.chippewacountywi.gov/DocumentCenter/View/366/County-Directory-PDF',
     'https://www.christiancountyil.gov/county-clerk-recorder/elections/',
+    'https://www.ci.neenah.wi.us/departments/clerk/elections-voting/candidate-information/',
     'https://www.cincinnati-oh.gov/',
     'https://www.cityofboise.org/',
     'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf',

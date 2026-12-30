@@ -145,11 +145,12 @@ describe('Massachusetts party family', () => {
         o.key,
         o.office_type,
         o.applies_to,
-        o.seats.count,
+        o.seats.count?.value ?? null,
         o.term_years?.value ?? null,
         o.schedule,
         o.track_set,
         o.placeholder ?? false,
+        o.party_scope ?? 'county',
       ]),
     ).toEqual([
       [
@@ -161,6 +162,18 @@ describe('Massachusetts party family', () => {
         'ma_party_presidential_primary',
         'ma_party_ward_town_committee',
         true,
+        'county',
+      ],
+      [
+        'state-committee-member',
+        'party-committee',
+        null,
+        2,
+        4,
+        'ma_party_presidential_primary',
+        'ma_party_ward_town_committee',
+        false,
+        'sldu',
       ],
     ]);
     expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
@@ -172,10 +185,10 @@ describe('Massachusetts party family', () => {
           'M.G.L. c. 52, § 2; Secretary of the Commonwealth, Election 2016 Ward and Town Committees',
         ],
       ],
+      [],
     ]);
-    // The state committee members, elected by senatorial district (c. 52, s. 1), are not written.
-    expect(committee.offices.some((o) => o.office_type === 'party-committee')).toBe(false);
-    expect(fragmentText).not.toMatch(/key: ['"]?state-committee-member/);
+    // State committee members (c. 52, s. 1) are scoped per senatorial district (`tiger:sldu`).
+    expect(committee.offices.some((o) => o.key === 'state-committee-member')).toBe(true);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -304,7 +317,10 @@ describe('Massachusetts statute pass, party', () => {
     // O-D: the term runs from the thirtieth day after the presidential primary (c. 52, ss. 2 and
     // 4), a day no month-and-day rule states, so no term start is written.
     const normalised = merged.template.template.party_committee;
-    expect(normalised.offices.map((o) => [o.key, o.term_start])).toEqual([[KEY, null]]);
+    expect(normalised.offices.map((o) => [o.key, o.term_start])).toEqual([
+      [KEY, null],
+      ['state-committee-member', null],
+    ]);
     // The election code's qualifications of a ward or town committee member: residence in the
     // ward or town and party enrolment (c. 52, s. 2), and registration there (the Secretary's
     // brochure). The harness grounds nothing, so every template quote is low (PIPE-templates step 5).

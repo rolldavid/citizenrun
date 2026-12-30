@@ -26,6 +26,7 @@ import type {
   ContestOut,
   ContestRef,
   IsoDate,
+  LocalTime,
   OfficeRef,
   SignatureRule,
   TrackKind,
@@ -284,3 +285,317 @@ export const nySpecialDistrictsPart: StateRulesPart = {
   certificationDate: () => null,
   runPlan,
 };
+
+// ---------------------------------------------------------------------------------------------
+// New York Town Law §§ 210–215: Special Improvement Districts (CR-65)
+// Covers water, sewer, park, refuse, and public parking districts with separate elected boards
+// of improvement district commissioners.
+
+const TOWN_LAW_210 = cite(
+  'TWN210',
+  'N.Y. Town Law § 210',
+  'The provisions of this article shall apply to any improvement district which shall have adopted a proposition therefor pursuant to section three hundred forty-one of this chapter, including water, sewer, park, refuse and garbage, and public parking districts.',
+);
+const TOWN_LAW_212 = cite(
+  'TWN212',
+  'N.Y. Town Law § 212',
+  'The district commissioners of such improvement district shall publish at the expense of the district the notice of each election of improvement district officers held pursuant to this article on the second Tuesday in December.',
+);
+const TOWN_LAW_213 = cite(
+  'TWN213',
+  'N.Y. Town Law § 213',
+  'Every elector of the town who shall be a registered voter of the town and who shall have resided in the district for the period of thirty days next preceding any election of district officers shall be qualified to vote for such officers.',
+);
+const TOWN_LAW_215_20 = cite(
+  'TWN215',
+  'N.Y. Town Law § 215(20)',
+  'May provide by resolution that candidates for district offices shall file their names with the secretary of the board of commissioners at least twenty days prior to the date of such district elections, and in addition may provide by resolution that such nominations be submitted in petition form.',
+);
+const TOWN_LAW_215_21 = cite(
+  'TWN215',
+  'N.Y. Town Law § 215(21)',
+  'Whenever a vacancy shall occur or exist in any elective district office, the town board of the town in which such district is located shall appoint a qualified person to fill the vacancy. If the appointment be made to fill a vacancy in an appointive office, the person so appointed shall hold office for the remainder of the unexpired term. If the appointment be made to fill a vacancy in an elective office, the person so appointed shall hold office until the thirty-first day of December next succeeding the first annual district election held at least sixty days after such vacancy shall occur.',
+);
+
+export type NyImprovementDistrictKind =
+  'water' | 'sewer' | 'park' | 'refuse' | 'public_parking' | 'ferry' | 'other';
+
+export type NyElectorateBasis = 'resident_registered_voters' | 'landowner_only' | 'unproved';
+
+export type NyImprovementDistrictFilingCutoff = {
+  /** Days prior to election day set by the district's § 215(20) resolution (typically 20). */
+  readonly daysBefore: number;
+  /** District-specific local closing hour in `America/New_York`; NEVER propagated across districts. */
+  readonly closesTime: LocalTime | null;
+  readonly timeZone: 'America/New_York';
+  readonly petitionSignatures?: number | null;
+  readonly citation?: Citation;
+};
+
+export type NyImprovementDistrictSpec = {
+  readonly districtKey: string;
+  readonly name: string;
+  readonly kind: NyImprovementDistrictKind;
+  readonly electorate: NyElectorateBasis;
+  readonly boardSize: number;
+  readonly localElectionDateOverride?: (year: number) => IsoDate;
+  readonly localElectionCitation?: Citation;
+  readonly filingCutoff?: NyImprovementDistrictFilingCutoff | null;
+};
+
+export type NyElectorateCheck =
+  | { readonly eligible: true; readonly holdReason: null; readonly citation: Citation }
+  | {
+      readonly eligible: false;
+      readonly holdReason: 'landowner_only_or_unproved_electorate';
+      readonly citation: Citation;
+    };
+
+const RESIDENT_IMPROVEMENT_KINDS: ReadonlySet<NyImprovementDistrictKind> = new Set([
+  'water',
+  'sewer',
+  'park',
+  'refuse',
+  'public_parking',
+]);
+
+/**
+ * Verifies Town Law § 213 resident electorate eligibility. Holds landowner-only or unproved
+ * bodies (such as unproved ferry districts) rather than treating them as general resident-voter
+ * improvement districts.
+ */
+export function checkImprovementDistrictElectorate(
+  spec: Pick<NyImprovementDistrictSpec, 'kind' | 'electorate'>,
+): NyElectorateCheck {
+  if (
+    spec.electorate === 'resident_registered_voters' &&
+    (RESIDENT_IMPROVEMENT_KINDS.has(spec.kind) || spec.kind === 'other')
+  ) {
+    return { eligible: true, holdReason: null, citation: TOWN_LAW_213 };
+  }
+  return {
+    eligible: false,
+    holdReason: 'landowner_only_or_unproved_electorate',
+    citation: TOWN_LAW_213,
+  };
+}
+
+/**
+ * Annual election date for a Town Law §§ 210–215 improvement district: second Tuesday in December
+ * (e.g. `2027-12-14`) unless a local act overrides it.
+ */
+export function improvementDistrictElectionDay(
+  spec: Pick<NyImprovementDistrictSpec, 'localElectionDateOverride' | 'localElectionCitation'>,
+  year: number,
+): { readonly date: IsoDate; readonly citation: Citation } {
+  if (spec.localElectionDateOverride !== undefined) {
+    return {
+      date: spec.localElectionDateOverride(year),
+      citation: spec.localElectionCitation ?? TOWN_LAW_212,
+    };
+  }
+  return {
+    date: nthWeekdayOfMonth(year, 12, TUESDAY, 2),
+    citation: TOWN_LAW_212,
+  };
+}
+
+export type NyImprovementDistrictCutoffOut = {
+  readonly districtKey: string;
+  readonly closesOn: Computed<IsoDate>;
+  readonly closesTime: Computed<LocalTime> | null;
+  readonly timeZone: 'America/New_York';
+  readonly signatures: Computed<SignatureRule> | null;
+  readonly citation: Citation;
+};
+
+/**
+ * Computes a single district's Town Law § 215(20) candidate filing cutoff in `America/New_York`.
+ * Strictly isolated per district: a missing cutoff or closing hour on district B NEVER inherits
+ * district A's cutoff time.
+ */
+export function improvementDistrictFilingCutoff(
+  spec: Pick<NyImprovementDistrictSpec, 'districtKey' | 'filingCutoff'>,
+  electionDate: IsoDate,
+  holidays: StateHolidays,
+): NyImprovementDistrictCutoffOut | null {
+  const cutoff = spec.filingCutoff;
+  if (cutoff === null || cutoff === undefined) return null;
+  const unrolled = daysBefore(electionDate, cutoff.daysBefore);
+  const closes = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
+  const closeCitation = closes === unrolled ? (cutoff.citation ?? TOWN_LAW_215_20) : EXTENSION;
+  const closesTime =
+    cutoff.closesTime !== null
+      ? computed(cutoff.closesTime, cutoff.citation ?? TOWN_LAW_215_20)
+      : null;
+  const signatures: Computed<SignatureRule> | null =
+    cutoff.petitionSignatures !== undefined && cutoff.petitionSignatures !== null
+      ? cutoff.petitionSignatures > 0
+        ? computed<SignatureRule>(
+            { kind: 'fixed', count: cutoff.petitionSignatures },
+            cutoff.citation ?? TOWN_LAW_215_20,
+          )
+        : computed<SignatureRule>({ kind: 'none' }, cutoff.citation ?? TOWN_LAW_215_20)
+      : null;
+  return {
+    districtKey: spec.districtKey,
+    closesOn: computed(closes, closeCitation),
+    closesTime,
+    timeZone: cutoff.timeZone,
+    signatures,
+    citation: TOWN_LAW_215_20,
+  };
+}
+
+export type NyDistrictContestInput = {
+  readonly role: string;
+  readonly termStart: IsoDate;
+  readonly durationYears: number;
+  readonly seats: number;
+  readonly isUnexpired: boolean;
+};
+
+export type NyDistrictContestEntry = NyDistrictContestInput & {
+  readonly contestKey: string;
+  readonly body: string;
+  readonly date: IsoDate;
+  readonly citation: Citation;
+};
+
+export type NyDistrictContestSlate = {
+  readonly ok: boolean;
+  readonly holdReason: null | 'landowner_only_or_unproved_electorate' | 'exceeds_board_size';
+  readonly boardSize: number;
+  readonly totalContestSeats: number;
+  readonly contests: readonly NyDistrictContestEntry[];
+};
+
+/**
+ * Models multiple contests on the same special-district election date keyed by
+ * `(body, date, role, term_start, duration)` (e.g. a 2-year unexpired seat alongside a 3-year full
+ * seat on the same December election day) without inflating the district's statutory board size.
+ */
+export function buildImprovementDistrictContests(
+  spec: NyImprovementDistrictSpec,
+  year: number,
+  contestInputs: readonly NyDistrictContestInput[],
+): NyDistrictContestSlate {
+  const electorate = checkImprovementDistrictElectorate(spec);
+  if (!electorate.eligible) {
+    return {
+      ok: false,
+      holdReason: electorate.holdReason,
+      boardSize: spec.boardSize,
+      totalContestSeats: 0,
+      contests: [],
+    };
+  }
+  const { date, citation } = improvementDistrictElectionDay(spec, year);
+  const byKey = new Map<string, NyDistrictContestEntry>();
+  for (const item of contestInputs) {
+    const contestKey = [
+      spec.districtKey,
+      date,
+      item.role.trim().toLowerCase(),
+      item.termStart,
+      `${String(item.durationYears)}y`,
+    ].join('|');
+    if (byKey.has(contestKey)) continue;
+    byKey.set(contestKey, {
+      ...item,
+      contestKey,
+      body: spec.districtKey,
+      date,
+      citation: TOWN_LAW_210.citation ? citation : TOWN_LAW_212,
+    });
+  }
+  const contests = [...byKey.values()];
+  const totalContestSeats = contests.reduce((sum, c) => sum + c.seats, 0);
+  if (totalContestSeats > spec.boardSize) {
+    return {
+      ok: false,
+      holdReason: 'exceeds_board_size',
+      boardSize: spec.boardSize,
+      totalContestSeats,
+      contests: [],
+    };
+  }
+  return {
+    ok: true,
+    holdReason: null,
+    boardSize: spec.boardSize,
+    totalContestSeats,
+    contests,
+  };
+}
+
+function daysBetweenIso(from: IsoDate, to: IsoDate): number {
+  const a = Date.UTC(
+    Number(from.slice(0, 4)),
+    Number(from.slice(5, 7)) - 1,
+    Number(from.slice(8, 10)),
+  );
+  const b = Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, Number(to.slice(8, 10)));
+  return Math.round((b - a) / 86_400_000);
+}
+
+export type NyVacancyServiceResult = {
+  readonly vacancyDate: IsoDate;
+  readonly originalTermEnd: IsoDate;
+  readonly nextQualifyingElectionDate: IsoDate;
+  readonly daysUntilQualifyingElection: number;
+  readonly appointeeServesThrough: IsoDate;
+  readonly cappedByOriginalTermEnd: boolean;
+  readonly unexpiredContestRequired: boolean;
+  readonly unexpiredTermStart: IsoDate | null;
+  readonly unexpiredTermEnd: IsoDate | null;
+  readonly unexpiredDurationYears: number | null;
+  readonly citation: Citation;
+};
+
+/**
+ * Computes Town Law § 215(21) appointee service end and unexpired election trigger:
+ * an appointee serves through December 31 following the first annual district election held at
+ * least 60 calendar days after `vacancyDate`, capped by `originalTermEnd`.
+ */
+export function townLaw215_21VacancyServiceEnd(input: {
+  readonly vacancyDate: IsoDate;
+  readonly originalTermEnd: IsoDate;
+  readonly electionDayForYear?: (year: number) => IsoDate;
+}): NyVacancyServiceResult {
+  const electionForYear =
+    input.electionDayForYear ?? ((year: number) => nthWeekdayOfMonth(year, 12, TUESDAY, 2));
+  let electionYear = yearOf(input.vacancyDate);
+  let electionDate = electionForYear(electionYear);
+  let gapDays = daysBetweenIso(input.vacancyDate, electionDate);
+  while (gapDays < 60) {
+    electionYear += 1;
+    electionDate = electionForYear(electionYear);
+    gapDays = daysBetweenIso(input.vacancyDate, electionDate);
+  }
+  const dec31OfElectionYear: IsoDate = `${String(electionYear)}-12-31`;
+  const capped = input.originalTermEnd < dec31OfElectionYear;
+  const appointeeServesThrough: IsoDate = capped ? input.originalTermEnd : dec31OfElectionYear;
+  const unexpiredContestRequired = !capped && input.originalTermEnd > dec31OfElectionYear;
+  const unexpiredTermStart: IsoDate | null = unexpiredContestRequired
+    ? `${String(electionYear + 1)}-01-01`
+    : null;
+  const unexpiredTermEnd: IsoDate | null = unexpiredContestRequired ? input.originalTermEnd : null;
+  const unexpiredDurationYears: number | null = unexpiredContestRequired
+    ? yearOf(input.originalTermEnd) - electionYear
+    : null;
+
+  return {
+    vacancyDate: input.vacancyDate,
+    originalTermEnd: input.originalTermEnd,
+    nextQualifyingElectionDate: electionDate,
+    daysUntilQualifyingElection: gapDays,
+    appointeeServesThrough,
+    cappedByOriginalTermEnd: capped,
+    unexpiredContestRequired,
+    unexpiredTermStart,
+    unexpiredTermEnd,
+    unexpiredDurationYears,
+    citation: TOWN_LAW_215_21,
+  };
+}

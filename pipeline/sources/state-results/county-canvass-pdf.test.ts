@@ -1368,4 +1368,226 @@ describe('county-canvass-pdf', () => {
       });
     });
   });
+
+  describe('CR-87 Montcalm 4-mode summary header & strict arithmetic validation', () => {
+    it('recognizes exact 4-mode Precinct/Absentee/Early Voting/Total summary headers, filters Straight Party Ticket, verifies multi-seat overvote equations & zero-denominator percents, and quarantines bad arithmetic', () => {
+      const lines = [
+        'Cumulative Results',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Montcalm County, Michigan',
+        // Straight Party Ticket MUST be filtered before office contest emission.
+        'Straight Party Ticket (Vote for 1)',
+        'Ballots Cast 100 50 30 180',
+        'Choice Party Precinct Absentee Early Voting Total',
+        'Republican Party REP 60 30 15 105 65.63%',
+        'Democratic Party DEM 30 15 10 55 34.38%',
+        'Cast Votes 90 45 25 160 100.00%',
+        'Undervotes 8 4 4 16',
+        'Overvotes 2 1 1 4',
+        // Valid 3-seat Village of Pierson Trustee race:
+        // ballots=100, vote_for=3 -> 100*3 = 300 = Cast Votes (200) + undervotes (70) + overvotes (10)*3!
+        'Village of Pierson Trustee (Vote for 3)',
+        'Ballots Cast 55 30 15 100',
+        'Choice Party Precinct Absentee Early Voting Total',
+        'Alice Birch 40 38.10% 20 30.77% 10 33.33% 70 35.00%',
+        'Bob Cedar 30 28.57% 20 30.77% 10 33.33% 60 30.00%',
+        'Clara Elm 35 33.33% 25 38.46% 10 33.33% 70 35.00%',
+        'Cast Votes 105 100.00% 65 100.00% 30 100.00% 200 100.00%',
+        'Undervotes 45 16 9 70',
+        'Overvotes 5 3 2 10',
+        // Valid zero-denominator branch (0 Cast Votes -> 0.00% passes cleanly without NaN).
+        'Village of McBride Trustee (Vote for 1)',
+        'Ballots Cast 5 0 0 5',
+        'Precinct Absentee Early Voting Total',
+        'David Fern 0 0.00% 0 0.00% 0 0.00% 0 0.00%',
+        'Cast Votes 0 0.00% 0 0.00% 0 0.00% 0 0.00%',
+        'Undervotes 5 0 0 5',
+        'Overvotes 0 0 0 0',
+        // Bad multi-seat overvote arithmetic -> MUST quarantine as withheld_arithmetic_mismatch!
+        'Village of Howard City Trustee (Vote for 3)',
+        'Ballots Cast 100',
+        'Choice Party Precinct Absentee Early Voting Total',
+        'Evelyn Grove 40 20 10 70 35.00%',
+        'Frank Heath 30 20 10 60 30.00%',
+        'Grace Ivy 35 25 10 70 35.00%',
+        'Cast Votes 105 65 30 200 100.00%',
+        'Undervotes 45 16 9 70',
+        // Overvotes=5 -> 200 + 70 + 5*3 = 285 !== 300!
+        'Overvotes 2 2 1 5',
+        // Bad per-row 4-mode sum (40 + 20 + 10 !== 75) -> MUST quarantine!
+        'Village of Edmore Trustee (Vote for 1)',
+        'Choice Party Precinct Absentee Early Voting Total',
+        'Henry Kelp 40 20 10 75 100.00%',
+        'Cast Votes 40 20 10 75 100.00%',
+      ];
+
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Montcalm County',
+        requirePrintedTotal: true,
+      });
+
+      // Straight Party Ticket filtered out (neither in tallies nor withheld).
+      expect(parsed.tallies.some((t) => /Straight Party/i.test(t.contestName))).toBe(false);
+      expect(parsed.withheld.some((w) => /Straight Party/i.test(w.contestName))).toBe(false);
+
+      // Valid Pierson 3-seat and McBride zero-denominator contests verified!
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'Village of McBride Trustee',
+        'Village of Pierson Trustee',
+      ]);
+      const pierson = parsed.tallies.find((t) => t.contestName === 'Village of Pierson Trustee');
+      expect(pierson?.magnitude).toBe(3);
+      expect(pierson?.candidates.map((c) => [c.name, c.votes])).toEqual([
+        ['Alice Birch', 70],
+        ['Bob Cedar', 60],
+        ['Clara Elm', 70],
+      ]);
+
+      // Howard City (bad multi-seat overvote) and Edmore (bad row sum) both quarantined!
+      expect(parsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+        ['Village of Howard City Trustee', 'withheld_arithmetic_mismatch'],
+        ['Village of Edmore Trustee', 'withheld_arithmetic_mismatch'],
+      ]);
+    });
+
+    it('guards negative controls: missing/stripped 4-mode header or Precinct-only header never silently accepts Precinct column 1 as Total', () => {
+      // Stripped header on multi-percentage 4-mode rows -> MUST be withheld!
+      const strippedHeaderLines = [
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Montcalm County, Michigan',
+        'Village of Pierson Trustee (Vote for 1)',
+        'Alice Birch 40 38.10% 20 30.77% 10 33.33% 70 35.00%',
+        'Bob Cedar 65 61.90% 45 69.23% 20 66.67% 130 65.00%',
+        'Cast Votes 105 100.00% 65 100.00% 30 100.00% 200 100.00%',
+      ];
+      const stripped = parseCountyCanvassLines(strippedHeaderLines, {
+        jurisdictionText: 'Montcalm County',
+        requirePrintedTotal: true,
+      });
+      expect(stripped.tallies).toEqual([]);
+      expect(stripped.withheld).toHaveLength(1);
+      expect(stripped.withheld[0]?.verification).toBe('withheld_arithmetic_mismatch');
+
+      // Precinct-only header (missing Total column) -> MUST be withheld!
+      const precinctOnlyHeader = [
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Montcalm County, Michigan',
+        'Village of Sheridan Trustee (Vote for 1)',
+        'Choice Party Precinct',
+        'Alice Birch 40',
+        'Cast Votes 40',
+      ];
+      const precinctOnly = parseCountyCanvassLines(precinctOnlyHeader, {
+        jurisdictionText: 'Montcalm County',
+        requirePrintedTotal: true,
+      });
+      expect(precinctOnly.tallies).toEqual([]);
+      expect(precinctOnly.withheld).toHaveLength(1);
+      expect(precinctOnly.withheld[0]?.verification).toBe('withheld_arithmetic_mismatch');
+    });
+  });
+
+  describe('CR-88 named vs unresolved write-in separation (Iron/Alpha & high-residual guard)', () => {
+    it('reconciles named-write-in-only contests on explicit row-order proof while preserving unresolved writeInTotal intact', () => {
+      const lines = [
+        'Election Summary Report',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Iron County, Michigan',
+        // Single-seat named write-in (1) with large unresolved tail (79):
+        'Village of Alpha President (Vote for 1)',
+        'Total Votes 1',
+        'Alice Writein WRITE-IN 1 100.00%',
+        'Unresolved Write-In 79',
+        // Multi-seat named write-ins (4 + 3 = 7) with large unresolved tail (69):
+        'Village of Alpha Trustee (Vote for 2)',
+        'Total Votes 7',
+        'Alice Writein WRITE-IN 4 57.14%',
+        'Bob Writein WRITE-IN 3 42.86%',
+        'Unresolved Write-In 69',
+        // Rule W regular ballot candidate + small excluded unresolved tail (< topBallotVotes) stays intact!
+        'Village of Alpha Clerk (Vote for 1)',
+        'Clara Ballot 140 100.00%',
+        'Total Votes 140',
+        'Unresolved Write-In 8',
+      ];
+
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Iron County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.withheld).toEqual([]);
+      expect(parsed.contests).toHaveLength(3);
+
+      const president = parsed.contests.find(
+        (c) => c.tally.contestName === 'Village of Alpha President',
+      );
+      expect(president).toMatchObject({
+        verification: 'verified',
+        printedTotalVotes: 1,
+        computedTotalVotes: 80,
+        printedTotalBasis: 'excludes_unresolved_write_in',
+      });
+      expect(president?.tally.writeInTotal).toBe(79);
+      expect(president?.tally.candidates).toEqual([
+        { name: 'Alice Writein', partyText: null, votes: 1, writeIn: true },
+      ]);
+
+      const trustee = parsed.contests.find(
+        (c) => c.tally.contestName === 'Village of Alpha Trustee',
+      );
+      expect(trustee).toMatchObject({
+        verification: 'verified',
+        printedTotalVotes: 7,
+        computedTotalVotes: 76,
+        printedTotalBasis: 'excludes_unresolved_write_in',
+      });
+      expect(trustee?.tally.writeInTotal).toBe(69);
+
+      const clerk = parsed.contests.find((c) => c.tally.contestName === 'Village of Alpha Clerk');
+      expect(clerk).toMatchObject({
+        verification: 'verified',
+        printedTotalVotes: 140,
+        computedTotalVotes: 148,
+        printedTotalBasis: 'excludes_unresolved_write_in',
+      });
+      expect(clerk?.tally.writeInTotal).toBe(8);
+    });
+
+    it('withholds ambiguous named-write-in forms where Total Votes follows write-ins or an aggregate Write-In Totals line exists', () => {
+      const ambiguousLines = [
+        'Election Summary Report',
+        'OFFICIAL RESULTS - November 3, 2026',
+        'Iron County, Michigan',
+        // Ambiguous form A: Total Votes appears AFTER named + unresolved write-ins (not before).
+        'Village of Beta President (Vote for 1)',
+        'Alice Writein WRITE-IN 1 100.00%',
+        'Unresolved Write-In 79',
+        'Total Votes 1',
+        // Ambiguous form B: Unresolved Write-In appears BEFORE named write-in.
+        'Village of Gamma President (Vote for 1)',
+        'Total Votes 1',
+        'Unresolved Write-In 79',
+        'Bob Writein WRITE-IN 1 100.00%',
+        // Ambiguous form C: Aggregate Write-In Totals subtotal line exists alongside mismatch.
+        'Village of Delta President (Vote for 1)',
+        'Total Votes 1',
+        'Write-In Totals 80',
+        'Clara Writein WRITE-IN 1 100.00%',
+        'Unresolved Write-In 79',
+      ];
+
+      const parsed = parseCountyCanvassLines(ambiguousLines, {
+        jurisdictionText: 'Iron County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.tallies).toEqual([]);
+      expect(parsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+        ['Village of Beta President', 'withheld_arithmetic_mismatch'],
+        ['Village of Gamma President', 'withheld_arithmetic_mismatch'],
+        ['Village of Delta President', 'withheld_arithmetic_mismatch'],
+      ]);
+      // Unresolved write-in total is NEVER silently zeroed even on withheld rows!
+      expect(parsed.withheld.every((w) => w.tally.writeInTotal >= 79)).toBe(true);
+    });
+  });
 });

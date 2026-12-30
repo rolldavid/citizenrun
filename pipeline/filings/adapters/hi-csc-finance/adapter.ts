@@ -1,15 +1,16 @@
-// Hawaii Campaign Spending Commission (CSC) candidate filing and organizational-report adapter
+// Hawaii Campaign Spending Commission (CSC) candidate campaign-finance filings adapter
 // (`hi-csc-finance`): reads the Commission's public Socrata open datasets on `hicscdata.hawaii.gov`
-// strictly in memory (`transientStream: true`), strips all non-public contact, address, phone,
-// email, chair, treasurer, and bank fields before persisting a contact-free v1 JSON snapshot.
+// strictly in memory (`transientStream: true`) using explicit contact-free SoQL `$select` lists,
+// strips all non-public contact, address, phone, email, chair, treasurer, and bank fields before
+// persisting a contact-free v1 JSON snapshot.
 //
 // Datasets:
-//   - Election Affidavit Filers (`jhx5-mkrc`): candidates who filed an election affidavit -> `filed`
-//   - Candidate Organizational Reports (`hc7x-8745`): registered candidate committees -> `committee_registered`
+//   - Election Affidavit Filers (`jhx5-mkrc`): campaign-finance affidavit -> `affidavit`
+//   - Statement of Intent Filers (`hc7x-8745`): statement of intent -> `statement_of_intent`
 //
-// Normalizes Hawaii offices: Governor, Lt. Governor, State Senate, State House, County Mayor,
-// County Council (Honolulu, Hawaii, Maui, Kauai), Prosecuting Attorney, and Office of Hawaiian
-// Affairs (OHA).
+// Both datasets are campaign-finance evidence (`committee_registered`), never ballot-access proof,
+// and every record stays in its printed `election` year without promoting `election_period` end
+// years or wall-clock fallbacks.
 import { createHash } from 'node:crypto';
 import { novemberElectionDay } from '@citizenrun/rules';
 import { IsoDateSchema, looksPersonal, normaliseOfficeText } from '@citizenrun/shared';
@@ -33,25 +34,43 @@ export const HI_CSC_FINANCE_SOURCE_ID = 'hi-csc-finance';
 export const HI_CSC_FINANCE_STATE = 'HI';
 
 export const HI_CSC_AFFIDAVIT_URL = 'https://hicscdata.hawaii.gov/resource/jhx5-mkrc.json';
-export const HI_CSC_ORG_REPORTS_URL = 'https://hicscdata.hawaii.gov/resource/hc7x-8745.json';
+export const HI_CSC_STATEMENT_OF_INTENT_URL =
+  'https://hicscdata.hawaii.gov/resource/hc7x-8745.json';
+/** Legacy alias for `HI_CSC_STATEMENT_OF_INTENT_URL` (`hc7x-8745`). */
+export const HI_CSC_ORG_REPORTS_URL = HI_CSC_STATEMENT_OF_INTENT_URL;
+
 export const HI_CSC_AFFIDAVIT_PAGE =
   'https://hicscdata.hawaii.gov/dataset/2026-Election-Affidavit-Filers/jhx5-mkrc';
+export const HI_CSC_STATEMENT_OF_INTENT_PAGE =
+  'https://hicscdata.hawaii.gov/dataset/2026-Statement-of-Intent-Filers/hc7x-8745';
 
-/** Allow-listed Socrata columns requested from Hawaii CSC datasets; no contact column is ever requested. */
-export const HI_CSC_SELECT_COLUMNS: readonly string[] = [
+/** Per-dataset contact-free SoQL `$select` columns for `jhx5-mkrc` (Affidavits). */
+export const HI_CSC_AFFIDAVIT_SELECT_COLUMNS: readonly string[] = [
   'reg_no',
   'candidate_name',
   'office',
   'district',
   'county',
-  'party',
+  'election',
   'election_period',
-  'election_year',
   'affidavit_filing_date',
+];
+
+/** Per-dataset contact-free SoQL `$select` columns for `hc7x-8745` (Statements of Intent). */
+export const HI_CSC_STATEMENT_OF_INTENT_SELECT_COLUMNS: readonly string[] = [
+  'reg_no',
+  'candidate_name',
+  'office',
+  'district',
+  'county',
+  'election',
+  'election_period',
   'statement_of_intent_filing_date',
-  'filing_date',
-  'date_filed',
-  'status',
+];
+
+/** Union of allow-listed contact-free Socrata columns requested from Hawaii CSC datasets. */
+export const HI_CSC_SELECT_COLUMNS: readonly string[] = [
+  ...new Set([...HI_CSC_AFFIDAVIT_SELECT_COLUMNS, ...HI_CSC_STATEMENT_OF_INTENT_SELECT_COLUMNS]),
 ];
 
 /** Non-public / contact columns present in raw CSC datasets that are never read or persisted. */
@@ -75,11 +94,14 @@ export const HI_CSC_FORBIDDEN_COLUMNS: readonly string[] = [
 
 const MAX_BYTES = 32_000_000;
 const REG_NO_RE = /^[A-Z]{0,3}[0-9]{1,10}$/u;
-const YEAR_RE = /\b(20\d{2})\b/u;
+const EXPLICIT_YEAR_RE = /^(\d{4})$/u;
+const MIN_VALID_ELECTION_YEAR = 1990;
+const MAX_VALID_ELECTION_YEAR = 2099;
+const OHA_ISLANDS = ['hawaii', 'kauai', 'maui', 'molokai', 'oahu'] as const;
 
-export type HiCscRecordKind = 'affidavit' | 'org_report';
+export type HiCscRecordKind = 'affidavit' | 'statement_of_intent';
 
-/** One contact-free Hawaii CSC candidate registration record stored in the sanitized snapshot. */
+/** One contact-free Hawaii CSC campaign-finance filing record stored in the sanitized snapshot. */
 export type HiCscCandidateRecord = {
   readonly regNo: string;
   readonly candidateName: string;
@@ -88,8 +110,10 @@ export type HiCscCandidateRecord = {
   readonly county: string | null;
   readonly party: string | null;
   readonly electionYear: number;
+  readonly electionPeriod: string | null;
   readonly filedOn: string | null;
   readonly kind: HiCscRecordKind;
+  readonly sourceUrl?: string;
 };
 
 type SanitizedSnapshot = {
@@ -135,6 +159,7 @@ const STATEWIDE_OFFICE_TYPES: Readonly<Record<string, string>> = {
 };
 
 function clean(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   if (typeof value !== 'string') return '';
   return value.replace(/\s+/gu, ' ').trim();
 }
@@ -150,27 +175,30 @@ function mapHiParty(raw: string | null): string | null {
   return Object.hasOwn(PARTY_MAP, key) ? (PARTY_MAP[key] ?? null) : null;
 }
 
-/** Extracts the target election cycle year from `election_year`, `election_period` (e.g. `2026-2028`), or `filedOn`. */
+function defaultSourceUrlForKind(kind: string): string {
+  return kind === 'affidavit' ? HI_CSC_AFFIDAVIT_URL : HI_CSC_STATEMENT_OF_INTENT_URL;
+}
+
+/**
+ * Extracts the printed 4-digit election year from Hawaii CSC's explicit `election` column FIRST
+ * (falling back only to `election_year` if `election` is absent), with strict `1990..2099`
+ * validation. Never reads `election_period` (e.g. `2024-2028`), never takes `Math.max`, and never
+ * falls back to `filedOn` or a wall-clock year.
+ */
 export function extractHiElectionYear(
-  rawYear: string,
-  rawPeriod: string,
-  filedOn: string | null,
-  fallbackYear: number,
-): number {
-  const years = [...rawYear.matchAll(/\b(20\d{2})\b/gu), ...rawPeriod.matchAll(/\b(20\d{2})\b/gu)]
-    .map((m) => Number(m[1]))
-    .filter((y) => Number.isInteger(y) && y >= 2020 && y <= 2040);
-  if (years.length > 0) {
-    return Math.max(...years);
-  }
-  if (filedOn !== null) {
-    const match = YEAR_RE.exec(filedOn);
-    if (match !== null) {
-      const y = Number(match[1]);
-      return y % 2 === 0 ? y : y + 1;
-    }
-  }
-  return fallbackYear % 2 === 0 ? fallbackYear : fallbackYear + 1;
+  rawElection: unknown,
+  rawElectionYearAlias?: unknown,
+): number | null {
+  const primary = clean(rawElection);
+  const candidate = primary !== '' ? primary : clean(rawElectionYearAlias);
+  const match = EXPLICIT_YEAR_RE.exec(candidate);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  return Number.isInteger(year) &&
+    year >= MIN_VALID_ELECTION_YEAR &&
+    year <= MAX_VALID_ELECTION_YEAR
+    ? year
+    : null;
 }
 
 /** Normalizes raw Hawaii CSC office labels to canonical readable office text. */
@@ -222,14 +250,33 @@ export function resolveHiCscOffice(
 
   if (Object.hasOwn(STATEWIDE_OFFICE_TYPES, upper)) {
     const officeTypeId = STATEWIDE_OFFICE_TYPES[upper];
+    if (upper.includes('OHA') || upper.includes('HAWAIIAN AFFAIRS')) {
+      // Never promote OHA At-Large (or unspecified OHA district) to an individual seat.
+      const distNorm = normaliseOfficeText(record.district ?? '');
+      if (distNorm === '' || /\bat\s*large\b/u.test(distNorm)) {
+        return null;
+      }
+      const island = OHA_ISLANDS.find((name) => distNorm.includes(name));
+      if (island === undefined) {
+        return null;
+      }
+      const matches = active.filter((o) => {
+        if (o.officeTypeId !== officeTypeId) return false;
+        const titleNorm = normaliseOfficeText(o.title);
+        return (
+          titleNorm.includes('hawaiian affairs') &&
+          titleNorm.includes(island) &&
+          titleNorm.includes('resident')
+        );
+      });
+      return matches.length === 1 ? (matches[0]?.slug ?? null) : null;
+    }
+
     const matches = active.filter((o) => {
       if (o.officeTypeId !== officeTypeId) return false;
       if (upper === 'GOVERNOR') return true;
       if (upper.includes('LT') || upper.includes('LIEUTENANT')) {
         return normaliseOfficeText(o.title).includes('lieutenant');
-      }
-      if (upper.includes('OHA') || upper.includes('HAWAIIAN AFFAIRS')) {
-        return normaliseOfficeText(o.title).includes('hawaiian affairs');
       }
       return true;
     });
@@ -285,15 +332,22 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 /**
  * Sanitizes raw Hawaii CSC Socrata JSON rows in memory, discarding all contact/address/bank/officer
  * fields and returning deduplicated, sorted `HiCscCandidateRecord` entries.
+ *
+ * - Keeps `jhx5-mkrc` (`affidavit`) and `hc7x-8745` (`statement_of_intent`) as distinct event kinds
+ *   keyed on `(regNo, office, district, county, electionYear, kind, filedOn)`.
+ * - Reads only explicit `election` (or alias `election_year`), preserving `election_period`
+ *   separately and never promoting older rows into future cycles.
  */
 export function sanitizeHiCscRows(input: {
   readonly affidavitRows: readonly unknown[];
-  readonly orgReportRows: readonly unknown[];
-  readonly minYear: number;
+  readonly statementOfIntentRows?: readonly unknown[];
+  /** Legacy alias for `statementOfIntentRows`. */
+  readonly orgReportRows?: readonly unknown[];
+  readonly minYear?: number;
 }): HiCscCandidateRecord[] {
   const byKey = new Map<string, HiCscCandidateRecord>();
 
-  const ingest = (rows: readonly unknown[], kind: HiCscRecordKind): void => {
+  const ingest = (rows: readonly unknown[], kind: HiCscRecordKind, sourceUrl: string): void => {
     for (const raw of rows) {
       const obj = asRecord(raw);
       if (obj === null) continue;
@@ -318,49 +372,62 @@ export function sanitizeHiCscRows(input: {
       const district = clean(obj['district']) || null;
       const county = clean(obj['county']) || null;
       const party = clean(obj['party'] ?? obj['party_affiliation']) || null;
+      const electionPeriod = clean(obj['election_period']) || null;
       const filedRaw = clean(
-        obj['affidavit_filing_date'] ??
-          obj['statement_of_intent_filing_date'] ??
-          obj['filing_date'] ??
-          obj['date_filed'] ??
-          obj['affidavit_date'],
+        kind === 'affidavit'
+          ? (obj['affidavit_filing_date'] ??
+              obj['filing_date'] ??
+              obj['date_filed'] ??
+              obj['affidavit_date'])
+          : (obj['statement_of_intent_filing_date'] ?? obj['filing_date'] ?? obj['date_filed']),
       );
       const filedOn = dateOf(filedRaw === '' ? null : filedRaw);
-      const electionYear = extractHiElectionYear(
-        clean(obj['election_year']),
-        clean(obj['election_period']),
-        filedOn,
-        input.minYear,
-      );
-      if (electionYear < input.minYear) continue;
+      const electionYear = extractHiElectionYear(obj['election'], obj['election_year']);
+      if (electionYear === null) continue;
+      if (input.minYear !== undefined && electionYear < input.minYear) continue;
 
-      const dedupeKey = `${regNo || candidateName.toLowerCase()}|${office.toUpperCase()}|${String(electionYear)}`;
-      const existing = byKey.get(dedupeKey);
-      // An election affidavit supersedes an earlier organizational report for the same cycle.
-      if (existing !== undefined && existing.kind === 'affidavit' && kind !== 'affidavit') {
-        continue;
-      }
-      byKey.set(dedupeKey, {
-        regNo: regNo || `HI-${String(electionYear)}-${candidateName.toLowerCase()}`,
-        candidateName,
-        office,
-        district,
-        county,
-        party,
-        electionYear,
-        filedOn,
+      const canonicalRegNo = regNo || `HI-${String(electionYear)}-${candidateName.toLowerCase()}`;
+      const dedupeKey = [
+        canonicalRegNo,
+        office.toUpperCase(),
+        (district ?? '').toUpperCase(),
+        (county ?? '').toUpperCase(),
+        String(electionYear),
         kind,
-      });
+        filedOn ?? '',
+      ].join('|');
+
+      if (!byKey.has(dedupeKey)) {
+        byKey.set(dedupeKey, {
+          regNo: canonicalRegNo,
+          candidateName,
+          office,
+          district,
+          county,
+          party,
+          electionYear,
+          electionPeriod,
+          filedOn,
+          kind,
+          sourceUrl,
+        });
+      }
     }
   };
 
-  ingest(input.orgReportRows, 'org_report');
-  ingest(input.affidavitRows, 'affidavit');
+  ingest(
+    input.statementOfIntentRows ?? input.orgReportRows ?? [],
+    'statement_of_intent',
+    HI_CSC_STATEMENT_OF_INTENT_URL,
+  );
+  ingest(input.affidavitRows, 'affidavit', HI_CSC_AFFIDAVIT_URL);
 
   return [...byKey.values()].sort(
     (a, b) =>
       a.electionYear - b.electionYear ||
       byteOrder(a.regNo, b.regNo) ||
+      byteOrder(a.kind, b.kind) ||
+      byteOrder(a.filedOn ?? '', b.filedOn ?? '') ||
       byteOrder(a.candidateName, b.candidateName),
   );
 }
@@ -391,8 +458,9 @@ export function parseHiCscRecords(
     const nameFormat: 'last_first' | 'first_last' = rec.candidateName.includes(',')
       ? 'last_first'
       : 'first_last';
-    const status: CandidacyStatusFromFiling =
-      rec.kind === 'affidavit' ? 'filed' : 'committee_registered';
+    // Both `affidavit` (`jhx5-mkrc`) and `statement_of_intent` (`hc7x-8745`) are campaign-finance
+    // evidence, never ballot-access proof (`filed`).
+    const status: CandidacyStatusFromFiling = 'committee_registered';
     statusLabels.add(status);
     if (rec.party !== null && rec.party !== '') {
       partyLabels.add(rec.party);
@@ -412,6 +480,10 @@ export function parseHiCscRecords(
 
     const filedOn =
       rec.filedOn !== null && IsoDateSchema.safeParse(rec.filedOn).success ? rec.filedOn : null;
+    const sourceUrl =
+      typeof rec.sourceUrl === 'string' && rec.sourceUrl.trim() !== ''
+        ? rec.sourceUrl.trim()
+        : defaultSourceUrlForKind(rec.kind);
 
     const row: AllowedFilingRow = {
       name: rec.candidateName,
@@ -423,7 +495,7 @@ export function parseHiCscRecords(
       filed_on: filedOn,
       status,
       election_date: electionDate,
-      source_url: HI_CSC_AFFIDAVIT_PAGE,
+      source_url: sourceUrl,
     };
 
     if (Object.values(row).some((v) => typeof v === 'string' && looksPersonal(v))) {
@@ -433,16 +505,18 @@ export function parseHiCscRecords(
 
     const officeHint = resolveHiCscOffice(rec, parse);
     const electionKind: ElectionKind = 'general';
-    const key = filingKey({
+    const baseKey = filingKey({
       state: HI_CSC_FINANCE_STATE,
       source: HI_CSC_FINANCE_SOURCE_ID,
       electionDate: row.election_date,
       officeText: row.office_text,
       rawName: row.name,
     });
-    const seen = filings.get(key);
+    // Preserve distinct event kinds (`affidavit` vs `statement_of_intent`) and filing dates.
+    const eventKey = `${baseKey}|${rec.kind}|${filedOn ?? ''}`;
+    const seen = filings.get(eventKey);
     if (seen === undefined) {
-      filings.set(key, { row, electionKind, officeHint, facts: [] });
+      filings.set(eventKey, { row, electionKind, officeHint, facts: [] });
     } else if (JSON.stringify(seen.row) !== JSON.stringify(row)) {
       errors += 1;
     }
@@ -488,12 +562,24 @@ function streamError(result: Exclude<StreamResult, { kind: 'streamed' }>): Filin
   }
 }
 
-async function fetchSocrataArray(fetcher: Fetcher, url: string): Promise<unknown[]> {
+export function buildHiSocrataUrl(baseUrl: string, selectColumns: readonly string[]): string {
+  const params = new URLSearchParams({
+    $select: selectColumns.join(','),
+    $limit: '50000',
+  });
+  return `${baseUrl}?${params.toString()}`;
+}
+
+async function fetchSocrataArray(
+  fetcher: Fetcher,
+  url: string,
+  selectColumns: readonly string[],
+): Promise<unknown[]> {
   const chunks: Uint8Array[] = [];
   let responseMeta: StreamMeta | null = null;
   const result = await fetcher.stream(
     {
-      url: `${url}?%24limit=50000`,
+      url: buildHiSocrataUrl(url, selectColumns),
       class: 'api',
       state: HI_CSC_FINANCE_STATE,
       purpose: `stream:${HI_CSC_FINANCE_SOURCE_ID}`,
@@ -533,19 +619,23 @@ async function fetchSocrataArray(fetcher: Fetcher, url: string): Promise<unknown
 }
 
 /**
- * Streams Hawaii CSC affidavit filers and candidate organizational reports in memory, strips all
- * private contact fields, and writes only the sanitized v1 JSON snapshot.
+ * Streams Hawaii CSC affidavit filers (`jhx5-mkrc`) and statements of intent (`hc7x-8745`) in
+ * memory with per-dataset contact-free `$select` projections, retains each record in its printed
+ * election year, and writes only the sanitized v1 JSON snapshot.
  */
 export async function fetchHiCscFinance(
   ctx: AdapterContext,
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
-  const minYear = Number(ctx.parse.today.slice(0, 4));
-  const [affidavitRows, orgReportRows] = await Promise.all([
-    fetchSocrataArray(fetcher, HI_CSC_AFFIDAVIT_URL),
-    fetchSocrataArray(fetcher, HI_CSC_ORG_REPORTS_URL),
+  const [affidavitRows, statementOfIntentRows] = await Promise.all([
+    fetchSocrataArray(fetcher, HI_CSC_AFFIDAVIT_URL, HI_CSC_AFFIDAVIT_SELECT_COLUMNS),
+    fetchSocrataArray(
+      fetcher,
+      HI_CSC_STATEMENT_OF_INTENT_URL,
+      HI_CSC_STATEMENT_OF_INTENT_SELECT_COLUMNS,
+    ),
   ]);
-  const records = sanitizeHiCscRows({ affidavitRows, orgReportRows, minYear });
+  const records = sanitizeHiCscRows({ affidavitRows, statementOfIntentRows });
   const payload: SanitizedSnapshot = { version: 1, records };
   const body = Buffer.from(JSON.stringify(payload), 'utf8');
   const sha256 = createHash('sha256').update(body).digest('hex');
@@ -562,7 +652,7 @@ export async function fetchHiCscFinance(
     body,
     url: HI_CSC_AFFIDAVIT_URL,
     status: 200,
-    parts: [HI_CSC_AFFIDAVIT_URL, HI_CSC_ORG_REPORTS_URL],
+    parts: [HI_CSC_AFFIDAVIT_URL, HI_CSC_STATEMENT_OF_INTENT_URL],
   });
 }
 

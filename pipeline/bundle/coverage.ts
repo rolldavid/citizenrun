@@ -6,8 +6,14 @@ import {
   RefIdSchema,
   StateCodeSchema,
   effectiveOpeningDate,
+  isLimitedElectorate,
 } from '@citizenrun/shared';
-import type { BResult, FreshnessFamily } from '@citizenrun/shared';
+import type {
+  BResult,
+  FreshnessFamily,
+  TemplateElectorate,
+  WireElectorate,
+} from '@citizenrun/shared';
 import { BRecordBodySchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import type { CrawlPage } from '../crawl/change.ts';
@@ -109,6 +115,14 @@ const ByOfficeTypeSchema = z.strictObject({
   party_conflict: n.optional(),
   /** Offices of this type with no statutory partisan answer recorded. */
   partisan_law_missing: n.optional(),
+  /** Verified current holders standing in seats (`until === null`, capped at `office.seats`); URLs never count. */
+  seats_with_person: n.optional(),
+  /** Remaining unnamed seats where the office, body, or unit has an unread address (`body_page_url`, `contact_url`, jurisdiction `website`, or `unit_lead`/`body_lead`/`office_lead`). */
+  seats_with_address: n.optional(),
+  /** Remaining unnamed seats with neither a verified current holder nor an unread address. */
+  seats_with_neither: n.optional(),
+  /** Seats held apart because their electorate is restricted to landowners, water users, members, or farmers. Excluded from the 3-way public totals. */
+  seats_on_hold: n.optional(),
 });
 
 /**
@@ -244,6 +258,14 @@ const ACT_ON_OFFICE_FIELDS = [
 
 const COUNT_PAIR = /^([A-Za-z0-9_:.-]+)=(\d+)$/;
 
+/** Unread address leads (`unit_lead`, `body_lead`, `office_lead`) that mark unnamed seats as having an address, never a named seat. */
+export type UnreadAddressLead = {
+  readonly kind: 'unit_lead' | 'body_lead' | 'office_lead';
+  readonly url: string;
+  readonly office_key?: string | null;
+  readonly jurisdiction_key?: string | null;
+};
+
 export type CoverageInput = {
   readonly version: string;
   readonly now: Date;
@@ -285,6 +307,10 @@ export type CoverageInput = {
   readonly crawl?: ReadonlyMap<string, CrawlCoverage>;
   /** Each scope's record bodies as of (`recordsAsOf`); a scope not in the map has none. */
   readonly records?: ReadonlyMap<string, readonly RecordsAsOf[]>;
+  /** Optional unread address leads (`unit_lead`, `body_lead`, `office_lead`) for unnamed seat classification. */
+  readonly unreadLeads?: readonly UnreadAddressLead[];
+  /** Optional electorate override map keyed by office slug or office type id for limited-electorate holds. */
+  readonly officeElectorates?: ReadonlyMap<string, TemplateElectorate | WireElectorate>;
 };
 
 /** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
@@ -992,6 +1018,221 @@ function templateStatus(input: StateInputs, hasFile: boolean): StateStats['templ
   return failure !== null && failure.finishedAt > meta.finished_at ? 'invalid' : 'valid';
 }
 
+/** Party committee office types counted apart from public scorecard sums. */
+export const PARTY_COMMITTEE_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'party-committee',
+  'party-precinct-committee',
+]);
+
+/** Office types whose statutory electorate is restricted to members rather than general voters. */
+const MEMBER_ELECTED_OFFICE_TYPES: ReadonlySet<string> = new Set(['coop-board', 'pension-board']);
+
+const LEAD_FIELD_META_KEYS = ['unit_lead', 'body_lead', 'office_lead'] as const;
+
+/** True when an office type is a political party committee counted apart from public scorecard sums. */
+export function isPartyCommitteeOfficeType(officeTypeId: string): boolean {
+  return PARTY_COMMITTEE_OFFICE_TYPES.has(officeTypeId);
+}
+
+export type SeatCounts = {
+  seats_with_person: number;
+  seats_with_address: number;
+  seats_with_neither: number;
+  seats_on_hold: number;
+};
+
+/**
+ * Counts seats per office type under the named-seat counting rule:
+ * - Limited-electorate seats (`isLimitedElectorate` / `chosen_by_landowners`) are counted strictly
+ *   apart in `seats_on_hold` and excluded from the 3-way public totals.
+ * - `seats_with_person` counts verified current holders (`until === null`), capped at `office.seats`,
+ *   and NEVER counts a URL or lead as a named seat.
+ * - Remaining unnamed seats go to `seats_with_address` when the office, body, or unit has an unread
+ *   address (`body_page_url`, `contact_url`, jurisdiction `website`, or `unit_lead`/`body_lead`/`office_lead`),
+ *   and to `seats_with_neither` otherwise.
+ */
+export function seatCountsByOfficeType(
+  rows: Pick<AssembledRows, 'offices' | 'officeholders' | 'jurisdictions'>,
+  opts: {
+    readonly unreadLeads?: readonly UnreadAddressLead[];
+    readonly officeElectorates?: ReadonlyMap<string, TemplateElectorate | WireElectorate>;
+    readonly templateElectorateBySlug?: ReadonlyMap<string, TemplateElectorate>;
+  } = {},
+): Record<string, SeatCounts> {
+  const result: Record<string, SeatCounts> = {};
+  const entryOf = (type: string): SeatCounts =>
+    (result[type] ??= {
+      seats_with_person: 0,
+      seats_with_address: 0,
+      seats_with_neither: 0,
+      seats_on_hold: 0,
+    });
+
+  const jurisdictionWebsiteByKey = new Map<string, boolean>();
+  for (const unit of rows.jurisdictions) {
+    if (unit.website !== null && unit.website.trim() !== '') {
+      jurisdictionWebsiteByKey.set(unit.source_key, true);
+    }
+  }
+
+  const currentHoldersByOffice = new Map<string, number>();
+  for (const holder of rows.officeholders) {
+    if (holder.until !== null) continue;
+    currentHoldersByOffice.set(
+      holder.office_key,
+      (currentHoldersByOffice.get(holder.office_key) ?? 0) + 1,
+    );
+  }
+
+  const leadOfficeKeys = new Set<string>();
+  const leadUnitKeys = new Set<string>();
+  for (const lead of opts.unreadLeads ?? []) {
+    if (lead.url.trim() === '') continue;
+    if (
+      lead.office_key !== undefined &&
+      lead.office_key !== null &&
+      lead.office_key.trim() !== ''
+    ) {
+      leadOfficeKeys.add(lead.office_key);
+    }
+    if (
+      lead.jurisdiction_key !== undefined &&
+      lead.jurisdiction_key !== null &&
+      lead.jurisdiction_key.trim() !== ''
+    ) {
+      leadUnitKeys.add(lead.jurisdiction_key);
+    }
+  }
+
+  for (const office of rows.offices) {
+    const entry = entryOf(office.office_type_id);
+    const totalSeats = office.seats;
+
+    const declaredElectorate =
+      opts.officeElectorates?.get(office.slug) ??
+      opts.officeElectorates?.get(office.source_key) ??
+      opts.templateElectorateBySlug?.get(office.slug) ??
+      opts.officeElectorates?.get(office.office_type_id) ??
+      (MEMBER_ELECTED_OFFICE_TYPES.has(office.office_type_id) ? ('members' as const) : undefined);
+
+    let onHoldSeats = 0;
+    if (declaredElectorate !== undefined && isLimitedElectorate(declaredElectorate)) {
+      onHoldSeats = totalSeats;
+    } else if (office.unnamed_seats != null) {
+      const landownerEntries = office.unnamed_seats.filter(
+        (item) => item.reason === 'chosen_by_landowners',
+      );
+      if (landownerEntries.length > 0) {
+        const sumLandowner = landownerEntries.reduce((sum, item) => sum + item.seats, 0);
+        onHoldSeats = Math.min(totalSeats, sumLandowner);
+      }
+    }
+
+    const activeSeats = Math.max(0, totalSeats - onHoldSeats);
+    const currentHolders = currentHoldersByOffice.get(office.source_key) ?? 0;
+    const namedSeats = Math.min(activeSeats, currentHolders);
+    const unnamedSeats = Math.max(0, activeSeats - namedSeats);
+
+    const hasAddress =
+      (office.body_page_url !== undefined &&
+        office.body_page_url !== null &&
+        office.body_page_url.trim() !== '') ||
+      (office.contact_url !== undefined &&
+        office.contact_url !== null &&
+        office.contact_url.trim() !== '') ||
+      jurisdictionWebsiteByKey.get(office.jurisdiction_key) === true ||
+      leadOfficeKeys.has(office.source_key) ||
+      leadOfficeKeys.has(office.slug) ||
+      leadUnitKeys.has(office.jurisdiction_key) ||
+      LEAD_FIELD_META_KEYS.some((key) => office.field_meta[key] !== undefined);
+
+    entry.seats_on_hold += onHoldSeats;
+    entry.seats_with_person += namedSeats;
+    if (hasAddress) {
+      entry.seats_with_address += unnamedSeats;
+    } else {
+      entry.seats_with_neither += unnamedSeats;
+    }
+  }
+
+  return result;
+}
+
+export type StateSeatSummary = {
+  readonly public: SeatCounts;
+  readonly party: SeatCounts;
+  readonly hasSeatCounts: boolean;
+};
+
+/**
+ * Sums a state's seat counters across public office types (excluding party committees, with
+ * `seats_on_hold` kept strictly apart from the 3-way public totals) and party committees separately.
+ */
+export function summarizeStateSeatCoverage(
+  byOfficeType: Readonly<Record<string, ByOfficeType>>,
+): StateSeatSummary {
+  const pub: SeatCounts = {
+    seats_with_person: 0,
+    seats_with_address: 0,
+    seats_with_neither: 0,
+    seats_on_hold: 0,
+  };
+  const party: SeatCounts = {
+    seats_with_person: 0,
+    seats_with_address: 0,
+    seats_with_neither: 0,
+    seats_on_hold: 0,
+  };
+  let hasSeatCounts = false;
+  for (const [officeTypeId, stats] of Object.entries(byOfficeType)) {
+    if (
+      stats.seats_with_person !== undefined ||
+      stats.seats_with_address !== undefined ||
+      stats.seats_with_neither !== undefined ||
+      stats.seats_on_hold !== undefined
+    ) {
+      hasSeatCounts = true;
+    }
+    const target = isPartyCommitteeOfficeType(officeTypeId) ? party : pub;
+    target.seats_with_person += stats.seats_with_person ?? 0;
+    target.seats_with_address += stats.seats_with_address ?? 0;
+    target.seats_with_neither += stats.seats_with_neither ?? 0;
+    target.seats_on_hold += stats.seats_on_hold ?? 0;
+  }
+  return { public: pub, party, hasSeatCounts };
+}
+
+function templateElectoratesFor(input: StateInputs): Map<string, TemplateElectorate> {
+  const out = new Map<string, TemplateElectorate>();
+  const templateOffices = (
+    input.templates.output as
+      | {
+          readonly template?: {
+            readonly offices?: readonly {
+              readonly key: string;
+              readonly electorate?: { readonly value: TemplateElectorate };
+            }[];
+          };
+        }
+      | null
+      | undefined
+  )?.template?.offices;
+  if (templateOffices === undefined) return out;
+  const electorateByTemplateKey = new Map<string, TemplateElectorate>();
+  for (const officeEntry of templateOffices) {
+    if (officeEntry.electorate !== undefined) {
+      electorateByTemplateKey.set(officeEntry.key, officeEntry.electorate.value);
+    }
+  }
+  if (electorateByTemplateKey.size === 0) return out;
+  for (const ref of input.expand.office_refs) {
+    if (ref.template_key === null) continue;
+    const electorate = electorateByTemplateKey.get(ref.template_key);
+    if (electorate !== undefined) out.set(ref.slug, electorate);
+  }
+  return out;
+}
+
 function stateStats(
   input: StateInputs,
   rows: AssembledRows,
@@ -1028,6 +1269,12 @@ function stateStats(
     rowsByOffice.set(row.office_key, list);
   }
   const partyByType = partyCountsByOfficeType(rows);
+  const templateElectorateBySlug = templateElectoratesFor(input);
+  const seatsByType = seatCountsByOfficeType(rows, {
+    ...(ctx.unreadLeads !== undefined ? { unreadLeads: ctx.unreadLeads } : {}),
+    ...(ctx.officeElectorates !== undefined ? { officeElectorates: ctx.officeElectorates } : {}),
+    templateElectorateBySlug,
+  });
   const typeOffices = new Map<string, string[]>();
   const byType: StateStats['by_office_type'] = {};
   for (const office of rows.offices) {
@@ -1035,6 +1282,7 @@ function stateStats(
     slugs.push(office.slug);
     typeOffices.set(office.office_type_id, slugs);
     const typeParty = partyByType[office.office_type_id];
+    const typeSeats = seatsByType[office.office_type_id];
     const entry = (byType[office.office_type_id] ??= {
       offices: 0,
       pay_known: 0,
@@ -1054,6 +1302,10 @@ function stateStats(
       party_two_sources: typeParty?.party_two_sources ?? 0,
       party_conflict: typeParty?.party_conflict ?? 0,
       partisan_law_missing: typeParty?.partisan_law_missing ?? 0,
+      seats_with_person: typeSeats?.seats_with_person ?? 0,
+      seats_with_address: typeSeats?.seats_with_address ?? 0,
+      seats_with_neither: typeSeats?.seats_with_neither ?? 0,
+      seats_on_hold: typeSeats?.seats_on_hold ?? 0,
     });
     entry.offices += 1;
     if (office.pay_annual_cents !== null || office.pay_amount_cents !== null) entry.pay_known += 1;
