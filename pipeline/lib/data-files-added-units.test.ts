@@ -52,8 +52,17 @@ describe('Texas water district aliases and added-units data files', () => {
     expect(byState.get('CT')).toBeGreaterThan(0);
     expect(byState.get('OR')).toBeLessThanOrEqual(32);
     expect(byState.get('OR')).toBeGreaterThan(0);
-    expect(byState.get('MO')).toBeLessThanOrEqual(31);
-    expect(byState.get('MO')).toBeGreaterThan(0);
+    expect(byState.get('MO')).toBeLessThanOrEqual(120);
+    expect(byState.get('MO')).toBeGreaterThanOrEqual(104);
+
+    // Verified active Missouri county health centers (Type 18) elect 5 trustees each (RSMo 205.031).
+    const moHealthCenters = added.filter(
+      (u) => u.state === 'MO' && u.district_type === 'Health Centers (18)',
+    );
+    expect(moHealthCenters.length).toBeGreaterThanOrEqual(73);
+    expect(moHealthCenters.length).toBe(89);
+    expect(moHealthCenters.every((u) => u.board_size === 5 && u.county_geoid !== null)).toBe(true);
+    expect(moHealthCenters.reduce((sum, u) => sum + u.board_size, 0)).toBe(445);
 
     // Three elected Texas emergency boards missing a Census unit are present with 5 directors each.
     const byKey = new Map(added.map((u) => [u.key, u]));

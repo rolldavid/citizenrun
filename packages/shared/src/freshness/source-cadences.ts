@@ -373,6 +373,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://open.pluralpolicy.com/data/',
     'https://open.sd.gov/executive_salaries.aspx',
     'https://opendataworks.org/data/latest/odw-meetings-csv.zip',
+    'https://opengov.sos.ri.gov/RSSFeed/Rss?feedType=1&entityID=0&filter1=&filter2=&Keywords=&FromDate=&ToDate=&RefineSearch=&PublicBodies=',
     'https://opi.mt.gov/',
     'https://ottertailcounty.gov/townships/',
     'https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf',

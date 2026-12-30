@@ -152,6 +152,7 @@ describe('the notice adapters', () => {
       'ga-notices',
       'il-notices',
       'mi-notices',
+      'mo-notices',
       'ms-notices',
       'nj-notices',
       'oh-notices',
@@ -167,7 +168,8 @@ describe('the notice adapters', () => {
       expect(a.id).toBe(`${a.state.toLowerCase()}-notices`);
     }
     expect(crawlNoticesAdapter('CA').id).toBe('ca-notices');
-    expect(CLASS_C_STATES).toHaveLength(11);
+    expect(crawlNoticesAdapter('MO').id).toBe('mo-notices');
+    expect(CLASS_C_STATES).toHaveLength(12);
   });
 
   it("every adapter's snapshot url is its sources entry's election authority page", async () => {

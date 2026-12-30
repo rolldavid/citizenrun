@@ -172,6 +172,7 @@ describe('the filing adapter registry', () => {
       'ga-notices',
       'il-notices',
       'mi-notices',
+      'mo-notices',
       'ms-notices',
       'nj-notices',
       'oh-notices',

@@ -35727,6 +35727,41 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: mo-notices
+  kind: crawl_host
+  name: 'Missouri local candidates from county election authority filing pages and notices'
+  publisher: Each county election authority of Missouri
+  url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
+  terms_url: null
+  terms_read_on: null
+  basis: Public candidate filing lists and election notices that Missouri county election authorities publish for April municipal and special-district elections under RSMo 115.125 and 115.127
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MO
+  notes: 'County candidate filing pages listed in data/crawl-registries/election-authorities.yaml (28+ county pages). Each county host is checked against its robots.txt at each request. Pages found by the daily crawl are turned into allow-listed filing rows by the mo-notices adapter in pipeline-filings.yml; contact columns are dropped in memory.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ri-open-meetings
+  kind: crawl_host
+  name: 'Rhode Island Open Meetings public bodies RSS feed'
+  publisher: Rhode Island Secretary of State
+  url: https://opengov.sos.ri.gov/RSSFeed/Rss?feedType=1&entityID=0&filter1=&filter2=&Keywords=&FromDate=&ToDate=&RefineSearch=&PublicBodies=
+  terms_url: null
+  terms_read_on: null
+  basis: Official Rhode Island Open Meetings public feed covering coming meetings of state and local public bodies, boards of canvassers, councils, and fire and water districts under R.I. Gen. Laws ch. 42-46
+  licence_spdx: null
+  attribution: Rhode Island Secretary of State
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: RI
+  hosts: [opengov.sos.ri.gov]
+  notes: 'Polled twice daily via the statewide feedType=1 RSS feed (never feedType=14 keyword search, which only matches exact body names). Tracks incremental MeetingIDs, flags special elections, vacancies, declarations of candidacy, and nomination-paper agendas for boards of canvassers, councils, and districts, and strips personal contact fields in memory.'
+  cadence: intraday
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: wi-notices
   kind: crawl_host
   name: 'Wisconsin local candidates from notices of election and sample ballots'

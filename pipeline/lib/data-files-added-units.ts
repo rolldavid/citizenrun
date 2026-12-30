@@ -249,11 +249,11 @@ export const AddedUnitsFileSchema = z
         message: 'OR added units exceed verified cap of 32',
       });
     }
-    if (moCount > 31) {
+    if (moCount > 120) {
       ctx.addIssue({
         code: 'custom',
         path: [],
-        message: 'MO added units exceed verified cap of 31',
+        message: 'MO added units exceed verified cap of 120',
       });
     }
   });
