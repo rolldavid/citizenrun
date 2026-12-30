@@ -44,14 +44,18 @@ export function shownStatusDay(entry: StatusEntry): string | null {
 }
 
 /**
- * The day a candidacy was filed, or null where no list states it. The stored day of a candidacy that
- * began as a campaign committee is the day the committee was registered, which is no filing.
+ * The day a candidacy was filed, or null where no list states it. The stored day of a candidacy that is
+ * a campaign committee, or began as one, is the day the committee was registered, which is no filing.
  */
 export function filingDay(candidacy: {
+  readonly status?: CandidacyStatus;
   readonly filedOn: string | null;
   readonly statusHistory: readonly { readonly status: CandidacyStatus }[];
 }): string | null {
-  return candidacy.statusHistory[0]?.status === 'committee_registered' ? null : candidacy.filedOn;
+  return candidacy.status === 'committee_registered' ||
+    candidacy.statusHistory[0]?.status === 'committee_registered'
+    ? null
+    : candidacy.filedOn;
 }
 
 /** The lists of campaign-finance agencies: the day each states is the day a campaign registered. */
@@ -91,6 +95,7 @@ export type CandidacyTimeline = {
  * filing where the history has exactly one, else on its own.
  */
 export function candidacyTimeline(candidacy: {
+  readonly status?: CandidacyStatus;
   readonly filedOn: string | null;
   readonly statusHistory: readonly StatusEntry[];
 }): CandidacyTimeline {

@@ -1,5 +1,6 @@
 // Match a district only inside the existing elected-board inventory.
 // Never derive a local boundary, vacancy, term or elected status from this directory.
+import { createHash } from 'node:crypto';
 import { CO_DISTRICT_REGULAR } from '@citizenrun/rules/states/co/special-districts';
 import {
   IsoInstantSchema,
@@ -436,8 +437,40 @@ const entry = z.strictObject({
   checked: IsoInstantSchema,
   evidenceChecked: IsoInstantSchema.optional(),
   contentDay: z.iso.date().nullable().optional(),
+  bodySha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/u)
+    .optional(),
   evidence: NoticeEvidence.nullable(),
 });
+
+/** SHA-256 hex digest of a Colorado notice response body for cross-district collision detection. */
+export function coNoticeBodySha256(body: string | Uint8Array): string {
+  return createHash('sha256').update(body).digest('hex');
+}
+
+/**
+ * Returns the set of SHA-256 digests shared across two or more distinct Colorado districts
+ * (`unit` keys), so identical mislabeled attachments/pages linked under different districts
+ * (for example, Mead Place No. 4 linked under Gunnison Rising, or Eastern Hills No. 4 linked as
+ * No. 5) are never promoted to officeholders.
+ */
+export function collidingCoNoticeHashes(
+  entries: readonly Pick<Entry, 'unit' | 'bodySha256'>[],
+): ReadonlySet<string> {
+  const unitsByHash = new Map<string, Set<string>>();
+  for (const row of entries) {
+    if (row.bodySha256 === undefined) continue;
+    const units = unitsByHash.get(row.bodySha256) ?? new Set<string>();
+    units.add(row.unit);
+    unitsByHash.set(row.bodySha256, units);
+  }
+  const collisions = new Set<string>();
+  for (const [hash, units] of unitsByHash) {
+    if (units.size > 1) collisions.add(hash);
+  }
+  return collisions;
+}
 type Entry = z.infer<typeof entry>;
 const saved = z
   .strictObject({
@@ -747,6 +780,7 @@ export async function coloradoNotices(
               ? ctx.today
               : null
             : signed;
+        const bodySha256 = body.kind === 'ok' ? coNoticeBodySha256(body.html) : undefined;
         active.set(link.id, {
           link,
           unit: target.unit,
@@ -754,6 +788,7 @@ export async function coloradoNotices(
           checked: now,
           evidenceChecked: now,
           contentDay,
+          ...(bodySha256 !== undefined ? { bodySha256 } : {}),
           evidence: storedEvidence,
         });
       } else if (result.kind === 'missing') {
@@ -803,9 +838,15 @@ export async function coloradoNotices(
     // the active set, including when a fully refreshed list requires no reads.
     await save();
   }
+  const collidedHashes = collidingCoNoticeHashes([...active.values()]);
   for (const row of active.values()) {
     const target = targets.get(noticeName(row.link.name));
     if (!target) continue;
+    if (row.bodySha256 !== undefined && collidedHashes.has(row.bodySha256)) {
+      counts.identity++;
+      counts.refusals++;
+      continue;
+    }
     const members = coNoticeHoldings(target, row, ctx.today);
     if (!members.length) continue;
     counts.offices++;

@@ -8,6 +8,10 @@
 // them when the adapter is built on a list.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
+import {
+  evaluateWaCountyTitleGuard,
+  isAmbiguousWaCommissionerHeading,
+} from '../../../sources/state-results/wa.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -392,6 +396,21 @@ function districtFirstText(row: AllowedFilingRow): string | null {
  * rule matches it, the district text then the office text is read.
  */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  // Fail closed on generic authority-absent commissioner headings (e.g. Cowlitz `Commissioner
+  // District 1`, Wahkiakum `Commissioner #1`) when no district authority disambiguates them from
+  // a PUD / port / fire district race, and enforce Washington county-scope & conflict guards.
+  if (row.district_text === null && isAmbiguousWaCommissionerHeading(row.office_text)) {
+    return null;
+  }
+  const reportingCounty =
+    row.jurisdiction_text !== null && /\bcounty$/iu.test(row.jurisdiction_text.trim())
+      ? row.jurisdiction_text.trim()
+      : null;
+  const combinedRaw =
+    row.district_text === null ? row.office_text : `${row.office_text} ${row.district_text}`;
+  if (!evaluateWaCountyTitleGuard(combinedRaw, reportingCounty).ok) {
+    return null;
+  }
   const second = districtFirstText(row);
   for (const text of second === null ? [ruleText(row)] : [ruleText(row), second]) {
     for (const contestRule of WA_CONTEST_RULES) {

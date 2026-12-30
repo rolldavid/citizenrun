@@ -90,6 +90,8 @@ function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | 
   return payWords(max.period, amount, false, t);
 }
 
+const isSaid = (part: string | null): part is string => part !== null;
+
 /** "Nov 27", with the year where it is not this one. The line may wrap, and a date is never split. */
 function placeDay(date: string, zone: string | null, ctx: CardContext): string {
   const thisYear = localDateTimeIn(zone, ctx.now).date.slice(0, 4);
@@ -130,6 +132,8 @@ export function presentMapPlaceOffice(
   ctx: CardContext,
   /** What the list it stands in says of it besides, after its pay. */
   facts: readonly string[] = [],
+  /** The vote its filing day is for, where one of the facts is another vote. */
+  filedVote: string | null = null,
 ): MapSheetOffice {
   const row = presentMapSheetOffice(office, t, ctx);
   const line = [
@@ -147,6 +151,9 @@ export function presentMapPlaceOffice(
     issueName: null,
     win: null,
     line: line.join(BETWEEN),
-    deadline: closing === null ? null : { flagLabel, text: closing, inline: true },
+    deadline:
+      closing === null
+        ? null
+        : { flagLabel, text: [closing, filedVote].filter(isSaid).join(BETWEEN), inline: true },
   };
 }

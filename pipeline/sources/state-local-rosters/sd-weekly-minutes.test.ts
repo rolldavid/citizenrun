@@ -10,6 +10,7 @@ import {
   SD_GRANT_COUNTY_REVIEW_MINUTES,
   SD_GRANT_COUNTY_REVIEW_URL,
   SOURCE_IDS,
+  extractSdDirectRollCallNames,
   extractSdMinutesRollCallRows,
   parseGrantCountyReviewIndexHtml,
   readSdClarkCountyCourierMinutes,
@@ -281,5 +282,52 @@ describe('South Dakota weekly newspaper open town minutes readers', () => {
         ['Garden City town', 'Carol Creek', '2026-09-16'],
       ]);
     }
+  });
+
+  it('stops Milbank roll calls at were present (excluding speakers and firms) and parses the following present clauses for town minutes', () => {
+    const milbankBody =
+      'Milbank City Council Minutes. Roll call: Council members Morgan Ellis, Jordan Rivera, Casey Brooks, Devon Park, Robin Chen, and Taylor Quinn were present. Also present: Finance Officer Pat Staff, guest speaker Avery Visitor, Prairie Valley Cheese Inc, and Northstar Builders LLC.';
+    expect(extractSdDirectRollCallNames(milbankBody)).toEqual([
+      'Morgan Ellis',
+      'Jordan Rivera',
+      'Casey Brooks',
+      'Devon Park',
+      'Robin Chen',
+      'Taylor Quinn',
+    ]);
+    const milbank = extractSdMinutesRollCallRows({
+      directory: SD_GRANT_COUNTY_REVIEW_MINUTES.key,
+      title: 'Milbank City Council Proceedings',
+      body: milbankBody,
+      county: 'Grant',
+      publishedDate: '2026-12-16',
+      sourceUrl: 'https://www.grantcountyreview.com/content/milbank-dec-2026',
+      readOn: '2026-12-29',
+    });
+    expect(milbank.rows.map((r) => r.holder?.full)).toEqual([
+      'Morgan Ellis',
+      'Jordan Rivera',
+      'Casey Brooks',
+      'Devon Park',
+      'Robin Chen',
+      'Taylor Quinn',
+    ]);
+
+    const revilloBody =
+      'Town of Revillo Board Proceedings. Meeting called to order with the following present: Jamie Davis, Quinn Reed, and Sam Foster. Absent: none. Finance Officer Chris Clerk also attended.';
+    const revillo = extractSdMinutesRollCallRows({
+      directory: SD_GRANT_COUNTY_REVIEW_MINUTES.key,
+      title: 'Town of Revillo Board Minutes',
+      body: revilloBody,
+      county: 'Grant',
+      publishedDate: '2026-12-14',
+      sourceUrl: 'https://www.grantcountyreview.com/content/revillo-dec-2026',
+      readOn: '2026-12-29',
+    });
+    expect(revillo.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['Revillo town', 'Jamie Davis'],
+      ['Revillo town', 'Quinn Reed'],
+      ['Revillo town', 'Sam Foster'],
+    ]);
   });
 });

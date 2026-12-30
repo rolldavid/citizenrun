@@ -30,7 +30,7 @@ export type WideStory = {
 export type Pointer = { x: number; y: number };
 
 /** Seconds of the way into each place, going down and up, and of what each does by itself. */
-export const DOWN: Readonly<Record<WidePlace, number>> = [1, 1.35, 0.62, 1.2, 0.85, 0.84, 0.3];
+export const DOWN: Readonly<Record<WidePlace, number>> = [1, 1.35, 0.62, 0.85, 0.85, 0.84, 0.3];
 const UP: Readonly<Record<WidePlace, number>> = [1, 0.5, 0.42, 0.5, 0.42, 0.42, 0.24];
 export const OWN: Readonly<Record<WidePlace, number>> = [0, 0, 0.78, 0, 1.5, 1.05, 0];
 /** The first step waits here until the camera is this near. */

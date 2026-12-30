@@ -477,22 +477,23 @@ describe('the depth facts', () => {
   });
 
   it("reads the next election from the current seat's office once it has loaded", () => {
-    const seatOffice = fixtureOfficeSummary({
-      nextElection: {
-        id: '01890000-0000-7000-8000-000000000304',
+    const seatOffice = {
+      partisan: true,
+      nextVote: {
         electionDate: '2027-04-06',
+        electionDateMeta: null,
         kind: 'general',
-        party: null,
+        isTheirs: null,
       },
-    });
+    } as const;
     const built = buildPerson({
       person: CAROL,
       seatPartisan: true,
-      seatOffice: { ...seatOffice, nextElectionDetail: null },
+      seatOffice,
       openExternal: noop,
       onRefresh: noop,
     });
-    expect(built.depth).toEqual(personDepthOf(CAROL, { ...seatOffice, nextElectionDetail: null }));
+    expect(built.depth).toEqual(personDepthOf(CAROL, seatOffice));
     expect(built.depth.nextElection.value).toBe('2027-04-06');
     expect(built.depth.party.partisan).toBe(true);
   });

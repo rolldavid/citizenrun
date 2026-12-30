@@ -10,6 +10,9 @@ export const LANDING_PATH = '/';
 /** The first page of the app. */
 export const START_PATH = '/explore';
 
+/** The same page, open on its map. */
+export const EXPLORE_MAP_PATH = '/explore?view=map';
+
 /** The pages that have another address now; `:id` is one segment, which is kept. */
 export const MOVED_PAGES: readonly { readonly from: string; readonly to: string }[] = [
   { from: '/messages', to: '/chats' },

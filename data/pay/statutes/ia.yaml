@@ -1,0 +1,290 @@
+# Statute pay file for Iowa. County officer pay is carried via the ISAC annual salary survey;
+# statewide executive, judicial, school board, and county special board rules are cited here.
+schema_version: 1
+state: IA
+entries:
+  - key: ia-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13000000
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: '(1) Salary for the governor: $ 130,000'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(a)(1) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10321200
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: '(2) Salary for the lieutenant governor: $ 103,212'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(a)(2) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10321200
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: 'Salary for the secretary of state: $ 103,212'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(e) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-auditor-of-state
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^auditor-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10321200
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: 'Salary for the auditor of state: $ 103,212'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(d) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-treasurer-of-state
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^treasurer-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10321200
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: 'Salary for the treasurer of state: $ 103,212'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(f) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-secretary-of-agriculture
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-agriculture$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10321200
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: 'Salary for the secretary of agriculture: $ 103,212'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(b) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12366900
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf
+      quote: 'Salary for the attorney general: $ 123,669'
+      citation: 2005 Iowa Acts, ch. 177, § 2(2)(c) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-supreme-court-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20160900
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/LGE/91/SF648.pdf
+      quote: b. Each justice of the supreme court:17 .................................................. $ 201,609
+      citation: 2025 Iowa Acts, S.F. 648, § 6(2)(b) (associate justice annual rate, excluding Chief Justice supplement)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18270900
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/publications/LGE/91/SF648.pdf
+      quote: d. Each associate judge of the court of appeals:21 .................................................. $ 182,709
+      citation: 2025 Iowa Acts, S.F. 648, § 6(2)(d) (associate judge annual rate, excluding Chief Judge supplement)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-pors-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^pors-(?:active|retired)-member-trustee$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/code/97A.5.pdf
+      quote: The trustees shall serve as such without compensation, but they shall be reimbursed from the retirement fund for all necessary expenses which they may incur through service on the board.
+      citation: Iowa Code § 97A.5(3)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-school-board-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/code/277.pdf
+      quote: Notwithstanding any contrary provision of the Code, a member of the board of directors of a school district shall not receive compensation directly from the school board unless the compensation is for part-time or temporary employment and does not exceed the limitation set forth in section 279.7A.
+      citation: Iowa Code § 277.27
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-county-extension-council-unpaid
+    office_types:
+      - special-district-other
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^county-agricultural-extension-council$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/code/176A.pdf
+      quote: Members of the council shall serve without compensation, but may receive actual and necessary expenses
+      citation: Iowa Code § 176A.9(6)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ia-county-hospital-trustees-unpaid
+    office_types:
+      - hospital-district-board
+    applies_to:
+      jurisdiction_kind: null
+      template_key_pattern: ^county-public-hospital-trustees(?:-[a-z-]+)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legis.iowa.gov/docs/code/347.pdf
+      quote: A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.
+      citation: Iowa Code § 347.19
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

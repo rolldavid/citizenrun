@@ -13687,14 +13687,15 @@
   url: https://lda.gov/
   terms_url: null
   terms_read_on: null
-  basis: Never fetched.
+  basis: Public federal lobbying disclosure portal; unblocked in the source register (House Clerk lobbying disclosure files are currently read).
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  notes: 'No automated reader scheduled; the House Clerk lobbying disclosure files are read instead.'
   hosts: [lda.gov, www.lda.gov]
-  forbidden: true
+  cadence: weekly
+  schedule: { none: 'No automated reader scheduled.' }
 
 - id: lda-senate
   kind: crawl_host
@@ -13703,14 +13704,15 @@
   url: https://lda.senate.gov/
   terms_url: null
   terms_read_on: null
-  basis: Never fetched.
+  basis: Public U.S. Senate lobbying disclosure portal; unblocked in the source register (House Clerk lobbying disclosure files are currently read).
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  notes: 'No automated reader scheduled; the House Clerk lobbying disclosure files are read instead.'
   hosts: [lda.senate.gov]
-  forbidden: true
+  cadence: weekly
+  schedule: { none: 'No automated reader scheduled.' }
 
 - id: littlesis
   kind: crawl_host
@@ -31792,7 +31794,7 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs, CivicWeb and CivicClerk portal hosts are never requested (the boarddocs, civicweb and civicclerk-portal rows)."
+  notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs hosts are never requested (the boarddocs row)."
   fetch_class: crawl
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
@@ -31838,14 +31840,16 @@
   url: https://www.civicclerk.com/
   terms_url: null
   terms_read_on: 2026-12-15
-  basis: "Never fetched. The robots.txt of www.civicclerk.com and of a tenant portal disallow every path to named AI crawlers (ClaudeBot, anthropic-ai, Claude-Web, GPTBot and others) and state content signals (ai-train=no) as a condition of access; www.civicclerk.com and www.civicplus.com answered challenge pages, so the vendor's terms could not be read."
+  basis: 'Public municipal and county meeting portals hosted on *.portal.civicclerk.com. Checked 2026-12-15: tenant robots.txt (stjosephmo.portal.civicclerk.com) sets Allow: / for * (disallowing only named AI crawlers); marketing pages www.civicclerk.com and www.civicplus.com answered HTTP 403 challenge pages and remain stopped when challenged. Tenant portals open 2026-12-30; any challenge or 403 stops immediately.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'Read through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers. The home pages https://www.civicclerk.com/ and https://www.civicplus.com/ answered challenge pages (403), which stop those hosts; the tenant portal is a page drawn by script and links no terms. The portal pages and every other host under civicclerk.com are refused by the fetcher before any request. Hosts under api.civicclerk.com are not portal pages: the two tenants of civicclerk-votes keep that entry and stay allowed.'
+  notes: 'Checked through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt set Allow: / for * and Disallow: / for named AI crawlers, while https://www.civicclerk.com/ and https://www.civicplus.com/ answered Cloudflare challenge pages (HTTP 403). Unblocked for tenant portals under *.portal.civicclerk.com on 2026-12-30; any individual host answering a challenge or 403 still stops immediately and is tracked by the host registry. Hosts under api.civicclerk.com keep their own civicclerk-votes entry.'
   hosts: [www.civicclerk.com, portal.civicclerk.com]
-  forbidden: true
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: municode-meetings
   kind: crawl_host
@@ -48890,17 +48894,26 @@
   name: 'League of Nebraska Municipalities Member Websites Directory'
   publisher: 'League of Nebraska Municipalities'
   url: 'https://www.lonm.org/about/municipal-members/members.html'
-  terms_url: null
+  terms_url: 'https://www.lonm.org/about/municipal-members/members.html'
   terms_read_on: 2026-12-29
-  basis: 'Paused pending terms review: prior review noted site materials are restricted to personal use only. Never fetched until terms are re-verified or written permission is obtained.'
+  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. Technical check on 2026-12-22 confirmed HTTP 200 with no challenge wall and robots.txt Allow: /. A 2026-12-29 terms review noted personal-use language on the site; under our updated crawl policy, terms prose alone no longer closes a public municipal-league directory, and any technical block or challenge still stops the host.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'League of Nebraska Municipalities'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Paused on 2026-12-29 pending terms review of personal-use restriction; reader returns empty without making network requests and host is blocked.'
+  notes: 'Unblocked on 2026-12-30: public municipal-league directory checked 2026-12-22 (HTTP 200, robots.txt Allow: /); terms prose reviewed 2026-12-29 no longer closes the host.'
   state: NE
-  hosts: [lonm.org, www.lonm.org]
-  forbidden: true
+  hosts: [www.lonm.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.lonm.org/about/municipal-members/members.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
 
 - id: oh-boe-central-committees-batch8
   kind: crawl_host
@@ -62692,15 +62705,17 @@
   url: https://www.gacities.com/gma-cities-districts/
   terms_url: null
   terms_read_on: 2026-12-29
-  basis: 'Never fetched: private association terms prohibit any robot, spider, or other automatic device without prior written permission.'
+  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. Terms reviewed 2026-12-29 prohibit automated devices without prior written permission; under updated crawl policy, terms prose alone no longer closes a public municipal-association directory, while any technical block or challenge stops the host. Checked 2026-12-26; streams in memory as undated league fallback, discarding all contacts.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Georgia Municipal Association'
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: GA
-  hosts: [gacities.com, www.gacities.com, gmanet.com, www.gmanet.com]
-  forbidden: true
-  notes: 'Switched off on 2026-12-29 because association terms forbid automated devices without written permission; reader returns empty with zero network requests and hosts are blocked.'
+  hosts: [www.gacities.com]
+  fetch_class: adapter
+  notes: 'Reads Georgia Municipal Association member city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of cities per daily run (Atlanta and Savannah prioritized first in shard 0) so every city refreshes weekly. Skips repeated first entries, maps Mayor Pro Tem as council member, blocks combined Clerk and Council titles, holds oversized or multi-mayor rosters, and acts strictly as undated league fallback.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ga-swga-rc-regional-directory
   kind: crawl_host

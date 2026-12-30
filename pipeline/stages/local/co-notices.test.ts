@@ -15,7 +15,9 @@ import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
 import {
   CO_NOTICE_BATCH,
   CO_NOTICE_NAME_ALIASES,
+  coNoticeBodySha256,
   coNoticeRefreshDays,
+  collidingCoNoticeHashes,
   coloradoNotices,
   coloradoTargets,
 } from './co-notices.ts';
@@ -910,5 +912,17 @@ describe('Colorado transparency notices', () => {
     expect(
       parseCoNotice(wrongCountyNotice, { id: aliasId, name: assocName }, 'Elbert', today).kind,
     ).toBe('dates');
+  });
+
+  it('flags identical-SHA-256 notice payloads shared across distinct Colorado districts', () => {
+    const shared = coNoticeBodySha256('<html>shared-attachment-bytes</html>');
+    const unique = coNoticeBodySha256('<html>unique-district-bytes</html>');
+    const collisions = collidingCoNoticeHashes([
+      { unit: 'census:222923', bodySha256: shared },
+      { unit: 'census:247889', bodySha256: shared },
+      { unit: 'census:215823', bodySha256: unique },
+    ]);
+    expect(collisions.has(shared)).toBe(true);
+    expect(collisions.has(unique)).toBe(false);
   });
 });

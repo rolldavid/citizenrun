@@ -78,6 +78,18 @@ function officeRoute(reply: StubReply): StubRoute {
   return { method: 'GET', path: OFFICE_PATH, reply };
 }
 
+/** What this view-model reads of the office of the seat. */
+const seatOffice = (partisan: boolean) => ({
+  partisan,
+  seats: 1,
+  seatsKnown: true,
+  bodySize: null,
+  upcomingElections: [],
+  endedOn: null,
+  jurisdiction: { timezone: 'America/Chicago' },
+  officeholders: [],
+});
+
 let stub: ApiStub;
 
 beforeEach(() => {
@@ -116,7 +128,7 @@ async function loaded(slug: string = SLUG) {
 
 describe('usePersonViewModel', () => {
   it('loads and looks up the current office', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     expect(hook.result.current).toEqual({ status: 'loading' });
     await waitFor(() => {
@@ -146,7 +158,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('a nonpartisan office shows no party', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: false }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(false)))]);
     const hook = await loaded();
     await waitFor(() => {
       expect(hook.client.isFetching()).toBe(0);
@@ -200,10 +212,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('a merged person moves the route', async () => {
-    stub.use([
-      personRoute('old-name', json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-    ]);
+    stub.use([personRoute('old-name', json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded('old-name');
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'replace', path: '/c/carol-wynn' }]);
@@ -217,7 +226,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('refresh reads the person and the office again', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     await waitFor(() => {
       expect(readyOf(hook.result.current).showParty).toBe(true);
@@ -232,14 +241,14 @@ describe('usePersonViewModel', () => {
   });
 
   it('the website opens through the links module', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     readyOf(hook.result.current).links.website?.();
     expect(linksFake.calls).toEqual([{ op: 'openExternal', url: 'https://carolwynn.example' }]);
   });
 
   it('Funding stays off and unread while the switch is off', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     await waitFor(() => {
       expect(hook.client.isFetching()).toBe(0);
@@ -251,10 +260,7 @@ describe('usePersonViewModel', () => {
 
   it("the Funding section is drawn inline as the person's own when the person has Funding", async () => {
     const withFunding: PersonDetail = { ...CAROL, funding: { cycle: 2026 } };
-    stub.use([
-      personRoute(SLUG, json(200, withFunding)),
-      officeRoute(json(200, { partisan: true })),
-    ]);
+    stub.use([personRoute(SLUG, json(200, withFunding)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     // The section is the person's own: the funding feature, which the page loads on demand, reads
     // it (E-FND-01) where it draws it, and draws nothing after a 404 (use-funding-section.test.tsx).
@@ -267,7 +273,7 @@ describe('usePersonViewModel', () => {
   });
 
   it("sharing prepares the person's link", async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -281,7 +287,7 @@ describe('usePersonViewModel', () => {
 
   it('messageHref is null', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).messageHref).toBeNull();
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/conversations'))).toEqual(
@@ -292,7 +298,7 @@ describe('usePersonViewModel', () => {
   it('while sharing is open the window takes the person to a message too', async () => {
     openSharing();
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -306,7 +312,7 @@ describe('usePersonViewModel', () => {
 
   it('the share menu offers Send in a message with the person', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -328,7 +334,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('a visitor is offered no Send in a message', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, seatOffice(true)))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -555,6 +561,12 @@ describe('usePersonViewModel on a public page', () => {
       partisan: true,
       nextElection: null,
       nextElectionDetail: null,
+      nextVote: {
+        electionDate: '2027-04-06',
+        electionDateMeta: null,
+        kind: 'general',
+        isTheirs: null,
+      },
     };
     const place = { slug: mapOfficeSlug(CAROL, new Date()) ?? '', name: 'Wren County' };
     page.answer = { ...personPage(CAROL), seat, place } as PublicPageData;
@@ -562,6 +574,7 @@ describe('usePersonViewModel on a public page', () => {
     const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     const data = readyOf(hook.result.current);
     expect([data.showParty, data.seatPending]).toEqual([true, false]);
+    expect(data.depth.nextElection).toMatchObject({ value: '2027-04-06', isTheirs: null });
     expect(data.where).toEqual({ status: 'loading', name: 'Wren County' });
     // What belongs to another office is left alone.
     page.answer = {

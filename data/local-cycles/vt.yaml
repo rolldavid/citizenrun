@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for VT (17 V.S.A. § 2640(a); 24 V.S.A. App. ch. 3, § 3).
+- state: VT
+  unit_key: census:176546
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 3
+  election_date: 2027-03-02
+  status: held
+  citation: 24 V.S.A. App. ch. 3, § 3(a)
+  source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00003
+  quote: On the first Tuesday in March 2003 and triennially thereafter, the legal voters of the City shall, from among the legal voters thereof, elect a Mayor.
+  read_on: 2026-12-30
+- state: VT
+  unit_key: census:176546
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-03-02
+  status: held
+  citation: 24 V.S.A. App. ch. 3, § 3(b)(1)
+  source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00003
+  quote: On the first Tuesday in March 2015 and biennially thereafter, the legal voters of each of the South, Central, East, and North City Districts shall, from among the legal voters of their respective district, elect a City Councilor for a two-year term.
+  read_on: 2026-12-30
+- state: VT
+  unit_key: census:176590
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: 17 V.S.A. § 2640(a)
+  source_url: https://legislature.vermont.gov/statutes/section/17/055/02640
+  quote: A meeting of the legal voters of each town shall be held annually on the first Tuesday of March for the election of officers and the transaction of other business, and it may be adjourned to another date.
+  read_on: 2026-12-30
+- state: VT
+  unit_key: census:202724
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: 17 V.S.A. § 2640(a)
+  source_url: https://legislature.vermont.gov/statutes/section/17/055/02640
+  quote: A meeting of the legal voters of each town shall be held annually on the first Tuesday of March for the election of officers and the transaction of other business, and it may be adjourned to another date.
+  read_on: 2026-12-30
+- state: VT
+  unit_key: census:114467
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-02
+  status: held
+  citation: 17 V.S.A. § 2640(a)
+  source_url: https://legislature.vermont.gov/statutes/fullchapter/17/055
+  quote: A meeting of the legal voters of each town shall be held annually on the first Tuesday of March for the election of officers and the transaction of other business, and it may be adjourned to another date.
+  read_on: 2026-12-30

@@ -121,6 +121,10 @@ import {
   readTexasConstables,
 } from '../../../sources/state-local-rosters/tx-constables.ts';
 import {
+  TX_ESD_GCD_ROSTERS,
+  readTxEsdGcdRosters,
+} from '../../../sources/state-local-rosters/tx-esd-gcd-rosters.ts';
+import {
   TX_TML_MUNICIPAL,
   readTexasTmlMunicipal,
 } from '../../../sources/state-local-rosters/tx-tml.ts';
@@ -268,6 +272,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_APPRAISAL_OPENELECTIONS.key, (ctx) => readTxAppraisalOpenElections(ctx)],
   [TX_CANCELLED_ELECTIONS.key, (ctx) => readTxCancelledElections(ctx)],
   [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'TX')],
+  [TX_ESD_GCD_ROSTERS.key, (ctx) => readTxEsdGcdRosters(ctx)],
   ...countyLocalDirectoryReaders('TX'),
   civicPatchVerifiedReader('TX'),
 ];

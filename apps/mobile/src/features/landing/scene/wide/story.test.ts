@@ -5,9 +5,9 @@ import type { Stage } from '../../components/stage';
 
 import { wideFrameOf } from './frame';
 import type { WideFrame } from './frame';
-import { startOf, widePlanOf, wideRouteOf } from './plan';
+import { widePlanOf, wideRouteOf } from './plan';
 import type { WidePlan } from './plan';
-import { goOnWide, standWide } from './story';
+import { goOnWide, OWN, standWide } from './story';
 import type { WideStory } from './story';
 
 const FPS = 60;
@@ -53,6 +53,37 @@ const shown = ({ parts }: WideFrame, ids: readonly string[]): string[] =>
   ids.filter((id) => (parts[id]?.o ?? 0) > 0.02);
 const PLATES = ['tilePlate', 'pagePlate', 'rowPlate', 'roomPlate'];
 
+const HEIGHT = 900;
+/** Ways to scroll without a rest: how far each step goes, in points, and how long after the last. */
+const SCROLLS = [
+  { by: 'the turns of a wheel', step: 120, wait: 0.33 },
+  { by: 'the small quick steps of a trackpad', step: 6, wait: 1 / 60 },
+];
+type Rest = { place: number; still: number; words: number; onward: number };
+/**
+ * For each step, in points of such a scroll: how far it goes while the step stands and nothing moves
+ * by itself any more, how far while its words are read, and how far a reader still has to go who has
+ * waited until it stood.
+ */
+function restsOf(plan: WidePlan, step: number, wait: number): Rest[] {
+  const ticks = Math.max(1, Math.round(wait * FPS));
+  const seconds = ((plan.end * HEIGHT) / step) * wait;
+  const seen = play(plan, seconds, (time) => (Math.floor((time * FPS) / ticks) * step) / HEIGHT);
+  return plan.places.slice(1, -1).map((place, index) => {
+    const stands = seen.filter(
+      ({ story }) => story.act === index + 1 && story.own[place] >= OWN[place],
+    );
+    const said = seen.filter(({ frame }) => (frame.parts[`words${String(place)}1`]?.o ?? 0) > 0.5);
+    const length = (all: readonly Seen[]): number =>
+      Math.round(((all.at(-1)?.at ?? 0) - (all[0]?.at ?? 0)) * HEIGHT);
+    // From above a step begins where the one before it ends, and it has ended where the next begins.
+    const begun = (act: number): number =>
+      seen.find(({ story }) => story.act > act)?.at ?? plan.end;
+    const onward = Math.round((begun(index + 1) - begun(index)) * HEIGHT);
+    return { place, still: length(stands), words: length(said), onward };
+  });
+}
+
 /** Ways to read the page: how far a push goes, in windows, and the pause after it, in seconds. */
 const PUSHES = [
   [0.12, 0.35],
@@ -94,11 +125,25 @@ describe.each(OPEN)('the wide story with $name', ({ open }) => {
   const route = wideRouteOf(plan);
 
   it('has the open steps one after the other, without a gap', () => {
-    const gaps = route.stops.slice(3).map((stop, index) => stop - (route.stops[index + 2] ?? 0));
-    for (const gap of gaps) expect(gap).toBeCloseTo(1.5, 0);
+    const gaps = route.stops.slice(1, -1).map((stop, index) => stop - (route.stops[index] ?? 0));
+    for (const gap of gaps) {
+      expect(gap).toBeGreaterThan(0.6);
+      expect(gap).toBeLessThan(1.5);
+    }
     expect(plan.places.includes(4)).toBe(open.dms || open.rooms);
     expect(plan.places.includes(5)).toBe(open.activity);
-    expect(route.length).toBe(startOf(plan.last + 1));
+    expect(route.length).toBe(plan.starts.at(-1));
+  });
+
+  it.each(SCROLLS)('goes on after about the same small rest, with $by', ({ step, wait }) => {
+    for (const { place, still, words, onward } of restsOf(plan, step, wait)) {
+      const said = JSON.stringify({ place, still, words, onward });
+      expect(still, said).toBeLessThanOrEqual(400);
+      expect(onward, said).toBeLessThanOrEqual(1000);
+      expect(words, said).toBeGreaterThanOrEqual(400);
+      // Campaigns does nothing by itself, so it is the shortest.
+      if (place === 3) expect(words, said).toBeLessThanOrEqual(520);
+    }
   });
 
   it('comes to rest whole at every stop, from above and from below', () => {

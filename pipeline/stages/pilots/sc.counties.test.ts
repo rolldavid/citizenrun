@@ -805,6 +805,9 @@ describe('South Carolina statute pass, county', () => {
       year_offset: 1,
     });
     expect(mergedEntry('solicitor-circuit-13').term_start?.citation).toBe('S.C. Code 1-7-310');
-    expect(mergedEntry('county-commission-placeholder').term_start).toBeNull();
+    expect(mergedEntry('county-commission-placeholder').term_start?.value).toEqual(jan2After);
+    expect(mergedEntry('county-commission-placeholder').term_start?.citation).toBe(
+      'S.C. Code § 4-9-90',
+    );
   });
 });

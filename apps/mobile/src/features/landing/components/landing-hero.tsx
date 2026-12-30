@@ -25,10 +25,10 @@ import type { LandingViewModel } from '../view-models/landing.types';
 
 import { keepEnd } from './keep-end';
 import { LANDING_TEST_IDS } from './landing-test-ids';
-import { Near } from './near';
 import { sizeOn } from './stage';
 import type { Stage } from './stage';
 import { useSceneStyle } from './use-scene-style';
+import { WayIn } from './way-in';
 
 const BAR: ViewStyle = {
   flexDirection: 'row',
@@ -123,8 +123,9 @@ export function LandingHero({
       }}
     >
       <View style={[BAR, stage === null ? null : { minHeight: landingWide.header }]}>
+        {/* On a phone the three ways on take the row, so the mark stands without the name. */}
         <Lockup
-          form="full"
+          form={breakpoint === 'compact' ? 'mark' : 'full'}
           capHeight={stage === null ? size.wordmarkCap.appBar : landingWide.mark}
         />
         <View style={NAV}>
@@ -152,26 +153,22 @@ export function LandingHero({
                 href={vm.signInHref}
                 testID={LANDING_TEST_IDS.signIn}
               />
-              {breakpoint === 'compact' ? null : (
-                <Button
-                  variant="onHero"
-                  size="sm"
-                  label={t('landing:nav.signUp')}
-                  href={vm.signUpHref}
-                  testID={LANDING_TEST_IDS.signUp}
-                />
-              )}
+              <Button
+                variant="onHero"
+                size="sm"
+                label={t('landing:nav.signUp')}
+                href={vm.signUpHref}
+                testID={LANDING_TEST_IDS.signUp}
+              />
             </>
           )}
-          <Near onNear={vm.onNearExplore}>
-            <Button
-              variant="onHero"
-              size={stage === null ? 'sm' : 'md'}
-              label={t('landing:nav.explore')}
-              onPress={vm.onExplore}
-              testID={LANDING_TEST_IDS.navExplore}
-            />
-          </Near>
+          <WayIn
+            way={vm.explore}
+            onNear={vm.onNearExplore}
+            size={stage === null ? 'sm' : 'md'}
+            label={t('landing:nav.explore')}
+            testID={LANDING_TEST_IDS.navExplore}
+          />
         </View>
       </View>
       <Animated.View
@@ -209,16 +206,14 @@ export function LandingHero({
           </View>
         </View>
         <View style={[WAYS, stage === null ? null : { maxWidth: landingWide.field }]}>
-          <Near onNear={vm.onNearExplore}>
-            <Button
-              variant="onHero"
-              size="lg"
-              fullWidth
-              label={t('landing:hero.explore')}
-              onPress={vm.onExplore}
-              testID={LANDING_TEST_IDS.explore}
-            />
-          </Near>
+          <WayIn
+            way={vm.map}
+            onNear={vm.onNearExplore}
+            size="lg"
+            fullWidth
+            label={t('landing:hero.explore')}
+            testID={LANDING_TEST_IDS.explore}
+          />
           <Text role="label" tone="onHero">
             {t('landing:hero.zip')}
           </Text>

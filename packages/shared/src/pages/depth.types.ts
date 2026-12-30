@@ -1,4 +1,11 @@
-import type { FieldMeta, NameProof, OfficeDetail, OfficeRef, PayPeriod } from '../schemas/index.ts';
+import type {
+  ElectionView,
+  FieldMeta,
+  NameProof,
+  OfficeDetail,
+  OfficeRef,
+  PayPeriod,
+} from '../schemas/index.ts';
 
 // The depth facts of the office and person pages as raw values with their proof (D-944, D-943
 // item 5). The visual layer reads these shapes and never an API field name: depth.ts is the one
@@ -141,5 +148,6 @@ export type PersonDepth = {
     /** The last day of a term that ended with no successor on file; null for every other seat. */
     termEndedOn: Fact<string>;
   }[];
-  nextElection: Fact<string>;
+  /** The next vote of the office they hold; `isTheirs` null where it is not known whose seat is in it. */
+  nextElection: Fact<string> & { kind: ElectionView['kind'] | null; isTheirs: boolean | null };
 };

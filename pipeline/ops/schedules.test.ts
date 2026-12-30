@@ -57,7 +57,13 @@ describe('readSchedules', () => {
       crons: ['43 10 * * *'],
       gate: 'staging',
       timeout_minutes: 60,
-      commands: ['owner-saves load', 'ops-snapshot', 'ops-reconcile', 'adapter-health'],
+      commands: [
+        'owner-saves load',
+        'ops-snapshot',
+        'ops-reconcile',
+        'adapter-health',
+        'daily-exception-report',
+      ],
       works_every: null,
     });
     // A job that asks for a dispatch runs on no cron; a job that needs others runs on theirs.

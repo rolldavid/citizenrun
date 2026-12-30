@@ -9,6 +9,7 @@ import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import {
   discoverAdamsDriveDownloadUrl,
+  filterMiStaggeredSchoolRows,
   isHeldByMiSchoolTurnover,
   isHeldByWiSpringTurnover,
   parseMiAntrimBookPages,
@@ -742,7 +743,20 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
       ['city', 'Onaway', 'Crystal Veal'],
     ]);
 
-    const musk = entryFor('mi-muskegon-local-directory');
+    const musk = {
+      ...entryFor('mi-presque-isle-local-directory'),
+      directory: 'mi-muskegon-local-directory',
+      county: 'Muskegon',
+      county_geoid: '26121',
+      publisher: 'Muskegon County',
+      landing_url: 'https://co.muskegon.mi.us/directory.aspx',
+      edition_link: {
+        href_pattern: null,
+        text_pattern: null,
+        direct_url: 'https://co.muskegon.mi.us/directory.aspx',
+        pick: 'direct' as const,
+      },
+    };
     const links = parseMiMuskegonDirectoryHtml(
       `<a href="/m/directory/department?did=92">Blue Lake Township</a><a href="/m/directory/department?did=88">Local Units</a>`,
       'https://co.muskegon.mi.us/m/directory',
@@ -760,8 +774,9 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
     ).toEqual([['Blue Lake', 'Treasurer', 'Debbie Therrian']]);
   });
 
-  it('parses Wayne RESA and MARESA school boards and holds pre-2027 editions on 2027-01-01', () => {
+  it('retains continuing staggered Wayne RESA and MARESA school board members on 2027-01-01 while holding expiring seats', () => {
     const wayne = entryFor('mi-wayne-school-boards');
+    expect(wayne.turnover_hold_on).toBeNull();
     const waynePages: PdfLine[][] = [
       [
         pdfLine([[46, 'ALLEN PARK PUBLIC SCHOOLS']]),
@@ -777,9 +792,9 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
         ]),
         pdfLine([
           [46, 'Trusteees:'],
-          [248, 'Jason Babbage'],
+          [248, 'Jason Babbage (2026)'],
         ]),
-        pdfLine([[269, 'Mike Klein']]),
+        pdfLine([[269, 'Mike Klein (2028)']]),
         pdfLine([[46, 'ADMINISTRATIVE PERSONNEL']]),
         pdfLine([[46, 'Michael H. Darga, Superintendent']]),
       ],
@@ -790,21 +805,45 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
       wayne.edition_link.direct_url,
       '2026-12-27',
     );
-    expect(wBefore.rows.map((r) => [r.unit.name, r.role, r.holder?.full])).toEqual([
-      ['Allen Park Public Schools', 'President', 'Jennifer Warren'],
-      ['Allen Park Public Schools', null, 'Jason Babbage'],
-      ['Allen Park Public Schools', null, 'Mike Klein'],
+    expect(wBefore.rows.map((r) => [r.unit.name, r.role, r.holder?.full, r.termEnd])).toEqual([
+      ['Allen Park Public Schools', 'President', 'Jennifer Warren', null],
+      ['Allen Park Public Schools', null, 'Jason Babbage', '2026-12-31'],
+      ['Allen Park Public Schools', null, 'Mike Klein', '2028-12-31'],
     ]);
+    // On 2027-01-01, continuing staggered members (Jennifer Warren, Mike Klein) do NOT vanish,
+    // while explicitly expiring 2026 seat (Jason Babbage) drops cleanly.
     const wAfter = parseMiWayneResaPages(
       waynePages,
       wayne,
       wayne.edition_link.direct_url,
       '2027-01-01',
     );
-    expect(wAfter.rows).toHaveLength(0);
-    expect(wAfter.heldTurnoverRows).toBe(3);
+    expect(wAfter.rows.map((r) => r.holder?.full)).toEqual(['Jennifer Warren', 'Mike Klein']);
+    expect(wAfter.expiredTermRows).toBe(1);
+    expect(wAfter.heldTurnoverRows).toBe(0);
+
+    // When Nov 2026 canvass identifies expiring seats without printed term ends, only the
+    // non-returning expiring seat is held while continuing staggered members and re-elected
+    // incumbents survive.
+    const wCanvassHeld = parseMiWayneResaPages(
+      waynePages,
+      wayne,
+      wayne.edition_link.direct_url,
+      '2027-01-01',
+      {
+        expiringMembersByDistrict: new Map([
+          ['Allen Park Public Schools', new Set(['Jennifer Warren', 'Mike Klein'])],
+        ]),
+        canvassWinnersByDistrict: new Map([
+          ['Allen Park Public Schools', new Set(['Jennifer Warren'])],
+        ]),
+      },
+    );
+    expect(wCanvassHeld.rows.map((r) => r.holder?.full)).toEqual(['Jennifer Warren']);
+    expect(wCanvassHeld.heldTurnoverRows).toBe(1);
 
     const maresa = entryFor('mi-maresa-school-boards');
+    expect(maresa.turnover_hold_on).toBeNull();
     const maresaPages: PdfLine[][] = [
       [
         pdfLine([[101, 'AUTRAIN-ONOTA PUBLIC SCHOOLS']]),
@@ -829,14 +868,23 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
       ['Alger', 'Autrain-Onota Public Schools', 'President', 'Molly Carmody'],
       ['Alger', 'Autrain-Onota Public Schools', null, 'Jessie Torres'],
     ]);
+    // Continuing staggered MARESA members do NOT vanish on 2027-01-01; per-seat filter holds
+    // only seats matched to expiring 2026 seats.
     const mAfter = parseMiMaresaPages(
       maresaPages,
       maresa,
       maresa.edition_link.direct_url,
       '2027-01-01',
     );
-    expect(mAfter.rows).toHaveLength(0);
-    expect(mAfter.heldTurnoverRows).toBe(2);
+    expect(mAfter.rows.map((r) => r.holder?.full)).toEqual(['Molly Carmody', 'Jessie Torres']);
+    const filtered = filterMiStaggeredSchoolRows(mAfter.rows, {
+      readOn: '2027-01-01',
+      expiringMembersByDistrict: new Map([
+        ['Autrain-Onota Public Schools', new Set(['Jessie Torres'])],
+      ]),
+    });
+    expect(filtered.kept.map((r) => r.holder?.full)).toEqual(['Molly Carmody']);
+    expect(filtered.held.map((r) => r.holder?.full)).toEqual(['Jessie Torres']);
 
     const charem = entryFor('mi-charemisd-school-boards');
     const charemPages: PdfLine[][] = [
@@ -887,7 +935,20 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
   });
 
   it('preserves names starting with Ph or containing Hall and handles Muskegon Clerk/Treasurer', () => {
-    const musk = entryFor('mi-muskegon-local-directory');
+    const musk = {
+      ...entryFor('mi-presque-isle-local-directory'),
+      directory: 'mi-muskegon-local-directory',
+      county: 'Muskegon',
+      county_geoid: '26121',
+      publisher: 'Muskegon County',
+      landing_url: 'https://co.muskegon.mi.us/directory.aspx',
+      edition_link: {
+        href_pattern: null,
+        text_pattern: null,
+        direct_url: 'https://co.muskegon.mi.us/directory.aspx',
+        pick: 'direct' as const,
+      },
+    };
     const fruitportDept = `<main><div>Treasurer</div><div>Local Units</div><div>AL</div><div>Ann Lacroix</div><div>Clerk/Treasurer</div></main>`;
     expect(
       parseMiMuskegonDepartmentHtml(
@@ -1047,6 +1108,11 @@ describe('Saved official Michigan and Wisconsin county book fixtures', () => {
     expect(
       res.rows.filter((r) => r.unit.name === 'Melvindale - Northern Allen Park Public Schools'),
     ).toHaveLength(7);
+
+    // Continuing staggered members survive on 2027-01-01 instead of disappearing wholesale.
+    const jan1 = parseMiWayneResaPages(pages, entry, meta.url, '2027-01-01');
+    expect(jan1.rows).toHaveLength(28);
+    expect(jan1.heldTurnoverRows).toBe(0);
   });
 
   it('parses the redacted Menominee County MI fixture across commissioners, cities, villages, townships, and schools', async () => {

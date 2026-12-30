@@ -75,6 +75,14 @@ describe('filingDay', () => {
         statusHistory: [{ status: 'committee_registered' }, { status: 'filed' }],
       }),
     ).toBeNull();
+    // The status says it too, where no history came with it.
+    expect(
+      filingDay({ status: 'committee_registered', filedOn: FILED, statusHistory: [] }),
+    ).toBeNull();
+    expect(
+      candidacyTimeline({ status: 'committee_registered', filedOn: FILED, statusHistory: [] })
+        .filed,
+    ).toBeNull();
   });
 });
 

@@ -1,11 +1,11 @@
 import type { CardContext } from '@citizenrun/cards';
 import { formatNumber } from '@citizenrun/shared';
 import type { ElectorContestView, OfficeDetail, TFunction } from '@citizenrun/shared';
+import { formatList } from '@citizenrun/shared/pages/words';
 import { createElement } from 'react';
 
 import type { TableProps } from '@/ui/components/table';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
 import { OfficeResultWords } from './office-result-year';

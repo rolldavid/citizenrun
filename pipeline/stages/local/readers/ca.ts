@@ -36,6 +36,10 @@ import {
   readAlamedaSupervisors,
 } from '../../../sources/state-local-rosters/ca-alameda-supervisors.ts';
 import {
+  CA_ALAMEDA_YOLO_ROSTERS,
+  readCaAlamedaYoloRosters,
+} from '../../../sources/state-local-rosters/ca-alameda-yolo.ts';
+import {
   CA_RIVERSIDE_COUNCIL,
   readRiversideCouncil,
 } from '../../../sources/state-local-rosters/ca-riverside-council.ts';
@@ -329,6 +333,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   [CA_STREAMLINE_DISTRICTS.key, (ctx) => readCaStreamlineDistricts(ctx)],
   [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'CA')],
+  [CA_ALAMEDA_YOLO_ROSTERS.key, (ctx) => readCaAlamedaYoloRosters(ctx)],
   ...countyLocalDirectoryReaders('CA'),
   civicPatchVerifiedReader('CA'),
 ];

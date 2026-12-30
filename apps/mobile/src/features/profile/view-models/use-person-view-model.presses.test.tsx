@@ -62,7 +62,16 @@ function serve(routeSlug: string): void {
     {
       method: 'GET',
       path: '/v1/offices/county-treasurer-wren',
-      reply: json(200, { partisan: true }),
+      reply: json(200, {
+        partisan: true,
+        seats: 1,
+        seatsKnown: true,
+        bodySize: null,
+        upcomingElections: [],
+        endedOn: null,
+        jurisdiction: { timezone: 'America/Chicago' },
+        officeholders: [],
+      }),
     },
   ]);
   configureTestApiClient();

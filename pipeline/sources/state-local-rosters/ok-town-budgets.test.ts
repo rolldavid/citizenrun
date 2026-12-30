@@ -14,12 +14,14 @@ import {
   SOURCE_IDS,
   buildOpaLegalsSearchParams,
   corroborateOkScanBoardNames,
+  extractOpaInnerFrameUrl,
   extractOpaPaperIds,
   formatOpaSearchDate,
   inferOkTownFromBudgetSheetText,
   normalizeOkCountyName,
   okBudgetMembersToDirectoryRows,
   parseOkBudgetFilingText,
+  parseOkBudgetPdfBytesWithOcrFallback,
   parseOkOpaBudgetSheet,
   parseOkSaiBudgetIndexHtml,
   parseOpaLegalsSearchResultsHtml,
@@ -345,6 +347,96 @@ describe('Oklahoma State Auditor FY 2027 town budget filings and OPA legal notic
       expect(opaRead.directory).toBe(OK_OPA_BUDGET_NOTICES.key);
       expect(opaRead.rows).toHaveLength(5);
       expect(opaRead.rows.every((r) => r.asOf === '2026-08-27')).toBe(true);
+    }
+  });
+
+  it('extracts OPA inner frame URLs and uses two-reading OCR fallback on scanned budget PDFs lacking text layers', async () => {
+    const framesetHtml =
+      '<html><frameset><frame src="/opa/legals/search_inner.asp" name="main"></frameset></html>';
+    expect(extractOpaInnerFrameUrl(framesetHtml, OK_OPA_LEGALS_URL)).toBe(
+      'http://opa.eclipping.org/opa/legals/search_inner.asp',
+    );
+    expect(
+      extractOpaInnerFrameUrl('<iframe src="https://evil.example.invalid/x"></iframe>'),
+    ).toBeNull();
+
+    // Build a blank PDF with zero embedded text (simulating a scanned budget image).
+    const blankDoc = await PDFDocument.create();
+    blankDoc.addPage([612, 792]);
+    const scanPdf = Buffer.from(await blankDoc.save());
+
+    // Without OCR, a scan yields 0 members cleanly.
+    const noOcr = await parseOkBudgetPdfBytesWithOcrFallback(scanPdf, {
+      url: 'https://www.sai.ok.gov/scan.pdf',
+      townName: 'Redbud town',
+      county: 'Dewey',
+    });
+    expect(noOcr.members).toEqual([]);
+
+    // With two independent OCR readings, only corroborated names survive (typo rejected).
+    const reading1 = [
+      'Town of Redbud, Oklahoma FY 2027 Budget',
+      'CERTIFICATE - GOVERNING BOARD',
+      '/s/ Morgan Ellis',
+      'Mayor',
+      '/s/ Jordan Rivera',
+      'Trustee',
+      '/s/ Casey Broks',
+      'Trustee',
+      'Attest:',
+      '/s/ Pat Clerkstaff',
+    ].join('\n');
+    const reading2 = [
+      'Town of Redbud, Oklahoma FY 2027 Budget',
+      'CERTIFICATE - GOVERNING BOARD',
+      '/s/ Morgan Ellis',
+      'Mayor',
+      '/s/ Jordan Rivera',
+      'Trustee',
+      '/s/ Casey Brooks',
+      'Trustee',
+      'Attest:',
+      '/s/ Pat Clerkstaff',
+    ].join('\n');
+
+    const withOcr = await parseOkBudgetPdfBytesWithOcrFallback(
+      scanPdf,
+      { url: 'https://www.sai.ok.gov/scan.pdf', townName: 'Redbud town', county: 'Dewey' },
+      () => Promise.resolve([reading1, reading2]),
+    );
+    expect(withOcr.members.map((m) => m.holder.full)).toEqual(['Morgan Ellis', 'Jordan Rivera']);
+
+    // OPA reader follows inner frame URL when outer page is an empty frameset wrapper.
+    const innerFormUrl = 'http://opa.eclipping.org/opa/legals/search_inner.asp';
+    const innerQueryUrl = `${innerFormUrl}?${buildOpaLegalsSearchParams({
+      fromIso: '2026-08-01',
+      toIso: '2026-12-28',
+      paperIds: ['404'],
+    }).toString()}`;
+    const opaScanPdfUrl = 'http://opa.eclipping.org/opa/legals/redbud-2026-09-10.pdf';
+    const responses = new Map<string, Buffer | Uint8Array | string>([
+      [OK_OPA_LEGALS_URL, framesetHtml],
+      [innerFormUrl, '<form><input name="papers[]" value="404"></form>'],
+      [
+        innerQueryUrl,
+        `<html><body><a href="${opaScanPdfUrl}">Redbud Budget 09/10/2026</a></body></html>`,
+      ],
+      [opaScanPdfUrl, scanPdf],
+    ]);
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: makeStreamingFetcher(responses),
+      now: new Date('2026-12-29T12:00:00Z'),
+    });
+    const opaRead = await readOkOpaBudgetNotices(ctx, {
+      ocrPdf: () => Promise.resolve([reading1, reading2]),
+    });
+    expect(opaRead.kind).toBe('ok');
+    if (opaRead.kind === 'ok') {
+      expect(opaRead.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+        ['Redbud town', 'Morgan Ellis'],
+        ['Redbud town', 'Jordan Rivera'],
+      ]);
     }
   });
 });

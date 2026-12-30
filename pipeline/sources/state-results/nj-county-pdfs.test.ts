@@ -4,10 +4,14 @@ import {
   NJ_RUNOFF_HELD_MUNICIPALITIES,
   SOURCE_IDS,
   applyNjRecountOverride,
+  cleanNjPdfContestTitle,
+  isNjNonCandidateChoice,
   njCountyPdfEntriesForDate,
   njCountyPdfEntryFromStored,
   njCountyPdfResults,
   njMunicipalTermStartDate,
+  normalizeNjPdfCandidateChoice,
+  parseCamdenCanvasserLines,
   parseColumnSummedNjSummaryLines,
   shouldHoldNjBoardForOverSeatUnexpired,
   shouldHoldNjMunicipalityForRunoff,
@@ -180,6 +184,76 @@ describe('New Jersey official county summary PDF results reader', () => {
       '2024-11-05',
       '2025-11-04',
       '2026-11-03',
+    ]);
+  });
+
+  it('strips column headers from titles, rejects Times Cast as a choice, and cleanly parses Camden 2023-2026 candidate names and totals', () => {
+    expect(
+      cleanNjPdfContestTitle('Gibbsboro Borough Council Election Day Early Voting Mail-In Total'),
+    ).toBe('Gibbsboro Borough Council');
+    expect(cleanNjPdfContestTitle('Election Day Early Voting Mail-In Provisional Total')).toBe('');
+    expect(isNjNonCandidateChoice('Times Cast')).toBe(true);
+    expect(isNjNonCandidateChoice('Registered Voters')).toBe(true);
+    expect(isNjNonCandidateChoice('Morgan Ellis')).toBe(false);
+
+    // Rejects truncated surname + party letter while preserving full given + surname.
+    expect(normalizeNjPdfCandidateChoice('Ellis D', null)).toBeNull();
+    expect(normalizeNjPdfCandidateChoice('Morgan Ellis (D)', null)).toEqual({
+      name: 'Morgan Ellis',
+      partyText: 'DEM',
+    });
+    expect(normalizeNjPdfCandidateChoice('Rivera, Jordan', 'R')).toEqual({
+      name: 'Jordan Rivera',
+      partyText: 'REP',
+    });
+
+    // Salem 2025: Times Cast rows are never accepted as candidates and titles are stripped of column headers.
+    const salemLines = [
+      'Official Election Summary Report',
+      'Woodstown Borough Council Election Day Early Voting Mail-In Provisional',
+      'Vote For 2',
+      'Times Cast 900 120 200 15',
+      'Registered Voters 2400 2400 2400 2400',
+      'Morgan Ellis REP 210 45 150 9',
+      'Jordan Rivera DEM 180 40 120 6',
+      'Personal Choice 4 1 2 0',
+    ];
+    const salemTallies = parseColumnSummedNjSummaryLines(salemLines, {
+      county: 'Salem County',
+      electionLabel: '2025 General Election',
+    });
+    expect(salemTallies).toHaveLength(1);
+    expect(salemTallies[0]?.contestName).toBe('Woodstown Borough Council');
+    expect(salemTallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Rivera', 346],
+      ['Morgan Ellis', 414],
+    ]);
+
+    // Camden 2023-2026: preserves full names and verified totals (414, never concatenated digits).
+    const camdenLines = [
+      'Camden County Board of Canvassers',
+      'Gibbsboro Borough Council Election Day Early Mail-In Total Percent',
+      'Vote For 2',
+      'Times Cast 235 173 6 414 100.0%',
+      'Casey Brooks (D) 235 173 6 414 54.2%',
+      'Devon Park (R) 190 150 10 350 45.8%',
+      'Chesilhurst Borough Council Party Machine VBM Provisional Total',
+      'Vote For 1',
+      'Robin Chen DEM 120 80 15 215 100.0%',
+    ];
+    const camdenTallies = parseCamdenCanvasserLines(camdenLines, {
+      county: 'Camden County',
+      electionLabel: '2026 General Election',
+    });
+    expect(camdenTallies).toHaveLength(2);
+    const gibbsboro = camdenTallies.find((t) => t.contestName === 'Gibbsboro Borough Council');
+    expect(gibbsboro?.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Casey Brooks', 'DEM', 414],
+      ['Devon Park', 'REP', 350],
+    ]);
+    const chesilhurst = camdenTallies.find((t) => t.contestName === 'Chesilhurst Borough Council');
+    expect(chesilhurst?.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Robin Chen', 'DEM', 215],
     ]);
   });
 });

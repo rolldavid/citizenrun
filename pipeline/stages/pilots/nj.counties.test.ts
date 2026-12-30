@@ -733,12 +733,8 @@ describe('New Jersey statute pass, county', () => {
       not_after: { kind: 'fixed', month: 1, day: 7, year_offset: 1 },
     };
     for (const entry of countyEntries().filter((o) => o.office_type === 'county-commission')) {
-      if (entry.placeholder === true) {
-        expect(entry.term_start, entry.key).toBeNull();
-      } else {
-        expect(entry.term_start?.value, entry.key).toEqual(firstWeekJan);
-        expect(entry.term_start?.citation, entry.key).toBe('N.J.S.A. 40:20-75');
-      }
+      expect(entry.term_start?.value, entry.key).toEqual(firstWeekJan);
+      expect(entry.term_start?.citation, entry.key).toBe('N.J.S.A. 40:20-75');
     }
   });
 });

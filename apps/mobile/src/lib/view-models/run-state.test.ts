@@ -2,7 +2,7 @@ import type { FilingStatus } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { runStateFor } from './run-state';
-import type { RunStateInput } from './run-state';
+import type { RunStateInput } from '@citizenrun/shared/pages/office-run';
 
 const RETIRED_AT = '2026-10-01T00:00:00.000Z';
 

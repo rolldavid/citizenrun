@@ -85,7 +85,14 @@ describe('the landing the server writes', () => {
   it('leads on without a script', () => {
     const html = landingView({ open: ALL, card: '' }, CTX);
     const links = [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
-    expect(links).toEqual(['/sign-in', '/welcome', '/explore', '/explore', '/explore']);
+    expect(links).toEqual([
+      '/sign-in',
+      '/welcome',
+      '/explore',
+      // "Explore the map", at the top and at the end.
+      '/explore?view=map',
+      '/explore?view=map',
+    ]);
     expect(html).not.toMatch(/<form|\son\w+=| style=/);
     // Only a script can use a ZIP code, so without one neither the field nor its line is there.
     expect(LANDING_HERO_CSS).toContain(

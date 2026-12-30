@@ -1,5 +1,6 @@
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { formatDate } from '../i18n/format/date.ts';
+import { voteKindText } from '../office/coming-votes.ts';
 import type { PersonCandidacyView, PersonDetail } from '../schemas/index.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
 import { termEndOf, termHasRun, termRunOut } from '../time/term.ts';
@@ -109,14 +110,36 @@ function serviceWords(seat: PersonSeatView, t: TFunction, ctx: PageCtx): string 
   return since === null ? t('profile:person.inOffice') : t('office:holder.since', { year: since });
 }
 
-/** The next election of the seat held, where one is known, is to come and no two sources differ on it. */
-function nextElectionOf({ depth }: PersonFacts, ctx: PageCtx): string | null {
-  const { value, proof } = depth.nextElection;
-  return value === null ||
+/**
+ * The next vote of the office held, where one is known, is to come and no two sources differ on it. It
+ * is their next election only where their own seat is known to be in it, else a vote for the office.
+ */
+function nextElectionOf(
+  { depth }: PersonFacts,
+  t: TFunction,
+  ctx: PageCtx,
+): Pick<PersonDate, 'label' | 'value'> | null {
+  const { value, proof, kind, isTheirs } = depth.nextElection;
+  if (
+    value === null ||
     (proof?.conflict ?? proof?.meta?.conflict ?? []).length > 0 ||
     termHasRun(value, ctx.zone ?? null, ctx.now)
-    ? null
-    : value;
+  ) {
+    return null;
+  }
+  const date = electionDayOf(value, ctx);
+  return {
+    label:
+      isTheirs !== true
+        ? t('profile:person.officeVoteDay')
+        : kind === 'retention'
+          ? voteKindText(kind, t)
+          : t('profile:person.nextElectionDay'),
+    value:
+      proof?.derivedFrom != null
+        ? t('office:vote.dayExpected', { date })
+        : t('profile:person.day', { date }),
+  };
 }
 
 const PRIMARIES: ReadonlySet<string> = new Set(['primary', 'primary_runoff']);
@@ -189,7 +212,7 @@ export function presentPersonTop(data: PersonFacts, t: TFunction, ctx: PageCtx):
     };
   }
   if (seat !== undefined) {
-    const next = nextElectionOf(data, ctx);
+    const next = nextElectionOf(data, t, ctx);
     const incoming = incomingRace(person, ctx.now);
     const last = lastWon(person, seat.office.id, ctx.now);
     const other = incoming === null || incoming.office.id === seat.office.id ? null : incoming;
@@ -214,8 +237,7 @@ export function presentPersonTop(data: PersonFacts, t: TFunction, ctx: PageCtx):
             ? null
             : election(incoming)
           : {
-              label: t('profile:person.nextElectionDay'),
-              value: t('profile:person.day', { date: electionDayOf(next, ctx) }),
+              ...next,
               line: last === null ? null : electedWords(person, last, t, ctx),
             },
     };

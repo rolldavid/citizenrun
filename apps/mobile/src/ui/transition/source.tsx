@@ -10,6 +10,8 @@ import type { JSX, ReactElement, ReactNode } from 'react';
 import type { HostInstance } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { isModifiedPress } from '@/ui/modified-press';
+
 import { HERO_FLOOR } from './floor';
 import { HeroContext } from './provider';
 import { heroKeyFor } from './route-keys';
@@ -31,28 +33,6 @@ function subscribeToNothing(): () => void {
  */
 export function HeroSourceScope(props: { testID: string; children: ReactNode }): JSX.Element {
   return <ScopeContext.Provider value={props.testID}>{props.children}</ScopeContext.Provider>;
-}
-
-/** What a click says of the keys held and the button pressed; a touch says none of it. */
-type PressModifiers = {
-  metaKey?: unknown;
-  ctrlKey?: unknown;
-  shiftKey?: unknown;
-  altKey?: unknown;
-  button?: unknown;
-};
-
-/** True when the press belongs to the link itself: a new tab, a new window, a download. */
-function isModifiedPress(event: HeroPressEvent): boolean {
-  const native: PressModifiers | undefined = event?.nativeEvent;
-  if (native === undefined) return false;
-  return (
-    native.metaKey === true ||
-    native.ctrlKey === true ||
-    native.shiftKey === true ||
-    native.altKey === true ||
-    (native.button !== undefined && native.button !== 0)
-  );
 }
 
 /**

@@ -1,8 +1,8 @@
-import { createI18n } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { formatList } from './list';
+import { createI18n } from '../i18n/index.ts';
+import type { TFunction } from '../i18n/format/t-function.ts';
+import { formatList } from './words.ts';
 
 // The typed t accepts catalog keys only; the formatter passes each key as a plain string.
 const t = createI18n().getFixedT('en') as unknown as TFunction;

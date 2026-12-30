@@ -230,6 +230,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-humboldt-disclosure-boards',
     'ca-streamline-districts',
     'rural-water-impact-boards',
+    'ca-alameda-yolo-rosters',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
   ],
@@ -1032,6 +1033,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-syracuse-school-board',
     'ny-state-library-districts',
     'ny-fire-district-winners-2026',
+    'ny-taghkanic-roster',
     'nyc-education-councils',
     'ny-democratic-state-committee',
     'ny-democratic-county-chairs',
@@ -1312,6 +1314,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],
+  PR: ['pr-municipal-legislatures'],
   RI: [
     'ri-gov-municipal-websites',
     'ri-sos-municipal-officials',
@@ -1441,6 +1444,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-appraisal-openelections',
     'tx-cancelled-elections',
     'rural-water-impact-boards',
+    'tx-esd-gcd-rosters',
     ...countyLocalDirectoryReaders('TX').map(([key]) => key),
     'civicpatch-verified-tx',
   ],
@@ -2451,7 +2455,7 @@ describe('local directory reader registry', () => {
   it('has no circular imports back to s09-local.ts', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(files.length).toBe(53);
+    expect(files.length).toBe(54);
     for (const file of files) {
       const content = readFileSync(join(dir, file), 'utf8');
       expect(content, file).not.toMatch(/froms+['"][^'"]*s09-local/);

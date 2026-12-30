@@ -1,3 +1,5 @@
+import { seatVoteOf } from '../office/what-comes-next.ts';
+import type { SeatVote } from '../office/what-comes-next.ts';
 import type { PartyLabel } from '../party/label.ts';
 import type {
   FieldMeta,
@@ -314,13 +316,19 @@ export function officeDepthOf(office: OfficeDetail): OfficeDepth {
 }
 
 /** The office of a person's current seat, as far as the person page reads it. */
-export type SeatOfficeFacts =
-  | Pick<OfficeDetail, 'partisan' | 'nextElection' | 'nextElectionDetail'>
-  | {
-      partisan: OfficeDetail['partisan'];
-      nextElection: { id: string; electionDate: string } | null;
-      nextElectionDetail: { id: string; electionDateMeta: FieldMeta | null } | null;
-    };
+export type SeatOfficeFacts = {
+  partisan: OfficeDetail['partisan'];
+  /** Absent from the page of a server that does not send it yet: no date is said then. */
+  nextVote?: SeatVote | null | undefined;
+};
+
+/** The same from the office itself, for the person whose seat it is. */
+export function seatFactsOf(office: OfficeDetail, personId: string, now: Date): SeatOfficeFacts {
+  const seats = office.officeholders
+    .filter(({ person }) => person.id === personId)
+    .map(({ seatUpNext }) => seatUpNext);
+  return { partisan: office.partisan, nextVote: seatVoteOf(office, seats, now) };
+}
 
 /** The person page's depth facts; `seatOffice` is the current seat's office once it has loaded. */
 export function personDepthOf(
@@ -330,8 +338,7 @@ export function personDepthOf(
   const current = person.seats.find((seat) => seat.current) ?? null;
   const partisan =
     seatOffice?.partisan ?? (current?.partyLabel.kind === 'nonpartisan' ? false : null);
-  const next = seatOffice?.nextElection ?? null;
-  const detail = seatOffice?.nextElectionDetail ?? null;
+  const next = seatOffice?.nextVote ?? null;
   return {
     party: partyFactsOf(
       person,
@@ -354,10 +361,9 @@ export function personDepthOf(
     }),
     nextElection: {
       value: next?.electionDate ?? null,
-      proof:
-        next !== null && detail !== null && detail.id === next.id
-          ? proofOf(detail.electionDateMeta)
-          : null,
+      proof: next === null ? null : proofOf(next.electionDateMeta),
+      kind: next?.kind ?? null,
+      isTheirs: next?.isTheirs ?? null,
     },
   };
 }

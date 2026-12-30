@@ -1,0 +1,119 @@
+# Statute pay and service rules for the District of Columbia. Each entry is read on its official
+# page and its quotes are grounded by the pay stage.
+schema_version: 1
+state: DC
+entries:
+  - key: dc-mayor
+    office_types:
+      - mayor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^dc-mayor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 25000000
+      period: year
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09
+      quote: In accordance with § 1-204.21(d), effective January 2, 2023, the Mayor shall receive annual compensation in the amount of $250,000, which shall be payable in equal and periodic installments. The compensation shall not be subject to step, cost of living, or other increases.
+      citation: D.C. Code § 1-611.09(a-1)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: dc-council-chair
+    office_types:
+      - state-senate
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^council-chair$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24000000
+      period: year
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03
+      quote: Notwithstanding subsection (a), as of December 21, 2001, the Chairman shall receive compensation, payable in equal installments, at a rate equal to $10,000 less than the annual compensation of the Mayor.
+      citation: D.C. Code § 1-204.03(d) ($10,000 less than the Mayor's $250,000 annual compensation under § 1-611.09(a-1))
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: dc-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24000000
+      period: year
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09
+      quote: In accordance with § 1-301.85, the Attorney General shall receive compensation in an amount equal to the Chairman of the Council.
+      citation: D.C. Code § 1-611.09(b-1) and § 1-301.85(b) (equal to Chairman of the Council under § 1-204.03(d))
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-301.83
+      quote: The Attorney General shall devote full-time to the duties of the office and shall not engage in the private practice of law and shall not perform any other duties while in office that are inconsistent with the duties and responsibilities of Attorney General.
+      citation: D.C. Code § 1-301.83(b)
+    hours_per_week: null
+    note: null
+  - key: dc-state-board-of-education-at-large
+    office_types:
+      - state-education-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-board-of-education-at-large$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 2000000
+      period: year
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10
+      quote: Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area
+      citation: D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: dc-anc-commissioner-unpaid
+    office_types:
+      - city-council
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: ^anc-[a-z0-9-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-309.13
+      quote: Except for out of pocket expenses approved by the Commission, Commissioners shall not be compensated for personal services rendered on behalf of the Commission.
+      citation: D.C. Code § 1-309.13(o)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Advisory Neighborhood Commissioners serve without compensation under D.C. Code § 1-309.13(o).

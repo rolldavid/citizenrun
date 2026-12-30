@@ -29,6 +29,7 @@ import {
   voteKindText,
   wereOnBallot,
   whereToVoteUrl,
+  whatComesNext,
 } from '@citizenrun/shared';
 import { winPathSentences } from '@citizenrun/shared/win-path';
 import type {
@@ -223,7 +224,26 @@ function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact
             opens: formatDate(opens, LOCALE, 'weekday'),
           })
         : when;
-  return [{ term, definition: escapeHtml(said) }];
+  // Where another race is voted on first, the vote that the days are for stands before them.
+  const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
+  const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  const comes = whatComesNext({
+    votes,
+    filed: election,
+    filingDay: standing.state === 'closed' ? null : (opens ?? deadline.date),
+  });
+  const own =
+    election === null || votes[0] === undefined
+      ? null
+      : comes.next === 'filing'
+        ? comes.vote === votes[0]
+          ? null
+          : comes.vote
+        : comes.next === 'vote' && !comes.isFiled
+          ? (votes.find((vote) => vote.election.id === election.id) ?? null)
+          : null;
+  const parts = own === null ? [said] : [comingVoteLine(own, t, LOCALE, 'long'), said];
+  return [{ term, definition: escapeHtml(parts.join(' · ')) }];
 }
 
 function candidateLine(name: string, status: CandidacyStatus, t: TFunction): string {

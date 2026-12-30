@@ -3,7 +3,7 @@ import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { clipText, fitTitle, layoutText, measureText } from '../layout-text.ts';
-import { filingCount, officePay } from '../model/office-facts.ts';
+import { officePay, pictureFiling } from '../model/office-facts.ts';
 import {
   altText,
   buildRunAgainstModel,
@@ -99,7 +99,7 @@ function votesSentence(data: RunAgainstData, t: TFunction): string | null {
 
 /** The short sentence of the days filing opens and closes, or why none is to come; else null. */
 function closesSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
-  const filing = filingCount(office, ctx);
+  const filing = pictureFiling(office, ctx);
   switch (filing.kind) {
     case 'countable':
     case 'closes':

@@ -59,7 +59,13 @@ const seatOffice = {
   partisan: null,
   nextElection: { id: '01890000-0000-7000-8000-00000000c002', electionDate: '2027-11-02' },
   nextElectionDetail: null,
-};
+  nextVote: {
+    electionDate: '2027-11-02',
+    electionDateMeta: null,
+    kind: 'general',
+    isTheirs: true,
+  },
+} as const;
 
 function draw(
   person: Partial<PersonDetail> = {},
