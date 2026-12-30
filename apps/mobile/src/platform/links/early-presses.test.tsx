@@ -172,7 +172,7 @@ describe('what was done before the app was there', () => {
 
   it('leaves the view until the app has drawn the bar over it, unless that bar is closed', () => {
     const bar = document.createElement('div');
-    bar.setAttribute('data-os-app-bar', '');
+    bar.setAttribute('data-os-bar', '');
     view.append(bar);
     const { rerender } = open(<Page />);
     act(() => {

@@ -101,7 +101,7 @@ describe('the announcement bar of a first view', () => {
     }
     expect(html).toContain(`aria-label="${ctx.t('common:ui.close')}"`);
     expect(html).toContain('data-os-control="appbar.get-app"');
-    expect(html.startsWith(`<div class="os-app-bar" data-os-app-bar><script>${APP_BAR_JS}`)).toBe(
+    expect(html.startsWith(`<div class="os-app-bar" data-os-bar><script>${APP_BAR_JS}`)).toBe(
       true,
     );
     expect(html.endsWith(`${EARLY_PRESS}</div>`)).toBe(true);

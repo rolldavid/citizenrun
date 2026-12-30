@@ -38,7 +38,7 @@ export const EXPLORE_TOPIC_CONTROLS = {
 
 /** The announcement bar over a first view: the box both sides find it by, and its two controls in the app. */
 export const APP_BAR_VIEW = {
-  box: 'data-os-app-bar',
+  box: 'data-os-bar',
   getApp: 'appbar.get-app',
   close: 'appbar.close',
 } as const;

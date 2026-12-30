@@ -44,7 +44,7 @@ describe('the first view', () => {
     const closed = vi.fn();
     firstView.onBarClosed(closed)();
     const bar = document.createElement('div');
-    bar.setAttribute('data-os-app-bar', '');
+    bar.setAttribute('data-os-bar', '');
     serverView().append(bar);
     const stop = firstView.onBarClosed(closed);
     bar.click();

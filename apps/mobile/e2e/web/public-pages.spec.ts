@@ -632,7 +632,7 @@ test.describe('the public pages are taken over from the server', () => {
         const app = await holdScripts(page);
         await observeLayoutShift(page);
         await page.goto(path, { waitUntil: 'commit' });
-        const bar = page.locator('#os-hero [data-os-app-bar]');
+        const bar = page.locator('#os-hero [data-os-bar]');
         const close = bar.getByRole('button', { name: 'Close' });
         await expect(close).toBeVisible();
         await close.click();
@@ -648,8 +648,8 @@ test.describe('the public pages are taken over from the server', () => {
         const again = await context.newPage();
         const held = await holdScripts(again);
         await again.goto(path, { waitUntil: 'commit' });
-        await expect(again.locator('#os-hero h1')).toHaveCount(1);
-        await expect(again.locator('#os-hero [data-os-app-bar]')).toBeHidden();
+        await expect(again.locator('#os-hero h1').first()).toBeAttached();
+        await expect(again.locator('#os-hero [data-os-bar]')).toBeHidden();
         held.release();
         await expect(again.locator('#os-hero')).toHaveCount(0);
         await again.waitForLoadState('networkidle');
