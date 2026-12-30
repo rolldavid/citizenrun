@@ -36,6 +36,7 @@ const HEAD: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x3,
   minHeight: size.target,
+  marginBottom: space.x2,
 };
 const TITLE: ViewStyle = { flexShrink: 1 };
 const GRID: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', margin: -space.x1 };
