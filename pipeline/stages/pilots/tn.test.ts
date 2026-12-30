@@ -765,10 +765,11 @@ describe('Tennessee statute pass, merged', () => {
         ([id]) => id === 'property-tax-levy',
       ),
     ).toEqual(['property-tax-levy', 3, BARTLETT_CHARTER, true]);
-    // Tenn. Code Ann. § 6-3-106: executive and temporary-appointment powers, quoted.
+    // Germantown is a private-act charter city: Mayor-Aldermanic Title 6 quotes are omitted while
+    // both powers remain unquoted.
     expect(powers(r, GERMANTOWN, 'Germantown city Mayor')).toEqual([
-      ['police-jail-budget', 2, RELEASE_76('06'), true],
-      ['public-employee-bargaining', 2, RELEASE_76('06'), true],
+      ['police-jail-budget', 2, null, false],
+      ['public-employee-bargaining', 2, null, false],
     ]);
     // Millington Charter sec. 4.02: aldermen elected on 3 November 2026 take office on 1 January
     // 2027.

@@ -222,13 +222,14 @@ describe('Kentucky municipal family', () => {
         t.signatures,
       ]);
 
+    // Jeffersontown holds nonpartisan city elections with a May primary (KRS 83A.045(2)(a)).
     const genericBody = officeTitled(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body');
     const genericGeneral =
       electionsOf(run, genericBody?.slug ?? '').find(
         (e) => e.election_date === '2028-11-07' && e.kind === 'general' && e.party === null,
       )?.source_key ?? '';
     expect(shape(genericGeneral)).toEqual([
-      ['independent', '2027-11-03', '2028-06-06', '16:00', 5000, 2],
+      ['nonpartisan', '2027-11-03', '2028-01-07', '16:00', 5000, 2],
     ]);
 
     // Kingsley is a nonpartisan city that waives the primary: nonpartisan candidates file by June 6.

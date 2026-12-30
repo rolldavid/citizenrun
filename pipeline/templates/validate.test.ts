@@ -1137,4 +1137,48 @@ describe('validateTemplateText', () => {
     });
     expect(paths(bad, zzContext())).toEqual(['government_types.1.offices.0.partisan.default']);
   });
+
+  it('validates city_class, power role: veto, and unquoted_powers while rejecting unknown or duplicate powers', () => {
+    const ok = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['city_class'] = 'home_rule';
+      entry['powers'] = [
+        {
+          power: 'zoning-land-use',
+          relevance: 2,
+          source_url: 'https://example.test/zz/veto',
+          quote: 'Fixture text: the mayor may sign or veto ordinances.',
+          citation: 'Fixture Code § 1',
+          role: 'veto',
+        },
+      ];
+      entry['unquoted_powers'] = [{ power: 'property-tax-levy', relevance: 2 }];
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const dup = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['powers'] = [
+        {
+          power: 'zoning-land-use',
+          relevance: 2,
+          source_url: 'https://example.test/zz/veto',
+          quote: 'Fixture text: the mayor may sign or veto ordinances.',
+          citation: 'Fixture Code § 1',
+        },
+      ];
+      entry['unquoted_powers'] = [{ power: 'zoning-land-use', relevance: 2 }];
+    });
+    expect(paths(dup, zzContext())).toEqual([
+      'government_types.1.offices.0.unquoted_powers.0.power',
+    ]);
+
+    const unknown = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['unquoted_powers'] = [{ power: 'no-such-power', relevance: 2 }];
+    });
+    expect(paths(unknown, zzContext())).toEqual([
+      'government_types.1.offices.0.unquoted_powers.0.power',
+    ]);
+  });
 });

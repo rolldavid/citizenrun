@@ -155,11 +155,31 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     if (!ctx.officeTypeIds.has(entry.office_type)) {
       errors.push({ path: `${path}.office_type`, message: 'unknown office type' });
     }
+    const citedPowers = new Set<string>();
     entry.powers.forEach((power, j) => {
+      citedPowers.add(power.power);
       if (!ctx.powerIds.has(power.power)) {
         errors.push({ path: `${path}.powers.${String(j)}.power`, message: 'unknown power' });
       }
     });
+    if ('unquoted_powers' in entry && entry.unquoted_powers !== undefined) {
+      const seenUnquoted = new Set<string>();
+      entry.unquoted_powers.forEach((power, j) => {
+        if (!ctx.powerIds.has(power.power)) {
+          errors.push({
+            path: `${path}.unquoted_powers.${String(j)}.power`,
+            message: 'unknown power',
+          });
+        }
+        if (citedPowers.has(power.power) || seenUnquoted.has(power.power)) {
+          errors.push({
+            path: `${path}.unquoted_powers.${String(j)}.power`,
+            message: 'duplicate power in powers and unquoted_powers',
+          });
+        }
+        seenUnquoted.add(power.power);
+      });
+    }
   }
 
   // Rule 2: the file is the state's, names the state's module, and uses only its ids.

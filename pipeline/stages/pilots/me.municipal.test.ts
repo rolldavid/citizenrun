@@ -131,7 +131,7 @@ describe('Maine municipal family', () => {
 
   it('a town gets its select board', () => {
     const board = officeTitled(APPLETON_TOWN, 'Appleton town Select Board');
-    expect([board?.body_size, board?.term_years, board?.partisan]).toEqual([3, 1, null]);
+    expect([board?.body_size, board?.term_years, board?.partisan]).toEqual([3, 1, false]);
     // 2526(3): resident of the State, 18, a citizen; 2526(3)(A): a voter in the town.
     expect((board?.eligibility ?? []).map((e) => e.kind).sort()).toEqual([
       'min_age',
@@ -193,7 +193,6 @@ const MERGED = join(repoRoot(), 'data', 'templates', 'me');
 
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'city-council': [
-    ['zoning-land-use', 2],
     ['property-tax-levy', 2],
     ['police-jail-budget', 2],
     ['public-employee-bargaining', 2],
@@ -203,7 +202,6 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ],
   'town-meeting-moderator': [['election-administration', 1]],
   'town-select-board': [
-    ['zoning-land-use', 2],
     ['property-assessment', 2],
     ['assessment-appeals', 2],
     ['police-jail-budget', 2],
@@ -216,7 +214,6 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   // The select board's list, with the assessors' own valuation (36 M.R.S. 708) at 3 and their
   // commitment of the tax (709).
   'plantation-assessors': [
-    ['zoning-land-use', 2],
     ['property-assessment', 3],
     ['assessment-appeals', 2],
     ['property-tax-levy', 2],

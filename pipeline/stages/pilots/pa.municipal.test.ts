@@ -274,22 +274,21 @@ describe('Pennsylvania municipal family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // A borough: § 806(a)'s mayor, seven council members, tax collector and three auditors.
+    // Sewickley Heights borough: mayor, seven council members, and tax collector (no elected
+    // auditors on county ballots).
     const sewickley = 'tiger:place:4269400';
     expect(familyOffices(SEWICKLEY_HEIGHTS)).toEqual([
-      ['Sewickley Heights borough Auditor', 'city-officer', 3, sewickley, false],
       ['Sewickley Heights borough Council', 'city-council', 7, sewickley, false],
       ['Sewickley Heights borough Mayor', 'mayor', 1, sewickley, false],
       ['Sewickley Heights borough Tax Collector', 'city-officer', 1, sewickley, false],
     ]);
-    // A city of the third class: § 10701(a)(1)'s mayor, four council members, controller and
-    // treasurer.
+    // A city of the third class: mayor, four council members, and controller (McKeesport's
+    // home-rule form does not elect a city treasurer).
     const mckeesport = 'tiger:place:4246256';
     expect(familyOffices(MCKEESPORT)).toEqual([
       ['McKeesport city Controller', 'city-officer', 1, mckeesport, false],
       ['McKeesport city Council', 'city-council', 4, mckeesport, false],
       ['McKeesport city Mayor', 'mayor', 1, mckeesport, false],
-      ['McKeesport city Treasurer', 'city-officer', 1, mckeesport, false],
     ]);
     // A township on the second class entries (§ 65402(a)), on its county subdivision.
     const kilbuck = 'tiger:cousub:4200339624';
@@ -373,11 +372,12 @@ describe('Pennsylvania municipal family', () => {
     expect(
       dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug),
     ).toEqual(all);
-    // Most boroughs appoint an independent auditor under 8 Pa.C.S. § 1005(7), so borough-auditors
-    // leaves stagger empty rather than inventing a 2027 race.
+    // Sewickley Heights borough appoints an independent auditor and is excluded from borough-auditors.
     expect(
-      electionsOf(run, officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Auditor').slug),
-    ).toEqual([]);
+      officesOf(run, SEWICKLEY_HEIGHTS).find(
+        (o) => o.title === 'Sewickley Heights borough Auditor',
+      ),
+    ).toBeUndefined();
     // The township tax collector: 1993 and every four years after, so 2025 and 2029.
     expect(dates(officeTitled(KILBUCK, 'Kilbuck township Tax Collector').slug)).toEqual([
       '2025-11-04 general',
@@ -470,7 +470,6 @@ describe('Pennsylvania municipal family', () => {
       'Sewickley Heights borough Mayor',
       'Sewickley Heights borough Council',
       'Sewickley Heights borough Tax Collector',
-      'Sewickley Heights borough Auditor',
     ]) {
       const items = officeTitled(SEWICKLEY_HEIGHTS, title).eligibility ?? [];
       expect(
@@ -672,8 +671,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'philadelphia-mayor': PHILADELPHIA_MAYOR,
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
-  'municipal-mayor': BOROUGH_MAYOR,
-  'municipal-council': BOROUGH_COUNCIL,
+  'municipal-council': [['tax-abatements', 2]],
   'township-supervisors': SUPERVISORS,
   'township-tax-collector': [['public-fund-investment', 1]],
   'township-auditors': [['public-employee-bargaining', 1]],
@@ -776,7 +774,6 @@ describe('Pennsylvania statute pass, municipal', () => {
       [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Tax Collector', 'borough-tax-collector'],
       [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
       [MCKEESPORT, 'McKeesport city Council', 'city-council'],
-      [MCKEESPORT, 'McKeesport city Treasurer', 'city-treasurer'],
       [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
       [KILBUCK, 'Kilbuck township Tax Collector', 'township-tax-collector'],
       [KILBUCK, 'Kilbuck township Auditor', 'township-auditors'],

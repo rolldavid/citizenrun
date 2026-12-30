@@ -38,6 +38,27 @@ import {
 } from './ia-appointed-townships.ts';
 import type { IowaAppointedTownshipsFile } from './ia-appointed-townships.ts';
 import {
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanEntrySchema,
+  MunicipalPartisanFileSchema,
+  buildMunicipalPartisanIndex,
+} from './municipal-partisan.ts';
+import type { MunicipalPartisanEntry, MunicipalPartisanFile } from './municipal-partisan.ts';
+import {
+  MAX_SINGLE_LOAD_REMOVAL_SHARE,
+  checkPowerQuoteQuality,
+  checkStateRemovalShare,
+  isDefinitionOnlyQuote,
+  isExecutiveVetoOnlyQuote,
+  isWrongCityClassCitation,
+} from './power-quote-checks.ts';
+import type {
+  CheckedOfficePowers,
+  CheckedPowerEntry,
+  PowerQuoteIssue,
+  PowerQuoteIssueKind,
+} from './power-quote-checks.ts';
+import {
   loadFecMappingSource,
   loadMotionRules,
   loadRubricFiles,
@@ -3477,6 +3498,18 @@ export async function loadIowaAppointedTownships(
   return deepFreeze(file);
 }
 
+/** Loads `<dir>/municipal-partisan.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadMunicipalPartisan(
+  dir: string = dataDir(),
+): Promise<MunicipalPartisanFile | null> {
+  const path = join(dir, MUNICIPAL_PARTISAN_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, MunicipalPartisanFileSchema);
+  return deepFreeze(file);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3535,6 +3568,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
     iaAppointedTownships: loadIowaAppointedTownships,
+    municipalPartisan: loadMunicipalPartisan,
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
@@ -3548,12 +3582,22 @@ export {
   AddedUnitsFileSchema,
   COUNTY_COMBINED_OFFICES_FILE,
   CountyCombinedOfficeRowSchema,
+  MAX_SINGLE_LOAD_REMOVAL_SHARE,
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanEntrySchema,
+  MunicipalPartisanFileSchema,
   TX_WATER_ALIAS_KINDS,
   TX_WATER_DISTRICT_ALIASES_FILE,
   TxWaterDistrictAliasSchema,
   TxWaterDistrictAliasesFileSchema,
   buildCountyCombinedOfficeIndex,
+  buildMunicipalPartisanIndex,
   checkAddedUnitsAgainstTxAliases,
+  checkPowerQuoteQuality,
+  checkStateRemovalShare,
+  isDefinitionOnlyQuote,
+  isExecutiveVetoOnlyQuote,
+  isWrongCityClassCitation,
   loadAddedUnits,
   loadAddedUnitsSync,
   loadCountyCombinedOffices,
@@ -3567,9 +3611,15 @@ export type {
   AddedUnitState,
   AddedUnitStatusBasis,
   AddedUnitsFile,
+  CheckedOfficePowers,
+  CheckedPowerEntry,
   CountyCombinedOfficeFamily,
   CountyCombinedOfficeIndex,
   CountyCombinedOfficeRow,
+  MunicipalPartisanEntry,
+  MunicipalPartisanFile,
+  PowerQuoteIssue,
+  PowerQuoteIssueKind,
   TxWaterAliasKind,
   TxWaterDistrictAlias,
   TxWaterDistrictAliasesFile,

@@ -599,6 +599,11 @@ government_types:
           name_pattern: '^(Armstrong|Bedford|Bradford|Carbon|Clarion|Clearfield|Clinton|Columbia|Crawford|Elk|Greene|Huntingdon|Indiana|Jefferson) County$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111840
+            - census:173714
+            - census:173719
+            - census:173725
         title: '{jurisdiction} Auditors'
         seats:
           arrangement: 'at_large'
@@ -675,6 +680,8 @@ government_types:
           name_pattern: '^(Juniata|McKean|Mifflin|Perry|Pike|Snyder|Somerset|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:173731
         title: '{jurisdiction} Auditors'
         seats:
           arrangement: 'at_large'

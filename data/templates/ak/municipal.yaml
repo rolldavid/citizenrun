@@ -393,11 +393,13 @@ government_types:
             source_url: 'https://www.ketchikan.gov/media/CMO/Ketchikan%20CHARTER%20January%202025.pdf'
             quote: 'The mayor shall have the power to veto ordinances and resolutions passed by the council;'
             citation: 'Ketchikan City Charter § 2-13'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://www.ketchikan.gov/media/CMO/Ketchikan%20CHARTER%20January%202025.pdf'
             quote: 'The mayor shall have the power to veto ordinances and resolutions passed by the council;'
             citation: 'Ketchikan City Charter § 2-13'
+            role: veto
         pay:
           local: true
         pay_range: null

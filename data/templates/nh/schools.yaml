@@ -82,11 +82,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm
             quote: The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools
             citation: RSA 198:4
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
@@ -165,11 +160,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm
             quote: At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year
             citation: RSA 195:12
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
@@ -235,11 +225,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm
             quote: At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year
             citation: RSA 195:12
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
@@ -292,11 +277,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm
             quote: The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools
             citation: RSA 198:4
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
@@ -349,11 +329,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm
             quote: The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools
             citation: RSA 198:4
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null

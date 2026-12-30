@@ -2054,6 +2054,74 @@ government_types:
           name_pattern: ' town$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:114611
+            - census:114616
+            - census:114637
+            - census:114638
+            - census:114643
+            - census:114645
+            - census:114649
+            - census:114650
+            - census:114654
+            - census:136099
+            - census:136104
+            - census:136117
+            - census:136121
+            - census:136122
+            - census:136123
+            - census:136124
+            - census:136126
+            - census:136127
+            - census:136133
+            - census:136137
+            - census:176809
+            - census:176820
+            - census:176822
+            - census:176823
+            - census:176825
+            - census:176830
+            - census:176837
+            - census:176841
+            - census:176852
+            - census:176854
+            - census:176857
+            - census:176858
+            - census:176861
+            - census:176862
+            - census:176871
+            - census:176878
+            - census:176879
+            - census:176880
+            - census:176883
+            - census:176887
+            - census:176894
+            - census:176895
+            - census:176896
+            - census:176898
+            - census:184244
+            - census:184260
+            - census:191764
+            - census:191765
+            - census:194186
+            - census:194189
+            - census:194191
+            - census:202757
+            - census:202761
+            - census:202763
+            - census:205595
+            - census:205596
+            - census:205601
+            - census:209732
+            - census:209735
+            - census:209739
+            - census:209742
+            - census:209748
+            - census:209749
+            - census:211256
+            - census:211257
+            - census:211888
+            - census:225853
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -2905,6 +2973,57 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:114615
+            - census:114617
+            - census:114624
+            - census:114631
+            - census:114634
+            - census:114647
+            - census:114656
+            - census:136101
+            - census:136102
+            - census:136108
+            - census:136109
+            - census:136112
+            - census:136116
+            - census:136130
+            - census:136132
+            - census:176815
+            - census:176834
+            - census:176838
+            - census:176839
+            - census:176842
+            - census:176843
+            - census:176844
+            - census:176845
+            - census:176847
+            - census:176865
+            - census:176866
+            - census:176870
+            - census:176874
+            - census:176877
+            - census:176890
+            - census:176900
+            - census:176901
+            - census:176902
+            - census:184250
+            - census:184252
+            - census:184253
+            - census:184261
+            - census:187889
+            - census:191761
+            - census:194183
+            - census:194187
+            - census:205591
+            - census:205594
+            - census:209719
+            - census:209720
+            - census:209725
+            - census:209729
+            - census:209737
+            - census:211887
+            - census:213591
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -8385,7 +8504,11 @@ special_districts:
         term_limit_terms: null
         schedule: wa_local_odd_year
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
         powers: []
         pay: null
         pay_range: null

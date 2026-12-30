@@ -688,7 +688,6 @@ const YONKERS_COUNCIL_KEYS = [
 ];
 
 const CHARTER_MAYOR: readonly PowerRow[] = [
-  ['public-employee-bargaining', 3],
   ['zoning-land-use', 2],
   ['tax-abatements', 2],
 ];
@@ -702,10 +701,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['police-jail-budget', 2],
     ['public-health-programs', 2],
     ['public-fund-investment', 2],
-    ['public-employee-bargaining', 2],
   ],
   'city-mayor': [
-    ['public-employee-bargaining', 2],
     ['zoning-land-use', 2],
     ['tax-abatements', 2],
   ],
@@ -755,7 +752,6 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['property-tax-levy', 2],
     ['police-jail-budget', 2],
     ['water-supply-rates', 2],
-    ['public-employee-bargaining', 2],
   ],
 };
 

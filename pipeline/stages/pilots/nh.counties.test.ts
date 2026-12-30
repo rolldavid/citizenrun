@@ -393,17 +393,11 @@ const CORRECTIONS: PowerRow = [
   rsa('II/30-B/30-B-mrg.htm'),
   'RSA 30-B:6, I',
 ];
-const BARGAINING: PowerRow = [
-  'public-employee-bargaining',
-  2,
-  rsa('XXIII/273-A/273-A-1.htm'),
-  'RSA 273-A:1, II',
-];
 // RSA 28:7-b: only the counties whose districts in RSA 662:4 hold an unincorporated place.
 const UNORGANIZED_ZONING: PowerRow = ['zoning-land-use', 2, rsa('II/28/28-mrg.htm'), 'RSA 28:7-b'];
 
-const COMMISSION = [BUDGET, CORRECTIONS, BARGAINING];
-const COMMISSION_HR = [BUDGET_HR, CORRECTIONS, BARGAINING];
+const COMMISSION = [BUDGET, CORRECTIONS];
+const COMMISSION_HR = [BUDGET_HR, CORRECTIONS];
 const COMMISSION_UNORGANIZED = [...COMMISSION, UNORGANIZED_ZONING];
 
 const SHERIFF: PowerRow[] = [['jail-and-patrol', 2, rsa('VII/104/104-mrg.htm'), 'RSA 104:6, I']];

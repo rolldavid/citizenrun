@@ -61,16 +61,19 @@ government_types:
             source_url: https://www.siouxfalls.gov/government/council/about-the-council
             quote: If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.
             citation: City of Sioux Falls, About the Council
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.siouxfalls.gov/government/council/about-the-council
             quote: If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.
             citation: City of Sioux Falls, About the Council
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.siouxfalls.gov/government/council/about-the-council
             quote: If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.
             citation: City of Sioux Falls, About the Council
+            role: veto
         pay:
           local: true
         pay_range: null

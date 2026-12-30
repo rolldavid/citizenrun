@@ -15,6 +15,7 @@ import type {
 import type { StateRules } from '@citizenrun/rules';
 import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import type { MunicipalPartisanEntry } from '../../lib/municipal-partisan.ts';
 import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
@@ -77,6 +78,8 @@ export type ExpandInput = {
   readonly wardOfficeTypes?: ReadonlyMap<string, ReadonlySet<string>>;
   /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
   readonly wholeUnitVoters?: ReadonlySet<string>;
+  /** Optional verified per-place municipal ballot partisan entries for this state, keyed by unit_key. */
+  readonly municipalPartisan?: ReadonlyMap<string, MunicipalPartisanEntry>;
 };
 
 /** One county's voting districts in stage 1's `vtd_counties` file: actual and pseudo. */
@@ -259,6 +262,9 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     ...(input.wholeUnitVoters === undefined ? {} : { wholeUnitVoters: input.wholeUnitVoters }),
     unionPopulations: new Map(unions.districts.map((d) => [d.source_key, d.population])),
     ...(input.pay === undefined ? {} : { pay: input.pay }),
+    ...(input.municipalPartisan === undefined
+      ? {}
+      : { municipalPartisan: input.municipalPartisan }),
   };
 
   const drafts: PartyDraft[] = [];

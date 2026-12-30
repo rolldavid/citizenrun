@@ -41,13 +41,45 @@ export const TemplateEligibilitySchema = z.strictObject({
   replaces_common: z.union([z.literal(true), z.array(text(300)).min(1)]).optional(),
 });
 
+export const PowerRoleSchema = z.enum(['decides', 'veto']);
+export type PowerRole = z.infer<typeof PowerRoleSchema>;
+
 export const PowerEntrySchema = z.strictObject({
   power: RefIdSchema,
   relevance: z.int().min(1).max(3),
   source_url: SafeUrlSchema,
   quote: text(2000),
   citation: text(300),
+  /** Distinguishes executive sign/veto authority from direct legislative decision-making. */
+  role: PowerRoleSchema.optional(),
 });
+
+/**
+ * A power held by an office under a local charter or an unverified municipal class, emitted
+ * without a statutory quote (`quote: null`, `source_url: null`, `confidence: 'low'`) so the
+ * power is preserved without citing a statute written for another class of municipality.
+ */
+export const UnquotedPowerEntrySchema = z.strictObject({
+  power: RefIdSchema,
+  relevance: z.int().min(1).max(3),
+  role: PowerRoleSchema.optional(),
+  note: text(300).optional(),
+});
+
+export const CityClassSchema = z.enum([
+  'first_class',
+  'second_class',
+  'third_class',
+  'fourth_class',
+  'code_charter',
+  'mayor_aldermanic',
+  'manager_commission',
+  'home_rule',
+  'private_act',
+  'borough',
+  'mixed',
+]);
+export type CityClass = z.infer<typeof CityClassSchema>;
 
 export const LocalCitedPaySchema = z.strictObject({
   local: z.literal(true),
@@ -334,6 +366,8 @@ export const OfficeEntrySchema = z.strictObject({
   track_set: z.string().regex(/^[a-z0-9_]+$/), // a track-set id the state's rules module exports
   partisan: PartisanSchema,
   powers: z.array(PowerEntrySchema).max(20), // empty: the national defaults apply (D-319)
+  unquoted_powers: z.array(UnquotedPowerEntrySchema).max(20).optional(),
+  city_class: CityClassSchema.optional(),
   powers_local: LocalPowersDelegationSchema.optional(),
   pay: PayEntrySchema.nullable(), // null: not known yet
   next_pay: NextPaySchema,
