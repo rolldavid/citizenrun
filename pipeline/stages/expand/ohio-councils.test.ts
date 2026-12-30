@@ -70,8 +70,8 @@ describe('Ohio charter council expansion', () => {
       registry,
       after.map((r) => ({ identity: r.identity, base: 'oh-fresh' })),
     );
-    expect(before).toHaveLength(25);
-    expect(after).toHaveLength(15);
+    expect(before).toHaveLength(21);
+    expect(after).toHaveLength(11);
     expect(assigned.registry).toEqual(registry);
     expect(assigned.assigned.size).toBe(after.length);
     expect(

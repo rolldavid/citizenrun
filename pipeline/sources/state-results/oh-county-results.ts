@@ -911,6 +911,9 @@ export function parseOhCountyPdfLines(
       continue;
     }
     if (
+      /^(?:(?:number of precincts|precincts reporting)\b|(?:over|under) ?votes?\s*$)/iu.test(
+        line,
+      ) ||
       SKIP_REPORT_LINE_RE.test(line) ||
       COLUMN_HEADER_RE.test(line) ||
       DATE_BANNER_RE.test(line) ||

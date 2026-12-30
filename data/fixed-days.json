@@ -4,27 +4,19 @@
   "entries": [
     {
       "finder": "line",
-      "day": "2026-12-31",
-      "target": "pipeline/sources/pay/ky-dlg.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Kentucky DLG 2026 statutory salary period end date."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "pipeline/sources/pay/ky-dlg.ts",
-      "state": "US",
-      "status": "review",
-      "notes": "Kentucky statutory new-officer handover date for DLG salary step assignment."
-    },
-    {
-      "finder": "line",
       "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/az-precinct-committeemen.ts",
       "state": "AZ",
       "status": "review",
       "notes": "Static readOn metadata date on no_terms_found marker for Arizona precinct committeemen."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "CA",
+      "target": "pipeline/sources/state-local-rosters/ca-civera-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for California Civera party committee readers."
     },
     {
       "finder": "line",
@@ -45,10 +37,58 @@
     {
       "finder": "line",
       "day": "2026-12-27",
+      "state": "IA",
+      "target": "pipeline/sources/state-results/ia.ts",
+      "status": "expected",
+      "notes": "Verified live discovery date for Iowa historical Clarity election archives."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-lvt.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas LVT party committee readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-results-batch24.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas county party results readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "KS",
+      "target": "pipeline/sources/state-local-rosters/ks-party-rosters.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Kansas party roster readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
       "state": "MA",
       "status": "review",
       "notes": "Static readOn metadata date on no_terms_found marker for Massachusetts ward committees."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "MO",
+      "target": "pipeline/sources/state-local-rosters/mo-st-charles-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for St. Charles County party committee readers."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "state": "MT",
+      "target": "pipeline/sources/state-local-rosters/mt-silver-bow-party.ts",
+      "status": "expected",
+      "notes": "Verified no-terms-found review date for Silver Bow County party committee reader."
     },
     {
       "finder": "line",
@@ -69,10 +109,34 @@
     {
       "finder": "line",
       "day": "2026-12-27",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-spring-notices.ts",
+      "status": "expected",
+      "notes": "Recorded terms-of-use check date metadata for Wisconsin spring notices reader."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
       "state": "WI",
       "status": "review",
       "notes": "Wisconsin WCMEA county coroner reader baseline start date."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-28",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 incumbent notification of noncandidacy deadline (Wis. Stat. 8.10(2)(a))."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "packages/rules/src/states/ma/municipal.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Citation validFrom date when Burlington and Needham 2027 annual town election schedules were verified."
     },
     {
       "finder": "line",
@@ -81,46 +145,6 @@
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2026-12-31",
-      "target": "pay.payWindowLines:https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -344,7 +368,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "law",
-      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code \u00a7 6.0301."
+      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code § 6.0301."
     },
     {
       "finder": "line",
@@ -403,6 +427,46 @@
       "notes": "Statutory effective or election calendar date in state rules."
     },
     {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2026-12-31",
+      "target": "pay.payWindowLines:https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
       "finder": "line",
       "day": "2026-12-31",
       "target": "pipeline/pay/appropriations.ts",
@@ -448,7 +512,7 @@
       "target": "pipeline/sources/state-local-rosters/midatlantic-local-directories.ts",
       "state": "US",
       "status": "law",
-      "notes": "Virginia county and town term-end cutoff (Va. Code \u00a7 24.2-200) for Northampton County directory."
+      "notes": "Virginia county and town term-end cutoff (Va. Code § 24.2-200) for Northampton County directory."
     },
     {
       "finder": "line",
@@ -461,10 +525,26 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "state": "US",
+      "target": "pipeline/stages/local/arkansas.ts",
+      "status": "law",
+      "notes": "Arkansas municipal officer outgoing term end on December 31, 2026 (Ark. Code 14-42-103)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/stages/local/oh-courts.ts",
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/local/oh-courts.ts (2026-12-31)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "state": "US",
+      "target": "pipeline/stages/s09-local.ts",
+      "status": "law",
+      "notes": "Year-end boundary after which certified November 2026 election winners supersede outgoing calendar-year terms."
     },
     {
       "finder": "line",
@@ -560,7 +640,7 @@
       "target": "pipeline/sources/state-local-rosters/az-precinct-officers.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. \u00a7\u00a7 22-102, 22-111)."
+      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. §§ 22-102, 22-111)."
     },
     {
       "finder": "line",
@@ -568,7 +648,7 @@
       "target": "pipeline/sources/state-local-rosters/az-unopposed-boards.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. \u00a7 15-424)."
+      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. § 15-424)."
     },
     {
       "finder": "line",
@@ -872,7 +952,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
     },
     {
       "finder": "line",
@@ -880,7 +960,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
     },
     {
       "finder": "line",
@@ -1628,6 +1708,30 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-01",
+      "state": "US",
+      "target": "pipeline/stages/expand/local-cycle-next-votes.ts",
+      "status": "expected",
+      "notes": "Statutory spring 2027 window lower bound (2027-01-01 through 2027-06-30) for non-spring local cycle guards."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "state": "US",
+      "target": "pipeline/stages/local/arkansas.ts",
+      "status": "law",
+      "notes": "Arkansas municipal and county officer new term start on January 1, 2027 (Ark. Const. art. 19, sec. 5)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-02",
+      "target": "dc-oanc",
+      "state": "DC",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-02 (DC); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-02",
       "target": "pipeline/sources/state-local-rosters/dc-anc.ts",
       "state": "DC",
@@ -1669,34 +1773,18 @@
     {
       "finder": "line",
       "day": "2027-01-02",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "DC Council Council Period 27 regular session start date (D.C. Code 1-204.01)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
       "target": "pipeline/sources/de-municipal-notices.ts",
       "state": "US",
       "status": "law",
       "notes": "Delaware Town of Little Creek municipal election date January 2, 2027."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-02",
-      "target": "dc-oanc",
-      "state": "DC",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-02 (DC); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-03",
-      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-03",
-      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -1755,6 +1843,22 @@
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/sd.ts (2027-01-03)."
     },
     {
+      "finder": "function",
+      "day": "2027-01-03",
+      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-03",
+      "target": "pay.payWindowLines:https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
       "finder": "line",
       "day": "2027-01-03",
       "target": "pipeline/pay/appropriations.ts",
@@ -1781,66 +1885,26 @@
     {
       "finder": "line",
       "day": "2027-01-03",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
+      "status": "law",
+      "notes": "Wisconsin county sheriff outgoing term end on Sunday before first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
       "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
       "state": "WI",
       "status": "law",
       "notes": "Wisconsin county coroner 2023-2026 term end prior to first Monday in January 2027 under Wis. Stat. 59.20(2)(b)."
     },
     {
-      "finder": "function",
+      "finder": "reader",
       "day": "2027-01-04",
-      "target": "sd.inSouthDakotaManualPeriod:RegisterOfDeeds",
-      "state": "SD",
+      "target": "ca-boe-assessors",
+      "state": "CA",
       "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "sd.inSouthDakotaManualPeriod:Sheriff",
-      "state": "SD",
-      "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "pay.payWindowLines:https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "pay.payWindowLines:https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-003.html",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "function",
-      "day": "2027-01-04",
-      "target": "wi.inWisconsinCircuitPeriod",
-      "state": "WI",
-      "status": "review",
-      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+      "notes": "Directory reader stops on 2027-01-04 (CA); reviewed in fixed-days audit."
     },
     {
       "finder": "line",
@@ -1851,12 +1915,44 @@
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ca-county.ts (2027-01-04)."
     },
     {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-ag-attorneys",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-eec-executives",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-04",
+      "target": "ky-election-clerks",
+      "state": "KY",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
+    },
+    {
       "finder": "line",
       "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/ky-courts.ts",
       "state": "KY",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/sources/state-local-rosters/ky-courts.ts (2027-01-04)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "packages/rules/src/states/ma/municipal.ts",
+      "state": "MA",
+      "status": "law",
+      "notes": "Confirmed nomination paper opening date for Burlington and Needham 2027 annual town elections."
     },
     {
       "finder": "line",
@@ -1909,10 +2005,66 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/sd.ts",
+      "state": "SD",
+      "status": "review",
+      "notes": "South Dakota county commissioner 2022/2026 term end (day before first Tuesday of January 2027, SDCL 7-8-1); certified 2026 winners supersede the December 2025 Blue Book."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "sd.inSouthDakotaManualPeriod:RegisterOfDeeds",
+      "state": "SD",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "sd.inSouthDakotaManualPeriod:Sheriff",
+      "state": "SD",
+      "status": "review",
+      "notes": "Date-window predicate transitions on 2027-01-04; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "packages/rules/src/states/va.ts",
       "state": "US",
       "status": "law",
       "notes": "Virginia statutory 2027 candidate filing opening date (first business day of January)."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-04",
+      "target": "pay.payWindowLines:https://www.leg.state.nv.us/NRS/NRS-003.html",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -1949,6 +2101,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Montana 70th Legislature regular session start on first Monday in January 2027 (Mont. Const. art. V, sec. 6)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/county-local-directories.ts",
       "state": "US",
       "status": "law",
@@ -1981,6 +2141,14 @@
     {
       "finder": "line",
       "day": "2027-01-04",
+      "state": "WI",
+      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
+      "status": "law",
+      "notes": "Wisconsin county sheriff new term start on first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
       "target": "pipeline/sources/state-local-rosters/wi-wcmea-coroners.ts",
       "state": "WI",
       "status": "law",
@@ -1997,38 +2165,6 @@
     {
       "finder": "reader",
       "day": "2027-01-04",
-      "target": "ca-boe-assessors",
-      "state": "CA",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (CA); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
-      "target": "ky-ag-attorneys",
-      "state": "KY",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
-      "target": "ky-eec-executives",
-      "state": "KY",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
-      "target": "ky-election-clerks",
-      "state": "KY",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-04 (KY); reviewed in fixed-days audit."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-04",
       "target": "wi-courts-circuit-clerks",
       "state": "WI",
       "status": "review",
@@ -2036,9 +2172,9 @@
     },
     {
       "finder": "function",
-      "day": "2027-01-05",
-      "target": "pay.payWindowLines:https://legislature.maine.gov/statutes/2/title2sec1.pdf",
-      "state": "US",
+      "day": "2027-01-04",
+      "target": "wi.inWisconsinCircuitPeriod",
+      "state": "WI",
       "status": "review",
       "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
@@ -2115,6 +2251,14 @@
       "notes": "Nevada ethics acknowledgment seasonal watch window starting January 5, 2027."
     },
     {
+      "finder": "function",
+      "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://legislature.maine.gov/statutes/2/title2sec1.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+    },
+    {
       "finder": "line",
       "day": "2027-01-05",
       "target": "pipeline/pay/appropriations.ts",
@@ -2149,6 +2293,14 @@
     {
       "finder": "line",
       "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Kentucky General Assembly 2027 regular session start on first Tuesday after first Monday in January (Ky. Const. sec. 36)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
       "target": "pipeline/sources/de-municipal-notices.ts",
       "state": "US",
       "status": "law",
@@ -2161,6 +2313,30 @@
       "state": "US",
       "status": "law",
       "notes": "Day after Minnesota municipal handover when unconfirmed pre-handover directories hold."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 nomination paper filing deadline on first Tuesday in January (Wis. Stat. 8.10(2)(a))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/stages/derive/ri-movers.ts",
+      "status": "law",
+      "notes": "Rhode Island General Assembly and municipal new term watch date on first Tuesday in January 2027 (R.I. Const. art. IV, sec. 1)."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-06",
+      "target": "ct-sots-registrars",
+      "state": "CT",
+      "status": "review",
+      "notes": "Directory reader stops on 2027-01-06 (CT); reviewed in fixed-days audit."
     },
     {
       "finder": "line",
@@ -2213,18 +2389,18 @@
     {
       "finder": "line",
       "day": "2027-01-06",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Connecticut General Assembly 2027 regular session start on Wednesday after first Monday in January (Conn. Const. art. III, sec. 2)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
       "target": "pipeline/stages/local/roster-retention.ts",
       "state": "US",
       "status": "law",
       "notes": "Default statutory January turnover round start date for county list seat guard."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-06",
-      "target": "ct-sots-registrars",
-      "state": "CT",
-      "status": "review",
-      "notes": "Directory reader stops on 2027-01-06 (CT); reviewed in fixed-days audit."
     },
     {
       "finder": "line",
@@ -2241,6 +2417,14 @@
       "state": "US",
       "status": "expected",
       "notes": "Expected end of empty candidate list grace period."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-08",
+      "state": "US",
+      "target": "pipeline/sources/statutory-notices.ts",
+      "status": "law",
+      "notes": "Wisconsin spring 2027 extended 72-hour filing deadline when an incumbent files noncandidacy (Wis. Stat. 8.10(2)(a))."
     },
     {
       "finder": "line",
@@ -2341,6 +2525,14 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "state": "US",
+      "target": "pipeline/records/session-calendar.ts",
+      "status": "law",
+      "notes": "Arkansas, Arizona, Georgia, Idaho, Kansas, and Washington 2027 regular legislative sessions convene on the second Monday of January."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/co-term-limits.ts",
       "state": "US",
       "status": "expected",
@@ -2371,12 +2563,20 @@
       "notes": "Expected end of unexpired term."
     },
     {
-      "finder": "function",
+      "finder": "reader",
       "day": "2027-01-12",
-      "target": "pay.payWindowLines:https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
+      "target": "co-courts",
+      "state": "CO",
+      "status": "law",
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-12",
+      "target": "co-denver-county-court",
+      "state": "CO",
+      "status": "law",
+      "notes": "Denver County Court judicial terms begin on the second Tuesday of January; reader holds for that single swear-in transition day."
     },
     {
       "finder": "line",
@@ -2393,6 +2593,14 @@
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-12",
+      "target": "pay.payWindowLines:https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -2421,6 +2629,22 @@
     {
       "finder": "line",
       "day": "2027-01-12",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Alabama 2027 organizational legislative session opening day (January 12, 2027)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/sources/sd-rosters.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Orange County ESD 2 post-election oath hold for the November 3, 2026 commissioner seats taking office January 12, 2027."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
       "target": "pipeline/stages/local/co-courts.ts",
       "state": "US",
       "status": "review",
@@ -2433,22 +2657,6 @@
       "state": "US",
       "status": "review",
       "notes": "Reviewed hardcoded date in pipeline/stages/local/co-denver-courts.ts (2027-01-12)."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-12",
-      "target": "co-courts",
-      "state": "CO",
-      "status": "law",
-      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, \u00a7 7); reader holds for that single swear-in transition day."
-    },
-    {
-      "finder": "reader",
-      "day": "2027-01-12",
-      "target": "co-denver-county-court",
-      "state": "CO",
-      "status": "law",
-      "notes": "Denver County Court judicial terms begin on the second Tuesday of January; reader holds for that single swear-in transition day."
     },
     {
       "finder": "line",
@@ -2483,6 +2691,14 @@
       "notes": "Published official swearing-in or qualifying calendar date."
     },
     {
+      "finder": "line",
+      "day": "2027-01-15",
+      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Turnover day the reader uses for New Jersey nonpartisan towns that voted in November 2026; review after the day."
+    },
+    {
       "finder": "function",
       "day": "2027-01-15",
       "target": "pay.payWindowLines:https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/",
@@ -2513,14 +2729,6 @@
       "state": "US",
       "status": "review",
       "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-15",
-      "target": "pipeline/sources/state-local-rosters/nj-dca-fds.ts",
-      "state": "NJ",
-      "status": "review",
-      "notes": "Turnover day the reader uses for New Jersey nonpartisan towns that voted in November 2026; review after the day."
     },
     {
       "finder": "line",
@@ -2571,14 +2779,6 @@
       "notes": "Statutory effective or election calendar date in state rules."
     },
     {
-      "finder": "function",
-      "day": "2027-01-19",
-      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf",
-      "state": "US",
-      "status": "review",
-      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
-    },
-    {
       "finder": "line",
       "day": "2027-01-19",
       "target": "packages/rules/src/states/in/holidays.ts",
@@ -2593,6 +2793,14 @@
       "state": "MO",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-19",
+      "target": "pay.payWindowLines:https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf",
+      "state": "US",
+      "status": "review",
+      "notes": "Scheduled pay source review date; verify publisher for updated salary schedule."
     },
     {
       "finder": "line",
@@ -2988,14 +3196,6 @@
     },
     {
       "finder": "line",
-      "day": "2027-01-12",
-      "target": "pipeline/sources/sd-rosters.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Orange County ESD 2 post-election oath hold for the November 3, 2026 commissioner seats taking office January 12, 2027."
-    },
-    {
-      "finder": "line",
       "day": "2029-01-01",
       "target": "pipeline/stages/local/iowa-townships.ts",
       "state": "IA",
@@ -3004,203 +3204,19 @@
     },
     {
       "finder": "line",
-      "day": "2026-12-27",
-      "state": "CA",
-      "target": "pipeline/sources/state-local-rosters/ca-civera-party.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for California Civera party committee readers."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "IA",
-      "target": "pipeline/sources/state-results/ia.ts",
-      "status": "expected",
-      "notes": "Verified live discovery date for Iowa historical Clarity election archives."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "KS",
-      "target": "pipeline/sources/state-local-rosters/ks-party-lvt.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for Kansas LVT party committee readers."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "KS",
-      "target": "pipeline/sources/state-local-rosters/ks-party-results-batch24.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for Kansas county party results readers."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "KS",
-      "target": "pipeline/sources/state-local-rosters/ks-party-rosters.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for Kansas party roster readers."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "MO",
-      "target": "pipeline/sources/state-local-rosters/mo-st-charles-party.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for St. Charles County party committee readers."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "MT",
-      "target": "pipeline/sources/state-local-rosters/mt-silver-bow-party.ts",
-      "status": "expected",
-      "notes": "Verified no-terms-found review date for Silver Bow County party committee reader."
-    },
-    {
-      "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
       "state": "US",
-      "target": "pipeline/stages/s09-local.ts",
-      "status": "law",
-      "notes": "Year-end boundary after which certified November 2026 election winners supersede outgoing calendar-year terms."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "state": "US",
-      "target": "pipeline/stages/expand/local-cycle-next-votes.ts",
-      "status": "expected",
-      "notes": "Statutory spring 2027 window lower bound (2027-01-01 through 2027-06-30) for non-spring local cycle guards."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-03",
-      "state": "WI",
-      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
-      "status": "law",
-      "notes": "Wisconsin county sheriff outgoing term end on Sunday before first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "state": "WI",
-      "target": "pipeline/sources/state-local-rosters/wi-doj-sheriffs.ts",
-      "status": "law",
-      "notes": "Wisconsin county sheriff new term start on first Monday in January 2027 (Wis. Const. art. VI, sec. 4)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-05",
-      "state": "US",
-      "target": "pipeline/stages/derive/ri-movers.ts",
-      "status": "law",
-      "notes": "Rhode Island General Assembly and municipal new term watch date on first Tuesday in January 2027 (R.I. Const. art. IV, sec. 1)."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-27",
-      "state": "WI",
-      "target": "pipeline/sources/state-local-rosters/wi-spring-notices.ts",
-      "status": "expected",
-      "notes": "Recorded terms-of-use check date metadata for Wisconsin spring notices reader."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-28",
-      "state": "US",
-      "target": "pipeline/sources/statutory-notices.ts",
-      "status": "law",
-      "notes": "Wisconsin spring 2027 incumbent notification of noncandidacy deadline (Wis. Stat. 8.10(2)(a))."
-    },
-    {
-      "finder": "line",
-      "day": "2026-12-31",
-      "state": "US",
-      "target": "pipeline/stages/local/arkansas.ts",
-      "status": "law",
-      "notes": "Arkansas municipal officer outgoing term end on December 31, 2026 (Ark. Code 14-42-103)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-01",
-      "state": "US",
-      "target": "pipeline/stages/local/arkansas.ts",
-      "status": "law",
-      "notes": "Arkansas municipal and county officer new term start on January 1, 2027 (Ark. Const. art. 19, sec. 5)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-02",
-      "state": "US",
-      "target": "pipeline/records/session-calendar.ts",
-      "status": "law",
-      "notes": "DC Council Council Period 27 regular session start date (D.C. Code 1-204.01)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "target": "pipeline/sources/state-local-rosters/sd.ts",
-      "state": "SD",
       "status": "review",
-      "notes": "South Dakota county commissioner 2022/2026 term end (day before first Tuesday of January 2027, SDCL 7-8-1); certified 2026 winners supersede the December 2025 Blue Book."
+      "notes": "Kentucky DLG 2026 statutory salary period end date."
     },
     {
       "finder": "line",
       "day": "2027-01-04",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
       "state": "US",
-      "target": "pipeline/records/session-calendar.ts",
-      "status": "law",
-      "notes": "Montana 70th Legislature regular session start on first Monday in January 2027 (Mont. Const. art. V, sec. 6)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-05",
-      "state": "US",
-      "target": "pipeline/records/session-calendar.ts",
-      "status": "law",
-      "notes": "Kentucky General Assembly 2027 regular session start on first Tuesday after first Monday in January (Ky. Const. sec. 36)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-05",
-      "state": "US",
-      "target": "pipeline/sources/statutory-notices.ts",
-      "status": "law",
-      "notes": "Wisconsin spring 2027 nomination paper filing deadline on first Tuesday in January (Wis. Stat. 8.10(2)(a))."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-06",
-      "state": "US",
-      "target": "pipeline/records/session-calendar.ts",
-      "status": "law",
-      "notes": "Connecticut General Assembly 2027 regular session start on Wednesday after first Monday in January (Conn. Const. art. III, sec. 2)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-08",
-      "state": "US",
-      "target": "pipeline/sources/statutory-notices.ts",
-      "status": "law",
-      "notes": "Wisconsin spring 2027 extended 72-hour filing deadline when an incumbent files noncandidacy (Wis. Stat. 8.10(2)(a))."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-11",
-      "state": "US",
-      "target": "pipeline/records/session-calendar.ts",
-      "status": "law",
-      "notes": "Arkansas, Arizona, Georgia, Idaho, Kansas, and Washington 2027 regular legislative sessions convene on the second Monday of January."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-12",
-      "target": "pipeline/records/session-calendar.ts",
-      "state": "US",
-      "status": "law",
-      "notes": "Alabama 2027 organizational legislative session opening day (January 12, 2027)."
+      "status": "review",
+      "notes": "Kentucky statutory new-officer handover date for DLG salary step assignment."
     },
     {
       "finder": "line",
@@ -3208,7 +3224,7 @@
       "target": "pipeline/sources/state-local-rosters/ct-town-committees.ts",
       "state": "CT",
       "status": "review",
-      "notes": "Connecticut 2026-2028 town committee statutory term start (Conn. Gen. Stat. \u00a7\u00a7 9-392, 9-425)."
+      "notes": "Connecticut 2026-2028 town committee statutory term start (Conn. Gen. Stat. §§ 9-392, 9-425)."
     },
     {
       "finder": "line",

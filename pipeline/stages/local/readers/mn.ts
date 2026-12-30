@@ -71,6 +71,14 @@ import {
   evaluateEaglesNestOfficerTransition,
   evaluateMnCityDec31Handover,
 } from '../../../sources/state-local-rosters/mn-iron-range-guards.ts';
+import {
+  MN_TOWN_RESULTS,
+  readMnTownResults,
+} from '../../../sources/state-local-rosters/mn-town-results.ts';
+import {
+  MN_RICE_TOWN_CANDIDATES_KEY,
+  readMnRiceTownCandidatesDirectory,
+} from '../../../sources/state-local-rosters/mn-rice-town-candidates.ts';
 import { countsOf } from '../../../sources/state-local-rosters/types.ts';
 import type { DirectoryRead } from '../../../sources/state-local-rosters/types.ts';
 
@@ -192,6 +200,8 @@ export const READERS: readonly DirectoryReader[] = [
     MN_ST_LOUIS_TOWNSHIPS.key,
     async (ctx) => applyMnIronRangeReadGuards(await readMnStLouisTownships(ctx), ctx.today),
   ],
+  [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
+  [MN_RICE_TOWN_CANDIDATES_KEY, (ctx) => readMnRiceTownCandidatesDirectory(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

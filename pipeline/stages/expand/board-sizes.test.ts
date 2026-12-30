@@ -178,17 +178,37 @@ describe('verified board sizes', () => {
       );
       expect(entry?.seats, unitKey).toBe(expectedSeats);
     }
-    // Single-election-only cities (e.g. Berkley, Ferndale, Royal Oak) must not be guessed by doubling.
-    for (const singleBallotKey of ['census:166758', 'census:204665', 'census:166767']) {
-      expect(
-        file.sizes.some(
-          (r) =>
-            r.state === 'MI' &&
-            r.unit_key === singleBallotKey &&
-            r.office_type_id === 'city-council',
-        ),
-        singleBallotKey,
-      ).toBe(false);
+    // Berkley, Ferndale, and Royal Oak are verified from the full sitting Oakland County directory
+    // roster (il-mi-wi-sc-county-book-sizes.yaml), never guessed by doubling a single ballot.
+    for (const [unitKey, expectedSeats] of [
+      ['census:166758', 6], // Berkley
+      ['census:204665', 4], // Ferndale
+      ['census:166767', 6], // Royal Oak
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MI' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+      expect(file.sources[entry?.source ?? -1]?.url, unitKey).toContain(
+        '2026-oakland-county-directory',
+      );
+    }
+    // County handbook board sizes from data/board-size-rules/il-mi-wi-sc-county-book-sizes.yaml.
+    for (const [state, unitKey, officeTypeId, expectedSeats] of [
+      ['IL', 'census:102676', 'city-council', 6], // Mason town
+      ['MI', 'census:128508', 'township-board', 4], // Addison township
+      ['MI', 'census:128546', 'township-board', 4], // Owosso township
+      ['MI', 'census:201924', 'city-council', 7], // Owosso city
+      ['WI', 'census:209884', 'township-board', 5], // Jefferson town
+      ['WI', 'census:177269', 'city-council', 4], // Lac La Belle village
+      ['WI', 'census:177158', 'city-council', 5], // Fort Atkinson city
+      ['WI', 'census:202816', 'city-council', 8], // Jefferson city
+      ['WI', 'census:115093', 'city-council', 6], // Durand city
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === state && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      );
+      expect(entry?.seats, `${state}|${unitKey}`).toBe(expectedSeats);
     }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
@@ -4232,12 +4252,13 @@ describe('verified board sizes', () => {
           // ignore malformed URLs
         }
       }
-      for (const host of hosts) {
-        if (src.state === undefined) continue;
-        const lower = host.toLowerCase();
-        const set = hostStates.get(lower) ?? new Set<string>();
-        set.add(src.state);
-        hostStates.set(lower, set);
+      if (src.state !== undefined) {
+        for (const host of hosts) {
+          const lower = host.toLowerCase();
+          const set = hostStates.get(lower) ?? new Set<string>();
+          set.add(src.state);
+          hostStates.set(lower, set);
+        }
       }
     }
     const singleStateHostMap = new Map<string, string>();

@@ -592,7 +592,7 @@ government_types:
       - key: 'treasurer-first-second-class'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?:Boone|Buchanan|Callaway|Camden|Cape Girardeau|Cass|Christian|Cole|Franklin|Greene|Jasper|Lincoln|Newton|Platte|St\. Francois|Taney) County$'
+          name_pattern: '^(?:Boone|Buchanan|Callaway|Camden|Cape Girardeau|Cass|Christian|Cole|Franklin|Greene|Jasper|Johnson|Lafayette|Lincoln|Newton|Pettis|Platte|Saline|St\. Francois|Taney) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -657,7 +657,7 @@ government_types:
       - key: 'treasurer-third-fourth-class-1'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?:Adair|Andrew|Atchison|Audrain|Barry|Benton|Bollinger|Butler|Carter|Cedar|Clark|Clinton|Cooper|Crawford|Dade|Dallas|Dent|Douglas|Gasconade|Hickory|Holt|Howard|Howell|Iron|Johnson|Knox) County$'
+          name_pattern: '^(?:Adair|Andrew|Atchison|Audrain|Barry|Benton|Bollinger|Butler|Carter|Cedar|Clark|Clinton|Cooper|Crawford|Dade|Dallas|Dent|Douglas|Gasconade|Hickory|Holt|Howard|Howell|Iron|Knox) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -722,7 +722,7 @@ government_types:
       - key: 'treasurer-third-fourth-class-2'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?:Laclede|Lafayette|Lawrence|Lewis|Macon|Madison|Maries|Marion|McDonald|Miller|Mississippi|Moniteau|Monroe|Montgomery|Morgan|New Madrid|Oregon|Osage|Ozark|Pemiscot|Perry|Pettis|Phelps|Pike) County$'
+          name_pattern: '^(?:Laclede|Lawrence|Lewis|Macon|Madison|Maries|Marion|McDonald|Miller|Mississippi|Moniteau|Monroe|Montgomery|Morgan|New Madrid|Oregon|Osage|Ozark|Pemiscot|Perry|Phelps|Pike) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -787,7 +787,7 @@ government_types:
       - key: 'treasurer-third-fourth-class-3'
         office_type: 'county-treasurer'
         applies_to:
-          name_pattern: '^(?:Polk|Pulaski|Ralls|Randolph|Ray|Reynolds|Ripley|Saline|Schuyler|Scotland|Scott|Shannon|Shelby|St\. Clair|Ste\. Genevieve|Stone|Warren|Washington|Wayne|Webster|Worth|Wright) County$'
+          name_pattern: '^(?:Polk|Pulaski|Ralls|Randolph|Ray|Reynolds|Ripley|Schuyler|Scotland|Scott|Shannon|Shelby|St\. Clair|Ste\. Genevieve|Stone|Warren|Washington|Wayne|Webster|Worth|Wright) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'

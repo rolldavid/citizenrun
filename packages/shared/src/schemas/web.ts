@@ -4,6 +4,7 @@ import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './c
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
 import { ExploreItemPageSchema, LandingOpenSchema } from './explore.ts';
 import { PostViewSchema } from './posts.ts';
+import { IssueSchema } from './reference.ts';
 import { UserProfileSchema } from './user-profile.ts';
 
 /** The liveness answer of `GET /healthz` (E-WEB-01). */
@@ -119,6 +120,8 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
     params: z.object({}).strict(),
     mode: z.literal('initial'),
     data: ExploreItemPageSchema,
+    /** The topics as E-REF-01 answers them. */
+    issues: z.array(IssueSchema),
   }),
 ]);
 

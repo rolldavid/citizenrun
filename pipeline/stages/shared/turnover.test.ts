@@ -192,10 +192,8 @@ describe('turnover freshness and undated-page hold', () => {
     ).toEqual({ status: 'expired', reason: 'review_date_passed' });
   });
 
-  it('scopes statutory holdover to Indiana local/county offices and excludes MI/NJ townships and IN legislators', () => {
+  it('scopes statutory holdover to Indiana local/county offices and excludes IN/MI/NJ townships and IN legislators', () => {
     for (const officeType of [
-      'township-officer',
-      'township-board',
       'city-council',
       'city-officer',
       'school-board',
@@ -206,6 +204,19 @@ describe('turnover freshness and undated-page hold', () => {
       const policy = statutoryHoldoverPolicy('IN', officeType);
       expect(policy.mode).toBe('hold_until_successor');
     }
+
+    // Indiana township offices require county commissioner determination under IC 3-13-10-6.5
+    // rather than auto-carrying 2022 holders without 2027 minutes or county confirmation.
+    expect(IN_STATUTORY_HOLDOVER_OFFICE_TYPES.has('township-officer')).toBe(false);
+    expect(IN_STATUTORY_HOLDOVER_OFFICE_TYPES.has('township-board')).toBe(false);
+    expect(statutoryHoldoverPolicy('IN', 'township-officer')).toEqual({
+      mode: 'no_holdover',
+      citation: 'IC 3-13-10-6.5',
+    });
+    expect(statutoryHoldoverPolicy('IN', 'township-board')).toEqual({
+      mode: 'no_holdover',
+      citation: 'IC 3-13-10-6.5',
+    });
 
     // Ind. Const. art. 15, § 3 explicitly excludes General Assembly members; federal/party offices also excluded.
     expect(statutoryHoldoverPolicy('IN', 'state-house')).toEqual({ mode: 'default' });
@@ -232,12 +243,13 @@ describe('turnover freshness and undated-page hold', () => {
     });
   });
 
-  it('applies Indiana statutory holdover only when certified results confirm no successor, never when unloaded, and never for MI/NJ townships', () => {
+  it('applies Indiana statutory holdover only when certified results confirm no successor, never when unloaded, and never auto-carries IN/MI/NJ townships', () => {
+    const inCouncil = statutoryHoldoverPolicy('IN', 'county-commission');
     const inTownship = statutoryHoldoverPolicy('IN', 'township-officer');
     const miTownship = statutoryHoldoverPolicy('MI', 'township-officer');
     const njTownship = statutoryHoldoverPolicy('NJ', 'township-board');
 
-    // Indiana township officer with certified 2026 file showing no winner stays held on Jan 2 and past 90 days.
+    // Indiana county commission with certified 2026 file showing no winner stays held on Jan 2 and past 90 days.
     for (const today of ['2027-01-02', '2027-04-15']) {
       expect(
         evaluateTurnoverFreshness({
@@ -246,13 +258,13 @@ describe('turnover freshness and undated-page hold', () => {
           evidenceDate: '2026-12-31',
           hasBaselineComparison: true,
           hasCertifiedWinner: false,
-          holdoverPolicy: inTownship,
+          holdoverPolicy: inCouncil,
           noSuccessorCertified: true,
         }),
       ).toEqual({
         status: 'hold_statutory',
         reason: 'statutory_holdover_no_successor',
-        citation: 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-4-2',
+        citation: 'Ind. Const. art. 15, § 3; IC 36-2-3-3',
       });
     }
 
@@ -264,7 +276,7 @@ describe('turnover freshness and undated-page hold', () => {
         evidenceDate: '2026-12-31',
         hasBaselineComparison: true,
         hasCertifiedWinner: false,
-        holdoverPolicy: inTownship,
+        holdoverPolicy: inCouncil,
         noSuccessorCertified: false,
       }),
     ).toEqual({ status: 'expired', reason: 'hold_window_elapsed' });
@@ -277,13 +289,13 @@ describe('turnover freshness and undated-page hold', () => {
         evidenceDate: '2026-12-31',
         hasBaselineComparison: true,
         hasCertifiedWinner: true,
-        holdoverPolicy: inTownship,
+        holdoverPolicy: inCouncil,
         noSuccessorCertified: false,
       }),
     ).toEqual({ status: 'superseded_by_winner', reason: 'stale_unchanged_page' });
 
-    // Michigan and New Jersey townships expire immediately on Jan 2 with no holdover stay.
-    for (const policy of [miTownship, njTownship]) {
+    // Indiana (IC 3-13-10-6.5), Michigan, and New Jersey townships expire on Jan 2 without 2027 confirmation.
+    for (const policy of [inTownship, miTownship, njTownship]) {
       expect(
         evaluateTurnoverFreshness({
           today: '2027-01-02',
@@ -296,6 +308,19 @@ describe('turnover freshness and undated-page hold', () => {
         }),
       ).toEqual({ status: 'expired', reason: 'statutory_no_holdover' });
     }
+
+    // With 2027 county confirmation (evidenceDate >= 2027-01-01), an Indiana township holder IS shown.
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-01-15',
+        termStartedOn: '2027-01-01',
+        evidenceDate: '2027-01-05',
+        hasBaselineComparison: false,
+        hasCertifiedWinner: false,
+        holdoverPolicy: inTownship,
+        noSuccessorCertified: true,
+      }),
+    ).toEqual({ status: 'current', reason: 'post_turnover_evidence' });
   });
 
   it('expires pre-vacancy roster claims on or after a verified mid-term recall vacancy date', () => {

@@ -15,7 +15,7 @@ import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
-/** Arkansas county and township office types requiring a strict majority (>50%) in a November general election or advancing to a December runoff (Ark. Code § 7-5-106). */
+/** Arkansas county, township, and school board office types requiring a strict majority (>50%) in a November general election or advancing to a December runoff (Ark. Code § 7-5-106, § 6-14-121). */
 export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-executive',
   'sheriff',
@@ -25,6 +25,7 @@ export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-commission',
   'county-row-other',
   'township-officer',
+  'school-board',
 ]);
 
 /** Arkansas municipal office types subject to the strict majority (>50%) or 40%-with-20-point-lead rule in a November general election (Ark. Code § 7-5-106). */

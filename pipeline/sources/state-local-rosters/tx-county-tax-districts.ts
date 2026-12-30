@@ -651,7 +651,7 @@ export const TX_MONTGOMERY_TAX_DISTRICTS: DirectorySource = {
   url: TX_MONTGOMERY_TAX_INDEX_URL,
   hosts: ['www.mctotx.org'],
   form: 'pdf',
-  cadence: 'monthly',
+  cadence: 'weekly',
   terms: {
     decision: 'allow',
     url: TX_MONTGOMERY_TAX_INDEX_URL,
@@ -661,14 +661,205 @@ export const TX_MONTGOMERY_TAX_DISTRICTS: DirectorySource = {
   },
   fields: ['officeTitle', 'bodyName', 'holder'],
   notes:
-    'Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts. Discards all contact/email/phone/address fields.',
+    'Discovers Governing Body Information PDF forms dynamically each week from the Montgomery County Tax Office index page (including 2025/2026 folders), keeps the newest form per taxing body by timestamp, holds inactive state-register districts, reads AcroForm Taxing Unit Name and Member NameRow1..Row5 fields via unpdf, and discards all email, phone, and address fields.',
 };
 
 export type MontgomeryOpenDistrictFile = {
-  readonly tceqDistrictNumber: string;
+  readonly tceqDistrictNumber?: string | null;
   readonly name: string;
   readonly url: string;
+  readonly asOf?: string | null;
 };
+
+export type MontgomeryDiscoveredForm = {
+  readonly districtKey: string;
+  readonly name: string;
+  readonly url: string;
+  readonly timestamp: string | null;
+  readonly asOf: string | null;
+  readonly folderYear: number;
+};
+
+/**
+ * Districts listed as Inactive in the Texas state water register whose Montgomery County forms
+ * may list temporary first boards: hold rather than publish until active in the register.
+ */
+export const TX_MONTGOMERY_INACTIVE_DISTRICTS: ReadonlySet<string> = new Set([
+  'montgomery county mud 188',
+  'montgomery county mud 190',
+  'firefly mud 3',
+]);
+
+const MONTGOMERY_NON_SPECIAL_DISTRICT_RE =
+  /\b(?:city\s+of|town\s+of|village\s+of|isd\b|school\s+district|montgomery\s+county\s*$|lone\s+star\s+college|college\s+district|hospital\s+district|esd\b|emergency\s+services?\s+district|management\s+district|improvement\s+management)\b/iu;
+
+const MONTGOMERY_SPECIAL_DISTRICT_RE =
+  /\b(?:mud|wcid|fwsd|pud|sud|ud|dd|drainage\s+district|municipal\s+utility|utility\s+district|water\s+control|fresh\s+water|levee\s+improvement|river\s+authority|groundwater)\b/iu;
+
+/** Normalizes a Montgomery County taxing-unit filename or AcroForm `Taxing Unit Name` to a canonical display name. */
+export function normalizeTxMontgomeryDistrictName(raw: string): string {
+  let cleaned = words(raw)
+    .replace(/\.pdf(?:[?#].*)?$/iu, '')
+    .replace(/[_]+/gu, ' ')
+    .replace(/^\d{2,5}\s*[-–—]\s*/u, '')
+    .replace(/\s*[-–—]?\s*(?:20\d{2}\s+)?governing\s+body\s+information.*$/iu, '')
+    .replace(/\s*[-–—]\s*20\d{2}\s*$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  cleaned = cleaned
+    .replace(/\bNo\.?\s*#?\s*(\d+[A-Za-z]?)\b/gu, '$1')
+    .replace(/#\s*(\d+[A-Za-z]?)\b/gu, '$1')
+    .replace(/^EMC\s+MUD\b/iu, 'East Montgomery County MUD')
+    .replace(/^East\s+Mont(?:gomery)?(?:\s+Co\.?)?\s+MUD\b/iu, 'East Montgomery County MUD')
+    .replace(/^MC\s+MUD\b/iu, 'Montgomery County MUD')
+    .replace(/^Mont(?:gomery)?(?:\s+Co\.?)?\s+MUD\b/iu, 'Montgomery County MUD')
+    .replace(/^MC\s+WCID\b/iu, 'Montgomery County WCID')
+    .replace(/^Mont(?:gomery)?(?:\s+Co\.?)?\s+WCID\b/iu, 'Montgomery County WCID')
+    .replace(/^MC\s+FWSD\b/iu, 'Montgomery County FWSD')
+    .replace(/^Mont(?:gomery)?(?:\s+Co\.?)?\s+FWSD\b/iu, 'Montgomery County FWSD')
+    .replace(/^MC\s+UD\b/iu, 'Montgomery County UD')
+    .replace(/^Mont(?:gomery)?(?:\s+Co\.?)?\s+UD\b/iu, 'Montgomery County UD')
+    .replace(/^MC\s+DD\s*(\d+[A-Za-z]?)\b/iu, 'Montgomery County Drainage District $1')
+    .replace(
+      /^Mont(?:gomery)?(?:\s+Co\.?)?\s+DD\s*(\d+[A-Za-z]?)\b/iu,
+      'Montgomery County Drainage District $1',
+    )
+    .replace(/^Drainage\s+District\s+(\d+[A-Za-z]?)\b/iu, 'Montgomery County Drainage District $1')
+    .replace(/\bMunicipal\s+Utility\s+District\b/iu, 'MUD')
+    .replace(/\bWater\s+Control\s+(?:and|&)\s+Improvement\s+District\b/iu, 'WCID')
+    .replace(/\bFresh\s+Water\s+Supply\s+District\b/iu, 'FWSD')
+    .replace(/\bPublic\s+Utility\s+District\b/iu, 'PUD')
+    .replace(/\bUtility\s+District\b/iu, 'UD')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  return cleaned;
+}
+
+/** Canonical deduplication and lookup key for a Montgomery County special district. */
+export function normalizeTxMontgomeryDistrictKey(raw: string): string {
+  return normalizeTxMontgomeryDistrictName(raw)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function parseMontgomeryTimestamp(url: string): {
+  readonly timestamp: string | null;
+  readonly asOf: string | null;
+} {
+  try {
+    const parsed = new URL(url);
+    const t = parsed.searchParams.get('t')?.trim() ?? '';
+    if (/^\d{8,}$/u.test(t)) {
+      const candidateDay = `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`;
+      const asOf = IsoDateSchema.safeParse(candidateDay).success ? candidateDay : null;
+      return { timestamp: t, asOf };
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return { timestamp: null, asOf: null };
+}
+
+/**
+ * Discovers all Governing Body Information PDF links on `https://www.mctotx.org/tax_rate_history/index.php`
+ * across all year folders (including `2025` forms loaded in 2026 such as Audubon MUD 4), keeps the
+ * newest form per taxing body by timestamp/year, and separates inactive state-register districts.
+ */
+export function discoverTxMontgomeryFormLinks(
+  html: string,
+  opts: {
+    readonly baseUrl?: string;
+    readonly inactiveDistricts?: ReadonlySet<string>;
+  } = {},
+): {
+  readonly active: readonly MontgomeryDiscoveredForm[];
+  readonly heldInactive: readonly MontgomeryDiscoveredForm[];
+} {
+  const baseUrl = opts.baseUrl ?? TX_MONTGOMERY_TAX_INDEX_URL;
+  const inactiveDistricts = opts.inactiveDistricts ?? TX_MONTGOMERY_INACTIVE_DISTRICTS;
+  const $ = load(html);
+  const newestByKey = new Map<string, MontgomeryDiscoveredForm>();
+
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '') return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+
+    let decodedPath: string;
+    try {
+      decodedPath = decodeURIComponent(new URL(resolved).pathname);
+    } catch {
+      decodedPath = resolved;
+    }
+    if (!/\.pdf$/iu.test(decodedPath)) return;
+    if (!/governing\s+body\s+information/iu.test(decodedPath)) return;
+
+    const fileBase = decodedPath.split('/').pop() ?? '';
+    const nameFromFile = normalizeTxMontgomeryDistrictName(fileBase);
+    const linkText = words($(el).text());
+    const name = nameFromFile !== '' ? nameFromFile : normalizeTxMontgomeryDistrictName(linkText);
+    if (name === '' || looksPersonal(name)) return;
+    if (MONTGOMERY_NON_SPECIAL_DISTRICT_RE.test(name)) return;
+    if (!MONTGOMERY_SPECIAL_DISTRICT_RE.test(name)) return;
+
+    const districtKey = normalizeTxMontgomeryDistrictKey(name);
+    if (districtKey === '') return;
+
+    const { timestamp, asOf } = parseMontgomeryTimestamp(resolved);
+    const folderMatch = /\/(20\d{2})\//u.exec(decodedPath);
+    const folderYear = folderMatch?.[1] !== undefined ? Number(folderMatch[1]) : 0;
+
+    const candidate: MontgomeryDiscoveredForm = {
+      districtKey,
+      name,
+      url: resolved,
+      timestamp,
+      asOf,
+      folderYear,
+    };
+
+    const existing = newestByKey.get(districtKey);
+    if (existing === undefined) {
+      newestByKey.set(districtKey, candidate);
+      return;
+    }
+
+    const candTs = candidate.timestamp ?? '';
+    const prevTs = existing.timestamp ?? '';
+    const isNewer =
+      candTs !== prevTs
+        ? candTs > prevTs
+        : candidate.folderYear !== existing.folderYear
+          ? candidate.folderYear > existing.folderYear
+          : byteOrder(candidate.url, existing.url) > 0;
+    if (isNewer) {
+      newestByKey.set(districtKey, candidate);
+    }
+  });
+
+  const active: MontgomeryDiscoveredForm[] = [];
+  const heldInactive: MontgomeryDiscoveredForm[] = [];
+  const all = [...newestByKey.values()].sort(
+    (a, b) => byteOrder(a.name, b.name) || byteOrder(a.url, b.url),
+  );
+  for (const form of all) {
+    if (inactiveDistricts.has(form.districtKey)) {
+      heldInactive.push(form);
+    } else {
+      active.push(form);
+    }
+  }
+  return { active, heldInactive };
+}
 
 /** Open Montgomery County water districts from the 2026 Governing Body Information form list. */
 export const TX_MONTGOMERY_OPEN_DISTRICTS: readonly MontgomeryOpenDistrictFile[] = Object.freeze([
@@ -860,33 +1051,74 @@ export const TX_MONTGOMERY_OPEN_DISTRICTS: readonly MontgomeryOpenDistrictFile[]
 ]);
 
 const FORM_NAME_FIELD_RE = /member|name/iu;
-const FORM_EXCLUDE_FIELD_RE = /title|mail|phone|address|unit|contact|fax|zip|city|state|office/iu;
+const FORM_EXCLUDE_FIELD_RE =
+  /title|mail|email|phone|tel|cell|mobile|address|unit|contact|fax|zip|city|state|office|web|url/iu;
+const FORM_TAXING_UNIT_FIELD_RE = /^taxing\s*unit\s*name$/iu;
 
 /**
  * Parses AcroForm field name/value pairs extracted from a Montgomery County Governing Body
- * Information PDF (e.g. `Member NameRow1`..`Member NameRow5`) into PII-free `DirectoryRow` rows.
+ * Information PDF (`Taxing Unit Name`, `Member NameRow1`..`Member NameRow5`) into PII-free
+ * `DirectoryRow` rows. Strictly strips/ignores all email, phone, fax, and address fields,
+ * gracefully returns empty rows on empty-field forms (such as Audubon MUD 2), and holds
+ * inactive state-register districts.
  */
 export function parseTxMontgomeryPdfFormFields(
   fields: Readonly<Record<string, string>>,
   opts: {
-    readonly districtName: string;
-    readonly tceqDistrictNumber: string;
+    readonly districtName?: string;
+    readonly tceqDistrictNumber?: string | null;
     readonly sourceUrl: string;
     readonly readOn: string;
+    readonly asOf?: string | null;
+    readonly inactiveDistricts?: ReadonlySet<string>;
   },
 ): {
   readonly rows: readonly DirectoryRow[];
   readonly droppedContact: number;
   readonly unread: readonly string[];
+  readonly emptyForm: boolean;
+  readonly heldInactive: boolean;
 } {
   if (!IsoDateSchema.safeParse(opts.readOn).success) {
-    return { rows: [], droppedContact: 0, unread: [] };
+    return { rows: [], droppedContact: 0, unread: [], emptyForm: false, heldInactive: false };
   }
+
+  const keys = Object.keys(fields).sort(byteOrder);
+  if (keys.length === 0) {
+    return { rows: [], droppedContact: 0, unread: [], emptyForm: true, heldInactive: false };
+  }
+
+  const unitFieldKey = keys.find((k) => FORM_TAXING_UNIT_FIELD_RE.test(words(k)));
+  const rawUnitFromForm = unitFieldKey !== undefined ? words(fields[unitFieldKey] ?? '') : '';
+  const formUnitName =
+    rawUnitFromForm !== '' && !looksPersonal(rawUnitFromForm)
+      ? normalizeTxMontgomeryDistrictName(rawUnitFromForm)
+      : '';
+  const districtName =
+    opts.districtName !== undefined && opts.districtName.trim() !== ''
+      ? normalizeTxMontgomeryDistrictName(opts.districtName)
+      : formUnitName;
+
+  if (districtName === '') {
+    return { rows: [], droppedContact: 0, unread: [], emptyForm: true, heldInactive: false };
+  }
+
+  const inactiveDistricts = opts.inactiveDistricts ?? TX_MONTGOMERY_INACTIVE_DISTRICTS;
+  const districtKey = normalizeTxMontgomeryDistrictKey(districtName);
+  const formKey = formUnitName !== '' ? normalizeTxMontgomeryDistrictKey(formUnitName) : '';
+  if (inactiveDistricts.has(districtKey) || (formKey !== '' && inactiveDistricts.has(formKey))) {
+    return { rows: [], droppedContact: 0, unread: [], emptyForm: false, heldInactive: true };
+  }
+
+  const effectiveAsOf =
+    opts.asOf !== undefined && opts.asOf !== null && IsoDateSchema.safeParse(opts.asOf).success
+      ? opts.asOf
+      : opts.readOn;
+
   const rawRows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
 
-  const keys = Object.keys(fields).sort(byteOrder);
   for (const fieldName of keys) {
     if (!FORM_NAME_FIELD_RE.test(fieldName) || FORM_EXCLUDE_FIELD_RE.test(fieldName)) continue;
     const rawValue = words((fields[fieldName] ?? '').replace(CONTACT_STRIP_RE, ' '));
@@ -900,37 +1132,48 @@ export function parseTxMontgomeryPdfFormFields(
       holder.last === null ||
       hasUnsafeComma(rawValue, holder)
     ) {
-      unread.push(`${opts.districtName} | ${rawValue}`);
+      unread.push(`${districtName} | ${rawValue}`);
       continue;
     }
     const dedup = holder.full.toLowerCase();
     if (seen.has(dedup)) continue;
     seen.add(dedup);
 
+    const quotePrefix =
+      opts.tceqDistrictNumber !== undefined &&
+      opts.tceqDistrictNumber !== null &&
+      opts.tceqDistrictNumber !== ''
+        ? `${districtName} (TCEQ ${opts.tceqDistrictNumber})`
+        : districtName;
+
     rawRows.push(
       directoryRow({
         directory: TX_MONTGOMERY_TAX_DISTRICTS.key,
         unit: {
           state: 'TX',
-          name: opts.districtName,
+          name: districtName,
           kind: 'special_district',
           county: 'Montgomery County',
         },
         officeTitle: 'Board of Directors',
-        bodyName: `${opts.districtName} Board of Directors`,
+        bodyName: `${districtName} Board of Directors`,
         holder,
         sourceUrl: opts.sourceUrl,
-        quote: words(
-          `${opts.districtName} (TCEQ ${opts.tceqDistrictNumber}) | ${fieldName} | ${holder.full}`,
-        ),
+        quote: words(`${quotePrefix} | ${fieldName} | ${holder.full}`),
         readOn: opts.readOn,
-        asOf: opts.readOn,
+        asOf: effectiveAsOf,
       }),
     );
   }
 
   const clean = cleanRows(rawRows);
-  return { rows: clean.rows, droppedContact: clean.droppedContact, unread: withoutContact(unread) };
+  return {
+    rows: clean.rows,
+    droppedContact: clean.droppedContact,
+    unread: withoutContact(unread),
+    emptyForm: false,
+    heldInactive: false,
+  };
 }
 
 /** Extracts non-empty AcroForm field values from a PDF buffer using `unpdf` annotations. */
@@ -959,9 +1202,38 @@ export async function extractPdfAcroFormFields(bytes: Uint8Array): Promise<Recor
 
 export async function readTxMontgomeryTaxDistricts(
   ctx: Pick<RunContext, 'fetcher' | 'today'>,
-  targets: readonly MontgomeryOpenDistrictFile[] = TX_MONTGOMERY_OPEN_DISTRICTS,
+  targets?: readonly MontgomeryOpenDistrictFile[],
+  opts?: {
+    readonly inactiveDistricts?: ReadonlySet<string>;
+    readonly extractFields?: (bytes: Uint8Array) => Promise<Record<string, string>>;
+  },
 ): Promise<DirectoryRead> {
   const directory = TX_MONTGOMERY_TAX_DISTRICTS.key;
+  const inactiveDistricts = opts?.inactiveDistricts ?? TX_MONTGOMERY_INACTIVE_DISTRICTS;
+  const extractFields = opts?.extractFields ?? extractPdfAcroFormFields;
+
+  let resolvedTargets: readonly MontgomeryOpenDistrictFile[];
+  if (targets !== undefined) {
+    resolvedTargets = targets;
+  } else {
+    const indexRes = await streamBytes(ctx, TX_MONTGOMERY_TAX_INDEX_URL);
+    if (indexRes.kind !== 'ok') {
+      return { ...indexRes.read, directory };
+    }
+    const discovered = discoverTxMontgomeryFormLinks(Buffer.from(indexRes.bytes).toString('utf8'), {
+      baseUrl: indexRes.finalUrl,
+      inactiveDistricts,
+    });
+    if (discovered.active.length === 0) {
+      return { kind: 'format', directory, url: indexRes.finalUrl };
+    }
+    resolvedTargets = discovered.active.map((form) => ({
+      name: form.name,
+      url: form.url,
+      asOf: form.asOf,
+    }));
+  }
+
   const allRows: DirectoryRow[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
@@ -969,7 +1241,10 @@ export async function readTxMontgomeryTaxDistricts(
   let documents = 0;
   let droppedContact = 0;
 
-  for (const target of targets) {
+  for (const target of resolvedTargets) {
+    if (inactiveDistricts.has(normalizeTxMontgomeryDistrictKey(target.name))) {
+      continue;
+    }
     const pdfRes = await streamBytes(ctx, target.url);
     if (pdfRes.kind !== 'ok') {
       if (pdfRes.read.kind === 'refused') refused.push(pdfRes.read.url);
@@ -977,13 +1252,15 @@ export async function readTxMontgomeryTaxDistricts(
       continue;
     }
     try {
-      const fields = await extractPdfAcroFormFields(pdfRes.bytes);
+      const fields = await extractFields(pdfRes.bytes);
       documents += 1;
       const parsed = parseTxMontgomeryPdfFormFields(fields, {
         districtName: target.name,
-        tceqDistrictNumber: target.tceqDistrictNumber,
+        tceqDistrictNumber: target.tceqDistrictNumber ?? null,
         sourceUrl: pdfRes.finalUrl,
         readOn: ctx.today,
+        asOf: target.asOf ?? parseMontgomeryTimestamp(pdfRes.finalUrl).asOf,
+        inactiveDistricts,
       });
       allRows.push(...parsed.rows);
       droppedContact += parsed.droppedContact;

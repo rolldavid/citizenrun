@@ -775,7 +775,7 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'city-officer',
     test: rx(
-      String.raw`(?:(?<city1>(?!clerk\b)[a-z0-9 .'-]+?) )?(?:(?<placeKind>city|village) )?(?<role>clerk[- ]treasurer|auditor|treasurer|clerk|fiscal officer|director of law|law director|city attorney|solicitor|director of finance|finance director)(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
+      String.raw`(?:(?<city1>(?!clerk\b)[a-z0-9 .'-]+?) )?(?:(?<placeKind>city|village) )?(?<role>clerk[- /]treasurer|auditor|treasurer|clerk|fiscal officer|director of finance(?: and public record)?|finance director|director of law|law director|city attorney|solicitor)(?: (?:of |for )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const rawCity1 = m.groups?.['city1'] ?? '';
@@ -808,11 +808,12 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
           ? ['auditor']
           : role === 'treasurer'
             ? ['treasurer']
-            : role === 'director of finance' || role === 'finance director'
+            : role === 'finance director' || role.startsWith('director of finance')
               ? ['director of finance', 'finance director', 'auditor', 'treasurer']
               : role === 'clerk' ||
                   role === 'clerk-treasurer' ||
                   role === 'clerk treasurer' ||
+                  role === 'clerk/treasurer' ||
                   role === 'fiscal officer'
                 ? ['clerk', 'treasurer']
                 : ['director of law'];

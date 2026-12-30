@@ -54,11 +54,12 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|constitution|green|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|lib|d|r|l|g|np)\))+$/u;
 const SPECIAL_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
+  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy|4[- ]?year term|full term|\(4[- ]?year term\)|\(full term\)|\(vote for [^)]+\)|vote for (?:not more than )?(?:\d+|one|two|three)))+$/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/^(?:for |office of (?:the )?)/u, '')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
@@ -357,10 +358,14 @@ export const WI_RESULTS_CONTEST_RULES: readonly WiResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>clerk of (?:the )?(?:circuit )?courts?|register of deeds|district attorney|executive|comptroller|sheriff|coroner|clerk|treasurer|surveyor)(?: (?<county2>[a-z .]+?) county)?`,
+      String.raw`(?:county of (?<countyOf>[a-z .]+?) |(?<county>[a-z .]+?) )?(?:county )?(?<role>clerk of (?:the )?(?:circuit )?courts?|register of deeds|district attorney|executive|comptroller|sheriff|coroner|clerk|treasurer|surveyor)(?: (?:of |for )?(?:county of )?(?<county2>[a-z .]+?)(?: county)?)?`,
     ),
     resolve: (m, row, parse) => {
-      const county = wiCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);
+      const county = wiCounty(
+        m.groups?.['countyOf'] || m.groups?.['county'] || m.groups?.['county2'] || '',
+        row,
+        parse,
+      );
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (county === null || role === undefined) return null;
       const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;

@@ -165,12 +165,14 @@ export type VerifiedBoardSizeRow = Omit<VerifiedBoardSizeRowInput, 'source'> & {
   readonly source: number;
 };
 
-export type VerifiedBoardSizesFileInput = {
-  readonly schema_version: 1;
-  readonly sources: readonly z.infer<typeof VerifiedBoardSourceSchema>[];
-  readonly sizes: readonly VerifiedBoardSizeRowInput[];
-  readonly removals: readonly z.infer<typeof VerifiedBoardRemovalRowSchema>[];
-};
+export type VerifiedBoardSizesFileInput =
+  | {
+      readonly schema_version: 1;
+      readonly sources: readonly z.infer<typeof VerifiedBoardSourceSchema>[];
+      readonly sizes: readonly VerifiedBoardSizeRowInput[];
+      readonly removals: readonly z.infer<typeof VerifiedBoardRemovalRowSchema>[];
+    }
+  | VerifiedBoardSizesFile;
 
 export type VerifiedBoardSizesFile = {
   readonly schema_version: 1;

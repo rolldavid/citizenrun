@@ -11,9 +11,25 @@ import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { currentLoads } from './load-status.ts';
 import type { LoadStatusReason, LoadStatusResult } from './load-status.ts';
+import type { ExpectedDirectoryLossEntry } from '../lib/data-files.ts';
 
 /** Stage 9b output file holding one funnel row per registered directory of the state. */
 export const DIRECTORY_FUNNEL_FILE = 'directory_funnel';
+
+/** Minimum unexpected lost people on a single list to qualify for a nightly work-order alarm. */
+export const DIRECTORY_WORK_ORDER_MIN_LOST = 25;
+
+/** Minimum unexpected lost people when at least 1/3 of a list's names are lost. */
+export const DIRECTORY_WORK_ORDER_MIN_SHARE_LOST = 10;
+
+/** Consecutive nights a list must qualify before a work order is triggered. */
+export const DIRECTORY_WORK_ORDER_CONSECUTIVE_NIGHTS = 2;
+
+/** Days a cached copy of a non-answering directory stays live before expiry. */
+export const SILENT_DIRECTORY_EXPIRY_DAYS = 21;
+
+/** Days-remaining threshold for flagging a silent directory approaching 21-day expiry. */
+export const SILENT_DIRECTORY_WARNING_DAYS = 7;
 
 /** Default threshold for warning on unexpected per-state officeholder drops. */
 export const STATE_HOLDER_DROP_MIN_PERCENT = 1;
@@ -1202,3 +1218,251 @@ export async function previousStateHolderCounts(
 }
 
 type BundleManifestSchemaType = z.infer<typeof BundleManifestSchema>['files'][number];
+
+// ---------------------------------------------------------------------------------------------
+// Nightly per-list directory funnel, expected-loss filtering, 2-night work-order alarm,
+// silent-host reporting, and 1-seat conflicting-name diagnostics (strictly zero PII).
+
+export type NightlyDirectoryReasonTitleLoss = {
+  readonly reason: string;
+  readonly title: string;
+  readonly count: number;
+};
+
+/** One structured nightly summary line per directory list emitted after judicial placement steps. */
+export type NightlyDirectoryLine = {
+  readonly directory: string;
+  readonly state: string;
+  readonly names: number;
+  readonly placed: number;
+  readonly held: number;
+  readonly waiting_for_first_day: number;
+  readonly losses_by_reason_title: readonly NightlyDirectoryReasonTitleLoss[];
+  readonly expected_lost: number;
+  readonly unexpected_lost: number;
+  readonly qualifies_for_alarm: boolean;
+};
+
+/** Non-answering directory list keeping a prior cached copy with expiry tracking. */
+export type SilentDirectoryHost = {
+  readonly directory: string;
+  readonly state: string;
+  readonly host: string;
+  readonly last_read_on: string;
+  readonly cached_rows: number;
+  readonly age_days: number;
+  readonly days_until_expiry: number;
+  readonly expiring_soon: boolean;
+};
+
+/** Single-seat office held because two lists report conflicting holders, showing both first days. */
+export type SingleSeatConflictSummary = {
+  readonly office_key: string;
+  readonly state: string;
+  readonly source_lists: readonly string[];
+  readonly first_days: readonly (string | null)[];
+  readonly held_count: number;
+};
+
+/** Work order triggered only after 2 consecutive nights of qualifying unexpected directory losses. */
+export type DirectoryLossWorkOrder = {
+  readonly directory: string;
+  readonly state: string;
+  readonly consecutive_nights: number;
+  readonly names: number;
+  readonly unexpected_lost: number;
+  readonly top_losses: readonly NightlyDirectoryReasonTitleLoss[];
+};
+
+/**
+ * Returns true when a `(directory, title, reason)` loss matches an entry in
+ * `data/expected-directory-losses.yaml` (case-insensitive, supporting `*` wildcards).
+ */
+export function isExpectedDirectoryLoss(
+  directory: string,
+  title: string,
+  reason: string,
+  expectedLosses: readonly ExpectedDirectoryLossEntry[],
+): boolean {
+  const dirLow = directory.trim().toLowerCase();
+  const titleLow = title.trim().toLowerCase();
+  const reasonLow = reason.trim().toLowerCase();
+  return expectedLosses.some((entry) => {
+    if (entry.list.trim().toLowerCase() !== dirLow) return false;
+    const entryReason = entry.reason.trim().toLowerCase();
+    if (entryReason !== '*' && entryReason !== reasonLow) return false;
+    const entryTitle = entry.title.trim().toLowerCase();
+    return entryTitle === '*' || entryTitle === titleLow;
+  });
+}
+
+/**
+ * Returns true when a directory list qualifies on a single night for a loss alarm:
+ * `unexpected_lost >= 25`, OR `unexpected_lost >= 10` when that is at least 1/3 of `names`.
+ */
+export function qualifiesForDirectoryLossAlarm(
+  line: Pick<NightlyDirectoryLine, 'names' | 'unexpected_lost'>,
+): boolean {
+  if (line.unexpected_lost >= DIRECTORY_WORK_ORDER_MIN_LOST) return true;
+  return (
+    line.unexpected_lost >= DIRECTORY_WORK_ORDER_MIN_SHARE_LOST &&
+    line.names > 0 &&
+    line.unexpected_lost * 3 >= line.names
+  );
+}
+
+export type NightlyDirectoryListInput = {
+  readonly directory: string;
+  readonly state: string;
+  /** Total named holder rows read for this list (including rows without a matched unit). */
+  readonly names: number;
+  /** Total people placed from this list after local AND judicial steps. */
+  readonly placed: number;
+  /** People held (over-seat, conflict, or turnover hold). */
+  readonly held: number;
+  /** People waiting for their first day in office. */
+  readonly waiting_for_first_day: number;
+  /** Losses grouped by `(reason, title)`, including rows without a matched unit. */
+  readonly losses_by_reason_title: readonly NightlyDirectoryReasonTitleLoss[];
+};
+
+/**
+ * Builds deterministic nightly per-list summary lines after judicial placement steps, separating
+ * reviewed expected losses (`data/expected-directory-losses.yaml`) from unexpected losses.
+ */
+export function buildNightlyDirectoryLines(
+  inputs: readonly NightlyDirectoryListInput[],
+  expectedLosses: readonly ExpectedDirectoryLossEntry[],
+): readonly NightlyDirectoryLine[] {
+  return [...inputs]
+    .sort((a, b) => byteOrder(a.state, b.state) || byteOrder(a.directory, b.directory))
+    .map((item) => {
+      let expectedLost = 0;
+      let unexpectedLost = 0;
+      const sortedLosses = [...item.losses_by_reason_title]
+        .filter((loss) => loss.count > 0)
+        .sort(
+          (a, b) =>
+            b.count - a.count || byteOrder(a.reason, b.reason) || byteOrder(a.title, b.title),
+        );
+
+      for (const loss of sortedLosses) {
+        if (isExpectedDirectoryLoss(item.directory, loss.title, loss.reason, expectedLosses)) {
+          expectedLost += loss.count;
+        } else {
+          unexpectedLost += loss.count;
+        }
+      }
+
+      const qualifies = qualifiesForDirectoryLossAlarm({
+        names: item.names,
+        unexpected_lost: unexpectedLost,
+      });
+
+      return {
+        directory: item.directory,
+        state: item.state,
+        names: item.names,
+        placed: item.placed,
+        held: item.held,
+        waiting_for_first_day: item.waiting_for_first_day,
+        losses_by_reason_title: sortedLosses,
+        expected_lost: expectedLost,
+        unexpected_lost: unexpectedLost,
+        qualifies_for_alarm: qualifies,
+      };
+    });
+}
+
+/**
+ * Evaluates tonight's nightly directory lines against the prior night's qualifying list keys
+ * (or prior consecutive-night counts) and creates work orders ONLY for lists qualifying
+ * 2 consecutive nights in a row.
+ */
+export function evaluateTwoNightDirectoryWorkOrders(
+  tonight: readonly NightlyDirectoryLine[],
+  priorQualifying: ReadonlySet<string> | ReadonlyMap<string, number>,
+): {
+  readonly qualifyingTonight: readonly NightlyDirectoryLine[];
+  readonly nextStreakByDirectory: ReadonlyMap<string, number>;
+  readonly workOrders: readonly DirectoryLossWorkOrder[];
+} {
+  const qualifyingTonight: NightlyDirectoryLine[] = [];
+  const nextStreakByDirectory = new Map<string, number>();
+  const workOrders: DirectoryLossWorkOrder[] = [];
+
+  for (const line of tonight) {
+    if (!line.qualifies_for_alarm) continue;
+    qualifyingTonight.push(line);
+    const priorCount: number =
+      'get' in priorQualifying
+        ? (priorQualifying.get(line.directory) ?? 0)
+        : priorQualifying.has(line.directory)
+          ? 1
+          : 0;
+    const streak = priorCount + 1;
+    nextStreakByDirectory.set(line.directory, streak);
+    if (streak >= DIRECTORY_WORK_ORDER_CONSECUTIVE_NIGHTS) {
+      workOrders.push({
+        directory: line.directory,
+        state: line.state,
+        consecutive_nights: streak,
+        names: line.names,
+        unexpected_lost: line.unexpected_lost,
+        top_losses: line.losses_by_reason_title.slice(0, 5),
+      });
+    }
+  }
+
+  workOrders.sort(
+    (a, b) =>
+      b.unexpected_lost - a.unexpected_lost ||
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.directory, b.directory),
+  );
+
+  return { qualifyingTonight, nextStreakByDirectory, workOrders };
+}
+
+/**
+ * Computes expiry metadata for non-answering directory lists keeping a prior cached copy
+ * (`last_read_on` vs `today`, 21-day expiry window).
+ */
+export function buildSilentDirectoryHost(input: {
+  readonly directory: string;
+  readonly state: string;
+  readonly host: string;
+  readonly lastReadOn: string;
+  readonly cachedRows: number;
+  readonly today: string;
+  readonly keepDays?: number;
+  readonly warnDays?: number;
+}): SilentDirectoryHost {
+  const keepDays = input.keepDays ?? SILENT_DIRECTORY_EXPIRY_DAYS;
+  const warnDays = input.warnDays ?? SILENT_DIRECTORY_WARNING_DAYS;
+  const rawAge = (Date.parse(input.today) - Date.parse(input.lastReadOn.slice(0, 10))) / 86_400_000;
+  const ageDays = Number.isFinite(rawAge) ? Math.max(0, Math.floor(rawAge)) : 0;
+  const daysUntilExpiry = Math.max(0, keepDays - ageDays);
+  return {
+    directory: input.directory,
+    state: input.state,
+    host: input.host,
+    last_read_on: input.lastReadOn.slice(0, 10),
+    cached_rows: input.cachedRows,
+    age_days: ageDays,
+    days_until_expiry: daysUntilExpiry,
+    expiring_soon: daysUntilExpiry <= warnDays,
+  };
+}
+
+/** Formats one structured, zero-PII nightly log line for a directory list. */
+export function formatNightlyDirectoryLine(line: NightlyDirectoryLine): string {
+  const lossSummary =
+    line.losses_by_reason_title.length === 0
+      ? 'none'
+      : line.losses_by_reason_title
+          .slice(0, 6)
+          .map((l) => `${l.reason}:${l.title}=${String(l.count)}`)
+          .join(';');
+  return `directory_funnel list=${line.directory} state=${line.state} names=${String(line.names)} placed=${String(line.placed)} held=${String(line.held)} waiting_for_first_day=${String(line.waiting_for_first_day)} unexpected_lost=${String(line.unexpected_lost)} expected_lost=${String(line.expected_lost)} losses=[${lossSummary}]`;
+}

@@ -523,9 +523,85 @@ special_districts:
       name_patterns:
         - '^(?!.*irrigation).*drainage district'
     offices:
+      # Montgomery County Drainage Districts 6 and 10 are governed by five-director boards under
+      # special law (§ 56.061(a) permits special law to set another size), confirmed by both the
+      # Montgomery County Tax Office Governing Body Information forms and the state register.
+      - key: drainage-district-directors-montgomery-5
+        office_type: water-district-board
+        applies_to:
+          name_pattern: '^montgomery county drainage district (?:6|10)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) A district is governed by a board of three directors unless special law provides otherwise.
+            citation: Tex. Water Code § 56.061(a) (five directors under special law for Montgomery County Drainage Districts 6 and 10, verified by Montgomery County Tax Office forms and Texas Comptroller special district register)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+          quote: (a) A district is governed by a board of three directors unless special law provides otherwise.
+          citation: Tex. Water Code § 56.061(a) (five directors under special law for Montgomery County Drainage Districts 6 and 10, verified by Montgomery County Tax Office forms and Texas Comptroller special district register)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_even
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) The board shall have a tax assessed and collected on district property sufficient to maintain, repair, and preserve district improvements and to pay legal debts, demands, and obligations of the district
+            citation: Tex. Water Code § 56.242(a)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: meets the requirements for a candidate for public elective office of Election Code § 141.001(a)
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: To be eligible to serve as a director, a person must satisfy the requirements of Section 141.001(a), Election Code.
+            citation: Tex. Water Code § 56.062
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
       - key: drainage-district-directors
         office_type: water-district-board
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!montgomery county drainage district (?:6|10)$)'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Director'
         seats:
           arrangement: at_large

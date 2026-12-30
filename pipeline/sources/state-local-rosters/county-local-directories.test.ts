@@ -30,6 +30,7 @@ import {
   normalizePrintedBodyName,
   nthWeekdayOfMonth,
   overlayCertifiedWinners,
+  parseBeaverheadAcclamationMinutes,
   parseCaOimr011Lines,
   parseCaOimr011Pages,
   parseCountyBoardDistricts,
@@ -121,7 +122,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 578 county lists across 33 states with unique keys and 1-line reader export', () => {
+  it('loads all 582 county lists across 33 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -140,7 +141,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(578);
+    expect(allEntries).toHaveLength(582);
     expect(caEntries).toHaveLength(18);
     expect(wiEntries).toHaveLength(61);
     expect(nyEntries).toHaveLength(33);
@@ -158,7 +159,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(txEntries).toHaveLength(11);
     expect(orEntries).toHaveLength(4);
     expect(countyLocalDirectories('GA')).toHaveLength(17);
-    expect(countyLocalDirectories('MT')).toHaveLength(2);
+    expect(countyLocalDirectories('MT')).toHaveLength(6);
     expect(countyLocalDirectories('SC')).toHaveLength(5);
     expect(countyLocalDirectories('VA')).toHaveLength(4);
     expect(countyLocalDirectories('WY')).toHaveLength(13);
@@ -209,8 +210,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(578);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(578);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(582);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(582);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -4063,6 +4064,48 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     ).toBe(true);
   });
 
+  it('parses Beaverhead County acclamation/acclimation minutes and registers dated Montana directories while holding undated pages', () => {
+    const mtEntries = countyLocalDirectories('MT');
+    expect(mtEntries.map((e) => e.directory)).toEqual([
+      'mt-lake-local-directory',
+      'mt-lincoln-local-directory',
+      'mt-dawson-local-directory',
+      'mt-beaverhead-local-directory',
+      'mt-gardiner-resort-directory',
+      'mt-petroleum-winnett-directory',
+    ]);
+    // Undated pages (Daniels County MT, Fruitland City Council ID) must NOT be registered.
+    expect(countyLocalDirectories().some((e) => e.county === 'Daniels')).toBe(false);
+    expect(countyLocalDirectories('ID').some((e) => e.landing_url.includes('fruitland.org'))).toBe(
+      false,
+    );
+
+    const rows = parseBeaverheadAcclamationMinutes(
+      [
+        'BOARD OF COUNTY COMMISSIONERS MINUTES - May 26, 2026',
+        'Motion to seat unopposed special district trustees by acclimation:',
+        'Dillon Rural Fire District: Avery Sample, Blake Holder',
+        'Lima Water and Sewer District: Casey Trustee (406) 555-0199',
+        'Wise River Rural Fire District: Ignored Unmatched',
+        'Public Comment',
+        'Not A Trustee',
+      ],
+      {
+        directory: 'mt-beaverhead-local-directory',
+        sourceUrl:
+          'https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf',
+        readOn: '2026-12-29',
+        asOf: '2026-05-26',
+      },
+    );
+    expect(rows.map((r) => [r.unit.name, r.holder?.full, r.officeTitle])).toEqual([
+      ['Dillon Rural Fire District', 'Avery Sample', 'Trustee'],
+      ['Dillon Rural Fire District', 'Blake Holder', 'Trustee'],
+      ['Lima Water and Sewer District', 'Casey Trustee', 'Trustee'],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
   it('strips trailing dot/dash/colon leaders on office titles so clerks and treasurers never fall through to supervisors', () => {
     expect(classifyOfficeHeading('Clerk . . . . .', 'town', [], 'WI')).toMatchObject({
       kind: 'elected',
@@ -4837,6 +4880,71 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
         anonymousSession: true,
       },
     ]);
+  });
+
+  it('parses Hubbard County MN township officer grids, excludes HUBBARD COUNTY headers, AKELEY CITY lines, appointed assessors, home addresses/phones, and enforces seat caps', () => {
+    const hubbard = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-hubbard-local-directory',
+    );
+    if (!hubbard) throw new Error('missing Hubbard MN entry');
+
+    const lines = [
+      'HUBBARD COUNTY',
+      'As of June 26, 2026',
+      'AKELEY Alice Brooks Brian Carter Carla Diaz',
+      'Township Supervisor A - Chair Township Supervisor B Township Supervisor C',
+      '123 Main St, Akeley MN 56433  218-555-0101',
+      'David Ellis Elena Foster Frank Grant (appointed)',
+      'Township Clerk Township Treasurer Township Assessor',
+      '123 Main St, Akeley MN 56433  218-555-0102',
+      'AKELEY CITY',
+      'Mayor Person Council MemberOne',
+      'Township Supervisor Township Clerk',
+      'HUBBARD Grace Hayes Henry Irwin',
+      'Township Clerk Township Treasurer',
+      '123 Main St, Park Rapids MN 56470  218-555-0103',
+    ];
+
+    const parsed = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines,
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+
+    expect(parsed.diagnostics.guardFailed).toBe(false);
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Akeley', 'Supervisor', 'Alice Brooks'],
+      ['Akeley', 'Supervisor', 'Brian Carter'],
+      ['Akeley', 'Supervisor', 'Carla Diaz'],
+      ['Akeley', 'Clerk', 'David Ellis'],
+      ['Akeley', 'Treasurer', 'Elena Foster'],
+      ['Hubbard', 'Clerk', 'Grace Hayes'],
+      ['Hubbard', 'Treasurer', 'Henry Irwin'],
+    ]);
+
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Frank Grant');
+    expect(serialized).not.toContain('Mayor Person');
+    expect(serialized).not.toContain('123 Main St');
+    expect(serialized).not.toContain('555-0101');
+
+    // Enforce township seat cap: 4 Supervisors on one township must be held (> 3 seats).
+    const overSeatLines = [
+      'ARAGO Alice Brooks Brian Carter Carla Diaz',
+      'Township Supervisor A Township Supervisor B Township Supervisor C',
+      'ARAGO David Ellis',
+      'Township Supervisor D',
+    ];
+    const overSeat = parseCountyLocalDirectory({
+      entry: hubbard,
+      lines: overSeatLines,
+      sourceUrl: hubbard.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+    expect(overSeat.rows).toHaveLength(0);
+    expect(overSeat.diagnostics.overSeatBodies).toHaveLength(1);
+    expect(overSeat.diagnostics.overSeatBodies[0]?.maxSeats).toBe(3);
   });
 
   it('rejects office titles used as person names while accepting real surnames like Clerk or Marshall', () => {

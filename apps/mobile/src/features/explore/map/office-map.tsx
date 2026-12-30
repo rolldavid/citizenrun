@@ -3,14 +3,7 @@
 // which platform it is on: it reads what the surface supports. Camera values and the viewport stay
 // in memory and leave only through the callbacks (MAP-privacy).
 import { OFFICE_ART_IDS, STATE_BOXES } from '@citizenrun/cards';
-import {
-  MAP_WEB_CSS,
-  REGIONS,
-  mapThemeTokens,
-  mapWebCssVariables,
-  mercatorBoundsToLngLat,
-  typeRoles,
-} from '@citizenrun/shared';
+import { REGIONS, mapThemeTokens, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { MapArea, TFunction } from '@citizenrun/shared';
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
@@ -44,7 +37,7 @@ import { playHaptic } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { mapStyle, radius, rule, size as sizes, space, z } from '@/ui/tokens';
+import { mapStyle, radius, rule, space, z } from '@/ui/tokens';
 
 import {
   NO_CONTROLS,
@@ -71,7 +64,6 @@ import {
   viewAround,
 } from './camera';
 import type { RequestDecision, SelectionMove } from './camera';
-import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
 import { ControlBar } from './controls/control-bar';
 import { CountryStates, countryStateName } from './controls/country-states';
@@ -121,7 +113,8 @@ import {
 import type { CountryPicture, MapLayerDeps, MapLevel } from './layers';
 import { mapLevelTokens } from './level-tokens';
 import { useLevelPhrases } from './level-words';
-import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
+import { MapCredit, useMapCreditSize } from './map-credit';
+import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
 import { usePlaceHint } from './place-hint-session';
 import { mapKnowsNextVotes, mapKnowsOpenSeats, matchCountOf, matchLevelsOf } from './match-count';
@@ -180,8 +173,6 @@ const DISTRICTS_SOURCE_LAYER = 'districts';
 const NUMBERS_SOURCE = { sourceId: 'cr-offices', sourceLayer: 'offices' } as const;
 /** The longest a pressed number waits for the camera to say that it is there. */
 const OPENING_MS = motion.duration.cameraFly + motion.duration.sheet;
-/** The credit in the map's corner: the web's chip, one padded line high, or the phone's button. */
-const CREDIT_HEIGHT = map.ownAttribution ? sizes.target : typeRoles.meta.lineHeight + 2 * space.x1;
 /** For a place the map made again has not drawn yet: only its box and its name are known. */
 const NO_FEATURE: MapFeature = {
   layerId: '',
@@ -253,8 +244,12 @@ const CONTROLS_CORNER: ViewStyle = {
   right: mapStyle.controlInset,
   zIndex: z.sticky,
 };
-// MAP-attribution: the credit keeps the corner the library's own control has on the web.
-const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
+// MAP-attribution: the corner of the credit, let through wherever the credit itself is not.
+const CREDIT_CORNER: ViewStyle = {
+  position: 'absolute',
+  right: mapStyle.controlInset,
+  alignItems: 'flex-end',
+};
 // The page's own ground behind the controls that float over the top of a phone's map.
 const TOP_GROUND: ViewStyle = { position: 'absolute', top: 0, left: 0, right: 0 };
 // What the map says about itself in its corner: how to use it, and what it leaves out.
@@ -497,6 +492,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const refitOwed = useRef(
     selection !== null && cameraRequest === null && openedOn !== null && knownPlace?.moved !== true,
   );
+  /** MAP-attribution: the credit folds at the first touch of the map. */
+  const [touched, setTouched] = useState(false);
   /** Whether the person has moved the map since it showed the chosen place. */
   const movedByHand = useRef(knownPlace?.moved === true);
   /** The boxes of the places the map has drawn whole. */
@@ -590,16 +587,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const compact = breakpoint === 'compact';
   // Over a phone's map the controls stand under the level bar; with more room they are a bar of their own.
   const barShown = wide !== null || !compact;
-  const credit = {
-    width:
-      size === null || size.width < ATTRIBUTION_FULL_FROM || map.ownAttribution
-        ? mapStyle.creditShort
-        : mapStyle.creditFull,
-    height: CREDIT_HEIGHT,
-  };
-  const controlsBottom = insets.bottom + mapStyle.controlInset + CREDIT_HEIGHT + space.x2;
+  const credit = useMapCreditSize(
+    size === null ? null : size.width - insets.left - 2 * mapStyle.controlInset,
+  );
+  const controlsBottom = insets.bottom + mapStyle.controlInset + credit.height + space.x2;
   const controlsHeight =
-    barShown && controls.height > 0 ? CREDIT_HEIGHT + space.x2 + controls.height : 0;
+    barShown && controls.height > 0 ? credit.height + space.x2 + controls.height : 0;
   // On a narrow map the legend stands above the credit, and the camera keeps clear of both.
   const lift =
     size === null
@@ -763,14 +756,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       { id: COVER_SOURCE, data: cover },
     ],
     [countryData, snapshot.overlay, cover],
-  );
-  const attributionShort = t('explore:map.attributionShort');
-  const webStyle = useMemo(
-    () => ({
-      css: MAP_WEB_CSS,
-      cssVariables: mapWebCssVariables(theme.color, typeRoles.meta, attributionShort),
-    }),
-    [theme.color, attributionShort],
   );
   const interactive = useMemo(() => interactiveLayerIds(level), [level]);
 
@@ -1991,6 +1976,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             onNearMe={onNearMe}
             onJump={jumpTo}
             onZoom={(step) => {
+              setTouched(true);
               void zoomMap(step);
             }}
           />
@@ -2011,10 +1997,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={interactive}
             attributionPosition="bottom-right"
-            attributionCompact={size.width < ATTRIBUTION_FULL_FROM}
+            attributionCompact={false}
             focusable={true}
-            attributionButton={!map.ownAttribution}
-            webStyle={webStyle}
+            attributionButton={false}
+            webStyle={null}
             renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
@@ -2030,6 +2016,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             }}
             onHover={onHover}
             onMoveStart={onMoveStart}
+            onTouched={() => {
+              setTouched(true);
+            }}
             {...(topAway === undefined ? {} : { onDrag: topAway.onDrag })}
             onCameraIdle={onCameraIdle}
             onSettled={() => {
@@ -2259,11 +2248,20 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           ) : null}
         </View>
       </View>
-      {map.ownAttribution ? (
-        <View style={[CREDIT_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}>
-          <AttributionButton />
+      {loading ? null : (
+        <View
+          style={[
+            CREDIT_CORNER,
+            {
+              left: insets.left + mapStyle.controlInset,
+              bottom: insets.bottom + mapStyle.controlInset,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <MapCredit touched={touched} testID="explore.map-credit" />
         </View>
-      ) : null}
+      )}
       {snapshot.tooltip === null || size === null ? null : (
         <HoverTooltip
           target={snapshot.tooltip.target}

@@ -523,6 +523,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   // Read from the finger, not from the camera, which stands still where the map holds it.
   const dragFrom = useRef<ScreenPoint | null>(null);
   const onTouchStart = (event: GestureResponderEvent): void => {
+    props.onTouched?.();
+    if (props.onDrag === undefined) return;
     const { pageX, pageY, touches } = event.nativeEvent;
     dragFrom.current = touches.length > 1 ? null : { x: pageX, y: pageY };
     if (dragFrom.current !== null) live.current.onDrag?.({ x: 0, y: 0 });
@@ -625,7 +627,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       {...(quiet && focusable ? { accessible: true } : {})}
       style={styles.root}
       onLayout={onLayout}
-      {...(props.onDrag === undefined ? {} : { onTouchStart, onTouchMove })}
+      {...(props.onDrag === undefined && props.onTouched === undefined
+        ? {}
+        : { onTouchStart, onTouchMove })}
     >
       <MapView
         mapStyle={styleUrl}

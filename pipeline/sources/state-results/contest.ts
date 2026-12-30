@@ -117,6 +117,7 @@ import {
   resolveOffice as resolveUt,
   resolveOfficeWithSeat as resolveUtWithSeat,
 } from './contest-maps/ut.ts';
+import { resolveViOffice as resolveVi } from './contest-maps/vi.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import {
   resolveOffice as resolveWi,
@@ -245,6 +246,7 @@ export const CONTEST_MAPS: Readonly<
   TX: resolveTx,
   UT: resolveUt,
   VA: resolveVa,
+  VI: resolveVi,
   VT: resolveVt,
   WA: resolveWa,
   WI: resolveWi,
@@ -1083,6 +1085,31 @@ function officeOf(
           return county === null || inCounty(found.key, county, inventory.units)
             ? { officeSlug: found.officeSlug, seatLabel: found.seatLabel ?? null }
             : null;
+        }
+        // Wisconsin county-scoped canvass and county API sources can also resolve county-level
+        // constitutional officers through the Wisconsin contest map when the matched office is
+        // strictly contained within the reporting county (never statewide or cross-county).
+        if (
+          state === 'WI' &&
+          county !== null &&
+          (source.id === 'wi-county-canvass' || source.id === 'wi-dane-results')
+        ) {
+          const placed = resolveWi(contestRow(state, tally, electionDate, sourceUrl), parse);
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:WI') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                unit.kind === 'county' &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return { officeSlug: office.slug, seatLabel: null };
+              }
+            }
+          }
         }
         if (state === 'NJ' && county !== null && source.id === 'clarity-enr') {
           const map = CONTEST_MAPS['NJ'];

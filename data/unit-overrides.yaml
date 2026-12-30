@@ -23,6 +23,10 @@
 - pid6: '182725'
   exclude: true
   reason: Dissolved South Carolina school district superseded by countywide district consolidation.
+# Dissolved Virginia town: citizens voted to repeal the charter in December 2024.
+- pid6: '187861'
+  exclude: true
+  reason: Dissolved Town of Glen Lyn (Giles County, VA); citizens voted to repeal the town charter in December 2024 per the Virginia Department of Elections Town Council election schedule (revised September 2, 2026, page 3).
 - pid6: '185785'
   fips_state: '23'
   reason: South Freeport Water District is in Maine (FIPS state 23), not South Carolina.
@@ -1701,3 +1705,31 @@
   county_area_name: Park
   source_url: https://drive.google.com/file/d/11wW8zWUeRHkPQJPQSRVdkU-zzBh-EFks/view
   reason: 'Active Wyoming special district (Cody Conservation District, Park County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+
+# Montana county-assignment corrections: four Madison County districts misassigned to McCone County
+# (FIPS 055 -> 057) in the Census Government Units Listing.
+- pid6: '219204'
+  fips_county: '057'
+  county_area_name: Madison
+  source_url: https://madisoncountymt.gov/491/Alder-Water-Sewer
+  reason: Alder (Madison County) Water and Sewer District sits in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219203'
+  fips_county: '057'
+  county_area_name: Madison
+  source_url: https://madisoncountymt.gov/492/Harrison-Water-Sewer
+  reason: Harrison (Madison County) Water and Sewer District sits in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219202'
+  fips_county: '057'
+  county_area_name: Madison
+  reason: Sheridan Cemetery District 3 serves Sheridan in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219205'
+  fips_county: '057'
+  county_area_name: Madison
+  reason: Twin Bridges Park District serves Twin Bridges in Madison County, Montana (FIPS 30057), not McCone County (30055).
+
+# Idaho fire district consolidation: Wood River Fire Protection District merged with Ketchum Fire
+# District into Blaine County Fire District effective October 1, 2026.
+- pid6: '124706'
+  ended_on: 2026-10-01
+  source_url: https://idahonews.com/newsletter-daily/blaine-county-fire-rescue-to-launch-oct-1-2026-after-district-consolidation
+  reason: Wood River Fire Protection District consolidated with Ketchum Fire District into the Blaine County Fire District effective October 1, 2026.

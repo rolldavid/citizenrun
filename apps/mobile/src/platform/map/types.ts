@@ -144,6 +144,11 @@ export type MapSurfaceProps = {
    */
   onMoveStart?: () => void;
   /**
+   * The person's hand is on the map, said as it comes: a finger, a button of the pointer, the wheel, or
+   * a key other than Tab. Never of a move the caller makes.
+   */
+  onTouched?: () => void;
+  /**
    * One finger, or the pointer, drags the map: how far it has gone since the drag began, in points,
    * first with 0 and 0. Said also where the map holds the camera and does not follow. Not of a pinch.
    */

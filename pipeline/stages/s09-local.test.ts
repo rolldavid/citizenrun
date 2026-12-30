@@ -56,6 +56,7 @@ import {
   clientStateKey,
   readClientState,
 } from './local/state.ts';
+import type { DirectoryHolder } from './local/state.ts';
 import {
   HELD_COUNTY_LOCAL_DIRECTORIES,
   countyLocalDirectories,
@@ -141,7 +142,6 @@ import {
   withoutContactData,
 } from './s09-local.ts';
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
-import type { DirectoryHolder } from './local/state.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
 import { DEPS, result } from './derive/zz-derive.fixtures.ts';

@@ -98,6 +98,7 @@ import {
   AZ_PRECINCT_OFFICERS,
   readAzPrecinctOfficers,
 } from '../../../sources/state-local-rosters/az-precinct-officers.ts';
+import { NAVAJO_CHAPTERS_KEY, readNavajoChapters } from '../../../sources/navajo-chapters.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -131,6 +132,7 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_GILA_PRECINCT_COMMITTEEMEN.key, readAzGilaPrecinctCommitteemen],
   [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
   [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
+  [NAVAJO_CHAPTERS_KEY, (ctx) => readNavajoChapters(ctx)],
   ...countyLocalDirectoryReaders('AZ'),
 ];
 

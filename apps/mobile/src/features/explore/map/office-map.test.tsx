@@ -1,6 +1,5 @@
 import {
   ALASKA_MAX_CLAMPED,
-  MAP_WEB_CSS,
   REGIONS,
   lngLatToMercator,
   mercatorBoundsToLngLat,
@@ -29,6 +28,7 @@ import {
 import { isWholeIn, regionMaxBounds } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
+import { resetMapCredit } from './map-credit';
 import { OfficeMap } from './office-map';
 import type {
   MapCameraRequest,
@@ -287,10 +287,8 @@ describe('OfficeMap', () => {
     expect(isWholeIn(props.maxBounds, bounds)).toBe(true);
     expect(props.maxZoom).toBe(16);
     expect(props.attributionPosition).toBe('bottom-right');
-    expect(props.attributionCompact).toBe(true);
     expect(props.renderMode).toBe('default');
-    expect(props.webStyle?.css).toBe(MAP_WEB_CSS);
-    expect(props.webStyle?.cssVariables['--cr-map-attrib-label']).toBe('"Map data"');
+    expect(props.webStyle).toBeNull();
     expect(props.accessibilityLabel).toBe('Map of districts and offices');
   });
 
@@ -325,42 +323,30 @@ describe('OfficeMap', () => {
     expect(lastProps().layerIds).toEqual(dataLayerIds(false));
   });
 
-  it('shows the full credit line from 600 wide', () => {
-    draw({}, { size: DESKTOP });
-    expect(lastProps().attributionCompact).toBe(false);
-  });
-
-  it("keeps the library's credit, and draws none of its own, where the library's can take the tokens", () => {
-    draw();
-    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(true);
-    expect(screen.queryByTestId('explore.map-attribution')).toBeNull();
-  });
-
-  it("draws its own credit button where the library's cannot take the tokens, and opens the credits", () => {
-    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
+  it('credits the streets itself once the map is ready, with no credit of the library beside it', () => {
+    resetMapCredit();
     draw();
     expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(false);
-    const button = screen.getByTestId('explore.map-attribution');
-    expect(button.getAttribute('aria-label')).toBe('Map data');
-    expect(screen.queryByTestId('explore.map-credit-openfreemap')).toBeNull();
+    ready();
+    const credit = screen.getByTestId('explore.map-credit');
+    expect(credit.textContent).toBe('© OpenMapTiles© OpenStreetMap');
+    expect(screen.queryByText('Map data')).toBeNull();
+    expect(screen.queryByText('OpenFreeMap')).toBeNull();
+  });
 
-    fireEvent.click(button);
-    const credits = ['openfreemap', 'openmaptiles', 'openstreetmap'].map((id) =>
-      screen.getByTestId(`explore.map-credit-${id}`),
-    );
-    expect(credits.map((credit) => credit.textContent)).toEqual([
-      'OpenFreeMap',
-      '© OpenMapTiles',
-      '© OpenStreetMap contributors',
-    ]);
-    expect(credits.map((credit) => credit.getAttribute('href'))).toEqual([
-      'https://openfreemap.org/',
-      'https://openmaptiles.org/',
-      'https://www.openstreetmap.org/copyright',
-    ]);
-    const sheet = screen.getByTestId('explore.map-attribution-sheet');
-    expect(sheet.textContent).toContain('Map data');
-    expect(credits.every((credit) => sheet.contains(credit))).toBe(true);
+  it('the credit stays through a move of its own and folds as the person touches the map', async () => {
+    resetMapCredit();
+    draw();
+    ready();
+    act(() => {
+      mapFake.emitMoveStart();
+    });
+    expect(screen.queryByTestId('explore.map-credit-openstreetmap')).toBeTruthy();
+    act(() => {
+      mapFake.emitTouched();
+    });
+    expect(await screen.findByTestId('explore.map-credit-open')).toBeTruthy();
+    expect(screen.queryByTestId('explore.map-credit-openstreetmap')).toBeNull();
   });
 
   it('the theme reloads the style', () => {
@@ -1750,7 +1736,6 @@ describe('OfficeMap', () => {
     expect(shown.maxBounds).not.toEqual(regionMaxBounds('lower48'));
     layOut(view.container, [0, 0]);
     expect(lastProps().maxBounds).toEqual(shown.maxBounds);
-    expect(lastProps().attributionCompact).toBe(shown.attributionCompact);
     layOut(view.container, PHONE);
     expect(mapFake.mountCount()).toBe(1);
     expect(lastProps().maxBounds).toEqual(shown.maxBounds);

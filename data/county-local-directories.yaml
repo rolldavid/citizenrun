@@ -882,7 +882,7 @@
     direct_url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
     pick: direct
   format: pdf
-  shape: staff_cards
+  shape: cell_book
   term_date_order: none
   skip_words:
     - federal
@@ -1148,7 +1148,7 @@
     direct_url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
     pick: direct
   format: pdf
-  shape: staff_cards
+  shape: cell_book
   term_date_order: none
   skip_words:
     - federal
@@ -3700,7 +3700,7 @@
   expected_refresh_by: '2027-02-15'
   turnover_hold_on: null
   edition_date: '2026-01'
-  last_election_date: null
+  last_election_date: '2026-05-02'
   effective_from: null
   expected_kinds:
     - city
@@ -4261,7 +4261,7 @@
     direct_url: https://cherokeecountysc.gov/wp-content/uploads/2026/12/Elected-Officials-2026-Election-Terms.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   voter_report_kind: null
   term_date_order: after_name
   term_end_day:
@@ -5476,7 +5476,7 @@
     direct_url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5522,7 +5522,7 @@
     direct_url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5567,7 +5567,7 @@
     direct_url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5725,6 +5725,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-07-07'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5749,7 +5750,7 @@
     direct_url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5770,6 +5771,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-06-29'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5794,7 +5796,7 @@
     direct_url: https://grundycountyil.gov/Documents/Communities/Directory%20of%20Officials/BOOKLET%20GRUNDY%20COUNTY%20DIRECTORY%202026.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5814,6 +5816,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5858,6 +5861,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5903,6 +5907,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2025-09-03'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5946,6 +5951,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2025-12-30'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5991,6 +5997,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6035,6 +6042,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-12-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6079,6 +6087,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-09-30'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6124,6 +6133,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6145,7 +6155,7 @@
     direct_url: https://tazewell-il.gov/wp-content/uploads/2026/05/FULL-YEARBOOK-1.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -6166,6 +6176,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-05-19'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6190,7 +6201,7 @@
     direct_url: https://www.vercounty.org/wp-content/uploads/2026/12/12-08-2026.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -6211,6 +6222,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-12-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6255,6 +6267,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-01-09'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6300,6 +6313,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-07-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -20294,3 +20308,163 @@
   column_split: false
   name_order: first_last
   notes: 'Sanilac County MI county-hosted township pages (19 townships); corroborating fallback county directory when the state township association removes names.'
+
+- directory: mt-dawson-local-directory
+  state: MT
+  county: Dawson
+  county_geoid: '30021'
+  publisher: Dawson County
+  landing_url: https://www.dawsonmt.gov/2026%20Board%20Listing%20for%20website%20COPY.pdf?t=202604151222190
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dawsonmt.gov/2026%20Board%20Listing%20for%20website%20COPY.pdf?t=202604151222190
+    pick: direct
+  format: pdf
+  shape: table
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '05-31'
+  skip_words:
+    - appointed
+    - dissolved
+    - urban transportation
+    - planning
+    - zoning
+    - advisory
+    - weed
+    - fair
+    - airport
+    - tax appeal
+    - museum
+    - library
+    - cemetery
+    - board of health
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: '2026-04-15'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: 'Dawson County Montana 2026 Board Listing PDF (file stamp April 15, 2026) listing board, member first and last name, and term end date; filters appointed boards (such as Dawson County Urban Transportation District) and dissolved Richey Cemetery District.'
+
+- directory: mt-beaverhead-local-directory
+  state: MT
+  county: Beaverhead
+  county_geoid: '30001'
+  publisher: Beaverhead County Board of County Commissioners
+  landing_url: https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '05-31'
+  skip_words:
+    - appointed
+    - advisory
+    - planning
+    - zoning
+    - weed
+    - fair
+    - airport
+    - tax appeal
+    - wise river
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: '2026-05-26'
+  last_election_date: '2026-05-05'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: 'Beaverhead County Commissioners minutes of May 26, 2026 seating elected special-district trustees by acclamation (accepting both acclamation and acclimation spellings); skips unmatched Wise River Fire District.'
+
+- directory: mt-gardiner-resort-directory
+  state: MT
+  county: Park
+  county_geoid: '30067'
+  publisher: Gardiner Resort Area District
+  landing_url: https://www.gardinerresorttax.com/about
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.gardinerresorttax.com/about
+    pick: direct
+  format: html
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    special_district: '05-31'
+  skip_words:
+    - manager
+    - paid manager
+    - executive director
+    - administrator
+    - staff
+    - coordinator
+    - assistant
+    - clerk
+    - bookkeeper
+  expected_refresh_by: '2027-06-30'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: 'Gardiner Resort Area District 2026 About page listing its five elected directors and term end dates; excludes paid manager and administrative staff.'
+
+- directory: mt-petroleum-winnett-directory
+  state: MT
+  county: Petroleum
+  county_geoid: '30069'
+  publisher: Petroleum County
+  landing_url: https://petroleumcountymt.org/wp-content/uploads/2025/11/Meeting001.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://petroleumcountymt.org/wp-content/uploads/2025/11/Meeting001.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  voter_report_kind: null
+  term_date_order: after_name
+  term_end_day:
+    city: '12-31'
+    town: '12-31'
+    special_district: '05-31'
+  skip_words:
+    - appointed
+    - advisory
+    - planning
+    - zoning
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2025-11-13'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - special_district
+  county_board: null
+  column_split: false
+  name_order: first_last
+  notes: 'Petroleum County November 13, 2025 official letter naming Town of Winnett elected officials.'

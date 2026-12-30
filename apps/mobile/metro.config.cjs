@@ -151,7 +151,8 @@ function inWebBuild(resolution, origin) {
   if (leftOut.has(name)) {
     return { type: 'empty' };
   }
-  const asking = origin.replace(PACKAGE_PATH, '').split(/[\\/]/)[0];
+  const [scope, bare] = origin.replace(PACKAGE_PATH, '').split(/[\\/]/);
+  const asking = scope.startsWith('@') ? `${scope}/${bare}` : scope;
   const replacement =
     name === REACT_NATIVE && ROUTER_MODULE.test(origin)
       ? 'router-react-native.js'

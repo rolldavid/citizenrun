@@ -95,15 +95,9 @@ function rows(jurisdictionKey: string): Row[] {
   );
 }
 
-/** The statutory city officers every city keeps (R.C. 733.02 to 733.49). */
+/** The statutory mayor kept by charter cities whose appointed city officers are excluded. */
 function officers(name: string): Row[] {
-  return [
-    [`${name} Mayor`, 'mayor', 1, false],
-    [`${name} President of Council`, 'city-officer', 1, false],
-    [`${name} Auditor`, 'city-officer', 1, false],
-    [`${name} Treasurer`, 'city-officer', 1, false],
-    [`${name} Director of Law`, 'city-officer', 1, false],
-  ];
+  return [[`${name} Mayor`, 'mayor', 1, false]];
 }
 
 function seats(name: string, label: string, count: number): Row[] {

@@ -1,3 +1,7 @@
+import {
+  KS_KCDAA_ATTORNEYS,
+  readKsKcdaaAttorneys,
+} from '../../../sources/state-local-rosters/wild-apricot-county-rosters.ts';
 import type { DirectoryReader } from './types.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { ksTownships, readKsTownships } from '../../../sources/state-local-rosters/ks-townships.ts';
@@ -172,6 +176,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_TOWNSHIP_CLERKS_2026.key, (ctx) => readKs2026TownshipClerks(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
+  [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

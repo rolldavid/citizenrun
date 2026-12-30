@@ -19,6 +19,7 @@ import type {
   UnopposedRuleOfficeLevel,
   UnopposedRuleRow,
 } from '../../lib/data-files.ts';
+import { extractCanvassPdfLines } from '../state-results/county-canvass-pdf.ts';
 import { holderName, words } from './types.ts';
 import type { HolderName } from './types.ts';
 import {
@@ -49,7 +50,8 @@ export type CancellationNoticeFormat =
   | 'tx-form-13'
   | 'co-cancellation'
   | 'ok-unopposed'
-  | 'md-municipal-cancellation';
+  | 'md-municipal-cancellation'
+  | 'id-nez-perce-unopposed';
 
 export type UnopposedSourceFormat =
   ExplicitUnopposedFormat | 'set-subtraction' | CancellationNoticeFormat;
@@ -2164,6 +2166,13 @@ const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
     triggerPattern:
       /\b(?:municipal\s+election\s+(?:has\s+been\s+|is\s+)?cancel(?:ed|led)|notice\s+of\s+cancel(?:ed|lation)\s+of\s+(?:the\s+)?(?:town|city|municipal)\s+election|no\s+(?:town|city|municipal)\s+election\s+(?:will|shall)\s+be\s+held)\b/iu,
   },
+  'id-nez-perce-unopposed': {
+    state: 'ID',
+    format: 'id-nez-perce-unopposed',
+    statutoryBasis: 'Idaho Code 34-1407 / 50-405 (Unopposed / Non-Election Winner Declaration)',
+    triggerPattern:
+      /\b(?:nez\s+perce|unopposed|elected\s+without\s+(?:an?\s+)?election|no\s+election\s+(?:required|held)|non[-\s]?election|declared\s+elected)\b/iu,
+  },
 };
 
 const NOTICE_HEADER_SKIP =
@@ -4064,7 +4073,8 @@ function parseAzBlockResolution(
 
 /**
  * Path C: Parses official election cancellation notices and resolutions across UT PMN, DE,
- * AZ (A.R.S. 16-410 / 16-822), and TX (Forms 13-1 / 13-2).
+ * AZ (A.R.S. 16-410 / 16-822), TX (Forms 13-1 / 13-2), and ID (Nez Perce County odd-year
+ * unopposed winner sheets).
  */
 export function parseCancellationNotice(
   format: CancellationNoticeFormat,
@@ -4080,6 +4090,15 @@ export function parseCancellationNotice(
 
   if (!spec.triggerPattern.test(scrubbed)) {
     return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+  }
+
+  if (format === 'id-nez-perce-unopposed') {
+    return parseNezPerceUnopposedLines(scrubbed.split('\n'), {
+      electionDate: opts.electionDate ?? null,
+      sourceUrl: opts.sourceUrl,
+      county: opts.county ?? 'Nez Perce County',
+      strippedPiiCount: strippedCount,
+    });
   }
 
   // A draft or proposed resolution to consider cancelling an election is NOT a cancellation.
@@ -4479,4 +4498,375 @@ export function parseCancellationNotice(
   }
 
   return { winners, vacancies, rejected, strippedPiiCount: strippedCount };
+}
+
+// --- Nez Perce County, Idaho Odd-Year Unopposed Winner Sheets ------------------------------------
+
+export const NEZ_PERCE_UNOPPOSED_PAST_RESULTS_URL =
+  'https://nezpercecountyelections.gov/past-election-results/';
+
+/** The four newest odd-year election cycles published by Nez Perce County Elections. */
+export const NEZ_PERCE_UNOPPOSED_RECENT_CYCLES: readonly string[] = Object.freeze([
+  '2025-11-04',
+  '2025-05-20',
+  '2023-11-07',
+  '2023-05-16',
+]);
+
+const NEZ_PERCE_DISTRICT_HEADING_RE =
+  /\b(?:city\s+of\b|school\s+district|joint\s+school|fire\s+(?:protection\s+)?district|cemetery\s+(?:maintenance\s+)?district|highway\s+district|water\s+(?:and\s+sewer\s+)?district|sewer\s+district|irrigation\s+district|library\s+district|recreation\s+district|hospital\s+district|soil\s+(?:and\s+water\s+)?conservation\s+district|auditorium\s+district|port\s+of\b)/iu;
+
+const NEZ_PERCE_SEAT_LINE_RE =
+  /^(?<seat>(?:sub[\s-]*district|subdistrict|zone|trustee\s+zone|commissioner\s+(?:sub[\s-]*district|district)|director\s+(?:sub[\s-]*district|zone|district)|seat|position|pos\.?|ward|district|mayor|city\s+council(?:\s+seat|\s+position|\s+member)?|council\s*(?:member|seat|position)|trustee|commissioner|director|supervisor|at[\s-]*large)(?:\s*(?:no\.?|#)?\s*[A-Z0-9-]+)?(?:\s*\((?:\d+\s*-?\s*year(?:\s+term)?|unexpired(?:\s+term)?|partial\s+term)\))?)(?:\s*[-–—:]\s*(?<rest>.+))?$/iu;
+
+const NEZ_PERCE_NO_CANDIDATE_RE =
+  /^(?:no\s+(?:qualified\s+)?candidates?\s+filed|no\s+filings?|none\s+filed|incumbent\s+holds?\s+over|no\s+candidate)$/iu;
+
+const NEZ_PERCE_HEADER_NOISE_RE =
+  /^(?:nez\s+perce\s+county|elections?\s+department|official\s+(?:unopposed|non-?election|results)|unopposed\s+candidates?|candidates?\s+elected\s+without|consolidated\s+election|general\s+election|may\s+\d{1,2},?\s+20\d{2}|november\s+\d{1,2},?\s+20\d{2}|page\s+\d+(?:\s+of\s+\d+)?|date\s+printed|updated\b|district\s+office\s+candidate|jurisdiction\s+seat\s+winner)/iu;
+
+function inferIdDistrictCategory(jurisdiction: string): string | null {
+  const lower = jurisdiction.toLowerCase();
+  if (/\bschool\b/u.test(lower)) return 'school';
+  if (/\bfire\b/u.test(lower)) return 'fire';
+  if (/\bcemetery\b/u.test(lower)) return 'cemetery';
+  if (/\bhighway\b/u.test(lower)) return 'highway';
+  if (/\bwater|sewer\b/u.test(lower)) return 'water';
+  if (/\blibrary\b/u.test(lower)) return 'library';
+  if (/\brecreation\b/u.test(lower)) return 'recreation';
+  if (/\bhospital\b/u.test(lower)) return 'hospital';
+  if (/\bcity\b/u.test(lower)) return 'city';
+  return null;
+}
+
+function inferIdOfficeRole(jurisdiction: string, seatLabel: string | null): string {
+  const lower = jurisdiction.toLowerCase();
+  const seatLower = (seatLabel ?? '').toLowerCase();
+  if (/\bmayor\b/u.test(seatLower)) return 'Mayor';
+  if (/\bcouncil\b/u.test(seatLower) || /\bcity\b/u.test(lower)) return 'City Council';
+  if (/\bschool\b/u.test(lower)) return 'Board of Trustees';
+  if (/\bfire\b/u.test(lower)) return 'Board of Commissioners';
+  if (/\bhighway\b/u.test(lower)) return 'Highway District Commissioner';
+  if (/\bcemetery\b/u.test(lower)) return 'Board of Trustees';
+  if (/\bsoil\b/u.test(lower)) return 'Board of Supervisors';
+  return 'Board of Directors';
+}
+
+function normalizeNezPerceSeatKey(seat: string | null): string {
+  if (seat === null) return '';
+  return normalizeContestKey(seat)
+    .replace(/\b(?:2|4|6)\s+year\s+term\b/gu, '')
+    .replace(/\b(?:2|4|6)\s+year\b/gu, '')
+    .replace(/\bsub\s+district\b/gu, 'subdistrict')
+    .replace(/\bsubdist\b/gu, 'subdistrict')
+    .replace(/\bpos\b/gu, 'position')
+    .replace(/\bno\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function parseInlineTermYears(text: string): number | null {
+  const m = /\b(2|4|6)[-\s]?year\b/iu.exec(text);
+  return m?.[1] !== undefined ? Number(m[1]) : null;
+}
+
+export type NezPerceUnopposedParseOptions = {
+  readonly electionDate: string | null;
+  readonly sourceUrl: string;
+  readonly county?: string | null;
+  readonly strippedPiiCount?: number;
+};
+
+/**
+ * Parses lines extracted from a Nez Perce County odd-year unopposed / non-election winner PDF.
+ * - Groups candidates by district and seat/subdistrict (including joint districts spanning Latah,
+ *   Clearwater, or Lewis counties).
+ * - Deduplicates repeated subdistrict entries within one sheet.
+ * - Emits explicit `no_qualified_candidates` VacancySignals for `No candidate filed` entries (the
+ *   incumbent holds over under Idaho law; never invents a winner or fails the parse).
+ * - Strips any personal contact info in memory.
+ */
+export function parseNezPerceUnopposedLines(
+  lines: readonly string[],
+  opts: NezPerceUnopposedParseOptions,
+): UnopposedEngineResult {
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+  let strippedPiiCount = opts.strippedPiiCount ?? 0;
+
+  const electionDate =
+    opts.electionDate !== null && isValidIsoDate(opts.electionDate) ? opts.electionDate : null;
+  const county = opts.county ?? 'Nez Perce County';
+  const statutoryBasis = NOTICE_SPECS['id-nez-perce-unopposed'].statutoryBasis;
+
+  let currentDistrict: string | null = null;
+  let currentSeat: string | null = null;
+  let currentTermYears: number | null = null;
+  const seenSeatKeys = new Set<string>();
+  const seenCandidateKeys = new Set<string>();
+
+  const recordNoCandidate = (district: string, seat: string | null): void => {
+    const seatKey = `${normalizeContestKey(district)}|${normalizeNezPerceSeatKey(seat)}`;
+    if (seenSeatKeys.has(seatKey)) return;
+    seenSeatKeys.add(seatKey);
+    const role = inferIdOfficeRole(district, seat);
+    const officeTitle = seat !== null ? `${district} ${role}, ${seat}` : `${district} ${role}`;
+    vacancies.push({
+      state: 'ID',
+      jurisdiction: district,
+      officeTitle,
+      seat,
+      electionDate,
+      magnitude: 1,
+      qualifiedCount: 0,
+      unfilledSeats: 1,
+      reason: 'no_qualified_candidates',
+      sourceFormat: 'id-nez-perce-unopposed',
+      sourceUrl: opts.sourceUrl,
+    });
+  };
+
+  const recordWinner = (
+    district: string,
+    seat: string | null,
+    rawName: string,
+    termYears: number | null,
+  ): void => {
+    const cleaned = words(rawName)
+      .replace(
+        /\s*\((?:incumbent|unopposed|elected|write-?in|\d+[-\s]?year(?:\s+term)?|unexpired(?:\s+term)?|partial\s+term)\)\s*$/iu,
+        '',
+      )
+      .replace(/\s*[-–—]\s*(?:unopposed|elected|declared\s+elected)\s*$/iu, '')
+      .trim();
+    if (cleaned === '') return;
+    if (NEZ_PERCE_NO_CANDIDATE_RE.test(cleaned)) {
+      recordNoCandidate(district, seat);
+      return;
+    }
+    if (containsPii(cleaned)) {
+      strippedPiiCount += 1;
+      rejected.push({
+        contestKey: normalizeContestKey(`${district} ${seat ?? ''}`),
+        officeTitle: `${district} ${seat ?? ''}`.trim(),
+        reason: 'pii_detected',
+        detail: 'Nez Perce entry rejected due to embedded personal data.',
+      });
+      return;
+    }
+    const parsedHolder = holderName(cleaned);
+    if (parsedHolder === null) return;
+
+    const normDist = normalizeContestKey(district);
+    const normSeat = normalizeNezPerceSeatKey(seat);
+    // Guard against `"subdistrict twice"` duplication within one PDF.
+    const seatKey = normSeat !== '' ? `${normDist}|${normSeat}` : '';
+    const candKey = `${normDist}|${normSeat}|${parsedHolder.full.toLowerCase()}`;
+    if (seenCandidateKeys.has(candKey)) return;
+    if (
+      seatKey !== '' &&
+      !/\b(?:council|at[\s-]*large)\b/iu.test(normSeat) &&
+      seenSeatKeys.has(seatKey)
+    ) {
+      return;
+    }
+    if (seatKey !== '') seenSeatKeys.add(seatKey);
+    seenCandidateKeys.add(candKey);
+
+    const role = inferIdOfficeRole(district, seat);
+    const officeTitle =
+      seat !== null && !seat.toLowerCase().includes(role.toLowerCase())
+        ? `${district} ${role}, ${seat}`
+        : seat !== null
+          ? `${district} ${seat}`
+          : `${district} ${role}`;
+
+    const record = buildWinnerRecord({
+      path: 'cancellation_notice',
+      state: 'ID',
+      county,
+      jurisdiction: district,
+      officeTitle,
+      seat,
+      electionDate,
+      candidateName: parsedHolder.full,
+      party: null,
+      magnitude: 1,
+      termYears,
+      districtCategory: inferIdDistrictCategory(district),
+      statusFlag: 'Unopposed - Elected Without Election',
+      sourceFormat: 'id-nez-perce-unopposed',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    });
+    if (record !== null) {
+      winners.push(record);
+    }
+  };
+
+  for (const rawLine of lines) {
+    const { text: scrubbedLine, strippedCount } = scrubPiiText(rawLine);
+    strippedPiiCount += strippedCount;
+    const line = words(scrubbedLine);
+    if (line === '' || NEZ_PERCE_HEADER_NOISE_RE.test(line)) continue;
+    if (isExcludedFilerStatus(line)) continue;
+
+    // Explicit pipe/tab-delimited row: `District | Seat | Candidate`
+    if (rawLine.includes('\t') || rawLine.includes('|')) {
+      const sep = rawLine.includes('\t') ? '\t' : '|';
+      const cells = rawLine
+        .split(sep)
+        .map((c) => words(c))
+        .filter((c) => c !== '');
+      if (cells.length >= 3 && NEZ_PERCE_DISTRICT_HEADING_RE.test(cells[0] ?? '')) {
+        const dist = cells[0] ?? '';
+        const seat = cells[1] ?? '';
+        const cand = cells.slice(2).join(' ');
+        currentDistrict = dist;
+        currentSeat = seat;
+        currentTermYears = parseInlineTermYears(seat) ?? parseInlineTermYears(cand);
+        recordWinner(dist, seat, cand, currentTermYears);
+        continue;
+      }
+    }
+
+    // District heading (e.g., `Wheatland Fire Protection District`, `Genesee Cemetery Maintenance District`)
+    if (
+      NEZ_PERCE_DISTRICT_HEADING_RE.test(line) &&
+      !NEZ_PERCE_SEAT_LINE_RE.test(line) &&
+      !line.includes(':')
+    ) {
+      currentDistrict = line.replace(/[:–—-]+$/u, '').trim();
+      currentSeat = null;
+      currentTermYears = parseInlineTermYears(line);
+      continue;
+    }
+
+    if (currentDistrict === null) continue;
+
+    // Explicit "No candidate filed" line under active district/seat
+    if (NEZ_PERCE_NO_CANDIDATE_RE.test(line)) {
+      recordNoCandidate(currentDistrict, currentSeat);
+      currentSeat = null;
+      continue;
+    }
+
+    // Seat/subdistrict line (either standalone or `Subdistrict 2: Jane Doe` / `Zone 1 - No candidate filed`)
+    const seatMatch = NEZ_PERCE_SEAT_LINE_RE.exec(line);
+    if (seatMatch?.groups?.['seat'] !== undefined) {
+      const seatLabel = words(seatMatch.groups['seat']);
+      const rest = seatMatch.groups['rest'] !== undefined ? words(seatMatch.groups['rest']) : null;
+      const years =
+        parseInlineTermYears(seatLabel) ?? (rest !== null ? parseInlineTermYears(rest) : null);
+      currentSeat = seatLabel;
+      currentTermYears = years ?? currentTermYears;
+      if (rest !== null && rest !== '') {
+        if (NEZ_PERCE_NO_CANDIDATE_RE.test(rest)) {
+          recordNoCandidate(currentDistrict, seatLabel);
+        } else {
+          for (const piece of rest.split(/\s*(?:;|,|\band\b)\s*/iu)) {
+            if (piece.trim() !== '') {
+              recordWinner(currentDistrict, seatLabel, piece, currentTermYears);
+            }
+          }
+        }
+        currentSeat = null;
+      }
+      continue;
+    }
+
+    // Plain candidate name line under the active district + seat
+    recordWinner(currentDistrict, currentSeat, line, currentTermYears);
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount };
+}
+
+/**
+ * Extracts lines from a three-column Nez Perce County unopposed-winners PDF using
+ * `extractCanvassPdfLines` with explicit column splits and parses all unopposed seats.
+ */
+export async function parseNezPerceUnopposedPdf(
+  raw: Uint8Array,
+  opts: NezPerceUnopposedParseOptions & { readonly columns?: readonly number[] | undefined },
+): Promise<UnopposedEngineResult> {
+  const lines = await extractCanvassPdfLines(raw, {
+    sourceId: 'id-nez-perce-unopposed',
+    columns: opts.columns ?? [0, 200, 400],
+  });
+  return parseNezPerceUnopposedLines(lines, opts);
+}
+
+/**
+ * Merges multiple odd-year Nez Perce County unopposed-winner papers (e.g., Nov 2025, May 2025,
+ * Nov 2023, May 2023) so that:
+ * 1. The newer paper wins for any `(jurisdiction, seat)` collision.
+ * 2. A `"No candidate filed"` signal in a newer paper does NOT erase an older winner for that
+ *    seat (under Idaho law the incumbent holds over until a successor qualifies).
+ * 3. No board ever emits more winners than its configured seat count (`maxSeatsByBoard`).
+ */
+export function mergeNezPerceUnopposedPapers(
+  papers: readonly {
+    readonly electionDate: string;
+    readonly result: UnopposedEngineResult;
+  }[],
+  opts?: {
+    readonly maxSeatsByBoard?: ReadonlyMap<string, number> | undefined;
+  },
+): UnopposedEngineResult {
+  const ordered = [...papers].sort((a, b) =>
+    a.electionDate > b.electionDate ? -1 : a.electionDate < b.electionDate ? 1 : 0,
+  );
+
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+  let strippedPiiCount = 0;
+
+  const filledSeatKeys = new Set<string>();
+  const seenBoardPerson = new Set<string>();
+  const boardCounts = new Map<string, number>();
+
+  for (const paper of ordered) {
+    strippedPiiCount += paper.result.strippedPiiCount;
+    rejected.push(...paper.result.rejected);
+
+    for (const w of paper.result.winners) {
+      const boardKey = normalizeContestKey(w.jurisdiction ?? w.officeTitle);
+      const seatNorm = normalizeNezPerceSeatKey(w.seat);
+      const seatKey = seatNorm !== '' ? `${boardKey}|${seatNorm}` : '';
+      const personKey = `${boardKey}|${w.candidateName.toLowerCase()}`;
+
+      if (seenBoardPerson.has(personKey)) continue;
+      if (
+        seatKey !== '' &&
+        !/\b(?:council|at[\s-]*large)\b/iu.test(seatNorm) &&
+        filledSeatKeys.has(seatKey)
+      ) {
+        continue;
+      }
+
+      const maxSeats = opts?.maxSeatsByBoard?.get(boardKey);
+      const currentCount = boardCounts.get(boardKey) ?? 0;
+      if (maxSeats !== undefined && currentCount >= maxSeats) {
+        continue;
+      }
+
+      if (seatKey !== '') filledSeatKeys.add(seatKey);
+      seenBoardPerson.add(personKey);
+      boardCounts.set(boardKey, currentCount + 1);
+      winners.push(w);
+    }
+
+    for (const v of paper.result.vacancies) {
+      const boardKey = normalizeContestKey(v.jurisdiction ?? v.officeTitle);
+      const seatNorm = normalizeNezPerceSeatKey(v.seat);
+      const seatKey = seatNorm !== '' ? `${boardKey}|${seatNorm}` : '';
+      if (seatKey !== '' && filledSeatKeys.has(seatKey)) continue;
+      vacancies.push(v);
+    }
+  }
+
+  return { winners, vacancies, rejected, strippedPiiCount };
 }
