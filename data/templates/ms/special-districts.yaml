@@ -64,7 +64,12 @@ special_districts:
         term_limit_terms: null
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+          quote: null
+          citation: 'Miss. Const. 1890, Art. 11, § 231; Mississippi Secretary of State 2026 Elections Calendar'
+          note: 'Mississippi Levee District commissioners qualify by petition and are elected without party primary nominations.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -114,7 +119,12 @@ special_districts:
         term_limit_terms: null
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+          quote: null
+          citation: 'Miss. Const. 1890, Art. 11, § 231; Mississippi Secretary of State 2026 Elections Calendar'
+          note: 'Mississippi Levee District commissioners qualify by petition and are elected without party primary nominations.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -163,7 +173,12 @@ special_districts:
         term_limit_terms: null
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+          quote: null
+          citation: 'Miss. Const. 1890, Art. 11, § 231; Mississippi Secretary of State 2026 Elections Calendar'
+          note: 'Mississippi Levee District commissioners qualify by petition and are elected without party primary nominations.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -212,7 +227,12 @@ special_districts:
         term_limit_terms: null
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+          quote: null
+          citation: 'Miss. Const. 1890, Art. 11, § 231; Mississippi Secretary of State 2026 Elections Calendar'
+          note: 'Mississippi Levee District commissioners qualify by petition and are elected without party primary nominations.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -261,7 +281,12 @@ special_districts:
         term_limit_terms: null
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ms.gov/content/documents/elections/2026%20Elections%20Calendar.pdf'
+          quote: null
+          citation: 'Miss. Const. 1890, Art. 11, § 231; Mississippi Secretary of State 2026 Elections Calendar'
+          note: 'Mississippi Levee District commissioners qualify by petition and are elected without party primary nominations.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2

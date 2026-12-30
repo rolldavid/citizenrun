@@ -1377,10 +1377,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          source_url: 'https://clark.wa.gov/councilors'
           quote: null
-          citation: Clark County Home Rule Charter; MRSC County Forms of Government
-          note: Clark County councilors are elected on a nonpartisan basis under the county charter.
+          citation: 'Clark County Home Rule Charter, § 6.1'
+          note: 'Clark County councilors are elected on a nonpartisan ballot under the amended Clark County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1419,10 +1419,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
           quote: null
-          citation: Whatcom County Home Rule Charter; MRSC County Forms of Government
-          note: Whatcom County district councilors are elected on a nonpartisan basis under the county charter.
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1461,10 +1461,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
           quote: null
-          citation: Whatcom County Home Rule Charter; MRSC County Forms of Government
-          note: Whatcom County at-large councilors are elected on a nonpartisan basis under the county charter.
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1503,10 +1503,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: true
-          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: null
-          citation: Pierce County Charter; MRSC County Forms of Government
-          note: Pierce County council members are elected on a partisan basis under the county charter.
+          citation: 'Pierce County Home Rule Charter, § 4.10'
+          note: 'Pierce County Council is a partisan office under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -8690,7 +8690,12 @@ special_districts:
         term_limit_terms: null
         schedule: wa_local_odd_year
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
+          quote: null
+          citation: 'RCW 29A.52.231'
+          note: 'Special purpose district offices including water, sewer, and utility district commissioners are nonpartisan offices.'
         powers: []
         pay: null
         pay_range: null

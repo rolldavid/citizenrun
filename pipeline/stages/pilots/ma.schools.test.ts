@@ -321,7 +321,7 @@ describe('MA school and education boards', () => {
     expect(arlington?.seats).toBe(1);
     expect(arlington?.body_size).toBeNull();
     expect(arlington?.term_years).toBeNull();
-    expect(arlington?.partisan).toBeNull();
+    expect(arlington?.partisan).toBe(false);
     expect(arlington?.pay_annual_cents).toBeNull();
   });
 

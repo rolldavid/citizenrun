@@ -62,6 +62,7 @@ import { parseContestTerm } from '../sources/state-results/contest-term.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import type { ContestTermOverride, HoldersInput } from './derive/holders.ts';
+import type { OfficialPartyFilingInput } from './derive/party-table.ts';
 import type { OfficeGeo } from './derive/promoted-vacancies.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
@@ -939,11 +940,20 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         knownDatasets: knownMeta?.datasets ?? null,
         knownChecks: knownMeta?.checks ?? null,
       });
+      const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
+      if (filingsMeta === null) absent.add(FILINGS_STAGE);
+      const filings = await readStateFilings(ctx, state);
+      const nationFailures = (await readStateFilings(ctx, NATION)).failures;
+      const levels = await deps.officeLevels();
+      const candidateFilings: OfficialPartyFilingInput[] = filings.sources.flatMap((source) =>
+        source.rows.map((row) => ({ row, checkedAt: source.snapshot.fetched_at })),
+      );
+
       const jurisdictionInfo = new Map<
         string,
         { readonly county: string | null; readonly place: string | null }
       >();
-      if (officialPartyRows.length > 0) {
+      if (officialPartyRows.length > 0 || candidateFilings.length > 0) {
         const byKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
         for (const j of jurisdictions) {
           if (j.kind === 'county') {
@@ -957,12 +967,6 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           }
         }
       }
-
-      const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
-      if (filingsMeta === null) absent.add(FILINGS_STAGE);
-      const filings = await readStateFilings(ctx, state);
-      const nationFailures = (await readStateFilings(ctx, NATION)).failures;
-      const levels = await deps.officeLevels();
 
       // The Idaho primary elects the precinct officer outright. A missing
       // source stage cannot prove the absence of a replacement or vacancy.
@@ -1116,7 +1120,9 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
         ...(endedNames.size > 0 ? { endedNames } : {}),
         officeGeo,
-        ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
+        ...(officialPartyRows.length > 0 ? { officialPartyRows } : {}),
+        ...(candidateFilings.length > 0 ? { candidateFilings } : {}),
+        ...(jurisdictionInfo.size > 0 ? { jurisdictionInfo } : {}),
         ...(contestTerms.size > 0 ? { contestTerms } : {}),
       };
       const holders = deriveHoldersWithOpenSeats(holdersInput, laterVotes);

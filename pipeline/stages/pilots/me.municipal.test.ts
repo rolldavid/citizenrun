@@ -131,7 +131,7 @@ describe('Maine municipal family', () => {
 
   it('a town gets its select board', () => {
     const board = officeTitled(APPLETON_TOWN, 'Appleton town Select Board');
-    expect([board?.body_size, board?.term_years, board?.partisan]).toEqual([3, 1, null]);
+    expect([board?.body_size, board?.term_years, board?.partisan]).toEqual([3, 1, false]);
     // 2526(3): resident of the State, 18, a citizen; 2526(3)(A): a voter in the town.
     expect((board?.eligibility ?? []).map((e) => e.kind).sort()).toEqual([
       'min_age',

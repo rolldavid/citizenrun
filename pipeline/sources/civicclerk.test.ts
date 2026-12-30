@@ -8,17 +8,34 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   CIVICCLERK_TENANTS,
   CivicclerkRequestError,
+  civicClerkTenantBySlug,
   civicclerkEvents,
   civicclerkMeeting,
   civicclerkUrl,
+  detectCivicClerkTurnoverEvents,
+  detectCivicClerkTurnoverInMeeting,
+  extractCivicClerkRosterFromMeetings,
+  extractCivicClerkSittingRoster,
+  extractCivicClerkUpcomingMeetings,
+  loadCivicClerkTenants,
   parseCivicclerkMeeting,
 } from './civicclerk.ts';
+import type { CivicClerkTenant } from './civicclerk.ts';
 import { digitsId, localOption } from './legistar-model.ts';
 import { LocalSourceError } from './legistar.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'civicclerk');
 const JSON_TYPE = 'application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8';
 const TENANT = 'stjosephmo';
+
+const SAMPLE_TENANT: CivicClerkTenant = {
+  slug: 'stjosephmo',
+  jurisdiction: 'City of St. Joseph',
+  state: 'MO',
+  unitKind: 'municipal',
+  primaryBody: 'City Council',
+  censusPid6: '212058',
+};
 
 // The five newest 2025 St. Joseph council meetings with recorded votes each named a private
 // individual (a nominee with a home address, an applicant, a party to a contract) in an item's
@@ -41,7 +58,12 @@ function json(body: unknown): Answer {
 }
 
 /** A made-up event row with the keys the reader reads, in the reply's shape. */
-function eventRow(id: number, agendaId: number, start: string): Record<string, unknown> {
+function eventRow(
+  id: number,
+  agendaId: number,
+  start: string,
+  extra: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     id,
     eventName: 'Fixture Council Meeting',
@@ -52,15 +74,28 @@ function eventRow(id: number, agendaId: number, start: string): Record<string, u
     agendaName: null,
     categoryName: 'City Council',
     isPublished: 'Published',
+    ...extra,
   };
 }
 
 describe('CivicClerk', () => {
-  it('the tenant table names the St. Joseph tenant by slug', () => {
-    expect(CIVICCLERK_TENANTS).toEqual({
+  it('the tenant table loads all verified tenants and keeps legacy St. Joseph and Pender slugs', async () => {
+    expect(CIVICCLERK_TENANTS).toMatchObject({
       'civicclerk-stjoseph': 'stjosephmo',
       'civicclerk-pendercounty': 'penderconc',
+      'civicclerk-stjosephmo': 'stjosephmo',
+      'civicclerk-penderconc': 'penderconc',
+      'civicclerk-inyococa': 'inyococa',
+      'civicclerk-plumascoca': 'plumascoca',
     });
+    const tenants = await loadCivicClerkTenants();
+    expect(tenants.length).toBeGreaterThanOrEqual(482);
+    expect(tenants.map((t) => t.slug)).toEqual([...tenants.map((t) => t.slug)].sort());
+    expect(civicClerkTenantBySlug('stjosephmo')).toEqual(SAMPLE_TENANT);
+    expect(civicClerkTenantBySlug('penderconc')?.state).toBe('NC');
+    expect(civicClerkTenantBySlug('inyococa')?.unitKind).toBe('county');
+    expect(civicClerkTenantBySlug('plumascoca')?.unitKind).toBe('county');
+    expect(civicClerkTenantBySlug('unknown-tenant-zzz')).toBeNull();
     expect(civicclerkUrl(TENANT, 'Meetings/1172')).toBe(
       'https://stjosephmo.api.civicclerk.com/v1/Meetings/1172',
     );
@@ -311,5 +346,236 @@ describe('CivicClerk', () => {
       expect(req.class).toBe('api');
       expect(req.url).not.toMatch(/token=|key=/i);
     }
+  });
+
+  it('extractCivicClerkSittingRoster reads votes + roll call with polite pacing and zero PII', async () => {
+    const sleeps: number[] = [];
+    const { ctx, fetcher } = harness((url) => {
+      if (url.pathname.endsWith('/Events')) {
+        return json({
+          value: [
+            eventRow(201, 501, '2026-10-15T18:00:00Z'),
+            eventRow(202, 502, '2026-11-12T18:00:00Z'),
+          ],
+        });
+      }
+      if (url.pathname.endsWith('/Meetings/502')) {
+        return json({
+          id: 502,
+          items: [
+            {
+              id: 1,
+              agendaObjectItemName: 'Roll Call',
+              agendaObjectItemDescription:
+                'Members Present: Mayor Elena Vance, Councilmember Jordan Brooks, Councilmember Taylor Cho; Absent: Morgan Lee; Staff: City Clerk Pat Riley',
+              minutesItemVotes: [],
+            },
+            {
+              id: 2,
+              agendaObjectItemName: 'Budget Ordinance',
+              minutesItemVotes: [
+                {
+                  motionName: 'Approve',
+                  passFail: 'Pass',
+                  yesVotes: ['Councilmember Jordan Brooks', 'Councilmember Samira Patel'],
+                  noVotes: ['Vice Mayor Avery Kim'],
+                  abstainVotes: ['fixture@example.org'],
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (url.pathname.endsWith('/Meetings/501')) {
+        return json({
+          id: 501,
+          items: [
+            {
+              id: 3,
+              agendaObjectItemName: 'Zoning Vote',
+              minutesItemVotes: [
+                {
+                  motionName: 'Approve',
+                  passFail: 'Pass',
+                  yesVotes: ['Mayor Elena Vance', 'Councilmember Jordan Brooks'],
+                  noVotes: [],
+                  abstainVotes: [],
+                },
+              ],
+            },
+          ],
+        });
+      }
+      return undefined;
+    });
+
+    const result = await extractCivicClerkSittingRoster(ctx, SAMPLE_TENANT, {
+      minDelayMs: 2000,
+      sleep: (ms) => {
+        sleeps.push(ms);
+        return Promise.resolve();
+      },
+    });
+
+    expect(result.stopped).toBe(false);
+    expect(result.meetingsRead).toBe(2);
+    expect(sleeps).toEqual([2000]);
+    expect(fetcher.requests).toHaveLength(3);
+    expect(result.rows.map((r) => [r.holder?.full, r.officeTitle, r.role])).toEqual([
+      ['Avery Kim', 'Council Member', 'Vice Mayor'],
+      ['Elena Vance', 'Mayor', 'Mayor'],
+      ['Jordan Brooks', 'Council Member', null],
+      ['Samira Patel', 'Council Member', null],
+      ['Taylor Cho', 'Council Member', null],
+    ]);
+    // Absent member, city clerk staff, and email address are excluded.
+    expect(result.rows.map((r) => r.holder?.full)).not.toContain('Morgan Lee');
+    expect(result.rows.map((r) => r.holder?.full)).not.toContain('Pat Riley');
+  });
+
+  it('extractCivicClerkSittingRoster stops immediately on 403/429 challenge', async () => {
+    let calls = 0;
+    const { ctx } = harness((url) => {
+      calls += 1;
+      if (url.pathname.endsWith('/Events')) {
+        return json({
+          value: [
+            eventRow(201, 501, '2026-10-15T18:00:00Z'),
+            eventRow(202, 502, '2026-11-12T18:00:00Z'),
+          ],
+        });
+      }
+      return { kind: 'challenge', status: 429 };
+    });
+
+    const result = await extractCivicClerkSittingRoster(ctx, SAMPLE_TENANT, {
+      minDelayMs: 0,
+    });
+    expect(result.stopped).toBe(true);
+    expect(result.stopStatus).toBe(429);
+    expect(result.meetingsRead).toBe(0);
+    // Events + 1 failed meeting, stopped before second meeting.
+    expect(calls).toBe(2);
+  });
+
+  it('detectCivicClerkTurnoverEvents flags resignations, vacancies, appointments, oaths, and cancelled elections', async () => {
+    const meeting = {
+      id: 900,
+      items: [
+        {
+          id: 10,
+          agendaObjectItemName: 'Acceptance of Resignation of Council Member, District 3',
+          agendaObjectItemDescription:
+            'Declare a vacancy in City Council District 3 unexpired term.',
+        },
+        {
+          id: 11,
+          agendaObjectItemName: 'Appointment to fill City Council District 3 vacancy',
+          agendaObjectItemDescription: 'Council interviews and appointment to fill District 3.',
+        },
+        {
+          id: 12,
+          agendaObjectItemName: 'Administer Oath of Office to District 3 Council Member',
+          agendaObjectItemDescription: 'Swearing-in ceremony for newly appointed Council Member.',
+        },
+        {
+          id: 13,
+          agendaObjectItemName: 'Ordinance Cancelling Special Election for Ward 1',
+          agendaObjectItemDescription:
+            'Certificate of unopposed candidate for City Council Ward 1.',
+        },
+        {
+          id: 14,
+          agendaObjectItemName: 'Acceptance of Resignation of Public Works Intern',
+          agendaObjectItemDescription: 'Routine staff departure.',
+        },
+      ],
+    };
+
+    const pure = detectCivicClerkTurnoverInMeeting({
+      tenant: SAMPLE_TENANT,
+      eventDate: '2026-11-16',
+      json: meeting,
+    });
+    expect(pure.map((e) => [e.itemId, e.kind])).toEqual([
+      ['10', 'resignation'],
+      ['10', 'vacancy'],
+      ['11', 'appointment'],
+      ['11', 'vacancy'],
+      ['12', 'oath_of_office'],
+      ['13', 'cancelled_election'],
+    ]);
+
+    const { ctx } = harness((url) =>
+      url.pathname.endsWith('/Events')
+        ? json({ value: [eventRow(300, 900, '2026-11-16T18:00:00Z')] })
+        : json(meeting),
+    );
+    const live = await detectCivicClerkTurnoverEvents(ctx, SAMPLE_TENANT, { minDelayMs: 0 });
+    expect(live.stopped).toBe(false);
+    expect(live.meetingsRead).toBe(1);
+    expect(live.events).toEqual(pure);
+  });
+
+  it('extractCivicClerkUpcomingMeetings returns future non-cancelled meetings with times', async () => {
+    const { ctx } = harness(() =>
+      json({
+        value: [
+          eventRow(401, 801, '2026-12-20T18:30:00Z', {
+            eventName: 'City Council Regular Meeting',
+            eventUrl: 'https://stjosephmo.portal.civicclerk.com/event/401/files',
+          }),
+          eventRow(402, 802, '2026-12-27T18:30:00Z', {
+            eventName: 'CANCELLED: City Council Work Session',
+            isCancelled: true,
+          }),
+          eventRow(403, 0, '2027-01-05T17:00:00Z', {
+            eventName: 'City Council Organizational Meeting',
+          }),
+        ],
+      }),
+    );
+
+    const res = await extractCivicClerkUpcomingMeetings(ctx, SAMPLE_TENANT, {
+      from: '2026-12-15',
+      horizonDays: 60,
+      minDelayMs: 0,
+    });
+    expect(res.stopped).toBe(false);
+    expect(res.meetings).toEqual([
+      {
+        tenant: 'stjosephmo',
+        state: 'MO',
+        jurisdiction: 'City of St. Joseph',
+        eventId: '401',
+        agendaId: '801',
+        date: '2026-12-20',
+        time: '18:30',
+        bodyName: 'City Council',
+        title: 'City Council Regular Meeting',
+        url: 'https://stjosephmo.portal.civicclerk.com/event/401/files',
+        cancelled: false,
+      },
+      {
+        tenant: 'stjosephmo',
+        state: 'MO',
+        jurisdiction: 'City of St. Joseph',
+        eventId: '403',
+        agendaId: null,
+        date: '2027-01-05',
+        time: '17:00',
+        bodyName: 'City Council',
+        title: 'City Council Organizational Meeting',
+        url: null,
+        cancelled: false,
+      },
+    ]);
+
+    const pureRoster = extractCivicClerkRosterFromMeetings({
+      tenant: SAMPLE_TENANT,
+      meetings: [],
+      readOn: '2026-12-15',
+    });
+    expect(pureRoster.rows).toEqual([]);
   });
 });

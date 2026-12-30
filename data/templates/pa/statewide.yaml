@@ -500,7 +500,12 @@ statewide:
     term_limit_terms: null
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: null
+      citation: '24 Pa.C.S. § 8501(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -544,7 +549,12 @@ statewide:
     term_limit_terms: null
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: null
+      citation: '24 Pa.C.S. § 8501(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -588,7 +598,12 @@ statewide:
     term_limit_terms: null
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: null
+      citation: '24 Pa.C.S. § 8501(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

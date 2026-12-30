@@ -309,7 +309,12 @@ special_districts:
         term_limit_terms: null
         schedule: sd_district_general
         track_set: sd_district_conservation
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/Statutes/34-31A'
+          quote: null
+          citation: 'SDCL 34-31A-13, 34-31A-43'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -403,7 +408,12 @@ special_districts:
         term_limit_terms: null
         schedule: sd_district_general
         track_set: sd_district_conservation
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/Statutes/34A-5'
+          quote: null
+          citation: 'SDCL 34A-5-16, 34A-5-20'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -472,7 +482,12 @@ special_districts:
         term_limit_terms: null
         schedule: sd_district_general
         track_set: sd_district_conservation
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/Statutes/34-11A'
+          quote: null
+          citation: 'SDCL 34-11A-12, 34-11A-14'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -528,7 +543,12 @@ special_districts:
         term_limit_terms: null
         schedule: sd_district_general
         track_set: sd_district_conservation
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://sdlegislature.gov/Statutes/46A-18'
+          quote: null
+          citation: 'SDCL 46A-18-23'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null

@@ -239,13 +239,17 @@ export const PartisanSchema = z
   .strictObject({
     value: z.boolean(),
     source_url: SafeUrlSchema,
-    quote: text(2000).nullable(),
-    citation: text(300),
-    note: text(500).optional(),
+    quote: text(2000).nullable(), // exact text when verbatim from the source; null when explained in `note`
+    citation: text(300), // 'RCW 29A.24.050'
+    note: text(2000).optional(),
     default: z.literal(true).optional(),
     mode: z.enum(['partisan', 'nonpartisan', 'choice']).optional(),
     effective_from: IsoDateSchema.optional(),
     prior_value: z.boolean().optional(),
+  })
+  .refine((entry) => entry.quote !== null || entry.note !== undefined, {
+    path: ['note'],
+    message: 'note is required when quote is null',
   })
   .nullable();
 

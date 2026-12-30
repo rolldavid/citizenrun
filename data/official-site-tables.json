@@ -924,7 +924,12 @@
     ["CO", "census:143688", "https://www.ellicottfpd.org/", 0],
     ["CO", "census:143688", "https://www.ellicottfire.org/", 0],
     ["CO", "census:143689", "https://upperblacksquirrelcreekwater.com/", 0],
-    ["CO", "census:143696", "https://5280fire.com/home/colorado-fire-apparatus-stations/el-paso-county/green-mountain", 0],
+    [
+      "CO",
+      "census:143696",
+      "https://5280fire.com/home/colorado-fire-apparatus-stations/el-paso-county/green-mountain",
+      0
+    ],
     ["CO", "census:143699", "https://www.rcmwd.com/", 0],
     ["CO", "census:143707", "https://www.monumentsanitationdistrict.org/", 0],
     ["CO", "census:143708", "https://canonfire.org/", 1],
@@ -1034,7 +1039,12 @@
     ["CO", "census:161431", "https://www.kerseygov.com/", 0],
     ["CO", "census:184584", "https://ramah.colorado.gov/", 0],
     ["CO", "census:184590", "https://www.flemingcolorado.us/", 0],
-    ["CO", "census:184620", "https://www.manitouspringsgov.com/225/_Metropolitan-Parking-District-METRO", 0],
+    [
+      "CO",
+      "census:184620",
+      "https://www.manitouspringsgov.com/225/_Metropolitan-Parking-District-METRO",
+      0
+    ],
     ["CO", "census:184620", "https://manitouspringsmetro.specialdistrict.org/", 0],
     ["CO", "census:184628", "https://evergreenrecreation.com/153/District-Information", 0],
     ["CO", "census:184632", "https://eph.org/", 0],
@@ -1315,7 +1325,12 @@
     ["CO", "census:222379", "https://www.copperridgemd.com/", 0],
     ["CO", "census:222381", "https://www.cornerstarmetrodistrict.org/", 0],
     ["CO", "census:222385", "https://luptonvillagermd.org/", 0],
-    ["CO", "census:222391", "https://countryclubhighlandsmetropolitandistrict.specialdistrict.net/", 0],
+    [
+      "CO",
+      "census:222391",
+      "https://countryclubhighlandsmetropolitandistrict.specialdistrict.net/",
+      0
+    ],
     ["CO", "census:222392", "https://www.countryclubvillagemd.org/", 0],
     ["CO", "census:222395", "https://creeksidevillagemetrodistrict.com/", 0],
     ["CO", "census:222396", "https://crescentcanyonmd.com/", 0],
@@ -1362,7 +1377,12 @@
     ["CO", "census:223265", "https://pvrwd.org/", 0],
     ["CO", "census:223271", "https://remudametro.specialdistrict.org/", 0],
     ["CO", "census:223272", "https://www.remudaridgemd.colorado.gov/", 0],
-    ["CO", "census:223303", "https://palisadeparknorthmetropolitandistrict1.specialdistrict.net/", 0],
+    [
+      "CO",
+      "census:223303",
+      "https://palisadeparknorthmetropolitandistrict1.specialdistrict.net/",
+      0
+    ],
     ["CO", "census:223320", "https://solainsmd.org/", 0],
     ["CO", "census:223352", "https://www.stonebrakermd.com/", 0],
     ["CO", "census:223353", "https://sundanceatdaubertfarmmd.com/", 0],
@@ -1455,7 +1475,12 @@
     ["CO", "census:247960", "https://overlookmetropolitandistrict.specialdistrict.net/", 0],
     ["CO", "census:247977", "https://rangeviewestatesmd.live/", 0],
     ["CO", "census:247980", "https://redtailranchmetro.com/", 0],
-    ["CO", "census:247982", "https://scmcolorado.com/your-community-2/richards-farm-metropolitan-district/", 0],
+    [
+      "CO",
+      "census:247982",
+      "https://scmcolorado.com/your-community-2/richards-farm-metropolitan-district/",
+      0
+    ],
     ["CO", "census:247982", "https://www.richardsfarmmetro.org/", 0],
     ["CO", "census:247989", "https://www.salisburyheightsmetrodistrict.org/", 0],
     ["CO", "census:247994", "https://shakleecentremetropolitandistrict.specialdistrict.net/", 0],
@@ -1481,7 +1506,12 @@
     ["CO", "census:249028", "https://www.midtownmetropolitandistrict.com/", 0],
     ["CO", "census:249030", "https://www.villametropolitandistrict.com/", 0],
     ["CO", "census:249031", "https://www.sheridanstationwestmetro.org/", 0],
-    ["CO", "census:249035", "https://palisadeparknorthmetropolitandistrict2.specialdistrict.net/", 0],
+    [
+      "CO",
+      "census:249035",
+      "https://palisadeparknorthmetropolitandistrict2.specialdistrict.net/",
+      0
+    ],
     ["CO", "census:249161", "https://bristolmetropolitandistrict.specialdistrict.net/", 0],
     ["CO", "census:249163", "https://www.homd.specialdistrict.org/", 0],
     ["CO", "census:249165", "https://independencewsd.colorado.gov/", 0],
@@ -1550,7 +1580,12 @@
     ["CO", "census:250100", "https://nexusmetro.specialdistrict.org/", 0],
     ["CO", "census:250101", "https://ninemilemetropolitandistrict.specialdistrict.net/", 0],
     ["CO", "census:250102", "https://www.northforkems.com/", 0],
-    ["CO", "census:250110", "https://palisadeparknorthmetropolitandistrict3.specialdistrict.net/", 0],
+    [
+      "CO",
+      "census:250110",
+      "https://palisadeparknorthmetropolitandistrict3.specialdistrict.net/",
+      0
+    ],
     ["CO", "census:250111", "https://palisadeparkwestmetropolitandistrict.specialdistrict.net/", 0],
     ["CO", "census:250123", "https://www.petersongatewaymd.com/", 0],
     ["CO", "census:250124", "https://www.pikespeakheightsmd.com/", 0],
@@ -2121,7 +2156,12 @@
     ["IA", "census:126829", "https://edge-cole.k12.ia.us/", 1],
     ["IA", "census:126837", "https://shenandah.k12.ia.us/", 1],
     ["IA", "census:126837", "https://shenandoah.k12.ia.us/", 1],
-    ["IA", "census:138190", "https://www.auduboncounty.com/cities/city-of-kimballton/default.aspx", 0],
+    [
+      "IA",
+      "census:138190",
+      "https://www.auduboncounty.com/cities/city-of-kimballton/default.aspx",
+      0
+    ],
     ["IA", "census:138190", "https://www.auduboncountyia.gov/cities/city-of-kimballton/", 1],
     ["IA", "census:138191", "https://urbanaiowa.com/", 0],
     ["IA", "census:138192", "https://www.readlyn.com/", 0],
@@ -3295,7 +3335,12 @@
     ["IN", "census:126160", "https://fallcreektwp.com/", 1],
     ["IN", "census:126167", "https://www.mylincolntownship.com/", 1],
     ["IN", "census:126168", "https://washingtontownshiphendricks.org/", 1],
-    ["IN", "census:126205", "https://laporteco.in.gov/residents/county-assessor/hudson-township/", 0],
+    [
+      "IN",
+      "census:126205",
+      "https://laporteco.in.gov/residents/county-assessor/hudson-township/",
+      0
+    ],
     ["IN", "census:126207", "https://mariontwpfire.com/", 1],
     ["IN", "census:126220", "https://www.vanburentownship.org/", 1],
     ["IN", "census:126241", "https://www.morgantwptrustee.org/", 0],
@@ -4765,7 +4810,12 @@
     ["MI", "census:106507", "https://www.clearwatertwp.com/", 0],
     ["MI", "census:106510", "https://cherryvalleytwsp.org/", 0],
     ["MI", "census:106512", "https://peacocktownship.org/", 0],
-    ["MI", "census:106513", "https://www.lakecounty-michigan.com/Townships/SweetwaterTownship.aspx", 0],
+    [
+      "MI",
+      "census:106513",
+      "https://www.lakecounty-michigan.com/Townships/SweetwaterTownship.aspx",
+      0
+    ],
     ["MI", "census:106514", "https://www.lapeertwp.org/", 0],
     ["MI", "census:106516", "https://deerfieldtownshiplenawee.com/", 0],
     ["MI", "census:106517", "https://ridgewaytownship.com/", 0],
@@ -4802,7 +4852,12 @@
     ["MI", "census:106580", "https://granttwpstclairmi.gov/", 0],
     ["MI", "census:106589", "https://www.koyltontownshipmi.org/", 0],
     ["MI", "census:106590", "https://wisnertwp.com/", 0],
-    ["MI", "census:106591", "https://vanburencountymi.gov/government/municipalities/townships/bangor-township/", 0],
+    [
+      "MI",
+      "census:106591",
+      "https://vanburencountymi.gov/government/municipalities/townships/bangor-township/",
+      0
+    ],
     ["MI", "census:106592", "https://portertwpvbco.gov/", 0],
     ["MI", "census:106594", "https://limatownshipmi.gov/", 0],
     ["MI", "census:106595", "https://twp-manchester.org/", 0],
@@ -5461,7 +5516,12 @@
     ["MI", "census:208393", "https://championmichigan.org/", 1],
     ["MI", "census:208395", "https://powelltownship.org/", 0],
     ["MI", "census:208397", "https://millstownship.org/", 0],
-    ["MI", "census:208399", "https://www.missaukee.org/government/local_governments/holland_township/index.php", 0],
+    [
+      "MI",
+      "census:208399",
+      "https://www.missaukee.org/government/local_governments/holland_township/index.php",
+      0
+    ],
     ["MI", "census:208400", "https://ashtownship.org/", 0],
     ["MI", "census:208402", "https://www.montmorencytownship.org/", 1],
     ["MI", "census:208405", "https://www.ravennatwp.com/", 0],
@@ -8196,7 +8256,12 @@
     ["OH", "census:154147", "https://irontonmha.org/", 1],
     ["OH", "census:154161", "https://toledomosquito.org/", 1],
     ["OH", "census:154166", "https://www.pleasantvalleyfire.com/", 0],
-    ["OH", "census:154222", "https://www.garrettsville.org/o/garrettsville/page/garrettsville-freedom-nelson-joint-fire-district", 0],
+    [
+      "OH",
+      "census:154222",
+      "https://www.garrettsville.org/o/garrettsville/page/garrettsville-freedom-nelson-joint-fire-district",
+      0
+    ],
     ["OH", "census:154277", "https://cjfd.org/", 0],
     ["OH", "census:172241", "https://athenscountyengineer.org/", 0],
     ["OH", "census:172246", "https://co.clinton.oh.us/", 0],
@@ -9058,7 +9123,12 @@
     ["PA", "census:111964", "https://www.northeastborough.com/", 0],
     ["PA", "census:111969", "https://www.ohiopyleborough.org/", 0],
     ["PA", "census:111971", "https://www.carmichaelsboro.com/", 0],
-    ["PA", "census:111972", "https://www.co.greene.pa.us/secured/gc2/depts/eo/twp/riceslanding.htm", 0],
+    [
+      "PA",
+      "census:111972",
+      "https://www.co.greene.pa.us/secured/gc2/depts/eo/twp/riceslanding.htm",
+      0
+    ],
     ["PA", "census:111978", "https://www.brockwayborough.gov/", 0],
     ["PA", "census:111978", "https://brockwaytv.com/", 1],
     ["PA", "census:111979", "https://mifflintownborough.com/", 0],
@@ -9491,7 +9561,12 @@
     ["PA", "census:173958", "https://pmboro.com/", 0],
     ["PA", "census:173959", "https://www.southconnellsvilleboroughpa.com/", 0],
     ["PA", "census:173960", "https://uniontowncity.com/", 1],
-    ["PA", "census:173964", "https://www.co.fulton.pa.us/municipalities-mcconnellsburg-borough.php", 1],
+    [
+      "PA",
+      "census:173964",
+      "https://www.co.fulton.pa.us/municipalities-mcconnellsburg-borough.php",
+      1
+    ],
     ["PA", "census:173967", "https://greensboropa.org/", 0],
     ["PA", "census:173972", "https://mapletonpa.com/", 0],
     ["PA", "census:173976", "https://www.threespringsborough.org/", 0],
@@ -11280,7 +11355,12 @@
     ["TX", "census:176045", "https://www.petrolia.org/", 0],
     ["TX", "census:176048", "https://www.robertleetexas.org/", 0],
     ["TX", "census:176049", "https://www.cityofcolemantx.us/", 0],
-    ["TX", "census:176058", "https://www.stpaultexas.us/local_government/elected_officials/seats_1-5.php", 0],
+    [
+      "TX",
+      "census:176058",
+      "https://www.stpaultexas.us/local_government/elected_officials/seats_1-5.php",
+      0
+    ],
     ["TX", "census:176063", "https://paintrock.texas.gov/", 0],
     ["TX", "census:176065", "https://lindsay.texas.gov/", 0],
     ["TX", "census:176066", "https://www.cityofvv.com/", 0],
@@ -11712,7 +11792,12 @@
     ["TX", "census:218464", "https://11b.palomacreek.org/", 0],
     ["TX", "census:218467", "https://8b.palomacreek.org/", 0],
     ["TX", "census:218468", "https://fwgov.org/", 0],
-    ["TX", "census:218471", "https://www.dentoncounty.gov/1696/Denton-County-Development-District-4", 0],
+    [
+      "TX",
+      "census:218471",
+      "https://www.dentoncounty.gov/1696/Denton-County-Development-District-4",
+      0
+    ],
     ["TX", "census:218483", "https://fbcfwsd2.org/", 0],
     ["TX", "census:218484", "https://www.fblid17.org/", 0],
     ["TX", "census:218486", "https://fbmud129.com/", 0],
@@ -11918,7 +12003,12 @@
     ["TX", "census:247119", "https://traviscountyesd13.org/", 0],
     ["TX", "census:247122", "https://vzcesd3.org/", 0],
     ["TX", "census:247125", "https://vzcesd2.org/", 0],
-    ["TX", "census:247127", "https://www.cityofwharton.com/page/Wharton%20County%20ESD%20No%203%20Home", 0],
+    [
+      "TX",
+      "census:247127",
+      "https://www.cityofwharton.com/page/Wharton%20County%20ESD%20No%203%20Home",
+      0
+    ],
     ["TX", "census:247129", "https://wcesd10.org/", 0],
     ["TX", "census:247131", "https://www.wilcoesd6.org/", 0],
     ["TX", "census:247135", "https://www.wilcoesd5.org/", 0],
@@ -12261,7 +12351,12 @@
     ["WA", "census:114710", "https://www.juniperbeachwaterdistrict.net/", 0],
     ["WA", "census:114715", "https://www.midwaysewer.org/", 0],
     ["WA", "census:114721", "https://rentonrfa.com/", 0],
-    ["WA", "census:114737", "https://www.co.kittitas.wa.us/cds/firemarshal/local-fire-districts.aspx", 0],
+    [
+      "WA",
+      "census:114737",
+      "https://www.co.kittitas.wa.us/cds/firemarshal/local-fire-districts.aspx",
+      0
+    ],
     ["WA", "census:114749", "https://www.onalaskafire.org/", 0],
     ["WA", "census:114759", "https://www.portofdewatto.com/", 0],
     ["WA", "census:114764", "https://www.okanoganhousing.org/", 0],
@@ -12325,7 +12420,12 @@
     ["WA", "census:136291", "https://www.clearlakefire.org/", 0],
     ["WA", "census:136293", "https://www.mteriefire.com/", 0],
     ["WA", "census:136295", "https://www.skagitcountyha.org/", 0],
-    ["WA", "census:136300", "https://www.skamaniacounty.org/departments-offices/cemetery-district", 0],
+    [
+      "WA",
+      "census:136300",
+      "https://www.skamaniacounty.org/departments-offices/cemetery-district",
+      0
+    ],
     ["WA", "census:136307", "https://www.lakeroesigerfire.org/", 0],
     ["WA", "census:136310", "https://www.lkstevenssewer.org/", 0],
     ["WA", "census:136320", "https://fourlakeswd10.ourlocalview.com//HomeTown/", 0],
@@ -13056,7 +13156,12 @@
     ["WI", "census:177522", "https://tn.hamilton.wi.gov/", 1],
     ["WI", "census:177524", "https://www.townofwashingtonwi.com/", 0],
     ["WI", "census:177525", "https://townofmedary.wi.gov/", 0],
-    ["WI", "census:177528", "https://www.lafayettecountywi.org/community/page/2019-town-kendall-agendas", 1],
+    [
+      "WI",
+      "census:177528",
+      "https://www.lafayettecountywi.org/community/page/2019-town-kendall-agendas",
+      1
+    ],
     ["WI", "census:177533", "https://www.townofelcho.com/", 0],
     ["WI", "census:177534", "https://townofnorwood.com/", 1],
     ["WI", "census:177535", "https://townofpeck.wi.gov/", 1],

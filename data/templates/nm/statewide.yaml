@@ -674,7 +674,12 @@ statewide:
     term_limit_terms: null
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: null
+      citation: 'NMSA 1978, § 10-11-130(D)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -723,7 +728,12 @@ statewide:
     term_limit_terms: null
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: null
+      citation: 'NMSA 1978, § 10-11-130(D)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -772,7 +782,12 @@ statewide:
     term_limit_terms: null
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: null
+      citation: 'NMSA 1978, § 10-11-130(D)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

@@ -220,7 +220,7 @@ describe('the Texas pilot expansion', () => {
       ).toEqual(expectedDates.map((date) => [date, 'general', null]));
     }
     for (const o of unsizedWater) {
-      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, null]);
+      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([1, null, false]);
       expect(electionsOf(run, o.slug), o.title).toEqual([]);
     }
     // A library district's board picks its own date (Local Gov't Code § 326.031): no contest.

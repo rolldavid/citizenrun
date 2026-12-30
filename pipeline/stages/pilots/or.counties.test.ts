@@ -297,8 +297,8 @@ describe('Oregon counties fragment', () => {
       false,
       false,
       false,
-      null,
-      null,
+      false,
+      false,
       null,
       false,
       true,
@@ -312,7 +312,7 @@ describe('Oregon counties fragment', () => {
       false,
       false,
       false,
-      null,
+      false,
     ]);
     const byKey = new Map(offices.map((o) => [o.key, o]));
     const board = byKey.get('board-of-commissioners');

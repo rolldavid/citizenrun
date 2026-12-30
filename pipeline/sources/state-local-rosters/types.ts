@@ -209,6 +209,15 @@ export function isExplicitVacancyText(raw: string): boolean {
   );
 }
 
+const NON_PERSON_EXACT_PLACEHOLDER_RE =
+  /^(?:tbd|tba|unknown|pending|none|n\/a|administration|webmaster)$/iu;
+
+const NON_PERSON_DIRECTORY_PHRASE_RE =
+  /\b(?:not\s+(?:listed|available|applicable|filled|specified|assigned)|to\s+be\s+(?:determined|appointed|filled|announced)|open\s+(?:seat|position)|position\s+open|seat\s+open|city\s+hall|town\s+hall|village\s+hall|municipal\s+(?:building|office|center|hall)|county\s+(?:courthouse|building|office|commission|council|board)|school\s+(?:district|board|committee|office)|board\s+of\s+(?:education|directors|trustees|commissioners|selectmen|supervisors|aldermen)|select\s*board|city\s+council|town\s+council|village\s+council|water\s+district|utility\s+district|special\s+district|office\s+of\s+the|general\s+(?:mailbox|inquiry|inquiries|information|office)|customer\s+service|public\s+works|human\s+resources|contact\s+us|click\s+here|learn\s+more|read\s+more|view\s+(?:bio|profile|all|directory)|more\s+info(?:rmation)?|elected\s+officials?|appointed\s+officials?|staff\s+directory|board\s+members?|no\s+(?:name|record|listing)|coming\s+soon)\b/iu;
+
+const PURE_OFFICE_TITLE_PHRASE_RE =
+  /^(?:mayor|vice\s+mayor|mayor\s+pro\s+tem|city\s+council|town\s+council|council\s*member|alder(?:man|woman|person)|select(?:man|woman|person)|trustee|commissioner|director|president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?|clerk|treasurer|recorder|auditor|assessor|sheriff|attorney|superintendent|secretary|member|at[- ]large|(?:district|ward|position|seat)\s+(?:no\.?\s*)?(?:\d+[a-z]?|[a-z]|i{1,3}|iv|vi{0,3}|ix|xi{0,3}))$/iu;
+
 const NON_PERSON_EXACT_PHRASES: ReadonlySet<string> = new Set([
   'about us',
   'accessibility statement',
@@ -412,8 +421,10 @@ const TRAILING_PO_BOX_ARTIFACT_RE = /(?:\bP\.O\.?$|(?<=[\p{Ll}])\s+PO$|\bP\s+O$)
  * preserving real family names such as Lake, Place, Law, Hall, Street, and Po.
  */
 export function isNonPersonDirectoryPhrase(raw: string): boolean {
-  const cleaned = words(raw).replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+  const cleaned = words(raw).replace(/^[-–—:()[\],;.\s]+|[-–—:()[\],;\s]+$/gu, '');
   if (cleaned === '') return false;
+  if (isExplicitVacancyText(cleaned)) return true;
+  if (NON_PERSON_EXACT_PLACEHOLDER_RE.test(cleaned)) return true;
   const lower = cleaned
     .toLowerCase()
     .replace(/[&/]+/gu, ' and ')
@@ -422,6 +433,8 @@ export function isNonPersonDirectoryPhrase(raw: string): boolean {
     .trim();
   if (NON_PERSON_EXACT_PHRASES.has(lower)) return true;
   if (NON_PERSON_PHRASE_RE.test(cleaned)) return true;
+  if (NON_PERSON_DIRECTORY_PHRASE_RE.test(cleaned)) return true;
+  if (PURE_OFFICE_TITLE_PHRASE_RE.test(cleaned)) return true;
   if (NON_PERSON_LEADING_PREFIX_RE.test(cleaned)) return true;
   if (TRAILING_PO_BOX_ARTIFACT_RE.test(cleaned)) return true;
   return false;

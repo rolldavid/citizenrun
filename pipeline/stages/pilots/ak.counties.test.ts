@@ -217,7 +217,7 @@ describe('Alaska counties fragment', () => {
       assembly.seats_up_next,
       assembly.partisan,
       assembly.pay_annual_cents,
-    ]).toEqual([true, 'county-commission', 1, null, null, null]);
+    ]).toEqual([true, 'county-commission', 1, null, false, null]);
     const run = runOf(HAINES);
     expect(run.expand.officePowers.filter((p) => p.office_key === assembly.slug)).toEqual([]);
     // PIPE-expand steps 2 and 8: the placeholder's office takes every regular election of its

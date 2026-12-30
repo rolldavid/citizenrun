@@ -457,7 +457,7 @@ describe('Tennessee, the merged template', () => {
   it('a school board seat is nonpartisan', () => {
     const r = capture('schools');
     const title = 'Shelby County Board of Education Member, District 1';
-    expect(officeByTitle(r, SHELBY_SCHOOLS, title).partisan).toBeNull();
+    expect(officeByTitle(r, SHELBY_SCHOOLS, title).partisan).toBe(false);
     // The August county general only, with the nonpartisan petition: issued sixty days before the
     // deadline (9 January 2026), due at noon on Tuesday 10 March 2026.
     expect(tracksByElection(r, SHELBY_SCHOOLS, title)).toEqual([

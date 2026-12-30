@@ -193,7 +193,7 @@ describe('MS statewide family', () => {
     expect([trustees.office_type_id, trustees.seats, trustees.partisan]).toEqual([
       'pension-board',
       8,
-      null,
+      false,
     ]);
     // The system's board sets its own election dates: no election is generated.
     expect(electionsOf(run, trustees.slug)).toEqual([]);
