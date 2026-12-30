@@ -2,6 +2,8 @@
 export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
+  /** The screen of one section while its code is on the way. */
+  alone: 'person.section-alone',
   header: 'person.header',
   hero: 'person.hero',
   heroLoading: 'person.hero-loading',
