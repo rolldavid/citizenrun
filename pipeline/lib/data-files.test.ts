@@ -3976,12 +3976,12 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(204);
+    expect(entries).toHaveLength(209);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(89);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(90);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(101);
-    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(18);
   });
 
   it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {

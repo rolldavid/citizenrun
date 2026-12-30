@@ -1107,6 +1107,66 @@ export function findUncoveredOpenFilingIssuers(input: {
   );
 }
 
+export type UncoveredIssuerStateSummary = {
+  readonly state: string;
+  readonly count: number;
+  readonly earliestClose: string;
+  readonly latestClose: string;
+  readonly issuers: readonly string[];
+};
+
+/**
+ * Aggregates uncovered open-filing-window issuers by state, ordered by earliest closing date then
+ * state code, so hourly filing plans can emit a concise per-state visibility alarm.
+ */
+export function summarizeUncoveredOpenFilingIssuers(
+  tasks: readonly FilingDiscoveryTask[],
+): UncoveredIssuerStateSummary[] {
+  const byState = new Map<
+    string,
+    { earliestClose: string; latestClose: string; issuers: Set<string>; count: number }
+  >();
+  for (const task of tasks) {
+    const existing = byState.get(task.state);
+    if (existing === undefined) {
+      byState.set(task.state, {
+        earliestClose: task.closesOn,
+        latestClose: task.closesOn,
+        issuers: new Set([task.issuer]),
+        count: 1,
+      });
+      continue;
+    }
+    if (task.closesOn < existing.earliestClose) {
+      existing.earliestClose = task.closesOn;
+    }
+    if (task.closesOn > existing.latestClose) {
+      existing.latestClose = task.closesOn;
+    }
+    existing.issuers.add(task.issuer);
+    existing.count += 1;
+  }
+  return [...byState.entries()]
+    .map(([state, data]) => ({
+      state,
+      count: data.count,
+      earliestClose: data.earliestClose,
+      latestClose: data.latestClose,
+      issuers: [...data.issuers].sort(byteOrder),
+    }))
+    .sort((a, b) => byteOrder(a.earliestClose, b.earliestClose) || byteOrder(a.state, b.state));
+}
+
+/** Formats uncovered open-filing issuer state summaries as concise one-line operator logs. */
+export function formatUncoveredOpenFilingSummary(
+  summaries: readonly UncoveredIssuerStateSummary[],
+): string[] {
+  return summaries.map(
+    (row) =>
+      `uncovered_open_issuers state=${row.state} windows=${String(row.count)} issuers=${String(row.issuers.length)} earliest_close=${row.earliestClose} latest_close=${row.latestClose}`,
+  );
+}
+
 /**
  * Whether a source is due on the run at `now`: a national source only on the 09:29 UTC run; a
  * county or city source every run while its jurisdiction's window is open; a statewide source

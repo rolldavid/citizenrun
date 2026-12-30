@@ -544,7 +544,22 @@ function noDateOf(
     onInvalid('no_date');
     return null;
   }
-  return parsed.data;
+  const { reason, from, to, dates, filing_windows: rawWindows } = parsed.data;
+  return {
+    reason,
+    from,
+    to,
+    ...(dates !== undefined ? { dates } : {}),
+    ...(rawWindows !== undefined
+      ? {
+          filingWindows: rawWindows.map((w) => ({
+            electionDate: w.election_date,
+            opensOn: w.opens_on,
+            closesOn: w.closes_on,
+          })),
+        }
+      : {}),
+  };
 }
 
 /** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */

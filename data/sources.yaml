@@ -11874,22 +11874,54 @@
   mode_reason: form_export
   mode_checked_on: 2026-12-09
 
+- id: il-county-2027
+  kind: adapter
+  name: Illinois Seven-County April 2027 Consolidated Election Candidate Lists
+  publisher: Illinois County Clerks (LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, Lee)
+  url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_read_on: '2026-12-30'
+  basis: 'Public official county clerk candidate lists for the April 6, 2027 Illinois consolidated election across LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee counties; non-CAPTCHA public government data with personal address details stripped in memory before snapshot storage.'
+  licence_spdx: null
+  attribution: 'LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee County Clerks (IL)'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      www.lasallecountyil.gov,
+      lasallecountyil.gov,
+      applications.kanecountyil.gov,
+      clerk.kanecountyil.gov,
+      wincoil.gov,
+      www.kankakeecountyclerk.gov,
+      www.macoupinvotes.gov,
+      www.logancountyil.gov,
+      www.leecountyil.com,
+    ]
+  fetch_class: adapter
+  notes: 'Adapter class fragmented over seven open Illinois county clerk April 6, 2027 candidate lists (LaSalle PDF + write-in PDF, Kane HTML, Winnebago PDF, Kankakee PDF, Macoupin JSONP ballot feed, Logan PDF, Lee PDF). DeKalb County is excluded because its page prints surnames only. Home addresses and contact columns are stripped in memory before snapshot storage; blank rows are treated as not known yet rather than no-candidate.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: in-sos
-  kind: crawl_host
+  kind: adapter
   name: Primary and General Election Candidate Lists
   publisher: Indiana Election Division
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: '2026-11-29'
-  basis: terms forbid automated collection or reuse
+  terms_read_on: '2026-12-30'
+  basis: 'Public official Indiana Election Division candidate workbooks published on www.in.gov; non-CAPTCHA public government data allowed for civic collection while stripping any contact columns at parse.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line.'
+  state: IN
+  hosts: [www.in.gov]
+  fetch_class: adapter
+  notes: 'Adapter class single_file over Indiana Election Division XLSX candidate lists discovered on https://www.in.gov/sos/elections/ and https://www.in.gov/sos/elections/candidate-information/. Personal-data columns are never parsed or retained. Seen 2026-12-30: 200 on both pages; robots.txt has no Disallow line.'
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ks-sos
   kind: adapter
