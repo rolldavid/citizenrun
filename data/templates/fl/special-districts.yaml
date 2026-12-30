@@ -2601,3 +2601,89 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  # County water and sewer districts (Fla. Stat. §§ 153.53, 153.56): three commissioners elected by
+  # qualified electors of the district at the general election for four-year terms.
+  - key: 'county-water-and-sewer-district'
+    enabling_statute:
+      value: 'County Water and Sewer District Law (Fla. Stat. §§ 153.50–153.88)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/0153.53'
+      quote: 'the board of county commissioners may call an election for three persons to serve as commissioners of the proposed district'
+      citation: 's. 153.53(2)(a), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/0153.53'
+      quote: 'the board of county commissioners may call an election for three persons to serve as commissioners of the proposed district'
+      citation: 's. 153.53(2)(a), F.S.'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '\b(water and sewer|sewer) district$'
+    offices:
+      - key: 'county-water-and-sewer-district-board'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/0153.53'
+            quote: 'the board of county commissioners may call an election for three persons to serve as commissioners of the proposed district'
+            citation: 's. 153.53(2)(a), F.S.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/0153.53'
+          quote: 'the board of county commissioners may call an election for three persons to serve as commissioners of the proposed district'
+          citation: 's. 153.53(2)(a), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/0153.53'
+          quote: 'the board of county commissioners may call an election for three persons to serve as commissioners of the proposed district'
+          citation: 'ss. 153.53, 153.56, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+          quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+          citation: 's. 189.04(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.04'
+            quote: 'Elections for the purpose of electing members to a special district governing body shall be conducted by the supervisor of elections in accordance with the Florida Election Code.'
+            citation: 's. 189.04(1), F.S.'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Community redevelopment agencies (Fla. Stat. § 163.356): five to nine commissioners appointed
+  # by the creating county or municipality for four-year terms.
+  - key: 'community-redevelopment-agency'
+    enabling_statute:
+      value: 'Community Redevelopment Act (Fla. Stat. § 163.356)'
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0163/Sections/0163.356.html'
+      quote: 'The board shall consist of not fewer than five or more than nine commissioners.'
+      citation: 's. 163.356(2), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0163/Sections/0163.356.html'
+      quote: 'The board shall consist of not fewer than five or more than nine commissioners.'
+      citation: 's. 163.356(2), F.S.'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bcommunity redevelopment (agency|district)$'
+    offices: []

@@ -104,6 +104,16 @@ import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
 import {
+  SPECIAL_DISTRICT_LAWS_FILE,
+  SpecialDistrictLawEntrySchema,
+  SpecialDistrictLawsFileSchema,
+  loadSpecialDistrictLaws,
+  loadSpecialDistrictLawsSync,
+  lookupSpecialDistrictLaw,
+  type SpecialDistrictLawEntry,
+  type SpecialDistrictLawsFile,
+} from './special-district-laws.ts';
+import {
   ADDED_UNITS_FILE,
   ADDED_UNIT_STATES,
   ADDED_UNIT_STATUS_BASES,
@@ -3623,7 +3633,18 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
     turnoverWindows: loadTurnoverWindows,
+    specialDistrictLaws: loadSpecialDistrictLaws,
   });
+
+export {
+  SPECIAL_DISTRICT_LAWS_FILE,
+  SpecialDistrictLawEntrySchema,
+  SpecialDistrictLawsFileSchema,
+  loadSpecialDistrictLaws,
+  loadSpecialDistrictLawsSync,
+  lookupSpecialDistrictLaw,
+};
+export type { SpecialDistrictLawEntry, SpecialDistrictLawsFile };
 
 export {
   TURNOVER_WINDOWS_FILE,

@@ -18,6 +18,7 @@ const VALID_MUNI_SCHEDULES: ReadonlySet<string> = new Set([
   'ak_muni_regular',
   'ak_muni_charter',
   'ak_muni_ketchikan',
+  'ak_muni_north_pole',
 ]);
 
 function isAkRowTitle(title: string | null): title is AkRowOfficeTitle {

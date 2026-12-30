@@ -1,6 +1,7 @@
 // DNS-based site vendor classification, refusing-vendor routing guards, and sitemap board-page
 // discovery helpers for local-government and school-district websites. Pure and privacy-safe.
 import { load } from 'cheerio';
+import { looksPersonal } from '@citizenrun/shared';
 import { classifyParkedIp, isForwarderIp } from '../../crawlers/domain-guard.ts';
 
 export type VendorDnsCategory =
@@ -277,8 +278,140 @@ export function vendorRefusesPlainFetch(vendor: string): boolean {
 const SITEMAP_BOARD_PATH_RE =
   /(?:^|\/)(?:(?:school[-_]?board|board[-_]?of[-_]?(?:education|directors|trustees|supervisors|commissioners|selectmen|aldermen|school[-_]?directors)|boardofeducation|boardofdirectors|boardoftrustees|boardofsupervisors|boardofcommissioners|city[-_]?council|town[-_]?(?:council|board|trustees|supervisors)|village[-_]?(?:council|board|trustees)|borough[-_]?council|township[-_]?(?:board|committee|trustees|supervisors)|county[-_]?(?:commission|commissioners|board|council|supervisors|legislature)|common[-_]?council|select[-_]?board|governing[-_]?(?:board|body)|elected[-_]?officials|council[-_]?members|board[-_]?members|supervisors|trustees|commissioners|aldermen|mayor[-_]?(?:and[-_]?)?council)(?:[./_-]|$))/i;
 
+const SITEMAP_BOARD_HARD_EXCLUDE_RE =
+  /(?:^|\/)(?:news|blog|events?|calendar|agenda|minutes|packet|archive|20\d{2}\/\d{2}|jobs?|careers?|employment|bids?|rfp|historic|advisory|youth[-_]?council|student[-_]?board|foundation|policies|bylaws|handbook|login|signin|search|tag|category)\b/i;
+
 const SITEMAP_BOARD_EXCLUDE_RE =
   /(?:^|\/)(?:news|blog|events?|calendar|agenda|minutes|packet|archive|20\d{2}\/\d{2}|jobs?|careers?|employment|bids?|rfp|planning[-_]?board|zoning|historic|parks?[-_]?(?:and[-_]?)?rec|library[-_]?board|advisory|youth[-_]?council|student[-_]?board|foundation|policies|bylaws|handbook|login|signin|search|tag|category)\b/i;
+
+/** New England states where towns elect multiple local boards beyond the select board. */
+export const NEW_ENGLAND_TOWN_STATES: ReadonlySet<string> = new Set(['CT', 'MA', 'ME', 'NH', 'VT']);
+
+/**
+ * URL-path patterns for town boards and offices that New England towns may elect.
+ * MUST ONLY be matched when a town's verified elected-office list explicitly includes that kind;
+ * never applied generically in states where these boards are appointed.
+ */
+export const ELECTED_BOARD_SITEMAP_PATTERNS: Readonly<Record<string, RegExp>> = Object.freeze({
+  'select-board':
+    /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?select(?:men|persons)|select[-_]?board|selectmen|town[-_]?(?:council|board))(?:[./_-]|$)/i,
+  'planning-board':
+    /(?:^|\/)(?:\d+\/)?(?:planning[-_]?(?:board|commission)|planning[-_]?and[-_]?zoning)(?:[./_-]|$)/i,
+  'planning-zoning-commission':
+    /(?:^|\/)(?:\d+\/)?(?:planning[-_]?(?:and[-_]?)?zoning(?:[-_]?commission)?)(?:[./_-]|$)/i,
+  'library-trustees':
+    /(?:^|\/)(?:\d+\/)?(?:(?:[a-z-]+[-_])?library[-_]?(?:board[-_]?of[-_]?)?trustees|board[-_]?of[-_]?library[-_]?trustees|library[-_]?board)(?:[./_-]|$)/i,
+  'board-of-assessors':
+    /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?assessors|assessors(?:[-_]?department)?|assessing)(?:[./_-]|$)/i,
+  'board-of-health': /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?health|health[-_]?board)(?:[./_-]|$)/i,
+  'parks-recreation':
+    /(?:^|\/)(?:\d+\/)?(?:(?:board[-_]?of[-_]?)?parks?(?:[-_]?(?:and[-_]?)?rec(?:reation)?)?(?:[-_]?commission)?)(?:[./_-]|$)/i,
+  'cemetery-commission':
+    /(?:^|\/)(?:\d+\/)?(?:(?:trustees[-_]?of[-_]?(?:[a-z-]+[-_])?)?cemet(?:e|a)ry[-_]?(?:commission|trustees)|cemet(?:e|a)ry)(?:[./_-]|$)/i,
+  'water-commission': /(?:^|\/)(?:\d+\/)?(?:water[-_]?(?:commission(?:ers)?|board))(?:[./_-]|$)/i,
+  'sewer-commission':
+    /(?:^|\/)(?:\d+\/)?(?:sewer[-_]?(?:commission(?:ers)?|board)|wpca)(?:[./_-]|$)/i,
+  'water-sewer-commission':
+    /(?:^|\/)(?:\d+\/)?(?:water[-_]?(?:and[-_]?)?sewer[-_]?(?:commission(?:ers)?|board))(?:[./_-]|$)/i,
+  constables: /(?:^|\/)(?:\d+\/)?constables?(?:[./_-]|$)/i,
+  moderator: /(?:^|\/)(?:\d+\/)?(?:town[-_]?)?moderator(?:[./_-]|$)/i,
+  'board-of-finance':
+    /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?finance|finance[-_]?board)(?:[./_-]|$)/i,
+  'board-of-assessment-appeals':
+    /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?assessment[-_]?appeals|assessment[-_]?appeals)(?:[./_-]|$)/i,
+  'zoning-board-of-appeals':
+    /(?:^|\/)(?:\d+\/)?(?:zoning[-_]?board[-_]?of[-_]?ap+eals|zba)(?:[./_-]|$)/i,
+  'trustees-of-trust-funds':
+    /(?:^|\/)(?:\d+\/)?(?:trustees[-_]?of[-_]?(?:the[-_]?)?trust[-_]?funds)(?:[./_-]|$)/i,
+  'supervisors-of-the-checklist':
+    /(?:^|\/)(?:\d+\/)?(?:supervisors[-_]?of[-_]?(?:the[-_]?)?checklist)(?:[./_-]|$)/i,
+  'budget-committee':
+    /(?:^|\/)(?:\d+\/)?(?:budget[-_]?committee|municipal[-_]?budget)(?:[./_-]|$)/i,
+  'police-commission': /(?:^|\/)(?:\d+\/)?(?:police[-_]?commission(?:ers)?)(?:[./_-]|$)/i,
+  'registrars-of-voters': /(?:^|\/)(?:\d+\/)?(?:registrars?[-_]?of[-_]?voters)(?:[./_-]|$)/i,
+  'town-clerk': /(?:^|\/)(?:\d+\/)?(?:town[-_]?clerk)(?:[./_-]|$)/i,
+  'town-treasurer': /(?:^|\/)(?:\d+\/)?(?:(?:town[-_]?)?treasurer)(?:[./_-]|$)/i,
+  'tax-collector':
+    /(?:^|\/)(?:\d+\/)?(?:tax[-_]?collector|collector[-_]?of[-_]?taxes)(?:[./_-]|$)/i,
+  'school-board':
+    /(?:^|\/)(?:\d+\/)?(?:(?:regional[-_]?|town[-_]?)?(?:school[-_]?(?:board|committee)|board[-_]?of[-_]?education|superintending[-_]?school[-_]?committee))(?:[./_-]|$)/i,
+  auditors: /(?:^|\/)(?:\d+\/)?(?:town[-_]?)?auditors?(?:[./_-]|$)/i,
+  listers: /(?:^|\/)(?:\d+\/)?(?:board[-_]?of[-_]?)?listers?(?:[./_-]|$)/i,
+  'all-elected-boards':
+    /(?:^|\/)(?:\d+\/)?(?:boards?[-_]?(?:and[-_]?)?(?:committees?|commissions?)|elected[-_]?(?:boards?|officials?|officers?)|town[-_]?(?:officers?|officials?))(?:[./_-]|$)/i,
+  'all-elected-officers':
+    /(?:^|\/)(?:\d+\/)?(?:elected[-_]?(?:officials?|officers?)|town[-_]?(?:officers?|officials?)|directory)(?:[./_-]|$)/i,
+});
+
+const ELECTED_BOARD_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'planning-board': 'planning-board',
+  'planning board': 'planning-board',
+  'planning-commission': 'planning-board',
+  'planning-zoning-commission': 'planning-zoning-commission',
+  'planning and zoning commission': 'planning-zoning-commission',
+  'library-trustees': 'library-trustees',
+  'library trustees': 'library-trustees',
+  'library-board': 'library-trustees',
+  'library board': 'library-trustees',
+  'board-of-assessors': 'board-of-assessors',
+  assessors: 'board-of-assessors',
+  assessor: 'board-of-assessors',
+  'board-of-health': 'board-of-health',
+  'health-board': 'board-of-health',
+  'parks-recreation': 'parks-recreation',
+  'parks-board': 'parks-recreation',
+  'cemetery-commission': 'cemetery-commission',
+  'cemetery-board': 'cemetery-commission',
+  'cemetery trustees': 'cemetery-commission',
+  'water-commission': 'water-commission',
+  'water-district-board': 'water-commission',
+  'sewer-commission': 'sewer-commission',
+  'water-sewer-commission': 'water-sewer-commission',
+  'water or sewer commissioners': 'water-sewer-commission',
+  constables: 'constables',
+  constable: 'constables',
+  moderator: 'moderator',
+  'board-of-finance': 'board-of-finance',
+  'board of finance': 'board-of-finance',
+  'finance-board': 'board-of-finance',
+  'board-of-assessment-appeals': 'board-of-assessment-appeals',
+  'board of assessment appeals': 'board-of-assessment-appeals',
+  'zoning-board-of-appeals': 'zoning-board-of-appeals',
+  'zoning board of appeals': 'zoning-board-of-appeals',
+  'trustees-of-trust-funds': 'trustees-of-trust-funds',
+  'trustees of trust funds': 'trustees-of-trust-funds',
+  'supervisors-of-the-checklist': 'supervisors-of-the-checklist',
+  'supervisors of the checklist': 'supervisors-of-the-checklist',
+  'budget-committee': 'budget-committee',
+  'budget committee': 'budget-committee',
+  'police-commission': 'police-commission',
+  'police commission': 'police-commission',
+  'registrars-of-voters': 'registrars-of-voters',
+  'registrars of voters': 'registrars-of-voters',
+  'select-board': 'select-board',
+  'select board': 'select-board',
+  selectmen: 'select-board',
+  'town-council': 'select-board',
+  'town-clerk': 'town-clerk',
+  'town clerk': 'town-clerk',
+  'town-treasurer': 'town-treasurer',
+  treasurer: 'town-treasurer',
+  'tax-collector': 'tax-collector',
+  'tax collector': 'tax-collector',
+  'school-board': 'school-board',
+  'school committee': 'school-board',
+  auditors: 'auditors',
+  listers: 'listers',
+  'all-elected-boards': 'all-elected-boards',
+  'all-elected-officers': 'all-elected-officers',
+});
+
+/** Normalizes a town board label or office type ID to a canonical elected-board kind, or null. */
+export function normalizeElectedBoardKind(raw: string): string | null {
+  const lower = raw.trim().toLowerCase().replace(/\s+/gu, ' ');
+  if (lower in ELECTED_BOARD_SITEMAP_PATTERNS) return lower;
+  return ELECTED_BOARD_ALIASES[lower] ?? null;
+}
 
 /** True when a sitemap URL path looks like a governing-body or school-board roster page. */
 export function isBoardSitemapPath(urlOrPath: string): boolean {
@@ -295,21 +428,112 @@ export function isBoardSitemapPath(urlOrPath: string): boolean {
   return SITEMAP_BOARD_PATH_RE.test(normalized);
 }
 
+/**
+ * Matches a sitemap URL path against a town's verified list of elected boards/offices.
+ * Strictly bound to `electedBoardKinds`: appointed boards not in the town's list are never matched.
+ */
+export function isElectedBoardSitemapPath(
+  urlOrPath: string,
+  electedBoardKinds: readonly string[],
+): string | null {
+  if (electedBoardKinds.length === 0) return null;
+  let pathname = urlOrPath;
+  if (urlOrPath.includes('://')) {
+    try {
+      pathname = new URL(urlOrPath).pathname;
+    } catch {
+      return null;
+    }
+  }
+  const normalized = pathname.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  if (SITEMAP_BOARD_HARD_EXCLUDE_RE.test(normalized)) return null;
+  for (const rawKind of electedBoardKinds) {
+    const kind = normalizeElectedBoardKind(rawKind);
+    if (kind === null) continue;
+    const pattern = ELECTED_BOARD_SITEMAP_PATTERNS[kind];
+    if (pattern !== undefined && pattern.test(normalized)) {
+      return kind;
+    }
+  }
+  return null;
+}
+
+/**
+ * Extracts child sitemap URLs from a `<sitemapindex>` XML document on the same site host,
+ * prioritizing page sitemaps (`page-sitemap`, `pages`, `sitemap-1`) over post/category/tag maps.
+ */
+export function extractSitemapIndexUrls(xml: string, siteHost: string): readonly string[] {
+  const cleanSiteHost = siteHost
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./u, '');
+  if (cleanSiteHost === '' || xml.trim() === '' || !/<sitemapindex\b/i.test(xml)) return [];
+
+  const $ = load(xml, { xmlMode: true });
+  const candidates: { url: string; priority: number }[] = [];
+  const seen = new Set<string>();
+
+  $('sitemap > loc').each((_, el) => {
+    const loc = $(el).text().trim();
+    if (loc === '') return;
+    let parsed: URL;
+    try {
+      parsed = new URL(loc);
+    } catch {
+      return;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+    const host = parsed.hostname.toLowerCase().replace(/^www\./u, '');
+    if (host !== cleanSiteHost) return;
+    parsed.protocol = 'https:';
+    parsed.hash = '';
+    const canonical = parsed.href;
+    if (seen.has(canonical)) return;
+    seen.add(canonical);
+
+    const pathLower = parsed.pathname.toLowerCase();
+    const isSkip =
+      /(?:post[-_]|news|event|calendar|category|tag|author|attachment|media|image)/i.test(
+        pathLower,
+      );
+    const isPage = /(?:page[-_]?sitemap|pages\.xml|sitemap[-_]?1\.xml|main[-_]?sitemap)/i.test(
+      pathLower,
+    );
+    const priority = isPage ? 0 : isSkip ? 2 : 1;
+    candidates.push({ url: canonical, priority });
+  });
+
+  return candidates
+    .filter((c) => c.priority < 2)
+    .sort((a, b) => a.priority - b.priority)
+    .map((c) => c.url);
+}
+
 export type SitemapBoardCandidate = {
   readonly url: string;
   /** ISO date `YYYY-MM-DD` when present and trusted for this vendor; null otherwise. */
   readonly lastmod: string | null;
+  /** Matched elected board kind when admitted via a town's verified elected-board allowlist. */
+  readonly boardKind?: string;
+};
+
+export type ExtractBoardSitemapOptions = {
+  /** Verified elected board kinds for this specific town (used for New England towns). */
+  readonly electedBoardKinds?: readonly string[];
 };
 
 /**
  * Extracts candidate governing-body / school-board page URLs from an XML sitemap.
  * Uses sitemaps to discover board pages and signal updates — never to skip periodic reads.
  * Suppresses untrusted `<lastmod>` values for vendors known to stamp uniform or missing dates.
+ * When `opts.electedBoardKinds` is supplied, also admits town board pages matching ONLY those
+ * explicitly elected kinds.
  */
 export function extractBoardSitemapUrls(
   xml: string,
   siteHost: string,
   vendor?: string | null,
+  opts?: ExtractBoardSitemapOptions,
 ): readonly SitemapBoardCandidate[] {
   const cleanSiteHost = siteHost
     .trim()
@@ -317,8 +541,9 @@ export function extractBoardSitemapUrls(
     .replace(/^www\./u, '');
   if (cleanSiteHost === '' || xml.trim() === '') return [];
 
+  const electedKinds = opts?.electedBoardKinds ?? [];
   const $ = load(xml, { xmlMode: true });
-  const raw: { url: string; lastmod: string | null }[] = [];
+  const raw: { url: string; lastmod: string | null; boardKind?: string }[] = [];
   const seen = new Set<string>();
   const allLastmods = new Set<string>();
   let totalUrls = 0;
@@ -340,14 +565,20 @@ export function extractBoardSitemapUrls(
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
     const host = parsed.hostname.toLowerCase().replace(/^www\./u, '');
     if (host !== cleanSiteHost) return;
-    if (!isBoardSitemapPath(parsed.pathname)) return;
+
+    const matchedKind = isElectedBoardSitemapPath(parsed.pathname, electedKinds);
+    if (matchedKind === null && !isBoardSitemapPath(parsed.pathname)) return;
 
     parsed.protocol = 'https:';
     parsed.hash = '';
     const canonical = parsed.href;
     if (seen.has(canonical)) return;
     seen.add(canonical);
-    raw.push({ url: canonical, lastmod: modDate });
+    raw.push({
+      url: canonical,
+      lastmod: modDate,
+      ...(matchedKind !== null ? { boardKind: matchedKind } : {}),
+    });
   });
 
   const uniformSingleDate = totalUrls >= 5 && allLastmods.size === 1;
@@ -357,5 +588,190 @@ export function extractBoardSitemapUrls(
   return raw.map((item) => ({
     url: item.url,
     lastmod: untrustedDates ? null : item.lastmod,
+    ...(item.boardKind !== undefined ? { boardKind: item.boardKind } : {}),
   }));
+}
+
+const BROWSER_CHALLENGE_HTML_RE =
+  /checking your browser|just a moment\.\.\.|attention required!\s*\|\s*cloudflare|enable javascript and cookies to continue|cf-browser-verification|verify you are human/i;
+
+/** True when an HTML response is a browser/bot challenge interstitial even with HTTP status 200. */
+export function isBrowserChallengeHtml(html: string): boolean {
+  if (html.trim() === '') return false;
+  return BROWSER_CHALLENGE_HTML_RE.test(html);
+}
+
+const NE_SECTION_START_RE =
+  /^(?:(?:board|commission|committee|council|current)\s+)?(?:members|trustees|supervisors|commissioners|elected\s+(?:officials|officers)|officers)\b/i;
+const NE_SECTION_STOP_RE =
+  /^(?:contact\s+us|contact\s+information|overview|meetings?|agendas?|minutes|documents?|forms?|related\s+links|staff\s+contacts?|quick\s+links|calendar)\b/i;
+const NE_NON_VOTING_ROLE_RE =
+  /\b(?:alternate|alt\.?|representative|rep\.?|recording\s+secretary|secretary|staff\s+liaison|liaison|superintendent|administrative\s+assistant|clerk\s+to\s+the\s+board|board\s+clerk|ex[- ]officio|student\s+rep)\b/i;
+const NE_VACANT_RE = /\b(?:vacant|vacancy|open\s+seat|unfilled)\b/i;
+const NE_CONTACT_STRIP_RE =
+  /\S+@\S+|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{4}\b|\b(?:p\.?\s*o\.?\s*box|po\s+box)\s+\d+\b|\b\d{1,5}\s+[A-Za-z0-9.'#-]+\s+(?:st|street|rd|road|ave|avenue|dr|drive|ln|lane|way|ct|court|circle|blvd|hwy|route)\b.*/giu;
+
+export type NewEnglandBoardMember = {
+  readonly name: string;
+  readonly role: string | null;
+  readonly termEndYear: number | null;
+};
+
+export type NewEnglandBoardSectionParse = {
+  readonly currentMembers: readonly NewEnglandBoardMember[];
+  readonly heldExpiredCount: number;
+  readonly skippedNonVotingCount: number;
+  readonly vacantCount: number;
+  readonly browserChallenge: boolean;
+};
+
+/**
+ * Parses a New England town or school-union board HTML page into contact-free member entries:
+ * - Stops immediately if `isBrowserChallengeHtml(html)` triggers (even on HTTP 200).
+ * - When `targetHeading` is given (e.g. Maine town page `School Committee` / `School Board` or a
+ *   multi-board union page), reads only the block under that heading until the next heading.
+ * - Otherwise reads from `Members` / `Board Members` / `Commission Members` / `Trustees` down to
+ *   `Contact Us` / `Overview` / `Meetings`.
+ * - Joins split 4-digit years (`202 8` -> `2028`), strips private phones/emails/home addresses,
+ *   drops alternates/representatives/secretaries, counts printed vacancies, and holds back any
+ *   member whose printed term end year is strictly before `readYear` (default 2027, holding 2026
+ *   and earlier).
+ */
+export function parseNewEnglandBoardSectionHtml(
+  html: string,
+  opts: {
+    readonly readYear?: number;
+    readonly targetHeading?: RegExp;
+  } = {},
+): NewEnglandBoardSectionParse {
+  if (isBrowserChallengeHtml(html)) {
+    return {
+      currentMembers: [],
+      heldExpiredCount: 0,
+      skippedNonVotingCount: 0,
+      vacantCount: 0,
+      browserChallenge: true,
+    };
+  }
+  const readYear = opts.readYear ?? 2027;
+  const $ = load(html);
+  $('script, style, nav, footer, noscript, template').remove();
+
+  const lines: string[] = [];
+  $('h1, h2, h3, h4, h5, h6, tr, li, p, dt, dd').each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'tr') {
+      const cells = $(el)
+        .find('th, td')
+        .map((__, td) => $(td).text().replace(/\s+/gu, ' ').trim())
+        .get()
+        .filter(Boolean);
+      if (cells.length > 0) lines.push(cells.join(' | '));
+      return;
+    }
+    if ($(el).parents('tr').length > 0) return;
+    const txt = $(el).text().replace(/\s+/gu, ' ').trim();
+    if (txt !== '') {
+      const marker = /^h[1-6]$/.test(tag) ? `##HEADING## ${txt}` : txt;
+      lines.push(marker);
+    }
+  });
+
+  // Slice to the target section.
+  let inSection = false;
+  const sectionLines: string[] = [];
+  for (const rawLine of lines) {
+    const isHeading = rawLine.startsWith('##HEADING## ');
+    const text = isHeading ? rawLine.slice('##HEADING## '.length).trim() : rawLine;
+    if (opts.targetHeading !== undefined) {
+      if (isHeading && opts.targetHeading.test(text)) {
+        inSection = true;
+        continue;
+      }
+      if (inSection && isHeading) {
+        break;
+      }
+      if (inSection) sectionLines.push(text);
+    } else {
+      if (isHeading && NE_SECTION_START_RE.test(text)) {
+        inSection = true;
+        continue;
+      }
+      if (inSection && isHeading && NE_SECTION_STOP_RE.test(text)) {
+        break;
+      }
+      if (inSection) sectionLines.push(text);
+    }
+  }
+
+  const currentMembers: NewEnglandBoardMember[] = [];
+  const seenNames = new Set<string>();
+  let heldExpiredCount = 0;
+  let skippedNonVotingCount = 0;
+  let vacantCount = 0;
+
+  for (const rawLine of sectionLines) {
+    // Repair split 4-digit years such as "202 8" -> "2028".
+    const repaired = rawLine.replace(/\b(20\d)\s+(\d)\b/gu, '$1$2');
+    if (NE_VACANT_RE.test(repaired)) {
+      vacantCount += 1;
+      continue;
+    }
+    if (NE_NON_VOTING_ROLE_RE.test(repaired)) {
+      skippedNonVotingCount += 1;
+      continue;
+    }
+
+    const yearMatches = [...repaired.matchAll(/\b(20[1-3]\d)\b/gu)].map((m) => Number(m[1]));
+    const termEndYear =
+      yearMatches.length > 0 ? (yearMatches[yearMatches.length - 1] ?? null) : null;
+    if (termEndYear !== null && termEndYear < readYear) {
+      heldExpiredCount += 1;
+      continue;
+    }
+
+    const roleMatch =
+      /\b(chair(?:man|person|woman)?|vice\s+chair(?:man|person|woman)?|president|vice\s+president|clerk|treasurer|member|trustee|supervisor|commissioner|select(?:man|person|woman))\b/iu.exec(
+        repaired,
+      );
+    const role = roleMatch?.[1] ?? null;
+
+    // Strip contact details, term labels, dates, and roles to isolate the person name.
+    const candidate = repaired
+      .replace(NE_CONTACT_STRIP_RE, ' ')
+      .replace(/\b(?:term\s*(?:ends?|expires?|exp\.?)?|expires?|ending|through|thru)\b.*$/iu, ' ')
+      .replace(
+        /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*\d{0,2},?\s*20\d{2}\b/giu,
+        ' ',
+      )
+      .replace(/\b20\d{2}(?:\s*[-–—/]\s*20\d{2})?\b/gu, ' ')
+      .replace(/\|.*$/u, ' ')
+      .replace(
+        /\b(?:chair(?:man|person|woman)?|vice\s+chair(?:man|person|woman)?|president|vice\s+president|member|trustee|supervisor|commissioner|select(?:man|person|woman))\b/giu,
+        ' ',
+      )
+      .replace(/[-–—:,()]+/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+
+    if (candidate === '' || looksPersonal(candidate) || /\d/u.test(candidate)) continue;
+    const wordsList = candidate.split(' ').filter(Boolean);
+    if (wordsList.length < 2 || wordsList.length > 5) continue;
+    if (wordsList[wordsList.length - 1]?.replace(/\.$/u, '').length === 1) continue;
+    if (!wordsList.every((w) => /^[A-Z][A-Za-z'’.-]*$|^(?:de|del|la|le|van|von|st\.?)$/u.test(w))) {
+      continue;
+    }
+    const key = candidate.toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+    currentMembers.push({ name: candidate, role, termEndYear });
+  }
+
+  return {
+    currentMembers,
+    heldExpiredCount,
+    skippedNonVotingCount,
+    vacantCount,
+    browserChallenge: false,
+  };
 }
