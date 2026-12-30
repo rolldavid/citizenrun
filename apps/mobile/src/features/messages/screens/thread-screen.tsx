@@ -3,6 +3,8 @@ import type { JSX } from 'react';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
+import { useOpenChats } from '@/lib/protected-chats';
+import type { OpenChats } from '@/lib/protected-chats';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
@@ -11,6 +13,8 @@ import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { ThreadViewModel } from '../view-models/thread.types';
 import { useThreadViewModel } from '../view-models/use-thread-view-model';
+
+import { useSealedScreens } from './sealed-screens';
 
 /** Where Back leads when the thread was opened by its address. */
 const INBOX = CHATS_PATH;
@@ -44,7 +48,25 @@ export function ThreadScreenView({ vm }: { vm: ThreadViewModel }): JSX.Element {
   );
 }
 
+function PlainThread({ routeId }: { routeId: string }): JSX.Element {
+  return <ThreadScreenView vm={useThreadViewModel(routeId)} />;
+}
+
+function OpenThread({ routeId, open }: { routeId: string; open: OpenChats }): JSX.Element {
+  const screens = useSealedScreens();
+  return screens.status === 'ready' ? (
+    <screens.parts.SealedThread routeId={routeId} open={open} />
+  ) : (
+    <ThreadScreenView vm={screens} />
+  );
+}
+
 /** SCR-messages-id: the route's screen. Another thread is another screen, with nothing kept. */
 export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
-  return <ThreadScreenView key={routeId} vm={useThreadViewModel(routeId)} />;
+  const open = useOpenChats();
+  return open === null ? (
+    <PlainThread key={routeId} routeId={routeId} />
+  ) : (
+    <OpenThread key={routeId} routeId={routeId} open={open} />
+  );
 }

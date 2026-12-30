@@ -12,7 +12,8 @@ import { inboxRouteInputFor } from '../view-models/inbox.build';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import { NewChatContext } from '../view-models/new-chat-start';
 import type { StartNewChat } from '../view-models/new-chat-start';
-import { useInboxViewModel } from '../view-models/use-inbox-view-model';
+
+import { LiveInbox } from './live-chats';
 
 type Box = 'inbox' | 'requests';
 
@@ -61,10 +62,8 @@ function ConnectedInbox({
 }): JSX.Element {
   const pathname = usePathname();
   // While a thread covers this screen the route names no box: the screen keeps its own.
-  const vm = useInboxViewModel(
-    inboxRouteInputFor(pathname, share === undefined ? {} : { share }, box),
-  );
-  return <InboxListPane vm={vm} box={box} variant="screen" />;
+  const input = inboxRouteInputFor(pathname, share === undefined ? {} : { share }, box);
+  return <LiveInbox input={input} variant="screen" />;
 }
 
 /**

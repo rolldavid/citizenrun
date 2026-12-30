@@ -317,6 +317,7 @@ export function ReadyThread({
       />
       <DeleteConversationDialog
         open={deleteOpen}
+        sealedWith={seal === null ? null : otherName}
         onCancel={() => {
           setDeleteOpen(false);
         }}
@@ -327,6 +328,7 @@ export function ReadyThread({
       />
       <RemoveMessageDialog
         open={removeOpen}
+        sealedWith={seal === null ? null : otherName}
         onCancel={() => {
           setRemoveOpen(false);
         }}

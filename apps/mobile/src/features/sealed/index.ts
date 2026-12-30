@@ -5,8 +5,13 @@ export { DetailsLayer, DevicesPart, loadSealedParts } from './components/layers'
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';
 export { asksBeforeSaving, shownFileName } from './files';
+export { useChatDetails } from './view-models/use-chat-details';
+export { useAccountReport } from './view-models/use-account-report';
+export { newDeviceNote, outgoingOf, shutOf } from './view-models/from-core';
 export type {
+  AccountReport,
   ChatNote,
+  ChatsCard,
   ChatSeal,
   ChatsSeal,
   DevicesReady,

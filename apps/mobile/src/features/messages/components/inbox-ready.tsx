@@ -55,6 +55,8 @@ const REQUESTS_ROW: ViewStyle = { paddingBottom: space.x2 };
 // between what is drawn, so the stack keeps no height while there is no nudge.
 const OVER_ROWS: ViewStyle = { gap: space.x2 };
 const STALE: ViewStyle = { paddingTop: space.x2 };
+// A line and a way on, not the headline of an empty list.
+const ON_THE_WAY: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
 const END_ROOM: ViewStyle = { height: space.x6 };
 
 type ReadyProps = {
@@ -108,13 +110,28 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   const startsHere =
     filter !== 'discussion' && (isOpen || filter !== 'group') && startNewChat !== null && !pane;
   const explores = filter === 'discussion' || (filter === 'all' && isOpen);
+  if (isArriving) {
+    return (
+      <View style={ON_THE_WAY} role="status" aria-live="polite">
+        <Text role="body" tone="secondary" align="center" testID="messages.arriving">
+          {t('sealed:card.arriving')}
+        </Text>
+        {startsHere ? (
+          <Button
+            variant="quiet"
+            label={t('messages:new')}
+            onPress={() => {
+              startNewChat();
+            }}
+            testID="messages.empty-new"
+          />
+        ) : null}
+      </View>
+    );
+  }
   return (
     <>
-      {isArriving ? (
-        <EmptyState art="none" title={t('sealed:card.arriving')} />
-      ) : (
-        <EmptyState art="none" title={title} body={body} />
-      )}
+      <EmptyState art="none" title={title} body={body} />
       <EmptyButtons>
         {startsHere ? (
           <Button

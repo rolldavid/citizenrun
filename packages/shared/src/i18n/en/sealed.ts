@@ -36,7 +36,7 @@ export const sealed = {
     devices: 'Your devices',
     how: 'How this works',
     howClose: 'Hide how this works',
-    seen: 'We can see who is in a chat and when a message was sent, not what it says.',
+    seen: 'We can see who is in a chat and when a message was sent and read, not what it says.',
     trust:
       'We also tell your device which devices people use. Comparing with them shows whether that is right.',
     shared: 'Anyone in a chat can share what they see.',
@@ -52,6 +52,9 @@ export const sealed = {
     code: 'Code to compare with {{name}}',
     warning: "Don't send anything private here. Ask {{name}} in person which devices are theirs.",
   },
+  delete:
+    'Its messages and files are deleted from all your devices and your recovery copy. {{name}} keeps theirs.',
+  remove: 'It is removed for both of you. {{name}} may have read it already.',
   group: {
     full: 'A group can have {{n}} people.',
     search: 'Search members',

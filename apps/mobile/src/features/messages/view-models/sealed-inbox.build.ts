@@ -1,0 +1,118 @@
+import type { UserSummary } from '@citizenrun/shared';
+
+import type { ChatThread } from '../data/chat-types';
+import type { ChatView, ProtectedContent } from '@/lib/protected-chats';
+import { dmPath } from '@/lib/chat-paths';
+
+import type { ChatEntry, ConversationEntry } from './inbox.types';
+import { wordsOf } from './sealed-thread.build';
+
+// SCR-messages with private chats: the server says who a chat is with and in which order, and this
+// device what stands in it. No React, no clock, no wording.
+
+type Last = NonNullable<ChatView['last']>;
+
+function isoOf(seconds: number): string {
+  return new Date(seconds * 1_000).toISOString();
+}
+
+function isShared(content: ProtectedContent | null): boolean {
+  return content?.t === 'shared';
+}
+
+function previewOf({ isOwn, content }: Last): ChatThread['preview'] {
+  return {
+    author: null,
+    own: isOwn,
+    text: wordsOf(content),
+    attachment: content?.t === 'text' && content.files.length > 0 ? 'file' : null,
+    shared: isShared(content),
+  };
+}
+
+/** The words of the last message, over what the server says of the chat. */
+function withLast(thread: ChatThread, { last, unread }: ChatView): ChatThread {
+  if (last === null) return thread;
+  const at = isoOf(last.time);
+  return {
+    ...thread,
+    preview: previewOf(last),
+    activityAt: at > thread.activityAt ? at : thread.activityAt,
+    unread: unread > 0,
+  };
+}
+
+const byActivity = (a: ChatEntry, b: ChatEntry): number =>
+  a.thread.activityAt === b.thread.activityAt
+    ? 0
+    : a.thread.activityAt < b.thread.activityAt
+      ? 1
+      : -1;
+
+/**
+ * The rows of the inbox with the texts of this device in them. A chat whose first text has not left yet
+ * is not known to the server: it stands here by the person it was written to.
+ */
+export function withSealedRows(
+  rows: readonly ChatEntry[],
+  chats: readonly ChatView[],
+  { takesDms, personOf }: { takesDms: boolean; personOf: (id: string) => UserSummary | null },
+): readonly ChatEntry[] {
+  const known = new Map(
+    chats.flatMap((chat) =>
+      chat.conversation === null ? [] : [[chat.conversation, chat] as const],
+    ),
+  );
+  const merged = rows.map((row) => {
+    const chat = row.thread.kind === 'dm' ? known.get(row.thread.id) : undefined;
+    return chat === undefined ? row : { ...row, thread: withLast(row.thread, chat) };
+  });
+  const begun = !takesDms
+    ? []
+    : chats.flatMap((chat): ChatEntry[] => {
+        if (chat.kind !== 'dm' || chat.conversation !== null || chat.last === null) return [];
+        const person = chat.other === null ? null : personOf(chat.other);
+        if (person === null) return [];
+        const thread: ChatThread = {
+          kind: 'dm',
+          id: chat.chat,
+          title: person.name ?? person.handle,
+          subtitle: null,
+          photo: person.avatar,
+          activityAt: isoOf(chat.last.time),
+          preview: null,
+          unread: false,
+          muted: false,
+          subject: null,
+        };
+        return [{ thread: withLast(thread, chat), href: dmPath(`to-${person.id}`) }];
+      });
+  return [...begun, ...merged].sort(byActivity);
+}
+
+/** The first words of a request, which only this device can read. */
+export function withSealedRequests(
+  rows: readonly ConversationEntry[],
+  chats: readonly ChatView[],
+): readonly ConversationEntry[] {
+  return rows.map((row) => {
+    const last = chats.find(({ conversation }) => conversation === row.conversation.id)?.last;
+    if (last === null || last === undefined) return row;
+    return {
+      ...row,
+      conversation: {
+        ...row.conversation,
+        lastMessage: {
+          id: last.message,
+          isOwn: last.isOwn,
+          kind: isShared(last.content) ? 'shared' : 'text',
+          sharedType: last.content?.t === 'shared' ? last.content.kind : null,
+          preview: wordsOf(last.content),
+          hidden: false,
+          removed: last.content === null,
+          createdAt: isoOf(last.time),
+        },
+      },
+    };
+  });
+}

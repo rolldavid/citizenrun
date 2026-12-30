@@ -9,6 +9,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 
 import { GroupSheet } from '../components/group-sheet';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
+import { RemoveMessageDialog } from '../components/thread-dialogs';
 import * as groups from '../view-models/group.fixtures';
 import * as inboxes from '../view-models/inbox.fixtures';
 import * as rooms from '../view-models/room.fixtures';
@@ -207,6 +208,32 @@ describe('a private group', () => {
   });
 });
 
+describe('deleting in a private chat', () => {
+  it('says what goes from the own devices and what the other person keeps', async () => {
+    const onDeleteConversation = vi.fn();
+    await draw(thread(threads.threadSealed, { onDeleteConversation }));
+    await screen.findAllByTestId('messages.bubble');
+    press('messages.menu');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
+    const dialog = await screen.findByTestId('messages.delete-dialog');
+    expect(dialog.textContent).toContain(
+      'Its messages and files are deleted from all your devices and your recovery copy. Dana Okafor keeps theirs.',
+    );
+    press('messages.delete-confirm');
+    expect(onDeleteConversation).toHaveBeenCalledOnce();
+  });
+
+  it('says of a removed message nothing of a report that would hold it', async () => {
+    await draw(
+      <RemoveMessageDialog open={true} sealedWith="Dana" onCancel={vi.fn()} onConfirm={vi.fn()} />,
+    );
+    expect(screen.getByTestId('messages.remove-dialog').textContent).toContain(
+      'It is removed for both of you. Dana may have read it already.',
+    );
+    expect(text()).not.toMatch(/report/i);
+  });
+});
+
 describe('the list of chats', () => {
   it.each([
     ['sync', inboxes.inboxSealSync],
@@ -226,6 +253,10 @@ describe('the list of chats', () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealArrivingFirst} />);
     expect(text()).toContain('Getting your chats from your other device');
     expect(text()).not.toMatch(/No chats/i);
+    // A line on the way, and no other way on beside writing to somebody.
+    expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
+    expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Getting your chats/ })).toBeNull();
   });
 
   it('says nothing where private chats add nothing', async () => {

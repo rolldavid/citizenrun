@@ -1,0 +1,63 @@
+import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+
+import type { ChatsCard, ChatsSeal } from '@/features/sealed';
+import type { OpenChats } from '@/lib/protected-chats';
+import { assertRouterPath } from '@/lib/router-path';
+import { recipientFor } from '@/lib/share-handoff';
+
+import { useSealedDevice, useSealedList, useSealedNews } from '../data/use-sealed-chats';
+
+import type { InboxRouteInput, InboxViewModel } from './inbox.types';
+import { withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import { useInboxViewModel } from './use-inbox-view-model';
+
+const ACCOUNT_PATH = '/settings/account';
+const NO_CHATS = [] as const;
+
+/** The inbox and Requests with what this device holds of the private chats. */
+export function useSealedInboxViewModel(input: InboxRouteInput, open: OpenChats): InboxViewModel {
+  const vm = useInboxViewModel(input);
+  useSealedNews(open);
+  const list = useSealedList(open).data ?? NO_CHATS;
+  const state = useSealedDevice(open).data?.state ?? null;
+  const router = useRouter();
+  const [isClosed, setIsClosed] = useState(false);
+  const onGo = useCallback(() => {
+    const path: string = ACCOUNT_PATH;
+    assertRouterPath(path);
+    router.push(path);
+  }, [router]);
+  const onClose = useCallback(() => {
+    setIsClosed(true);
+  }, []);
+  const seal = useMemo<ChatsSeal>(() => {
+    const card: ChatsCard | null =
+      state === 'replaced' && !isClosed ? { kind: 'replaced', onGo, onClose } : null;
+    return { arriving: state === 'waiting', card, sync: null, toast: null };
+  }, [state, isClosed, onGo, onClose]);
+
+  const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
+  const requests = vm.status === 'ready' ? vm.data.conversations.items : NO_CHATS;
+  const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
+  const items = useMemo(
+    () =>
+      withSealedRows(rows, list, {
+        takesDms: filter === 'all' || filter === 'dm',
+        personOf: recipientFor,
+      }),
+    [rows, list, filter],
+  );
+  const asked = useMemo(() => withSealedRequests(requests, list), [requests, list]);
+  if (vm.status !== 'ready') return vm;
+  const { data } = vm;
+  return {
+    ...vm,
+    data: {
+      ...data,
+      chats: { ...data.chats, list: { ...data.chats.list, items } },
+      conversations: { ...data.conversations, items: asked },
+      seal,
+    },
+  };
+}
