@@ -94,15 +94,18 @@ export function StillPicture({
   step,
   open,
   width,
+  grown,
   isFirst,
 }: {
   step: LandingStepId;
   open: LandingOpen;
   width: number;
+  /** How many times as large the reader's text is. */
+  grown: number;
   isFirst: boolean;
 }): JSX.Element {
   const { t } = useTranslation('landing');
-  const { places, shape } = drawnAt(width, ROOM, width < landingScene.object);
+  const { places, shape } = drawnAt(width, ROOM, width < landingScene.object, grown);
   const at = (id: PlaceId, children: ReactNode): JSX.Element | null => {
     const place = places[id];
     return place === undefined ? null : (

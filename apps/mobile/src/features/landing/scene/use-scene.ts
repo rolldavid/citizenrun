@@ -6,12 +6,16 @@ import type * as Wide from './wide/index';
 type Scene = typeof Pictures;
 type WideParts = typeof Wide;
 
+// Outside the hooks: with an import inside, the compiler keeps nothing of a hook between drawings.
+const loadScene = (): Promise<Scene> => import('./index');
+const loadWide = (): Promise<WideParts> => import('./wide/index');
+
 /** The pictures' own file, asked for after the words are drawn; null until then, and where it never comes. */
 export function useScene(): Scene | null {
   const [scene, setScene] = useState<Scene | null>(null);
   useEffect(() => {
     let isGone = false;
-    import('./index').then(
+    loadScene().then(
       (loaded) => {
         if (!isGone) setScene(() => loaded);
       },
@@ -31,7 +35,7 @@ export function useWideScene(isAsked: boolean): { wide: WideParts | null; hasFai
   useEffect(() => {
     if (!isAsked || wide !== null) return;
     let isGone = false;
-    import('./wide/index').then(
+    loadWide().then(
       (loaded) => {
         if (!isGone) setWide(() => loaded);
       },

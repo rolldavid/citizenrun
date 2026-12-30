@@ -220,7 +220,11 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
     });
 
     await test.step('Filings holds the timeline', async () => {
-      // The one section of a page that asks for help: Record and Funding are links there.
+      // The one section of a page that asks for help: Record and Funding are links there. Each part
+      // of another person's page starts closed.
+      const filings = page.getByTestId(person.part.id('filings'));
+      await expect(filings).toHaveAttribute('aria-expanded', 'false');
+      await filings.click();
       await expect(page.getByTestId(person.timeline).first()).toBeVisible();
       await expectNoA11yViolations(page);
     });
