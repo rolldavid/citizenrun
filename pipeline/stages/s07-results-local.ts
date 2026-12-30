@@ -118,7 +118,14 @@ export class IndianaTrusteeReturns {
   }
 }
 
-/** The inventory resolver's view of the state's offices: their references with their titles. */
+/** Optional office-level metadata carried into contest resolution beside titles. */
+export type InventoryOfficeMetadata = {
+  readonly placeholder?: boolean;
+  readonly seat_count_known?: boolean;
+  readonly chosen_by?: string | null;
+};
+
+/** The inventory resolver's view of the state's offices: their references with titles and selection metadata. */
 export function inventoryOffices(
   refs: readonly (Pick<
     OfficeRefRow,
@@ -126,12 +133,15 @@ export function inventoryOffices(
   > &
     Partial<Pick<OfficeRefRow, 'seats' | 'seat_count_known'>>)[],
   titles: ReadonlyMap<string, string>,
+  metadata?: ReadonlyMap<string, InventoryOfficeMetadata>,
 ): readonly InventoryOfficeRef[] {
   const seen = new Set<string>();
   const out: InventoryOfficeRef[] = [];
   for (const ref of refs) {
     if (seen.has(ref.slug)) continue;
     seen.add(ref.slug);
+    const meta = metadata?.get(ref.slug);
+    const seatCountKnown = meta?.seat_count_known ?? ref.seat_count_known;
     out.push({
       slug: ref.slug,
       identity: ref.identity,
@@ -140,7 +150,9 @@ export function inventoryOffices(
       district_key: ref.district_key,
       title: titles.get(ref.slug) ?? null,
       ...(ref.seats !== undefined ? { seats: ref.seats } : {}),
-      ...(ref.seat_count_known !== undefined ? { seat_count_known: ref.seat_count_known } : {}),
+      ...(meta?.placeholder !== undefined ? { placeholder: meta.placeholder } : {}),
+      ...(seatCountKnown !== undefined ? { seat_count_known: seatCountKnown } : {}),
+      ...(meta?.chosen_by !== undefined ? { chosen_by: meta.chosen_by } : {}),
     });
   }
   return out;

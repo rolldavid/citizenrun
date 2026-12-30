@@ -9,16 +9,21 @@ import {
   personPageMeta,
   personStanding,
 } from '@citizenrun/shared';
-import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { OfficeRef, OfficeSummary, PersonDetail, TFunction } from '@citizenrun/shared';
+import { mapOfficeOf, personFactsOf } from '@citizenrun/shared/pages/person-facts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
+import {
+  civicReadContextOf,
+  loadElectionViews,
+  loadOfficeSummaries,
+} from '../../services/civic/loaders.ts';
 import { personFundingHeadLine } from '../../services/funding/web-status.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
 import { personRecordHeadLine } from '../../services/records/web-status.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
-import type { PublicPageResult } from '../inject.ts';
+import type { PublicPageResult, PublicSeat } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
 import {
@@ -29,6 +34,8 @@ import {
   sourceDomain,
   timelineLine,
 } from './hero-format.ts';
+import type { FrameViewer } from './frame-view.ts';
+import { personView } from './person-view.ts';
 import { personStructuredData } from './structured-data.ts';
 
 /** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
@@ -137,20 +144,45 @@ function wholePhotoFigure(detail: PersonDetail, t: TFunction): string {
   ].join(' ');
   return (
     '<figure class="os-hero__photo">' +
-    `<img src="${escapeHtml(src)}" width="${String(media.width)}" height="${String(media.height)}" alt="${escapeHtml(alt)}" decoding="async">` +
+    `<img src="${escapeHtml(src)}" width="${String(media.width)}" height="${String(media.height)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">` +
     `<figcaption class="os-hero__credit os-hero__link">${caption}</figcaption></figure>`
   );
+}
+
+/** What the page's top needs of the office of the seat, as the app reads it from that office itself. */
+async function seatOfficeOf(
+  deps: Deps,
+  summary: OfficeSummary | undefined,
+  now: Date,
+): Promise<PublicSeat | null> {
+  if (summary === undefined) {
+    return null;
+  }
+  const { slug, partisan, nextElection: next } = summary;
+  const views =
+    next === null
+      ? null
+      : await loadElectionViews(deps.db, { ids: [next.id], now, ctx: civicReadContextOf(deps) });
+  const detail = next === null ? undefined : views?.get(next.id);
+  return {
+    slug,
+    partisan,
+    nextElection: next === null ? null : { id: next.id, electionDate: next.electionDate },
+    nextElectionDetail:
+      detail === undefined ? null : { id: detail.id, electionDateMeta: detail.electionDateMeta },
+  };
 }
 
 /**
  * E-WEB-16: an upper-case slug answers 301 to its lower case; the person is read through E-PPL-01's
  * service with no viewer; a merged person or an id answers 301 to the slug read. Posts, the
- * claiming user and supporters are never in the page (INV-56).
+ * claiming user and supporters are never in the page (INV-56). `viewer` chooses the frame alone.
  */
 export async function personPage(
   deps: Deps,
   env: ApiEnv,
   slugParam: string,
+  viewer: FrameViewer,
   now: Date,
 ): Promise<PublicPageResult> {
   if (hasUpperCase(slugParam)) {
@@ -186,18 +218,20 @@ export async function personPage(
 
   // The hero, the head and the preview image name the person by the same office (D-1144).
   const { office, race } = standing;
+  const seat = detail.seats.find((each) => each.current) ?? null;
+  const mapped = mapOfficeOf(detail, now);
+  // OfficeRef carries no `partisan` and no district: the office summary is their one reader.
+  const summaries = await loadOfficeSummaries(deps.db, {
+    ids: [office, seat?.office ?? null, mapped].flatMap((each) => (each === null ? [] : [each.id])),
+    viewerId: null,
+    now,
+    ctx: civicReadContextOf(deps),
+  });
   // A seat that closed with its government is said with its day, whether or not the race that won it
   // is on file (D-1111); only a seat still held or a race for another office comes before it.
   const closed = closedSeatLine(closedSeats(detail, office), t);
   let subtitle = closed === '' ? '' : `<p class="os-hero__subtitle">${escapeHtml(closed)}</p>`;
   if (office !== null && closed === '') {
-    // OfficeRef carries no `partisan`: the office summary is its one reader.
-    const summaries = await loadOfficeSummaries(deps.db, {
-      ids: [office.id],
-      viewerId: null,
-      now,
-      ctx: civicReadContextOf(deps),
-    });
     const partisan = summaries.get(office.id)?.partisan ?? null;
     const named = personSubtitle(office, detail.party, partisan, t);
     // The mark stands beside the office here as it does in the app (D-1111).
@@ -228,8 +262,23 @@ export async function personPage(
     detail.website === null || domain === null
       ? ''
       : `<p class="os-hero__link">${heroLink(detail.website, domain, null)}</p>`;
+  const seatOffice =
+    seat === null ? null : await seatOfficeOf(deps, summaries.get(seat.office.id), now);
+  const place = mapped === null ? undefined : summaries.get(mapped.id);
+  const view = personView(
+    {
+      viewer,
+      facts: personFactsOf(detail, seatOffice, false),
+      place: place?.district.name ?? null,
+      now,
+      zone: seat?.timezone ?? null,
+    },
+    ctx,
+  );
+  // The page's summary, for whoever reads it without scripts, stands after the app's own first screen.
   const hero =
     '<div id="os-hero" class="os-hero os-hero--person">' +
+    view +
     (figure?.html ?? '') +
     `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
     subtitle +
@@ -242,12 +291,19 @@ export async function personPage(
     appName: ctx.appName,
     hero,
     preloadSrc: figure?.src ?? null,
-    data: buildPublicPageData({ route: 'person', slug: detail.slug, data: detail }),
+    data: buildPublicPageData({
+      route: 'person',
+      slug: detail.slug,
+      data: detail,
+      seat: seatOffice,
+      place: place === undefined ? null : { slug: place.slug, name: place.district.name },
+    }),
     structuredData: personStructuredData(detail, {
       url: meta.canonicalUrl,
       origin: ctx.origin,
       now,
     }),
     noindexHeader: false,
+    heroCss: 'page',
   });
 }

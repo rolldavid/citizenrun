@@ -132,14 +132,14 @@ function typeOf(key: 'city' | 'township') {
 function holds(entry: OfficeEntry, name: string, unitKey?: string): boolean {
   const narrow = entry.applies_to;
   if (narrow === null) return true;
-  if (narrow.name_pattern !== null && !patternMatches(narrow.name_pattern, name)) return false;
   if (narrow.unit_keys !== undefined) {
     if (unitKey === undefined || !narrow.unit_keys.includes(unitKey)) return false;
   }
   if (narrow.exclude_unit_keys !== undefined && unitKey !== undefined) {
     if (narrow.exclude_unit_keys.includes(unitKey)) return false;
   }
-  return true;
+  const pattern = narrow.name_pattern ?? null;
+  return pattern === null || patternMatches(pattern, name);
 }
 
 /**
@@ -274,8 +274,8 @@ describe('Pennsylvania municipal family', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // Sewickley Heights borough: mayor, seven council members, and tax collector (no elected
-    // auditors on county ballots).
+    // Sewickley Heights borough appoints an independent auditor under 8 Pa.C.S. § 1005(7) and
+    // elects no borough auditors (verified from 2023 and 2025 Allegheny County ballots).
     const sewickley = 'tiger:place:4269400';
     expect(familyOffices(SEWICKLEY_HEIGHTS)).toEqual([
       ['Sewickley Heights borough Council', 'city-council', 7, sewickley, false],
@@ -372,12 +372,14 @@ describe('Pennsylvania municipal family', () => {
     expect(
       dates(officeTitled(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').slug),
     ).toEqual(all);
-    // Sewickley Heights borough appoints an independent auditor and is excluded from borough-auditors.
+    // Borough auditors carry no fixed stagger in the template so no 2027 race is invented without
+    // per-borough ballot history; Sewickley Heights itself appoints an independent auditor.
+    expect(typeOf('city').offices.find((e) => e.key === 'borough-auditors')?.stagger).toEqual([]);
     expect(
-      officesOf(run, SEWICKLEY_HEIGHTS).find(
+      officesOf(run, SEWICKLEY_HEIGHTS).some(
         (o) => o.title === 'Sewickley Heights borough Auditor',
       ),
-    ).toBeUndefined();
+    ).toBe(false);
     // The township tax collector: 1993 and every four years after, so 2025 and 2029.
     expect(dates(officeTitled(KILBUCK, 'Kilbuck township Tax Collector').slug)).toEqual([
       '2025-11-04 general',
@@ -465,7 +467,8 @@ describe('Pennsylvania municipal family', () => {
     expect(councilResidency?.value).not.toContain('borough (or ward');
     expect(councilResidency?.value).toContain('53 Pa.C.S. § 1142');
 
-    // Every borough office carries residency, voter, and the three statutory incompatibility bars.
+    // Every active Sewickley Heights borough office carries residency, voter, and the three
+    // statutory incompatibility bars; borough-auditors carries the same rules on its template entry.
     for (const title of [
       'Sewickley Heights borough Mayor',
       'Sewickley Heights borough Council',
@@ -664,6 +667,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'borough-council': BOROUGH_COUNCIL,
   'borough-tax-collector': [['public-fund-investment', 1]],
   'borough-auditors': [['public-fund-investment', 2]],
+  'borough-controller': [['public-fund-investment', 2]],
   'city-mayor': CITY_MAYOR,
   'city-council': CITY_COUNCIL,
   'city-controller': [['pension-investment', 2]],
@@ -849,6 +853,7 @@ describe('Pennsylvania statute pass, municipal', () => {
       'borough-council': '8 Pa.C.S. § 806(b)',
       'borough-tax-collector': '8 Pa.C.S. § 806(b)',
       'borough-auditors': '8 Pa.C.S. § 806(b)',
+      'borough-controller': '8 Pa.C.S. § 806(b)',
       'city-mayor': '11 Pa.C.S. § 10701(a)(2)',
       'city-council': '11 Pa.C.S. § 10701(a)(2)',
       'city-controller': '11 Pa.C.S. § 10701(a)(2)',
@@ -940,5 +945,104 @@ describe('Pennsylvania statute pass, municipal', () => {
     expect(pay('township-tax-collector')).toEqual([{ local: true }, null]);
     expect(pay('township-supervisors')).toEqual([{ local: true }, null]);
     expect(pay('township-auditors')).toEqual([{ local: true }, null]);
+  });
+
+  it('models verified Pennsylvania borough auditors, controllers, and non-elected municipal offices', async () => {
+    const tablePath = join(repoRoot(), 'data', 'pa-borough-auditors.yaml');
+    const table = parseYaml(await readFile(tablePath, 'utf8'), 'pa-borough-auditors.yaml') as {
+      boroughs: { unit_key: string; status: string; seats: number }[];
+      protected_ballot_offices: { unit_key: string; unit: string; office: string }[];
+      reviewed_offices: { unit_key: string; unit: string; office: string; status: string }[];
+    };
+    const byStatus = (st: string) => table.boroughs.filter((b) => b.status === st);
+    expect(table.boroughs).toHaveLength(952);
+    expect(byStatus('three_auditors')).toHaveLength(159);
+    expect(byStatus('one_controller')).toHaveLength(10);
+    expect(byStatus('none')).toHaveLength(765);
+    expect(byStatus('ended_after_2023')).toHaveLength(8);
+    expect(byStatus('hold')).toHaveLength(8);
+    expect(byStatus('borough_ended')).toHaveLength(2);
+    expect(table.protected_ballot_offices).toHaveLength(42);
+    expect(table.reviewed_offices).toHaveLength(97);
+    expect(
+      table.reviewed_offices.filter((r) => r.status === 'elected' || r.status === 'elected_copy'),
+    ).toHaveLength(52);
+    expect(table.reviewed_offices.filter((r) => r.status === 'not_elected')).toHaveLength(29);
+    expect(table.reviewed_offices.filter((r) => r.status === 'open')).toHaveLength(16);
+
+    const auditors = entry('borough-auditors');
+    const controller = entry('borough-controller');
+    const auditorExcluded = new Set(auditors.applies_to?.exclude_unit_keys ?? []);
+    const controllerUnits = new Set(controller.applies_to?.unit_keys ?? []);
+
+    // 765 none + 10 controller + 8 ended after 2023 + 2 merged boroughs = 785 excluded.
+    expect(auditorExcluded.size).toBe(785);
+    expect(controllerUnits.size).toBe(10);
+    expect([controller.seats.count?.value, controller.term_years?.value]).toEqual([1, 4]);
+
+    // Every confirmed three-auditor borough (159) and held borough (8) remains on borough-auditors.
+    for (const row of [...byStatus('three_auditors'), ...byStatus('hold')]) {
+      expect(auditorExcluded.has(row.unit_key), row.unit_key).toBe(false);
+      expect(controllerUnits.has(row.unit_key), row.unit_key).toBe(false);
+    }
+    // Every one-controller borough (10) gets borough-controller and not borough-auditors.
+    for (const row of byStatus('one_controller')) {
+      expect(auditorExcluded.has(row.unit_key), row.unit_key).toBe(true);
+      expect(controllerUnits.has(row.unit_key), row.unit_key).toBe(true);
+    }
+    // Every non-electing, post-2023-ended, and merged borough gets neither auditors nor controller.
+    for (const row of [
+      ...byStatus('none'),
+      ...byStatus('ended_after_2023'),
+      ...byStatus('borough_ended'),
+    ]) {
+      expect(auditorExcluded.has(row.unit_key), row.unit_key).toBe(true);
+      expect(controllerUnits.has(row.unit_key), row.unit_key).toBe(false);
+    }
+
+    // All 42 ballot-confirmed protected offices remain active (38 borough auditors, East Deer &
+    // O'Hara township auditors, Duquesne & Aliquippa city controllers).
+    const townshipAuditorExcl = new Set(
+      entry('township-auditors').applies_to?.exclude_unit_keys ?? [],
+    );
+    const cityControllerExcl = new Set(
+      entry('city-controller').applies_to?.exclude_unit_keys ?? [],
+    );
+    for (const row of table.protected_ballot_offices) {
+      if (row.unit.endsWith('borough')) {
+        expect(auditorExcluded.has(row.unit_key), row.unit).toBe(false);
+      } else if (row.unit.endsWith('township')) {
+        expect(townshipAuditorExcl.has(row.unit_key), row.unit).toBe(false);
+      } else {
+        expect(cityControllerExcl.has(row.unit_key), row.unit).toBe(false);
+      }
+    }
+
+    // Verified non-elected borough and third-class city mayors are excluded while open doubt
+    // boroughs (Ashville, Norristown) stay untouched.
+    const boroughMayorExcl = new Set(entry('borough-mayor').applies_to?.exclude_unit_keys ?? []);
+    const cityMayorExcl = new Set(entry('city-mayor').applies_to?.exclude_unit_keys ?? []);
+    expect([...boroughMayorExcl].sort()).toEqual([
+      'census:174091',
+      'census:187275',
+      'census:209234',
+    ]);
+    expect([...cityMayorExcl].sort()).toEqual(['census:133587', 'census:174047', 'census:205261']);
+    expect(boroughMayorExcl.has('census:139783')).toBe(false); // Ashville borough (open)
+    expect(boroughMayorExcl.has('census:174061')).toBe(false); // Norristown borough (open)
+
+    // Spot-check McKees Rocks (controller) and Adamstown (auditors) through entriesFor.
+    expect(entriesFor('city', 'McKees Rocks borough', 'census:209220')).toEqual([
+      'borough-controller',
+      'borough-council',
+      'borough-mayor',
+      'borough-tax-collector',
+    ]);
+    expect(entriesFor('city', 'Adamstown borough', 'census:133568')).toEqual([
+      'borough-auditors',
+      'borough-council',
+      'borough-mayor',
+      'borough-tax-collector',
+    ]);
   });
 });

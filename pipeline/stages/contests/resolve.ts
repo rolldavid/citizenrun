@@ -30,8 +30,8 @@ export type PlaceableGroup = Pick<
   Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude' | 'countyScoped'>>;
 
 /**
- * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
- * when the caller has it (a template seat whose district is the unit's own carries its label there).
+ * What the slug lookup reads of an office: its stage output reference (office_refs), and the title,
+ * placeholder status, seat-count knowledge, and selection method when the caller has them.
  */
 export type InventoryOfficeRef = Pick<
   OfficeRefRow,
@@ -39,7 +39,9 @@ export type InventoryOfficeRef = Pick<
 > & {
   readonly title?: string | null;
   readonly seats?: number;
+  readonly placeholder?: boolean;
   readonly seat_count_known?: boolean;
+  readonly chosen_by?: string | null;
 };
 
 export type PlacedContest = {
@@ -1354,6 +1356,42 @@ export function contestTitleWordMismatch(
   return { contestRole, officeRole };
 }
 
+/** True when an office's selection method indicates voters elect all or part of it. */
+function isElectedOfficeSelection(chosenBy: string | null | undefined): boolean {
+  if (chosenBy === null || chosenBy === undefined) return false;
+  const normalized = chosenBy
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+  return normalized === 'elected' || normalized === 'elected_in_part';
+}
+
+/**
+ * True when an office must be refused for contest/result placement:
+ * - any office explicitly marked as non-elected (e.g. appointed, landowners, unknown);
+ * - any office marked `placeholder: true`;
+ * - any office whose identity carries the `|placeholder|` mark unless it has graduated to a known
+ *   size (`placeholder: false` or `seat_count_known: true`, never `seat_count_known: false`) AND
+ *   voters elect all or part of it (`chosen_by` is `elected` or `elected_in_part`).
+ */
+function isRefusedPlaceholderOrNonElected(office: InventoryOfficeRef): boolean {
+  if (office.chosen_by !== undefined && !isElectedOfficeSelection(office.chosen_by)) {
+    return true;
+  }
+  const hasPlaceholderIdentity = office.identity.split('|')[1] === 'placeholder';
+  const isMarkedPlaceholder = office.placeholder === true;
+  if (!hasPlaceholderIdentity && !isMarkedPlaceholder) {
+    return false;
+  }
+  if (isMarkedPlaceholder || office.seat_count_known === false) {
+    return true;
+  }
+  if (office.placeholder !== false && office.seat_count_known !== true) {
+    return true;
+  }
+  return !isElectedOfficeSelection(office.chosen_by);
+}
+
 const WHOLE_DISTRICT_MARKERS =
   /^(?:AT[- ]LARGE|CITY[- ]?WIDE|COUNTY[- ]?WIDE|TOWN[- ]?WIDE|BOROUGH[- ]?WIDE|VILLAGE[- ]?WIDE|DISTRICT[- ]?WIDE|PARISH[- ]?WIDE|STATE[- ]?WIDE|ALL)$/iu;
 const AT_LARGE_TEXT = /\bat[- ]large\b/iu;
@@ -1382,10 +1420,13 @@ function inventoryOfficeMatch(
   ruleTitle: RuleTitle | null = null,
 ): { readonly office: InventoryOfficeRef; readonly boardFallback: boolean } | null {
   const own = offices.find((office) => office.identity === `contest:${key}`);
-  if (own !== undefined) return { office: own, boardFallback: false };
+  if (own !== undefined) {
+    return isRefusedPlaceholderOrNonElected(own) ? null : { office: own, boardFallback: false };
+  }
   const parts = parseInventoryKey(key);
   if (parts === null) return null;
-  const seat = seatToken(parts.label);
+  const rawSeat = seatToken(parts.label);
+  const seat = rawSeat === 'at-large' ? 'all' : rawSeat;
   if (parts.label !== 'all' && (/^\d+[a-z]?$/.test(seat) || /^[a-z]$/.test(seat))) {
     const queryBare = isBareSeatLabelKey(parts.label);
     const queryKind = seatKindPrefix(parts.label);
@@ -1393,7 +1434,8 @@ function inventoryOfficeMatch(
       if (
         office.jurisdiction_key !== parts.unitKey ||
         office.office_type_id !== parts.officeTypeId ||
-        !office.identity.startsWith('contest:')
+        !office.identity.startsWith('contest:') ||
+        isRefusedPlaceholderOrNonElected(office)
       ) {
         return false;
       }
@@ -1408,24 +1450,29 @@ function inventoryOfficeMatch(
       return { office: onlyJoined, boardFallback: false };
     }
   }
-  const matches = offices.filter(
+  let matches = offices.filter(
     (office) =>
       office.jurisdiction_key === parts.unitKey &&
       office.office_type_id === parts.officeTypeId &&
       !office.identity.startsWith('contest:') &&
-      office.identity.split('|')[1] !== 'placeholder' &&
+      !isRefusedPlaceholderOrNonElected(office) &&
       seatToken(officeLabel(office)) === seat,
   );
   if (matches.length === 0 && parts.label !== 'all') {
-    const sameUnitAndType = offices.filter(
+    const sameUnitType = offices.filter(
       (office) =>
-        office.jurisdiction_key === parts.unitKey &&
-        office.office_type_id === parts.officeTypeId &&
-        office.identity.split('|')[1] !== 'placeholder',
+        office.jurisdiction_key === parts.unitKey && office.office_type_id === parts.officeTypeId,
     );
-    const hasPerSeatOffices = sameUnitAndType.some((office) => officeLabel(office) !== 'all');
+    const sameUnitNonPlaceholder = sameUnitType.filter(
+      (office) => office.identity.split('|')[1] !== 'placeholder',
+    );
+    const hasPerSeatOffices = sameUnitNonPlaceholder.some(
+      (office) => officeLabel(office) !== 'all',
+    );
     if (!hasPerSeatOffices) {
-      const boards = sameUnitAndType.filter((office) => isWholeUnitBoard(office));
+      const boards = sameUnitNonPlaceholder.filter(
+        (office) => !isRefusedPlaceholderOrNonElected(office) && isWholeUnitBoard(office),
+      );
       const [onlyBoard] = boards;
       if (
         onlyBoard !== undefined &&
@@ -1435,7 +1482,23 @@ function inventoryOfficeMatch(
         return { office: onlyBoard, boardFallback: true };
       }
     }
-    return null;
+    // When a seat-labeled contest (e.g. Ward 1 or 001) targets a unit whose only office of that
+    // type is a graduated placeholder-marked whole board, fall back to that whole board.
+    if (seat !== 'all') {
+      const hasSpecificSeatOffice = sameUnitType.some(
+        (office) =>
+          office.identity.startsWith('contest:') || seatToken(officeLabel(office)) !== 'all',
+      );
+      if (!hasSpecificSeatOffice) {
+        matches = sameUnitType.filter(
+          (office) =>
+            office.identity.split('|')[1] === 'placeholder' &&
+            !isRefusedPlaceholderOrNonElected(office) &&
+            seatToken(officeLabel(office)) === 'all',
+        );
+      }
+    }
+    if (matches.length === 0) return null;
   }
   const [only] = matches;
   if (only !== undefined && matches.length === 1 && ruleTitle?.required !== true) {

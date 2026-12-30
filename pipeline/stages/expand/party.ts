@@ -423,6 +423,9 @@ export async function partyCommittees(input: {
         }
         const made = entryOffices(input.template, entry, path, target, input.ctx, {
           atLargeOnly: true,
+          // A precinct-committee entry kept as one office for the whole county stands for all
+          // precincts in that county rather than one single seat; per-precinct offices keep 1.
+          ...(entry.office_type === PRECINCT_OFFICE_TYPE ? { seatCountUnknown: true } : {}),
         });
         // Only an entry the template marks as elected precinct by precinct: a convention delegate
         // or a committee member elected by ward or township keeps its one office per county.

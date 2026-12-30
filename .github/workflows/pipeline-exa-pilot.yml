@@ -1,0 +1,72 @@
+name: pipeline-exa-pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry-run makes 0 Exa API calls; live queries Exa within the run budget caps
+        type: choice
+        options:
+          - dry-run
+          - live
+        default: dry-run
+      max_requests:
+        description: Maximum live Exa API requests for this run (capped at 250)
+        type: string
+        default: '100'
+      max_dollars:
+        description: Maximum Exa spend in USD for this run (capped at 2.00)
+        type: string
+        default: '0.75'
+      gap_classes:
+        description: all, or a comma list of missing_site,canvass_filing,off_ballot_notice,directory_gis_portal,vacancy_writ
+        type: string
+        default: all
+      states:
+        description: all, or a comma list of state codes (e.g. CA,NC,TX)
+        type: string
+        default: all
+      verify_live:
+        description: Verify candidate URLs live with CitizenRunBot (validateWebsite + confirmSiteIdentity)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-exa
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 45
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The inputs reach the command only through env; summary is written to GITHUB_STEP_SUMMARY.
+      - env:
+          MODE: ${{ inputs.mode }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+          MAX_DOLLARS: ${{ inputs.max_dollars }}
+          GAP_CLASSES: ${{ inputs.gap_classes }}
+          STATES: ${{ inputs.states }}
+          VERIFY_LIVE: ${{ inputs.verify_live }}
+        run: |
+          args=(exa-pilot --state "$STATES" --gap-classes "$GAP_CLASSES" --max-requests "$MAX_REQUESTS" --max-dollars "$MAX_DOLLARS")
+          if [ "$MODE" = "dry-run" ]; then args+=(--dry-run); fi
+          if [ "$VERIFY_LIVE" = "true" ]; then args+=(--verify); fi
+          pnpm run pipeline "${args[@]}"

@@ -25,6 +25,13 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            # Council-manager cities under Wis. Stat. § 64.07(2) with no elected mayor:
+            # Eau Claire, Fond du Lac, Janesville, and Beloit.
+            - census:177137
+            - census:177141
+            - census:177224
+            - census:194229
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -90,6 +97,70 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.09'
           quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
           citation: 'Wis. Stat. 62.09(6)(a)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: an elector of the city
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+          - kind: residency
+            value: actually residing in the city
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: eau-claire-council-president
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Eau Claire city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:177137
+        title: '{jurisdiction} Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/64/i/07
+            quote: The council shall possess and exercise all legislative and general ordinance powers imposed and conferred by general law or special charter upon the mayor and common council
+            citation: Wis. Stat. § 64.07(1); City of Eau Claire council-manager charter (citywide elected Council President)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: Except as otherwise specially provided the regular term of elective officers shall be 2 years.
+          citation: Wis. Stat. § 62.09(5)(b); Eau Claire citywide Council President three-year term
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 62.09(5)(a)
+        schedule: wi_muni_city
+        track_set: wi_muni_papers
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/5/ii/60
+          quote: No party designation shall appear on the official ballot for city offices.
+          citation: Wis. Stat. 5.60(3)(am)
+        powers: []
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

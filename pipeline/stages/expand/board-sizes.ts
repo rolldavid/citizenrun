@@ -147,7 +147,14 @@ export const VerifiedBoardRemovalRowSchema = z.strictObject({
   unit_key: SourceKeySchema,
   office_type_id: RefIdSchema,
   template_key: RefIdSchema.optional(),
-  reason: z.enum(['appointed_not_elected', 'duplicate_county_board', 'chosen_by_the_board']),
+  reason: z.enum([
+    'appointed_not_elected',
+    'duplicate_county_board',
+    'chosen_by_the_board',
+    'landowners_or_members',
+    'office_not_elected',
+    'unverified_electorate',
+  ]),
   source_url: SafeUrlSchema,
   effective_from: IsoDateSchema.optional(),
   remove_sized: z.boolean().optional(),
@@ -213,7 +220,13 @@ export type VerifiedBoardRemovalEntry = {
   readonly unitKey: string;
   readonly officeTypeId: string;
   readonly templateKey?: string | undefined;
-  readonly reason: 'appointed_not_elected' | 'duplicate_county_board' | 'chosen_by_the_board';
+  readonly reason:
+    | 'appointed_not_elected'
+    | 'duplicate_county_board'
+    | 'chosen_by_the_board'
+    | 'landowners_or_members'
+    | 'office_not_elected'
+    | 'unverified_electorate';
   readonly sourceUrl: string;
   readonly effectiveFrom?: string | undefined;
   readonly removeSized?: boolean | undefined;
@@ -843,7 +856,14 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly today?: string | undefined;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
-  /** Optional state template used to carry cited `term_years` onto graduated blank offices when the size row sets no term. */
+  /**
+   * Office slugs, `${unit_key}|${office_type_id}`, or `${unit_key}|${office_type_id}|${template_key}`
+   * keys proven elected by an official election result, county roster, audit, or confirmed 2027
+   * ballot. Any non-duplicate removal targeting one of these keys is skipped so live election proof
+   * always takes precedence over a static removal list.
+   */
+  readonly confirmedElectedOffices?: ReadonlySet<string> | undefined;
+  /** State template output used to restore cited `term_years` when graduating placeholder offices. */
   readonly template?: TemplateOutput | undefined;
 };
 
@@ -858,6 +878,7 @@ export type ApplyVerifiedBoardSizesOutput = {
   readonly removed: number;
   readonly skippedMayorOverlap: number;
   readonly skippedBoardChosenMayor: number;
+  readonly skippedConfirmedElected: number;
   readonly skippedInvalid: number;
 };
 
@@ -998,6 +1019,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap: 0,
       skippedBoardChosenMayor: 0,
+      skippedConfirmedElected: 0,
       skippedInvalid: 0,
     };
   }
@@ -1005,6 +1027,21 @@ export function applyVerifiedBoardSizes(
   const today = input.today ?? input.checkedAt.slice(0, 10);
   const isEffective = (effectiveFrom: string | undefined): boolean =>
     effectiveFrom === undefined || today >= effectiveFrom;
+  const isConfirmedElected = (
+    office: BOffice,
+    templateKey: string | null,
+    removal: VerifiedBoardRemovalEntry,
+  ): boolean => {
+    const confirmed = input.confirmedElectedOffices;
+    if (confirmed === undefined || confirmed.size === 0) return false;
+    if (removal.reason === 'duplicate_county_board') return false;
+    const baseKey = `${office.jurisdiction_key}|${office.office_type_id}`;
+    return (
+      confirmed.has(office.slug) ||
+      confirmed.has(baseKey) ||
+      (templateKey !== null && confirmed.has(`${baseKey}|${templateKey}`))
+    );
+  };
 
   const unitsWithElectedMayor = new Set<string>();
   for (const office of input.offices) {
@@ -1055,6 +1092,7 @@ export function applyVerifiedBoardSizes(
   let planned = 0;
   let skippedMayorOverlap = 0;
   let skippedBoardChosenMayor = 0;
+  let skippedConfirmedElected = 0;
   let skippedInvalid = 0;
 
   for (const office of input.offices) {
@@ -1065,7 +1103,19 @@ export function applyVerifiedBoardSizes(
     const templateKey = officeRef?.template_key ?? null;
     const targetedRemoval =
       templateKey !== null ? input.data.removals.get(`${key}|${templateKey}`) : undefined;
-    if (targetedRemoval !== undefined && targetedRemoval.reason === 'appointed_not_elected') {
+    if (
+      targetedRemoval !== undefined &&
+      isEffective(targetedRemoval.effectiveFrom) &&
+      (targetedRemoval.reason === 'appointed_not_elected' ||
+        targetedRemoval.reason === 'office_not_elected' ||
+        targetedRemoval.reason === 'landowners_or_members' ||
+        targetedRemoval.reason === 'unverified_electorate')
+    ) {
+      if (isConfirmedElected(office, templateKey, targetedRemoval)) {
+        skippedConfirmedElected += 1;
+        nextOffices.push(office);
+        continue;
+      }
       removedSlugs.add(office.slug);
       continue;
     }
@@ -1077,6 +1127,11 @@ export function applyVerifiedBoardSizes(
     ) {
       if (isRefusedBoardChosenMayorRemoval(office, removal, input.electedMayorUnits)) {
         skippedBoardChosenMayor += 1;
+        nextOffices.push(office);
+        continue;
+      }
+      if (isConfirmedElected(office, templateKey, removal)) {
+        skippedConfirmedElected += 1;
         nextOffices.push(office);
         continue;
       }
@@ -1408,6 +1463,7 @@ export function applyVerifiedBoardSizes(
       removed: 0,
       skippedMayorOverlap,
       skippedBoardChosenMayor,
+      skippedConfirmedElected,
       skippedInvalid,
     };
   }
@@ -1464,6 +1520,7 @@ export function applyVerifiedBoardSizes(
     removed: removedSlugs.size,
     skippedMayorOverlap,
     skippedBoardChosenMayor,
+    skippedConfirmedElected,
     skippedInvalid,
   };
 }

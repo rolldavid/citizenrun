@@ -50,6 +50,7 @@ export function PersonLoading({ onBack }: { onBack: () => void }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const frame = useHeroPage();
+  const { heroRef } = frame;
   const surface = [elevationStyle(theme.name, 'raised'), { backgroundColor: theme.color.surface }];
   return (
     <Screen
@@ -73,7 +74,7 @@ export function PersonLoading({ onBack }: { onBack: () => void }): JSX.Element {
       testID={PERSON_TEST_IDS.loading}
     >
       <View style={[FILL, frame.area, frame.inside]}>
-        <View style={frame.hero} onLayout={frame.onHeroLayout}>
+        <View ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
           <HeroFrame
             appBar={{ variant: 'screen', title: null, onBack }}
             form={layout.breakpoint === 'compact' ? 'bleed' : 'block'}

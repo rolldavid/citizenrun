@@ -330,7 +330,7 @@ export function metropolitanDistrict(
 }
 
 const JURISDICTION_DISTRICT_NUMBER =
-  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|development|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high|special|rural|regional|local)\s+){0,2}(?:school|fire(?:\s+protection)?|community\s+development|water\s+supply|watershed|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|sanitary|hospital|health(?:\s+care)?|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|development|management|road|street|levee|reclamation|mosquito(?:\s+control)?|flood(?:\s+control)?|emergency\s+services?|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
 
 const NAMED_SEAT_SUFFIX =
   /^([A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}?)\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district|ward|precinct|beat)$/iu;
@@ -354,6 +354,29 @@ function normalizeUnitCompare(value: string): string {
     .trim();
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+/**
+ * Strips the unit's own name from an office title before seat-label extraction so numbers or
+ * trailing named suffixes inside the unit name are never mistaken for a seat or district label.
+ */
+export function stripUnitNameFromTitle(title: string, unitName?: string | null): string {
+  const normalizedUnit = typeof unitName === 'string' ? unitName.replace(/\s+/gu, ' ').trim() : '';
+  if (normalizedUnit === '') return title;
+  const escaped = escapeRegExp(normalizedUnit)
+    .replace(/ /gu, '\\s+')
+    .replace(/(?:No\\\.?|Number|#)\\s\+/giu, '(?:no\\.?\\s*|number\\s*|#\\s*)?');
+  const pattern = new RegExp(`(?:^|(?<=[^\\p{L}\\p{N}]))${escaped}(?=$|[^\\p{L}\\p{N}])`, 'giu');
+  return title
+    .replace(pattern, ' ')
+    .replace(/(?:^[\s,–—-]+|[\s,–—-]+$)/gu, '')
+    .replace(/\s*,\s*,+\s*/gu, ', ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 /**
  * Extracts a trailing comma-delimited named district or residency seat (`Braddock District`,
  * `Mount Vernon District`, `East Maui Residency Seat`, `Makawao-Haiku-Paia Residency Seat`) from
@@ -368,9 +391,10 @@ export function namedSeatLabel(
 ): string | null {
   if (title === null) return null;
   if (officeTypeId !== undefined && !GOVERNING_BOARD_OFFICE_TYPES.has(officeTypeId)) return null;
-  const commaIdx = title.lastIndexOf(',');
+  const cleaned = stripUnitNameFromTitle(title, unitName);
+  const commaIdx = cleaned.lastIndexOf(',');
   if (commaIdx === -1) return null;
-  const suffix = title.slice(commaIdx + 1).trim();
+  const suffix = cleaned.slice(commaIdx + 1).trim();
   if (
     typeof unitName === 'string' &&
     unitName.trim() !== '' &&
@@ -401,10 +425,24 @@ function namedSeatKey(label: string): string | null {
   return key === '' ? null : key;
 }
 
-/** Extracts a seat label from an office title or district key without confusing a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) for a seat. */
-export function officeSeatLabel(title: string | null, districtKey: string): string | null {
+/**
+ * Extracts a seat label from an office title or district key after stripping the unit name first
+ * (and falling back to numbered jurisdiction patterns when no unit name is supplied), so a number
+ * in a unit's own name (`Village Community Development District No. 11`, `School District 1`) is
+ * never mistaken for a seat while divided boards preserve their true district label.
+ */
+export function officeSeatLabel(
+  title: string | null,
+  districtKey: string,
+  unitName?: string | null,
+): string | null {
   const cleanedTitle =
-    title === null ? null : title.replace(JURISDICTION_DISTRICT_NUMBER, ' ').replace(/\s+/gu, ' ');
+    title === null
+      ? null
+      : stripUnitNameFromTitle(title, unitName)
+          .replace(JURISDICTION_DISTRICT_NUMBER, ' ')
+          .replace(/\s+/gu, ' ')
+          .trim();
   return seatLabelOf(cleanedTitle) ?? officeLabel(cleanedTitle, districtKey);
 }
 
@@ -414,21 +452,39 @@ export function bodyOfficeOf(
     BOffice,
     'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
   > & { readonly placeholder?: boolean; readonly unit_name?: string | null },
+  unitName?: string | null,
+): BodyOffice;
+/** Permits passing `bodyOfficeOf` directly to `Array.prototype.map` without treating the index as a unit name. */
+export function bodyOfficeOf(
+  office: Pick<
+    BOffice,
+    'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
+  > & { readonly placeholder?: boolean; readonly unit_name?: string | null },
+  index: number,
+  array?: readonly unknown[],
+): BodyOffice;
+export function bodyOfficeOf(
+  office: Pick<
+    BOffice,
+    'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
+  > & { readonly placeholder?: boolean; readonly unit_name?: string | null },
+  unitNameOrIndex?: string | number | null,
 ): BodyOffice {
+  const unitName =
+    typeof unitNameOrIndex === 'string' ? unitNameOrIndex : (office.unit_name ?? null);
   const rawLabel = seatLabelOf(office.title) ?? officeLabel(office.title, office.district_key);
-  const seatLabel = officeSeatLabel(office.title, office.district_key);
+  const seatLabel = officeSeatLabel(office.title, office.district_key, unitName);
+  const named = namedSeatLabel(office.title, office.office_type_id, unitName);
+  const effective = seatLabel ?? named;
   return {
     slug: office.slug,
     jurisdictionKey: office.jurisdiction_key,
     officeTypeId: office.office_type_id,
     seats: office.seats,
-    label:
-      seatLabel ??
-      rawLabel ??
-      namedSeatLabel(office.title, office.office_type_id, office.unit_name),
+    label: effective ?? rawLabel,
     ...(office.title !== '' ? { title: office.title } : {}),
     ...(office.placeholder === true ? { placeholder: true as const } : {}),
-    ...(rawLabel !== null && seatLabel === null
+    ...(rawLabel !== null && effective === null
       ? { jurisdictionDistrictLabel: true as const }
       : {}),
   };

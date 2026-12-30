@@ -25,6 +25,10 @@ government_types:
           name_pattern: ^(.* borough|South New Castle CDP)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:174091
+            - census:187275
+            - census:209234
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
@@ -424,6 +428,7 @@ government_types:
             - census:111984
             - census:111989
             - census:111999
+            - census:112001
             - census:112002
             - census:112006
             - census:112007
@@ -449,6 +454,7 @@ government_types:
             - census:112058
             - census:112059
             - census:112060
+            - census:112061
             - census:112063
             - census:112066
             - census:112069
@@ -546,6 +552,7 @@ government_types:
             - census:133578
             - census:133579
             - census:133580
+            - census:133581
             - census:133583
             - census:133584
             - census:133585
@@ -573,6 +580,7 @@ government_types:
             - census:133612
             - census:133613
             - census:133616
+            - census:133620
             - census:133621
             - census:133622
             - census:133623
@@ -830,6 +838,7 @@ government_types:
             - census:174022
             - census:174023
             - census:174024
+            - census:174027
             - census:174028
             - census:174029
             - census:174031
@@ -891,6 +900,7 @@ government_types:
             - census:174101
             - census:174104
             - census:174106
+            - census:174107
             - census:174108
             - census:174109
             - census:174111
@@ -917,7 +927,9 @@ government_types:
             - census:174135
             - census:174136
             - census:174137
+            - census:174138
             - census:174140
+            - census:174141
             - census:174142
             - census:174145
             - census:174149
@@ -938,7 +950,9 @@ government_types:
             - census:174168
             - census:174169
             - census:174170
+            - census:174171
             - census:174172
+            - census:174173
             - census:174174
             - census:174175
             - census:174176
@@ -1002,6 +1016,7 @@ government_types:
             - census:193972
             - census:193973
             - census:193975
+            - census:193976
             - census:193977
             - census:193978
             - census:193979
@@ -1015,6 +1030,7 @@ government_types:
             - census:194870
             - census:194872
             - census:194873
+            - census:194874
             - census:194875
             - census:194877
             - census:194879
@@ -1090,6 +1106,7 @@ government_types:
             - census:209250
             - census:209251
             - census:209252
+            - census:209253
             - census:209254
             - census:209255
             - census:209256
@@ -1104,6 +1121,7 @@ government_types:
             - census:209265
             - census:209266
             - census:209268
+            - census:209269
             - census:209270
             - census:209271
             - census:209272
@@ -1228,12 +1246,109 @@ government_types:
         wikidata_position: null
         roster_url: null
         city_class: borough
+      - key: borough-controller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(.* borough|South New Castle CDP)$
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:111981
+            - census:111982
+            - census:133584
+            - census:173990
+            - census:173992
+            - census:173995
+            - census:173998
+            - census:174068
+            - census:187237
+            - census:209220
+        title: '{jurisdiction} Controller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
+            quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
+            citation: 8 Pa.C.S. § 806(a)(3)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
+          quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
+          citation: 8 Pa.C.S. § 806(a)(3)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
+          quote: "In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual's election; and (C) serve for a term of four years."
+          citation: 8 Pa.C.S. § 806(a)(3)(ii)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
+          quote: The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election.
+          citation: 8 Pa.C.S. § 806(b)
+        schedule: pa_muni_regular
+        track_set: pa_muni_borough_township
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.063.000..HTM
+            quote: The borough controller shall manage the fiscal affairs of the borough. The controller shall examine, audit and settle all accounts in which the borough is concerned either as debtor or creditor if provision for the settlement is made by law.
+            citation: 8 Pa.C.S. § 1063(a)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: competent accountant and registered elector of the borough for at least four years before the election
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
+            quote: "In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual's election; and (C) serve for a term of four years."
+            citation: 8 Pa.C.S. § 806(a)(3)(ii)(B)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be a school director or charter school trustee, and may not hold more than one elective borough office at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: A school director or a trustee of a charter school may not be elected to an elective borough office. No individual may hold more than one elective borough office at the same time.
+            citation: 8 Pa.C.S. § 801(b)
+          - kind: outside_employment_ban
+            value: may not hold the office of magisterial district judge at the same time
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No person holding the office of magisterial district judge may at the same time hold any elected or appointed borough office.
+            citation: 8 Pa.C.S. § 1104(d)
+          - kind: outside_employment_ban
+            value: may not be a police officer or firefighter employed by the borough (or by a regional/contracted department serving the borough)
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: No police officer or firefighter may hold an elective office of the borough that employs the police officer or firefighter.
+            citation: 8 Pa.C.S. § 1104(f)
+        district: null
+        wikidata_position: null
+        roster_url: null
+        city_class: borough
       - key: city-mayor
         office_type: mayor
         applies_to:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:133587
+            - census:174047
+            - census:205261
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large

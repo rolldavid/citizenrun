@@ -20,6 +20,8 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { openSharing, takeShared } from '@/test/shares';
 
+import type * as PersonPageLoader from '../components/person-page-loader';
+import { mapOfficeSlug } from './person.build';
 import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
 import { usePersonFirst } from './use-person-first';
@@ -32,6 +34,12 @@ vi.mock('@/lib/public-page-data', async (importOriginal) => ({
   ...(await importOriginal<typeof PublicPageDataModule>()),
   takePublicPageData: (route: string): PublicPageData | null =>
     page.answer !== null && page.answer.route === route ? page.answer : null,
+}));
+// The code that draws the page, here from the start unless a test holds it back.
+const code = vi.hoisted((): { isHere: boolean } => ({ isHere: true }));
+vi.mock('../components/person-page-loader', async (importOriginal) => ({
+  ...(await importOriginal<typeof PersonPageLoader>()),
+  usePersonPage: () => ({ parts: code.isHere ? {} : null, failed: false, retry: () => undefined }),
 }));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
@@ -79,6 +87,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  code.isHere = true;
   page.answer = null;
   resetViewerPresenceForTests();
   vi.unstubAllGlobals();
@@ -535,6 +544,48 @@ describe('usePersonViewModel on a public page', () => {
     await waitFor(() => {
       expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
     });
+    expect(heroRemovals()).toBe(1);
+  });
+
+  it('the page itself says what its top needs of the office, until the office answers', () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    const seat = {
+      slug: OFFICE_SLUG,
+      partisan: true,
+      nextElection: null,
+      nextElectionDetail: null,
+    };
+    const place = { slug: mapOfficeSlug(CAROL, new Date()) ?? '', name: 'Wren County' };
+    page.answer = { ...personPage(CAROL), seat, place } as PublicPageData;
+    stub.use([personRoute(SLUG, HANG), { method: 'GET', path: OFFICE_PATH, reply: HANG }]);
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
+    const data = readyOf(hook.result.current);
+    expect([data.showParty, data.seatPending]).toEqual([true, false]);
+    expect(data.where).toEqual({ status: 'loading', name: 'Wren County' });
+    // What belongs to another office is left alone.
+    page.answer = {
+      ...personPage(CAROL),
+      seat: { ...seat, slug: 'another' },
+      place: { ...place, slug: 'another' },
+    } as PublicPageData;
+    const other = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
+    expect(readyOf(other.result.current).seatPending).toBe(true);
+    expect(readyOf(other.result.current).where).toEqual({ status: 'loading' });
+  });
+
+  it("a signed-in visitor's hero stays until the code that draws the page is here", async () => {
+    code.isHere = false;
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    writeMeToCache(queryClient.get(), fixtureMe());
+    page.answer = personPage(CAROL);
+    stub.use([personRoute(SLUG, HANG), officeRoute(HANG)]);
+    const hook = await loaded();
+    expect(heroRemovals()).toBe(0);
+    code.isHere = true;
+    hook.rerender();
+    expect(linksFake.calls).toContainEqual({ op: 'removePublicHero', list: 'person.screen' });
     expect(heroRemovals()).toBe(1);
   });
 

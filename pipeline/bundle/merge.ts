@@ -281,6 +281,54 @@ function isValidSeatCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 1000;
 }
 
+function isWholeBoardOffice(office: BOffice): boolean {
+  return (
+    !office.district_key.startsWith('ward:') && !office.district_key.startsWith('parent_fallback:')
+  );
+}
+
+/**
+ * Counts offices that carry `seats === 1` with a known seat count while listing two or more
+ * sitting officeholders (split between non-placeholder offices and placeholders).
+ */
+export function countOneKnownSeatMultiHolderOffices(
+  offices: readonly BOffice[],
+  officeholders: readonly AssembledRows['officeholders'][number][],
+): {
+  readonly nonPlaceholder: number;
+  readonly placeholder: number;
+  readonly total: number;
+  readonly nonPlaceholderSlugs: readonly string[];
+} {
+  const sittingCountByOffice = new Map<string, number>();
+  for (const holder of officeholders) {
+    if (holder.until !== null) continue;
+    sittingCountByOffice.set(
+      holder.office_key,
+      (sittingCountByOffice.get(holder.office_key) ?? 0) + 1,
+    );
+  }
+  const nonPlaceholderSlugs: string[] = [];
+  let placeholder = 0;
+  for (const office of offices) {
+    if (office.seats !== 1) continue;
+    if (office.seats_known === false || office.seat_count_known === false) continue;
+    if ((sittingCountByOffice.get(office.source_key) ?? 0) < 2) continue;
+    if (office.placeholder) {
+      placeholder += 1;
+    } else {
+      nonPlaceholderSlugs.push(office.slug);
+    }
+  }
+  nonPlaceholderSlugs.sort(bytes);
+  return {
+    nonPlaceholder: nonPlaceholderSlugs.length,
+    placeholder,
+    total: nonPlaceholderSlugs.length + placeholder,
+    nonPlaceholderSlugs,
+  };
+}
+
 // The amount, period and kind share a proof on governing-body pages. Exclude
 // unsupported groups before they can displace an independent verified rate.
 // Candidate-list vote_for counts are seats up in one election, never board size.
@@ -441,7 +489,43 @@ export function mergeFacts(
       ) {
         const officeRow = nextRow;
         const prior = before.get(row.source_key) as BOffice | undefined;
-        if (isValidSeatCount(officeRow.seats)) {
+        const seatsEvidence =
+          grouped.get(factKey({ table: 'offices', key: row.source_key, field: 'seats' })) ?? [];
+        const pageOnlySeats =
+          seatsEvidence.length > 0 && seatsEvidence.every((e) => PAGE_SEATS_KINDS.has(e.kind));
+        const verifiedWholeBodySize =
+          prior !== undefined &&
+          isWholeBoardOffice(prior) &&
+          prior.body_size !== null &&
+          prior.body_size > 1 &&
+          ((!prior.placeholder &&
+            prior.seats_known !== false &&
+            prior.seat_count_known !== false &&
+            prior.seats === prior.body_size) ||
+            (officeRow.body_size !== null && officeRow.body_size > 1))
+            ? prior.body_size
+            : null;
+        const smallerPageThanVerifiedBody =
+          pageOnlySeats &&
+          verifiedWholeBodySize !== null &&
+          isValidSeatCount(officeRow.seats) &&
+          officeRow.seats < verifiedWholeBodySize;
+        if (smallerPageThanVerifiedBody && prior !== undefined) {
+          count(dropped, 'seats_page_smaller_than_body');
+          const restoredMeta = { ...officeRow.field_meta };
+          if (prior.field_meta['seats'] === undefined) {
+            delete restoredMeta['seats'];
+          } else {
+            restoredMeta['seats'] = prior.field_meta['seats'];
+          }
+          nextRow = {
+            ...officeRow,
+            seats: prior.seats,
+            ...(prior.seats_known === false ? { seats_known: false } : {}),
+            ...(prior.seat_count_known === false ? { seat_count_known: false } : {}),
+            field_meta: restoredMeta,
+          };
+        } else if (isValidSeatCount(officeRow.seats)) {
           if (officeRow.seats_known === false || officeRow.seat_count_known === false) {
             const cleared = { ...officeRow };
             delete cleared.seats_known;

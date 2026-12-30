@@ -282,6 +282,9 @@ describe('the governing_body category', () => {
 describe('GoverningBodyRowSchema', () => {
   it('parses a body row', () => {
     expect(GoverningBodyRowSchema.parse(body())).toMatchObject({ unit_key: 'census:000101' });
+    expect(GoverningBodyRowSchema.parse(body({ found_via: 'exa_search' }))).toMatchObject({
+      found_via: 'exa_search',
+    });
   });
 
   it('refuses a person in the row: a name with no body word, an email, a phone or an address', () => {

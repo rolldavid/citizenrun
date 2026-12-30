@@ -16,10 +16,13 @@ import { FilingFormatError } from '../../types.ts';
 import type { ParseResult, ParsedFiling } from '../../types.ts';
 
 export const WI_2027_SPRING_DATE = '2027-04-06';
+export const NEENAH_FILING_CLOSE_DATE = '2027-01-05';
 
 export const NEENAH_SOURCE_ID = 'wi-neenah-council-2027';
 export const NEENAH_OFFICE_SLUG = 'wi-neenah-city-common-council';
 export const NEENAH_ROSTER_URL = 'https://www.ci.neenah.wi.us/common-council/';
+export const NEENAH_ELECTION_INFO_URL =
+  'https://www.ci.neenah.wi.us/departments/clerk/election-information/';
 export const NEENAH_FILINGS_URL =
   'https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf';
 export const NEENAH_EXPECTED_SEATS = 9;
@@ -61,6 +64,166 @@ function isValidPersonName(raw: string): boolean {
   if (name === '' || looksPersonal(name)) return false;
   if (/\d|@|:|\/|www\./iu.test(name)) return false;
   return name.split(' ').length >= 2;
+}
+
+// ---------------------------------------------------------------------------------------------
+// 0. Dynamic clerk-index PDF discovery and filing-close staleness guard for Neenah.
+
+export type DiscoveredNeenahPdfLink = {
+  readonly url: string;
+  readonly versionDate: string | null;
+  readonly linkText: string;
+};
+
+export type NeenahUrlStaleness = {
+  readonly stale: boolean;
+  readonly versionDate: string | null;
+  readonly filingCloseDate: string;
+  readonly warning: string | null;
+};
+
+function urlBasename(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const segment = parsed.pathname.split('/').pop() ?? '';
+    return decodeURIComponent(segment);
+  } catch {
+    return url.split('/').pop() ?? url;
+  }
+}
+
+function isoDateIfValid(year: number, month: number, day: number): string | null {
+  if (year < 2020 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Extracts the version date encoded in a Neenah candidate-listing PDF filename (e.g.
+ * `updated-12-27-2026`, `updated-01-04-2027`, `2027-01-05`, or `01-04-27`).
+ */
+export function parseNeenahFilingDateFromUrl(url: string): string | null {
+  const name = urlBasename(url);
+  const ymd = /(?:^|[-_.\s])(20\d{2})[-_.](\d{1,2})[-_.](\d{1,2})(?=$|[-_.\s]|(?:\.pdf))/iu.exec(
+    name,
+  );
+  if (ymd !== null) {
+    const iso = isoDateIfValid(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
+    if (iso !== null) return iso;
+  }
+  const mdy =
+    /(?:^|[-_.\s])(?:updated[-_.\s]*)?(\d{1,2})[-_.](\d{1,2})[-_.](\d{2}|\d{4})(?=$|[-_.\s]|(?:\.pdf))/iu.exec(
+      name,
+    );
+  if (mdy !== null) {
+    const rawYear = Number(mdy[3]);
+    const year = rawYear < 100 ? 2000 + rawYear : rawYear;
+    const iso = isoDateIfValid(year, Number(mdy[1]), Number(mdy[2]));
+    if (iso !== null) return iso;
+  }
+  return null;
+}
+
+const NEENAH_FILENAME_DATE_SUFFIX_RE =
+  /[-_.\s]*(?:updated[-_.\s]*)?(?:\d{4}[-_.]\d{1,2}[-_.]\d{1,2}|\d{1,2}[-_.]\d{1,2}[-_.]\d{2,4})(?:[-_.\s]+\d+)?(?=\.pdf$)/iu;
+const NEENAH_LINK_TEXT_RE =
+  /(?:2027\b.*candidate\s+listing|candidate\s+listing.*2027|2027\b.*spring\s+election.*candidate|candidate\s+listing.*spring\s+election)/iu;
+const NEENAH_FILENAME_BASE_RE =
+  /(?:2027[-_\s]+candidate[-_\s]+listing|candidate[-_\s]+listing[-_\s]+spring[-_\s]+election)/iu;
+
+function trailingRevisionNumber(url: string): number {
+  const name = urlBasename(url);
+  const m = /[-_](\d+)\.pdf$/iu.exec(name);
+  return m?.[1] !== undefined ? Number(m[1]) : 0;
+}
+
+/**
+ * Inspects the City of Neenah Clerk election-information page HTML and picks the newest PDF link
+ * matching `2027 Candidate Listing` / `Spring Election`, ignoring any date suffix in the filename.
+ */
+export function discoverNeenahFilingsPdfUrl(
+  html: string,
+  baseUrl: string = NEENAH_ELECTION_INFO_URL,
+): DiscoveredNeenahPdfLink | null {
+  const $ = load(html);
+  const candidates: {
+    readonly url: string;
+    readonly versionDate: string | null;
+    readonly linkText: string;
+    readonly revision: number;
+    readonly order: number;
+  }[] = [];
+
+  let order = 0;
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim();
+    if (href === undefined || href === '') return;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, baseUrl);
+    } catch {
+      return;
+    }
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return;
+    if (!/\.pdf$/iu.test(resolved.pathname)) return;
+
+    const url = resolved.href;
+    const linkText = clean($(el).text());
+    const strippedFilename = urlBasename(url).replace(NEENAH_FILENAME_DATE_SUFFIX_RE, '');
+    const matchesText = NEENAH_LINK_TEXT_RE.test(linkText);
+    const matchesFilename = NEENAH_FILENAME_BASE_RE.test(strippedFilename);
+    if (!matchesText && !matchesFilename) return;
+
+    candidates.push({
+      url,
+      versionDate: parseNeenahFilingDateFromUrl(url),
+      linkText,
+      revision: trailingRevisionNumber(url),
+      order: order++,
+    });
+  });
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    const dateA = a.versionDate ?? '';
+    const dateB = b.versionDate ?? '';
+    if (dateA !== dateB) return dateB.localeCompare(dateA);
+    if (a.revision !== b.revision) return b.revision - a.revision;
+    return b.order - a.order;
+  });
+
+  const best = candidates[0];
+  if (best === undefined) return null;
+  return {
+    url: best.url,
+    versionDate: best.versionDate,
+    linkText: best.linkText,
+  };
+}
+
+/**
+ * Checks whether the date encoded in a resolved Neenah candidate-listing PDF filename is older
+ * than the statutory filing close date (`2027-01-05`).
+ */
+export function checkNeenahFilingUrlStaleness(
+  url: string,
+  filingCloseDate: string = NEENAH_FILING_CLOSE_DATE,
+): NeenahUrlStaleness {
+  const versionDate = parseNeenahFilingDateFromUrl(url);
+  if (versionDate !== null && versionDate < filingCloseDate) {
+    return {
+      stale: true,
+      versionDate,
+      filingCloseDate,
+      warning: `Neenah candidate list filename date (${versionDate}) is older than filing close (${filingCloseDate}): ${url}`,
+    };
+  }
+  return {
+    stale: false,
+    versionDate,
+    filingCloseDate,
+    warning: null,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

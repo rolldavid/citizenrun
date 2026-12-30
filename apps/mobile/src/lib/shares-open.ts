@@ -15,6 +15,8 @@ let account: boolean | null = null;
 // The development screens draw every control either way, with no account to ask.
 let shown: boolean | null = null;
 const listeners = new Set<() => void>();
+/** A press that came before it was said whether somebody is here, and what it does for a visitor. */
+let asked: { target: ShareTarget; otherwise: () => void } | null = null;
 
 function notify(): void {
   for (const listener of [...listeners]) listener();
@@ -34,6 +36,10 @@ function change(next: { account?: boolean | null; shown?: boolean | null }): voi
   account = next.account === undefined ? account : next.account;
   shown = next.shown === undefined ? shown : next.shown;
   if (sharesOpen() !== before) notify();
+  if (asked === null || !sharesOpenSaid()) return;
+  const { target, otherwise } = asked;
+  asked = null;
+  openShare(target, otherwise);
 }
 
 /** Whether a person with an account is here; null while a session waits for that answer. */
@@ -114,12 +120,20 @@ export function useShareWindow(): Shown {
 }
 
 /**
- * Opens the share window on a thing, and says whether the press was taken: while sharing is closed
- * nothing opens, and the page does what it did before. A press while the window stands changes nothing;
- * while its code is on the way the last press counts.
+ * Opens the share window on a thing, and says whether the press was taken. While sharing is closed the
+ * page does `otherwise`, which is what a visitor gets. A press before it is known who is here waits
+ * for that, and the last one counts. A press while the window stands changes nothing; while its code
+ * is on the way the last press counts.
  */
-export function openShare(target: ShareTarget): boolean {
-  if (!sharesOpen()) return false;
+export function openShare(target: ShareTarget, otherwise?: () => void): boolean {
+  if (!sharesOpen()) {
+    if (otherwise !== undefined && !sharesOpenSaid()) {
+      asked = { target, otherwise };
+      return true;
+    }
+    otherwise?.();
+    return false;
+  }
   if (!shownNow.open || !windowHere) {
     lastSeq += 1;
     openedFrom = waysBack();
@@ -127,6 +141,11 @@ export function openShare(target: ShareTarget): boolean {
     notify();
   }
   return true;
+}
+
+/** Forgets a press that still waits to know who is here: its page has gone. */
+export function dropAskedShare(): void {
+  asked = null;
 }
 
 export function setShareWindowHere(here: boolean): void {
@@ -203,5 +222,6 @@ export function hideShareWindow({ forget }: { forget: boolean }): void {
 }
 // What one person had open is never another's.
 onSessionEnd(() => {
+  dropAskedShare();
   hideShareWindow({ forget: true });
 });

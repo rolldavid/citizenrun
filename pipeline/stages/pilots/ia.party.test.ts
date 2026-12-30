@@ -240,7 +240,7 @@ describe('Iowa party family', () => {
         [
           `${name ?? ''} Precinct Committee Member`,
           'party-precinct-committee',
-          2,
+          1,
           2,
           'caucus',
           false,

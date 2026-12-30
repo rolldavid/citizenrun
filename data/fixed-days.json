@@ -3436,9 +3436,25 @@
     },
     {
       "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/nj-bergen-ballots.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Bergen County NJ sample ballots."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/nj-salem-party.ts",
+      "state": "NJ",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Salem County NJ party committee list."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-31",
-      "state": "AZ",
       "target": "pipeline/sources/state-local-rosters/az-pima-schools.ts",
+      "state": "AZ",
       "status": "law",
       "notes": "Arizona school board term end date for 2022 four-year cycle (A.R.S. 15-427)."
     },
@@ -3452,9 +3468,17 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/stages/s04-expand.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "2027 election-date filter boundary in stage 4 expansion; reviewed in fixed-days audit."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-03",
-      "state": "OK",
       "target": "pipeline/sources/state-local-rosters/ok-seb-county-officers.ts",
+      "state": "OK",
       "status": "law",
       "notes": "Oklahoma county officer 2024 roster term end boundary before first Monday in January 2027 (19 O.S. 131)."
     },
@@ -3469,26 +3493,42 @@
     {
       "finder": "line",
       "day": "2027-01-04",
-      "state": "CA",
-      "target": "pipeline/sources/state-results/ca-county-files.ts",
-      "status": "law",
-      "notes": "California county officers take office at noon on the first Monday after January 1 (Cal. Gov. Code 24200)."
-    },
-    {
-      "finder": "line",
-      "day": "2027-01-04",
-      "state": "KY",
       "target": "pipeline/sources/state-local-rosters/ky-kaco-officials.ts",
+      "state": "KY",
       "status": "law",
       "notes": "Kentucky county officials elected in November 2026 take office on the first Monday in January 2027 (Ky. Const. 99)."
     },
     {
       "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-results/ca-county-files.ts",
+      "state": "CA",
+      "status": "law",
+      "notes": "California county officers take office at noon on the first Monday after January 1 (Cal. Gov. Code 24200)."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-05",
-      "state": "US",
       "target": "pipeline/crawlers/mo-filing-saves.ts",
+      "state": "US",
       "status": "law",
       "notes": "Missouri April municipal election candidate filing deadline on January 5, 2027 (RSMo 115.127)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/filings/adapters/mo-st-louis-2027/parse.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "City of St. Louis municipal and school candidate filing close date on January 5, 2027 (RSMo 115.127)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/filings/adapters/wi-local-2027/parse.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Wisconsin Spring Election nomination paper filing close date on the first Tuesday in January 2027 (Wis. Stat. 8.05, 8.10)."
     },
     {
       "finder": "line",

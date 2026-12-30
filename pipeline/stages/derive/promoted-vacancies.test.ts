@@ -12,7 +12,7 @@ import {
   matchPromotedPerson,
   parsePromotedName,
 } from './promoted-vacancies.ts';
-import type { OfficeGeo } from './promoted-vacancies.ts';
+import type { IncumbentSeat, OfficeGeo, SeatedWinClaim } from './promoted-vacancies.ts';
 import { applyWinnerHolds } from './winner-holds.ts';
 import { result } from './zz-derive.fixtures.ts';
 
@@ -1329,5 +1329,79 @@ describe('deriveHolders open-old-seat on incompatible office win', () => {
     ).toEqual([`result:${mayor.slug}:martin halvorsen`]);
     expect(out.promotedVacancies).toEqual([]);
     expect(out.counts['promoted_old_seat_opened'] ?? 0).toBe(0);
+  });
+
+  it('applies baselinePeriod cutoff so a Dec 31 baseline never backdates before a prior-cycle win start', () => {
+    const officeA = office('oh/state-house-district-10', {
+      jurisdiction_key: 'state:OH',
+      office_type_id: 'state-house',
+      title: 'Ohio House District 10',
+    });
+    const officeB = office('oh/state-senate-district-4', {
+      jurisdiction_key: 'state:OH',
+      office_type_id: 'state-senate',
+      title: 'Ohio Senate District 4',
+    });
+    const parsed = parsePromotedName('Jordan Avery');
+    const incumbent: IncumbentSeat = {
+      source: 'sourced',
+      holderKey: `${officeA.slug}|person:jordan-avery|`,
+      officeKey: officeA.slug,
+      personKey: 'person:jordan-avery',
+      name: 'Jordan Avery',
+      parts: parsed.parts,
+      readings: parsed.readings,
+      party: null,
+      since: null,
+      electionDate: null,
+      checkedAt: '2027-01-02T05:00:00.000Z',
+      inBaseline: true,
+      hasPriorOfficeElectionWin: false,
+      resultKey: null,
+      sourceUrl: 'https://example.invalid/oh/house',
+    };
+    const priorCycleWin: SeatedWinClaim = {
+      officeKey: officeB.slug,
+      personKey: 'result:oh-senate:jordan-avery',
+      holderKey: null,
+      name: 'Jordan Avery',
+      parts: parsed.parts,
+      readings: parsed.readings,
+      party: null,
+      electionDate: '2024-11-05',
+      startDate: '2025-01-01',
+      startBasis: 'cited_term_start',
+      status: 'seated',
+      resultKey: 'result:oh:2024:senate-4',
+      sourceUrl: 'https://example.invalid/oh/results',
+      quote: 'Jordan Avery',
+      checkedAt: '2026-12-20T05:00:00.000Z',
+    };
+
+    const withPriorWin = detectPromotedVacancies({
+      today: '2027-01-02',
+      state: 'OH',
+      baselinePeriod: '2026-12-31',
+      offices: [officeA, officeB],
+      incumbents: [incumbent],
+      wins: [priorCycleWin],
+    });
+    expect(withPriorWin.vacatedSourcedKeys.size).toBe(0);
+
+    const newCycleWin: SeatedWinClaim = {
+      ...priorCycleWin,
+      electionDate: '2026-11-03',
+      startDate: '2027-01-01',
+      resultKey: 'result:oh:2026:senate-4',
+    };
+    const withNewWin = detectPromotedVacancies({
+      today: '2027-01-02',
+      state: 'OH',
+      baselinePeriod: '2026-12-31',
+      offices: [officeA, officeB],
+      incumbents: [incumbent],
+      wins: [newCycleWin],
+    });
+    expect(withNewWin.vacatedSourcedKeys.has(incumbent.holderKey)).toBe(true);
   });
 });

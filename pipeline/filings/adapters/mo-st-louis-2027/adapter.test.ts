@@ -5,11 +5,21 @@ import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext } from '../../types.ts';
 import {
+  MO_STL_FILING_CLOSE_DATE,
+  MO_STL_INDEX_URL,
+  MO_STL_PRIMARY_PDF_URL,
+  MO_STL_SCHOOL_PDF_URL,
+  checkStLouisFilingUrlStaleness,
+  discoverStLouisFilingPdfUrls,
+  parseStLouisRevisionDateFromUrl,
+} from './parse.ts';
+import {
   MO_ST_LOUIS_2027_SOURCE_ID,
   extractStLouisPdfEntries,
   fetchMoStLouis2027,
   moStLouis2027,
   parseMoStLouis2027,
+  resolveStLouisFilingUrls,
 } from './adapter.ts';
 
 describe('mo-st-louis-2027 adapter', () => {
@@ -67,6 +77,7 @@ describe('mo-st-louis-2027 adapter', () => {
         now: new Date('2026-12-30T12:00:00.000Z'),
         today: '2026-12-30',
         fetcher: failingFetcher,
+        log: { info: () => {}, warn: () => {}, error: () => {} },
       },
       parse: {
         state: 'MO',
@@ -87,5 +98,120 @@ describe('mo-st-louis-2027 adapter', () => {
     const stored: string[] = [];
     for await (const obj of bucket.list('')) stored.push(obj.key);
     expect(stored).toEqual([]);
+  });
+
+  it('discovers newer St. Louis Rev-27-01-04 primary and school PDF links over older pinned filenames and emits stale-date warnings', async () => {
+    const indexHtml = `
+      <html><body>
+        <ul>
+          <li><a href="/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf">March 2, 2027 Primary Candidate List (Dec 28)</a></li>
+          <li><a href="/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-27-01-04.pdf">March 2, 2027 Primary Candidate List (Jan 4)</a></li>
+          <li><a href="/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-Rev-26-12-28.pdf">April 6, 2027 School Board Candidate List (Dec 28)</a></li>
+          <li><a href="/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-Rev-27-01-04.pdf">April 6, 2027 School Board Candidate List (Jan 4)</a></li>
+        </ul>
+      </body></html>
+    `;
+    const discovered = discoverStLouisFilingPdfUrls(indexHtml, MO_STL_INDEX_URL);
+    expect(discovered.primary).toEqual({
+      url: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-27-01-04.pdf',
+      versionDate: '2027-01-04',
+      linkText: 'March 2, 2027 Primary Candidate List (Jan 4)',
+    });
+    expect(discovered.school).toEqual({
+      url: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-Rev-27-01-04.pdf',
+      versionDate: '2027-01-04',
+      linkText: 'April 6, 2027 School Board Candidate List (Jan 4)',
+    });
+    expect(parseStLouisRevisionDateFromUrl(MO_STL_PRIMARY_PDF_URL)).toBe('2026-12-28');
+    expect(checkStLouisFilingUrlStaleness(discovered.primary?.url ?? '', 'primary')).toMatchObject({
+      stale: true,
+      versionDate: '2027-01-04',
+      filingCloseDate: MO_STL_FILING_CLOSE_DATE,
+    });
+    expect(
+      checkStLouisFilingUrlStaleness(
+        'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-27-01-05.pdf',
+        'primary',
+      ),
+    ).toMatchObject({
+      stale: false,
+      versionDate: '2027-01-05',
+      warning: null,
+    });
+
+    const bucket = createMemoryBucket();
+    const cacheKey = 'cache/raw/stl-index.html';
+    await bucket.putBytes(cacheKey, new TextEncoder().encode(indexHtml), 'text/html');
+    const warnings: { readonly event: string; readonly fields: Record<string, unknown> }[] = [];
+    const seenStreamUrls: string[] = [];
+    const fetcher: Fetcher = {
+      fetch: (req) => {
+        if (req.url === MO_STL_INDEX_URL) {
+          return Promise.resolve({
+            kind: 'ok',
+            finalUrl: MO_STL_INDEX_URL,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: 'def',
+            bytes: indexHtml.length,
+            cacheKey,
+          });
+        }
+        return Promise.resolve({ kind: 'error', status: 404, reason: 'http_status' });
+      },
+      download: () => Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' }),
+      stream: (req) => {
+        seenStreamUrls.push(req.url);
+        return Promise.resolve({ kind: 'error', status: 503, reason: 'http_status' });
+      },
+    };
+    const ctx = {
+      run: {
+        bucket,
+        now: new Date('2027-01-06T12:00:00.000Z'),
+        today: '2027-01-06',
+        fetcher,
+        log: {
+          info: () => {},
+          warn: (event: string, fields: Record<string, unknown>) => {
+            warnings.push({ event, fields });
+          },
+          error: () => {},
+        },
+      },
+      parse: {
+        state: 'MO',
+        today: '2027-01-06',
+        checkedAt: '2027-01-06T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      },
+      previous: null,
+    } as unknown as AdapterContext;
+
+    const resolved = await resolveStLouisFilingUrls(ctx, fetcher);
+    expect(resolved.primary.discoveredFromIndex).toBe(true);
+    expect(resolved.school.discoveredFromIndex).toBe(true);
+    expect(resolved.primary.url).toContain('Rev-27-01-04.pdf');
+    expect(resolved.school.url).toContain('Rev-27-01-04.pdf');
+    expect(resolved.primary.staleWarning).toContain('2027-01-04');
+    expect(resolved.school.staleWarning).toContain('2027-01-04');
+    expect(warnings).toHaveLength(2);
+    expect(warnings.map((w) => [w.event, w.fields['kind'], w.fields['versionDate']])).toEqual([
+      ['mo_st_louis_2027.stale_candidate_list', 'primary', '2027-01-04'],
+      ['mo_st_louis_2027.stale_candidate_list', 'school', '2027-01-04'],
+    ]);
+
+    await expect(fetchMoStLouis2027(ctx, fetcher)).rejects.toThrow(FilingFetchError);
+    expect(seenStreamUrls).toContain(resolved.primary.url);
+    expect(seenStreamUrls).toContain(resolved.school.url);
+    expect(seenStreamUrls).toContain(MO_STL_PRIMARY_PDF_URL);
+    expect(seenStreamUrls).toContain(MO_STL_SCHOOL_PDF_URL);
   });
 });

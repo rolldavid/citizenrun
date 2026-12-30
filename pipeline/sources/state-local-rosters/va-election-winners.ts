@@ -62,6 +62,7 @@ export const VA_ELECTION_WINNERS: DirectorySource = {
   hosts: ['enr.elections.virginia.gov'],
   form: 'csv',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'no_terms_found',
     url: 'https://www.elections.virginia.gov/privacy-policy/',

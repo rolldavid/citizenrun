@@ -4,6 +4,14 @@ import { AI_SHARE_USD, SUMMARY_BUDGET_MAX_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import {
   DONORS_BUDGET_MAX_USD,
+  EXA_DAILY_BUDGET_USD_DEFAULT,
+  EXA_DAILY_BUDGET_USD_MAX,
+  EXA_MAX_DOLLARS_PER_RUN_DEFAULT,
+  EXA_MAX_DOLLARS_PER_RUN_MAX,
+  EXA_MAX_REQUESTS_PER_RUN_DEFAULT,
+  EXA_MAX_REQUESTS_PER_RUN_MAX,
+  EXA_MONTHLY_BUDGET_USD_DEFAULT,
+  EXA_MONTHLY_BUDGET_USD_MAX,
   EnvError,
   LABELS_BUDGET_MAX_USD,
   MINUTES_BUDGET_DEFAULT_USD,
@@ -681,6 +689,52 @@ describe('loadEnv', () => {
       const message = envErrorMessage(() => loadEnv({ ...BASE, GITHUB_RUN_ATTEMPT: value }, log));
       expect(message).toContain('GITHUB_RUN_ATTEMPT');
     }
+  });
+
+  it('Exa env variables default safely, never log EXA_API_KEY, and refuse values above ceilings', () => {
+    const { log, lines } = captureLogger();
+    const defaults = loadEnv(BASE, log);
+    expect(defaults.EXA_API_KEY).toBeUndefined();
+    expect(defaults.EXA_MAX_REQUESTS_PER_RUN).toBe(EXA_MAX_REQUESTS_PER_RUN_DEFAULT);
+    expect(defaults.EXA_MAX_DOLLARS_PER_RUN).toBe(EXA_MAX_DOLLARS_PER_RUN_DEFAULT);
+    expect(defaults.EXA_DAILY_BUDGET_USD).toBe(EXA_DAILY_BUDGET_USD_DEFAULT);
+    expect(defaults.EXA_MONTHLY_BUDGET_USD).toBe(EXA_MONTHLY_BUDGET_USD_DEFAULT);
+    expect(missingLines(lines, 'EXA_API_KEY')).toEqual([]);
+
+    const custom = loadEnv(
+      {
+        ...BASE,
+        EXA_API_KEY: 'fixture-exa-key-env',
+        EXA_MAX_REQUESTS_PER_RUN: String(EXA_MAX_REQUESTS_PER_RUN_MAX),
+        EXA_MAX_DOLLARS_PER_RUN: String(EXA_MAX_DOLLARS_PER_RUN_MAX),
+        EXA_DAILY_BUDGET_USD: String(EXA_DAILY_BUDGET_USD_MAX),
+        EXA_MONTHLY_BUDGET_USD: String(EXA_MONTHLY_BUDGET_USD_MAX),
+      },
+      log,
+    );
+    expect(custom.EXA_API_KEY).toBe('fixture-exa-key-env');
+    expect(custom.EXA_MAX_REQUESTS_PER_RUN).toBe(250);
+    expect(custom.EXA_MAX_DOLLARS_PER_RUN).toBe(2);
+    expect(custom.EXA_DAILY_BUDGET_USD).toBe(5);
+    expect(custom.EXA_MONTHLY_BUDGET_USD).toBe(40);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-exa-key-env');
+
+    expect(
+      envErrorMessage(() => loadEnv({ ...BASE, EXA_MAX_REQUESTS_PER_RUN: '251' }, log)),
+    ).toContain('EXA_MAX_REQUESTS_PER_RUN');
+    expect(
+      envErrorMessage(() => loadEnv({ ...BASE, EXA_MAX_DOLLARS_PER_RUN: '2.01' }, log)),
+    ).toContain('EXA_MAX_DOLLARS_PER_RUN');
+    expect(
+      envErrorMessage(() => loadEnv({ ...BASE, EXA_DAILY_BUDGET_USD: '5.01' }, log)),
+    ).toContain('EXA_DAILY_BUDGET_USD');
+    expect(
+      envErrorMessage(() => loadEnv({ ...BASE, EXA_MONTHLY_BUDGET_USD: '40.01' }, log)),
+    ).toContain('EXA_MONTHLY_BUDGET_USD');
+    const longKey = 'k'.repeat(513);
+    const keyErr = envErrorMessage(() => loadEnv({ ...BASE, EXA_API_KEY: longKey }, log));
+    expect(keyErr).toContain('EXA_API_KEY');
+    expect(keyErr).not.toContain(longKey);
   });
 });
 

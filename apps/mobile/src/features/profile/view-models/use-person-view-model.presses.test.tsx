@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence } from '@/lib/session-state';
+import { setSharesOpen } from '@/lib/shares-open';
 import { writeMeToCache } from '@/features/system';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -100,6 +101,20 @@ describe('the person page', () => {
     // A visitor sends no messages.
     expect(takeShared()).toMatchObject({ type: 'person', message: null });
     expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
+  });
+
+  it('pressed before it is known who is here, opens the window with the person for a message', async () => {
+    setSharesOpen(null);
+    const hook = await loaded(SLUG);
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
+    act(() => {
+      setSharesOpen(true);
+    });
+    expect(takeShared()).toMatchObject({ type: 'person', message: { type: 'person' } });
+    setSharesOpen(false);
   });
 
   it('shares its link', async () => {

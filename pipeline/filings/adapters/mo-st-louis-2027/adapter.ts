@@ -9,8 +9,11 @@ import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, FilingAdapter, ParseResult, RawSnapshot } from '../../types.ts';
 import {
+  MO_STL_INDEX_URL,
   MO_STL_PRIMARY_PDF_URL,
   MO_STL_SCHOOL_PDF_URL,
+  checkStLouisFilingUrlStaleness,
+  discoverStLouisFilingPdfUrls,
   parseStLouisPrimaryFilings,
   parseStLouisSchoolFilings,
 } from './parse.ts';
@@ -24,6 +27,8 @@ const MAX_STL_PDF_BYTES = 10_000_000;
 export type MoStLouis2027Part = {
   readonly headerDate?: string | null;
   readonly sourceUrl?: string;
+  readonly versionDate?: string | null;
+  readonly staleWarning?: string | null;
   readonly entries: readonly StLouisPdfEntry[];
 };
 
@@ -216,18 +221,134 @@ async function streamPdfBytes(
   return { ok: true, bytes: new Uint8Array(Buffer.concat(chunks)), status: res.status };
 }
 
+export type ResolvedStLouisFilingUrl = {
+  readonly url: string;
+  readonly discoveredFromIndex: boolean;
+  readonly versionDate: string | null;
+  readonly staleWarning: string | null;
+};
+
+export type ResolvedStLouisFilingUrls = {
+  readonly primary: ResolvedStLouisFilingUrl;
+  readonly school: ResolvedStLouisFilingUrl;
+};
+
+async function fetchIndexHtml(
+  fetcher: Fetcher,
+  bucket: AdapterContext['run']['bucket'],
+  url: string,
+): Promise<{ readonly html: string; readonly finalUrl: string } | null> {
+  const res = await fetcher.fetch({
+    url,
+    class: 'adapter',
+    state: MO_ST_LOUIS_2027_STATE,
+    purpose: `index:${MO_ST_LOUIS_2027_SOURCE_ID}`,
+  });
+  if (res.kind !== 'ok') return null;
+  const cached = await bucket.getBytes(res.cacheKey);
+  if (cached === null) return null;
+  return {
+    html: new TextDecoder('utf-8').decode(cached),
+    finalUrl: res.finalUrl,
+  };
+}
+
+/**
+ * Inspects the St. Louis Election Board candidate list index page first to resolve the newest
+ * primary and school candidate PDF links (matching base filename patterns without `Rev-YY-MM-DD`),
+ * keeping the fixed URLs only as fallback and emitting warnings when a resolved filename date is
+ * older than the filing close date (`2027-01-05`).
+ */
+export async function resolveStLouisFilingUrls(
+  ctx: AdapterContext,
+  fetcher: Fetcher,
+): Promise<ResolvedStLouisFilingUrls> {
+  const page = await fetchIndexHtml(fetcher, ctx.run.bucket, MO_STL_INDEX_URL);
+  const discovered = page !== null ? discoverStLouisFilingPdfUrls(page.html, page.finalUrl) : null;
+
+  const build = (
+    kind: 'primary' | 'school',
+    discoveredUrl: string | undefined,
+    fallbackUrl: string,
+  ): ResolvedStLouisFilingUrl => {
+    const url = discoveredUrl ?? fallbackUrl;
+    const discoveredFromIndex = discoveredUrl !== undefined;
+    const staleness = checkStLouisFilingUrlStaleness(url, kind);
+    if (staleness.stale) {
+      ctx.run.log.warn('mo_st_louis_2027.stale_candidate_list', {
+        sourceId: MO_ST_LOUIS_2027_SOURCE_ID,
+        kind,
+        versionDate: staleness.versionDate,
+        filingCloseDate: staleness.filingCloseDate,
+        discoveredFromIndex,
+      });
+    }
+    return {
+      url,
+      discoveredFromIndex,
+      versionDate: staleness.versionDate,
+      staleWarning: staleness.warning,
+    };
+  };
+
+  return {
+    primary: build('primary', discovered?.primary?.url, MO_STL_PRIMARY_PDF_URL),
+    school: build('school', discovered?.school?.url, MO_STL_SCHOOL_PDF_URL),
+  };
+}
+
 /**
  * Streams both St. Louis 2027 candidate filing PDFs in memory (municipal primary + school board,
- * leaving zero raw PDFs in cache), extracts their text-layer entries, and stores UTF-8 JSON.
+ * leaving zero raw PDFs in cache), resolving the newest revision links from the Election Board
+ * index page before falling back to fixed URLs, extracts text-layer entries, and stores UTF-8 JSON.
  */
 export async function fetchMoStLouis2027(
   ctx: AdapterContext,
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
-  const [primaryRes, schoolRes] = await Promise.all([
-    streamPdfBytes(fetcher, MO_STL_PRIMARY_PDF_URL),
-    streamPdfBytes(fetcher, MO_STL_SCHOOL_PDF_URL),
+  const resolved = await resolveStLouisFilingUrls(ctx, fetcher);
+
+  const streamWithFallback = async (
+    kind: 'primary' | 'school',
+    target: ResolvedStLouisFilingUrl,
+    fallbackUrl: string,
+  ) => {
+    const first = await streamPdfBytes(fetcher, target.url);
+    if (first.ok || !target.discoveredFromIndex || target.url === fallbackUrl) {
+      return { res: first, info: target };
+    }
+    const fallback = await streamPdfBytes(fetcher, fallbackUrl);
+    if (!fallback.ok) {
+      return { res: first, info: target };
+    }
+    const staleness = checkStLouisFilingUrlStaleness(fallbackUrl, kind);
+    if (staleness.stale) {
+      ctx.run.log.warn('mo_st_louis_2027.stale_candidate_list', {
+        sourceId: MO_ST_LOUIS_2027_SOURCE_ID,
+        kind,
+        versionDate: staleness.versionDate,
+        filingCloseDate: staleness.filingCloseDate,
+        discoveredFromIndex: false,
+      });
+    }
+    return {
+      res: fallback,
+      info: {
+        url: fallbackUrl,
+        discoveredFromIndex: false,
+        versionDate: staleness.versionDate,
+        staleWarning: staleness.warning,
+      },
+    };
+  };
+
+  const [primaryAttempt, schoolAttempt] = await Promise.all([
+    streamWithFallback('primary', resolved.primary, MO_STL_PRIMARY_PDF_URL),
+    streamWithFallback('school', resolved.school, MO_STL_SCHOOL_PDF_URL),
   ]);
+  const primaryRes = primaryAttempt.res;
+  const schoolRes = schoolAttempt.res;
+
   if (!primaryRes.ok && !schoolRes.ok) {
     throw primaryRes.error;
   }
@@ -242,15 +363,33 @@ export async function fetchMoStLouis2027(
   const envelope: MoStLouis2027Envelope = {
     kind: 'combined',
     ...(primaryEntries !== null
-      ? { primary: { sourceUrl: MO_STL_PRIMARY_PDF_URL, entries: primaryEntries } }
+      ? {
+          primary: {
+            sourceUrl: primaryAttempt.info.url,
+            versionDate: primaryAttempt.info.versionDate,
+            ...(primaryAttempt.info.staleWarning !== null
+              ? { staleWarning: primaryAttempt.info.staleWarning }
+              : {}),
+            entries: primaryEntries,
+          },
+        }
       : { primary: null }),
     ...(schoolEntries !== null
-      ? { school: { sourceUrl: MO_STL_SCHOOL_PDF_URL, entries: schoolEntries } }
+      ? {
+          school: {
+            sourceUrl: schoolAttempt.info.url,
+            versionDate: schoolAttempt.info.versionDate,
+            ...(schoolAttempt.info.staleWarning !== null
+              ? { staleWarning: schoolAttempt.info.staleWarning }
+              : {}),
+            entries: schoolEntries,
+          },
+        }
       : { school: null }),
   };
 
   const body = new Uint8Array(Buffer.from(JSON.stringify(envelope), 'utf8'));
-  const url = primaryRes.ok ? MO_STL_PRIMARY_PDF_URL : MO_STL_SCHOOL_PDF_URL;
+  const url = primaryRes.ok ? primaryAttempt.info.url : schoolAttempt.info.url;
   const status = primaryRes.ok ? primaryRes.status : schoolRes.ok ? schoolRes.status : 200;
   return putRawSnapshot(ctx.run.bucket, {
     state: MO_ST_LOUIS_2027_STATE,

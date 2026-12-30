@@ -58,6 +58,7 @@ export const AR_COUNTY_UNOPPOSED_NOTICES: DirectorySource = {
   ],
   form: 'pdf',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'no_terms_found',
     url: null,

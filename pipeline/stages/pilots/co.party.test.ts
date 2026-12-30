@@ -221,7 +221,7 @@ describe('Colorado party family', () => {
       expect(committeeperson, `${key ?? ''} committeeperson`).toEqual([
         `${name ?? ''} Precinct Committeeperson`,
         'party-precinct-committee',
-        2,
+        1,
         2,
         'caucus',
         false,

@@ -11,8 +11,11 @@ import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, FilingAdapter, ParseResult, RawSnapshot } from '../../types.ts';
 import {
   EAU_CLAIRE_TRACKER_URL,
+  NEENAH_ELECTION_INFO_URL,
   NEENAH_FILINGS_URL,
   applyNoncandidacyGuard,
+  checkNeenahFilingUrlStaleness,
+  discoverNeenahFilingsPdfUrl,
   parseEauClaireCandidateTracker,
   parseNeenahCandidateFilings,
 } from './parse.ts';
@@ -31,6 +34,8 @@ export type WiLocal2027Envelope =
   | {
       readonly kind: 'neenah';
       readonly sourceUrl?: string;
+      readonly versionDate?: string | null;
+      readonly staleWarning?: string | null;
       readonly rosterSeats?: readonly NeenahRosterSeat[];
       readonly entries: readonly NeenahCandidateRowInput[];
     }
@@ -43,6 +48,8 @@ export type WiLocal2027Envelope =
       readonly kind: 'combined';
       readonly neenah?: {
         readonly sourceUrl?: string;
+        readonly versionDate?: string | null;
+        readonly staleWarning?: string | null;
         readonly rosterSeats?: readonly NeenahRosterSeat[];
         readonly entries: readonly NeenahCandidateRowInput[];
       } | null;
@@ -346,19 +353,105 @@ export function parseWiLocal2027(raw: Uint8Array): ParseResult {
   };
 }
 
+export type ResolvedNeenahFilingsUrl = {
+  readonly url: string;
+  readonly discoveredFromIndex: boolean;
+  readonly versionDate: string | null;
+  readonly staleWarning: string | null;
+};
+
+async function fetchIndexHtml(
+  fetcher: Fetcher,
+  bucket: AdapterContext['run']['bucket'],
+  url: string,
+): Promise<{ readonly html: string; readonly finalUrl: string } | null> {
+  const res = await fetcher.fetch({
+    url,
+    class: 'adapter',
+    state: WI_LOCAL_2027_STATE,
+    purpose: `index:${WI_LOCAL_2027_SOURCE_ID}`,
+  });
+  if (res.kind !== 'ok') return null;
+  const cached = await bucket.getBytes(res.cacheKey);
+  if (cached === null) return null;
+  return {
+    html: new TextDecoder('utf-8').decode(cached),
+    finalUrl: res.finalUrl,
+  };
+}
+
+/**
+ * Resolves the newest Neenah 2027 candidate-listing PDF link from the clerk's election-information
+ * page first, falling back to `NEENAH_FILINGS_URL` only if the index page is unavailable or has
+ * no matching link. Emits a warning if the filename date is older than the filing close date.
+ */
+export async function resolveNeenahFilingsUrl(
+  ctx: AdapterContext,
+  fetcher: Fetcher,
+): Promise<ResolvedNeenahFilingsUrl> {
+  const page = await fetchIndexHtml(fetcher, ctx.run.bucket, NEENAH_ELECTION_INFO_URL);
+  const discovered = page !== null ? discoverNeenahFilingsPdfUrl(page.html, page.finalUrl) : null;
+  const url = discovered?.url ?? NEENAH_FILINGS_URL;
+  const discoveredFromIndex = discovered !== null;
+  const staleness = checkNeenahFilingUrlStaleness(url);
+  if (staleness.stale) {
+    ctx.run.log.warn('wi_local_2027.stale_candidate_list', {
+      sourceId: WI_LOCAL_2027_SOURCE_ID,
+      city: 'neenah',
+      versionDate: staleness.versionDate,
+      filingCloseDate: staleness.filingCloseDate,
+      discoveredFromIndex,
+    });
+  }
+  return {
+    url,
+    discoveredFromIndex,
+    versionDate: staleness.versionDate,
+    staleWarning: staleness.warning,
+  };
+}
+
 /**
  * Streams both Neenah and Eau Claire 2027 clerk candidate filing PDFs in memory (leaving zero raw
- * PDFs in cache), extracts text-layer rows, and stores a combined UTF-8 JSON snapshot. Fails
- * closed (`FilingFetchError`) if neither clerk filing list could be read.
+ * PDFs in cache), resolving Neenah's newest PDF link from the clerk election-information page
+ * before falling back to the pinned URL, extracts text-layer rows, and stores a combined UTF-8
+ * JSON snapshot. Fails closed (`FilingFetchError`) if neither clerk filing list could be read.
  */
 export async function fetchWiLocal2027(
   ctx: AdapterContext,
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
-  const [neenahRes, eauClaireRes] = await Promise.all([
-    streamPdfBytes(fetcher, NEENAH_FILINGS_URL),
+  const neenahResolved = await resolveNeenahFilingsUrl(ctx, fetcher);
+
+  let neenahUrl = neenahResolved.url;
+  let neenahVersionDate = neenahResolved.versionDate;
+  let neenahStaleWarning = neenahResolved.staleWarning;
+
+  const [initialNeenahRes, eauClaireRes] = await Promise.all([
+    streamPdfBytes(fetcher, neenahUrl),
     streamPdfBytes(fetcher, EAU_CLAIRE_TRACKER_URL),
   ]);
+  let neenahRes = initialNeenahRes;
+
+  if (!neenahRes.ok && neenahResolved.discoveredFromIndex && neenahUrl !== NEENAH_FILINGS_URL) {
+    const fallbackRes = await streamPdfBytes(fetcher, NEENAH_FILINGS_URL);
+    if (fallbackRes.ok) {
+      neenahRes = fallbackRes;
+      neenahUrl = NEENAH_FILINGS_URL;
+      const fallbackStaleness = checkNeenahFilingUrlStaleness(neenahUrl);
+      neenahVersionDate = fallbackStaleness.versionDate;
+      neenahStaleWarning = fallbackStaleness.warning;
+      if (fallbackStaleness.stale) {
+        ctx.run.log.warn('wi_local_2027.stale_candidate_list', {
+          sourceId: WI_LOCAL_2027_SOURCE_ID,
+          city: 'neenah',
+          versionDate: fallbackStaleness.versionDate,
+          filingCloseDate: fallbackStaleness.filingCloseDate,
+          discoveredFromIndex: false,
+        });
+      }
+    }
+  }
 
   if (!neenahRes.ok && !eauClaireRes.ok) {
     throw neenahRes.error;
@@ -374,7 +467,14 @@ export async function fetchWiLocal2027(
   const envelope: WiLocal2027Envelope = {
     kind: 'combined',
     ...(neenahEntries !== null
-      ? { neenah: { sourceUrl: NEENAH_FILINGS_URL, entries: neenahEntries } }
+      ? {
+          neenah: {
+            sourceUrl: neenahUrl,
+            versionDate: neenahVersionDate,
+            ...(neenahStaleWarning !== null ? { staleWarning: neenahStaleWarning } : {}),
+            entries: neenahEntries,
+          },
+        }
       : { neenah: null }),
     ...(eauClaireEntries !== null
       ? { eauClaire: { sourceUrl: EAU_CLAIRE_TRACKER_URL, entries: eauClaireEntries } }
@@ -382,7 +482,7 @@ export async function fetchWiLocal2027(
   };
 
   const body = new Uint8Array(Buffer.from(JSON.stringify(envelope), 'utf8'));
-  const primaryUrl = neenahRes.ok ? NEENAH_FILINGS_URL : EAU_CLAIRE_TRACKER_URL;
+  const primaryUrl = neenahRes.ok ? neenahUrl : EAU_CLAIRE_TRACKER_URL;
   const status = neenahRes.ok ? neenahRes.status : eauClaireRes.ok ? eauClaireRes.status : 200;
   return putRawSnapshot(ctx.run.bucket, {
     state: WI_LOCAL_2027_STATE,
