@@ -40,6 +40,19 @@ async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
   expect(response.status).toBe(ERROR_CODES[code].status);
 }
 
+/** A change of the keys that moves nobody. */
+const changeOf = (sendNumber: number, fields: Record<string, unknown> = {}) => ({
+  period: 1,
+  epoch: 1,
+  change: some(),
+  invitation: null,
+  removed: [],
+  sendNumber,
+  lists: 1,
+  isRenewal: true,
+  ...fields,
+});
+
 /** Two in a chat that both have said yes to. */
 async function chatting() {
   const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
@@ -138,17 +151,6 @@ describe('bytes that nobody can read', () => {
     const { db, clock } = testApp.deps;
     return countWindow(db, key, '1d', clock.now(), units);
   };
-  const change = (sendNumber: number, fields: Record<string, unknown> = {}) => ({
-    period: 1,
-    epoch: 1,
-    change: some(),
-    invitation: null,
-    removed: [],
-    sendNumber,
-    lists: 1,
-    isRenewal: true,
-    ...fields,
-  });
 
   it('are not kept for a piece that no tree names', async () => {
     const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
@@ -201,7 +203,7 @@ describe('bytes that nobody can read', () => {
       await ben.took(await ben.post(`/chat-queues/${chat}/rejoin`, again));
       const { invitation } = ada.startOf([ben]);
       const removed = [{ account: ben.account, device: ben.device }];
-      const body = change(sendNumber, { epoch, invitation, removed, isRenewal: false });
+      const body = changeOf(sendNumber, { epoch, invitation, removed, isRenewal: false });
       return ada.post(`/chat-queues/${chat}/changes`, body);
     };
     // One device out and in again: the kind that was never counted.
@@ -224,7 +226,7 @@ describe('bytes that nobody can read', () => {
     expect(answer.headers.get('retry-after')).not.toBeNull();
     await refused(answer, 'daily_limit_reached');
     await refused(
-      await ada.post(`/chat-queues/${chat}/changes`, change(20)),
+      await ada.post(`/chat-queues/${chat}/changes`, changeOf(20)),
       'daily_limit_reached',
     );
     await refused(await ada.post('/chat-devices/packages', ada.packages(1)), 'daily_limit_reached');
@@ -235,7 +237,7 @@ describe('bytes that nobody can read', () => {
 
   it('are counted by a number beside the chat and by one beside the account, never both', async () => {
     const { ada, ben, chat } = await chatting();
-    await ada.took(await ada.post(`/chat-queues/${chat}/changes`, change(8)));
+    await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(8)));
     const rows = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
     const about = rows.map(({ key }) => key).filter((key) => key.includes(chat));
     expect(about).toEqual([`chat:${chat}:change:1d`]);
@@ -332,6 +334,44 @@ describe('the devices of others', () => {
       const body = path.endsWith('reset') ? { entry: some() } : eve.firstEntry();
       await refused(await eve.post(path, body), 'rate_limited');
     }
+  });
+});
+
+describe('the log of the server', () => {
+  it('does not say who wrote into a chat, nor what would lead there', async () => {
+    const { ada, ben, chat } = await chatting();
+    const { token, body } = ada.text();
+    await ada.took(await ada.post(`/chat-queues/${chat}/texts`, body));
+    await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(9)));
+    await ada.took(
+      await ada.post(`/chat-queues/${chat}/removals`, { message: body.message, token }),
+    );
+    const start = { ...ada.startOf([ben]), period: 2, previousPlace: 4, text: null };
+    await ada.took(await ada.post(`/chat-queues/${chat}/periods`, start));
+    await ada.took(await ada.get('/chat-queues'));
+    const done = testApp.logs
+      .map(({ parsed }) => parsed)
+      .filter(({ event, method }) => event === 'request.done' && method !== undefined);
+    const writes = ['texts', 'changes', 'removals', 'periods'].map((what) =>
+      done.filter(({ route }) => route === `/v1/chat-queues/:id/${what}`),
+    );
+    writes.push(
+      done.filter(
+        ({ route, method }) => `${String(method)} ${String(route)}` === 'POST /v1/protected-chats',
+      ),
+    );
+    for (const lines of writes) {
+      expect(lines).not.toHaveLength(0);
+      for (const line of lines) {
+        expect(line).not.toHaveProperty('userId');
+        expect(line).not.toHaveProperty('addrHash');
+        expect(line).not.toHaveProperty('client');
+        expect(JSON.stringify(line)).not.toContain(ada.account);
+      }
+    }
+    // Whoever only reads is named as on every other route.
+    const reads = done.filter(({ route }) => route === '/v1/chat-queues');
+    expect(reads.at(-1)).toMatchObject({ userId: ada.account });
   });
 });
 
