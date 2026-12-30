@@ -44,7 +44,7 @@ export function officeHeroRules(): string[] {
     `.os-page__where a,.os-page__notice a{text-decoration:underline;text-decoration-color:var(--brand-text);text-decoration-thickness:${px(rule.underline)};text-underline-offset:${LINK_UNDERLINE_OFFSET};${cssRole('label')}}`,
     // What happened to the office.
     `.os-page__notices{display:grid;gap:${px(space.x3)};padding:${px(space.x4)} var(--side) 0}`,
-    `.os-page__notice{display:flex;align-items:flex-start;gap:${px(space.x3)};padding:${px(space.x3)};border-radius:${px(radius.control)};background:var(--well)}.os-page__notice svg{margin-top:${px(rule.hairline)}}.os-page__notice p+p{margin-top:${px(space.x1)}}.os-page__notice a{display:flex;align-items:center;min-height:${px(size.target)}}`,
+    `.os-page__notice{display:flex;align-items:flex-start;gap:${px(space.x3)};padding:${px(space.x3)};border-radius:${px(radius.control)};background:var(--well)}.os-page__notice svg{margin-top:${px(rule.hairline)}}.os-page__notice p+p{margin-top:${px(space.x1)}}.os-page__notice a{display:flex;align-items:center;min-height:${px(size.target)};padding-bottom:${px(2 * rule.hairline)}}`,
     // What it does, its facts two to a row, and who holds it.
     `.os-page__about{display:grid;gap:${px(space.x3)}}`,
     `.os-page__tiles{display:grid;grid-template-columns:1fr 1fr;gap:${gap}}.os-page__tiles>:only-child{grid-column:1/-1}`,
@@ -54,7 +54,7 @@ export function officeHeroRules(): string[] {
     // Run beside Follow and Discuss: a bar on the window's lower edge.
     `.os-page__bar3{display:flex;align-items:center;gap:${px(space.x2)}}`,
     `.os-page__run{flex:1;min-width:0;container-type:inline-size}`,
-    `.os-page__run>*{display:flex;width:100%;min-height:${px(size.buttonLarge)};align-items:center;justify-content:center;padding:0 ${px(space.x4)};border-radius:${px(radius.control)};text-align:center;${cssRole('bodyStrong')}}`,
+    `.os-page__run>*{display:flex;width:100%;min-height:${px(size.buttonLarge)};align-items:center;justify-content:center;padding:${px(space.x2 + rule.hairline)} ${px(space.x4)};border-radius:${px(radius.control)};text-align:center;${cssRole('bodyStrong')}}`,
     `#os-hero .os-page__run button{background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-run)}#os-hero .os-page__run button:is(:hover,:active,[data-os-pressed]){background:var(--accent-hover)}`,
     `.os-page__run :is(p,i){background:var(--well);color:var(--text-secondary)}`,
     `.os-page__whole{display:none}@container (min-width:${px(RUN_WHOLE)}){.os-page__whole{display:inline}.os-page__short{display:none}}`,
@@ -75,7 +75,7 @@ export function officeHeroRules(): string[] {
     from(breakpoints.medium, `#os-hero .os-page__name h1{${clamp(3)}}`),
     from(
       breakpoints.expanded,
-      '.os-page__bar3{display:grid;grid-template-columns:1fr 1fr}.os-page__run{grid-column:1/-1}' +
+      '.os-page__bar3{display:grid;grid-template-columns:1fr 1fr}.os-page__run,.os-page__run+.os-page__discuss{grid-column:1/-1}' +
         `.os-page__bar3 :is(.os-page__follow,.os-page__discuss){min-height:${px(size.button)}}`,
     ),
   ];
