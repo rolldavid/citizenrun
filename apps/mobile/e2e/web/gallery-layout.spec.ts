@@ -15,8 +15,8 @@ type Part = 'run' | 'follow' | 'bookmark';
 /** Two rows of the gallery that differ only in what their controls say, and the parts both draw. */
 const PAIRS: readonly { before: string; after: string; parts: readonly Part[] }[] = [
   {
-    before: 'gallery.action-row-row-run-idle',
-    after: 'gallery.action-row-row-running',
+    before: 'gallery.action-row-stacked-run-idle',
+    after: 'gallery.action-row-stacked-running',
     parts: ['run', 'follow', 'bookmark'],
   },
   {
@@ -25,7 +25,7 @@ const PAIRS: readonly { before: string; after: string; parts: readonly Part[] }[
     parts: ['run', 'follow', 'bookmark'],
   },
   {
-    before: 'gallery.action-row-row-run-idle',
+    before: 'gallery.action-row-stacked-run-idle',
     after: 'gallery.action-row-running-following-bookmarked',
     parts: ['run', 'follow', 'bookmark'],
   },
@@ -68,81 +68,6 @@ test('action row slots keep their place', async ({ page }) => {
       expect(Math.abs(first.width - second.width), `${name}: width`).toBeLessThanOrEqual(TOLERANCE);
     }
   }
-});
-
-/** The office row under a card, before and after its three actions are taken. */
-const OFFICE_ROW = 'gallery.action-row-row-run-idle';
-const OFFICE_ROW_DONE = 'gallery.action-row-running-following-bookmarked';
-/** The smallest press target, which the third slot of a row under a card is as wide as. */
-const TARGET = 44;
-
-/** A box as a row's own box places it: its edges from the row's left edge, and its size. */
-type Placed = { left: number; right: number; width: number; height: number };
-
-/** The row's own box, and where each of its slots stands in it, left to right. */
-async function slotsOf(page: Page, row: string): Promise<{ row: Placed; slots: Placed[] }> {
-  const rowBox = await page.getByTestId(row).boundingBox();
-  if (rowBox === null) {
-    throw new Error(`${row} is not drawn`);
-  }
-  const slots: Placed[] = [];
-  for (const slot of await page.getByTestId(row).locator(':scope > *').all()) {
-    const box = await slot.boundingBox();
-    if (box === null) {
-      throw new Error(`a slot of ${row} is not drawn`);
-    }
-    slots.push({
-      left: box.x - rowBox.x,
-      right: box.x + box.width - rowBox.x,
-      width: box.width,
-      height: box.height,
-    });
-  }
-  return {
-    row: { left: 0, right: rowBox.width, width: rowBox.width, height: rowBox.height },
-    slots,
-  };
-}
-
-function near(first: number, second: number, name: string): void {
-  expect(
-    Math.abs(first - second),
-    `${name}: ${String(first)} and ${String(second)}`,
-  ).toBeLessThanOrEqual(TOLERANCE);
-}
-
-// Run and Follow stand in two equal slots under a card, then the bookmark's slot, one target wide,
-// at the right edge.
-test('the office row under a card keeps its grid', async ({ page }) => {
-  await page.goto('/dev/gallery?only=action-row');
-  await expect(page.getByTestId(LAST_ROW)).toBeVisible();
-  // A label is measured in its own face.
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  await expectNoA11yViolations(page);
-
-  // The office row: two equal slots, then the slot of one target, the same before and after its
-  // three actions are taken.
-  const idle = await slotsOf(page, OFFICE_ROW);
-  const done = await slotsOf(page, OFFICE_ROW_DONE);
-  expect(idle.slots).toHaveLength(3);
-  expect(done.slots).toHaveLength(3);
-  for (const [at, slot] of idle.slots.entries()) {
-    const after = done.slots[at];
-    if (after === undefined) {
-      throw new Error('the done row has a slot less');
-    }
-    near(slot.width, after.width, `office slot ${String(at)}: width`);
-    near(slot.left, after.left, `office slot ${String(at)}: left`);
-  }
-  const [runSlot, followSlot, bookmarkSlot] = idle.slots;
-  if (runSlot === undefined || followSlot === undefined || bookmarkSlot === undefined) {
-    throw new Error('the office row has a slot less');
-  }
-  near(runSlot.width, followSlot.width, 'office row: the two equal slots');
-  near(bookmarkSlot.width, TARGET, 'office row: the third slot');
-  near(idle.row.height, done.row.height, 'office row: height');
 });
 
 /** The box of the text that reads `text` inside one row of the gallery. */

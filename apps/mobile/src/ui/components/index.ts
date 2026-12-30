@@ -49,7 +49,6 @@ export * from './switch';
 export * from './segmented-control';
 export * from './tabs';
 export * from './chip';
-// C-Progress's file also exports the bar it shares with C-Meter; `@/ui` takes the component alone.
 export { Progress } from './progress';
 export type { ProgressProps } from './progress';
 export * from './sticky-footer';
@@ -69,7 +68,6 @@ export * from './photo-credit';
 export * from './stat-row';
 export * from './filing-timeline';
 export * from './big-number';
-export * from './meter';
 export * from './position-summary';
 export * from './deadline-ring';
 export * from './deadline-block';

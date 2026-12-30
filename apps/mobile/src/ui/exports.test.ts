@@ -48,7 +48,6 @@ const COMPONENTS = [
   'SourcesSheet',
   'PhotoCredit',
   'BigNumber',
-  'Meter',
   'DeadlineRing',
   'DeadlineBlock',
   'DeadlineLine',
@@ -59,11 +58,11 @@ const COMPONENTS = [
 ] as const;
 
 /** What a screen or a presenter calls beside them. */
-const HELPERS = ['toDisplayValue', 'closingLineText', 'closingRowText'] as const;
+const HELPERS = ['toDisplayValue', 'closingRowText'] as const;
 
 describe('@/ui', () => {
   it('the civic components are in @/ui', () => {
-    expect(COMPONENTS).toHaveLength(19);
+    expect(COMPONENTS).toHaveLength(18);
     expect(new Set<string>(COMPONENTS).size).toBe(COMPONENTS.length);
     const exported: Readonly<Record<string, unknown>> = ui;
     for (const name of [...COMPONENTS, ...HELPERS]) {
@@ -117,7 +116,7 @@ describe('@/ui', () => {
     ]) {
       expect(exported[name], name).toBeTypeOf('function');
     }
-    for (const name of ['RingArc', 'ringShareOf', 'ProgressCardFrame', 'AmountBar', 'Lockup']) {
+    for (const name of ['RingArc', 'ringShareOf', 'ProgressCardFrame', 'Lockup']) {
       expect(exported[name], name).toBeUndefined();
     }
   });

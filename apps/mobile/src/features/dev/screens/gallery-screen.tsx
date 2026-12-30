@@ -88,7 +88,6 @@ import { Menu } from '@/ui/components/menu';
 import { MessageBubble, ThreadStamp } from '@/ui/components/message-bubble';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
-import { Meter } from '@/ui/components/meter';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { CampaignMoney } from '@/ui/components/campaign-money';
 import { CampaignTotals } from '@/ui/components/campaign-totals';
@@ -300,7 +299,6 @@ import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
-import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
@@ -1273,9 +1271,9 @@ function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Elemen
 
 /**
  * One state of C-ActionRow, followed and bookmarked by its own presses, at the width the product
- * gives it. At compact the gallery's own column is the window: a row a card or a page draws from
- * edge to edge takes back the room around its cell, the action card's row the cell's own room
- * alone. From medium up the row stands in a box as wide as the feed column or the action card.
+ * gives it. At compact the gallery's own column is the window: the page's bar, drawn from edge to
+ * edge, takes back the room around its cell, the action card's row the cell's own room alone. From
+ * medium up the row stands in a box as wide as the feed column or the action card.
  */
 function ActionRowSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
   const layout = useBreakpoint();
@@ -2318,7 +2316,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
   section('C-FilingTimeline', 'filing-timeline', 'wide', FilingTimeline, filingTimelineFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
-  section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
   fixtureSection<PositionSummaryProps>(
     'C-PositionSummary',
     'position-summary',

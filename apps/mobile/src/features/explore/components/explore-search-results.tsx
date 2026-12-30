@@ -115,7 +115,7 @@ function OfficeResult({
             {row.deadline === null ? null : (
               <>
                 <WordSpace />
-                <DeadlineLine variant="row" text={row.deadline} flagLabel={row.flag} />
+                <DeadlineLine text={row.deadline} flagLabel={row.flag} />
               </>
             )}
           </View>

@@ -775,12 +775,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter',
-    path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary',
     path: '/dev/gallery?only=position-summary',
     auth: 'none',
@@ -1721,12 +1715,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-big-number-x130',
     path: '/dev/gallery?only=big-number&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-meter-x130',
-    path: '/dev/gallery?only=meter&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

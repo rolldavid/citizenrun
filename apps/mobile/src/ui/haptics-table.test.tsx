@@ -229,7 +229,7 @@ describe('the haptics table', () => {
   });
 
   describe("an office's actions", () => {
-    const fixture = ACTION_ROW.rowRunIdle;
+    const fixture = ACTION_ROW.stickyRunIdle;
 
     it('Run plays success', () => {
       const heard = vi.fn();

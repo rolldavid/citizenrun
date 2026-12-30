@@ -21,7 +21,6 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 import { Button } from './button';
 import { useLargerText } from './crowded-beside';
 import { IconButton } from './icon-button';
-import { ShareIconButton } from './share-icon-button';
 import { useDoneStamp, WidthLock } from './width-lock';
 
 export type RunSlot =
@@ -30,12 +29,12 @@ export type RunSlot =
   /** The label says why: "Filing closed", "No date yet". */
   | { state: 'unavailable'; label: string };
 
-type Part = 'run' | 'follow' | 'bookmark' | 'share';
+type Part = 'run' | 'follow' | 'bookmark';
 
 export type ActionRowProps = {
   kind: 'office';
-  /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
-  layout?: 'row' | 'sticky' | 'stacked';
+  /** 'sticky': the office page's bar. 'stacked': the desktop action card. */
+  layout: 'sticky' | 'stacked';
   /** 'sticky' only: room past the gutter at each side, where the bar is wider than the page's content. */
   sideRoom?: number;
   run: RunSlot;
@@ -46,12 +45,10 @@ export type ActionRowProps = {
   onToggleFollow: (() => void) | null;
   onToggleBookmark: (() => void) | null;
   /**
-   * 'sticky' and 'stacked': the way into the office's conversation, beside Follow, drawn in the
+   * The way into the office's conversation, beside Follow, drawn in the
    * form asked for. Left out, or null, its place is not kept.
    */
   discuss?: ((form: DiscussForm) => ReactNode) | null;
-  /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
-  onShare?: (() => void) | 'held' | null;
   /** The item the row acts on: a done state stamps once for each press on it. */
   itemKey: string;
   /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
@@ -59,7 +56,7 @@ export type ActionRowProps = {
   testID: string;
 };
 
-type RowLayout = NonNullable<ActionRowProps['layout']>;
+type RowLayout = ActionRowProps['layout'];
 
 /**
  * The style that stamps Run's content when it becomes "Running" (MO-run): from the run scale onto
@@ -83,7 +80,6 @@ function useRunStamp(state: RunSlot['state']): AnimatedStyle {
 
 type RunControlProps = {
   run: RunSlot;
-  layout: RowLayout;
   onRun: () => void;
   testID: string;
 };
@@ -113,7 +109,7 @@ const RUN_GLOW: ViewStyle = {
  * Never an icon. Pressed, it waits until the question stands. Becoming "Running" stamps once while
  * the glow fades away (MO-run).
  */
-function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Element {
+function RunControl({ run, onRun, testID }: RunControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const isRunning = run.state === 'running';
@@ -125,14 +121,12 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   // The name holds the long form whatever the button shows.
   const name = t('ui.actions.runLong');
   const short = t('ui.actions.run');
-  // On the office page, in the bar and in the card, Run is the large button.
-  const buttonSize = layout === 'row' ? 'md' : 'lg';
 
   if (run.state === 'unavailable') {
     return (
       <Button
         variant="run"
-        size={buttonSize}
+        size="lg"
         label={run.label}
         accessibilityLabel={namedWith(run.label, name)}
         disabled={true}
@@ -143,12 +137,11 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   }
 
   const running = isRunning;
-  const idleLabel = layout === 'row' ? short : name;
   const runningLabel = t('ui.actions.running');
   const drawn = running ? (
     <Button
       variant="primary"
-      size={buttonSize}
+      size="lg"
       label={runningLabel}
       done={true}
       accessibilityLabel={namedWith(runningLabel, name)}
@@ -160,9 +153,9 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   ) : (
     <Button
       variant="run"
-      size={buttonSize}
-      label={idleLabel}
-      {...(layout === 'row' ? {} : { shortLabel: short })}
+      size="lg"
+      label={name}
+      shortLabel={short}
       accessibilityLabel={name}
       busy={waiting}
       fullWidth={true}
@@ -182,12 +175,8 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
       <Animated.View style={stamp}>{drawn}</Animated.View>
     </View>
   );
-  // Under a card the two slots are equal whatever they hold.
-  if (layout === 'row') {
-    return button;
-  }
   const twin = running
-    ? { label: isTight ? short : idleLabel, done: false }
+    ? { label: isTight ? short : name, done: false }
     : { label: runningLabel, done: true };
   return <WidthLock twin={twin}>{button}</WidthLock>;
 }
@@ -228,17 +217,14 @@ function FollowControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Eleme
   );
 }
 
-/**
- * Bookmark: an icon button whose icon fills once bookmarked. Plain under a card; framed on the office
- * page, in its bar and in its action card.
- */
-function BookmarkControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Element {
+/** Bookmark: a framed icon button whose icon fills once bookmarked. */
+function BookmarkControl({ on, onToggle, testID }: Omit<ToggleProps, 'layout'>): JSX.Element {
   const { t } = useTranslation('common');
   const stamp = useDoneStamp(on);
   return (
     <Animated.View style={stamp}>
       <IconButton
-        variant={layout === 'row' ? 'plain' : 'framed'}
+        variant="framed"
         icon="bookmark"
         selectedIcon="bookmarkFilled"
         selected={on}
@@ -255,17 +241,7 @@ const SLOT: ViewStyle = { flex: 1, minWidth: 0 };
 // As wide as its button's wider state, and never squeezed.
 const SLOT_NATURAL: ViewStyle = { flexShrink: 0 };
 const SLOT_FIXED: ViewStyle = { width: size.target };
-// Two icons at the edge stand target to target, which leaves the buttons their words on a phone.
-const PAIR: ViewStyle = { flexDirection: 'row' };
 
-const ROW: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x2,
-  minHeight: size.actionRow,
-  paddingVertical: space.x2,
-  paddingHorizontal: space.cardPadding,
-};
 const STICKY: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -278,47 +254,6 @@ const STACKED: ViewStyle = { gap: space.x2 };
 const STACKED_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
 type FrameProps = { testID: string; children: ReactNode; sideRoom?: number };
-
-/** The row under a card: inside the card's own padding at every width. */
-function RowFrame({ testID, children }: FrameProps): JSX.Element {
-  return (
-    <View testID={testID} style={ROW}>
-      {children}
-    </View>
-  );
-}
-
-type RowGridProps = {
-  testID: string;
-  /** Slot 1; with `second` null it spans slots 1 and 2 and the gap between them. */
-  first: ReactNode;
-  second: ReactNode | null;
-  /** Slot 3, at the right edge: the bookmark, or null for the slot left empty. */
-  third: ReactNode | null;
-  /** A second fixed slot at the edge, before the bookmark: the share icon. Left out, it takes no room. */
-  share?: ReactNode;
-};
-
-/**
- * The grid of a row under a card: two equal slots, then the fixed slot at the right edge, which is
- * always there, as wide as a target, whatever it holds.
- */
-function RowGrid({ testID, first, second, third, share = null }: RowGridProps): JSX.Element {
-  return (
-    <RowFrame testID={testID}>
-      <View style={SLOT}>{first}</View>
-      {second === null ? null : <View style={SLOT}>{second}</View>}
-      {share === null ? (
-        <View style={SLOT_FIXED}>{third}</View>
-      ) : (
-        <View style={PAIR}>
-          <View style={SLOT_FIXED}>{share}</View>
-          <View style={SLOT_FIXED}>{third}</View>
-        </View>
-      )}
-    </RowFrame>
-  );
-}
 
 /**
  * The bar of actions under an office's page and a person's: the tab bar's ground under a soft
@@ -362,7 +297,7 @@ function useSignAlone(run: RunSlot): boolean {
 
 /** The office's actions in the layout asked for. It draws its props and holds no state of theirs. */
 function OfficeActions({
-  layout = 'row',
+  layout,
   sideRoom = 0,
   run,
   following,
@@ -371,15 +306,13 @@ function OfficeActions({
   onToggleFollow,
   onToggleBookmark,
   discuss = null,
-  onShare = null,
   partTestIDs,
   testID,
 }: ActionRowProps): JSX.Element {
-  const { t } = useTranslation('common');
   const signAlone = useSignAlone(run);
   const idOf = (part: Part): string => partTestIDs?.[part] ?? `${testID}-${part}`;
 
-  const runControl = <RunControl run={run} layout={layout} onRun={onRun} testID={idOf('run')} />;
+  const runControl = <RunControl run={run} onRun={onRun} testID={idOf('run')} />;
   const follow =
     onToggleFollow === null ? null : (
       <FollowControl
@@ -389,39 +322,14 @@ function OfficeActions({
         testID={idOf('follow')}
       />
     );
-  const bookmarkControl =
-    onToggleBookmark === null ? null : (
-      <BookmarkControl
-        on={bookmarked}
-        onToggle={onToggleBookmark}
-        layout={layout}
-        testID={idOf('bookmark')}
-      />
-    );
   const bookmark =
-    bookmarkControl === null ? null : <View style={SLOT_FIXED}>{bookmarkControl}</View>;
+    onToggleBookmark === null ? null : (
+      <View style={SLOT_FIXED}>
+        <BookmarkControl on={bookmarked} onToggle={onToggleBookmark} testID={idOf('bookmark')} />
+      </View>
+    );
 
   switch (layout) {
-    case 'row':
-      return (
-        <RowGrid
-          testID={testID}
-          first={runControl}
-          second={follow}
-          third={bookmarkControl}
-          share={
-            onShare === null ? null : onShare === 'held' ? (
-              <View testID={`${idOf('share')}-held`} />
-            ) : (
-              <ShareIconButton
-                label={t('ui.actions.share')}
-                onPress={onShare}
-                testID={idOf('share')}
-              />
-            )
-          }
-        />
-      );
     case 'sticky':
       return (
         <BarGround testID={testID} sideRoom={sideRoom}>
@@ -458,7 +366,7 @@ function OfficeActions({
 
 /**
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
- * places under a card, in the office page's bar and in the desktop action card. A done state is the
+ * places in the office page's bar and in the desktop action card. A done state is the
  * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
  * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
  * is a disabled button that says why.

@@ -2,7 +2,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 
 import { ActionRow } from '@/ui/components/action-row';
-import { Meter } from '@/ui/components/meter';
 import type { InteractionPreviewState } from '@/ui/components/pressable';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -55,7 +54,7 @@ export const STATES = {
       </>
     ),
   },
-  // The action card of an office page: the actions, the day count with its date, the two meters.
+  // The action card of an office page: the actions, the day count with its date.
   officeActionCard: {
     children: (
       <View style={{ width: size.actionCard, gap: space.x4 }}>
@@ -76,24 +75,6 @@ export const STATES = {
           <Text role="caption" tone="primary">
             Closes Fri, Nov 27
           </Text>
-        </View>
-        <View style={{ gap: space.x3 }}>
-          <Meter
-            form="page"
-            name="Ease"
-            score={null}
-            phrase={null}
-            onPress={() => undefined}
-            testID="gallery.right-column-office-action-card-ease"
-          />
-          <Meter
-            form="page"
-            name="Impact"
-            score={null}
-            phrase={null}
-            onPress={() => undefined}
-            testID="gallery.right-column-office-action-card-impact"
-          />
         </View>
       </View>
     ),

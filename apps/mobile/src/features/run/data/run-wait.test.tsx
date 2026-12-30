@@ -87,6 +87,7 @@ function Row({ office, testID }: { office: OfficeSummary; testID: string }): JSX
   return (
     <ActionRow
       kind="office"
+      layout="stacked"
       run={{ state: office.viewer.running ? 'running' : 'idle' }}
       following={false}
       bookmarked={false}

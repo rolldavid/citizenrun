@@ -85,7 +85,6 @@ import * as compositionLineFixtures from '@/ui/components/composition-line.fixtu
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
-import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as heldMediaFixtures from '@/ui/components/held-media.fixtures';
@@ -352,7 +351,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(filingTimelineFixtures.STATES),
   },
   { id: 'C-BigNumber', slug: 'big-number', states: Object.keys(bigNumberFixtures.STATES) },
-  { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
   {
     id: 'C-PositionSummary',
     slug: 'position-summary',
@@ -604,7 +602,6 @@ const CIVIC_SLUGS = [
   'sources-sheet',
   'photo-credit',
   'big-number',
-  'meter',
   'deadline-ring',
   'deadline-block',
   'deadline-line',
@@ -807,7 +804,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-StatRow',
       'C-FilingTimeline',
       'C-BigNumber',
-      'C-Meter',
       'C-PositionSummary',
       'C-DeadlineRing',
       'C-DeadlineBlock',
@@ -931,7 +927,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('every civic component has its section', () => {
-    expect(CIVIC_SLUGS).toHaveLength(19);
+    expect(CIVIC_SLUGS).toHaveLength(18);
     // Each has exactly one section, and they stand in this order among the others.
     const slugs = COMPONENTS.map((component) => component.slug);
     for (const slug of CIVIC_SLUGS) {

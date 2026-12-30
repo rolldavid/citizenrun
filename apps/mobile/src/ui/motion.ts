@@ -1052,7 +1052,7 @@ export function useSwipeReveal(openWidth: number): {
   return { offset, style, settle };
 }
 
-type OnceKind = 'meters' | 'ring' | 'number' | 'done' | 'enter' | 'fill';
+type OnceKind = 'ring' | 'number' | 'done' | 'enter' | 'fill';
 
 // Kept outside any list cell, so an item scrolled away and back does not replay (D-178).
 const played = new Map<OnceKind, Set<string>>();

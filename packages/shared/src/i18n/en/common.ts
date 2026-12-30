@@ -369,17 +369,7 @@ export const common = {
     factRow: { label: '{{label}}: {{value}}' },
     factTile: { withCaption: '{{name}}. {{caption}}' },
     sources: { quote: '“{{quote}}”' },
-    meter: { outOfTen: '{{name}}: {{phrase}}. {{count}} of 10.' },
-    closing: {
-      closes: 'Filing closes {{date}}. Confirm with your election office.',
-      closesAt: 'Filing closes {{date}} at {{time}}. Confirm with your election office.',
-      closesNoHour: 'Filing closes {{date}}, hour not known. Confirm with your election office.',
-      opens: 'Filing opens {{date}}. Confirm with your election office.',
-      closed: 'Filing closed {{date}}.',
-      closedNoDay: 'Filing closed.',
-      unknown: 'Filing closes: date unavailable.',
-      none: 'Next election not known yet.',
-    },
+    closing: { closed: 'Filing closed {{date}}.' },
     // A line of its own under a row's words.
     closingRow: {
       closes: 'Closes {{date}}',

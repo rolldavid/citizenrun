@@ -27,24 +27,6 @@ const PLACEHOLDER = {
 } as const satisfies RunSlot;
 
 export const STATES = {
-  // Under a card and in a sheet: Run and Follow in two equal slots, then Bookmark.
-  rowRunIdle: { ...OFFICE, run: { state: 'idle' }, testID: 'gallery.action-row-row-run-idle' },
-  rowRunning: { ...OFFICE, run: { state: 'running' }, testID: 'gallery.action-row-row-running' },
-  rowUnavailableClosed: {
-    ...OFFICE,
-    run: CLOSED,
-    testID: 'gallery.action-row-row-unavailable-closed',
-  },
-  rowUnavailableNoElection: {
-    ...OFFICE,
-    run: NO_ELECTION,
-    testID: 'gallery.action-row-row-unavailable-no-election',
-  },
-  rowUnavailablePlaceholder: {
-    ...OFFICE,
-    run: PLACEHOLDER,
-    testID: 'gallery.action-row-row-unavailable-placeholder',
-  },
   // The office page's bar.
   stickyRunIdle: {
     ...OFFICE,
@@ -153,6 +135,7 @@ export const STATES = {
   // All three done.
   runningFollowingBookmarked: {
     ...OFFICE,
+    layout: 'stacked',
     run: { state: 'running' },
     following: true,
     bookmarked: true,
@@ -161,6 +144,7 @@ export const STATES = {
   // The ids a screen names for the three parts, as the office page does.
   withPartTestIDs: {
     ...OFFICE,
+    layout: 'sticky',
     run: { state: 'idle' },
     partTestIDs: {
       run: 'office.run-button',
