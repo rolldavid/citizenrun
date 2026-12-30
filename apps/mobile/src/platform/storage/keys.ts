@@ -317,13 +317,6 @@ export const STORAGE_KEY_RULES = {
     isExpired: neverExpires,
     normalize: asIs,
   },
-  'explore.topicsUsed': {
-    scope: 'persistent',
-    userData: true,
-    isValid: isTrue,
-    isExpired: neverExpires,
-    normalize: asIs,
-  },
   'action.pending': {
     scope: 'visit',
     userData: true,

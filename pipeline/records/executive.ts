@@ -424,6 +424,7 @@ export function carriedOutput(
   );
   const drafts: ExecutiveDraft[] = [];
   for (const row of rows) {
+    if (index.offices.size > 0 && !index.offices.has(row.office_key)) continue;
     const draft = draftFromRow(row, index, conflicts);
     if (draft !== null) drafts.push(draft);
   }
@@ -821,7 +822,13 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       }
     }
 
-    if (mode === 'checks' && list.kind !== 'ok' && done.size === 0 && ordersRead === 0) {
+    if (
+      mode === 'checks' &&
+      list.kind !== 'ok' &&
+      done.size === 0 &&
+      ordersRead === 0 &&
+      (last === null || last.rows.length === 0)
+    ) {
       return 'unchanged';
     }
     const keep = (row: ExecutiveRow): boolean => {

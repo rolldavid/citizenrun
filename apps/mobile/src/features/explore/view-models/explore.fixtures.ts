@@ -385,7 +385,7 @@ const GRID_DATA: ExploreReadyData = {
   issuesFailed: false,
   onRetryIssues: noop,
   viewerIssueIds: VIEWER_ISSUE_IDS,
-  hearts: { onToggle: noop, showsHint: false, failedIssueIds: [], onRetry: noop },
+  hearts: { onToggle: noop, failedIssueIds: [], onRetry: noop },
   selectedIssueId: null,
   filters: DEFAULT_EXPLORE_FILTERS,
   activeFilterCount: 0,
@@ -1025,12 +1025,6 @@ export const explorePhases = ready({
       phase: index < 4 ? 'mine' : index < 7 ? 'state' : 'nation',
     })),
   },
-}) satisfies ExploreViewModel;
-
-/** The first visit: no heart was pressed on this device yet. */
-export const exploreTopicsHint = ready({
-  ...exploreGrid.data,
-  hearts: { ...exploreGrid.data.hearts, showsHint: true },
 }) satisfies ExploreViewModel;
 
 /** A heart that could not be saved stands as it was, with the way to try again. */

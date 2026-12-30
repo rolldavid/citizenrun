@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { HostInstance, ViewStyle } from 'react-native';
+import type { HostInstance } from 'react-native';
 
 import { Nudge } from '@/ui/components/nudge';
 
@@ -9,38 +9,24 @@ import { GetAppQrPopover } from '../components/get-app-qr-popover';
 import type { InlineNudgeId, NudgeViewModel } from '../view-models/nudge.types';
 import { useNudge } from '../view-models/use-nudge';
 
-/** Each inline nudge's id on the page, written out so every one can be found by its name. */
+/** The inline nudge's id on the page, written out so it can be found by its name. */
 const NUDGE_TEST_IDS = {
   after_run: 'nudge.after_run',
-  after_follow_office: 'nudge.after_follow_office',
-  messages_inbox: 'nudge.messages_inbox',
-  activity_empty: 'nudge.activity_empty',
 } as const satisfies Record<InlineNudgeId, string>;
-
-function isInlineNudgeId(id: string): id is InlineNudgeId {
-  return Object.hasOwn(NUDGE_TEST_IDS, id);
-}
 
 /**
  * A screen's one nudge slot, drawn from a view-model value. It stands in the flow of the screen
  * that places it and never over what the screen holds; empty, it draws nothing and keeps no height.
  * The close button removes it with a cut.
  */
-export function NudgeSlotView({
-  vm,
-  room = null,
-}: {
-  vm: NudgeViewModel;
-  /** The room the screen keeps round the nudge, taken only while there is one. */
-  room?: ViewStyle | null;
-}): JSX.Element | null {
+export function NudgeSlotView({ vm }: { vm: NudgeViewModel }): JSX.Element | null {
   const button = useRef<HostInstance>(null);
-  if (vm === null || !isInlineNudgeId(vm.id)) {
+  if (vm === null) {
     return null;
   }
   const testID = NUDGE_TEST_IDS[vm.id];
   return (
-    <View style={room}>
+    <View>
       <Nudge
         text={vm.text}
         buttonLabel={vm.buttonLabel}
@@ -62,13 +48,10 @@ export function NudgeSlotView({
 export function NudgeSlot({
   slot,
   eligible,
-  room = null,
 }: {
   slot: InlineNudgeId;
   eligible: boolean;
-  /** The room the screen keeps round the nudge, taken only while there is one. */
-  room?: ViewStyle | null;
 }): JSX.Element | null {
   const vm = useNudge(slot, eligible);
-  return <NudgeSlotView vm={vm} room={room} />;
+  return <NudgeSlotView vm={vm} />;
 }

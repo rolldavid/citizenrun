@@ -112,6 +112,7 @@ export type ShareMenuItemId = 'shareImage' | 'shareLink' | 'copyLink' | 'downloa
 /** The share menu, as useShareMenu() of @/lib/share-menu.ts answers it (PM-share). */
 export type ShareMenuViewModel = {
   open: boolean;
+  opening: boolean; // from the press until the menu opens: the share is being prepared
   items: readonly ShareMenuItemId[]; // what the device can do, in the menu's order
   extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // after items: message
   notice: { seq: number; kind: 'copied' | 'failed' } | null; // a new seq is a new toast, shown once

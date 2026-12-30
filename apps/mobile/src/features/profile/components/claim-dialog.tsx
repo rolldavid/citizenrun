@@ -134,7 +134,6 @@ export function ClaimDialog({ claim, t }: ClaimDialogProps): JSX.Element {
           label={t('profile:claim.email')}
           value={senderEmail}
           onChangeText={setSenderEmail}
-          helper={t('profile:claim.emailHelp')}
           disabled={claim.sending}
           {...(refusal !== null && claim.fieldError === 'senderEmail'
             ? { status: 'error' as const, statusText: refusal }

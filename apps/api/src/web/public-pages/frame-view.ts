@@ -78,7 +78,7 @@ export function frameRail(viewer: FrameViewer, path: string, { t, appName }: Pag
     `<div class="os-frame__places">${places.map((one) => place(one, one.path === at, t)).join('')}</div>` +
     (visitor
       ? `<a class="os-frame__enter" href="${escapeHtml(signInPath(path))}" aria-label="${escapeHtml(t('common:ui.visitor.signUp'))}">${serverIcon('profile', size.icon.standard)}</a>` +
-        `<div class="os-frame__card"><p>${escapeHtml(t('common:ui.visitor.prompt'))}</p>${ways(t, path, ['sign-up', 'sign-in'])}</div>`
+        `<div class="os-frame__card">${ways(t, path, ['sign-up', 'sign-in'])}</div>`
       : '') +
     '</nav>'
   );

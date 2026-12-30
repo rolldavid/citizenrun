@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -53,6 +54,7 @@ function FileCard({
   const { t, locale } = useInboxT();
   const [saving, setSaving] = useState(false);
   const name = fileName(file, t);
+  const under = saving ? t('messages:attachment.saving') : fileDetail(file, locale, t);
   const card = (
     <View
       style={[CARD, { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft }]}
@@ -64,8 +66,9 @@ function FileCard({
         <Text role="label" numberOfLines={2}>
           {name}
         </Text>
+        <WordSpace />
         <Text role="caption" tone="secondary" tabular={true} numberOfLines={1}>
-          {saving ? t('messages:attachment.saving') : fileDetail(file, locale, t)}
+          {under}
         </Text>
       </View>
     </View>
@@ -74,7 +77,7 @@ function FileCard({
   const button = (
     <Pressable
       role="button"
-      label={t('messages:attachment.save', { name })}
+      label={`${t('messages:attachment.save', { name })}, ${under}`}
       state={{ busy: saving }}
       radius={radius.control}
       within={true}

@@ -85,6 +85,28 @@ describe('errorDetail', () => {
     expect(detail.errorMessage).not.toContain('Fixture');
   });
 
+  it('prints path, code, and masked message for a root-path custom ZodError', () => {
+    const Row = z
+      .strictObject({
+        election_date: z.string(),
+        term_end: z.string(),
+      })
+      .refine((row) => row.election_date < row.term_end, {
+        message: 'election_date must precede term_end for "Fixture Row"',
+      });
+    const parsed = Row.safeParse({
+      election_date: '2026-11-03',
+      term_end: '2026-01-01',
+    });
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    const detail = errorDetail(parsed.error);
+    expect(detail.errorMessage).toBe(
+      'path (root) code custom message election_date must precede term_end for [value]',
+    );
+    expect(detail.errorMessage).not.toContain('Fixture Row');
+  });
+
   it('counts the issues of a zod error past the first three', () => {
     const parsed = z
       .array(z.string().max(2))

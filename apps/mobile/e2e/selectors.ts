@@ -84,7 +84,6 @@ export const SELECTORS = {
     close: 'share.close',
     message: 'share.message',
     copy: 'share.copy',
-    seatLine: 'share.seat-line',
   },
   votes: {
     list: 'votes.list',
@@ -242,6 +241,7 @@ export const SELECTORS = {
       (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
     ),
     resultsSentence: 'explore.results-sentence',
+    resultsLine: 'explore.results-line',
     locationOff: 'explore.location-off',
     locationOffSet: 'explore.location-off-set',
     // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
@@ -359,7 +359,6 @@ export const SELECTORS = {
     join: 'messages.join',
     outsideSentence: 'messages.outside-sentence',
     // The line over the chats while groups and discussions let nobody in.
-    roomsSoon: 'messages.rooms-soon',
     leaveDialog: 'messages.leave-dialog',
     leaveStay: 'messages.leave-stay',
     leaveConfirm: 'messages.leave-confirm',
@@ -878,13 +877,10 @@ export const SELECTORS = {
     getApp: 'appbar.get-app',
     qr: 'appbar.qr',
   },
-  // The prompts to get the app: each inline nudge by its own id, and an
-  // inline nudge's close button. An id keeps its own spelling.
+  // The prompt to get the app on the run plan, by its own id, and its close button. The id keeps its
+  // own spelling.
   nudge: {
     afterRun: 'nudge.after_run',
-    afterFollowOffice: 'nudge.after_follow_office',
-    messagesInbox: 'nudge.messages_inbox',
-    activityEmpty: 'nudge.activity_empty',
     dismiss: 'nudge.dismiss',
   },
   // The list of active shortcuts that `?` opens.

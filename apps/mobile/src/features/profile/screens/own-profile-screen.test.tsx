@@ -713,7 +713,7 @@ describe('OwnProfileScreenView', () => {
     expect(
       screen.getByRole('heading', { name: 'You are not running for anything yet.' }),
     ).toBeTruthy();
-    expect(screen.getByText('Tap Run on an office to start a private plan.')).toBeTruthy();
+    expect(screen.queryByText(/^Tap Run on an office/)).toBeNull();
     const explore = screen.getByTestId('profile.empty-explore');
     expect(nameOf(explore)).toBe('Explore offices');
     expect(explore.getAttribute('href')).toBe('/explore');
@@ -726,9 +726,7 @@ describe('OwnProfileScreenView', () => {
     draw(fixtures.ownProfileBookmarksEmpty);
     gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: 'Nothing saved yet.' })).toBeTruthy();
-    expect(
-      screen.getByText('Bookmark an office and it stays here with its filing date.'),
-    ).toBeTruthy();
+    expect(screen.queryByText(/^Bookmark an office/)).toBeNull();
     expect(screen.getByTestId('profile.empty-explore').getAttribute('href')).toBe('/explore');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
     expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');

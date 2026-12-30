@@ -61,11 +61,7 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
             {t('record:ui.allVotes.empty')}
           </Text>
         </View>
-      ) : (
-        <Text role="caption" tone="secondary">
-          {t('record:ui.allVotes.note')}
-        </Text>
-      )}
+      ) : null}
       {fromVote === null ? null : (
         <View style={PART} testID={VOTES_TEST_IDS.fromVote}>
           <Text role="caption">{t('record:ui.allVotes.fromVote')}</Text>

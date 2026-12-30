@@ -40,6 +40,8 @@ export class FakeGitHub implements GitHub {
   late: (file: string, cron: string, due: Date) => number = () => 0;
   /** Makes a request fail: by its name and the file it is about. */
   refuse: (what: string, file: string) => boolean = () => false;
+  /** The status of such an answer. */
+  refusal = 500;
   /** Whether a start tells the id of its run. */
   tellsRun = true;
   /** Waiting runs that a newer one of their group replaced. */
@@ -183,7 +185,7 @@ export class FakeGitHub implements GitHub {
 
   private answer<T>(what: string, file: string, value: () => T): Promise<T> {
     return this.refuse(what, file)
-      ? Promise.reject(new GitHubError(`${what} ${file}`, 500))
+      ? Promise.reject(new GitHubError(`${what} ${file}`, this.refusal))
       : Promise.resolve(value());
   }
 

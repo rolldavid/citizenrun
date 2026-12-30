@@ -12,7 +12,6 @@ import { Defs, Ellipse, RadialGradient, Stop, Svg } from 'react-native-svg';
 
 import { lights } from '@/platform/lights';
 import type { LightMap } from '@/platform/lights';
-import { Text } from '@/ui/components/text';
 import { useWorkletStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
@@ -372,10 +371,6 @@ export function WideScene({
     'worklet';
     return { opacity: frame.get()?.scene ?? 0 };
   }, [frame]);
-  const noted = useWorkletStyle(() => {
-    'worklet';
-    return { opacity: frame.get()?.note ?? 0 };
-  }, [frame]);
   const part = (id: string, children: ReactNode, style?: ViewStyle): JSX.Element => (
     <WidePart key={id} frame={frame} id={id} {...(style === undefined ? {} : { style })}>
       {children}
@@ -481,24 +476,6 @@ export function WideScene({
             {part('news', <NewsLine of="office" />)}
           </>
         ) : null}
-      </Animated.View>
-      <Animated.View
-        style={[
-          {
-            position: 'absolute',
-            right: Math.max(stage.left, 0) + space.x6,
-            bottom: DRAWN.note,
-            paddingVertical: space.x1,
-            paddingHorizontal: space.x3,
-            borderRadius: radius.full,
-            backgroundColor: theme.color.well,
-          },
-          noted,
-        ]}
-      >
-        <Text role="meta" tone="secondary">
-          {t('example.note')}
-        </Text>
       </Animated.View>
     </View>
   );

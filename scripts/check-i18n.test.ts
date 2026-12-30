@@ -326,6 +326,20 @@ describe('collectUses', () => {
     expect(uses[1]?.line).toBe(3);
   });
 
+  it.each([
+    ["t('one');"],
+    ["i18n.t('one');"],
+    ["t?.('one');"],
+    ["t<string>('one');"],
+    ["t\n  ('one');"],
+    ["t /* why */ ('one');"],
+    ["t // why\n  ('one');"],
+    ['t(`one`);'],
+  ])('reads a key however the call is written: %s', (text) => {
+    const uses = collectUses([{ path: 'packages/shared/src/x.ts', text }]);
+    expect(uses.map(({ key }) => key)).toEqual(['one']);
+  });
+
   it('leaves the namespace unset when the file names none', () => {
     const uses = collectUses([{ path: 'packages/shared/src/x.ts', text: "t('notKnownYet');" }]);
     expect(uses.map((item) => item.namespace)).toEqual([null]);

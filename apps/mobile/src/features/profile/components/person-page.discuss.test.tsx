@@ -124,19 +124,15 @@ describe('the way into the discussion of a person', () => {
     expect(screen.queryByTestId('stand-in.discuss')).toBeNull();
   });
 
-  it('says under the two buttons what a discussion is, in one short line on a phone', () => {
+  it('explains neither of the two buttons, on a phone nor beside the page', () => {
     entryOf(ready(fixtures.personClaimed));
-    expect(screen.getByTestId('person.discuss-note').textContent).toBe(
-      'Discuss is a community discussion.',
-    );
+    expect(document.body.textContent).not.toContain('community discussion');
     setViewport(1440, 900);
     entryOf(ready(fixtures.personClaimed));
-    expect(screen.getByTestId('person.discuss-note').textContent).toBe(
-      'Discuss is a community discussion. Anyone signed in can join. Messages are from community members.',
-    );
+    expect(document.body.textContent).not.toContain('community discussion');
   });
 
-  it('leaves Follow alone, with the whole width and no line, where there is no discussion', () => {
+  it('leaves Follow alone, with the whole width, where there is no discussion', () => {
     cleanup();
     renderWithProviders(
       <NowOverrideContext.Provider value={NOW}>
@@ -144,6 +140,5 @@ describe('the way into the discussion of a person', () => {
       </NowOverrideContext.Provider>,
     );
     expect(screen.getByTestId('person.action-bar').querySelectorAll('button')).toHaveLength(1);
-    expect(screen.queryByTestId('person.discuss-note')).toBeNull();
   });
 });

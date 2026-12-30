@@ -1291,29 +1291,381 @@ describe('files that change while the engine is off', () => {
     expect(engine.caughtUp().map((run) => run.file)).toEqual(['pipeline-daily.yml']);
   });
 
-  it('keeps the gap of one that is renamed, and forgets one that is removed', async () => {
+  /** What was caught up, and what the card names. */
+  const outcome = async (engine: Engine) => ({
+    ran: engine
+      .caughtUp()
+      .filter((run) => run.cron !== 'by hand')
+      .map((run) => `${run.file} ${run.cron}`),
+    named: (await engine.report()).catch_up.failed,
+  });
+  const quarterly = '41 12 2 1,4,7,10 *';
+  const money = (timers: readonly Timer[], more: Partial<EngineWorkflow> = {}): EngineWorkflow =>
+    workflow('pipeline-money.yml', timers, more);
+  const other = timer('30 3 * * *');
+
+  // When the files change: well before the engine comes on, shortly before, and while what was
+  // missed still waits, because the group is busy.
+  const moments = [
+    ['a day before', '2027-01-03T09:00'],
+    ['in the last quarter of an hour before', '2027-01-04T08:55'],
+    ['between the switch and the next look', '2027-01-04T09:01'],
+    ['while it waits', '2027-01-04T10:00'],
+  ] as const;
+  const around = async (
+    before: readonly EngineWorkflow[],
+    after: readonly EngineWorkflow[],
+    changed: string,
+  ): Promise<Engine> => {
+    const engine = new Engine(before, '2027-01-01T06:00');
+    await engine.set(true);
+    await engine.until('2027-01-02T06:00');
+    await engine.set(false);
+    const steps: [string, () => Promise<void> | void][] = [
+      [
+        changed,
+        () => {
+          later(engine, after);
+        },
+      ],
+      [
+        '2027-01-04T09:00',
+        async () => {
+          // The first runs that are caught up take their time, so that the others wait.
+          engine.github.minutes = (run) => (run.event === 'schedule' ? 5 : 90);
+          engine.github.add('pipeline-hold.yml', 'workflow_dispatch', 'by hand', {});
+          await engine.set(true);
+        },
+      ],
+    ];
+    for (const [moment, act] of steps.sort(([a], [b]) => a.localeCompare(b))) {
+      while (engine.github.now < at(moment)) {
+        const next = new Date(engine.github.now.getTime() + 15 * MINUTE_MS);
+        engine.github.advance(next < at(moment) ? next : at(moment));
+        if (engine.github.now.getTime() % (15 * MINUTE_MS) === 0) {
+          await engine.look();
+        }
+      }
+      await act();
+    }
+    await engine.until('2027-01-06T12:00');
+    return engine;
+  };
+  /** A workflow in the same group, whose run by hand holds the group for a while. */
+  const hold = workflow('pipeline-hold.yml', [timer('0 0 1 7 *')], {
+    group: 'pipeline-money.yml',
+    keepsWaiting: false,
+  });
+
+  describe.each(moments)('changed %s it is on', (_when, changed) => {
+    const same = { group: 'pipeline-money.yml' };
+
+    it('catches up a timer that was moved', async () => {
+      const engine = await around(
+        [money([other, timer(quarterly)]), hold],
+        [money([other, timer('43 12 2 1,4,7,10 *')]), hold],
+        changed,
+      );
+      const { ran, named } = await outcome(engine);
+      expect(ran).toContain('pipeline-money.yml 43 12 2 1,4,7,10 *');
+      expect(ran.filter((run) => run.includes('1,4,7,10'))).toHaveLength(1);
+      expect(named).toEqual([]);
+    });
+
+    it('catches up a timer whose new time lies before the gap', async () => {
+      const engine = await around(
+        [money([timer(quarterly)]), hold],
+        [money([timer('41 12 1 1,4,7,10 *')]), hold],
+        changed,
+      );
+      expect(await outcome(engine)).toEqual({
+        ran: ['pipeline-money.yml 41 12 1 1,4,7,10 *'],
+        named: [],
+      });
+    });
+
+    it('catches up every timer of a file that was renamed, one of them moved as well', async () => {
+      const engine = await around(
+        [money([other, timer(quarterly), timer('0 5 3 * *')]), hold],
+        [
+          workflow('pipeline-funds.yml', [other, timer(quarterly), timer('10 5 3 * *')], same),
+          hold,
+        ],
+        changed,
+      );
+      const { ran, named } = await outcome(engine);
+      expect(ran).toContain(`pipeline-funds.yml ${quarterly}`);
+      expect(ran).toContain('pipeline-funds.yml 10 5 3 * *');
+      expect(ran.filter((run) => !run.endsWith(other.cron))).toHaveLength(2);
+      expect(named).toEqual([]);
+      expect(engine.off()).toEqual([]);
+      expect(await engine.report()).toMatchObject({ state: 'on', turned_off: 0 });
+    });
+
+    it('catches up both timers of a file that swap places', async () => {
+      const [a, b] = [timer(quarterly), timer('0 5 3 * *')];
+      const engine = await around([money([a, b]), hold], [money([b, a]), hold], changed);
+      const { ran, named } = await outcome(engine);
+      expect([...ran].sort()).toEqual([
+        'pipeline-money.yml 0 5 3 * *',
+        `pipeline-money.yml ${quarterly}`,
+      ]);
+      expect(named).toEqual([]);
+    });
+
+    it('catches up every part of a workflow that was split into two', async () => {
+      const split = workflow('pipeline-gifts.yml', [timer(quarterly), timer('0 5 3 * *')], same);
+      const engine = await around(
+        [money([other, timer(quarterly), timer('0 5 3 * *')]), hold],
+        [money([other, timer(quarterly)]), split, hold],
+        changed,
+      );
+      const { ran, named } = await outcome(engine);
+      // The quarterly timer is in both now: each has a part of what it did.
+      expect(ran.filter((run) => !run.endsWith(other.cron)).sort()).toEqual([
+        'pipeline-gifts.yml 0 5 3 * *',
+        `pipeline-gifts.yml ${quarterly}`,
+        `pipeline-money.yml ${quarterly}`,
+      ]);
+      expect(named).toEqual([]);
+      expect(engine.off()).toEqual([]);
+    });
+
+    it('names a timer that was taken away, and goes on with the others', async () => {
+      const engine = await around(
+        [money([other, timer(quarterly)]), hold],
+        [money([other]), hold],
+        changed,
+      );
+      const { ran, named } = await outcome(engine);
+      expect(ran.filter((run) => run.includes('1,4,7,10'))).toEqual([]);
+      expect(named).toEqual([{ name: 'money', every: 'quarter' }]);
+    });
+
+    it('names what a workflow missed that was taken away', async () => {
+      const engine = await around([money([timer(quarterly)]), hold, daily], [hold, daily], changed);
+      expect((await outcome(engine)).named).toEqual([{ name: 'money', every: 'quarter' }]);
+      expect(await engine.report()).toMatchObject({ state: 'on', turned_off: 0 });
+    });
+
+    it('names a timer that cannot be told from another one, and runs neither for it', async () => {
+      const [a, b] = [timer('0 5 3 * *'), timer('0 6 3 * *')];
+      const engine = await around(
+        [money([a, b]), hold],
+        [money([timer('5 7 3 * *'), other, timer('9 8 3 * *')]), hold],
+        changed,
+      );
+      const { named } = await outcome(engine);
+      expect(named).toEqual([
+        { name: 'money', every: 'month' },
+        { name: 'money', every: 'month' },
+      ]);
+    });
+
+    it('runs each day once that a moved timer missed', async () => {
+      const engine = await around(
+        [money([timer('0 5 * * *', { catchUp: 'each' })]), hold],
+        [money([timer('20 5 * * *', { catchUp: 'each' })]), hold],
+        changed,
+      );
+      const days = engine
+        .caughtUp()
+        .filter((run) => run.cron !== 'by hand')
+        .map((run) => run.inputs.missed_since?.slice(0, 10));
+      const regular = engine.github.runs
+        .filter((run) => run.event === 'schedule' && run.file === 'pipeline-money.yml')
+        .map((run) => run.due?.toISOString().slice(0, 10));
+      expect([...days, ...regular].sort()).toEqual([
+        '2027-01-02',
+        '2027-01-03',
+        '2027-01-04',
+        '2027-01-05',
+        '2027-01-06',
+      ]);
+    });
+  });
+
+  it('does not name a timer that was taken away and had missed nothing, or needs no catch-up', async () => {
+    const engine = new Engine(
+      [
+        daily,
+        weekly,
+        workflow('pipeline-often.yml', [other, timer('5 * * * *', { catchUp: 'none' })]),
+      ],
+      '2026-12-01T12:00',
+    );
+    await engine.set(false);
+    await engine.until('2026-12-02T12:00');
+    later(engine, [daily, workflow('pipeline-often.yml', [other])]);
+    await engine.until('2026-12-03T12:00');
+    await engine.set(true);
+    await engine.until('2026-12-04T00:00');
+    expect((await outcome(engine)).named).toEqual([]);
+  });
+
+  it('takes the cancelled run of a timer along when the timer moves or its file is renamed', async () => {
+    for (const after of [
+      [money([timer('43 12 2 1,4,7,10 *')])],
+      [workflow('pipeline-funds.yml', [timer(quarterly)])],
+      [money([other, timer('10 4 * * *')])],
+    ]) {
+      const engine = new Engine(
+        [
+          money([timer(quarterly)]),
+          workflow('pipeline-hold.yml', [timer('0 12 2 1 *')], { group: 'pipeline-money.yml' }),
+        ],
+        '2027-01-02T11:00',
+      );
+      engine.github.minutes = () => 300;
+      await engine.set(true);
+      await engine.until('2027-01-02T12:45');
+      // The quarterly run waits behind the other one of its group and is cancelled.
+      await engine.set(false);
+      await engine.until('2027-01-03T12:00');
+      expect((await engine.state()).cancelled).toHaveLength(1);
+      later(engine, after);
+      await engine.until('2027-01-04T09:00');
+      await engine.set(true);
+      await engine.until('2027-01-05T00:00');
+      const { ran, named } = await outcome(engine);
+      const [file] = after;
+      const [now] = file?.timers ?? [];
+      if (now === other) {
+        expect(named).toEqual([{ name: 'money', every: 'quarter' }]);
+      } else {
+        expect({ ran, named }).toEqual({
+          ran: [`${file?.file ?? ''} ${now?.cron ?? ''}`],
+          named: [],
+        });
+      }
+    }
+  });
+
+  it('starts the next part of a chain under the new name of its file, or names it', async () => {
+    for (const [name, ran] of [
+      ['pipeline-funds.yml', ['pipeline-funds.yml']],
+      [null, []],
+    ] as const) {
+      const engine = new Engine([daily, weekly], '2026-12-01T12:00');
+      await engine.set(false);
+      await engine.look();
+      await engine.bucket.putJson(
+        `${CUT_CHAINS_PREFIX}pipeline-weekly.yml.json`,
+        {
+          version: 1,
+          file: 'pipeline-weekly.yml',
+          inputs: { part: '2' },
+          at: '2026-12-01T12:05:00.000Z',
+        },
+        CutChainSchema,
+      );
+      later(engine, name === null ? [daily] : [daily, { ...weekly, file: name }]);
+      await engine.until('2026-12-02T12:00');
+      await engine.set(true);
+      await engine.until('2026-12-03T00:00');
+      const parts = engine.caughtUp().filter((run) => run.inputs.part === '2');
+      expect(parts.map((run) => run.file)).toEqual(ran);
+      expect((await outcome(engine)).named).toEqual(
+        name === null ? [{ name: 'weekly', every: null }] : [],
+      );
+    }
+  });
+
+  it('knows a time that came between the change of the files and the look that saw it', async () => {
+    for (const after of ['59 21 * * *', '58 21 5 12 *']) {
+      const engine = new Engine(
+        [money([timer('35 3 * * *', { catchUp: 'each' })])],
+        '2026-12-05T12:00',
+      );
+      await engine.set(false);
+      await engine.until('2026-12-05T21:15');
+      // Changed a moment before its new time, and a new timer beside it.
+      later(engine, [money([timer('59 21 * * *', { catchUp: 'each' }), timer(after)])]);
+      engine.github.advance(at('2026-12-05T23:55'));
+      await engine.look();
+      await engine.set(true);
+      await engine.until('2026-12-06T03:00');
+      expect(engine.caughtUp().map((run) => run.cron)).toEqual(
+        after === '59 21 * * *' ? ['59 21 * * *'] : ['59 21 * * *', after],
+      );
+    }
+  });
+
+  it('follows a timer that moves twice in one gap', async () => {
+    for (const catchUp of ['once', 'each'] as const) {
+      const as = (cron: string) => [money([timer(cron, { catchUp })])];
+      const engine = new Engine(as('40 6 5 12 *'), '2026-12-05T00:00');
+      await engine.set(false);
+      await engine.until('2026-12-05T08:00');
+      later(engine, as('19 12 8 12 *'));
+      await engine.until('2026-12-06T00:00');
+      later(engine, as('38 13 9 12 *'));
+      await engine.until('2026-12-07T00:00');
+      await engine.set(true);
+      await engine.until('2026-12-07T03:00');
+      const { ran, named } = await outcome(engine);
+      expect({ ran, named }).toEqual({ ran: ['pipeline-money.yml 38 13 9 12 *'], named: [] });
+    }
+  });
+
+  it('follows a timer that is changed where it stands, but not when the job is another step', async () => {
+    for (const [step, named] of [
+      ['money', []],
+      ['checks', [{ name: 'money', every: 'quarter' }]],
+    ] as const) {
+      const engine = new Engine([money([timer(quarterly, { step: 'money' })])], '2027-01-01T06:00');
+      await engine.set(false);
+      await engine.until('2027-01-03T06:00');
+      later(engine, [money([timer('0 7 * * 6', { step })])]);
+      await engine.until('2027-01-04T06:00');
+      await engine.set(true);
+      await engine.until('2027-01-04T12:00');
+      const found = await outcome(engine);
+      expect(found.named).toEqual(named);
+      expect(found.ran).toHaveLength(named.length === 0 ? 1 : 0);
+    }
+  });
+
+  it('is not held up by GitHub refusing what is about a file that is gone', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-05T00:00');
+    engine.github.refuse = (what, file) => file === 'pipeline-weekly.yml' && gone;
+    engine.github.refusal = 404;
+    let gone = false;
+    await engine.set(false);
+    await engine.until('2026-12-08T00:00');
+    engine.github.workflows = [daily, { ...weekly, file: 'pipeline-funds.yml' }];
+    engine.github.state.set('pipeline-funds.yml', 'active');
+    gone = true;
+    await engine.until('2026-12-09T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-09T05:00');
+    expect(engine.caughtUp().map((run) => run.file)).toContain('pipeline-funds.yml');
+    expect(await engine.report()).toMatchObject({ state: 'on', turned_off: 0 });
+    expect(await engine.look()).toBe('done');
+  });
+
+  it('turns a workflow on again whose timers were all taken away meanwhile', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-05T00:00');
+    await engine.set(false);
+    await engine.until('2026-12-06T00:00');
+    engine.github.workflows = [daily];
+    await engine.until('2026-12-07T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-07T05:00');
+    expect(engine.off()).toEqual([]);
+  });
+
+  it('waits for a renamed file that GitHub does not know yet', async () => {
     const engine = new Engine([daily, weekly], '2026-12-05T00:00');
     await engine.set(false);
     await engine.until('2026-12-08T00:00');
-    later(engine, [{ ...weekly, file: 'pipeline-renamed.yml', group: 'pipeline-renamed.yml' }]);
-    await engine.until('2026-12-09T00:00');
+    engine.github.workflows = [daily, { ...weekly, file: 'pipeline-funds.yml' }];
     await engine.set(true);
-    await engine.until('2026-12-09T05:00');
-    expect(engine.off()).toEqual([]);
-    expect(engine.caughtUp().map((run) => run.file)).toEqual(['pipeline-renamed.yml']);
-    const state = await engine.bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
-    expect(state?.turned_off).toEqual([]);
-  });
-
-  it('keeps the gap of a timer that gets another time', async () => {
-    const engine = new Engine([weekly], '2026-12-05T00:00');
-    await engine.set(false);
-    await engine.until('2026-12-08T00:00');
-    later(engine, [{ ...weekly, timers: [timer('30 8 * * 1')] }]);
-    await engine.until('2026-12-09T00:00');
-    await engine.set(true);
-    await engine.until('2026-12-09T05:00');
-    expect(engine.caughtUp().map((run) => run.cron)).toEqual(['30 8 * * 1']);
+    await engine.until('2026-12-08T03:00');
+    expect(engine.caughtUp().map((run) => run.file)).toEqual(['pipeline-daily.yml']);
+    engine.github.state.set('pipeline-funds.yml', 'active');
+    await engine.until('2026-12-08T06:00');
+    expect(engine.caughtUp().map((run) => run.file)).toContain('pipeline-funds.yml');
   });
 });
 

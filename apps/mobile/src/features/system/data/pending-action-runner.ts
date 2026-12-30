@@ -114,8 +114,8 @@ async function finish(
     return;
   }
   // A message and a chat are finished by the page they open, and a Run by the question, so they
-  // report nothing.
-  if (!OPENS_ITS_PAGE.has(action.kind)) {
+  // report nothing. A follow that came with a chat has said so itself.
+  if (!OPENS_ITS_PAGE.has(action.kind) && outcome.isTold !== true) {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {

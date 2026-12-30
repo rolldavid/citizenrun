@@ -73,16 +73,14 @@ describe('NotFoundScreenView', () => {
     }
   });
 
-  it('has a level 1 title, the body and a link to Explore', () => {
+  it('has a level 1 title and a link to Explore', () => {
     sized(COMPACT);
     const root = draw();
     const titles = screen.getAllByRole('heading', { level: 1 });
     expect(titles.map((title) => title.textContent)).toEqual(['That page is not here']);
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(document.activeElement).toBe(titles[0]);
-    expect(
-      within(root).getByText('The link may be old, or the page may have been removed.'),
-    ).toBeTruthy();
+    expect(within(root).queryByText(/The link may be old/)).toBeNull();
     const explore = screen.getByTestId('system.not-found-explore');
     expect(explore.textContent).toBe('Explore offices');
     expect(explore.getAttribute('role')).toBe('link');

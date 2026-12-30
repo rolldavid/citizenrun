@@ -14,6 +14,7 @@ import { Button } from './button';
 import { useFieldTextStyle } from './field-frame';
 import { describedByProps } from './field-shell';
 import { Icon } from './icon';
+import { IconButton } from './icon-button';
 import { useInteractionPreview } from './pressable';
 import { Text } from './text';
 
@@ -29,6 +30,12 @@ export type ZipFieldProps = {
   busy?: boolean;
   /** Why the last press led nowhere, under the field. */
   error?: string | null;
+  /**
+   * Default 'alone': the page's one field, with its pin. 'beside': in one line with a button that asks the
+   * device. It is as high as every other field and has no pin, because that button has the sign of a
+   * place; on a phone an arrow stands for the words of its own button.
+   */
+  form?: 'alone' | 'beside';
   /** Default 'page'. 'hero': the field stands on a gradient, where its error is drawn in the hero's color. */
   ground?: 'page' | 'hero';
   /** The field takes the focus as it is drawn. */
@@ -44,12 +51,9 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.
 const FIELD: ViewStyle = {
   ...ROW,
   minHeight: size.landing.fieldHeight,
-  paddingLeft: space.x4,
   borderRadius: radius.row,
 };
-// The button stands the same room inside the field's end as above and under it.
-const BESIDE: ViewStyle = { paddingRight: space.x2 };
-const ALONE: ViewStyle = { paddingRight: space.x4 };
+const LOW: ViewStyle = { minHeight: size.input, borderRadius: radius.control };
 const COLUMN: ViewStyle = { gap: space.x3 };
 const ERROR: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x1 };
 const ERROR_ICON: ViewStyle = { justifyContent: 'center' };
@@ -59,8 +63,8 @@ const INPUT: TextStyle = { alignSelf: 'stretch' };
 
 /**
  * C-ZipField: a visitor's ZIP code with the button that uses it inside the field's right end. With
- * larger text on a phone the button goes under the field, at its full width. The field never keeps,
- * logs or sends what is typed: that is the caller's alone.
+ * larger text on a phone the button of a field that stands alone goes under it, at its full width.
+ * The field never keeps, logs or sends what is typed: that is the caller's alone.
  */
 export function ZipField({
   label,
@@ -70,6 +74,7 @@ export function ZipField({
   onSubmit,
   busy = false,
   error = null,
+  form = 'alone',
   ground = 'page',
   autoFocus = false,
   onFocusChange,
@@ -85,7 +90,10 @@ export function ZipField({
   const focused = isFocused || preview.focused === true;
   const onHero = ground === 'hero';
   const scale = Math.max(layout.fontScale, theme.textScale);
-  const stacked = layout.breakpoint === 'compact' && scale >= textScale.tightFrom;
+  const compact = layout.breakpoint === 'compact';
+  const beside = form === 'beside';
+  const stacked = !beside && compact && scale >= textScale.tightFrom;
+  const corner = beside ? radius.control : radius.row;
   const submit = (): void => {
     onSubmit();
     // A press that finds nothing to use leaves the person in the field, ready to type.
@@ -98,34 +106,50 @@ export function ZipField({
       setTimeout(() => input.current?.focus(), 0);
     }, 0);
   };
-  const line = focused ? fieldFocusStyle(theme, radius.row, error !== null) : null;
-  const button = (
-    <Button
-      variant="primary"
-      size={stacked ? 'lg' : 'md'}
-      label={submitLabel}
-      busy={busy}
-      fullWidth={stacked}
-      onPress={submit}
-      testID={`${testID}-submit`}
-    />
-  );
+  // The button stands the same room inside the field's end as above and under it. An error's line
+  // takes its width out of that room, so nothing in the field moves.
+  const edge = error === null ? 0 : rule.fieldState;
+  const end = beside ? (size.input - size.button) / 2 : stacked ? space.x4 : space.x2;
+  const line = focused ? fieldFocusStyle(theme, corner, error !== null) : null;
+  const button =
+    beside && compact ? (
+      <IconButton
+        icon="arrow"
+        variant="primary"
+        label={submitLabel}
+        busy={busy}
+        onPress={submit}
+        testID={`${testID}-submit`}
+      />
+    ) : (
+      <Button
+        variant="primary"
+        size={stacked ? 'lg' : 'md'}
+        label={submitLabel}
+        busy={busy}
+        fullWidth={stacked}
+        onPress={submit}
+        testID={`${testID}-submit`}
+      />
+    );
   return (
     <View style={COLUMN}>
       <View
         style={[
           FIELD,
-          stacked ? ALONE : BESIDE,
+          beside ? LOW : null,
           elevationStyle(theme.name, onHero ? 'featured' : 'raised'),
           {
             backgroundColor: theme.color.surface,
-            borderWidth: error === null ? 0 : rule.fieldState,
+            paddingLeft: space.x4 - edge,
+            paddingRight: end - edge,
+            borderWidth: edge,
             borderColor: theme.color.danger,
           },
           line,
         ]}
       >
-        <Icon name="pin" size="medium" tone="secondary" />
+        {beside ? null : <Icon name="pin" size="medium" tone="secondary" />}
         <TextInput
           ref={input}
           autoFocus={autoFocus}

@@ -9,7 +9,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { loadTrackRecordParts } from '@/features/track-record';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
-import { requestNudge } from '@/features/nudges';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import { completeOffice } from '@/features/office/view-models/office.build';
@@ -23,19 +23,15 @@ import type { DiscussSlot } from '@/lib/discuss-slot';
 import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
-import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { officeDepthOf } from '@/lib/view-models/depth';
-import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { emptySections } from '@/test/empty-sections';
-import { linksFake } from '@/test/platform/links';
-import { storageFake } from '@/test/platform/storage';
+import { shareMenuCode } from '@/test/share-menu';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
-import { openSharing, resetSharing, takeShared } from '@/test/shares';
-import { offerSeat } from '@/features/share';
+import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { openSharing, takeShared } from '@/test/shares';
 import { ToastHost } from '@/ui/components/toast';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { color, rule, size, space } from '@/ui/tokens';
@@ -50,7 +46,6 @@ import type { HeroRuntime } from '@/ui/transition/provider';
 
 import { OfficeScreen, OfficeScreenView } from './office-screen';
 
-// The page's nudge slot reads the route it stands on, which the router's stand-in answers.
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
   const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
@@ -242,7 +237,12 @@ function follows(earlier: Element, later: Element): boolean {
 // What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
   // The parts a person's rows load for themselves, so every case draws the whole page.
-  await Promise.all([loadOfficePage(), loadTrackRecordParts()]);
+  await Promise.all([
+    loadOfficePage(),
+    partBodies.load(),
+    shareMenuCode.load(),
+    loadTrackRecordParts(),
+  ]);
 });
 
 describe('OfficeScreenView', () => {
@@ -2424,189 +2424,25 @@ describe('the office page of a visitor with no session on the web', () => {
   });
 });
 
-describe('the nudge after a follow', () => {
-  const NUDGE = 'nudge.after_follow_office';
-  const PHONE = [360, 740] as const;
-  const PATH = `/office/${dataOf(fixtures.officeReady).office.slug}`;
-
-  /** Every nudge on the page and every part of one, by the ids they carry. */
-  function nudges(): Element[] {
-    return [...document.querySelectorAll('[data-testid^="nudge."]')];
-  }
-
-  /** The stack that holds two parts and nothing else: the first of its two children holds `first`. */
-  function stackOf(first: HTMLElement, second: HTMLElement): HTMLElement {
-    let stack: HTMLElement | null = first.parentElement;
-    while (stack !== null && !stack.contains(second)) {
-      stack = stack.parentElement;
-    }
-    if (stack === null) {
-      throw new Error('the two parts share no stack');
-    }
-    expect(stack.children).toHaveLength(2);
-    expect(stack.children[0]?.contains(first)).toBe(true);
-    expect(stack.children[1]?.contains(second)).toBe(true);
-    return stack;
-  }
-
-  /** The nudge in the footer: over the bar of actions, in one stack with it, under the scroll area. */
-  function expectOverBar(): void {
-    const nudge = screen.getByTestId(NUDGE);
-    const bar = screen.getByTestId('office.actions');
-    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
-    expect(follows(nudge, bar)).toBe(true);
-    const footer = stackOf(nudge, bar);
-    expect(sectionOfOrNull(footer)).toBeNull();
-    expect(screen.queryByTestId('office.action-card')).toBeNull();
-    // One sentence and two buttons, each named.
-    expect(within(nudge).getByText('Hear the moment someone files.')).toBeTruthy();
-    expect(within(nudge).getByRole('button', { name: 'Get the app' })).toBeTruthy();
-    expect(nameOf(within(nudge).getByTestId('nudge.dismiss'))).toBe('Close');
-  }
-
-  beforeEach(() => {
-    resetNudgeVisitForTests();
-    linksFake.appPromotionSupported = true;
-    setViewerPresence('signedIn');
-    // The announcement bar was closed: nothing holds an inline nudge back.
-    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
-    setRoute(PATH);
-  });
-
-  afterEach(() => {
-    cleanup();
-    resetNudgeVisitForTests();
-    resetRouterMock();
-    setViewerPresence('unknown');
-    setViewport(...COMPACT);
-  });
-
-  it('compact: the follow nudge sits in the footer above the action row', () => {
-    setViewport(...PHONE);
-    requestNudge('after_follow_office', PATH);
+describe('what stands beside the page', () => {
+  it('the bar of actions alone under it, and in a wide window the card with the map', () => {
+    setViewport(360, 740);
     draw(fixtures.officeReady);
-    expectOverBar();
-  });
-
-  it('medium: same place', () => {
-    setViewport(...MEDIUM);
-    requestNudge('after_follow_office', PATH);
-    draw(fixtures.officeReady);
-    expectOverBar();
-  });
-
-  it('expanded: the follow nudge sits under the action card', () => {
-    setViewport(...EXPANDED);
-    requestNudge('after_follow_office', PATH);
-    draw(fixtures.officeReady);
-    const nudge = screen.getByTestId(NUDGE);
-    const card = screen.getByTestId('office.action-card');
-    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
-    // Under the card and after its last part, in the one stack of the right column.
-    expect(card.contains(nudge)).toBe(false);
-    expect(follows(within(card).getByTestId('office.follow-button'), nudge)).toBe(true);
-    // It comes last, under the map, so that nothing in the column moves for it.
-    const aside = card.parentElement;
-    expect(aside?.children).toHaveLength(3);
-    expect(aside?.children[1]?.contains(screen.getByTestId('office.mini-map'))).toBe(true);
-    expect(aside?.children[2]?.contains(nudge)).toBe(true);
-    expect(aside === null ? null : sectionOfOrNull(aside)).toBeNull();
-    // No bar stands under the page: the card's row is the only one.
-    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
-    expect(within(card).getByTestId('office.actions')).toBeTruthy();
-  });
-
-  it('no request, no slot', () => {
-    setViewport(...PHONE);
-    draw(fixtures.officeReady);
-    expect(nudges()).toEqual([]);
     // The footer holds the bar of actions and nothing else that is drawn.
     const bar = screen.getByTestId('office.actions');
-    const footer = bar.parentElement?.parentElement;
+    const footer = bar.parentElement;
     expect(footer?.children).toHaveLength(1);
     expect(footer?.textContent).toBe(bar.textContent);
     expect(sectionOfOrNull(bar)).toBeNull();
 
     setViewport(...EXPANDED);
     draw(fixtures.officeReady);
-    expect(nudges()).toEqual([]);
-    const card = screen.getByTestId('office.action-card');
-    // The card and the map under it.
-    expect(card.parentElement?.children).toHaveLength(2);
-  });
-
-  it('the bar holds it', () => {
-    storageFake.reset();
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      requestNudge('after_follow_office', PATH);
-      draw(fixtures.officeReady);
-      expect(nudges(), String(viewport[0])).toEqual([]);
-      expect(screen.getByTestId('office.actions')).toBeTruthy();
-    }
-  });
-
-  it('neither the app nor the seat asks on the page of the office just followed', () => {
-    const { office } = dataOf(fixtures.officeReady);
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      openSharing();
-      draw(fixtures.officeReady);
-      act(() => {
-        requestNudge('after_follow_office', PATH);
-        offerSeat(office.id);
-      });
-      expect(nudges()).toEqual([]);
-      expect(screen.queryByTestId('share.seat-line')).toBeNull();
-      cleanup();
-      resetSharing();
-    }
-  });
-
-  it('comes on the page of another office where nobody can file, and then the seat never does', () => {
-    const { office } = dataOf(fixtures.officeReady);
-    const other = { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' };
-    openSharing();
-    act(() => {
-      requestNudge('after_follow_office', PATH);
-      offerSeat(office.id);
-    });
-    setRoute('/office/another-office');
-    draw(readyWith({ office: { ...other, filingStatus: 'closed' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-    expectOverBar();
-    cleanup();
-    draw(readyWith({ office: { ...other, id: '018f3a52-0000-7000-8000-00000000fffe' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-    expect(nudges()).toEqual([]);
-    resetSharing();
-  });
-
-  it('a visitor gets no slot', () => {
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      requestNudge('after_follow_office', PATH);
-      draw(fixtures.officeLoggedOut);
-      expect(screen.getByTestId('office.actions'), String(viewport[0])).toBeTruthy();
-      expect(nudges(), String(viewport[0])).toEqual([]);
-    }
-  });
-
-  it('loading draws no slot', () => {
-    setViewport(...PHONE);
-    requestNudge('after_follow_office', PATH);
-    for (const vm of [
-      fixtures.officeLoading,
-      fixtures.officeError,
-      fixtures.officeOffline,
-      fixtures.officeNotFound,
-    ]) {
-      draw(vm);
-      expect(nudges(), vm.status).toEqual([]);
-    }
-    // An office shown from what the device kept still has its slot: the nudge needs no connection.
-    draw(fixtures.officeStale);
-    expect(screen.getByTestId(NUDGE)).toBeTruthy();
+    const aside = screen.getByTestId('office.action-card').parentElement;
+    expect(aside?.children).toHaveLength(2);
+    expect(aside?.children[1]?.contains(screen.getByTestId('office.mini-map'))).toBe(true);
+    // No bar stands under the page: the card's row is the only one.
+    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
+    setViewport(...COMPACT);
   });
 });
 
@@ -2974,31 +2810,6 @@ describe('sharing from the office page', () => {
     fireEvent.click(screen.getByTestId(`office.results-${newest.id}`));
     expect(screen.queryByTestId(ICON)).toBeNull();
     expect(screen.getByTestId('office.share')).toBeDefined();
-  });
-
-  it('a seat whose filing has closed is not offered', () => {
-    openSharing();
-    act(() => {
-      offerSeat('018f3a52-0000-7000-8000-00000000ffff');
-    });
-    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-  });
-
-  it('after a follow the seat of the next office is offered, on a phone and on a wide page', () => {
-    for (const viewport of [COMPACT, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      resetSharing();
-      openSharing();
-      act(() => {
-        offerSeat('018f3a52-0000-7000-8000-00000000ffff');
-      });
-      draw(fixtures.officeReady);
-      expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
-      fireEvent.click(screen.getByTestId('share.seat-line-button'));
-      expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
-      cleanup();
-    }
   });
 });
 

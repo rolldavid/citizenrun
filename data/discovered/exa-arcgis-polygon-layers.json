@@ -14821,16 +14821,6 @@
     },
     {
       "state": "WA",
-      "bucket": "county-school",
-      "url": "https://maps.co.washington.mn.us/arcgis/rest/services/GISViewer/Elections/MapServer/1",
-      "host": "maps.co.washington.mn.us",
-      "layerName": "Commissioner",
-      "labelField": "OBJECTID",
-      "fields": ["SHAPE", "OBJECTID", "DIST_NAME", "SHAPE_Length", "SHAPE_Area", "POP", "DIST_ID"],
-      "geometryType": "esriGeometryPolygon"
-    },
-    {
-      "state": "WA",
       "bucket": "municipal-wards",
       "url": "https://maps.washcowisco.gov/server/rest/services/Elections/Ward/FeatureServer/1",
       "host": "maps.washcowisco.gov",

@@ -3590,15 +3590,6 @@
       "state": "AZ",
       "platform": "bulk_aggregator",
       "bucket": "bulk_ethics_finance",
-      "url": "https://www.ethicscommission.nd.gov/sites/www/files/documents/Disclosure%20Requirements%20by%20State.pdf",
-      "host": "www.ethicscommission.nd.gov",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "AZ",
-      "platform": "bulk_aggregator",
-      "bucket": "bulk_ethics_finance",
       "url": "https://www.pima.gov/election-results?contentId=9b74b40c-9d7d-4bdd-8383-8eadf0eec3f4",
       "host": "www.pima.gov",
       "isPdf": false,
@@ -18969,7 +18960,8 @@
       "url": "https://ladf.us/elections/",
       "host": "ladf.us",
       "isPdf": false,
-      "crawlable": true
+      "crawlable": true,
+      "official": false
     },
     {
       "state": "LA",
@@ -18978,7 +18970,8 @@
       "url": "https://ladf.us/elections/2026-05-16/",
       "host": "ladf.us",
       "isPdf": false,
-      "crawlable": true
+      "crawlable": true,
+      "official": false
     },
     {
       "state": "LA",
@@ -21230,15 +21223,6 @@
       "bucket": "mirror_revize_dir",
       "url": "https://cms7files.revize.com/riverdalemd/2025%20June.jb.5.27.pdf",
       "host": "cms7files.revize.com",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "MD",
-      "platform": "s3_canvass",
-      "bucket": "mirror_s3_canvass",
-      "url": "https://ballotpedia.s3.amazonaws.com/images/1/1b/Montgomery_County_Democratic.pdf",
-      "host": "ballotpedia.s3.amazonaws.com",
       "isPdf": true,
       "crawlable": true
     },
@@ -36338,15 +36322,6 @@
       "bucket": "mirror_revize_dir",
       "url": "https://cms8.revize.com/revize/morrowcounty/Elected%20Officials.pdf",
       "host": "cms8.revize.com",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "OH",
-      "platform": "s3_canvass",
-      "bucket": "mirror_s3_canvass",
-      "url": "https://ballotpedia.s3.amazonaws.com/images/b/bd/Hamilton_County_Ohio_November_1988_Official_Election_Results.pdf",
-      "host": "ballotpedia.s3.amazonaws.com",
       "isPdf": true,
       "crawlable": true
     },

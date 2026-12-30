@@ -46,7 +46,9 @@ import { checkFullEditionAge, formatFullEditionAgeAlarm } from './edition-watch.
 import type { FullEditionAgeStatus } from './edition-watch.ts';
 import {
   DEFAULT_MONITORED_JOBS,
+  HOURLY_JOB_ALARM_LOOKBACK_HOURS,
   WorkflowJobsNotCheckedError,
+  evaluateHourlyJobAlarms,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
   toWorkflowJobAlarmsReport,
@@ -618,6 +620,117 @@ function blockerCounts(snapshot: OpsSnapshot): Record<BlockerKind, number> {
   >;
   for (const blocker of snapshot.blockers) counts[blocker.kind] += 1;
   return counts;
+}
+
+export type HourlyJobAlarmsOptions = {
+  /** Lookback window in hours (default 3). */
+  readonly lookbackHours?: number;
+  /** Optional GitHub Actions REST fetch override for unit tests. */
+  readonly actionsFetch?: GitHubActionsFetch;
+};
+
+export type HourlyJobAlarmsResult = {
+  readonly status: 'checked' | 'not_checked' | 'skipped';
+  readonly notCheckedReason: string | null;
+  readonly alarms: readonly WorkflowJobHealth[];
+  readonly fullEditionAlarm: FullEditionAgeStatus;
+};
+
+/**
+ * Lightweight hourly job-alarms check (`pnpm run pipeline job-alarms`): looks back 3 hours,
+ * reports root/blocking failures first, checks full-edition age, and writes
+ * `reports/ops/job-alarms.json` for operator alerting.
+ */
+export async function runHourlyJobAlarms(
+  ctx: RunContext,
+  opts: HourlyJobAlarmsOptions = {},
+): Promise<HourlyJobAlarmsResult> {
+  const lookbackHours = opts.lookbackHours ?? HOURLY_JOB_ALARM_LOOKBACK_HOURS;
+  const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
+  const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
+  let alarms: readonly WorkflowJobHealth[] = [];
+  let status: 'checked' | 'not_checked' | 'skipped' = 'skipped';
+  let notCheckedReason: string | null = null;
+
+  if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
+    try {
+      const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
+      const observed = await fetchGitHubWorkflowJobs({
+        repository: ghRepo !== '' ? ghRepo : 'local/repo',
+        token: ghToken !== '' ? ghToken : 'test-token',
+        workflows,
+        now: ctx.now,
+        lookbackHours,
+        ...(opts.actionsFetch === undefined ? {} : { fetchImpl: opts.actionsFetch }),
+      });
+      const evaluated = evaluateHourlyJobAlarms({
+        jobs: observed,
+        now: ctx.now,
+        lookbackHours,
+      });
+      alarms = evaluated.alarms;
+      status = 'checked';
+      for (const alarm of evaluated.alarms) {
+        ctx.log.warn('ops_job_alarms.alarm', {
+          workflow: alarm.workflow,
+          job: alarm.jobName,
+          reason: alarm.reason,
+          lastSuccessAt: alarm.lastSuccessAt,
+          lastAttemptAt: alarm.lastAttemptAt,
+          lastConclusion: alarm.lastConclusion,
+          ageHours: alarm.ageHours,
+          thresholdHours: alarm.thresholdHours,
+        });
+      }
+    } catch (error) {
+      alarms = [];
+      status = 'not_checked';
+      notCheckedReason =
+        error instanceof WorkflowJobsNotCheckedError ? error.reason : 'fetch_error';
+      ctx.log.warn('ops_job_alarms.not_checked', {
+        reason: notCheckedReason,
+        ...(error instanceof WorkflowJobsNotCheckedError
+          ? { workflow: error.workflow, status: error.status }
+          : {}),
+      });
+    }
+  }
+
+  const fullEditionAlarm = await checkFullEditionAge(ctx.bucket, ctx.now);
+  if (!fullEditionAlarm.ok) {
+    ctx.log.warn('ops_job_alarms.full_edition_stale', {
+      version: fullEditionAlarm.version,
+      publishedAt: fullEditionAlarm.publishedAt,
+      ageHours: fullEditionAlarm.ageHours,
+      thresholdHours: fullEditionAlarm.thresholdHours,
+    });
+  }
+
+  if (status !== 'skipped' || !fullEditionAlarm.ok) {
+    const alarmReport = toWorkflowJobAlarmsReport({
+      generatedAt: ctx.now,
+      status,
+      notCheckedReason,
+      alarms,
+      fullEditionAlarm,
+    });
+    await ctx.bucket.putJson(bucketKeys.opsJobAlarms(), alarmReport, WorkflowJobAlarmsReportSchema);
+  }
+
+  ctx.log.info('ops_job_alarms.done', {
+    lookbackHours,
+    status,
+    alarms: status === 'not_checked' ? null : alarms.length,
+    fullEditionStale: !fullEditionAlarm.ok,
+    dryRun: ctx.bucket.dryRun,
+  });
+
+  return {
+    status,
+    notCheckedReason,
+    alarms,
+    fullEditionAlarm,
+  };
 }
 
 /** The lines `ops-snapshot` prints: counts only. */

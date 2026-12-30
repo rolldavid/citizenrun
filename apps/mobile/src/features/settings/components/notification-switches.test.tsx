@@ -68,7 +68,8 @@ const SWITCHES: readonly (readonly [string, string])[] = [
 function draw(data: NotificationsData, stale = false): HTMLElement {
   cleanup();
   setViewport(390, 844);
-  return renderWithProviders(<NotificationSwitches data={data} stale={stale} />).container;
+  return renderWithProviders(<NotificationSwitches data={data} stale={stale} first={false} />)
+    .container;
 }
 
 /** A ready fixture's data with some of it replaced. */
@@ -104,28 +105,17 @@ describe('NotificationSwitches', () => {
         .map((heading) => heading.textContent),
     ).toEqual(['Races you follow', 'Your own run', 'Chats and groups', 'Your account']);
 
-    // What a switch covers is said under it where the label alone does not.
-    expect(screen.getByTestId('settings.notify-offices').textContent).toContain(
-      "Who files, registers, says they're running or is no longer running. Also asks if a filing is\u00a0yours.",
+    // Only what a label does not say stands under it: the days, and that a change is sent at night.
+    const under = Object.fromEntries(
+      SWITCHES.map(([testID, name]) => [
+        testID,
+        screen.getByTestId(testID).textContent.replace(name, ''),
+      ]).filter(([, words]) => words !== ''),
     );
-    expect(screen.getByTestId('settings.notify-messages').textContent).toContain(
-      'A chat you muted stays\u00a0quiet.',
-    );
-    expect(screen.getByTestId('settings.notify-money-votes').textContent).toContain(
-      'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
-    );
-    expect(screen.getByTestId('settings.notify-results').textContent).toContain(
-      'When the results for an office you follow are\u00a0certified.',
-    );
-    expect(screen.getByTestId('settings.notify-holders').textContent).toContain(
-      'When someone new takes an office you\u00a0follow.',
-    );
-    expect(screen.getByTestId('settings.notify-deadline-reminder').textContent).toContain(
-      'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
-    );
-    expect(screen.getByTestId('settings.notify-deadline-changed').textContent).toContain(
-      'Also when the government of an office you run for gets an end date. Sent at once, even at night.',
-    );
+    expect(under).toEqual({
+      'settings.notify-deadline-reminder': '30, 14, 7, 3 and 1 days before.',
+      'settings.notify-deadline-changed': 'Sent at once, even at night.',
+    });
 
     // The saved values: every push on, the reminder email off until asked for, the other two on.
     for (const testID of PUSH_IDS) {

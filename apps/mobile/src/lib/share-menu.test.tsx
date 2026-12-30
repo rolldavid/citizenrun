@@ -106,6 +106,39 @@ describe('useShareMenu', () => {
     expect(release).toHaveBeenCalledTimes(1);
   });
 
+  it('says from the press on that the menu is coming, until it opens or nothing can be shared', async () => {
+    const hook = mount();
+    expect(hook.result.current.vm.opening).toBe(false);
+    act(() => {
+      hook.result.current.open(POST_REQUEST);
+    });
+    expect(hook.result.current.vm).toMatchObject({ open: false, opening: true });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(hook.result.current.vm).toMatchObject({ open: true, opening: false });
+
+    const failing = mount();
+    vi.spyOn(share, 'prepare').mockRejectedValueOnce(new Error('nothing to share'));
+    act(() => {
+      failing.result.current.open(POST_REQUEST);
+    });
+    expect(failing.result.current.vm.opening).toBe(true);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(failing.result.current.vm).toMatchObject({ open: false, opening: false });
+    expect(failing.result.current.vm.notice?.kind).toBe('failed');
+
+    // Somebody closes it before it opened: nothing comes any more.
+    const closed = mount();
+    act(() => {
+      closed.result.current.open(POST_REQUEST);
+      closed.result.current.vm.onClose();
+    });
+    expect(closed.result.current.vm).toMatchObject({ open: false, opening: false });
+  });
+
   it('offers what the device can do', async () => {
     shareFake.setCapabilities({ nativeSheetSupported: true, copySupported: false });
     const phone = mount();

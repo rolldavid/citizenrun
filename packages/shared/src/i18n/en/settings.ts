@@ -49,7 +49,6 @@ export const settings = {
   },
   issues: {
     title: 'Your issues',
-    body: 'Like as many as you want, or none. Star up to three to rank them first.',
     saved: 'Issues saved.',
   },
   account: {
@@ -81,23 +80,15 @@ export const settings = {
     groupAccount: 'Your account',
     help: 'Offers of help',
     messages: 'Messages, invitations and replies',
-    messagesHelper: 'From people, in groups and in discussions. A chat you muted stays\u00a0quiet.',
     followers: 'New followers',
     offices: 'News about candidates',
-    officesHelper:
-      "Who files, registers, says they're running or is no longer running. Also asks if a filing is\u00a0yours.",
     moneyVotes: 'New money and votes',
-    moneyVotesHelper:
-      'Votes by people in offices you follow, and money they or the candidates\u00a0raise.',
     results: 'Election results',
-    resultsHelper: 'When the results for an office you follow are\u00a0certified.',
     holders: 'New people in office',
-    holdersHelper: 'When someone new takes an office you\u00a0follow.',
     deadlineReminder: 'Filing deadline reminders',
-    deadlineReminderHelper: 'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
+    deadlineReminderHelper: '30, 14, 7, 3 and 1 days before.',
     deadlineChanged: 'A deadline or requirement changed',
-    deadlineChangedHelper:
-      'Also when the government of an office you run for gets an end date. Sent at once, even at night.',
+    deadlineChangedHelper: 'Sent at once, even at night.',
     account: 'Claims, reports and account notices',
     deadlineEmail: "Also email me at 14 and 3 days, for offices I'm running for",
     changedEmail: 'Also email me',
@@ -111,7 +102,7 @@ export const settings = {
       'The calendar service you subscribe with can read these dates and see which offices they are for.',
     create: 'Create my calendar link',
     once: 'This link is shown once. If you lose it, make a new one.',
-    on: 'Your calendar link is on. It holds the dates of your own campaign and the next election days of up to {{count, number}} offices you follow.',
+    on: 'Your calendar link is on.',
     rotate: 'Make a new link',
     rotateTitle: 'Make a new calendar link?',
     rotateBody:
@@ -127,7 +118,6 @@ export const settings = {
   privacy: {
     personalize: 'Learn from my earlier activity',
     personalizeHelper: 'Off: what you did in the feed before it closed does not train our models.',
-    intro: 'Your issues, your districts and your private runs are never shown on your profile.',
     messages: 'Who can message me',
     messagesOption: {
       everyone: 'Everyone',
@@ -135,12 +125,9 @@ export const settings = {
       none: 'No one',
     },
     messagesHelper: {
-      everyone: "People you don't follow go to your requests.",
-      following: 'Only people you follow can start a conversation.',
-      none: 'Nobody can start a conversation. Conversations you already have stay open.',
+      none: 'Conversations you already have stay open.',
     },
     help: 'Let people offer to help my campaign',
-    helpHelper: "Off: the I'll help button does not show on your profile.",
   },
   blocked: {
     title: 'Blocked accounts',
@@ -152,7 +139,7 @@ export const settings = {
     request: 'Request my data',
     building: 'Building your file',
     download: 'Download',
-    queued: 'We are building your file. This can take a few minutes. We will tell you in Activity.',
+    queued: 'We will tell you in Activity when it is ready.',
     readyUntil: 'Ready until {{time}}',
     expired: 'That file has expired. Request a new one.',
     failed: 'We could not build your file. Try again.',

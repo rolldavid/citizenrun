@@ -141,7 +141,6 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
     `.os-page__follow{${button}}#os-hero button.os-page__follow{background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)}`,
     'i.os-page__follow{background:var(--well)}',
     `.os-page__discuss{${button}}#os-hero .os-page__discuss{border:${px(rule.hairline)} solid var(--rule-soft);${raised}}`,
-    `.os-page__note{text-align:center;color:var(--text-secondary);${cssRole('meta')}}.os-page__note+.os-page__note{display:none;text-align:left;${cssRole('caption')}}`,
     // A press is seen at once, and until the app has carried it out.
     '#os-hero button.os-page__follow:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
     '#os-hero :is(.os-page__discuss,.os-page__claim button,.os-page__aside button,.os-page__part,.os-page__office):is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
@@ -160,7 +159,6 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
         // Beside the page: the card with the two, the map's room, and the way to claim the page.
         `.os-page__side{position:absolute;top:${px(space.x6)};right:calc(max(0px,(100% - ${px(block)})/2) + var(--side));display:grid;gap:${px(space.x4)};width:${px(size.actionCard)}}` +
         `.os-page__act{gap:${px(space.x3)};padding:${px(space.cardPadding)};border:0;border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--elevation-card)}` +
-        '#os-hero .os-page__note{display:none}#os-hero .os-page__note+.os-page__note{display:block}' +
         `.os-page__aside{display:grid;justify-items:start;gap:${px(space.x3)}}.os-page__aside i{width:100%;height:${px(MAP_ROOM)};border-radius:${px(radius.small)};background:var(--well)}.os-page__aside button{margin-left:${px(-space.x2)};${quiet}}` +
         '.os-page__claim,.os-page__part--where,.os-page__more--where{display:none}',
     ),

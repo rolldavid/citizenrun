@@ -49,7 +49,6 @@ import { clearVisitorZip, setVisitorZip, useVisitorZip } from '@/lib/visitor-zip
 import { location } from '@/platform/location';
 import type { PermissionState, PositionOutcome } from '@/platform/location';
 import { map } from '@/platform/map';
-import { storage } from '@/platform/storage';
 
 import {
   failedWith,
@@ -191,7 +190,6 @@ type State = {
   updatesReady: boolean; // the likes changed while the person read on: the list on screen is the one before
   standInAsks: number; // how often the own list was asked for in place of everyone's
   rebuilds: number; // how often the opening list was begun anew from its top
-  topicsUsed: boolean; // a topic was chosen or liked on this device: the hint has done its work
 };
 
 type Update = Partial<State> | ((state: State) => Partial<State>);
@@ -235,7 +233,6 @@ function initialState(view: 'map' | null): State {
     updatesReady: false,
     standInAsks: 0,
     rebuilds: 0,
-    topicsUsed: storage.get('explore.topicsUsed') === true,
   };
 }
 
@@ -1389,11 +1386,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const issuesFailed = issuesQuery.data === undefined && issuesQuery.isError;
   const issues = issuesQuery.data ?? (issuesFailed ? NO_ISSUES : undefined);
   const gridErrorCode = grid.isError && !isRefused ? failureCode(readApiFailure(grid.error)) : null;
-  const onTopicUsed = (): void => {
-    if (state.topicsUsed) return;
-    storage.set('explore.topicsUsed', true);
-    update({ topicsUsed: true });
-  };
   const ready = (): ExploreReadyData | null =>
     issues === undefined
       ? null
@@ -1408,7 +1400,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           viewerIssueIds,
           hearts: {
             onToggle: (issueId) => {
-              onTopicUsed();
               if (viewerId === null) {
                 askForAccount(
                   { kind: 'like_issue', issueId },
@@ -1418,7 +1409,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               }
               setIssueLiked(viewerId, issueId, !viewerIssueIds.includes(issueId));
             },
-            showsHint: !state.topicsUsed,
             failedIssueIds:
               me === null
                 ? []
@@ -1478,7 +1468,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             update({ mode: next });
           },
           onSelectIssue: (issueId) => {
-            if (issueId !== null) onTopicUsed();
             // The chosen issue pressed again goes.
             update((current) => ({
               selectedIssueId: current.selectedIssueId === issueId ? null : issueId,

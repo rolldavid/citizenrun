@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
-import { NudgeSlot } from '@/features/nudges';
 import { ChatsCardRow, ChatsSealLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
@@ -51,9 +50,7 @@ const HEAD: ViewStyle = { paddingTop: space.x3 };
 const HEAD_UNDER_TABS: ViewStyle = { paddingTop: space.x2 - TABS_OVERHANG };
 const UNDER_BANNER: ViewStyle = { paddingBottom: space.x3 };
 const REQUESTS_ROW: ViewStyle = { paddingBottom: space.x2 };
-// The nudge is a row card over the first chat, the row gap between them. The gap stands only
-// between what is drawn, so the stack keeps no height while there is no nudge.
-const OVER_ROWS: ViewStyle = { gap: space.x2 };
+const OVER_ROWS: ViewStyle = { paddingBottom: space.x2 };
 const STALE: ViewStyle = { paddingTop: space.x2 };
 // A line and a way on, not the headline of an empty list.
 const ON_THE_WAY: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
@@ -88,21 +85,13 @@ const Request = memo(function Request({
 function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Element {
   const { t } = useInboxT();
   const { filter } = data.chats;
-  const words = {
-    all: [t('messages:inbox.emptyAll'), t('messages:inbox.emptyAllBody')],
-    dm: [t('messages:inbox.emptyDm'), t('messages:inbox.emptyDmBody')],
-    group: [t('messages:inbox.emptyGroup'), t('messages:inbox.emptyGroupBody')],
-    discussion: [t('messages:inbox.emptyDiscussion'), t('messages:inbox.emptyDiscussionBody')],
-  } as const;
-  const soon = {
-    all: t('messages:inbox.emptyDmBody'),
-    dm: t('messages:inbox.emptyDmBody'),
-    group: t('messages:inbox.soonGroup'),
-    discussion: t('messages:inbox.soonDiscussion'),
+  const titles = {
+    all: t('messages:inbox.emptyAll'),
+    dm: t('messages:inbox.emptyDm'),
+    group: t('messages:inbox.emptyGroup'),
+    discussion: t('messages:inbox.emptyDiscussion'),
   } as const;
   const isOpen = data.rooms === 'open';
-  const [title, openBody] = words[filter];
-  const body = isOpen ? openBody : soon[filter];
   // Beside the list, the pane that waits for a conversation holds New chat.
   const startNewChat = useContext(NewChatContext);
   // No claim that there are none, while they are on their way.
@@ -131,7 +120,7 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   }
   return (
     <>
-      <EmptyState art="none" title={title} body={body} />
+      <EmptyState art="none" title={titles[filter]} />
       <EmptyButtons>
         {startsHere ? (
           <Button
@@ -215,19 +204,18 @@ function Loaded({
           <View style={[cell, REQUESTS_ROW]}>
             <ListRow
               title={t('messages:requests')}
-              subtitle={t('messages:inbox.requests')}
               trailing={waiting > 0 ? { kind: 'count', value: waiting } : { kind: 'chevron' }}
               href={data.requestsHref}
               testID="messages.requests-row"
             />
           </View>
-          {data.rooms === 'open' || chats.filter !== 'all' ? null : (
+          {data.rooms === 'paused' && chats.filter === 'all' ? (
             <View style={[cell, UNDER_BANNER]}>
-              <Text role="caption" tone="secondary" testID="messages.rooms-soon">
-                {data.rooms === 'soon' ? t('messages:inbox.soon') : t('messages:inbox.joinsPaused')}
+              <Text role="caption" tone="secondary" testID="messages.rooms-paused">
+                {t('messages:inbox.joinsPaused')}
               </Text>
             </View>
-          )}
+          ) : null}
           {data.added === null ? null : (
             <View style={[cell, UNDER_BANNER]}>
               <Notice
@@ -249,18 +237,11 @@ function Loaded({
               </Text>
             </View>
           )}
-          {chats.filter === 'all' ? (
+          {chats.filter !== 'all' || data.seal?.card == null ? null : (
             <View style={[cell, OVER_ROWS]}>
-              {/* One line at a time: what private chats say comes before any other. */}
-              {data.seal?.card == null ? (
-                <NudgeSlot slot="messages_inbox" eligible={true} />
-              ) : (
-                <ChatsCardRow card={data.seal.card} />
-              )}
-              {/* Stands for the first row: it takes no room, and the gap falls between the nudge and it. */}
-              <View />
+              <ChatsCardRow card={data.seal.card} />
             </View>
-          ) : null}
+          )}
         </>
       ) : null}
       {invitations === null ? null : (

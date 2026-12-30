@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
+import { shareMenuCode } from '@/test/share-menu';
 import { openSharing } from '@/test/shares';
 
 import * as fixtures from '../view-models/measure.fixtures';
@@ -81,6 +82,11 @@ function stylesOf(roles: readonly Parameters<typeof Text>[0]['role'][]): string[
   renderWithProviders(<Sample />);
   return roles.map((role) => styleOf(screen.getByTestId(`sample.${role}`)));
 }
+
+// The rows of the share menu arrive on demand: loaded first, every case has them with the press.
+beforeAll(async () => {
+  await shareMenuCode.load();
+});
 
 beforeEach(() => {
   setViewport(...COMPACT);

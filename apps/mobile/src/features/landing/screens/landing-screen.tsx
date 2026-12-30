@@ -335,13 +335,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                   <LandingStep id={id} open={open} />
                 </View>
                 {scene === null ? null : (
-                  <scene.StillPicture
-                    step={id}
-                    open={open}
-                    width={pictureWidth}
-                    grown={grown}
-                    isFirst={index === 0}
-                  />
+                  <scene.StillPicture step={id} open={open} width={pictureWidth} grown={grown} />
                 )}
               </View>
             ))}

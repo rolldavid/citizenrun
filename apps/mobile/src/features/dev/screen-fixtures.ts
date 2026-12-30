@@ -714,7 +714,6 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // The get-the-app pieces, each alone: the inline nudges, the announcement bar, the right-rail card
-  // and the public footer.
+  // The get-the-app pieces, each alone: the inline nudge, the announcement bar and the public footer.
   nudges: defineScreen(NudgesSpecimenScreenView, nudgesFixtures, { mode: 'app', active: null }),
 };

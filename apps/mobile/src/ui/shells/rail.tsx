@@ -81,7 +81,7 @@ const SCROLLED_LABELED: ViewStyle = { ...SCROLLED, paddingHorizontal: space.x3 }
 /** What a foot takes at 100% text: a person's two rows, or a visitor's card. */
 const FOOT_ROOM = {
   account: size.railItem + size.listRowMin,
-  visitor: size.listRowMin * 3,
+  visitor: size.button * 2 + space.x2 + space.rowPadding * 2,
 } as const;
 /** The rail's own room over and under the rows and the foot, with the mark. */
 const CHROME_ROOM = space.x6 * 2 + size.chipSmall + space.x4 * 2 + space.x1;
@@ -300,7 +300,6 @@ function VisitorFoot({
         { backgroundColor: theme.color.surface },
       ]}
     >
-      <Text role="label">{t('ui.visitor.prompt')}</Text>
       <Button
         variant="primary"
         fullWidth={true}

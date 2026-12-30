@@ -5257,6 +5257,74 @@ statewide:
       county_union: ma-county-suffolk
     wikidata_position: null
     roster_url: null
+  - key: berkshire-register-of-deeds-northern
+    office_type: county-row-other
+    applies_to: null
+    title: Register of Deeds, Berkshire Northern District
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+        quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+        citation: M.G.L. c. 36, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section157
+      quote: At the biennial state election in nineteen hundred and twenty-two, and in every sixth year thereafter, a register of deeds shall be chosen by the voters of each district for the registry of deeds, and of each county not divided into districts.
+      citation: M.G.L. c. 54, § 157
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 2024
+    term_years:
+      value: 6
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+      quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+      citation: M.G.L. c. 36, § 2
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: wed
+        year_offset: 1
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+      quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+      citation: M.G.L. c. 36, § 2
+    schedule: ma_county_state
+    track_set: ma_county_party
+    partisan:
+      value: true
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48
+      quote: There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline.
+      citation: M.G.L. c. 53, § 48
+    powers:
+      - power: zoning-land-use
+        relevance: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section81X
+        quote: No register of deeds shall record any plan showing a division of a tract of land into two or more lots, and ways, whether existing or proposed, providing access thereto, in a city or town in which the subdivision control law is in force unless (1) such plan bears an endorsement of the planning board of such city or town that such plan has been approved by such planning board
+        citation: M.G.L. c. 41, § 81X
+      - power: public-employee-bargaining
+        relevance: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section4
+        quote: Each register, with the approval of the superior court, may appoint an assistant register of deeds, removable at his pleasure, for whose official acts he shall be responsible
+        citation: M.G.L. c. 36, § 4
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: ma-registry-berkshire-northern
+    wikidata_position: null
+    roster_url: null
   - key: berkshire-register-of-deeds-middle
     office_type: county-row-other
     applies_to: null
@@ -5323,6 +5391,74 @@ statewide:
     job_restrictions: []
     district:
       county_union: ma-registry-berkshire-middle
+    wikidata_position: null
+    roster_url: null
+  - key: berkshire-register-of-deeds-southern
+    office_type: county-row-other
+    applies_to: null
+    title: Register of Deeds, Berkshire Southern District
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+        quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+        citation: M.G.L. c. 36, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section157
+      quote: At the biennial state election in nineteen hundred and twenty-two, and in every sixth year thereafter, a register of deeds shall be chosen by the voters of each district for the registry of deeds, and of each county not divided into districts.
+      citation: M.G.L. c. 54, § 157
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 2024
+    term_years:
+      value: 6
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+      quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+      citation: M.G.L. c. 36, § 2
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: wed
+        year_offset: 1
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section2
+      quote: In each such district and in each county not divided into districts, a register of deeds, who shall be a resident of such district or county, shall be elected, as provided in section one hundred and fifty-seven of chapter fifty-four, for the term of six years, beginning with the first Wednesday of January following his election, and until his successor is qualified.
+      citation: M.G.L. c. 36, § 2
+    schedule: ma_county_state
+    track_set: ma_county_party
+    partisan:
+      value: true
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48
+      quote: There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline.
+      citation: M.G.L. c. 53, § 48
+    powers:
+      - power: zoning-land-use
+        relevance: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section81X
+        quote: No register of deeds shall record any plan showing a division of a tract of land into two or more lots, and ways, whether existing or proposed, providing access thereto, in a city or town in which the subdivision control law is in force unless (1) such plan bears an endorsement of the planning board of such city or town that such plan has been approved by such planning board
+        citation: M.G.L. c. 41, § 81X
+      - power: public-employee-bargaining
+        relevance: 1
+        source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section4
+        quote: Each register, with the approval of the superior court, may appoint an assistant register of deeds, removable at his pleasure, for whose official acts he shall be responsible
+        citation: M.G.L. c. 36, § 4
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district:
+      county_union: ma-registry-berkshire-southern
     wikidata_position: null
     roster_url: null
   - key: bristol-register-of-deeds-southern
@@ -6889,6 +7025,23 @@ county_sets:
     source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section159
     quote: At the biennial state election in nineteen hundred and twenty-six, and in every sixth year thereafter, a sheriff shall be chosen by the voters in each county.
     citation: M.G.L. c. 54, § 159
+  - id: ma-registry-berkshire-northern
+    name: Berkshire Northern District (registry of deeds)
+    counties:
+      - '2500300555'
+      - '2500313345'
+      - '2500314010'
+      - '2500324120'
+      - '2500328180'
+      - '2500334340'
+      - '2500344385'
+      - '2500346225'
+      - '2500360225'
+      - '2500379985'
+      - '2500380685'
+    source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section1
+    quote: 'The counties of Berkshire, Bristol, Essex, Middlesex and Worcester are for the registry of deeds severally divided into the following districts:'
+    citation: M.G.L. c. 36, § 1
   - id: ma-registry-berkshire-middle
     name: Berkshire Middle District (registry of deeds)
     counties:
@@ -6904,6 +7057,21 @@ county_sets:
       - '2500367595'
       - '2500371095'
       - '2500373335'
+    source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section1
+    quote: 'The counties of Berkshire, Bristol, Essex, Middlesex and Worcester are for the registry of deeds severally divided into the following districts:'
+    citation: M.G.L. c. 36, § 1
+  - id: ma-registry-berkshire-southern
+    name: Berkshire Southern District (registry of deeds)
+    counties:
+      - '2500300975'
+      - '2500321360'
+      - '2500326815'
+      - '2500342460'
+      - '2500343300'
+      - '2500345420'
+      - '2500359665'
+      - '2500361065'
+      - '2500377990'
     source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter36/Section1
     quote: 'The counties of Berkshire, Bristol, Essex, Middlesex and Worcester are for the registry of deeds severally divided into the following districts:'
     citation: M.G.L. c. 36, § 1

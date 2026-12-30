@@ -103,6 +103,10 @@ const ColumnsSchema = z.strictObject(
   >,
 );
 
+/** Supported list formats for configured candidate-list adapters. */
+export const TABLE_FORMATS = ['html', 'csv', 'xlsx', 'pdf', 'free_list'] as const;
+export type TableFormat = (typeof TABLE_FORMATS)[number];
+
 const BaseSchema = z.strictObject({
   source: SlugSchema,
   state: StateCodeSchema,
@@ -111,11 +115,13 @@ const BaseSchema = z.strictObject({
   url: SafeUrlSchema.optional(),
   page: SafeUrlSchema.optional(),
   link_pattern: PatternSchema.optional(),
-  format: z.enum(['html', 'csv', 'xlsx']),
+  format: z.enum(TABLE_FORMATS),
+  /** True when a PDF or text list uses office-header / vote-for / candidate-name lines instead of a column header. */
+  free_list: z.boolean().default(false),
   /** The source answers ETag or Last-Modified. */
   conditional: z.boolean(),
-  header: z.array(ColumnNameSchema).min(1).max(200),
-  columns: ColumnsSchema,
+  header: z.array(ColumnNameSchema).max(200).default([]),
+  columns: ColumnsSchema.default({}),
   name_format: z.enum(['last_first', 'first_last']),
   presence_status: PresenceStatusSchema.nullable().default(null),
   status_map: z.record(z.string().min(1).max(200), CandidacyStatusFromFilingSchema).default({}),
@@ -128,6 +134,7 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
   const issue = (path: (string | number)[], message: string): void => {
     ctx.addIssue({ code: 'custom', path, message });
   };
+  const isFreeList = config.format === 'free_list' || config.free_list;
   // Where the list is.
   if ((config.url === undefined) === (config.page === undefined)) {
     issue(['url'], 'exactly one of url and page');
@@ -135,8 +142,11 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
   if ((config.page === undefined) !== (config.link_pattern === undefined)) {
     issue(['link_pattern'], 'link_pattern goes with page, and only with page');
   }
-  // The header: every heading once.
+  // The header: required for tabular lists, every heading once.
   const folded = config.header.map(foldHeading);
+  if (!isFreeList && config.header.length === 0) {
+    issue(['header'], 'at least one column heading is required for tabular formats');
+  }
   if (new Set(folded).size !== folded.length) {
     issue(['header'], 'a heading is listed twice');
   }
@@ -148,7 +158,7 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
       continue;
     }
     const heading = foldHeading(column);
-    if (!folded.includes(heading)) {
+    if (!isFreeList && !folded.includes(heading)) {
       issue(['columns', field], 'not a heading of the header');
     }
     if (CONTACT_HEADING.test(heading)) {
@@ -159,29 +169,31 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
     }
     used.set(heading, field);
   }
-  // The required fields: the office and the name (one full-name column, or the parts with the last name).
+  // The required fields for tabular lists: office and name (or parts with last_name).
   const { columns } = config;
-  if (columns.office === undefined) {
-    issue(['columns', 'office'], 'required');
-  }
-  const parts = [columns.first_name, columns.middle_name, columns.last_name, columns.suffix];
-  const hasParts = parts.some((part) => part !== undefined);
-  if (columns.name === undefined && columns.last_name === undefined) {
-    issue(['columns', 'name'], 'required: name, or last_name with the other parts');
-  }
-  if (columns.name !== undefined && hasParts) {
-    issue(['columns', 'name'], 'map the full name or its parts, not both');
-  }
-  if (columns.name === undefined && hasParts && config.name_format !== 'last_first') {
-    // Separate parts are joined as `<last>, <first> <middle> <suffix>` (PIPE-filings name parts).
-    issue(['name_format'], 'last_first when the name is given in parts');
+  if (!isFreeList) {
+    if (columns.office === undefined) {
+      issue(['columns', 'office'], 'required');
+    }
+    const parts = [columns.first_name, columns.middle_name, columns.last_name, columns.suffix];
+    const hasParts = parts.some((part) => part !== undefined);
+    if (columns.name === undefined && columns.last_name === undefined) {
+      issue(['columns', 'name'], 'required: name, or last_name with the other parts');
+    }
+    if (columns.name !== undefined && hasParts) {
+      issue(['columns', 'name'], 'map the full name or its parts, not both');
+    }
+    if (columns.name === undefined && hasParts && config.name_format !== 'last_first') {
+      // Separate parts are joined as `<last>, <first> <middle> <suffix>` (PIPE-filings name parts).
+      issue(['name_format'], 'last_first when the name is given in parts');
+    }
   }
   // The status: a mapped column with its labels, or the list's presence status.
   const labels = Object.keys(config.status_map).map(foldHeading);
   if (new Set(labels).size !== labels.length) {
     issue(['status_map'], 'a label is listed twice');
   }
-  if (columns.status === undefined) {
+  if (isFreeList || columns.status === undefined) {
     if (config.presence_status === null) {
       issue(['presence_status'], 'required when no status column is mapped');
     }
@@ -192,10 +204,13 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
     issue(['status_map'], 'required with a status column');
   }
   // The election.
-  if (config.election.from === 'column' && columns.election_date === undefined) {
+  if (isFreeList && config.election.from !== 'fixed') {
+    issue(['election'], 'fixed election is required for free-list formats');
+  }
+  if (!isFreeList && config.election.from === 'column' && columns.election_date === undefined) {
     issue(['columns', 'election_date'], 'required when the election comes from a column');
   }
-  if (config.election.from === 'fixed' && columns.election_date !== undefined) {
+  if (!isFreeList && config.election.from === 'fixed' && columns.election_date !== undefined) {
     issue(['columns', 'election_date'], 'not read when the election is fixed');
   }
   // The jurisdiction: the state's own, another unit, or none.

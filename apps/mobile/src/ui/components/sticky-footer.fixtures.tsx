@@ -45,7 +45,7 @@ export const STATES = {
   },
   // The count picked stands at the left, and the helper under it leaves on a tight layout.
   withInfo: {
-    info: { line: '5 picked, 2 starred', helper: 'You can change these later.' },
+    info: { line: '5 picked, 2 starred' },
     primary: {
       label: 'Continue',
       onPress: press,
