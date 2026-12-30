@@ -93,18 +93,15 @@ describe('withNotes', () => {
     ]);
   });
 
-  it('names the days of a gap', () => {
-    const notes = [
-      {
-        key: '1',
-        after: 'a',
-        kind: 'missed',
-        from: '2026-05-03T10:00:00Z',
-        to: '2026-06-09T10:00:00Z',
-      },
-    ] as const;
-    expect(withNotes(ROWS, notes, idOf, false, CTX)[2]).toMatchObject({
+  it('names the days of a gap, or its one day', () => {
+    const from = '2026-05-03T10:00:00Z';
+    const said = (to: string) =>
+      withNotes(ROWS, [{ key: '1', after: 'a', kind: 'missed', from, to }], idOf, false, CTX)[2];
+    expect(said('2026-06-09T10:00:00Z')).toMatchObject({
       text: 'Messages between May 3 and Jun 9 did not reach this device',
+    });
+    expect(said('2026-05-03T11:00:00Z')).toMatchObject({
+      text: 'Messages from May 3 did not reach this device',
     });
   });
 });

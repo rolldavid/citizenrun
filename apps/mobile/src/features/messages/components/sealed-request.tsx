@@ -23,14 +23,19 @@ const ANSWERS: ViewStyle = {
 // It takes what the two beside it leave, and a line of its own where that is too little.
 const ACCEPT: ViewStyle = { flexGrow: 1, flexBasis: size.target * 2 };
 
-/** The foot of a first private message from somebody unknown: Accept, Block, Report. */
+/**
+ * The foot of a first private message from somebody this device does not know, also where one follows
+ * them: Accept, Block, Report.
+ */
 export function SealedRequest({
   composer,
+  otherName,
   stale,
   onBlock,
   onReport,
 }: {
   composer: ThreadReady['composer'];
+  otherName: string;
   stale: boolean;
   onBlock: () => void;
   onReport: () => void;
@@ -54,7 +59,7 @@ export function SealedRequest({
       ]}
       testID="messages.sealed-request"
     >
-      <Text role="label">{t('messages:request.question')}</Text>
+      <Text role="label">{t('messages:request.question', { name: otherName })}</Text>
       <View style={ANSWERS}>
         <View style={ACCEPT}>
           <Button

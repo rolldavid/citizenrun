@@ -24,6 +24,7 @@ export const sealed = {
     unreachable: 'This contact cannot be reached privately at the moment.',
     old: 'The messages above are from before chats were private. They can only be read.',
     missed: 'Messages between {{from}} and {{to}} did not reach this device',
+    missedOn: 'Messages from {{day}} did not reach this device',
   },
   sending: {
     waiting: 'Waiting to send',

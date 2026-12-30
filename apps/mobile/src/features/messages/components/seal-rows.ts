@@ -29,8 +29,12 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
       return t('sealed:line.old');
     case 'restarted':
       return t('sealed:line.restarted');
-    case 'missed':
-      return t('sealed:line.missed', { from: dayText(note.from, ctx), to: dayText(note.to, ctx) });
+    case 'missed': {
+      const [from, to] = [dayText(note.from, ctx), dayText(note.to, ctx)];
+      return from === to
+        ? t('sealed:line.missedOn', { day: from })
+        : t('sealed:line.missed', { from, to });
+    }
   }
 }
 

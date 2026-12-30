@@ -149,6 +149,7 @@ export function ThreadComposer({
       return (
         <SealedRequest
           composer={composer}
+          otherName={otherName}
           stale={stale}
           onBlock={onBlock}
           onReport={seal.onReport}
