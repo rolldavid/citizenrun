@@ -43,11 +43,6 @@ function RecentRows({ rows, href }: { rows: readonly PersonVoteRow[]; href: Href
   });
   return (
     <>
-      <View style={AFTER_TITLE}>
-        <Text role="caption" tone="secondary">
-          {t('record:ui.allVotes.note')}
-        </Text>
-      </View>
       {drawn.map(({ key, row }, index) => (
         <View key={key}>
           {index === 0 ? null : <Rule variant="soft" />}
