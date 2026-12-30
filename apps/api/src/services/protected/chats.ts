@@ -263,7 +263,6 @@ export async function markFetched(
   });
 }
 
-/** Who is in a chat, for somebody in it; null when nothing moved since `known`. */
 /** Notes up to which message somebody has read a chat of two. */
 export async function markRead(
   deps: Deps,
@@ -298,6 +297,7 @@ export async function clearChat(
   });
 }
 
+/** Who is in a chat, for somebody in it; null when nothing moved since `known`. */
 export async function readChatPeople(
   deps: Deps,
   viewer: Viewer,

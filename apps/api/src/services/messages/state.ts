@@ -43,11 +43,11 @@ function effectOf(action: ConversationAction, row: ConversationRow, viewerId: st
 }
 
 /** E-MSG-08 steps 2 and 3, also used by E-MSG-11 on an incoming request (A-05). */
-export async function applyDecline(tx: Tx, row: ConversationRow): Promise<void> {
+export async function applyDecline(tx: Tx, row: ConversationRow, now: Date): Promise<void> {
   const viewerId = row.viewer.userId;
   // index: conversations_pkey
   await tx.execute(
-    sql`update conversations set status = 'declined', declined_at = now()
+    sql`update conversations set status = 'declined', declined_at = ${now.toISOString()}::timestamptz
         where id = ${row.id}::uuid and status = 'request'`,
   );
   // greatest ignores a null: a conversation with no last message leaves the marker as it is.
@@ -122,7 +122,7 @@ export async function declineConversation(
   await deps.db.transaction(async (tx) => {
     const row = await lockConversation(tx, viewerId, conversationId);
     effectOf('decline', row, viewerId);
-    await applyDecline(tx, row);
+    await applyDecline(tx, row, deps.clock.now());
   });
 }
 
@@ -198,7 +198,7 @@ export async function deleteConversation(
     const row = await lockConversation(tx, viewerId, conversationId);
     const effect = effectOf('clear', row, viewerId);
     if (effect === 'decline') {
-      await applyDecline(tx, row);
+      await applyDecline(tx, row, deps.clock.now());
       return;
     }
     // index: conversation_members_pkey

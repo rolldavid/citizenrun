@@ -127,6 +127,8 @@ describe('conversation state', () => {
     });
     await capture.flush();
     capture.clear();
+    // The hour of the application, which every rule on a decline compares it with.
+    const now = new Date('2031-05-06T07:08:09.000Z');
     await db.transaction(async (tx) => {
       const row = await loadConversationForViewer(tx, {
         viewerId: recipient.id,
@@ -136,14 +138,14 @@ describe('conversation state', () => {
       if (row === null) {
         throw new Error('The recipient cannot see the request.');
       }
-      await applyDecline(tx, row);
+      await applyDecline(tx, row, now);
     });
     await capture.flush();
     expect(await lastReadOf(id, recipient.id)).toBe(last.id);
     expect(await lastReadOf(id, requester.id)).toBeNull();
     const stored = await statusOf(id);
     expect(stored?.status).toBe('declined');
-    expect(stored?.declinedAt).toBeInstanceOf(Date);
+    expect(stored?.declinedAt).toEqual(now);
     expect(capture.events).toEqual([{ u: recipient.id, t: 'unread' }]);
 
     // With no message yet, greatest() ignores the null and the marker stays as it was.
@@ -157,7 +159,7 @@ describe('conversation state', () => {
       if (row === null) {
         throw new Error('The recipient cannot see the request.');
       }
-      await applyDecline(tx, row);
+      await applyDecline(tx, row, now);
     });
     expect(await lastReadOf(empty.id, empty.recipient.id)).toBeNull();
     expect((await statusOf(empty.id))?.status).toBe('declined');
