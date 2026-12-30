@@ -15,23 +15,18 @@ const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
  */
 const ONCE = ['rooms.spec.ts', 'made-up-money.spec.ts', 'tablet.spec.ts'];
 /** The last of all: they open private chats for the whole stack. */
-const CHATS_PRIVATE = 'private-chats.spec.ts';
+const LAST = 'private-chats.spec.ts';
 
 export default defineConfig({
   testDir: './e2e/web',
-  testIgnore: [...ONCE, CHATS_PRIVATE],
+  testIgnore: [...ONCE, LAST],
   projects: [
     { name: 'phone-light', use: { ...PHONE, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'phone-dark', use: { ...PHONE, colorScheme: 'dark', browserName: 'chromium' } },
     { name: 'desktop-light', use: { ...DESKTOP, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'desktop-dark', use: { ...DESKTOP, colorScheme: 'dark', browserName: 'chromium' } },
     { name: 'chats-open', use: { browserName: 'chromium' }, testMatch: ONCE, testIgnore: [] },
-    {
-      name: 'chats-private',
-      use: { browserName: 'chromium' },
-      testMatch: CHATS_PRIVATE,
-      testIgnore: [],
-    },
+    { name: 'chats-private', use: { browserName: 'chromium' }, testMatch: LAST, testIgnore: [] },
   ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080',
