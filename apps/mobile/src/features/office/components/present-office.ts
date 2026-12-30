@@ -587,8 +587,6 @@ export function presentElectoral(
 // ---------------------------------------------------------------------------------------------------
 // Blocks 10 and 11: who holds it, and the board
 
-type HolderItem = OfficeReadyData['officeholders'][number];
-
 export type HolderRow = {
   person: PersonRowProps;
   /** "Faces a retention vote on Nov 7, 2028."; null where the holder faces none. */
