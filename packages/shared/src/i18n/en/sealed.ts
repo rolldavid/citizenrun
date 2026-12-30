@@ -64,12 +64,11 @@ export const sealed = {
     add: 'Connect a device',
     code: 'Code for your other device',
     codeHow:
-      'On a device you already use, open Settings, Connected devices, Connect a device. Then scan this code.',
+      'On a phone or tablet you already use, open Settings, Connected devices, Connect a device. Then scan this code.',
     camera: 'Camera',
     cameraHow: 'On the new device, open Chats and choose Sync. Point the camera at its code.',
     noCamera:
       "The camera can't be used here. Open {{appName}} on a phone or tablet you already use, and scan the code there.",
-    elsewhere: 'Open {{appName}} on a phone or tablet you already use to connect this device.',
     usePasskey: 'Use your passkey',
     noOther: 'I have no other device',
     asking: '{{device}}, just now',
@@ -99,7 +98,6 @@ export const sealed = {
   },
   settings: {
     intro: 'Only the people in a private chat can read the messages and files.',
-    devices: 'Connected devices',
     thisDevice: 'This device · added {{date}}',
     usedToday: 'Used today · added {{date}}',
     lastUsed: 'Last used {{seen}} · added {{date}}',

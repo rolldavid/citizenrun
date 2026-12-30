@@ -898,6 +898,18 @@ const [FIRST_ACTIVE, SECOND_ACTIVE] = ACTIVE_MESSAGES.map(({ id }) => id);
 /** A protected chat looks as any other. */
 export const threadSealed: ThreadViewModel = ready(SEALED_DATA);
 
+/** One that waited too long to go by itself. */
+export const threadSealedNotSent: ThreadViewModel = ready({
+  ...withLocal([
+    localText('2026-11-16T16:15:00.000Z', 34, 'Is the office open on Monday?', {
+      status: 'error',
+      errorCode: null,
+      submittedAt: Date.parse('2026-11-16T16:15:00.000Z'),
+    }),
+  ]),
+  seal: sealedFixtures.sealIn(),
+});
+
 /** Its quiet lines, and every word a message of it may have. */
 export const threadSealedLines: ThreadViewModel = ready({
   ...SEALED_DATA,
@@ -967,7 +979,9 @@ export const threadSealedReportFailed: ThreadViewModel = ready({
 });
 
 /** The first message of somebody unknown. */
-export const threadSealedRequest: ThreadViewModel =
-  threadRequestIncoming.status === 'ready'
-    ? ready({ ...threadRequestIncoming.data, seal: sealedFixtures.sealIn() })
-    : threadRequestIncoming;
+export const threadSealedRequest: ThreadViewModel = ready({
+  ...data(INCOMING, SAM, INCOMING_MESSAGES.slice(0, 1), {
+    composer: { ...OPEN_COMPOSER, mode: 'request', canAttach: false, linksAllowed: false },
+  }),
+  seal: sealedFixtures.sealIn(),
+});

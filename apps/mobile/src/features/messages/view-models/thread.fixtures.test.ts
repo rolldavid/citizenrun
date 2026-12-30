@@ -52,6 +52,7 @@ const NAMES = [
   'threadHelpCandidate',
   'threadSealed',
   'threadSealedLines',
+  'threadSealedNotSent',
   'threadSealedDetails',
   'threadSealedDetailsBrowser',
   'threadSealedDetailsChanged',

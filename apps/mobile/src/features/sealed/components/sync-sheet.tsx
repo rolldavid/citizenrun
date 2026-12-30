@@ -4,13 +4,13 @@ import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
-import { QrCode } from '@/ui/components/qr-code';
+import { QR_LARGE, QrCode } from '@/ui/components/qr-code';
 import { ROW_ROOM } from '@/ui/components/row-room';
 import { Sheet } from '@/ui/components/sheet';
 import { SheetHead } from '@/ui/components/sheet-head';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import type { SyncViewModel } from '../view-models/sealed.types';
 
@@ -53,17 +53,12 @@ export function SyncSheet({ vm }: { vm: SyncViewModel }): JSX.Element {
           <>
             <View style={CODE}>
               {step.code === null ? (
-                <Skeleton shape="block" width={size.qrCode} height={size.qrCode} />
+                <Skeleton shape="block" width={QR_LARGE} height={QR_LARGE} />
               ) : (
-                <QrCode matrix={step.code} label={t('sealed:link.code')} />
+                <QrCode matrix={step.code} label={t('sealed:link.code')} large={true} />
               )}
             </View>
             <Text role="body">{t('sealed:link.codeHow')}</Text>
-            {vm.onPasskey === null ? (
-              <Text role="caption" tone="secondary" testID="sealed.elsewhere">
-                {t('sealed:link.elsewhere')}
-              </Text>
-            ) : null}
           </>
         );
       case 'connected':

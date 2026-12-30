@@ -2,11 +2,12 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { PRIVATE_CHATS_PATH } from '@/lib/private-chats-open';
 import { Button } from '@/ui/components/button';
 import { Disclosure } from '@/ui/components/disclosure';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
-import { QrCode } from '@/ui/components/qr-code';
+import { QR_LARGE, QrCode } from '@/ui/components/qr-code';
 import { ROW_ROOM } from '@/ui/components/row-room';
 import { Sheet } from '@/ui/components/sheet';
 import { SheetHead } from '@/ui/components/sheet-head';
@@ -14,7 +15,6 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
-import { PRIVATE_CHATS_PATH } from '../paths';
 import type { DetailsViewModel } from '../view-models/sealed.types';
 
 import { LockLine } from './lock-line';
@@ -128,9 +128,9 @@ function Compare({ vm, name }: { vm: DetailsViewModel; name: string }): JSX.Elem
       )}
       <View style={CODE}>
         {numbers === null ? (
-          <Skeleton shape="block" width={size.qrCode} height={size.qrCode} />
+          <Skeleton shape="block" width={QR_LARGE} height={QR_LARGE} />
         ) : (
-          <QrCode matrix={numbers.code} label={t('sealed:compare.code', { name })} />
+          <QrCode matrix={numbers.code} label={t('sealed:compare.code', { name })} large={true} />
         )}
       </View>
       {numbers === null ? null : (

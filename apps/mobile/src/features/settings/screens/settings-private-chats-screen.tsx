@@ -16,7 +16,7 @@ export function SettingsPrivateChatsScreenView({
   return (
     <SettingsFrame
       state={vm}
-      title={t('sealed:settings.devices')}
+      title={t('settings:row.devices')}
       parentHref="/settings"
       firstGroup={null}
       testID="settings.private-chats"

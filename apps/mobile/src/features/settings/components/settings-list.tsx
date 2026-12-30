@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
-import { PRIVATE_CHATS_PATH, SignOutDialog } from '@/features/sealed';
 import { replaceWith } from '@/lib/navigation';
-import { SEALED_OPEN } from '@/lib/private-chats';
+import { PRIVATE_CHATS_PATH, SEALED_OPEN } from '@/lib/private-chats-open';
 import { Dialog } from '@/ui/components/dialog';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
@@ -16,6 +15,7 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
+import { LosingQuestion } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -106,7 +106,7 @@ function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpe
           ? [
               {
                 icon: 'qr',
-                label: t('sealed:settings.devices'),
+                label: t('settings:row.devices'),
                 href: PRIVATE_CHATS_PATH,
                 testID: 'settings.row-private-chats',
               } as const,
@@ -284,7 +284,7 @@ export function SettingsList({
           </Text>
         </View>
       )}
-      {data?.loses === undefined ? null : <SignOutDialog {...data.loses} />}
+      {data?.loses === undefined ? null : <LosingQuestion {...data.loses} />}
       <Dialog
         open={question}
         onClose={close}

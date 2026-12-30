@@ -136,18 +136,15 @@ describe('DetailsSheet', () => {
 });
 
 describe('linking', () => {
-  it('offers the passkey where there is one, and else says where the scan can happen', async () => {
+  it('offers the passkey where there is one, and says where the code is scanned', async () => {
     const onPasskey = vi.fn();
     await draw(<SyncSheet vm={{ ...fixtures.sync.codePasskey, onPasskey }} />);
-    expect(screen.queryByTestId('sealed.elsewhere')).toBeNull();
     press('sealed.passkey');
     expect(onPasskey).toHaveBeenCalledTimes(1);
     cleanup();
     await draw(<SyncSheet vm={fixtures.sync.code} />);
     expect(screen.queryByTestId('sealed.passkey')).toBeNull();
-    expect(screen.getByTestId('sealed.elsewhere').textContent).toMatch(
-      /^Open .+ on a phone or tablet you already use to connect this device\.$/,
-    );
+    expect(text()).toMatch(/On a phone or tablet you already use, open Settings/);
   });
 
   it('asks the device in use before it unlocks', async () => {

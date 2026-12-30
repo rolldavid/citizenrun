@@ -8,7 +8,6 @@ export const SETTINGS_NAMESPACES = [
   'auth',
   'onboarding',
   'profile',
-  'sealed',
 ] as const;
 
 /** The translate function of a component that reads those catalogs. */

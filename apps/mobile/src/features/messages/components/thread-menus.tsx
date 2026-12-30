@@ -56,7 +56,8 @@ export function ConversationMenu({
   if (conversation !== null) {
     const report: Item = {
       id: 'report',
-      label: t('messages:menu.report'),
+      // A private chat is reported by its person, never by what is in it.
+      label: seal === null ? t('messages:menu.report') : t('sealed:report.report'),
       icon: 'report',
       onSelect: () => {
         if (seal === null) vm.report.onOpen({ type: 'conversation', id: conversation.id });

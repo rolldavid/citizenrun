@@ -17,7 +17,7 @@ import type {
 // Every state of private chats, with invented people, numbers and codes. `sealIn` and `sealOver` go
 // into the fixtures of the chats; the rest is the settings page's own.
 
-const CODE = encodeQr('https://example.test/a-code-that-links-nothing-at-all');
+const CODE = encodeQr(`example:${'a-code-that-links-nothing-'.repeat(5)}`);
 const GROUPS = '31416 27183 16180 14142 17320 22360 26457 30000 33166 36055 41231 43588'.split(' ');
 
 const DETAILS: DetailsViewModel = {

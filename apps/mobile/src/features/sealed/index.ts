@@ -4,7 +4,6 @@ export { ExportBlock } from './components/export-block';
 export { DetailsLayer, DevicesPart, loadSealedParts } from './components/layers';
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';
-export { PRIVATE_CHATS_PATH } from './paths';
 export { asksBeforeSaving, shownFileName } from './files';
 export type {
   ChatNote,

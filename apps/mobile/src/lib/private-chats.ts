@@ -15,9 +15,6 @@ export const SEALED = {
   scanAgainMs: 3_000,
 } as const;
 
-/** Closed: no screen says anything of private chats and nothing here is reached. */
-export const SEALED_OPEN: boolean = false;
-
 /** A day as these screens write it: with its year only where that is not this one. */
 export function dayText(
   iso: string,
