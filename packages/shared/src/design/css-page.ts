@@ -9,6 +9,7 @@ import {
   kebabCase,
   LINK_UNDERLINE_OFFSET,
   px,
+  WRAPS_AS_THE_APP,
 } from './css-values.ts';
 import { breakpoints, color, gutter, radius, rule, size, space } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
@@ -77,7 +78,7 @@ export function pageHeroRules(): string[] {
     `:root{${colors('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${colors('dark')}}}`,
     // The bar of actions stands on the window's lower edge, so the page is as high as the app's own box.
-    `#os-hero{box-sizing:border-box;margin:0;height:100%;overflow:hidden;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};--bar:0px;--side:${px(gutter.narrow)};--w:100vw}`,
+    `#os-hero{box-sizing:border-box;margin:0;height:100%;overflow:hidden;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--bar:0px;--side:${px(gutter.narrow)};--w:100vw}`,
     `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(.os-page a){color:inherit;text-decoration:none}',
