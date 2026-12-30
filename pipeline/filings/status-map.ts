@@ -75,9 +75,9 @@ function partiesFile(): PartiesFile {
 }
 
 /** normaliseParty of PIPE-data-parties; null for an empty or absent label. */
-export function filingParty(label: string | null): string | null {
+export function filingParty(label: string | null, state?: string): string | null {
   if (label === null || label.trim() === '') {
     return null;
   }
-  return normaliseParty(label, partiesFile());
+  return normaliseParty(label, partiesFile(), state);
 }

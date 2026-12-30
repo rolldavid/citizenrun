@@ -4,7 +4,7 @@
 aliases:
   democratic: [d, dem, democrat, democratic, voteview 100, florida democratic party]
   republican: [r, rep, gop, republican, voteview 200, republican party of florida]
-  libertarian: [lib, lbt, libertarian, libertarian party of florida]
+  libertarian: [lib, lbt, lp, libertarian, libertarian party of florida]
   green: [gre, grn, green]
   independent:
     [
@@ -22,6 +22,7 @@ aliases:
       nonaffiliated,
       ip,
       nop,
+      uaf,
       un,
       voteview 328,
     ]
@@ -70,7 +71,7 @@ aliases:
   mountain: [mtp]
   national_democratic: [ndp]
   natural_law: [nlp]
-  new_alliance: [na]
+  new_alliance: [new alliance]
   new_jersey_conservative: [njc]
   one_earth: [oe]
   pacific_green: [pg]
@@ -81,7 +82,7 @@ aliases:
   people_s: [ppy]
   personal_choice: [pch]
   popular_democratic: [ppd]
-  progressive: [pro]
+  progressive: [pro, prog, progressive]
   prohibition: [nap]
   puerto_rican_independence: [pri]
   raza_unida: [rup]
@@ -93,7 +94,7 @@ aliases:
   socialist: [sus]
   socialist_party_u_s_a: [soc]
   socialist_workers: [swp]
-  taxpayers: [tx]
+  taxpayers: [taxpayers]
   taxpayers_without_representation: [twr]
   theo_democratic: [thd]
   u_s_labor: [lab]
@@ -103,7 +104,22 @@ aliases:
   united: [uni]
   veterans: [vet]
   we_the_people: [wtp]
-  working_families: [wor, wfp, working families]
+  working_families: [wor, wf, wfp, working families]
+state_aliases:
+  AK:
+    alaskan_independence: [ai, aki]
+  CA:
+    american_independent: [ai, aip]
+    peace_and_freedom: [pf, paf, pfp]
+  CO:
+    independent: [uaf]
+  ND:
+    democratic_nonpartisan_league: [npl, dnl]
+  NY:
+    conservative: [c, con, crv]
+    working_families: [wf, wor, wfp]
+  VT:
+    progressive: [p, prog, pro]
 nonpartisan:
   [
     nonpartisan,
@@ -125,6 +141,16 @@ nonpartisan:
     petitioning,
     petitioning candidate,
     jud,
+    na,
+    inc,
+    incumbent,
+    vacant,
+    not listed,
+    nopty,
+    no party designated,
+    not applicable,
+    none listed,
+    tx,
   ]
 # Every party key the FEC's party code table names, with the name as the table prints it
 # (independent is a kind of label, never a party name).
