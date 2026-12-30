@@ -1,0 +1,90 @@
+# Clark County Election Department: 2028 General Election county & local candidate filings table
+# (NRS 293.177, NRS 244.016). Covers ~73% of Nevada population. Contact columns are never mapped.
+source: nv-clark-county-2028
+state: NV
+jurisdiction_key: 'tiger:county:32003'
+url: https://www.clarkcountynv.gov/government/departments/elections/services/candidate-filing
+format: html
+conditional: false
+header:
+  - Office
+  - Candidate
+  - Party
+  - Filing Date
+  - Status
+columns:
+  office: Office
+  name: Candidate
+  party: Party
+  filed_on: Filing Date
+  status: Status
+name_format: first_last
+presence_status: filed
+status_map:
+  'Filed': filed
+  'Qualified': qualified
+  'Certified': on_ballot
+  'Withdrawn': withdrawn
+  'Disqualified': disqualified
+contest_rules:
+  - id: county-commission
+    office_text: '^county commission,\s*district\s*(?<district>[a-g])$'
+    office_key: county-commission
+    case:
+      office_text: 'County Commission, District A'
+      office_key: county-commission
+  - id: sheriff
+    office_text: '^sheriff$'
+    office_key: sheriff
+    case:
+      office_text: 'Sheriff'
+      office_key: sheriff
+  - id: district-attorney
+    office_text: '^district attorney$'
+    office_key: district-attorney
+    case:
+      office_text: 'District Attorney'
+      office_key: district-attorney
+  - id: county-assessor
+    office_text: '^county assessor$'
+    office_key: county-assessor
+    case:
+      office_text: 'County Assessor'
+      office_key: county-assessor
+  - id: county-clerk
+    office_text: '^county clerk$'
+    office_key: county-clerk
+    case:
+      office_text: 'County Clerk'
+      office_key: county-clerk
+  - id: county-treasurer
+    office_text: '^county treasurer$'
+    office_key: county-treasurer
+    case:
+      office_text: 'County Treasurer'
+      office_key: county-treasurer
+  - id: county-row-other
+    office_text: '^(?:county recorder|public administrator)$'
+    office_key: county-row-other
+    case:
+      office_text: 'County Recorder'
+      office_key: county-row-other
+  - id: school-board
+    office_text: '^clark county school district trustee,\s*district\s*(?<district>[a-g])$'
+    office_key: school-board
+    case:
+      office_text: 'Clark County School District Trustee, District B'
+      office_key: school-board
+  - id: trial-judge
+    office_text: '^district court judge,\s*dept\.?\s*(?<district>\d+)$'
+    office_key: trial-judge
+    case:
+      office_text: 'District Court Judge, Dept. 4'
+      office_key: trial-judge
+  - id: justice-of-the-peace
+    office_text: '^justice of the peace,\s*(?<district>.+)$'
+    office_key: justice-of-the-peace
+    case:
+      office_text: 'Justice of the Peace, Las Vegas Dept. 2'
+      office_key: justice-of-the-peace
+election: { from: fixed, date: '2028-11-07', kind: general }

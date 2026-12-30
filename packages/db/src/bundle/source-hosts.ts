@@ -1452,6 +1452,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'manisteecountymi.gov',
   'manitowoccountywi.gov',
   'maplelakemessenger.com',
+  'maplight.atlassian.net',
   'maps.brla.gov',
   'maps.casperwy.gov',
   'maps.clarkcountynv.gov',

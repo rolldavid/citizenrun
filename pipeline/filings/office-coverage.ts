@@ -48,9 +48,28 @@ import type { AdapterClass, FilingAdapter } from './types.ts';
 /** Built-in campaign-finance registration adapter IDs (early candidacy signals, not ballot lists). */
 export const DEFAULT_FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ak-apoc-registrations',
+  'al-fcpa-finance',
+  'az-sos-cf',
+  'ca-calaccess',
   'co-tracer-candidates',
+  'ga-ethics-cf',
+  'hi-csc-finance',
+  'id-sos-cf',
+  'il-sbe-finance',
+  'ma-ocpf',
+  'ma-ocpf-finance',
+  'md-sbe-cf',
+  'me-ethics-cf',
+  'me-ethics-finance',
+  'ny-boe-finance',
+  'nyc-cfb-candidates',
+  'ri-cf-finance',
   'tx-finance',
+  'tx-tec',
+  'vt-sos-cf',
   'wa-finance',
+  'wa-pdc',
+  'wv-sos-cf',
 ]);
 
 /** Shadow-mode output file names for contest coverage, discovery work, and review queues. */
@@ -226,9 +245,9 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
   Object.freeze({
     AL: {
       state: 'AL',
-      adapter_ids: [],
+      adapter_ids: ['al-fcpa-finance'],
       signal: 'campaign committee registration',
-      lead_url: null,
+      lead_url: 'https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx',
     },
     AK: {
       state: 'AK',
@@ -292,7 +311,7 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     HI: {
       state: 'HI',
-      adapter_ids: [],
+      adapter_ids: ['hi-csc-finance'],
       signal: 'organizational report and statement of intent',
       lead_url: 'https://hicscdata.hawaii.gov/resource/hc7x-8745.json',
     },
@@ -340,9 +359,9 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     MA: {
       state: 'MA',
-      adapter_ids: [],
+      adapter_ids: ['ma-ocpf-finance'],
       signal: 'organization with the finance office',
-      lead_url: null,
+      lead_url: 'https://www.ocpf.us/Home/Index',
     },
     MD: {
       state: 'MD',
@@ -352,7 +371,7 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     ME: {
       state: 'ME',
-      adapter_ids: [],
+      adapter_ids: ['me-ethics-finance'],
       signal: 'candidate registration',
       lead_url: 'https://mainecampaignfinance.com/',
     },
@@ -424,14 +443,15 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     NV: {
       state: 'NV',
-      adapter_ids: [],
-      signal: 'committee registration',
-      lead_url: null,
+      adapter_ids: ['nv-clark-county-2028', 'nv-washoe-county-2028'],
+      signal: 'county candidate filing tables (Clark and Washoe counties)',
+      lead_url:
+        'https://www.clarkcountynv.gov/government/departments/elections/services/candidate-filing',
     },
     NY: {
       state: 'NY',
-      adapter_ids: [],
-      signal: 'active filer list',
+      adapter_ids: ['ny-boe-finance', 'nyc-cfb-candidates'],
+      signal: 'active filer list and NYC CFB candidate registrations',
       lead_url: 'https://data.ny.gov/resource/epr8-9fny.json',
     },
     OH: {
@@ -460,9 +480,9 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     RI: {
       state: 'RI',
-      adapter_ids: [],
+      adapter_ids: ['ri-cf-finance'],
       signal: 'notice of organization',
-      lead_url: null,
+      lead_url: 'https://ricampaignfinance.com/RIPublic/Filings.aspx',
     },
     SC: {
       state: 'SC',

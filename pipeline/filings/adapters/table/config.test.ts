@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DataFileError, parseYaml } from '../../../lib/yaml.ts';
+import { parseTable } from './parse.ts';
 import {
   TableAdapterConfigSchema,
   checkTableAdapterConfig,
@@ -231,6 +232,79 @@ describe('loadTableAdapterConfigs', () => {
       expect(config.status_map['Unopposed']).toBe('qualified');
       expect(config.status_map['Elected']).toBe('qualified');
       expect(config.status_map['Now files with State of Florida']).toBe('withdrawn');
+    }
+  });
+
+  it('loads the Nevada Clark and Washoe County 2028 table adapters and parses HTML candidate rows', async () => {
+    const configs = await loadTableAdapterConfigs();
+    const nv = configs.filter((c) => c.state === 'NV');
+    expect(nv.map((c) => c.source)).toEqual(['nv-clark-county-2028', 'nv-washoe-county-2028']);
+    for (const config of nv) {
+      expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
+      expect(config.election).toEqual({ from: 'fixed', date: '2028-11-07', kind: 'general' });
+      expect(config.jurisdiction_key).toMatch(/^tiger:county:320(?:03|31)$/u);
+    }
+
+    const clark = nv.find((c) => c.source === 'nv-clark-county-2028');
+    expect(clark).toBeDefined();
+    if (clark !== undefined) {
+      const html = `
+        <table>
+          <thead><tr><th>Office</th><th>Candidate</th><th>Party</th><th>Filing Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>County Commission, District A</td><td>Alex Rivera</td><td>Democratic</td><td>2028-03-06</td><td>Filed</td></tr>
+            <tr><td>Sheriff</td><td>Jordan Chen</td><td>Nonpartisan</td><td>2028-03-08</td><td>Qualified</td></tr>
+          </tbody>
+        </table>
+      `;
+      const parsed = parseTable(clark, new TextEncoder().encode(html), {
+        state: 'NV',
+        today: '2028-03-10',
+        checkedAt: '2028-03-10T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      });
+      expect(parsed.errors).toBe(0);
+      expect(parsed.rows).toHaveLength(2);
+      expect(parsed.rows.map((r) => [r.row.name, r.row.status, r.row.election_date])).toEqual([
+        ['Alex Rivera', 'filed', '2028-11-07'],
+        ['Jordan Chen', 'qualified', '2028-11-07'],
+      ]);
+    }
+
+    const washoe = nv.find((c) => c.source === 'nv-washoe-county-2028');
+    expect(washoe).toBeDefined();
+    if (washoe !== undefined) {
+      const html = `
+        <table>
+          <thead><tr><th>Office</th><th>Candidate</th><th>Party</th><th>Date Filed</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>County Commission, District 1</td><td>Morgan Patel</td><td>Republican</td><td>2028-03-07</td><td>Certified</td></tr>
+            <tr><td>Washoe County School District Trustee, District A</td><td>Taylor Brooks</td><td>Nonpartisan</td><td>2028-03-09</td><td>Withdrawn</td></tr>
+          </tbody>
+        </table>
+      `;
+      const parsed = parseTable(washoe, new TextEncoder().encode(html), {
+        state: 'NV',
+        today: '2028-03-10',
+        checkedAt: '2028-03-10T12:00:00.000Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      });
+      expect(parsed.errors).toBe(0);
+      expect(parsed.rows).toHaveLength(2);
+      expect(parsed.rows.map((r) => [r.row.name, r.row.status, r.row.election_date])).toEqual([
+        ['Morgan Patel', 'on_ballot', '2028-11-07'],
+        ['Taylor Brooks', 'withdrawn', '2028-11-07'],
+      ]);
     }
   });
 

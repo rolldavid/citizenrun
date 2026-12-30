@@ -11,25 +11,29 @@
 import { parse } from 'csv-parse/sync';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import type { FinanceAdapter, FinanceEdition } from '../finance.ts';
 import {
   byteOrder,
+  ensureSummaryEdition,
   formatCandidateName,
   isTransferText,
   normaliseDistrictToken,
   oneSpace,
   parseIsoDate,
   parseMoneyCents,
+  readStoredSummaryBalances,
   resolveSummaryOffice,
   streamRequestBuffer,
   validElectionCycleYear,
   withholdNegative,
 } from './common.ts';
-import type { FinanceSummaryCounts, FinanceSummaryRow } from './types.ts';
+import type { FinanceSummaryCounts, FinanceSummaryRow, StoredSummaryPayload } from './types.ts';
 import { emptySummaryCounts } from './types.ts';
 import { sortSummaryRows } from './vendor-portal.ts';
 
 export const SOURCE_IDS = ['me-ethics-cf'] as const;
 export const ME_SUMMARY_SOURCE_ID = 'me-ethics-cf';
+export const ME_SUMMARY_DATASET = 'me-ethics-cf-summary';
 export const ME_ATTACHMENTS_URL =
   'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version';
 export const ME_BASE_URL = 'https://maplight.atlassian.net/wiki';
@@ -314,3 +318,42 @@ export async function fetchMeSummaries(ctx: RunContext): Promise<FinanceSummaryR
   }
   return null;
 }
+
+async function fetchMeSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+  const summaries = await fetchMeSummaries(ctx);
+  if (summaries === null) {
+    return null;
+  }
+  // Maine's cash column is publisher-computed without a report date, so balances stays empty.
+  return {
+    sourceId: ME_SUMMARY_SOURCE_ID,
+    state: 'ME',
+    fetchedOn: ctx.today,
+    balances: [],
+    summaries,
+  };
+}
+
+export function ensureMeFinanceEdition(ctx: RunContext): Promise<FinanceEdition | null> {
+  return ensureSummaryEdition({
+    ctx,
+    dataset: ME_SUMMARY_DATASET,
+    sourceUrl: ME_ATTACHMENTS_URL,
+    freshDays: 1,
+    fetchPayload: () => fetchMeSummaryPayload(ctx),
+  });
+}
+
+export function createMeEthicsFinance(): FinanceAdapter {
+  return {
+    id: ME_SUMMARY_SOURCE_ID,
+    state: 'ME',
+    async *balances(ctx) {
+      const edition = await ensureMeFinanceEdition(ctx);
+      yield* readStoredSummaryBalances(ctx, edition);
+    },
+    async *registrations() {},
+  };
+}
+
+export const meEthicsFinance: FinanceAdapter = createMeEthicsFinance();

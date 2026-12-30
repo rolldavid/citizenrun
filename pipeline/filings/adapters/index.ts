@@ -7,6 +7,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
 import { akApocRegistrations } from './ak-apoc-registrations/adapter.ts';
 import { akElections } from './ak-elections/adapter.ts';
+import { alFcpaFinance } from './al-fcpa-finance/adapter.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coDenverCandidates } from './co-denver/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
@@ -23,6 +24,7 @@ import {
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
+import { hiCscFinance } from './hi-csc-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
@@ -30,8 +32,10 @@ import { kySos } from './ky-sos/adapter.ts';
 import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
 import { laParish } from './la-parish/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
+import { maOcpfFinance } from './ma-ocpf-finance/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
+import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
@@ -40,8 +44,11 @@ import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
 import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
+import { nyBoeFinance } from './ny-boe-finance/adapter.ts';
+import { nycCfbCandidates } from './nyc-cfb-candidates/adapter.ts';
 import { okFilings } from './ok-filings/adapter.ts';
 import { okSbe } from './ok-sbe/adapter.ts';
+import { riCfFinance } from './ri-cf-finance/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
 import type { TableAdapterConfig } from './table/config.ts';
@@ -70,6 +77,7 @@ function notices(state: ClassCState): FilingAdapter {
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   akApocRegistrations,
   akElections,
+  alFcpaFinance,
   notices('AZ'),
   notices('CA'),
   caSos,
@@ -86,6 +94,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   flElections,
   notices('FL'),
   notices('GA'),
+  hiCscFinance,
   idSos,
   notices('IL'),
   ilSbeFinance,
@@ -94,8 +103,10 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   kySosStatewide,
   laParish,
   laSos,
+  maOcpfFinance,
   mdSbeLocal,
   mdSbeStatewide,
+  meEthicsFinance,
   notices('MI'),
   moSos,
   notices('MS'),
@@ -107,9 +118,12 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('NJ'),
   njSos,
   nmSos,
+  nyBoeFinance,
+  nycCfbCandidates,
   notices('OH'),
   okSbe,
   notices('PA'),
+  riCfFinance,
   scEc,
   tnSos,
   txFinance,
@@ -129,8 +143,15 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
 export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ak-apoc-registrations',
+  'al-fcpa-finance',
   'co-tracer-candidates',
+  'hi-csc-finance',
   'il-sbe-finance',
+  'ma-ocpf-finance',
+  'me-ethics-finance',
+  'ny-boe-finance',
+  'nyc-cfb-candidates',
+  'ri-cf-finance',
   'tx-finance',
   'wa-finance',
 ]);

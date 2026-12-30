@@ -38,6 +38,7 @@ import { FILING_ADAPTERS } from './adapters/index.ts';
 import { fecRunChecks } from './adapters/fec/adapter.ts';
 import { f2RunCheck } from './adapters/fec-f2/adapter.ts';
 import { loadNationalParseContext, loadParseContext } from './context.ts';
+import { applyMonotonicFilingLifecycle } from './candidate-enrichment.ts';
 import { mergeFacts } from './cross-check.ts';
 import { filingKey } from './filing-key.ts';
 import { recordFirstSeen } from './first-seen.ts';
@@ -1027,7 +1028,23 @@ async function runSource(
     });
   }
 
-  const built = buildFilingRows(adapter, result);
+  const builtRaw = buildFilingRows(adapter, result);
+  const priorStored =
+    !national && original === null && recorded !== null
+      ? await readSourceRows(ctx.bucket, state, source)
+      : null;
+  const monotonic =
+    priorStored !== null
+      ? applyMonotonicFilingLifecycle(priorStored.rows, builtRaw.rows)
+      : { rows: builtRaw.rows, downgradesPrevented: 0 };
+  if (monotonic.downgradesPrevented > 0) {
+    ctx.log.info('filings.lifecycle_monotonic_preserved', {
+      state,
+      source,
+      downgradesPrevented: monotonic.downgradesPrevented,
+    });
+  }
+  const built = { ...builtRaw, rows: monotonic.rows };
   const rows = built.rows.length;
   const errors = result.errors + built.dropped;
   const detail = `rows ${String(rows)}, errors ${String(errors)}`;

@@ -1,0 +1,158 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import type { FetchRequest, Fetcher } from '../../../lib/fetch/types.ts';
+import { ME_ATTACHMENTS_URL } from '../../../sources/finance/me-summary.ts';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import { fixtureContext } from '../../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { FilingFetchError, FilingFormatError } from '../../types.ts';
+import type { ParseContext } from '../../types.ts';
+import {
+  ME_ETHICS_FINANCE_SOURCE_ID,
+  createMeEthicsFinance,
+  extractMeEthicsCandidatesFromCsv,
+  parseMeEthicsFinance,
+} from './adapter.ts';
+
+function buildParseContext(): ParseContext {
+  return {
+    state: 'ME',
+    today: '2026-12-30',
+    checkedAt: '2026-12-30T12:00:00.000Z',
+    jurisdictions: [
+      { key: 'state:ME', name: 'Maine', kind: 'state', parentKey: null },
+      {
+        key: 'tiger:county:23005',
+        name: 'Cumberland County',
+        kind: 'county',
+        parentKey: 'state:ME',
+      },
+    ],
+    districts: [],
+    offices: [
+      {
+        slug: 'me-governor',
+        title: 'Governor of Maine',
+        officeTypeId: 'governor',
+        jurisdictionKey: 'state:ME',
+        districtKey: 'state:ME',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'me-state-senate-district-27',
+        title: 'Maine State Senate District 27',
+        officeTypeId: 'state-senate',
+        jurisdictionKey: 'state:ME',
+        districtKey: 'tiger:sldu:23027',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'me-cumberland-county-sheriff',
+        title: 'Cumberland County Sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKey: 'tiger:county:23005',
+        districtKey: 'tiger:county:23005',
+        seats: 1,
+        placeholder: false,
+      },
+    ],
+    elections: [],
+    tracks: [],
+    officeholders: [],
+  };
+}
+
+function fakeMapFetcher(pages: Readonly<Record<string, string>>): Fetcher {
+  const stream: Fetcher['stream'] = async (req: FetchRequest, consume) => {
+    const payload = pages[req.url];
+    if (payload === undefined) return { kind: 'error', status: 404, reason: 'http_status' };
+    const body = Readable.from([Buffer.from(payload, 'utf8')]);
+    const outcome = await consume(body, {
+      status: 200,
+      contentType: 'text/plain',
+      etag: null,
+      lastModified: null,
+      contentRange: null,
+      contentLength: null,
+    });
+    return {
+      kind: 'streamed',
+      status: 200,
+      finalUrl: req.url,
+      bytes: Buffer.byteLength(payload, 'utf8'),
+      aborted: outcome === 'abort',
+    };
+  };
+  return { stream } as unknown as Fetcher;
+}
+
+describe('me-ethics-finance adapter', () => {
+  it('streams Maine Ethics attachments in memory, strips contact columns, and emits committee_registered', async () => {
+    const csvUrl =
+      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Filers.csv';
+    const listJson = JSON.stringify({
+      results: [
+        {
+          id: 'att-1',
+          title: '2028 All Filers.csv',
+          extensions: { fileSize: 512 },
+          _links: { download: '/download/attachments/2763390977/All_Filers.csv' },
+          version: { when: '2026-12-28T12:00:00.000Z' },
+        },
+      ],
+    });
+    const csv = [
+      'FilerID,FilerType,Status,FirstName,LastName,Office,District,County,Party,ElectionYear,RegistrationDate,Address,Email,Phone',
+      'ME101,Candidate,Active,Alex,Rivera,Governor,,,Democratic,2028,2026-12-10,PRIVATE_STREET_REDACTED,fixture@example.test,PRIVATE_PHONE',
+      'ME102,Candidate,Active,Jordan,Chen,State Senator,27,,Republican,2028,12/15/2026,PRIVATE_STREET_2,fixture@example.test,PRIVATE_PHONE_2',
+      'ME103,Candidate,Active,Morgan,Patel,Sheriff,,Cumberland County,Unenrolled,2028,2026-12-19,,,',
+      'ME104,PAC,Active,Maine,PAC,Governor,,,Democratic,2028,2026-12-19,,,',
+    ].join('\n');
+
+    const bucket = createMemoryBucket();
+    const parse = buildParseContext();
+    const fetcher = fakeMapFetcher({ [ME_ATTACHMENTS_URL]: listJson, [csvUrl]: csv });
+    const run = fixtureContext({ bucket, fetcher, now: new Date(parse.checkedAt) });
+    const adapter = createMeEthicsFinance({ fetcher });
+
+    const snap = await adapter.fetch({ run, parse, previous: null });
+    expect(snap).not.toBeNull();
+    if (snap === null) throw new Error('expected snapshot');
+    expect(adapter.id).toBe(ME_ETHICS_FINANCE_SOURCE_ID);
+
+    const raw = await bucket.getBytes(snap.bodyKey);
+    if (raw === null) throw new Error('expected raw snapshot bytes');
+    const storedText = Buffer.from(raw).toString('utf8');
+    expect(storedText).not.toContain('PRIVATE_STREET_REDACTED');
+    expect(storedText).not.toContain('fixture@example.test');
+
+    const parsed = adapter.parse(raw, parse);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(3);
+    expectNoPersonalData(parsed.rows);
+
+    const byName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(byName.get('Alex Rivera')?.officeHint).toBe('me-governor');
+    expect(byName.get('Jordan Chen')?.officeHint).toBe('me-state-senate-district-27');
+    expect(byName.get('Morgan Patel')?.officeHint).toBe('me-cumberland-county-sheriff');
+    expect(byName.get('Morgan Patel')?.row.party).toBe('independent');
+  });
+
+  it('rejects 1-byte placeholder CSVs, bad snapshots, and fetch refusals', async () => {
+    expect(() => extractMeEthicsCandidatesFromCsv('x', 2028)).toThrow(FilingFormatError);
+    expect(() => parseMeEthicsFinance(Buffer.from('bad'), buildParseContext())).toThrow(
+      FilingFormatError,
+    );
+    const refused = {
+      stream: () => Promise.resolve({ kind: 'disallowed' as const }),
+    } as unknown as Fetcher;
+    const bucket = createMemoryBucket();
+    const parse = buildParseContext();
+    const run = fixtureContext({ bucket, fetcher: refused, now: new Date(parse.checkedAt) });
+    await expect(
+      createMeEthicsFinance({ fetcher: refused }).fetch({ run, parse, previous: null }),
+    ).rejects.toThrow(FilingFetchError);
+  });
+});
