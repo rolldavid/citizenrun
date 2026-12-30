@@ -76,6 +76,7 @@ import {
   NYC_EDUCATION_COUNCILS,
   readNycEducationCouncils,
 } from '../../../sources/state-local-rosters/nyc-education-councils.ts';
+import { NY_TOWN_HIGHWAYS, readNyTownHighways } from '../../../sources/ny-town-highways.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -118,6 +119,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_PUTNAM_COUNTY_COMMITTEE.key, (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
   ...countyLocalDirectoryReaders('NY'),
+  [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

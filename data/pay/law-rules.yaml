@@ -1,0 +1,2466 @@
+# Statutory pay authority, caps, floors, schedules, and unpaid rules across U.S. local offices.
+# Every entry keeps statutory rules strictly separate from actual dollar pay amounts and never
+# treats a plain-English rule summary as a verbatim statutory quote. Entries marked
+# verification: needs_statute_open remain live: false until their official statute text is opened.
+schema_version: 1
+entries:
+- key: il-city
+  state: IL
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council or village board, by ordinance, 180 days before the term
+  citation: 65 ILCS 5/3.1-50-10
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+  verification: official_text
+  live: true
+  offices_covered: 6558
+- key: oh-city
+  state: OH
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the village legislative authority
+  citation: R.C. 731.13 (villages); 731.07 (cities)
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-731.13
+  verification: plan_cited
+  live: true
+  offices_covered: 5366
+- key: tx-city
+  state: TX
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: charter
+  summary: the governing body, by ordinance or charter
+  citation: Local Government Code 141.001 to 141.004
+  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.141.htm
+  verification: official_text
+  live: true
+  offices_covered: 2502
+- key: mo-city
+  state: MO
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the board of aldermen, council or village board
+  citation: RSMo 79.270, 77.440, 80.240
+  source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.270
+  verification: official_text
+  live: true
+  offices_covered: 2314
+- key: pa-city
+  state: PA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance inside limits; tax collectors by a share of the tax; constables by a fee table
+  citation: 8 Pa.C.S. 1001(e), 10A04; 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 2222
+- key: ar-city
+  state: AR
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the city council, by ordinance
+  citation: A.C.A. 14-42-113
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 2119
+- key: wi-city
+  state: WI
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council (three fourths) or the village board
+  citation: Wis. Stat. 62.09(6)(a), 61.193
+  source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/193
+  verification: official_text
+  live: true
+  offices_covered: 2063
+- key: ia-city
+  state: IA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance, for the next term
+  citation: Iowa Code 372.13(8)
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1882
+- key: mn-city
+  state: MN
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance, after the next city election
+  citation: Minn. Stat. 415.11
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1724
+- key: ok-city
+  state: OK
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: town_board
+  summary: the council or town board, by ordinance
+  citation: 11 O.S. 9-116, 10-111, 11-112, 12-113
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+  verification: official_text
+  live: true
+  offices_covered: 1476
+- key: in-city
+  state: IN
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the city or town legislative body, by yearly ordinance
+  citation: IC 36-4-7-2, 36-5-3-2
+  source_url: https://iga.in.gov/ic/2026/Title_36/Article_4/Chapter_7.pdf
+  verification: official_text
+  live: true
+  offices_covered: 1283
+- key: ny-city
+  state: NY
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the village board, printed in the notice of the budget hearing
+  citation: Village Law 5-508(3)
+  source_url: https://legislation.nysenate.gov/pdf/laws/VIL5-508/
+  verification: official_text
+  live: true
+  offices_covered: 1219
+- key: al-city
+  state: AL
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, six months before the election
+  citation: paper of the state league; Code 11-43-2, 11-43-80
+  source_url: https://almonline.org/Assets/Files/LegalServices/ElectionsManualOrdinances/1.Salary_Checklist.pdf
+  verification: official_text
+  live: true
+  offices_covered: 932
+- key: mi-city
+  state: MI
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: charter
+  summary: the charter, or the local officers compensation commission
+  citation: MCL 117.3(d), 117.5c
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 930
+- key: la-city
+  state: LA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the board of aldermen, by ordinance
+  citation: R.S. 33:404.1
+  source_url: https://www.legis.la.gov/legis/Law.aspx?d=90476
+  verification: official_text
+  live: true
+  offices_covered: 907
+- key: nj-city
+  state: NJ
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance
+  citation: N.J.S.A. 40A:9-165
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 800
+- key: nd-city
+  state: ND
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance
+  citation: N.D.C.C. 40-08-07, 40-08-15, 40-13-04
+  source_url: https://ndlegis.gov/cencode/t40c08.pdf
+  verification: official_text
+  live: true
+  offices_covered: 710
+- key: wv-city
+  state: WV
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance
+  citation: W. Va. Code 8-5-12
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 687
+- key: tn-city
+  state: TN
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the charter, or the board by ordinance
+  citation: T.C.A. 6-3-109, 6-20-204
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 657
+- key: wa-city
+  state: WA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance
+  citation: RCW 35A.12.070, 35.27.130
+  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35A.12.070
+  verification: official_text
+  live: true
+  offices_covered: 602
+- key: sc-city
+  state: SC
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance, after the next election
+  citation: S.C. Code 5-7-170
+  source_url: https://www.scstatehouse.gov/code/t05c007.php
+  verification: official_text
+  live: true
+  offices_covered: 566
+- key: nc-city
+  state: NC
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, in the budget ordinance
+  citation: G.S. 160A-64
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 564
+- key: ca-city
+  state: CA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance inside limits by population
+  citation: Gov. Code 36516, 36516.1
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 549
+- key: ut-city
+  state: UT
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance after a hearing
+  citation: Utah Code 10-3-818
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 516
+- key: co-city
+  state: CO
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: town_board
+  summary: the council or town board, by ordinance
+  citation: C.R.S. 31-4-109, 31-4-301
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 505
+- key: id-city
+  state: ID
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance printed 75 days before the election
+  citation: Idaho Code 50-203
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH2/SECT50-203/
+  verification: official_text
+  live: true
+  offices_covered: 400
+- key: sd-city
+  state: SD
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance or resolution
+  citation: 'SDCL 9-14-28; list of all pay in the minutes: 6-1-10'
+  source_url: https://sdlegislature.gov/api/Statutes/9-14-28.html
+  verification: official_text
+  live: true
+  offices_covered: 316
+- key: va-city
+  state: VA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance inside limits by population
+  citation: Va. Code 15.2-1414.6, 15.2-1414.7
+  source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1414.6/
+  verification: official_text
+  live: true
+  offices_covered: 309
+- key: mt-city
+  state: MT
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance or resolution
+  citation: MCA 7-4-4201
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0420/section_0010/0070-0040-0420-0010.html
+  verification: official_text
+  live: true
+  offices_covered: 253
+- key: nm-city
+  state: NM
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance
+  citation: NMSA 3-10-3
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 215
+- key: ak-city
+  state: AK
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance
+  citation: AS 29.20.620
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 185
+- key: vt-city
+  state: VT
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the yearly meeting or the charter
+  citation: 24 V.S.A. 932
+  source_url: https://legislature.vermont.gov/statutes/section/24/033/00932
+  verification: official_text
+  live: true
+  offices_covered: 171
+- key: az-city
+  state: AZ
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance or resolution
+  citation: A.R.S. 9-232.01
+  source_url: https://www.azleg.gov/ars/9/00232-01.htm
+  verification: official_text
+  live: true
+  offices_covered: 121
+- key: ma-city
+  state: MA
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the city council, by ordinance
+  citation: G.L. c.39 s.6A
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section6A
+  verification: official_text
+  live: true
+  offices_covered: 90
+- key: ct-city
+  state: CT
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the legislative body, with the budget authority
+  citation: C.G.S. 7-460
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 61
+- key: wy-city
+  state: WY
+  office_kind: city
+  district_function: null
+  form: cap
+  set_by: council
+  summary: 'the governing body before the term: mayor at most $24,000 a year, council at most $150 a meeting'
+  citation: W.S. 15-2-103
+  source_url: https://wyoleg.gov/statutes/compress/title15.pdf
+  verification: official_text
+  live: true
+  offices_covered: 39
+- key: ky-city
+  state: KY
+  office_kind: city
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance, under a yearly state limit
+  citation: KRS 83A.070, 83A.075
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 17
+- key: il-township
+  state: IL
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: township_board
+  summary: the township board, 180 days before the term; highway commissioner a day rate or at least $3,000 a year
+  citation: 60 ILCS 1/65-20; 605 ILCS 5/6-207
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm
+  verification: official_text
+  live: true
+  offices_covered: 7125
+- key: mn-township
+  state: MN
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_board
+  summary: the town board
+  citation: Minn. Stat. 367.05
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 5325
+- key: mi-township
+  state: MI
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the township board, by resolution 30 days before the yearly meeting
+  citation: MCL 41.95
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 4846
+- key: ny-township
+  state: NY
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_board
+  summary: the town board, printed in the notice of the budget hearing
+  citation: Town Law 27, 108
+  source_url: https://legislation.nysenate.gov/pdf/laws/TWN27/
+  verification: official_text
+  live: true
+  offices_covered: 3716
+- key: ks-township
+  state: KS
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: township_board
+  summary: the township board
+  citation: K.S.A. 80-207
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 3636
+- key: wi-township
+  state: WI
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the town meeting
+  citation: Wis. Stat. 60.32
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 3243
+- key: pa-township
+  state: PA
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: township_board
+  summary: tax collectors a share of the tax set by the township; constables a state fee table
+  citation: 72 P.S. 5511.34 and 5511.35; 44 Pa.C.S. 7161
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 3086
+- key: sd-township
+  state: SD
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: voters
+  summary: the voters at the yearly township meeting
+  citation: SDCL 8-4-8
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 2685
+- key: in-township
+  state: IN
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: township_board
+  summary: the township board, by resolution
+  citation: IC 36-6-6-10
+  source_url: https://iga.in.gov/ic/2026/Title_36/Article_6/Chapter_6.pdf
+  verification: official_text
+  live: true
+  offices_covered: 2006
+- key: vt-township
+  state: VT
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the voters at the yearly town meeting
+  citation: 24 V.S.A. 932, 933
+  source_url: https://legislature.vermont.gov/statutes/section/24/033/00932
+  verification: official_text
+  live: true
+  offices_covered: 1657
+- key: ma-township
+  state: MA
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the vote of the yearly town meeting
+  citation: G.L. c.41 s.108
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section108
+  verification: official_text
+  live: true
+  offices_covered: 1465
+- key: nd-township
+  state: ND
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the township supervisors (assessor)
+  citation: N.D.C.C. 58-09-02
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1303
+- key: ct-township
+  state: CT
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the legislative body, with the budget authority
+  citation: C.G.S. 7-460
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1112
+- key: me-township
+  state: ME
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the yearly town meeting; $10 a day when no vote was taken (select board, assessors)
+  citation: 30-A M.R.S. 2526
+  source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+  verification: official_text
+  live: true
+  offices_covered: 459
+- key: ne-township
+  state: NE
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: town_meeting
+  summary: the town board, at its yearly meeting
+  citation: Neb. Rev. Stat. 23-260, 23-224
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 321
+- key: mo-township
+  state: MO
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: $50 for the first meeting, $20 for each further one
+  citation: RSMo 65.230
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 283
+- key: nj-township
+  state: NJ
+  office_kind: township
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the governing body, by ordinance
+  citation: N.J.S.A. 40A:9-165
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 240
+- key: tx-county-officers
+  state: TX
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners court, each year, with a notice in the newspaper
+  citation: Local Government Code 152.011, 152.013
+  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+  verification: official_text
+  live: true
+  offices_covered: 2167
+- key: mo-county-officers
+  state: MO
+  office_kind: county_officers
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: base schedule by assessed value; the salary commission may raise it
+  citation: RSMo 50.327, 51.281, 49.082
+  source_url: https://revisor.mo.gov/main/OneSection.aspx?section=50.327
+  verification: official_text
+  live: true
+  offices_covered: 1165
+- key: in-county-officers
+  state: IN
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county council, by yearly ordinance
+  citation: IC 36-2-5-3
+  source_url: https://iga.in.gov/ic/2026/Title_36/Article_2/Chapter_5.pdf
+  verification: official_text
+  live: true
+  offices_covered: 819
+- key: ar-county-officers
+  state: AR
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the quorum court, by ordinance inside limits by class
+  citation: A.C.A. 14-14-1204
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 676
+- key: tn-county-officers
+  state: TN
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: governing_body
+  summary: at least the amount for the population class
+  citation: T.C.A. 8-24-102
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 654
+- key: il-county-officers
+  state: IL
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, 180 days before the term
+  citation: 50 ILCS 145/2
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005001450K2.htm
+  verification: official_text
+  live: true
+  offices_covered: 642
+- key: ga-county-officers
+  state: GA
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: governing_body
+  summary: at least the amount for the population class; local acts may add
+  citation: O.C.G.A. titles 15, 48; county salary guide
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 612
+- key: ne-county-officers
+  state: NE
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: county_board
+  summary: the county board before the filing days, not below the lowest pay of the class
+  citation: Neb. Rev. Stat. 23-1114
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 587
+- key: ca-county-officers
+  state: CA
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the board of supervisors, by ordinance
+  citation: Gov. Code 25300
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 584
+- key: mi-county-officers
+  state: MI
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board or the compensation commission
+  citation: MCL 45.401, 45.421, 45.473
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 582
+- key: mt-county-officers
+  state: MT
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners after advice of the compensation board; one base for all row officers, sheriff $2,000 more
+  citation: MCA 7-4-2503
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0030/0070-0040-0250-0030.html
+  verification: official_text
+  live: true
+  offices_covered: 497
+- key: ia-county-officers
+  state: IA
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the supervisors after advice of the compensation board
+  citation: Iowa Code 331.907
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 495
+- key: pa-county-officers
+  state: PA
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the county salary board or commissioners, by class
+  citation: 16 Pa.C.S. 14722 to 14725
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 457
+- key: mn-county-officers
+  state: MN
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, by resolution each year
+  citation: Minn. Stat. 384.151, 385.373, 386.015, 387.20, 388.18
+  source_url: https://www.revisor.mn.gov/statutes/cite/384.151
+  verification: official_text
+  live: true
+  offices_covered: 429
+- key: ms-county-officers
+  state: MS
+  office_kind: county_officers
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by population or assessed value
+  citation: Miss. Code 25-3-3, 25-3-9, 25-3-25
+  source_url: https://billstatus.ls.state.ms.us/documents/2024/html/SB/2300-2399/SB2311SG.htm
+  verification: official_text
+  live: true
+  offices_covered: 410
+- key: wi-county-officers
+  state: WI
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, for the whole term, before the first filing day
+  citation: Wis. Stat. 59.22(1)
+  source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22
+  verification: official_text
+  live: true
+  offices_covered: 400
+- key: sd-county-officers
+  state: SD
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: county_commission
+  summary: the commissioners, not below the lowest pay by population
+  citation: 'SDCL 7-7-9.1, 7-7-12, 7-12-15; list in the minutes: 6-1-10'
+  source_url: https://sdlegislature.gov/api/Statutes/6-1-10.html
+  verification: official_text
+  live: true
+  offices_covered: 390
+- key: ok-county-officers
+  state: OK
+  office_kind: county_officers
+  district_function: null
+  form: range
+  set_by: county_board
+  summary: 'the county board inside a range: $19,000 to $49,500 (sheriff $44,000 to $74,500) plus steps by valuation and population'
+  citation: 19 O.S. 180.62, 180.63
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf
+  verification: official_text
+  live: true
+  offices_covered: 385
+- key: al-county-officers
+  state: AL
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: state law and local acts
+  citation: Code of Ala. 11-2A-2, 40-6A-2
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 284
+- key: id-county-officers
+  state: ID
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners, in the yearly budget
+  citation: Idaho Code 31-3106
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH31/SECT31-3106/
+  verification: official_text
+  live: true
+  offices_covered: 264
+- key: oh-county-officers
+  state: OH
+  office_kind: county_officers
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by population class
+  citation: R.C. 325.03 to 325.18
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 264
+- key: wa-county-officers
+  state: WA
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: county_board
+  summary: the county board or a salary commission, not below the old lowest pay
+  citation: RCW 36.17.020
+  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.17.020
+  verification: official_text
+  live: true
+  offices_covered: 242
+- key: ky-county-officers
+  state: KY
+  office_kind: county_officers
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by population, with a yearly state table
+  citation: KRS 64.5275
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 236
+- key: ut-county-officers
+  state: UT
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county legislative body, by ordinance after a hearing
+  citation: Utah Code 17 (county pay)
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 234
+- key: sc-county-officers
+  state: SC
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county council; clerk of court and register by the county
+  citation: S.C. Code 8-21-300
+  source_url: https://www.scstatehouse.gov/code/t08c021.php
+  verification: official_text
+  live: true
+  offices_covered: 233
+- key: nc-county-officers
+  state: NC
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the county commissioners, in the budget
+  citation: G.S. 153A-92
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 200
+- key: wy-county-officers
+  state: WY
+  office_kind: county_officers
+  district_function: null
+  form: cap
+  set_by: county_commission
+  summary: the commissioners by 1 June every fourth year, not above a circuit judge
+  citation: W.S. 18-3-107
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 159
+- key: nm-county-officers
+  state: NM
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the county commission, since the change of article X of 2024
+  citation: N.M. Const. art. X s.1
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 145
+- key: nd-county-officers
+  state: ND
+  office_kind: county_officers
+  district_function: null
+  form: floor
+  set_by: county_board
+  summary: the county board, not below the lowest pay by population
+  citation: N.D.C.C. 11-10-10
+  source_url: https://ndlegis.gov/cencode/t11c10.pdf
+  verification: official_text
+  live: true
+  offices_covered: 48
+- key: la-county-officers
+  state: LA
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the law by population; other officers by the parish
+  citation: R.S. 13:782, 47:1907, 13:5521
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 60
+- key: nh-county-officers
+  state: NH
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county convention, before the filing days
+  citation: RSA 23:7
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 40
+- key: nv-county-officers
+  state: NV
+  office_kind: county_officers
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by county class
+  citation: NRS 245.043
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 99
+- key: md-county-officers
+  state: MD
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the law or the county, by county
+  citation: Courts and Judicial Proceedings 2-504, 15-400s; county survey
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 81
+- key: tx-county-board
+  state: TX
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners court, each year, with a notice in the newspaper
+  citation: Local Government Code 152.011
+  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+  verification: official_text
+  live: true
+  offices_covered: 1016
+- key: ar-county-board
+  state: AR
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the quorum court, a sum for each meeting inside a limit
+  citation: A.C.A. 14-14-1205
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 775
+- key: mn-county-board
+  state: MN
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, by resolution each year
+  citation: Minn. Stat. 375.055
+  source_url: https://www.revisor.mn.gov/statutes/cite/375.055
+  verification: official_text
+  live: true
+  offices_covered: 447
+- key: ms-county-board
+  state: MS
+  office_kind: county_board
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by assessed value
+  citation: Miss. Code 25-3-13
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 410
+- key: ne-county-board
+  state: NE
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, before the filing days
+  citation: Neb. Rev. Stat. 23-1112, 23-1114
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 345
+- key: mo-county-board
+  state: MO
+  office_kind: county_board
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: base schedule by assessed value
+  citation: RSMo 49.082
+  source_url: https://revisor.mo.gov/main/OneSection.aspx?section=49.082
+  verification: official_text
+  live: true
+  offices_covered: 336
+- key: ca-county-board
+  state: CA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the board, by ordinance open to a vote
+  citation: Cal. Const. art. XI s.1(b); Gov. Code 25123.5
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 285
+- key: ok-county-board
+  state: OK
+  office_kind: county_board
+  district_function: null
+  form: range
+  set_by: county_board
+  summary: the county board inside a range by valuation and population
+  citation: 19 O.S. 180.62, 180.63
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf
+  verification: official_text
+  live: true
+  offices_covered: 231
+- key: ga-county-board
+  state: GA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: a local act or the board
+  citation: O.C.G.A. 36-5-24
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 158
+- key: il-county-board
+  state: IL
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, before the election
+  citation: 55 ILCS 5/4-10001
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/005500050K4-10001.htm
+  verification: official_text
+  live: true
+  offices_covered: 118
+- key: ia-county-board
+  state: IA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the supervisors after advice of the compensation board
+  citation: Iowa Code 331.907
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 113
+- key: nc-county-board
+  state: NC
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners, in the budget
+  citation: G.S. 153A-28
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 100
+- key: va-county-board
+  state: VA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the board, by ordinance inside limits by population
+  citation: Va. Code 15.2-1414.2, 15.2-1414.3
+  source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1414.3/
+  verification: official_text
+  live: true
+  offices_covered: 100
+- key: in-county-board
+  state: IN
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county council, by yearly ordinance
+  citation: IC 36-2-5-3
+  source_url: https://iga.in.gov/ic/2026/Title_36/Article_2/Chapter_5.pdf
+  verification: official_text
+  live: true
+  offices_covered: 95
+- key: sc-county-board
+  state: SC
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: council
+  summary: the council, by ordinance, after the next election
+  citation: S.C. Code 4-9-100
+  source_url: https://www.scstatehouse.gov/code/t04c009.php
+  verification: official_text
+  live: true
+  offices_covered: 91
+- key: sd-county-board
+  state: SD
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the board each January; $4,896 to $7,233 a year when it sets nothing
+  citation: 'SDCL 7-7-3, 7-7-5; list in the minutes: 6-1-10'
+  source_url: https://sdlegislature.gov/api/Statutes/7-7-5.html
+  verification: official_text
+  live: true
+  offices_covered: 66
+- key: mt-county-board
+  state: MT
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the pay of the clerk and recorder plus $2,000
+  citation: MCA 7-4-2107
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0070/0070-0040-0210-0070.html
+  verification: official_text
+  live: true
+  offices_covered: 54
+- key: nd-county-board
+  state: ND
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the board, by resolution
+  citation: N.D.C.C. 11-10-10(4)
+  source_url: https://ndlegis.gov/cencode/t11c10.pdf
+  verification: official_text
+  live: true
+  offices_covered: 53
+- key: la-county-board
+  state: LA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the police jury, by ordinance
+  citation: R.S. 33:1233
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 60
+- key: id-county-board
+  state: ID
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners, in the yearly budget
+  citation: Idaho Code 31-3106
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH31/SECT31-3106/
+  verification: official_text
+  live: true
+  offices_covered: 44
+- key: wa-county-board
+  state: WA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board or a salary commission
+  citation: RCW 36.17.020, 36.17.024
+  source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.17.020
+  verification: official_text
+  live: true
+  offices_covered: 107
+- key: mi-county-board
+  state: MI
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board or a compensation commission
+  citation: MCL 46.415
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 135
+- key: al-county-board
+  state: AL
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: the law and local acts
+  citation: Code of Ala. 11-3-4.1
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 67
+- key: pa-county-board
+  state: PA
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county, by class
+  citation: 16 Pa.C.S.
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 66
+- key: nh-county-board
+  state: NH
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county convention
+  citation: RSA 23:7
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 30
+- key: tn-county-board
+  state: TN
+  office_kind: county_board
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the county commission, at least a lowest sum
+  citation: T.C.A. 5-5-107
+  source_url: null
+  verification: needs_statute_open
+  live: false
+  offices_covered: 114
+- key: ny-courts
+  state: NY
+  office_kind: courts
+  district_function: null
+  form: rule
+  set_by: town_board
+  summary: the town board
+  citation: Town Law 27
+  source_url: https://legislation.nysenate.gov/pdf/laws/TWN27/
+  verification: official_text
+  live: true
+  offices_covered: 929
+- key: tx-courts
+  state: TX
+  office_kind: courts
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners court
+  citation: Local Government Code 152.011
+  source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+  verification: official_text
+  live: true
+  offices_covered: 365
+- key: ga-courts
+  state: GA
+  office_kind: courts
+  district_function: null
+  form: floor
+  set_by: governing_body
+  summary: at least the amount for the population class
+  citation: O.C.G.A. 15-9-63, 15-10-23; county salary guide
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 337
+- key: ms-courts
+  state: MS
+  office_kind: courts
+  district_function: null
+  form: schedule
+  set_by: null
+  summary: the law, by population
+  citation: Miss. Code 25-3-36
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 82
+- key: mt-courts
+  state: MT
+  office_kind: courts
+  district_function: null
+  form: rule
+  set_by: county_commission
+  summary: the commissioners after advice of the compensation board (justice of the peace)
+  citation: MCA 7-4-2503
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0030/0070-0040-0250-0030.html
+  verification: official_text
+  live: true
+  offices_covered: 54
+- key: sc-courts
+  state: SC
+  office_kind: courts
+  district_function: null
+  form: floor
+  set_by: governing_body
+  summary: base pay by population, with yearly raises
+  citation: S.C. Code 8-21-765
+  source_url: https://www.scstatehouse.gov/code/t08c021.php
+  verification: official_text
+  live: true
+  offices_covered: 46
+- key: vt-courts
+  state: VT
+  office_kind: courts
+  district_function: null
+  form: rule
+  set_by: governing_body
+  summary: a day rate in law for assistant and probate judges
+  citation: 32 V.S.A. 1141
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 261
+- key: md-courts
+  state: MD
+  office_kind: courts
+  district_function: null
+  form: amount_or_rule
+  set_by: governing_body
+  summary: an amount in law for some counties, the county elsewhere
+  citation: Estates and Trusts 2-108
+  source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-108&enactments=false
+  verification: official_text
+  live: true
+  offices_covered: 14
+- key: al-school
+  state: AL
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: at most $900 a month, more by local act
+  citation: Act 2024-331, Code 16-1-26
+  source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2024RS/SB175-enr.pdf
+  verification: plan_cited
+  live: true
+  offices_covered: 126
+- key: ak-school
+  state: AK
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: no amount in the law
+  citation: AS 14.14.140(c)
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 54
+- key: ca-school
+  state: CA
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: $600 to $4,500 a month, from 1 January 2026
+  citation: Education Code 35120
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1112
+- key: co-school
+  state: CO
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: at most $150 a day
+  citation: C.R.S. 22-32-104(6)
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 185
+- key: ct-school
+  state: CT
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 10-225, chapter 170
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 17
+- key: de-school
+  state: DE
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 14 Del.C. 1046
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 11
+- key: fl-school
+  state: FL
+  office_kind: school
+  district_function: null
+  form: fixed
+  set_by: null
+  summary: base salary by county population, groups $5,000 to $10,000, raised every year
+  citation: F.S. 1001.395
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 66
+- key: ga-school
+  state: GA
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: $50 a day by default; small independent systems $50 to $100; many local acts
+  citation: O.C.G.A. 20-2-55
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 182
+- key: id-school
+  state: ID
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0, the quoted sentence is weak proof
+  citation: 33-507
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 1
+- key: il-school
+  state: IL
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 105 ILCS 5/10-10
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 4
+- key: in-school
+  state: IN
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: at most 10% of the lowest teacher starting salary of the district a year, plus a per diem
+  citation: IC 20-26-4-7, changed by P.L.195-2025
+  source_url: https://iga.in.gov/ic/2026/Title_20/Article_26/Chapter_4.pdf
+  verification: plan_cited
+  live: true
+  offices_covered: 290
+- key: ia-school
+  state: IA
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: '277.27'
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 31
+- key: ks-school
+  state: KS
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set by the board
+  citation: K.S.A. 72-1137
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 308
+- key: ky-school
+  state: KY
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: $150 a day, at most $6,000 a year
+  citation: KRS 160.280
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 15
+- key: me-school
+  state: ME
+  office_kind: school
+  district_function: null
+  form: range
+  set_by: school_board
+  summary: $10 to $25 a meeting
+  citation: 20-A 1471, 1251
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 174
+- key: md-school
+  state: MD
+  office_kind: school
+  district_function: null
+  form: fixed
+  set_by: null
+  summary: by county, about $2,000 to $27,000
+  citation: Education Article, by county
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 20
+- key: ma-school
+  state: MA
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: $0 by default
+  citation: c.71 s.52
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 334
+- key: mn-school
+  state: MN
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set by the board
+  citation: 123B.09 subd. 12
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 335
+- key: ms-school
+  state: MS
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: $112 a meeting, at most 36 meetings
+  citation: 37-6-13
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 65
+- key: mo-school
+  state: MO
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: '162.013'
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 13
+- key: mt-school
+  state: MT
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 20-3-311
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 57
+- key: nh-school
+  state: NH
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: voters
+  summary: set by voters
+  citation: RSA 194:10
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 177
+- key: nm-school
+  state: NM
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 22-5-5
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 31
+- key: nc-school
+  state: NC
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: county_commission
+  summary: set by the county commissioners
+  citation: G.S. 115C-38
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 116
+- key: nd-school
+  state: ND
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set by each board
+  citation: 15.1-09-06
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 172
+- key: oh-school
+  state: OH
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: $125 a meeting, at most $5,000 a year
+  citation: R.C. 3313.12
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 5
+- key: ok-school
+  state: OK
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: $25 a meeting, at most 4 a month
+  citation: 70 O.S. 5-118(D)
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf
+  verification: plan_cited
+  live: true
+  offices_covered: 537
+- key: or-school
+  state: OR
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: stipend at most $500 a month, raised with prices
+  citation: ORS 332.018(3)
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 206
+- key: pa-school
+  state: PA
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: 24 P.S. 3-321
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 2
+- key: sc-school
+  state: SC
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set locally
+  citation: 59-1-350
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 92
+- key: sd-school
+  state: SD
+  office_kind: school
+  district_function: null
+  form: cap
+  set_by: school_board
+  summary: at most $166 a day
+  citation: 13-8-37
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 148
+- key: tn-school
+  state: TN
+  office_kind: school
+  district_function: null
+  form: range
+  set_by: county_commission
+  summary: at least $4 a day, at most the pay of county commissioners
+  citation: 49-2-202
+  source_url: https://ctas.tennessee.edu/node/86/printable/print
+  verification: plan_cited
+  live: true
+  offices_covered: 150
+- key: ut-school
+  state: UT
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: schedule adopted by the board
+  citation: 53G-4-204
+  source_url: https://le.utah.gov/xcode/Title53G/Chapter4/C53G-4-S204_2023050320230503.html
+  verification: plan_cited
+  live: true
+  offices_covered: 41
+- key: vt-school
+  state: VT
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: voters
+  summary: set by voters
+  citation: 16 V.S.A. 562(5)
+  source_url: https://legislature.vermont.gov/statutes/section/16/009/00562
+  verification: plan_cited
+  live: true
+  offices_covered: 122
+- key: va-school
+  state: VA
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set locally inside limits, chair up to $2,000 more
+  citation: 22.1-32
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 172
+- key: wi-school
+  state: WI
+  office_kind: school
+  district_function: null
+  form: local
+  set_by: school_board
+  summary: set locally
+  citation: 120.10(3)
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 429
+- key: wy-school
+  state: WY
+  office_kind: school
+  district_function: null
+  form: none
+  set_by: null
+  summary: $0
+  citation: title 21
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 8
+- key: ny-special-district-local-fire
+  state: NY
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: rule
+  set_by: county_commission
+  summary: the fire commissioners (treasurer); commissioners unpaid
+  citation: Town Law 174
+  source_url: https://legislation.nysenate.gov/pdf/laws/TWN174/
+  verification: official_text
+  live: true
+  offices_covered: 902
+- key: il-special-district-local-fire
+  state: IL
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: cap
+  set_by: district_board
+  summary: at most $1,000 to $2,000 a year
+  citation: 70 ILCS 705/6
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 844
+- key: il-special-district-water-supply
+  state: IL
+  office_kind: special_district
+  district_function: WATER SUPPLY
+  form: cap
+  set_by: district_board
+  summary: at most $600 to $2,000 a year (public water districts)
+  citation: 70 ILCS 3705/4
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
+  verification: official_text
+  live: true
+  offices_covered: 138
+- key: il-special-district-parks
+  state: IL
+  office_kind: special_district
+  district_function: PARKS
+  form: none
+  set_by: null
+  summary: no pay
+  citation: 70 ILCS 1205/4-1
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007012050K4-1.htm
+  verification: official_text
+  live: true
+  offices_covered: 40
+- key: mo-special-district-local-fire
+  state: MO
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: cap
+  set_by: district_board
+  summary: at most $100 a meeting
+  citation: RSMo 321.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 427
+- key: nd-special-district-parks
+  state: ND
+  office_kind: special_district
+  district_function: PARKS
+  form: rule
+  set_by: district_board
+  summary: the park board, in its yearly budget
+  citation: N.D.C.C. 40-49-10
+  source_url: https://ndlegis.gov/cencode/t40c49.pdf
+  verification: official_text
+  live: true
+  offices_covered: 227
+- key: wi-special-district-other-natural
+  state: WI
+  office_kind: special_district
+  district_function: OTHER NATURAL
+  form: rule
+  set_by: town_meeting
+  summary: the yearly meeting of the lake district
+  citation: Wis. Stat. 33.28(5)
+  source_url: https://docs.legis.wisconsin.gov/statutes/statutes/33/iv/28
+  verification: official_text
+  live: true
+  offices_covered: 221
+- key: wi-special-district-sewerage
+  state: WI
+  office_kind: special_district
+  district_function: SEWERAGE
+  form: rule
+  set_by: town_board
+  summary: the town board
+  citation: Wis. Stat. 60.77(3)
+  source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/ix/77
+  verification: official_text
+  live: true
+  offices_covered: 239
+- key: id-special-district-cemeter
+  state: ID
+  office_kind: special_district
+  district_function: CEMETER
+  form: cap
+  set_by: district_board
+  summary: at most $25 a day and $1,000 a year
+  citation: Idaho Code 27-119
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 183
+- key: id-special-district-local-fire
+  state: ID
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: cap
+  set_by: district_board
+  summary: at most $100 a day
+  citation: Idaho Code 31-1421
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 155
+- key: ma-special-district-housing
+  state: MA
+  office_kind: special_district
+  district_function: HOUSING
+  form: cap
+  set_by: district_board
+  summary: at most $40 a day, chair $50, only for old projects
+  citation: G.L. c.121B s.7
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 206
+- key: nj-special-district-local-fire
+  state: NJ
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: rule
+  set_by: voters
+  summary: the voters or the town
+  citation: N.J.S.A. 40A:14-88
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 170
+- key: or-special-district-highways
+  state: OR
+  office_kind: special_district
+  district_function: HIGHWAYS
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 110
+- key: or-special-district-cemeter
+  state: OR
+  office_kind: special_district
+  district_function: CEMETER
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 65
+- key: or-special-district-parks
+  state: OR
+  office_kind: special_district
+  district_function: PARKS
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 53
+- key: or-special-district-soil
+  state: OR
+  office_kind: special_district
+  district_function: SOIL
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 46
+- key: or-special-district-sewer
+  state: OR
+  office_kind: special_district
+  district_function: SEWER
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 43
+- key: or-special-district-water
+  state: OR
+  office_kind: special_district
+  district_function: WATER
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 18
+- key: or-special-district-librar
+  state: OR
+  office_kind: special_district
+  district_function: LIBRAR
+  form: cap
+  set_by: district_board
+  summary: at most $50 a day
+  citation: ORS 198.190
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 26
+- key: ks-special-district-flood
+  state: KS
+  office_kind: special_district
+  district_function: FLOOD
+  form: none
+  set_by: null
+  summary: no pay
+  citation: K.S.A. 24-1210
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 86
+- key: wy-special-district-other-multi
+  state: WY
+  office_kind: special_district
+  district_function: OTHER MULTI
+  form: none
+  set_by: null
+  summary: no pay
+  citation: W.S. 18-12-114
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 72
+- key: wy-special-district-water-supply
+  state: WY
+  office_kind: special_district
+  district_function: WATER SUPPLY
+  form: none
+  set_by: null
+  summary: no pay
+  citation: W.S. 18-12-114
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 92
+- key: wa-special-district-other-multi
+  state: WA
+  office_kind: special_district
+  district_function: OTHER MULTI
+  form: cap
+  set_by: district_board
+  summary: $161 a day, with a yearly limit
+  citation: RCW 53.12.260, 54.12.080
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 119
+- key: wa-special-district-port
+  state: WA
+  office_kind: special_district
+  district_function: PORT
+  form: cap
+  set_by: district_board
+  summary: $161 a day, with a yearly limit
+  citation: RCW 53.12.260
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 73
+- key: wa-special-district-electric
+  state: WA
+  office_kind: special_district
+  district_function: ELECTRIC
+  form: cap
+  set_by: district_board
+  summary: $161 a day, with a yearly limit
+  citation: RCW 54.12.080
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 51
+- key: tx-special-district-hospital
+  state: TX
+  office_kind: special_district
+  district_function: HOSPITAL
+  form: none
+  set_by: null
+  summary: no pay (general law districts)
+  citation: Health and Safety Code 286.050
+  source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.286.htm
+  verification: official_text
+  live: true
+  offices_covered: 118
+- key: mt-special-district-sewerage-and-water
+  state: MT
+  office_kind: special_district
+  district_function: SEWERAGE AND WATER
+  form: rule
+  set_by: voters
+  summary: the voters of the district; a monthly pay
+  citation: MCA 7-13-2273
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0730/0070-0130-0220-0730.html
+  verification: official_text
+  live: true
+  offices_covered: 73
+- key: mt-special-district-water-supply
+  state: MT
+  office_kind: special_district
+  district_function: WATER SUPPLY
+  form: rule
+  set_by: voters
+  summary: the voters of the district; a monthly pay
+  citation: MCA 7-13-2273
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0730/0070-0130-0220-0730.html
+  verification: official_text
+  live: true
+  offices_covered: 60
+- key: ne-special-district-electric
+  state: NE
+  office_kind: special_district
+  district_function: ELECTRIC
+  form: cap
+  set_by: district_board
+  summary: at most $13,440 a year
+  citation: Neb. Rev. Stat. 70-624.02
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 31
+- key: ca-special-district-local-fire
+  state: CA
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Health and Safety Code 13857
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 322
+- key: ca-special-district-other-multi
+  state: CA
+  office_kind: special_district
+  district_function: OTHER MULTI
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Gov. Code 61047
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 278
+- key: ca-special-district-irrigation
+  state: CA
+  office_kind: special_district
+  district_function: IRRIGATION
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Water Code 21166
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 324
+- key: ca-special-district-water-supply
+  state: CA
+  office_kind: special_district
+  district_function: WATER SUPPLY
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Water Code 71255, 30507, 34741
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 546
+- key: ca-special-district-sewerage
+  state: CA
+  office_kind: special_district
+  district_function: SEWERAGE
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Health and Safety Code 6489
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 90
+- key: ca-special-district-hospital
+  state: CA
+  office_kind: special_district
+  district_function: HOSPITAL
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Health and Safety Code 32103
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 47
+- key: ca-special-district-parks
+  state: CA
+  office_kind: special_district
+  district_function: PARKS
+  form: cap
+  set_by: district_board
+  summary: $100 a day or meeting, usually 6 a month; the board can raise it 5 percent a year, so the page must say "from"
+  citation: Public Resources Code 5784.15
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 101
+- key: ca-special-district-soil
+  state: CA
+  office_kind: special_district
+  district_function: SOIL
+  form: none
+  set_by: null
+  summary: no pay
+  citation: Public Resources Code 9303
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 94
+- key: az-special-district-local-fire
+  state: AZ
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: none
+  set_by: null
+  summary: no pay
+  citation: A.R.S. 48-803(D)
+  source_url: https://www.azleg.gov/ars/48/00803.htm
+  verification: plan_cited
+  live: true
+  offices_covered: 140
+- key: wy-special-district-local-fire
+  state: WY
+  office_kind: special_district
+  district_function: LOCAL FIRE
+  form: none
+  set_by: null
+  summary: no pay
+  citation: W.S. 35-9-213
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 65
+- key: mt-special-district-soil
+  state: MT
+  office_kind: special_district
+  district_function: SOIL
+  form: none
+  set_by: null
+  summary: no pay for regular meetings
+  citation: MCA 76-15-313
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 55
+- key: sd-special-district-soil
+  state: SD
+  office_kind: special_district
+  district_function: SOIL
+  form: rule
+  set_by: voters
+  summary: the voters or the board, no amount
+  citation: SDCL 38-8-46
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 68
+- key: tx-special-district-natural
+  state: TX
+  office_kind: special_district
+  district_function: NATURAL
+  form: cap
+  set_by: district_board
+  summary: $250 a day (groundwater)
+  citation: Water Code 36.060
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 18
+- key: ks-special-district-soil
+  state: KS
+  office_kind: special_district
+  district_function: SOIL
+  form: none
+  set_by: null
+  summary: no pay
+  citation: K.S.A. 2-1907
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 5
+- key: nv-special-district-other-multi
+  state: NV
+  office_kind: special_district
+  district_function: OTHER MULTI
+  form: cap
+  set_by: district_board
+  summary: at most $6,000 a year
+  citation: NRS 318.085
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 13
+- key: id-special-district-highways
+  state: ID
+  office_kind: special_district
+  district_function: HIGHWAYS
+  form: rule
+  set_by: district_board
+  summary: the board of the district
+  citation: Idaho Code 40-1314
+  source_url: null
+  verification: plan_cited
+  live: true
+  offices_covered: 63
+- key: ny-county-officers
+  state: NY
+  office_kind: county_officers
+  district_function: null
+  form: rule
+  set_by: county_board
+  summary: the county board, for all officers paid from county money
+  citation: County Law 201
+  source_url: https://legislation.nysenate.gov/pdf/laws/CNT201/
+  verification: official_text
+  live: true
+  offices_covered: 222
+- key: ny-special-district-librar
+  state: NY
+  office_kind: special_district
+  district_function: LIBRAR
+  form: none
+  set_by: null
+  summary: no pay for trustees
+  citation: Education Law 226(7)
+  source_url: https://legislation.nysenate.gov/pdf/laws/EDN226/
+  verification: official_text
+  live: true
+  offices_covered: 207

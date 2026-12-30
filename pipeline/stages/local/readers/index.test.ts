@@ -964,6 +964,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-ocean-democratic-committee',
     'nj-ocean-republican-committee',
     'nj-doe-school-ethics',
+    'nj-njsba-unopposed',
     'nj-fire-district-results',
     ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
     'civicpatch-verified-nj',
@@ -1025,6 +1026,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-putnam-county-committee',
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('NY').map(([key]) => key),
+    'ny-town-highways',
   ],
   OH: [
     'oh-judicial-conference',

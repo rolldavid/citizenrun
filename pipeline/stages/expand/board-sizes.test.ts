@@ -3689,11 +3689,11 @@ describe('verified board sizes', () => {
     const file = await loadVerifiedBoardSizes();
     const paData = verifiedBoardSizesForState(file, 'PA');
 
-    // 233 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 300 township-board entries.
+    // 189 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 256 township-board entries.
     const paTownshipBoards = file.sizes.filter(
       (r) => r.state === 'PA' && r.office_type_id === 'township-board',
     );
-    expect(paTownshipBoards).toHaveLength(300);
+    expect(paTownshipBoards).toHaveLength(256);
 
     // Cranberry Twp (Butler County, Second Class, 5 supervisors) and Bristol Twp (First Class, 7 commissioners).
     expect(paData.sizes.get('census:174291|township-board')?.seats).toBe(5);

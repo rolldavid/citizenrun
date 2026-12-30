@@ -28,7 +28,12 @@ const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|legal marijuana now|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|lib|d|r|l|np)\))+$/u;
-const VOTE_FOR_TAIL = /(?:\s*\(?\s*vote for (?:\d+|one|two|three|four|five|six|seven)\s*\)?)+$/u;
+const VOTE_FOR_TAIL =
+  /(?:\s*(?:-|\u2013|\u2014)?\s*\(?\s*vote for (?:\d+|one|two|three|four|five|six|seven)\s*\)?)+$/u;
+const BARE_VILLAGE_VOTE_FOR = /\bvote for (?:up to )?(?:2|3|two|three)\b/iu;
+const TRAILING_CONTEST_NUMBER = /\b\d+[a-z]?$/u;
+const NON_VILLAGE_BARE_KEYWORD =
+  /\b(?:county|city|township|twp|school|schools|district|dist|ward|precinct|nrd|ppd|esu|airport|hospital|fire|sanitary|reclamation|transit|utilities|utility|weed|senator|representative|governor|legislature|regent|commissioner|supervisor|sheriff|clerk|treasurer|attorney|assessor|surveyor|engineer|defender|mayor|council|judge|justice)\b/iu;
 const TWO_YEAR_TERM = /\b(?:2[- ]?year|two[- ]?year)\s+term\b/u;
 const TERM_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:\(?\s*(?:special(?: election)?|unexpired(?: term)?|to fill (?:a )?vacancy|short term|full term|(?:2|4|6|two|four|six)[- ]?(?:year(?:s)?|yr)(?: term)?)\s*\)?))+$/u;
@@ -264,20 +269,36 @@ function neVillage(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
+  options?: { readonly requireCountyMatch?: boolean },
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const norm = stripPlaceDots(raw)
     .replace(/^village of /u, '')
+    .replace(/^village /u, '')
     .replace(/ village$/u, '')
+    .replace(/ v$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} village`]);
-  const found = parse.jurisdictions.filter(
+  let found = parse.jurisdictions.filter(
     (unit) =>
       unit.kind === 'city' &&
       stripPlaceDots(unit.name).endsWith(' village') &&
       names.has(stripPlaceDots(unit.name)),
   );
+  if (found.length === 0) return null;
+  const county = neCounty('', row, parse);
+  if (county !== null) {
+    const inCounty = found.filter((unit) => unit.parentKey === county.key);
+    if (inCounty.length > 0) {
+      found = inCounty;
+    } else if (
+      options?.requireCountyMatch === true &&
+      found.some((unit) => unit.parentKey !== null)
+    ) {
+      return null;
+    }
+  }
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
@@ -643,14 +664,19 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
   {
     id: 'village-board',
     test: rx(
-      String.raw`(?:village of (?<v1>[a-z .'-]+?)(?: (?:village )?(?:board of trustees|village board|board(?: members?)?|trustees?))?|(?<v2>[a-z .'-]+?) village(?: (?:board of trustees|board(?: members?)?|trustees?))?|village board of trustees(?: (?:village of )?(?<v3>[a-z .'-]+))?)`,
+      String.raw`(?:village of (?<v1>[a-z .'-]+?)(?: (?:village )?(?:board of trustees|village board|board(?: members?)?|trustees?))?|village (?<v4>(?!board\b|of\b|trustees?\b)[a-z .'-]+?)(?: (?:board of trustees|village board|board(?: members?)?|trustees?))?|(?<v2>[a-z .'-]+?) village(?: (?:board of trustees|board(?: members?)?|trustees?))?|(?<v5>[a-z .'-]+?) v(?: (?:board of trustees|village board|board(?: members?)?|trustees?))?|village board of trustees(?: (?:village of |village )?(?<v3>[a-z .'-]+))?|board of trustees(?: (?:of )?(?:the )?(?:village of |village )?(?<v6>[a-z .'-]+?)(?: village| v)?))`,
     ),
     resolve: (m, row, parse) => {
-      const village = neVillage(
-        m.groups?.['v1'] || m.groups?.['v2'] || m.groups?.['v3'] || '',
-        row,
-        parse,
-      );
+      const candidate =
+        m.groups?.['v1'] ||
+        m.groups?.['v4'] ||
+        m.groups?.['v2'] ||
+        m.groups?.['v5'] ||
+        m.groups?.['v3'] ||
+        m.groups?.['v6'] ||
+        '';
+      if (candidate === '' || TRAILING_CONTEST_NUMBER.test(candidate.trim())) return null;
+      const village = neVillage(candidate, row, parse);
       if (village === null) return null;
       return pickOne(
         parse.offices.filter(
@@ -1049,6 +1075,30 @@ export const NE_RESULTS_CONTEST_RULES: readonly NeResultsContestRule[] = [
       }
       return pickOne(
         seats.filter((office) => !/,\s*(?:district|ward)\s+\d+/iu.test(office.title)),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'village-board-bare',
+    test: rx(String.raw`(?<bare>[a-z][a-z .'-]{1,40})(?: (?:board of trustees|board|trustees?))?`),
+    resolve: (m, row, parse) => {
+      const rawOffice = normaliseOfficeText(row.office_text);
+      if (!BARE_VILLAGE_VOTE_FOR.test(rawOffice)) return null;
+      const bare = (m.groups?.['bare'] ?? '').trim();
+      if (bare === '' || /\d/u.test(bare) || NON_VILLAGE_BARE_KEYWORD.test(bare)) return null;
+      const beforeVoteFor = rawOffice.replace(/\s*\(?\s*vote for\b.*$/iu, '').trim();
+      if (TRAILING_CONTEST_NUMBER.test(beforeVoteFor)) return null;
+      const village = neVillage(bare, row, parse, { requireCountyMatch: true });
+      if (village === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === village.key &&
+            office.officeTypeId === 'city-council',
+        ),
         row,
         parse,
       );
