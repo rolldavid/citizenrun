@@ -30,6 +30,8 @@ const BUILD =
   )?.[1] ?? null;
 /** What these builds cannot do yet. A step that needs it runs by itself once another build is in. */
 const NO_REPAIR = ['preview.5'];
+/** They say of a text that was read before a repair, too, that it may not have been. */
+const READ_IS_MARKED = ['preview.5', 'preview.6'];
 const NO_LIST_NAME = ['preview.5', 'preview.6'];
 /** The words of that warning, which come into the app with it. */
 const STARTED_FRESH =
@@ -802,17 +804,28 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
     await expect(bubble(b.page, WHILE_AWAY)).toHaveCount(0);
   });
 
+  const unread = a.page.getByText(t('sealed:sending.maybeUnread'));
   await stepBeyond(
     NO_REPAIR,
     'who wrote the lost text learns of it, and sends it again',
     async () => {
-      await expect(a.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
-      await a.page.getByRole('button', { name: t('sealed:sending.again') }).click();
+      await expect(unread.last()).toBeVisible();
+      const marked = await unread.count();
+      // The lost text is the last of them.
+      await a.page
+        .getByRole('button', { name: t('sealed:sending.again') })
+        .last()
+        .click();
       await expect(bubble(b.page, WHILE_AWAY)).toBeVisible({ timeout: OPENED_MS });
-      await expect(a.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(0);
+      await expect(unread).toHaveCount(marked - 1);
       await expect(bubble(a.page, WHILE_AWAY)).toHaveCount(1);
+      expect((await inOrder(a.page)).at(-1)).toContain(WHILE_AWAY);
     },
   );
+
+  await stepBeyond(READ_IS_MARKED, 'nothing is said of a text that was read', async () => {
+    await expect(unread).toHaveCount(0);
+  });
   for (const { context } of [a, b]) await context.close();
 }
 
