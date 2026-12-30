@@ -18,6 +18,7 @@ import {
   PersonKeySchema,
   RecordScopeSchema,
   Sha256Schema,
+  VOTE_BASIS,
 } from '@citizenrun/shared/kinds';
 import {
   CONTESTS,
@@ -208,6 +209,8 @@ export const RecordsRollCallRowSchema = z.strictObject({
   held_back: z.boolean().optional(),
   /** Reason the roll call is held back (for example, listed member names do not match the stated tally). */
   held_back_reason: z.enum(['tally_mismatch']).nullable().optional(),
+  /** Whether member votes on this roll call were printed by name or worked out from a tally. */
+  vote_basis: z.enum(VOTE_BASIS).optional(),
 });
 export type RecordsRollCallRow = z.infer<typeof RecordsRollCallRowSchema>;
 

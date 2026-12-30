@@ -73,14 +73,16 @@ import {
 import type { BodySelection } from './build-issues.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput, RecordsBuildInputs } from './build-inputs.ts';
-import type { BodyOutput } from './build-rows.ts';
 import {
+  RECENT_VOTE_DAYS,
   bodyOutput,
   bundleMeasure,
   bundleRollCall,
   bundleVersion,
   byteOrder,
   distinctByKey,
+  recentFrom,
+  withRecentRollCalls,
 } from './build-rows.ts';
 import { writeScopeOutput } from './bundle-rows.ts';
 import { executiveMeasures, readScopeExecutive } from './build-executive.ts';
@@ -166,73 +168,7 @@ export type RecordsBuildOptions = {
   readonly localFiles?: Pick<RecordsLocalFiles, 'legistarClients' | 'priorOffice'>;
 };
 
-/**
- * A roll call voted within this many days before the run is sent out with its member votes whether
- * or not its measure has a label (D-945); it is in no claim until a label passes the gates.
- */
-export const RECENT_VOTE_DAYS = 30;
-
-/** The kinds of roll call never sent out, whatever their measure (T-roll_calls). */
-const NEVER_SENT: ReadonlySet<BRollCall['kind']> = new Set(['committee', 'nomination']);
-
-/** The first day of the recent window: `today` less RECENT_VOTE_DAYS days. */
-export function recentFrom(today: string): string {
-  const day = Date.parse(`${today}T00:00:00.000Z`) - RECENT_VOTE_DAYS * 86_400_000;
-  return new Date(day).toISOString().slice(0, 10);
-}
-
-/**
- * A body's output with the 30-day rule (D-945) and retained state calls: each eligible call that the labels did not
- * send out (no committee or nomination vote) is added with its kept member votes, its measure, its
- * version and the measure's sponsors, when the measure goes out (it has an https source) and its
- * version is known. No label, claim or evidence row is added.
- */
-export function withRecentRollCalls(
-  sent: BodyOutput,
-  i: {
-    readonly from: string;
-    readonly retained?: ReadonlySet<string>;
-    readonly rollCalls: readonly BRollCall[];
-    readonly memberVotes: readonly BMemberVote[];
-    readonly sponsors: readonly BMeasureSponsor[];
-    readonly measureSent: (key: string) => boolean;
-    readonly versionKnown: (key: string) => boolean;
-  },
-): BodyOutput {
-  const already = new Set(sent.rollCalls.map((row) => row.source_key));
-  const recent = i.rollCalls.filter(
-    (row) =>
-      (row.vote_date >= i.from || i.retained?.has(row.source_key) === true) &&
-      !already.has(row.source_key) &&
-      !NEVER_SENT.has(row.kind) &&
-      i.measureSent(row.measure_key) &&
-      (row.version_key === null || i.versionKnown(row.version_key)),
-  );
-  if (recent.length === 0) return sent;
-  const keys = new Set(recent.map((row) => row.source_key));
-  const measureKeys = new Set(sent.measureKeys);
-  const versionKeys = new Set(sent.versionKeys);
-  const newMeasures = new Set<string>();
-  for (const row of recent) {
-    if (!measureKeys.has(row.measure_key)) newMeasures.add(row.measure_key);
-    measureKeys.add(row.measure_key);
-    if (row.version_key !== null) versionKeys.add(row.version_key);
-  }
-  return {
-    rollCalls: [...sent.rollCalls, ...recent],
-    memberVotes: [
-      ...sent.memberVotes,
-      ...i.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
-    ],
-    measureKeys,
-    versionKeys,
-    labels: sent.labels,
-    sponsors: [
-      ...sent.sponsors,
-      ...i.sponsors.filter((sponsor) => newMeasures.has(sponsor.measure_key)),
-    ],
-  };
-}
+export { RECENT_VOTE_DAYS, recentFrom, withRecentRollCalls };
 
 const EMPTY_INGEST: IngestOutput = {
   rollCalls: [],
@@ -271,6 +207,7 @@ export function asIngested(row: RecordsRollCallRow): IngestRollCall {
     checked_at: row.checked_at,
     ...(row.held_back === undefined ? {} : { held_back: row.held_back }),
     ...(row.held_back_reason === undefined ? {} : { held_back_reason: row.held_back_reason }),
+    ...(row.vote_basis === undefined ? {} : { vote_basis: row.vote_basis }),
   };
 }
 

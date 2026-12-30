@@ -19,7 +19,7 @@ entries:
     service_schedule:
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm
       effective_from: '2025-07-01'
-      review_through: '2026-12-31'
+      review_through: '2027-12-31'
       base:
         kind: entitlement
         period: day

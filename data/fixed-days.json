@@ -2053,6 +2053,14 @@
     {
       "finder": "function",
       "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://www.cga.ct.gov/current/pub/chap_872.htm",
+      "state": "US",
+      "status": "law",
+      "notes": "Connecticut 2023-2027 statewide officer pay window ending before the January 6, 2027 statutory term schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-05",
       "target": "pay.payWindowLines:https://www.nhcounties.org/_files/ugd/2d2e8b_b8bca616ce36491bbb64015b497a8d5e.pdf",
       "state": "US",
       "status": "review",
