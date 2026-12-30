@@ -7,12 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import type { HapticsFakeCall } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
-import {
-  HeroSourceScope,
-  HeroSourceView,
-  HeroTransitionProvider,
-  useHeroSource,
-} from '@/ui/transition';
 
 import { ActionRow } from './components/action-row';
 import type { ActionRowProps } from './components/action-row';
@@ -324,61 +318,11 @@ describe('the haptics table', () => {
   });
 
   describe('navigation', () => {
-    const HERO_PATH = '/office/fixture-county-treasurer';
-
-    /** A card whose picture grows into its page's hero: a fixture, as plain as a source can be. */
-    function HeroCard(): JSX.Element {
-      const binding = useHeroSource({
-        kind: 'cardToPage',
-        href: HERO_PATH,
-        content: <View />,
-      });
-      return (
-        <Pressable
-          role="link"
-          href={HERO_PATH}
-          label="Fixture office"
-          feedback="none"
-          hover="none"
-          testID="feed.item-box"
-          onPressEvent={(event) => {
-            if (binding.open(event)) event.preventDefault();
-          }}
-        >
-          <HeroSourceView binding={binding}>
-            <View />
-          </HeroSourceView>
-        </Pressable>
-      );
-    }
-
-    it('opening a card plays nothing', () => {
-      vi.useFakeTimers();
-      const push = vi.fn<(href: string) => void>();
+    it('opening a link plays nothing', () => {
       draw(
-        <HeroTransitionProvider
-          push={push}
-          release={() => undefined}
-          pathname="/"
-          viewTransitionsSupported={false}
-          runViewTransition={() => Promise.resolve('skipped')}
-        >
-          <HeroSourceScope testID="feed.item-hero">
-            <HeroCard />
-          </HeroSourceScope>
-        </HeroTransitionProvider>,
+        <Pressable role="link" href="/office/fixture" label="Fixture office" testID="probe.link" />,
       );
-      // Where the page drew the card's canvas, for the measurement the transition asks for.
-      screen.getByTestId('feed.item-hero').getBoundingClientRect = () =>
-        new DOMRect(16, 120, 358, 447.5);
-      press('feed.item-box');
-      // The measurement comes back on the next turn, and the page is opened then.
-      act(() => {
-        vi.advanceTimersByTime(1);
-      });
-      // The card opened its page, and the transition is on its way; nothing was felt.
-      expect(push.mock.calls).toEqual([[HERO_PATH]]);
-      expect(screen.getByTestId('transition.overlay')).toBeDefined();
+      press('probe.link');
       expect(hapticsFake.calls).toEqual([]);
     });
   });

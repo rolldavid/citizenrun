@@ -714,7 +714,7 @@ export const z = {
   overlay: 40, // sheets and dialogs
   popover: 50, // popovers, menus, tooltips, address suggestions
   toast: 60,
-  transition: 70, // the card-to-page overlay
+  transition: 70, // the celebration of a run, over the whole app
 } as const;
 
 /** Text scaling limits. */

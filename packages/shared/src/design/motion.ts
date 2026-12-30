@@ -19,7 +19,6 @@ export const motion = {
     burst: 240,
     sheet: 240,
     cardToPage: 280,
-    gridToPost: 280,
     fade: 120, // also the whole of every animation under reduced motion
     photoFade: 150,
     pinStagger: 30,
@@ -91,8 +90,6 @@ export type MotionId =
   | 'follow'
   | 'run'
   | 'celebrate'
-  | 'cardToPage'
-  | 'gridToPost'
   | 'meters'
   | 'meterFill'
   | 'deadlineRing'
@@ -156,22 +153,6 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     animates: ['transform', 'opacity'],
     spring: 'standard',
     durationMs: 2000,
-    staggerMs: null,
-    delayMs: null,
-    loops: false,
-  },
-  cardToPage: {
-    animates: ['transform', 'opacity'],
-    spring: null,
-    durationMs: 280,
-    staggerMs: null,
-    delayMs: null,
-    loops: false,
-  },
-  gridToPost: {
-    animates: ['transform', 'opacity'],
-    spring: null,
-    durationMs: 280,
     staggerMs: null,
     delayMs: null,
     loops: false,
