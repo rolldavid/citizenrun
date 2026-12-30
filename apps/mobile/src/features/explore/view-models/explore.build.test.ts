@@ -14,10 +14,8 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import {
   FIXTURE_BELL_ID,
   FIXTURE_CRUZ_PERSON_ID,
-  fixturePhotoMedia,
   fixturePost,
   fixtureUser,
-  fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
 
 import type { MapCameraRequest, MapSelection } from '../map/office-map.types';

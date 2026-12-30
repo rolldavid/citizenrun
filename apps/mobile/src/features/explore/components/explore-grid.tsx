@@ -308,7 +308,7 @@ export function ExploreGrid({
           return assertNever(cell);
       }
     });
-  }, [grid.items, present, presentCandidate, t, fontsReady, edge]);
+  }, [grid.items, present, presentCandidate, fontsReady, edge]);
   // The part of the list that begins at a cell is named over it.
   const cells = useMemo(() => {
     const headings = presentPhaseHeadings(data, t);
