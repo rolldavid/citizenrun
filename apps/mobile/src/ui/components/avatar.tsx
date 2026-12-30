@@ -97,7 +97,7 @@ export function AvatarPhoto({ image }: { image: { key: string; url: string } }):
   );
   return (
     <>
-      <ShownPicture url={image.url} />
+      <ShownPicture imageKey={image.key} />
       <Animated.View style={[COVER, fade]}>
         <Suspense fallback={null}>
           <PhotoImage
