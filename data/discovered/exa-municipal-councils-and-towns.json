@@ -53457,6 +53457,717 @@
       "url": "https://www.cheyennecity.org/Your-Government/City-Council/City-Council-Members",
       "host": "www.cheyennecity.org",
       "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209479",
+      "name": "Tea city",
+      "bucket": "city",
+      "url": "https://www.teasd.com/government/city-council-staff",
+      "host": "www.teasd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134591",
+      "name": "Dell Rapids city",
+      "bucket": "city",
+      "url": "https://www.cityofdellrapids.org/government/mayor_city_council.php",
+      "host": "www.cityofdellrapids.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175093",
+      "name": "Hartford city",
+      "bucket": "city",
+      "url": "https://www.hartfordsd.us/city-officials",
+      "host": "www.hartfordsd.us",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209493",
+      "name": "Mobridge city",
+      "bucket": "city",
+      "url": "https://mobridge.org/council",
+      "host": "mobridge.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134584",
+      "name": "Lead city",
+      "bucket": "city",
+      "url": "https://cityoflead.com/city-government/staff",
+      "host": "cityoflead.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:217917",
+      "name": "Summerset city",
+      "bucket": "city",
+      "url": "https://summerset.us/city-commission/",
+      "host": "summerset.us",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:112973",
+      "name": "Chamberlain city",
+      "bucket": "city",
+      "url": "https://www.cityofchamberlain.com/team",
+      "host": "www.cityofchamberlain.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175098",
+      "name": "Flandreau city",
+      "bucket": "city",
+      "url": "https://www.cityofflandreau.com/index.asp?SEC=D9C37E89-B879-488B-9E43-130C31813144",
+      "host": "www.cityofflandreau.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175115",
+      "name": "Fort Pierre city",
+      "bucket": "city",
+      "url": "https://www.fortpierre.com/city-council/",
+      "host": "www.fortpierre.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134604",
+      "name": "Beresford city",
+      "bucket": "city",
+      "url": "https://www.beresfordsd.com/mayor-and-city-council",
+      "host": "www.beresfordsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134567",
+      "name": "Webster city",
+      "bucket": "city",
+      "url": "https://webstersd.com/city-council",
+      "host": "webstersd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175064",
+      "name": "Parkston city",
+      "bucket": "city",
+      "url": "https://www.cityofparkston.org/council",
+      "host": "www.cityofparkston.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:194053",
+      "name": "Wagner city",
+      "bucket": "city",
+      "url": "https://cityofwagner.org/city-government",
+      "host": "cityofwagner.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:202570",
+      "name": "Deadwood city",
+      "bucket": "city",
+      "url": "https://www.cityofdeadwood.com/city-commission",
+      "host": "www.cityofdeadwood.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209481",
+      "name": "Salem city",
+      "bucket": "city",
+      "url": "https://cityofsalemsd.gov/index.asp?SEC=B60A1300-4DC7-4DF5-8E98-5A47FD99D36C",
+      "host": "cityofsalemsd.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175063",
+      "name": "Freeman city",
+      "bucket": "city",
+      "url": "https://www.cityoffreeman.org/officials",
+      "host": "www.cityoffreeman.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209490",
+      "name": "Parker city",
+      "bucket": "city",
+      "url": "https://www.parkersd.org/index.asp?SEC=5CB2B63D-12B8-4BF5-BE3F-78D730CF1FCB&Type=B_BASIC",
+      "host": "www.parkersd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:205382",
+      "name": "Gregory city",
+      "bucket": "city",
+      "url": "https://cityofgregorysd.gov/mayor_council",
+      "host": "cityofgregorysd.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175046",
+      "name": "Clear Lake city",
+      "bucket": "city",
+      "url": "https://clearlakesd.com/city-officials/",
+      "host": "clearlakesd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209482",
+      "name": "Britton city",
+      "bucket": "city",
+      "url": "https://cityofbritton.com/city-council/",
+      "host": "cityofbritton.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175015",
+      "name": "Aurora town",
+      "bucket": "city",
+      "url": "https://cityofaurorasd.com/city-council",
+      "host": "cityofaurorasd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:194056",
+      "name": "De Smet city",
+      "bucket": "city",
+      "url": "https://cityofdesmet.com/city-council",
+      "host": "cityofdesmet.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175080",
+      "name": "Whitewood city",
+      "bucket": "city",
+      "url": "https://cityofwhitewood.org/mayor-%26-council-2",
+      "host": "cityofwhitewood.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175099",
+      "name": "Hill City city",
+      "bucket": "city",
+      "url": "https://www.hillcitysd.org/common-council",
+      "host": "www.hillcitysd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175121",
+      "name": "Marion city",
+      "bucket": "city",
+      "url": "https://marionsd.com/mayorandcouncil",
+      "host": "marionsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:194057",
+      "name": "Valley Springs city",
+      "bucket": "city",
+      "url": "https://cityofvalleyspringssd.gov/index.asp?SEC=0C55BA67-F330-4437-9865-6F29BAA99DF2",
+      "host": "cityofvalleyspringssd.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209484",
+      "name": "Howard city",
+      "bucket": "city",
+      "url": "https://www.cityofhoward.com/mayor-council",
+      "host": "www.cityofhoward.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:225846",
+      "name": "Viborg city",
+      "bucket": "city",
+      "url": "https://www.viborgsd.org/government.html",
+      "host": "www.viborgsd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209464",
+      "name": "Elkton city",
+      "bucket": "city",
+      "url": "https://elktonsd.com/city-officials",
+      "host": "elktonsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:113012",
+      "name": "Alcester city",
+      "bucket": "city",
+      "url": "https://alcester.sdcity.gov/alcester-city-government",
+      "host": "alcester.sdcity.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175057",
+      "name": "Estelline city",
+      "bucket": "city",
+      "url": "https://www.estellinesd.com/city-officials",
+      "host": "www.estellinesd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209474",
+      "name": "Edgemont city",
+      "bucket": "city",
+      "url": "https://www.cityofedgemont.org/city-council",
+      "host": "www.cityofedgemont.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134574",
+      "name": "Philip city",
+      "bucket": "city",
+      "url": "https://philipsd.us/index.asp?SEC=4FC54DA0-4337-4841-A7C7-BF20B909A6B7",
+      "host": "philipsd.us",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134575",
+      "name": "Castlewood city",
+      "bucket": "city",
+      "url": "https://castlewood.sdcity.gov/city-hall/",
+      "host": "castlewood.sdcity.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134569",
+      "name": "Armour city",
+      "bucket": "city",
+      "url": "https://armoursd.com/city-council/",
+      "host": "armoursd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209485",
+      "name": "Colton city",
+      "bucket": "city",
+      "url": "https://cityofcoltonsd.com/administration/",
+      "host": "cityofcoltonsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134592",
+      "name": "Colman city",
+      "bucket": "city",
+      "url": "https://www.colmansd.com/officials",
+      "host": "www.colmansd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134601",
+      "name": "Onida city",
+      "bucket": "city",
+      "url": "https://onidasd.org/city-council/",
+      "host": "onidasd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:202571",
+      "name": "Canistota city",
+      "bucket": "city",
+      "url": "https://canistotasd.com/mayor-and-council/",
+      "host": "canistotasd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134579",
+      "name": "Menno city",
+      "bucket": "city",
+      "url": "https://www.mennosd.org/councilmembers",
+      "host": "www.mennosd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175100",
+      "name": "New Underwood city",
+      "bucket": "city",
+      "url": "https://www.newunderwood.com/index.asp?SEC=DC807C63-754B-46C8-8D7E-EF5EEEBFE417&Type=B_LIST",
+      "host": "www.newunderwood.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209462",
+      "name": "Avon city",
+      "bucket": "city",
+      "url": "https://www.cityofavon.org/city-council",
+      "host": "www.cityofavon.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175074",
+      "name": "Lake Preston city",
+      "bucket": "city",
+      "url": "https://lakeprestonsd.com/city-council",
+      "host": "lakeprestonsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175023",
+      "name": "Newell city",
+      "bucket": "city",
+      "url": "https://www.townofnewell.org/1206/Commissioners",
+      "host": "www.townofnewell.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175021",
+      "name": "Kimball city",
+      "bucket": "city",
+      "url": "https://www.cityofkimballsodak.org/government",
+      "host": "www.cityofkimballsodak.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175017",
+      "name": "White city",
+      "bucket": "city",
+      "url": "https://white.sdcity.gov/government/city-council/",
+      "host": "white.sdcity.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134586",
+      "name": "Bridgewater city",
+      "bucket": "city",
+      "url": "https://www.bridgewatersd.com/city-officials",
+      "host": "www.bridgewatersd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209468",
+      "name": "Waubay city",
+      "bucket": "city",
+      "url": "https://wp.waubaysd.com/your-city-officials/",
+      "host": "wp.waubaysd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175041",
+      "name": "Mount Vernon city",
+      "bucket": "city",
+      "url": "https://www.mtvernonsd.com/city-council.html",
+      "host": "www.mtvernonsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:205383",
+      "name": "Hayti town",
+      "bucket": "city",
+      "url": "https://haytisd.com/city-council",
+      "host": "haytisd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175086",
+      "name": "Leola city",
+      "bucket": "city",
+      "url": "https://www.leolasd.com/council-members.html",
+      "host": "www.leolasd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175024",
+      "name": "Herreid city",
+      "bucket": "city",
+      "url": "https://www.herreidsd.com/mayor-and-council/",
+      "host": "www.herreidsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:187478",
+      "name": "Tabor town",
+      "bucket": "city",
+      "url": "https://www.taborsd.city/town-board",
+      "host": "www.taborsd.city",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175011",
+      "name": "White Lake city",
+      "bucket": "city",
+      "url": "https://whitelakesd.com/city-government",
+      "host": "whitelakesd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134603",
+      "name": "Hurley city",
+      "bucket": "city",
+      "url": "https://www.hurleysd.com/index.asp?SEC=4D422253-7877-4AB9-89E2-4ECFDF493F87&Type=B_DIR",
+      "host": "www.hurleysd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:113014",
+      "name": "Gayville town",
+      "bucket": "city",
+      "url": "https://gayvillesd.org/trustees-and-officers/",
+      "host": "gayvillesd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134589",
+      "name": "Faith city",
+      "bucket": "city",
+      "url": "https://faith.govoffice.com/index.asp?SEC=697A5AFE-F0CA-4F6C-9B6D-B482090A9CB8&Type=B_LIST",
+      "host": "faith.govoffice.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:194054",
+      "name": "Buffalo town",
+      "bucket": "city",
+      "url": "https://buffalo.sdcity.gov/government/boards-commissions/town-board-members/",
+      "host": "buffalo.sdcity.gov",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175032",
+      "name": "Wakonda town",
+      "bucket": "city",
+      "url": "https://www.wakondasd.org/about-our-government",
+      "host": "www.wakondasd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134602",
+      "name": "Colome city",
+      "bucket": "city",
+      "url": "https://colomesd.org/mayor",
+      "host": "colomesd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209460",
+      "name": "Stickney town",
+      "bucket": "city",
+      "url": "https://www.stickneysd.com/board-of-trustees.html",
+      "host": "www.stickneysd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:112995",
+      "name": "Kennebec town",
+      "bucket": "city",
+      "url": "https://www.kennebecsd.us/",
+      "host": "www.kennebecsd.us",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175088",
+      "name": "Langford town",
+      "bucket": "city",
+      "url": "https://langfordsd.com/person-category/elected-officials/",
+      "host": "langfordsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:191504",
+      "name": "Henry town",
+      "bucket": "city",
+      "url": "https://henrysd.com/board-of-trustees",
+      "host": "henrysd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175102",
+      "name": "Keystone town",
+      "bucket": "city",
+      "url": "https://keystonesd.govoffice3.com/index.asp?SEC=550DDC7F-543F-4E68-90DA-BAE7AF7CC8A9&Type=B_DIR",
+      "host": "keystonesd.govoffice3.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175097",
+      "name": "Egan city",
+      "bucket": "city",
+      "url": "https://egansd.com/board-of-trustees",
+      "host": "egansd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209469",
+      "name": "Gary city",
+      "bucket": "city",
+      "url": "https://garysd.com/staff-officials",
+      "host": "garysd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:194051",
+      "name": "Frederick town",
+      "bucket": "city",
+      "url": "https://www.fredericksd.com/frederick-sd-city-government",
+      "host": "www.fredericksd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:134600",
+      "name": "Mellette city",
+      "bucket": "city",
+      "url": "https://www.cityofmellette.com/council-members/",
+      "host": "www.cityofmellette.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175125",
+      "name": "Mission Hill town",
+      "bucket": "city",
+      "url": "https://www.missionhillsd.org/mayor-and-council/",
+      "host": "www.missionhillsd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:205386",
+      "name": "Wentworth village",
+      "bucket": "city",
+      "url": "https://www.wentworthsd.com/",
+      "host": "www.wentworthsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175076",
+      "name": "Ramona town",
+      "bucket": "city",
+      "url": "https://ramonasd.org/",
+      "host": "ramonasd.org",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:209472",
+      "name": "Hosmer city",
+      "bucket": "city",
+      "url": "https://hosmer.municipalimpact.com/council",
+      "host": "hosmer.municipalimpact.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175026",
+      "name": "Geddes city",
+      "bucket": "city",
+      "url": "https://www.geddessd.com/cityofgeddes",
+      "host": "www.geddessd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:205388",
+      "name": "Spencer city",
+      "bucket": "city",
+      "url": "https://spencersd.com/administration",
+      "host": "spencersd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175091",
+      "name": "Carthage city",
+      "bucket": "city",
+      "url": "https://www.carthagesd.net/City%20Council.htm",
+      "host": "www.carthagesd.net",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175075",
+      "name": "Oldham city",
+      "bucket": "city",
+      "url": "https://oldhamsd.com/city-council",
+      "host": "oldhamsd.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:175012",
+      "name": "Hitchcock town",
+      "bucket": "city",
+      "url": "https://www.hitchcocksouthdakota.com/boardoftrustees",
+      "host": "www.hitchcocksouthdakota.com",
+      "isPdf": false
+    },
+    {
+      "state": "SD",
+      "unitKey": "census:245466",
+      "name": "Brant Lake city",
+      "bucket": "city",
+      "url": "https://www.brantlakecity.com/city-council/",
+      "host": "www.brantlakecity.com",
+      "isPdf": false
     }
   ]
 }

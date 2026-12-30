@@ -42,7 +42,10 @@ const ST_CLAIR = 'census:182675';
 const BRYN_ATHYN = 'census:182653';
 
 /** This family's office keys. */
-const OWN_KEYS: ReadonlySet<string> = new Set(['school-directors']);
+const OWN_KEYS: ReadonlySet<string> = new Set([
+  'school-directors',
+  'school-directors-reversed-cycle',
+]);
 
 let fragment: FragmentTemplate;
 let run: PilotRun;
@@ -148,7 +151,7 @@ describe('PA school and education boards', () => {
         'school-district',
         true,
         ['01 - ELEMENTARY ONLY', '03 - ELEMENTARY AND SECONDARY', '06 - NON-OPERATING'],
-        1,
+        2,
       ],
       ['community-college', false, ['04 - POST-SECONDARY'], 0],
       ['career-technical-school', false, ['05 - SPECIAL OR VOCATIONAL EDUCATION'], 0],
@@ -158,7 +161,9 @@ describe('PA school and education boards', () => {
   it('a school district gets nine directors, four or five elected in each odd year', () => {
     // 24 P.S. § 3-303(a): nine directors elected at large for four years; four at the municipal
     // election of 1985 and every four years after, five at that of 1987 and every four years after.
-    const [directors] = ownEntries();
+    // Six districts follow the reversed 4-in-2023/2027, 5-in-2025/2029 cycle.
+    const directors = ownEntries().find((e) => e.key === 'school-directors');
+    const reversed = ownEntries().find((e) => e.key === 'school-directors-reversed-cycle');
     expect(directors?.office_type).toBe('school-board');
     expect(directors?.seats.arrangement).toBe('at_large');
     expect(directors?.seats.count?.value).toBe(9);
@@ -170,6 +175,23 @@ describe('PA school and education boards', () => {
     ]);
     expect(directors?.partisan?.value).toBe(true);
     expect(directors?.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
+    expect(reversed?.stagger).toEqual([
+      { group: 'A', seats: 5, every: 4, first: 2025 },
+      { group: 'B', seats: 4, every: 4, first: 2027 },
+    ]);
+    const reversedPattern = new RegExp(reversed?.applies_to?.name_pattern ?? '');
+    const defaultPattern = new RegExp(directors?.applies_to?.name_pattern ?? '');
+    for (const name of [
+      'Seneca Valley School District',
+      'Punxsutawney Area School District',
+      'Montgomery Area School District',
+      'Muncy School District',
+      'Williamsport Area School District',
+      'Warrior Run School District',
+    ]) {
+      expect(reversedPattern.test(name), name).toBe(true);
+      expect(defaultPattern.test(name), name).toBe(false);
+    }
   });
 
   it('Pittsburgh and Philadelphia are left to the unit placeholder', () => {
@@ -383,7 +405,10 @@ describe('Pennsylvania statute pass, school', () => {
     const termStarts = merged.template.template.government_types
       .filter((g) => g.kind === 'school_district')
       .flatMap((g) => g.offices.map((o) => [o.key, o.term_start?.value, o.term_start?.citation]));
-    expect(termStarts).toEqual([['school-directors', rule, '24 P.S. § 3-303(a)']]);
+    expect(termStarts).toEqual([
+      ['school-directors', rule, '24 P.S. § 3-303(a)'],
+      ['school-directors-reversed-cycle', rule, '24 P.S. § 3-303(a)'],
+    ]);
     // Directors elected on 4 November 2025 took office on Monday 1 December 2025; those elected
     // on 2 November 2027 take office on Monday 6 December 2027.
     expect(termStartDate(rule, 2025)).toBe('2025-12-01');

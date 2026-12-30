@@ -110,7 +110,7 @@ describe('the crawl report', () => {
     const outcome = await runShard(ctx, 'NC-0', {
       clock,
       budgetMinutes: 105,
-      termsDecisions: new Map(),
+      termsDecisions: new Map([[heldHost, 'refuse']]),
     });
     expect(outcome?.report.held_hosts).toEqual([heldHost]);
     const text = Buffer.from((await bucket.getBytes(crawlReportKey(DAY, 'NC-0'))) ?? []).toString(

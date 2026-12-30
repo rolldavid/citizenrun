@@ -238,9 +238,19 @@ type Mode =
 
 type Streamed = Extract<StreamResult, { kind: 'streamed' }>;
 
+/** Consecutive plain HTTP refusals (401/403) that stop a host for the rest of the run. */
+export const CONSECUTIVE_REFUSAL_STOP_THRESHOLD = 5;
+
 /** What one request to one URL came to, decided while the host's slot was held. */
 type Attempt =
-  | { kind: 'final'; result: FetchResult | Streamed; bytes?: number; cached?: boolean }
+  | {
+      kind: 'final';
+      result: FetchResult | Streamed;
+      bytes?: number;
+      cached?: boolean;
+      /** True when the host answered with a plain HTTP refusal (401 or non-answered 403). */
+      refusal?: true;
+    }
   | { kind: 'body'; status: number; headers: Headers; body: Uint8Array }
   | { kind: 'redirect'; status: number; location: string }
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
@@ -532,6 +542,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   // Hosts (and individual tenants on multi-tenant API hosts) that have answered a request in this run.
   const contacted = new Set<string>();
   const contactedTenants = new Set<string>();
+  // Consecutive plain HTTP refusals (401/403) per host or tenant during this run.
+  const consecutiveRefusals = new Map<string, number>();
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
 
@@ -1051,6 +1063,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
               reason: 'http_status',
               ...(head === undefined ? {} : { bodyHead: head }),
             },
+            ...(!answered ? { refusal: true as const } : {}),
           };
         }
         return {
@@ -1061,8 +1074,13 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         };
       }
       if (status < 200 || status >= 300) {
+        const plainRefusal = status === 401 && !isSharedStorageHost(target.url.hostname);
         if (fetchClass !== 'api') {
-          return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
+          return {
+            kind: 'final',
+            result: { kind: 'error', status, reason: 'http_status' },
+            ...(plainRefusal ? { refusal: true as const } : {}),
+          };
         }
         let head: string | null;
         try {
@@ -1073,6 +1091,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return {
           kind: 'final',
           result: { kind: 'error', status, reason: 'http_status', bodyHead: head },
+          ...(plainRefusal ? { refusal: true as const } : {}),
         };
       }
       if (mode.kind === 'fetch') {
@@ -1804,17 +1823,54 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           target = { url: next, upgraded, httpRedirectOnly: false };
           continue;
         }
-        case 'final':
-          if (trace.status !== null && !authenticatedTransport) {
-            await liftIfBlocked(host, trace.status);
+        case 'final': {
+          const refusalKey = tenantKey ?? host;
+          if (outcome.refusal === true) {
+            const count = (consecutiveRefusals.get(refusalKey) ?? 0) + 1;
+            consecutiveRefusals.set(refusalKey, count);
+            if (count >= CONSECUTIVE_REFUSAL_STOP_THRESHOLD) {
+              if (tenantKey !== null) {
+                if (!authenticatedTransport) {
+                  stoppedTenants.add(tenantKey);
+                }
+                log.warn('fetch.tenant_blocked', {
+                  host,
+                  tenant: tenantKey,
+                  status: trace.status,
+                  reason: 'consecutive_refusals',
+                  consecutiveRefusals: count,
+                  ci: deps.isCi,
+                });
+              } else {
+                if (authenticatedTransport) {
+                  stoppedAuthenticated.add(host);
+                } else {
+                  stopped.add(host);
+                }
+                log.warn('fetch.host_blocked', {
+                  host,
+                  status: trace.status,
+                  reason: 'consecutive_refusals',
+                  consecutiveRefusals: count,
+                  ci: deps.isCi,
+                });
+              }
+            }
+          } else if (trace.status !== null) {
+            consecutiveRefusals.delete(refusalKey);
+            if (!authenticatedTransport) {
+              await liftIfBlocked(host, trace.status);
+            }
           }
           return target.httpRedirectOnly
             ? { kind: 'disallowed', reason: 'not_https' }
             : outcome.result;
+        }
         case 'body': {
           if (target.httpRedirectOnly) {
             return { kind: 'disallowed', reason: 'not_https' };
           }
+          consecutiveRefusals.delete(tenantKey ?? host);
           if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           const contentType = outcome.headers.get('content-type');
           const contentLength = nonNegativeInt(outcome.headers.get('content-length'));

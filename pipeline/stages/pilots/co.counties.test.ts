@@ -200,7 +200,7 @@ describe('Colorado counties fragment', () => {
 
   it("the fragment names every id of the part, and only the part's", () => {
     const offices = countyOffices();
-    expect(offices).toHaveLength(32);
+    expect(offices).toHaveLength(36);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([CO_COUNTY_PARTISAN]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([CO_COUNTY_PARTISAN]);
     // Denver's extension entries: its district attorney on the partisan ballot, its charter Clerk
@@ -232,7 +232,11 @@ describe('Colorado counties fragment', () => {
       expect([office.office_type, office.title, office.applies_to], key).toEqual([
         type,
         title,
-        null,
+        {
+          name_pattern: '^(?!Pitkin County$).*$',
+          population_min: null,
+          population_max: null,
+        },
       ]);
       expect(office.seats.count?.value, key).toBe(1);
       // 1-4-206: "At the general election in 1982 and every four years thereafter".
@@ -272,12 +276,16 @@ describe('Colorado counties fragment', () => {
         five.seats.label_pattern,
       ]).toEqual(['by_district', 5, 'District {n}']);
     }
-    // Every other county (70,000 or more, or Pitkin's home rule board) gets the placeholder
+    // Every other non-Pitkin county (70,000 or more) gets the placeholder
     // entry's one office: the statute lets such a county have three or five (1-4-205(3)(a)).
     const other = entry('county-commission-other');
     expect([other.placeholder, other.applies_to, other.seats.count, other.body_size]).toEqual([
       true,
-      null,
+      {
+        name_pattern: '^(?!Pitkin County$).*$',
+        population_min: null,
+        population_max: null,
+      },
       null,
       null,
     ]);
@@ -324,7 +332,11 @@ describe('Colorado counties fragment', () => {
   it('each county entry is elected on the partisan ballot', () => {
     for (const office of countyOffices()) {
       expect(office.partisan?.value, office.key).toBe(true);
-      expect(office.partisan?.citation, office.key).toBe('C.R.S. 1-4-101(3)');
+      expect(office.partisan?.citation, office.key).toBe(
+        office.key.startsWith('pitkin-')
+          ? 'Pitkin County Home Rule Charter §§ 6.2.1–6.2.4'
+          : 'C.R.S. 1-4-101(3)',
+      );
     }
   });
 
@@ -356,19 +368,24 @@ describe('Colorado counties fragment', () => {
         'district-attorney | District Attorney, 17th Judicial District | 1 | 1 | false | county_union:CO:co-judicial-district-17',
       ].sort(),
     );
-    // Jefferson (578,533) and home rule Pitkin: the row officers and the placeholder commission;
-    // neither anchors a district attorney (the 1st is Gilpin's, the 9th Garfield's).
-    for (const [unit, name, geoid] of [
-      [JEFFERSON, 'Jefferson County', '08059'],
-      [PITKIN, 'Pitkin County', '08097'],
-    ] as const) {
-      expect(officeRows(counties, unit).sort(), name).toEqual(
-        [
-          ...rowOfficers(name, `tiger:county:${geoid}`),
-          `county-commission | ${name} Board of County Commissioners | 1 | null | true | tiger:county:${geoid}`,
-        ].sort(),
-      );
-    }
+    // Jefferson (578,533): the six statutory row officers and the placeholder commission;
+    // home rule Pitkin elects commission, assessor, clerk and recorder, and sheriff under its
+    // charter (coroner, surveyor, and treasurer are appointed). Neither anchors a district
+    // attorney (the 1st is Gilpin's, the 9th Garfield's).
+    expect(officeRows(counties, JEFFERSON).sort(), 'Jefferson County').toEqual(
+      [
+        ...rowOfficers('Jefferson County', 'tiger:county:08059'),
+        'county-commission | Jefferson County Board of County Commissioners | 1 | null | true | tiger:county:08059',
+      ].sort(),
+    );
+    expect(officeRows(counties, PITKIN).sort(), 'Pitkin County').toEqual(
+      [
+        'county-assessor | Pitkin County Assessor | 1 | 1 | false | tiger:county:08097',
+        'county-clerk | Pitkin County Clerk and Recorder | 1 | 1 | false | tiger:county:08097',
+        'county-commission | Pitkin County Board of County Commissioners | 1 | null | true | tiger:county:08097',
+        'sheriff | Pitkin County Sheriff | 1 | 1 | false | tiger:county:08097',
+      ].sort(),
+    );
   });
 
   it("district attorneys sit on their judicial district's counties", () => {

@@ -622,6 +622,7 @@
   ],
   "heldMovedHosts": [
     "adamscountyohio.com",
+    "agawampublicschools.org",
     "altoonaiowa.com",
     "auburnmaine.org",
     "bennington.com",
@@ -652,11 +653,14 @@
     "neligh.net",
     "newbraintree.org",
     "newburghmaine.com",
+    "newportnh.net",
     "nwmnradio.org",
     "nyack.org",
     "oiprd.org",
     "phelpsny.com",
+    "pittsfieldnh.com",
     "playandstaycarlyle.com",
+    "plymouthschools.com",
     "ringtownborough.com",
     "savannaillinois.com",
     "schwenksvilleboro.org",
@@ -674,6 +678,7 @@
     "washingtonma.com",
     "wcdh.org",
     "westhamptonma.com",
+    "windhamnewhampshire.com",
     "yul.org"
   ],
   "govReplacements": [
@@ -5761,6 +5766,13 @@
       "state": "OK",
       "kind": "city",
       "wrongHost": "shawneeok.org",
+      "reason": "other_government"
+    },
+    {
+      "unitId": "170079",
+      "state": "NH",
+      "kind": "town",
+      "wrongHost": "northwoodpolice.org",
       "reason": "other_government"
     }
   ]

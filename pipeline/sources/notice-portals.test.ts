@@ -16,6 +16,7 @@ import {
   fetchCoCancelledDistrictNotices,
   fetchColumnNotices,
   mnTownshipFilingNoticesKey,
+  mnTownshipFutureReviewKey,
   parseAspxGridRows,
   parseCoCancelledElectionNotice,
   parseColumnSearchResponse,
@@ -681,5 +682,264 @@ describe('notice-portals', () => {
     const savedText = Buffer.from(savedBytes ?? new Uint8Array()).toString('utf8');
     expect(savedText).not.toContain('507-555-0142');
     expect(savedText).not.toContain('clerk@example.invalid');
+  });
+
+  it('retains both MN township positions regardless of response order, prevents older/undated/partial/future-cycle runs from erasing 2027 evidence, and preserves distinct bodies on the same notice ID', async () => {
+    const units = [
+      { censusId: 'census:129102', name: 'Birchdale township', county: 'Todd County' },
+      { censusId: 'census:106957', name: 'Ten Lake township', county: 'Beltrami County' },
+    ] as const;
+
+    type FakeNotice = {
+      id: string;
+      title: string;
+      text: string;
+      county: string;
+      newspaper: string;
+      publishedtimestamp: number;
+    };
+
+    const makeFetcher = (
+      bucket: ReturnType<typeof createMemoryBucket>,
+      byQuery: Readonly<Record<string, readonly FakeNotice[] | 'fail'>>,
+    ): Fetcher => {
+      let seq = 0;
+      return {
+        async fetch(req: FetchRequest): Promise<FetchResult> {
+          seq += 1;
+          const rawBody =
+            typeof req.body === 'string'
+              ? req.body
+              : req.body instanceof Uint8Array
+                ? new TextDecoder().decode(req.body)
+                : '{}';
+          const parsed = JSON.parse(rawBody) as { search?: string };
+          const hit = byQuery[parsed.search ?? ''] ?? [];
+          if (hit === 'fail') {
+            return { kind: 'error', status: 503, reason: 'http_status' };
+          }
+          const raw = Buffer.from(
+            JSON.stringify({
+              total: hit.length,
+              results: hit.map((n) => ({ ...n, state: 'Minnesota' })),
+            }),
+            'utf8',
+          );
+          const key = `cache/raw/mn-ret-${String(seq)}.json`;
+          const written = await bucket.putBytes(key, raw, 'application/json');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        },
+        download: () => Promise.reject(new Error('unused')),
+        stream: () => Promise.reject(new Error('unused')),
+      };
+    };
+
+    const noticeC: FakeNotice = {
+      id: 'mn-ret-c',
+      title: 'Birchdale Notice C',
+      text: 'NOTICE OF FILING Birchdale Township, Todd County: Supervisor (C) for 3-year term. Filing December 29, 2026 through January 12, 2027.',
+      county: 'Todd County',
+      newspaper: 'Independent News Herald (Clarissa)',
+      publishedtimestamp: Date.parse('2026-12-05T00:00:00Z'),
+    };
+    const noticeD: FakeNotice = {
+      id: 'mn-ret-d',
+      title: 'Birchdale Notice D',
+      text: 'NOTICE OF FILING Birchdale Township, Todd County: Supervisor (D) for 3-year term. Filing December 29, 2026 through January 12, 2027.',
+      county: 'Todd County',
+      newspaper: 'Independent News Herald (Clarissa)',
+      publishedtimestamp: Date.parse('2026-12-08T00:00:00Z'),
+    };
+
+    // 1. Order independence: C then D vs D then C produce identical seats (both C and D survive).
+    const bucketOrder1 = createMemoryBucket();
+    const resOrder1 = await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketOrder1, {
+          'township candidacy': [noticeC],
+          'township filing': [noticeD],
+        }),
+        bucket: bucketOrder1,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-20' },
+    );
+    const bucketOrder2 = createMemoryBucket();
+    const resOrder2 = await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketOrder2, {
+          'township candidacy': [noticeD],
+          'township filing': [noticeC],
+        }),
+        bucket: bucketOrder2,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-20' },
+    );
+
+    const saved1 = JSON.parse(
+      Buffer.from(
+        (await bucketOrder1.getBytes(mnTownshipFilingNoticesKey(2027))) ?? new Uint8Array(),
+      ).toString('utf8'),
+    ) as {
+      read_on: string;
+      rows: Array<{
+        census_id: string;
+        filing_close_date: string | null;
+        printed_dates_match_statute: boolean;
+        published_date: string | null;
+        last_confirmed_on: string | null;
+        source_body_digests: string[];
+        date_conflicts: Array<{ field: string; values: string[] }>;
+        seats: Array<{ seat_label: string | null }>;
+      }>;
+    };
+    const saved2 = JSON.parse(
+      Buffer.from(
+        (await bucketOrder2.getBytes(mnTownshipFilingNoticesKey(2027))) ?? new Uint8Array(),
+      ).toString('utf8'),
+    ) as typeof saved1;
+
+    expect(resOrder1.matched[0]?.notice.seats.map((s) => s.seatLabel)).toEqual([
+      'Seat C',
+      'Seat D',
+    ]);
+    expect(resOrder2.matched[0]?.notice.seats.map((s) => s.seatLabel)).toEqual([
+      'Seat C',
+      'Seat D',
+    ]);
+    expect(saved1.rows[0]?.seats).toEqual(saved2.rows[0]?.seats);
+    expect(saved1.rows[0]?.source_body_digests).toHaveLength(2);
+    expect(saved1.rows[0]?.source_body_digests).toEqual(saved2.rows[0]?.source_body_digests);
+
+    // 2. Older replay never reverses newer CD, and undated C never wipes D or January 12 close.
+    const undatedC: FakeNotice = {
+      id: 'mn-ret-c-undated',
+      title: 'Birchdale Undated C',
+      text: 'NOTICE OF FILING Birchdale Township, Todd County: Supervisor (C) for 3-year term.',
+      county: 'Todd County',
+      newspaper: 'Independent News Herald (Clarissa)',
+      publishedtimestamp: Date.parse('2026-12-03T00:00:00Z'),
+    };
+    await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketOrder1, {
+          'township candidacy': [undatedC],
+          'township filing': [],
+        }),
+        bucket: bucketOrder1,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-21' },
+    );
+    const afterUndated = JSON.parse(
+      Buffer.from(
+        (await bucketOrder1.getBytes(mnTownshipFilingNoticesKey(2027))) ?? new Uint8Array(),
+      ).toString('utf8'),
+    ) as typeof saved1;
+    expect(afterUndated.rows[0]?.seats.map((s) => s.seat_label)).toEqual(['Seat C', 'Seat D']);
+    expect(afterUndated.rows[0]?.filing_close_date).toBe('2027-01-12');
+    expect(afterUndated.rows[0]?.published_date).toBe('2026-12-08');
+    expect(afterUndated.rows[0]?.printed_dates_match_statute).toBe(true);
+
+    // 3. Partial search failure preserves absent unit without advancing its confirmation date.
+    const tenLakeE: FakeNotice = {
+      id: 'mn-ret-e',
+      title: 'Ten Lake Notice E',
+      text: 'NOTICE OF FILING Ten Lake Township, Beltrami County: Supervisor (E) for 3-year term. Filing December 29, 2026 through January 12, 2027.',
+      county: 'Beltrami County',
+      newspaper: 'Bemidji Pioneer',
+      publishedtimestamp: Date.parse('2026-12-12T00:00:00Z'),
+    };
+    const partialRes = await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketOrder1, {
+          'township candidacy': 'fail',
+          'township filing': [tenLakeE],
+        }),
+        bucket: bucketOrder1,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-25' },
+    );
+    expect(partialRes.partialFailure).toBe(true);
+    const afterPartial = JSON.parse(
+      Buffer.from(
+        (await bucketOrder1.getBytes(mnTownshipFilingNoticesKey(2027))) ?? new Uint8Array(),
+      ).toString('utf8'),
+    ) as typeof saved1;
+    expect(afterPartial.read_on).toBe('2026-12-21');
+    const birchdaleAfterPartial = afterPartial.rows.find((r) => r.census_id === 'census:129102');
+    const tenLakeAfterPartial = afterPartial.rows.find((r) => r.census_id === 'census:106957');
+    expect(birchdaleAfterPartial?.seats.map((s) => s.seat_label)).toEqual(['Seat C', 'Seat D']);
+    expect(birchdaleAfterPartial?.last_confirmed_on).toBe('2026-12-21');
+    expect(tenLakeAfterPartial?.seats.map((s) => s.seat_label)).toEqual(['Seat E']);
+    expect(tenLakeAfterPartial?.last_confirmed_on).toBe('2026-12-25');
+
+    // 4. Future-cycle (2028) notice is quarantined into 2028 review and NEVER displaces 2027!
+    const notice2028: FakeNotice = {
+      id: 'mn-ret-2028',
+      title: 'Birchdale 2028 Notice',
+      text: 'NOTICE OF FILING Birchdale Township, Todd County for the March 14, 2028 election: Supervisor (A) for 3-year term and Supervisor (B) for 3-year term. Filing January 2, 2028 through January 16, 2028.',
+      county: 'Todd County',
+      newspaper: 'Independent News Herald (Clarissa)',
+      publishedtimestamp: Date.parse('2026-12-26T00:00:00Z'),
+    };
+    const futureRes = await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketOrder1, {
+          'township candidacy': [notice2028],
+          'township filing': [],
+        }),
+        bucket: bucketOrder1,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-27' },
+    );
+    expect(futureRes.matched).toEqual([]);
+    expect(futureRes.futureCycleNotices).toHaveLength(1);
+    expect(futureRes.futureCycleNotices[0]?.electionYear).toBe(2028);
+    expect(futureRes.futureCycleNotices[0]?.electionDate).toBe('2028-03-14');
+    const saved2027AfterFuture = JSON.parse(
+      Buffer.from(
+        (await bucketOrder1.getBytes(mnTownshipFilingNoticesKey(2027))) ?? new Uint8Array(),
+      ).toString('utf8'),
+    ) as typeof saved1;
+    expect(
+      saved2027AfterFuture.rows
+        .find((r) => r.census_id === 'census:129102')
+        ?.seats.map((s) => s.seat_label),
+    ).toEqual(['Seat C', 'Seat D']);
+    const saved2028Review = await bucketOrder1.getBytes(mnTownshipFutureReviewKey(2028));
+    expect(saved2028Review).not.toBeNull();
+    expect(Buffer.from(saved2028Review ?? new Uint8Array()).toString('utf8')).toContain(
+      '2028-03-14',
+    );
+
+    // 5. Same notice ID with different bodies preserves BOTH bodies and digests.
+    const bucketSameId = createMemoryBucket();
+    const sameIdC: FakeNotice = { ...noticeC, id: 'shared-portal-id' };
+    const sameIdD: FakeNotice = { ...noticeD, id: 'shared-portal-id' };
+    const sameIdRes = await runMnTownshipFilingNotices(
+      {
+        fetcher: makeFetcher(bucketSameId, {
+          'township candidacy': [sameIdC],
+          'township filing': [sameIdD],
+        }),
+        bucket: bucketSameId,
+      },
+      { censusUnits: units, targetElectionYear: 2027, today: '2026-12-28' },
+    );
+    expect(sameIdRes.uniqueRaw).toBe(2);
+    expect(sameIdRes.matched[0]?.notice.seats.map((s) => s.seatLabel)).toEqual([
+      'Seat C',
+      'Seat D',
+    ]);
+    expect(sameIdRes.matched[0]?.notice.bodyDigests).toHaveLength(2);
   });
 });

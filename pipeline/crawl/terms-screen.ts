@@ -136,12 +136,20 @@ function sentenceAround(text: string, start: number, end: number): string {
 }
 
 /**
- * Holds the host when an automation word (`automated`, `scrape`, `scraping`, `crawl`, `crawler`,
- * `robot`, `spider`, `harvest`) and a prohibition (`prohibit`, `prohibited`, `not permitted`,
- * `may not`, `must not`, `forbidden`) are at most 120 characters apart, with the sentence that
- * holds both; the first such pair in the text decides.
+ * Inspects terms-of-use text for an automation word (`automated`, `scrape`, `scraping`, `crawl`,
+ * `crawler`, `robot`, `spider`, `harvest`) within 120 characters of a prohibition (`prohibit`,
+ * `prohibited`, `not permitted`, `may not`, `must not`, `forbidden`), returning the first matching
+ * sentence as a note.
+ *
+ * Pass `{ hold: false }` for public government sites where terms-of-use prose is recorded as a
+ * note and never blocks crawling (only technical refusals, challenges, or logins stop a site).
+ * Callers that omit `options` preserve `held: true` when a sentence matches (e.g. member co-op
+ * elections that remain on hold).
  */
-export function screenTerms(text: string): { held: boolean; sentence: string | null } {
+export function screenTerms(
+  text: string,
+  options?: { readonly hold?: boolean },
+): { held: boolean; sentence: string | null } {
   const automation = matches(text, AUTOMATION);
   const prohibition = matches(text, PROHIBITION);
   let best: { start: number; end: number } | null = null;
@@ -160,5 +168,17 @@ export function screenTerms(text: string): { held: boolean; sentence: string | n
   if (best === null) {
     return { held: false, sentence: null };
   }
-  return { held: true, sentence: sentenceAround(text, best.start, best.end) };
+  return {
+    held: options?.hold !== false,
+    sentence: sentenceAround(text, best.start, best.end),
+  };
+}
+
+/**
+ * Records any automation-prohibition sentence from a public site's terms-of-use page as a note
+ * while always returning `held: false` so terms prose alone never blocks crawling.
+ */
+export function noteTermsProse(text: string): { held: false; sentence: string | null } {
+  const result = screenTerms(text, { hold: false });
+  return { held: false, sentence: result.sentence };
 }

@@ -779,6 +779,27 @@ export function evaluateSeatStates(input: {
     const office = officeBySlug.get(event.office_key);
     if (office === undefined) continue;
 
+    if (event.state === 'no_winner') {
+      pushState({
+        office_key: event.office_key,
+        seat_label: event.seat_label,
+        state: 'no_winner',
+        effective_on: event.effective_on,
+        vacant_as_of: null,
+        vacant_until: null,
+        vacant_seats_count: null,
+        person_key: null,
+        person_name: null,
+        source: event.source,
+        basis: event.basis,
+        source_url: event.source_url,
+        quote: event.quote,
+        checked_at: event.checked_at,
+      });
+      bump(counts, 'seat_no_winner');
+      continue;
+    }
+
     if (event.state === 'suspended') {
       if (event.effective_on !== null && input.today < event.effective_on) {
         bump(counts, 'seat_suspension_pending');

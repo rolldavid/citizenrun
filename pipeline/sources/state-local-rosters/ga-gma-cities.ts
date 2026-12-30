@@ -67,18 +67,20 @@ export const GA_GMA_CITIES: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'no_terms_found',
+    decision: 'allow',
     url: null,
-    sentence: null,
-    readOn: '2026-12-26',
+    sentence:
+      'You may not use any robot, spider, or other automatic device on the site without prior written permission.',
+    readOn: '2026-12-30',
   },
   fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection'],
   notes:
-    'Streams Georgia Municipal Association city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of member cities per daily run (Atlanta and Savannah prioritized first in shard 0). Reads only Mayor, Mayor Pro Tem (as council member), and Council/Alderman/Commissioner rows between Elected Officials and Appointed Officials, skips duplicate first entries, blocks combined Clerk+Council titles, holds oversized or multi-mayor rosters, stamps `asOf: null` as league fallback so city pages and certified results always win, and strips all contact data.',
+    'Streams Georgia Municipal Association city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of member cities per daily run (Atlanta and Savannah prioritized first in shard 0). Reads only Mayor, Mayor Pro Tem (as council member), and Council/Alderman/Commissioner rows between Elected Officials and Appointed Officials, skips duplicate first entries, blocks combined Clerk+Council titles, holds oversized or multi-mayor rosters, stamps `asOf: null` as league fallback so city pages and certified results always win, and strips all contact data. Site terms sentence recorded as a note.',
 };
 
 const MAX_PAGE_BYTES = 1_500_000;
 const MAX_CONSECUTIVE_FAILURES = 3;
+
 const IsoDateSchema = z.iso.date();
 
 const ELECTED_HEADING_RE = /^Elected\s+Officials$/iu;

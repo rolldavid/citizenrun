@@ -26,6 +26,20 @@ import type { FetchRequest, FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { inBounds, isSignInUrl, siteBounds, withHost } from './bounds.ts';
 import type { SiteBounds } from './bounds.ts';
+export {
+  buildCivicSitemapUrl,
+  buildEgovDocumentSearchUrls,
+  buildWpMediaSearchUrls,
+  discoverCandidateMediaFiles,
+  parseCivicSitemapCandidatePages,
+  parseEgovDocumentIndexFiles,
+  parseWpMediaCandidateFiles,
+} from '../filings/media-finder.ts';
+export type {
+  DiscoveredCandidateFile,
+  MediaDiscoveryResult,
+  MediaDiscoverySource,
+} from '../filings/media-finder.ts';
 
 /**
  * Whether discovery may ask for `url`: a host the pipeline reads only in another fetch class

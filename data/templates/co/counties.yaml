@@ -574,7 +574,10 @@ government_types:
         roster_url: null
       - key: 'county-commission-other'
         office_type: 'county-commission'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Board of County Commissioners'
         seats:
           arrangement: 'at_large'
@@ -670,7 +673,10 @@ government_types:
         placeholder: true
       - key: 'county-clerk-and-recorder'
         office_type: 'county-clerk'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Clerk and Recorder'
         seats:
           arrangement: 'at_large'
@@ -732,7 +738,10 @@ government_types:
         roster_url: null
       - key: 'county-treasurer'
         office_type: 'county-treasurer'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: 'at_large'
@@ -794,7 +803,10 @@ government_types:
         roster_url: null
       - key: 'county-assessor'
         office_type: 'county-assessor'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Assessor'
         seats:
           arrangement: 'at_large'
@@ -856,7 +868,10 @@ government_types:
         roster_url: null
       - key: 'sheriff'
         office_type: 'sheriff'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Sheriff'
         seats:
           arrangement: 'at_large'
@@ -933,7 +948,10 @@ government_types:
         roster_url: null
       - key: 'county-coroner'
         office_type: 'county-row-other'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Coroner'
         seats:
           arrangement: 'at_large'
@@ -1005,7 +1023,10 @@ government_types:
         roster_url: null
       - key: 'county-surveyor'
         office_type: 'county-row-other'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Pitkin County$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Surveyor'
         seats:
           arrangement: 'at_large'
@@ -1066,6 +1087,243 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
             quote: 'A county surveyor shall be elected for a term of four years, shall be a professional land surveyor as provided in part 3 of article 120 of title 12'
             citation: 'C.R.S. 30-10-901(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pitkin-county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Pitkin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
+          citation: 'C.R.S. 1-4-205(1)(a); Pitkin County Home Rule Charter'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://pitkincounty.com/DocumentCenter/View/13922/11-08-16_hrc'
+          quote: null
+          citation: 'Pitkin County Home Rule Charter §§ 6.2.1–6.2.4'
+          mode: 'choice'
+          note: 'Single primary ballot for all candidates; optional party designation at candidate choice.'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'pitkin-county-clerk-and-recorder'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Pitkin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk and Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county clerk shall be elected in each county of this state for the term of four years'
+            citation: 'C.R.S. 30-10-401(1); Pitkin County Home Rule Charter'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county clerk shall be elected in each county of this state for the term of four years'
+          citation: 'C.R.S. 30-10-401(1); Pitkin County Home Rule Charter'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://pitkincounty.com/DocumentCenter/View/13922/11-08-16_hrc'
+          quote: null
+          citation: 'Pitkin County Home Rule Charter §§ 6.2.1–6.2.4'
+          mode: 'choice'
+          note: 'Single primary ballot for all candidates; optional party designation at candidate choice.'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pitkin-county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Pitkin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A county assessor shall be elected in each county at a general election'
+            citation: 'C.R.S. 30-10-801(1); Pitkin County Home Rule Charter'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A county assessor shall be elected in each county at a general election'
+          citation: 'C.R.S. 30-10-801(1); Pitkin County Home Rule Charter'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://pitkincounty.com/DocumentCenter/View/13922/11-08-16_hrc'
+          quote: null
+          citation: 'Pitkin County Home Rule Charter §§ 6.2.1–6.2.4'
+          mode: 'choice'
+          note: 'Single primary ballot for all candidates; optional party designation at candidate choice.'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pitkin-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Pitkin County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A sheriff shall be elected in each county for the term of four years'
+            citation: 'C.R.S. 30-10-501(1); Pitkin County Home Rule Charter'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+          quote: 'A sheriff shall be elected in each county for the term of four years'
+          citation: 'C.R.S. 30-10-501(1); Pitkin County Home Rule Charter'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The term of office of all such officials shall be four years.'
+          citation: 'C.R.S. 1-4-206'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
+        schedule: 'co_county_partisan'
+        track_set: 'co_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://pitkincounty.com/DocumentCenter/View/13922/11-08-16_hrc'
+          quote: null
+          citation: 'Pitkin County Home Rule Charter §§ 6.2.1–6.2.4'
+          mode: 'choice'
+          note: 'Single primary ballot for all candidates; optional party designation at candidate choice.'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
         job_restrictions: []
         district: null
         wikidata_position: null
