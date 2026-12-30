@@ -123,7 +123,7 @@ jobs:
   # Zero-PII daily exception report (directory loss work orders, immediate safety stops, and
   # edition transition bridge). Runs on demand via workflow_dispatch (and nightly inside ops).
   daily-exception-report:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'daily-exception-report'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'daily-exception-report'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
