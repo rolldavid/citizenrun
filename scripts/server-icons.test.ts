@@ -27,6 +27,7 @@ const FILE: Record<ServerIcon, string> = {
   chevronRight: 'chevron-right',
   share: 'share',
   calendar: 'calendar',
+  explore: 'explore',
   exploreFilled: 'explore-filled',
   campaigns: 'bookmark',
   chats: 'chats',
