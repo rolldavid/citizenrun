@@ -5,6 +5,7 @@ import { landingWide } from '@citizenrun/shared/landing';
 import type { LightsFrame } from '@/platform/lights';
 
 import type { Stage } from '../../components/stage';
+import type { Quiet } from '../quiet';
 
 import { along, between, clamp, drift, entrance, out, spring, straight } from './curves';
 import type { Curve } from './curves';
@@ -37,6 +38,9 @@ export type WideFrame = {
 export const HOME = [940, 1935] as const;
 const TILE_AT = [1560, 1560] as const;
 const PIN = [985, 655] as const;
+/** The hero's words are gone after this share of a window, and have moved up this much by themselves. */
+const LEFT_AFTER = 0.5;
+const LEFT_BY = 60;
 const WAVES = 430;
 const NO_WAVE = 1e5;
 
@@ -179,7 +183,10 @@ export function placeOn(map: WideFrame['map'], x: number, y: number): [number, n
   return [map.ax + turnedX * near, map.ay - turnedY * Math.cos(map.tilt) * near];
 }
 
-function mapAt(plan: WidePlan, story: WideStory, stage: Stage): WideFrame['map'] {
+/** How far the hero's words have left. */
+const leftAt = (at: number): number => clamp(at / LEFT_AFTER);
+
+function mapAt(plan: WidePlan, story: WideStory, stage: Stage, quiet: Quiet): WideFrame['map'] {
   const { width, height, scale, left, top } = stage;
   const view = cameraAt(plan, story.camera);
   const news = plan.places.indexOf(5);
@@ -232,6 +239,9 @@ function mapAt(plan: WidePlan, story: WideStory, stage: Stage): WideFrame['map']
     veilShare: Math.abs(view.veil),
     soft: view.soft,
     fog: view.fog,
+    // It goes with the words and leaves as they do.
+    quiet: { ...quiet, y: quiet.y - story.at * height - leftAt(story.at) * LEFT_BY },
+    quietShare: 1 - leftAt(story.at),
   };
 }
 
@@ -241,6 +251,7 @@ export function wideFrameOf(
   story: WideStory,
   stage: Stage,
   letters: number,
+  quiet: Quiet,
 ): WideFrame {
   const { act, own, at } = story;
   const { last, end, places, starts } = plan;
@@ -253,7 +264,7 @@ export function wideFrameOf(
   const after = (place: WidePlace, from: number, to: number, curve: Curve = straight): number =>
     along(secondsAfter(plan, act, place), from, to, curve);
 
-  const map = mapAt(plan, story, stage);
+  const map = mapAt(plan, story, stage, quiet);
   const onStage = (x: number, y: number): [number, number] => {
     const [px, py] = placeOn(map, x, y);
     return [(px - stage.left) / stage.scale, (py - stage.top) / stage.scale];
@@ -262,7 +273,7 @@ export function wideFrameOf(
   const camera = story.camera;
 
   // The hero's own words and card leave with the scroll.
-  put('hero', 0, -clamp(at / 0.5) * 60, 1, 1 - clamp(at / 0.5));
+  put('hero', 0, -leftAt(at) * LEFT_BY, 1, 1 - leftAt(at));
   const fold = along(camera, 0.02, 0.36, drift);
   const [foldX, foldY] = fold > 0 ? onStage(TILE_AT[0], TILE_AT[1]) : [0, 0];
   put(
