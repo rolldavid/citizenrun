@@ -359,6 +359,9 @@ function historyRows(input: {
       seatCountKnown: knownSeatCount,
       officePlaceholder: office?.placeholder,
       allowOfficeSizeFallback,
+      state,
+      ...(office?.officeTypeId === undefined ? {} : { officeTypeId: office.officeTypeId }),
+      kind: contest.kind,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.turnout.get(contest.electionKey) ?? null);

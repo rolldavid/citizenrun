@@ -4,6 +4,7 @@
 import { load } from 'cheerio';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
+import { isSignInHost } from '../crawl/bounds.ts';
 import { BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -85,10 +86,11 @@ export function extractLinks(html: string, pageUrl: string): readonly Link[] {
       return;
     }
     const url = normaliseLink(href, pageUrl);
-    if (url === null || seen.has(url) || registrableDomain(new URL(url).hostname) !== domain) {
+    if (url === null || seen.has(url)) {
       return;
     }
-    if (!nameableHost(new URL(url).hostname)) {
+    const host = new URL(url).hostname;
+    if (registrableDomain(host) !== domain || isSignInHost(host) || !nameableHost(host)) {
       return;
     }
     seen.add(url);
@@ -338,6 +340,9 @@ export async function discoverSite(
 }> {
   const pages: FetchedPage[] = [];
   let requests = 0;
+  if (isSignInHost(new URL(site.website).hostname)) {
+    return { pages: [], requests: 0, stopped: 'blocked' };
+  }
   const visit = async (link: Link, depth: 0 | 1 | 2) => {
     if (overBudget?.()) {
       return { stop: 'over_budget' as const, html: null, finalUrl: link.url };

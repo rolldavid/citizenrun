@@ -2,7 +2,7 @@
 // Multi-seat boards stack active certified cohorts across staggered cycles; a certified winner
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
-import { novemberElectionDay } from '@citizenrun/rules';
+import { novemberElectionDay, rulesFor } from '@citizenrun/rules';
 import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
 import { nhCountyCommissionerTermYearsForOffice } from '@citizenrun/rules/states/nh/counties';
 import { AR_MUNICIPAL_RUNOFF_OFFICE_TYPES } from '../../sources/state-results/aggregate.ts';
@@ -56,6 +56,8 @@ import type {
 } from '../../sources/state-local-rosters/party-table.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { evaluateTermStart, termEndFor } from '../../templates/term-start.ts';
+import { nextRegularContestAfter } from '../shared/contests.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
   effectiveEvidenceDate,
   evaluateTurnoverFreshness,
@@ -64,6 +66,7 @@ import {
 import type { EvidenceDateInput } from '../shared/turnover.ts';
 import {
   ElectRowSchema,
+  ResultStartRowSchema,
   addDays,
   addYears,
   bump,
@@ -72,7 +75,7 @@ import {
   isCurrentHolder,
   proofEvidence,
 } from './output.ts';
-import type { Counts, DerivedFact, ElectRow } from './output.ts';
+import type { Counts, DerivedFact, ElectRow, ResultStartRow } from './output.ts';
 import {
   collectUnopposedEvidence,
   matchUnopposedWinnersToOffices,
@@ -115,6 +118,9 @@ export const SEAT_EMPTY_TERM_AGE_DAYS = 60;
 /** Maximum gap in days between a general election and a subsequent runoff in the same cycle. */
 const RUNOFF_WINDOW_DAYS = 90;
 
+/** Days after the first day (or election day when unknown) to keep incoming-winner fields active. */
+export const INCOMING_WINNER_DAYS = 100;
+
 export type SeatClaimBasis = 'cited_term_start' | 'window_start' | 'unknown_start';
 
 /** Explicit term override parsed from a certified result's ballot title. */
@@ -148,6 +154,24 @@ export type SeatClaim =
   | { readonly state: 'term_unknown' }
   | { readonly state: 'expired' };
 
+/**
+ * Supplemental holdover or no-contest officeholder candidate (for example, Indiana Gateway Form
+ * 100R township board members). Certified election winners always seat first; fallback candidates
+ * NEVER override or clash with certified winners or existing sourced holders and only fill
+ * uncontested boards or unambiguous remaining open seats.
+ */
+export type FallbackHolderCandidate = {
+  readonly officeKey: string;
+  readonly sourceKey: string;
+  readonly name: string;
+  readonly dataset: string;
+  readonly sourceUrl: string;
+  readonly quote: string;
+  readonly checkedAt: string;
+  readonly confidence?: 'low' | 'medium';
+  readonly ruleCitation?: string;
+};
+
 export type HoldersInput = {
   readonly today: string;
   /** Two-letter state code; inferred from office slug prefix when omitted. */
@@ -157,6 +181,8 @@ export type HoldersInput = {
   /** Only Idaho's statutory party office, with both vacancy sources checked. */
   readonly idaho?: { elections: readonly BElection[]; blocked: ReadonlySet<string> };
   readonly offices: readonly BOffice[];
+  /** Optional office reference rows carrying schedule and stagger metadata for rules lookups. */
+  readonly officeRefs?: readonly OfficeRefRow[];
   /** Cited term-start rule by office slug, when known. Absent means start date is unknown. */
   readonly termStarts?: ReadonlyMap<string, TermStartRule>;
   /** Stage 7's results of the state. */
@@ -205,6 +231,12 @@ export type HoldersInput = {
    * ran from an election whose results have not yet been loaded.
    */
   readonly certifiedElectionDates?: ReadonlySet<string>;
+  /**
+   * Supplemental holdover/fallback candidates evaluated strictly AFTER certified winners. Never
+   * replaces or blocks certified winners or sourced holders; fills only uncontested boards or
+   * unambiguous remaining open seats.
+   */
+  readonly fallbackHolders?: readonly FallbackHolderCandidate[];
   /** Optional shared official party affiliation rows to fill remaining empty holder parties. */
   readonly officialPartyRows?: readonly OfficialPartyRow[];
   /** Optional jurisdiction metadata (county, place) by jurisdiction_key for official party table joins. */
@@ -223,6 +255,7 @@ export type HoldersOutput = {
   readonly aliases: readonly BPersonAlias[];
   readonly officeholders: readonly BOfficeholder[];
   readonly elects: readonly ElectRow[];
+  readonly resultStarts: readonly ResultStartRow[];
   readonly partyFacts: readonly DerivedFact[];
   readonly termEndFacts: readonly DerivedFact[];
   readonly untilFacts: readonly DerivedFact[];
@@ -278,6 +311,96 @@ function seatApplies(targetSeatId: string | null, otherSeatId: string | null): b
   return targetSeatId === null || otherSeatId === null || targetSeatId === otherSeatId;
 }
 
+/** Municipal office types requiring a general-election majority in AL and MS. */
+const MUNICIPAL_MAJORITY_TYPES: ReadonlySet<string> = new Set([
+  'mayor',
+  'city-council',
+  'city-officer',
+]);
+
+/** Judicial office types requiring a general-election majority in MS. */
+const MS_JUDICIAL_MAJORITY_TYPES: ReadonlySet<string> = new Set([
+  'supreme-court',
+  'state-appellate-judge',
+  'trial-judge',
+]);
+
+/**
+ * True when the office's general election requires a majority vote to elect outright (either
+ * because a general runoff is scheduled or state law requires a majority for that office).
+ */
+export function requiresGeneralMajority(
+  officeState: string,
+  office: Pick<BOffice, 'office_type_id' | 'seats'>,
+  result: Pick<BResult, 'kind' | 'election_date'>,
+  hasScheduledRunoff: boolean,
+): boolean {
+  if (result.kind !== 'general') return false;
+  if (hasScheduledRunoff) return true;
+  if (officeState === 'GA') return true;
+  if (
+    arkansasWinnerThreshold(
+      officeState,
+      result.election_date,
+      result.kind,
+      office.office_type_id,
+    ) !== null
+  ) {
+    return true;
+  }
+  if (officeState === 'AL' && MUNICIPAL_MAJORITY_TYPES.has(office.office_type_id)) return true;
+  if (
+    officeState === 'MS' &&
+    (MUNICIPAL_MAJORITY_TYPES.has(office.office_type_id) ||
+      MS_JUDICIAL_MAJORITY_TYPES.has(office.office_type_id))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * True when a result records an explicit unopposed election without vote counts (`contested === false`,
+ * between one and `officeSeats` named winners, no non-winning opponents, and no votes recorded).
+ * When vote totals are present or `contested` is not explicitly `false`, vote-based checks apply.
+ */
+function isUnopposedWithoutVotes(result: BResult, officeSeats: number): boolean {
+  if (result.contested !== false) return false;
+  const candidates = result.candidates ?? [];
+  const winners = candidates.filter((candidate) => candidate.winner);
+  if (winners.length === 0 || winners.length > officeSeats) return false;
+  if (candidates.length !== winners.length) return false;
+  if (result.total_votes !== null && result.total_votes > 0) return false;
+  if (result.winner_votes !== null && result.winner_votes > 0) return false;
+  return candidates.every((candidate) => candidate.votes === 0);
+}
+
+/**
+ * True when a result proves a clear majority (>50%) for a single-seat winner, or records an
+ * explicit unopposed election without vote counts for up to `officeSeats` winners. Includes a
+ * safety buffer when `total_votes` equals only the sum of named candidates (where omitted
+ * write-ins could otherwise push a thin >50% margin below a majority).
+ */
+export function hasClearMajorityForIncoming(result: BResult, officeSeats: number): boolean {
+  if (isUnopposedWithoutVotes(result, officeSeats)) return true;
+  const candidates = result.candidates ?? [];
+  const winners = candidates.filter((candidate) => candidate.winner);
+  if (officeSeats !== 1 || winners.length !== 1) return false;
+  const top = winners[0];
+  if (top === undefined || top.votes <= 0) return false;
+  if (result.winner_votes !== null && result.winner_votes !== top.votes) return false;
+  const totalVotes = result.total_votes;
+  if (totalVotes === null || totalVotes <= 0) return false;
+  const namedVotes = candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+  if (totalVotes < namedVotes) return false;
+  if (top.votes * 2 <= totalVotes) return false;
+  // When total_votes is only the sum of named candidates on a contested ballot, missing write-ins
+  // could erase a razor-thin majority. Require at least a 0.5-point cushion above 50% (50.5%+).
+  if (totalVotes === namedVotes && candidates.length >= 2) {
+    return (top.votes * 2 - totalVotes) * 100 >= totalVotes;
+  }
+  return true;
+}
 /**
  * True when an Arkansas local November general election leader fell below the statutory threshold
  * to win outright and therefore required a December runoff before anyone could be seated.
@@ -1431,10 +1554,101 @@ function seatClaimWithContestTerm(
   };
 }
 
+/** Uniform-schedule variable-term state senates whose election years do not vary by district group. */
+const UNIFORM_VARIABLE_SENATE_SCHEDULES: Readonly<
+  Record<
+    string,
+    {
+      readonly schedule: string;
+      readonly trackSet: string;
+      readonly staggerFirst: number;
+    }
+  >
+> = {
+  MN: { schedule: 'mn_senate', trackSet: 'mn_partisan', staggerFirst: 2020 },
+  NJ: { schedule: 'nj_senate', trackSet: 'nj_partisan', staggerFirst: 2023 },
+};
+
+/**
+ * Resolves the next regular election date strictly after `afterDate` from the state's rules module
+ * for variable-term state-senate seats (`term_years === null`, e.g. MN, IL, NJ, DE, HI) when the
+ * materialized election list does not yet extend far enough into the future.
+ */
+function nextRegularElectionDateFromRules(
+  office: BOffice,
+  officeState: string,
+  officeRef: OfficeRefRow | undefined,
+  afterDate: string,
+): string | null {
+  if (office.term_years !== null || office.office_type_id !== 'state-senate') {
+    return null;
+  }
+  const rules = rulesFor(officeState);
+  if (rules === null) return null;
+  let ref = officeRef;
+  if (ref === undefined) {
+    const uniform = UNIFORM_VARIABLE_SENATE_SCHEDULES[officeState];
+    if (uniform === undefined) return null;
+    ref = {
+      slug: office.slug,
+      identity: office.slug,
+      origin: 's02-known',
+      template_key: null,
+      office_type_id: office.office_type_id,
+      jurisdiction_key: office.jurisdiction_key,
+      jurisdiction_kind: 'state',
+      district_key: office.district_key,
+      county_geoid: null,
+      party: null,
+      party_selection: null,
+      partisan: office.partisan,
+      schedule: uniform.schedule,
+      track_set: uniform.trackSet,
+      stagger: [{ group: 'A', seats: office.seats, every: 2, first: uniform.staggerFirst }],
+      stagger_group: 'A',
+      seats: office.seats,
+      body_size: office.body_size,
+      term_years: null,
+      pay_annual_cents: office.pay_annual_cents,
+      pay_range: null,
+      template_seats: null,
+      population: null,
+    };
+  }
+  if (ref.schedule === null || ref.track_set === null) return null;
+  return nextRegularContestAfter(ref, officeState, rules, afterDate)?.date ?? null;
+}
+
+function termEndFromNextRegular(
+  rule: TermStartRule | null,
+  rawStart: string,
+  electionDate: string,
+  nextRegularElectionDate?: string | null,
+): string | null {
+  if (
+    nextRegularElectionDate === undefined ||
+    nextRegularElectionDate === null ||
+    nextRegularElectionDate <= electionDate
+  ) {
+    return null;
+  }
+  const nextYear = Number(nextRegularElectionDate.slice(0, 4));
+  if (rule !== null) {
+    const nextStart = safeEvaluateTermStart(rule, nextYear, nextRegularElectionDate);
+    if (nextStart !== null) {
+      const nextDate = nextStart.kind === 'exact' ? nextStart.date : nextStart.latest;
+      if (nextDate > rawStart) return nextDate;
+    }
+    return null;
+  }
+  const standIn = `${String(nextYear + 1)}-01-01`;
+  return standIn > rawStart ? standIn : null;
+}
 /**
  * Whether a certified general winner is currently seated, still pending accession (`elect`),
- * expired, or unable to be bounded because `termYears` is null. Window start rules never publish
- * an exact start date; they hold back the winner until the window closes with `basis: 'window_start'`.
+ * expired, or unable to be bounded because `termYears` is null and no successor regular election
+ * date is scheduled. Window start rules never publish an exact start date; they hold back the
+ * winner until the window closes with `basis: 'window_start'`.
  */
 export function seatClaim(
   result: BResult,
@@ -1496,17 +1710,25 @@ export function seatClaim(
           if (!seatedNow) {
             return { state: 'elect', takesOfficeOn: null, basis: 'window_start', window: win };
           }
-          if (termYears === null) {
+          const to =
+            termYears !== null
+              ? safeTermEnd(
+                  rule,
+                  electionYear,
+                  result.election_date,
+                  rawStart,
+                  termYears,
+                  opts?.nextRegularElectionDate,
+                )
+              : termEndFromNextRegular(
+                  rule,
+                  rawStart,
+                  result.election_date,
+                  opts?.nextRegularElectionDate,
+                );
+          if (to === null) {
             return { state: 'term_unknown' };
           }
-          const to = safeTermEnd(
-            rule,
-            electionYear,
-            result.election_date,
-            rawStart,
-            termYears,
-            opts?.nextRegularElectionDate,
-          );
           if (today >= to) {
             return { state: 'expired' };
           }
@@ -1515,17 +1737,25 @@ export function seatClaim(
         if (!seatedNow) {
           return { state: 'elect', takesOfficeOn: from, basis: 'cited_term_start' };
         }
-        if (termYears === null) {
+        const to =
+          termYears !== null
+            ? safeTermEnd(
+                rule,
+                electionYear,
+                result.election_date,
+                rawStart,
+                termYears,
+                opts?.nextRegularElectionDate,
+              )
+            : termEndFromNextRegular(
+                rule,
+                rawStart,
+                result.election_date,
+                opts?.nextRegularElectionDate,
+              );
+        if (to === null) {
           return { state: 'term_unknown' };
         }
-        const to = safeTermEnd(
-          rule,
-          electionYear,
-          result.election_date,
-          rawStart,
-          termYears,
-          opts?.nextRegularElectionDate,
-        );
         if (today >= to) {
           return { state: 'expired' };
         }
@@ -1540,7 +1770,19 @@ export function seatClaim(
     return { state: 'elect', takesOfficeOn: null, basis: 'unknown_start' };
   }
   if (termYears === null) {
-    return { state: 'term_unknown' };
+    const fallbackEnd = termEndFromNextRegular(
+      null,
+      safeStart,
+      result.election_date,
+      opts?.nextRegularElectionDate,
+    );
+    if (fallbackEnd === null) {
+      return { state: 'term_unknown' };
+    }
+    if (today >= fallbackEnd) {
+      return { state: 'expired' };
+    }
+    return { state: 'seated', from: safeStart, to: fallbackEnd, basis: 'unknown_start' };
   }
   // With no cited start rule on file, compute the stand-in exclusive end of 1 January of the
   // year after the term runs out. Marked `stand_in` so it is never published as a cited date.
@@ -1602,7 +1844,6 @@ function expiredClaimEnd(
   termYears: number | null,
   nextRegularElectionDate?: string | null,
 ): { readonly end: string; readonly basis: 'cited' | 'stand_in' } | null {
-  if (termYears === null) return null;
   if (rule !== null) {
     const electionYear = cycleYearOf(result, generals);
     const evaluated = safeEvaluateTermStart(rule, electionYear, result.election_date);
@@ -1613,19 +1854,34 @@ function expiredClaimEnd(
         (result.kind === 'general_runoff' &&
           dayNumber(result.election_date) - dayNumber(rawStart) <= RUNOFF_WINDOW_DAYS);
       if (applies) {
-        return {
-          end: safeTermEnd(
-            rule,
-            electionYear,
-            result.election_date,
-            rawStart,
-            termYears,
-            nextRegularElectionDate,
-          ),
-          basis: evaluated.kind === 'exact' ? 'cited' : 'stand_in',
-        };
+        const end =
+          termYears !== null
+            ? safeTermEnd(
+                rule,
+                electionYear,
+                result.election_date,
+                rawStart,
+                termYears,
+                nextRegularElectionDate,
+              )
+            : termEndFromNextRegular(rule, rawStart, result.election_date, nextRegularElectionDate);
+        if (end !== null) {
+          return {
+            end,
+            basis: evaluated.kind === 'exact' ? 'cited' : 'stand_in',
+          };
+        }
       }
     }
+  }
+  if (termYears === null) {
+    const fallbackEnd = termEndFromNextRegular(
+      null,
+      addDays(result.election_date, UNKNOWN_START_HOLD_DAYS),
+      result.election_date,
+      nextRegularElectionDate,
+    );
+    return fallbackEnd === null ? null : { end: fallbackEnd, basis: 'stand_in' };
   }
   let endYear = Number.isInteger(termYears)
     ? cycleYearOf(result, generals) + termYears
@@ -2191,7 +2447,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     }
   }
   const current = new Map<string, BOfficeholder[]>();
+  const allHoldersByOffice = new Map<string, BOfficeholder[]>();
   for (const holder of input.holders) {
+    const allList = allHoldersByOffice.get(holder.office_key) ?? [];
+    allList.push(holder);
+    allHoldersByOffice.set(holder.office_key, allList);
     if (!isCurrentHolder(holder, input.today)) continue;
     const list = current.get(holder.office_key) ?? [];
     list.push(holder);
@@ -2201,6 +2461,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
   const aliases = new Map<string, BPersonAlias>();
   const officeholders = new Map<string, BOfficeholder>();
   const elects = new Map<string, ElectRow>();
+  const resultStarts = new Map<string, ResultStartRow>();
   const partyFactsByPerson = new Map<string, DerivedFact | null>();
   const termEndFactsByHolder = new Map<string, DerivedFact | null>();
   const partyFusionLines = new Map<string, readonly string[]>();
@@ -2389,8 +2650,128 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     }
   };
 
+  const fallbackByOffice = new Map<string, FallbackHolderCandidate[]>();
+  for (const candidate of input.fallbackHolders ?? []) {
+    const list = fallbackByOffice.get(candidate.officeKey) ?? [];
+    list.push(candidate);
+    fallbackByOffice.set(candidate.officeKey, list);
+  }
+  const seatFallbackHolders = (
+    office: BOffice,
+    seatedNameReadings: ReadonlySet<string>,
+    seatedCount: number,
+    isPartialFill: boolean,
+  ): void => {
+    const candidates = fallbackByOffice.get(office.slug);
+    if (candidates === undefined || candidates.length === 0) return;
+    const openSeats = office.seats - seatedCount;
+    if (openSeats <= 0) return;
+    if (office.seats === 1) {
+      if (input.vacantOffices?.has(office.slug) === true) return;
+      const emptySeat = input.emptySeatByOffice?.get(office.slug);
+      if (
+        emptySeat !== undefined &&
+        (emptySeat.vacant_until === null || emptySeat.vacant_until > input.today)
+      ) {
+        return;
+      }
+    }
+    if (input.fullRosterOffices?.has(office.slug) === true) return;
+    const unique: {
+      readonly candidate: FallbackHolderCandidate;
+      readonly key: string;
+      readonly name: string;
+    }[] = [];
+    const seenKeys = new Set<string>();
+    for (const candidate of candidates) {
+      const name = collapse(candidate.name);
+      const parts = parseName(name, 'auto');
+      const key = sourceKeyName(parts.first, parts.last);
+      if (key === null || looksPersonal(candidate.name) || looksPersonal(name)) {
+        bump(counts, 'fallback_holdover_unnamed');
+        continue;
+      }
+      const readings = nameKeyReadings(parts);
+      if (readings.some((reading) => seatedNameReadings.has(reading))) continue;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      unique.push({ candidate, key, name });
+    }
+    if (unique.length === 0) return;
+    // When more prior members remain than open seats (e.g., 3 prior names for 2 empty seats under
+    // IC 3-13-10-6.5), hold all fallback candidates rather than guessing which ones hold over.
+    if (unique.length > openSeats) {
+      bump(
+        counts,
+        isPartialFill ? 'fallback_holdover_ambiguous' : 'fallback_holdover_over_seats',
+        unique.length,
+      );
+      return;
+    }
+    for (const { candidate, key, name } of unique) {
+      const sourceKey = `fallback:${office.slug}:${key}`;
+      const parts = parseName(name, 'auto');
+      const person = BPersonSchema.parse({
+        source_key: sourceKey,
+        slug: personSlug(name, sourceKey),
+        name,
+        first_name: parts.first,
+        middle_name: parts.middle,
+        last_name: parts.last,
+        suffix: parts.suffix,
+        party: null,
+        photo: null,
+        website: null,
+        roster_only: false,
+        origin: { created_by: 'bundle', key: sourceKey, datasets: [candidate.dataset] },
+      });
+      const personAliases = aliasesOf(person);
+      if (personAliases.some((alias) => looksPersonal(alias.alias))) {
+        bump(counts, 'fallback_holdover_unnamed');
+        continue;
+      }
+      const holderKey = `${office.slug}|${person.source_key}|`;
+      if (officeholders.has(holderKey)) continue;
+      const proof: FieldMetaRow = {
+        source_url: candidate.sourceUrl,
+        quote: candidate.quote,
+        confidence: candidate.confidence ?? 'low',
+        checked_at: candidate.checkedAt,
+        ...(candidate.ruleCitation !== undefined ? { rule_citation: candidate.ruleCitation } : {}),
+      };
+      people.set(person.source_key, person);
+      for (const alias of personAliases) aliases.set(alias.source_key, alias);
+      officeholders.set(
+        holderKey,
+        BOfficeholderSchema.parse({
+          source_key: holderKey,
+          office_key: office.slug,
+          person_key: person.source_key,
+          seat_label: null,
+          since: null,
+          until: null,
+          term_end: null,
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: { person: proof },
+        }),
+      );
+      bump(counts, 'fallback_holdover_seated');
+    }
+  };
   const regularElectionDatesByOffice = new Map<string, string[]>();
+  const electionsByOffice = new Map<string, BElection[]>();
+  const officeRefBySlug = new Map<string, OfficeRefRow>(
+    (input.officeRefs ?? []).map((ref) => [ref.slug, ref]),
+  );
   for (const election of input.elections ?? []) {
+    const byOff = electionsByOffice.get(election.office_key) ?? [];
+    byOff.push(election);
+    electionsByOffice.set(election.office_key, byOff);
     if (election.kind !== 'general' && election.elects_outright !== true) continue;
     const list = regularElectionDatesByOffice.get(election.office_key) ?? [];
     list.push(election.election_date);
@@ -2474,10 +2855,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     readonly sourced: readonly BOfficeholder[];
     readonly gaUnopposedPrimaryKeys: ReadonlySet<string>;
     readonly stackedWinners: readonly StackedWinner[];
+    readonly newestCohortWinners: readonly StackedWinner[];
     readonly general: BResult;
     readonly checkedAt: string;
     readonly newestClaim: Extract<SeatClaim, { readonly state: 'seated' }> | null;
     readonly replacingSourced: boolean;
+    readonly isPartialStaggeredReplacement: boolean;
+    readonly replaceableSourced: readonly SourcedAssessment[];
     readonly part: ReturnType<typeof partOfBoard>;
     readonly replacingPartialBoard: boolean;
     readonly partialBoardOutgoing: readonly SourcedAssessment[];
@@ -2487,6 +2871,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     readonly sourcedAssessments: readonly SourcedAssessment[];
     readonly lastContestWinners: readonly Winner[];
     readonly blockedEmpty: boolean;
+    readonly recordIncomingResultStart: (
+      derivedEmittedForOffice: readonly BOfficeholder[],
+      options?: { readonly emitElects?: boolean },
+    ) => void;
   };
   const officePlans: OfficePlan[] = [];
   const winClaims: SeatedWinClaim[] = [];
@@ -2617,6 +3005,268 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         return true;
       });
 
+    const officeElections = electionsByOffice.get(office.slug) ?? [];
+    const allOfficeHolders = allHoldersByOffice.get(office.slug) ?? [];
+
+    /**
+     * Evaluates the office's newest certified general or general-runoff result (party null)
+     * for incoming-winner `takes_office_on` / `takes_office_basis` and post-handover `elects`.
+     * Enforces all three null-guards: (a) no-majority / thin-margin / runoff-possible contests,
+     * (b) short / unexpired / special-to-fill-vacancy terms, and (c) departed or replaced winners.
+     */
+    const recordIncomingResultStart = (
+      ruleForOffice: TermStartRule | null,
+      derivedEmittedForOffice: readonly BOfficeholder[],
+      options?: { readonly emitElects?: boolean },
+    ): void => {
+      if (precinct) return;
+      const regularGenerals = results
+        .filter(
+          (r) =>
+            r.certified &&
+            r.party === null &&
+            GENERAL_KINDS.has(r.kind) &&
+            !UNEXPIRED_KEY.test(r.source_key) &&
+            input.contestTerms?.get(r.source_key)?.kind !== 'short',
+        )
+        .sort(compareGeneralDesc);
+      const latest = regularGenerals[0];
+      if (latest === undefined) return;
+      if (input.today < latest.election_date) return;
+
+      const winners = (latest.candidates ?? []).filter((c) => c.winner);
+      if (winners.length === 0 || winners.length > office.seats) return;
+
+      // Resolve statutory start day and basis (honoring explicit printed FTC start dates when present).
+      let takesOfficeOn: string | null = null;
+      let basis: SeatClaimBasis = 'unknown_start';
+      const latestContestTerm = input.contestTerms?.get(latest.source_key);
+      if (
+        latestContestTerm !== undefined &&
+        latestContestTerm.kind === 'full' &&
+        latestContestTerm.start !== null &&
+        latestContestTerm.start >= latest.election_date
+      ) {
+        takesOfficeOn = latestContestTerm.start;
+        basis = 'cited_term_start';
+      } else if (ruleForOffice !== null) {
+        const electionYear = cycleYearOf(latest, regularGenerals);
+        const evaluated = safeEvaluateTermStart(ruleForOffice, electionYear, latest.election_date);
+        if (evaluated !== null) {
+          const rawStart = evaluated.kind === 'exact' ? evaluated.date : evaluated.latest;
+          const applies =
+            rawStart >= latest.election_date ||
+            (latest.kind === 'general_runoff' &&
+              dayNumber(latest.election_date) - dayNumber(rawStart) <= RUNOFF_WINDOW_DAYS);
+          if (applies) {
+            if (evaluated.kind === 'exact') {
+              takesOfficeOn = rawStart < latest.election_date ? latest.election_date : rawStart;
+              basis = 'cited_term_start';
+            } else {
+              takesOfficeOn = null;
+              basis = 'window_start';
+            }
+          }
+        }
+      }
+      if (takesOfficeOn !== null && takesOfficeOn < latest.election_date) return;
+
+      // Keep writing for up to INCOMING_WINNER_DAYS (100 days) after first day (or election day).
+      const countedFrom = takesOfficeOn ?? latest.election_date;
+      if (dayNumber(input.today) > dayNumber(countedFrom) + INCOMING_WINNER_DAYS) return;
+
+      // Null-guard (b): intervening certified special or unexpired-term contest on or after the
+      // new term's start (or with unknown start). A special strictly before `takesOfficeOn` filled
+      // only the remainder of the prior term.
+      const specialDates = results
+        .filter(
+          (r) =>
+            r.certified &&
+            r.election_date > latest.election_date &&
+            (r.kind === 'special' || UNEXPIRED_KEY.test(r.source_key)),
+        )
+        .map((r) => r.election_date)
+        .sort();
+      const latestSpecial = specialDates.at(-1) ?? null;
+      if (latestSpecial !== null && (takesOfficeOn === null || latestSpecial >= takesOfficeOn)) {
+        return;
+      }
+
+      // Null-guard (a): runoff already counted (uncertified or later), runoff due without a clear
+      // majority, Arkansas local runoff, or majority-required general without a clear majority.
+      const hasGeneralBetween = (day: string): boolean =>
+        results.some(
+          (g) =>
+            g.kind === 'general' && g.election_date > latest.election_date && g.election_date < day,
+        ) ||
+        officeElections.some(
+          (g) =>
+            g.kind === 'general' && g.election_date > latest.election_date && g.election_date < day,
+        );
+      if (latest.kind === 'general') {
+        const runoffCounted = results.some(
+          (s) =>
+            s.kind === 'general_runoff' &&
+            s.election_date > latest.election_date &&
+            !hasGeneralBetween(s.election_date),
+        );
+        if (runoffCounted) return;
+        if (requiresArkansasLocalRunoff(latest, office, officeState)) return;
+        const runoffDue = officeElections.some(
+          (e) =>
+            e.kind === 'general_runoff' &&
+            e.election_date > latest.election_date &&
+            !hasGeneralBetween(e.election_date),
+        );
+        if (
+          requiresGeneralMajority(officeState, office, latest, runoffDue) &&
+          !hasClearMajorityForIncoming(latest, office.seats)
+        ) {
+          return;
+        }
+      }
+
+      // Null-guard (c): winner took office and departed, office is explicitly stated vacant
+      // (unless a dated prior-term vacancy predates the incoming winner's cited start date),
+      // absent from a complete current roster after handover, or replaced by another holder.
+      if (office.seats === 1) {
+        const incomingEmptySeat = input.emptySeatByOffice?.get(office.slug);
+        const incomingListedVacant =
+          incomingEmptySeat !== undefined || input.vacantOffices?.has(office.slug) === true;
+        if (incomingListedVacant) {
+          const incomingDepartedParts =
+            incomingEmptySeat?.person_name !== null && incomingEmptySeat?.person_name !== undefined
+              ? parseName(incomingEmptySeat.person_name, 'auto')
+              : null;
+          const incomingWinnerIsDeparted =
+            incomingDepartedParts !== null &&
+            winners.some((winner) =>
+              samePersonByKnownNickname(parseName(winner.name, 'auto'), incomingDepartedParts),
+            );
+          const incomingVacancyReportDay =
+            incomingEmptySeat?.effective_on ?? incomingEmptySeat?.checked_on ?? null;
+          const incomingVacancyPredatesNewTerm =
+            incomingEmptySeat !== undefined &&
+            basis === 'cited_term_start' &&
+            takesOfficeOn !== null &&
+            !incomingWinnerIsDeparted &&
+            ((incomingVacancyReportDay !== null &&
+              incomingVacancyReportDay < takesOfficeOn &&
+              (incomingEmptySeat.vacant_until === null ||
+                incomingEmptySeat.vacant_until <= takesOfficeOn)) ||
+              (incomingEmptySeat.vacant_until !== null &&
+                incomingEmptySeat.vacant_until <= takesOfficeOn));
+          if (!incomingVacancyPredatesNewTerm) return;
+        }
+      }
+      if (
+        input.fullRosterOffices?.has(office.slug) === true &&
+        takesOfficeOn !== null &&
+        input.today >= takesOfficeOn &&
+        sourced.length === 0
+      ) {
+        return;
+      }
+      const winnerReadingSets = winners.map((w) => new Set(winnerReadings(w)));
+      const matchesAnyWinner = (holder: BOfficeholder): boolean => {
+        const hReadings = personReadings(input.people.get(holder.person_key));
+        return (
+          hReadings.length > 0 && winnerReadingSets.some((set) => hReadings.some((k) => set.has(k)))
+        );
+      };
+      const departedWinners = new Set<number>();
+      for (const holder of allOfficeHolders) {
+        if (holder.until !== null && holder.until >= latest.election_date) {
+          const hReadings = personReadings(input.people.get(holder.person_key));
+          if (hReadings.length > 0) {
+            winnerReadingSets.forEach((set, idx) => {
+              if (hReadings.some((k) => set.has(k))) departedWinners.add(idx);
+            });
+          }
+          if (
+            office.seats === 1 &&
+            holder.since !== null &&
+            holder.since >= (takesOfficeOn ?? latest.election_date)
+          ) {
+            return;
+          }
+        }
+      }
+      if (departedWinners.size === winners.length) return;
+      if (office.seats === 1) {
+        const replacementStartFloor = takesOfficeOn ?? latest.election_date;
+        const replacedByOther = sourced.some(
+          (holder) =>
+            holder.since !== null &&
+            (takesOfficeOn !== null
+              ? holder.since >= replacementStartFloor
+              : holder.since > latest.election_date) &&
+            !matchesAnyWinner(holder),
+        );
+        if (replacedByOther) return;
+      }
+
+      resultStarts.set(
+        latest.source_key,
+        ResultStartRowSchema.parse({
+          result_key: latest.source_key,
+          takes_office_on: takesOfficeOn,
+          takes_office_basis: basis,
+        }),
+      );
+
+      if (options?.emitElects === false) return;
+
+      // Before a known handover date, every winner of the upcoming cohort belongs in `elects`
+      // (including re-elected incumbents still serving their prior term). On or after handover
+      // (or when no exact start date is known), keep `elects` visible up to 100 days until the
+      // winner appears as a current holder (sourced or newly derived).
+      const beforeKnownHandover = takesOfficeOn !== null && input.today < takesOfficeOn;
+      const currentHolderReadings = new Set<string>();
+      if (!beforeKnownHandover) {
+        for (const holder of sourced) {
+          for (const k of personReadings(input.people.get(holder.person_key))) {
+            currentHolderReadings.add(k);
+          }
+        }
+        for (const holder of derivedEmittedForOffice) {
+          for (const k of personReadings(people.get(holder.person_key))) {
+            currentHolderReadings.add(k);
+          }
+        }
+      }
+      const latestCheckedAt = latest.checked_at ?? input.resultsCheckedAt;
+      winners.forEach((winner, idx) => {
+        if (departedWinners.has(idx)) return;
+        const key = winnerKey(winner);
+        const name = collapse(winner.name);
+        if (key === null || looksPersonal(winner.name) || looksPersonal(name)) return;
+        const wReadings = winnerReadings(winner);
+        if (wReadings.some((k) => currentHolderReadings.has(k))) return;
+        const personKey = `result:${office.slug}:${key}`;
+        const electKey = `${office.slug}|${personKey}|${latest.source_key}`;
+        if (elects.has(electKey)) return;
+        elects.set(
+          electKey,
+          ElectRowSchema.parse({
+            office_key: office.slug,
+            person_key: personKey,
+            name,
+            result_key: latest.source_key,
+            election_date: latest.election_date,
+            takes_office_on: takesOfficeOn,
+            basis,
+            source_url: latest.source_url,
+            checked_at: latestCheckedAt,
+          }),
+        );
+        bump(counts, 'derived_elected');
+        if (basis === 'unknown_start') {
+          bump(counts, 'derived_elected_unknown_start');
+        }
+      });
+    };
+
     type SeatedCohort = {
       readonly result: BResult;
       readonly claim: Extract<SeatClaim, { readonly state: 'seated' }> | null;
@@ -2669,7 +3319,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       const { electing } = electingBundle;
       gaUnopposedPrimaryKeys = electingBundle.gaUnopposedPrimaryKeys;
       electingResults = electing;
-      if (electing.length === 0) continue;
+      if (electing.length === 0) {
+        if (sourced.length === 0) {
+          seatFallbackHolders(office, new Set(), 0, false);
+        }
+        continue;
+      }
       type PendingEntry = {
         readonly result: BResult;
         readonly takesOfficeOn: string | null;
@@ -2706,13 +3361,20 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
 
       const scheduledRegularDates =
         office.seats === 1 ? (regularElectionDatesByOffice.get(office.slug) ?? []) : [];
+      const officeRef = officeRefBySlug.get(office.slug);
 
       for (const candidateResult of electing) {
         const candidateSeatId = seatIdentityOf(candidateResult.source_key);
         const candidateCycleYear = cycleYearOf(candidateResult, electing);
         const scheduledNextDate =
           office.seats === 1
-            ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
+            ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ??
+              nextRegularElectionDateFromRules(
+                office,
+                officeState,
+                officeRef,
+                candidateResult.election_date,
+              ))
             : null;
         const alNextDate =
           officeState === 'AL'
@@ -3041,6 +3703,17 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           ),
       );
       if (activePending.length > 0) {
+        const latestRegularKey =
+          results
+            .filter(
+              (r) =>
+                r.certified &&
+                r.party === null &&
+                GENERAL_KINDS.has(r.kind) &&
+                !UNEXPIRED_KEY.test(r.source_key) &&
+                input.contestTerms?.get(r.source_key)?.kind !== 'short',
+            )
+            .sort(compareGeneralDesc)[0]?.source_key ?? null;
         const pendingItems: { readonly winner: Winner; readonly entry: PendingEntry }[] = [];
         const seenPendingKeys = new Set<string>();
         for (const entry of activePending) {
@@ -3061,25 +3734,32 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             const pendingCheckedAt = entry.result.checked_at ?? input.resultsCheckedAt;
             const pendingStartDate = entry.takesOfficeOn ?? entry.result.takes_office_on;
             const personKey = `result:${office.slug}:${key}`;
-            const electKey = `${office.slug}|${personKey}|${entry.result.source_key}`;
-            if (elects.has(electKey)) continue;
-            elects.set(
-              electKey,
-              ElectRowSchema.parse({
-                office_key: office.slug,
-                person_key: personKey,
-                name,
-                result_key: entry.result.source_key,
-                election_date: entry.result.election_date,
-                takes_office_on: entry.takesOfficeOn,
-                basis: entry.basis,
-                source_url: entry.result.source_url,
-                checked_at: pendingCheckedAt,
-              }),
-            );
-            bump(counts, 'derived_elected');
-            if (entry.basis === 'unknown_start') {
-              bump(counts, 'derived_elected_unknown_start');
+            // Regular general / general_runoff incoming elects are emitted by
+            // `recordIncomingResultStart` after enforcing majority, short-term, and departed guards.
+            const handledByIncomingStart =
+              entry.result.source_key === latestRegularKey && GENERAL_KINDS.has(entry.result.kind);
+            if (!handledByIncomingStart) {
+              const electKey = `${office.slug}|${personKey}|${entry.result.source_key}`;
+              if (!elects.has(electKey)) {
+                elects.set(
+                  electKey,
+                  ElectRowSchema.parse({
+                    office_key: office.slug,
+                    person_key: personKey,
+                    name,
+                    result_key: entry.result.source_key,
+                    election_date: entry.result.election_date,
+                    takes_office_on: entry.takesOfficeOn,
+                    basis: entry.basis,
+                    source_url: entry.result.source_url,
+                    checked_at: pendingCheckedAt,
+                  }),
+                );
+                bump(counts, 'derived_elected');
+                if (entry.basis === 'unknown_start') {
+                  bump(counts, 'derived_elected_unknown_start');
+                }
+              }
             }
             if (pendingStartDate !== null) {
               const parts = parseName(name, 'auto');
@@ -3106,6 +3786,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       }
 
       if (seatedCohorts.length === 0) {
+        recordIncomingResultStart(rule, []);
         if (termUnknownResults.length > 0 && sourced.length === 0) {
           let unknownCount = 0;
           for (const unknownResult of termUnknownResults) {
@@ -3125,6 +3806,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           if (unknownCount > 0) {
             bump(counts, 'term_unknown', unknownCount);
           }
+        }
+        if (sourced.length === 0 && !hasSpecialOrUnexpiredForTerm(input.today)) {
+          seatFallbackHolders(office, new Set(), 0, false);
         }
         continue;
       }
@@ -3188,10 +3872,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         });
       }
     }
-    if (stackedWinners.length === 0) continue;
+    if (stackedWinners.length === 0) {
+      recordIncomingResultStart(rule, []);
+      continue;
+    }
 
     const newestCohort = seatedCohorts.find((c) => !c.isVacancy) ?? seatedCohorts[0];
-    if (newestCohort === undefined) continue;
+    if (newestCohort === undefined) {
+      recordIncomingResultStart(rule, []);
+      continue;
+    }
     const general = newestCohort.result;
     const newestDateCohorts = seatedCohorts.filter(
       (cohort) =>
@@ -3217,6 +3907,27 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     }
     const checkedAt = general.checked_at ?? input.resultsCheckedAt;
 
+    // Winners of the newest cohort alone: when replacing stale sourced holders on a staggered
+    // multi-seat board, only replace the seats of this vote and never resurrect older cohorts.
+    const newestCohortWinners: StackedWinner[] = [];
+    const seenNewestKeys = new Set<string>();
+    for (const winner of resultWinners(newestCohort.result)) {
+      const key = winnerKey(winner);
+      if (key !== null) {
+        if (seenNewestKeys.has(key)) continue;
+        seenNewestKeys.add(key);
+      }
+      newestCohortWinners.push({
+        winner,
+        result: newestCohort.result,
+        claim: newestCohort.claim,
+        heldTermEndedOn: newestCohort.heldTermEndedOn ?? null,
+        heldStatutoryCitation: newestCohort.heldStatutoryCitation ?? null,
+        vacancyTermEnd: newestCohort.vacancyTermEnd ?? null,
+        isVacancy: newestCohort.isVacancy ?? false,
+      });
+    }
+
     const newestClaim = newestCohort.claim;
     const replacementWindow =
       newestClaim !== null &&
@@ -3229,6 +3940,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       replacementWindow !== null ? replacementWindow.earliest : newestClaim?.from;
     const winnerNameReadings = new Set(
       stackedWinners.flatMap((entry) => winnerReadings(entry.winner)),
+    );
+    const newestWinnerNameReadings = new Set(
+      newestCohortWinners.flatMap((entry) => winnerReadings(entry.winner)),
     );
     const baselineCutoff =
       input.baselinePeriod ??
@@ -3302,7 +4016,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       newestClaim !== null &&
       ((newestClaim.basis === 'cited_term_start' && publishedSinceOf(newestClaim) !== null) ||
         replacementWindow !== null);
-    const assessHolder = (holder: BOfficeholder, isPriorCycleWinner = false) => {
+    const assessHolder = (
+      holder: BOfficeholder,
+      isPriorCycleWinner = false,
+      newestOnly = false,
+    ) => {
       const holderPerson = input.people.get(holder.person_key);
       const hParts = personParts(holderPerson);
       const comparison = comparePageHolderToResult({
@@ -3324,11 +4042,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           claimFrom: newestClaim.from,
           ...(evidenceCheckDate === undefined ? {} : { evidenceCheckDate }),
           electionDate: general.election_date,
-          winnerCount: stackedWinners.length,
+          winnerCount: newestOnly ? newestCohortWinners.length : stackedWinners.length,
           today: input.today,
           hasCitedTermStart: hasCitedStart,
           holderNameReadings: personReadings(holderPerson),
-          winnerNameReadings,
+          winnerNameReadings: newestOnly ? newestWinnerNameReadings : winnerNameReadings,
           priorHolderNameReadings,
           loserNameReadings,
           holderMatchesWinner: comparison.outcome === 'confirmed',
@@ -3365,7 +4083,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         : [];
     const replacingPartialBoard =
       partialBoardOutgoing.length > 0 && partialBoardOutgoing.length === lastContestWinners.length;
-    const replacingSourced = allSourcedReplaceable || replacingPartialBoard;
+    const baseReplacingSourced = allSourcedReplaceable || replacingPartialBoard;
 
     const loserHolders = sourcedAssessments.filter(
       (entry) => entry.comparison.outcome === 'stale_loser' && entry.replaceable,
@@ -3381,7 +4099,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     });
     // A board that elects a part of its seats: only the seats of this election change hands.
     const part =
-      !replacingSourced &&
+      !baseReplacingSourced &&
       sourced.length > 0 &&
       office.seats > 1 &&
       !precinct &&
@@ -3414,6 +4132,27 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             deferOpenSeats: input.laterVoteOffices?.has(office.slug) === true,
           })
         : null;
+
+    const replaceableSourced =
+      !baseReplacingSourced &&
+      part === null &&
+      input.laterVoteOffices?.has(office.slug) !== true &&
+      office.seats > 1 &&
+      sourced.length > 0
+        ? sourced
+            .map((holder) => assessHolder(holder, false, true))
+            .filter((entry) => entry.replaceable)
+        : [];
+    const isPartialStaggeredReplacement =
+      !baseReplacingSourced &&
+      part === null &&
+      input.laterVoteOffices?.has(office.slug) !== true &&
+      office.seats > 1 &&
+      replaceableSourced.length > 0 &&
+      replaceableSourced.length < sourced.length &&
+      newestCohortWinners.length >= replaceableSourced.length &&
+      sourced.length - replaceableSourced.length + newestCohortWinners.length <= office.seats;
+    const replacingSourced = baseReplacingSourced || isPartialStaggeredReplacement;
 
     const replacingPartialLosers =
       !replacingSourced &&
@@ -3468,10 +4207,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       sourced,
       gaUnopposedPrimaryKeys,
       stackedWinners,
+      newestCohortWinners,
       general,
       checkedAt,
       newestClaim,
       replacingSourced,
+      isPartialStaggeredReplacement,
+      replaceableSourced,
       part,
       replacingPartialBoard,
       partialBoardOutgoing,
@@ -3481,6 +4223,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       sourcedAssessments,
       lastContestWinners,
       blockedEmpty,
+      recordIncomingResultStart: (derivedEmittedForOffice, options) => {
+        recordIncomingResultStart(rule, derivedEmittedForOffice, options);
+      },
     });
 
     // Collect certified seated winners with a statutory/cited start date as Office B win claims.
@@ -3713,9 +4458,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       sourced,
       gaUnopposedPrimaryKeys,
       stackedWinners,
+      newestCohortWinners,
       general,
       checkedAt,
       replacingSourced,
+      isPartialStaggeredReplacement,
+      replaceableSourced,
       part,
       replacingPartialBoard,
       partialBoardOutgoing,
@@ -3725,10 +4473,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       sourcedAssessments,
       lastContestWinners,
       blockedEmpty,
+      recordIncomingResultStart: recordOfficeIncomingStart,
     } = plan;
 
-    const emitWinners = (entriesToEmit: readonly StackedWinner[]): number => {
-      let emitted = 0;
+    const emitWinners = (entriesToEmit: readonly StackedWinner[]): BOfficeholder[] => {
+      const emittedHolders: BOfficeholder[] = [];
       for (const entry of entriesToEmit) {
         const {
           winner,
@@ -3825,32 +4574,30 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         for (const alias of personAliases) aliases.set(alias.source_key, alias);
         const derivedSeatLabel =
           input.contestTerms?.get(sourceResult.source_key)?.seat_label ?? null;
-        officeholders.set(
-          holderKey,
-          BOfficeholderSchema.parse({
-            source_key: holderKey,
-            office_key: office.slug,
-            person_key: person.source_key,
-            seat_label: derivedSeatLabel,
-            since: effectiveSinceValue,
-            until: null,
-            term_end: resolvedTermEnd,
-            ...(includeTermEnded ? { term_ended_on: heldTermEndedOn } : {}),
-            seat_up_next: null,
-            term_limited: null,
-            not_running: null,
-            cash_on_hand_cents: null,
-            cash_as_of: null,
-            cash_source_url: null,
-            field_meta: fieldMeta,
-          }),
-        );
+        const holderRow = BOfficeholderSchema.parse({
+          source_key: holderKey,
+          office_key: office.slug,
+          person_key: person.source_key,
+          seat_label: derivedSeatLabel,
+          since: effectiveSinceValue,
+          until: null,
+          term_end: resolvedTermEnd,
+          ...(includeTermEnded ? { term_ended_on: heldTermEndedOn } : {}),
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+          field_meta: fieldMeta,
+        });
+        officeholders.set(holderKey, holderRow);
+        emittedHolders.push(holderRow);
         if (precinct) bump(counts, 'id_precinct_derived');
         if (unopposedMeta !== undefined) bump(counts, 'unopposed_derived_holders');
         bump(counts, 'derived_holders');
-        emitted += 1;
       }
-      return emitted;
+      return emittedHolders;
     };
 
     const fillMatchedTermEnds = (holdersToCheck: readonly BOfficeholder[]): void => {
@@ -3938,16 +4685,17 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     if (sourced.length === 0 || replacingSourced || part !== null) {
       if (sourced.length === 0 && blockedEmpty) {
         bump(counts, 'seat_empty');
+        recordOfficeIncomingStart([]);
         continue;
       }
       // On a multi-seat board with labeled seat vacancies that name a departed person, omit only
       // that departed person's stale derived entry without dropping unrelated board seats.
       const boardVacancies =
         office.seats > 1 ? input.vacantSeatsByBoard?.get(office.slug) : undefined;
-      const effectiveStackedWinners =
+      const filterBoardVacancies = (entries: readonly StackedWinner[]): StackedWinner[] =>
         boardVacancies === undefined
-          ? stackedWinners
-          : stackedWinners.filter((entry) => {
+          ? [...entries]
+          : entries.filter((entry) => {
               const entryParts = parseName(entry.winner.name, 'auto');
               for (const directive of boardVacancies.values()) {
                 if (directive.person_name === null) continue;
@@ -3966,15 +4714,25 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               }
               return true;
             });
-      const activeWinners = effectiveStackedWinners.filter((entry) => {
-        const key = winnerKey(entry.winner);
-        return key === null || !promoted.vacatedDerivedKeys.has(`${office.slug}|${key}`);
-      });
-      if (activeWinners.length === 0) continue;
+      const filterPromoted = (entries: readonly StackedWinner[]): StackedWinner[] =>
+        entries.filter((entry) => {
+          const key = winnerKey(entry.winner);
+          return key === null || !promoted.vacatedDerivedKeys.has(`${office.slug}|${key}`);
+        });
+      const activeWinners = filterPromoted(filterBoardVacancies(stackedWinners));
+      if (activeWinners.length === 0) {
+        recordOfficeIncomingStart([]);
+        continue;
+      }
+      const activeNewestCohortWinners = filterPromoted(filterBoardVacancies(newestCohortWinners));
       // Count every declared winner before parsing any names. An unreadable
       // name cannot resolve an uncertain district or a contested seat count.
-      if (part === null && activeWinners.length > office.seats) {
-        bump(counts, 'derived_over_seats', activeWinners.length);
+      const seatCapWinners = isPartialStaggeredReplacement
+        ? activeNewestCohortWinners
+        : activeWinners;
+      if (part === null && seatCapWinners.length > office.seats) {
+        bump(counts, 'derived_over_seats', seatCapWinners.length);
+        recordOfficeIncomingStart([], { emitElects: false });
         continue;
       }
       const winnersToEmit =
@@ -3982,21 +4740,26 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           ? activeWinners.filter((entry) => part.write.has(entry.winner))
           : replacingPartialBoard
             ? activeWinners.filter((entry) => entry.result.election_date === general.election_date)
-            : activeWinners;
-      const emitted = emitWinners(winnersToEmit);
+            : isPartialStaggeredReplacement
+              ? activeNewestCohortWinners
+              : activeWinners;
+      const emittedHolders = emitWinners(winnersToEmit);
+      const emitted = emittedHolders.length;
+      let stayingSourced: readonly BOfficeholder[] = sourced.filter(
+        (holder) => !promoted.vacatedSourcedKeys.has(holder.source_key),
+      );
       if (part !== null && emitted > 0) {
         const replacedPartSet = new Set(part.compared.map((holder) => holder.source_key));
         for (const key of replacedPartSet) replacedSourcedKeys.add(key);
         if (part.compared.length > 0) {
           bump(counts, 'derived_replaced_sourced', part.compared.length);
         }
-        fillMatchedTermEnds(
-          sourced.filter(
-            (holder) =>
-              !replacedPartSet.has(holder.source_key) &&
-              !promoted.vacatedSourcedKeys.has(holder.source_key),
-          ),
+        stayingSourced = sourced.filter(
+          (holder) =>
+            !replacedPartSet.has(holder.source_key) &&
+            !promoted.vacatedSourcedKeys.has(holder.source_key),
         );
+        fillMatchedTermEnds(stayingSourced);
       } else if (replacingSourced && emitted > 0) {
         if (replacingPartialBoard) {
           const replacedPartialSet = new Set(
@@ -4004,18 +4767,48 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           );
           for (const key of replacedPartialSet) replacedSourcedKeys.add(key);
           bump(counts, 'derived_replaced_sourced', partialBoardOutgoing.length);
-          fillMatchedTermEnds(
-            sourced.filter(
-              (holder) =>
-                !replacedPartialSet.has(holder.source_key) &&
-                !promoted.vacatedSourcedKeys.has(holder.source_key),
-            ),
+          stayingSourced = sourced.filter(
+            (holder) =>
+              !replacedPartialSet.has(holder.source_key) &&
+              !promoted.vacatedSourcedKeys.has(holder.source_key),
           );
+          fillMatchedTermEnds(stayingSourced);
+        } else if (isPartialStaggeredReplacement) {
+          const replacedStaggeredSet = new Set(
+            replaceableSourced.map((entry) => entry.holder.source_key),
+          );
+          for (const key of replacedStaggeredSet) replacedSourcedKeys.add(key);
+          bump(counts, 'derived_replaced_sourced', replaceableSourced.length);
+          stayingSourced = sourced.filter(
+            (holder) =>
+              !replacedStaggeredSet.has(holder.source_key) &&
+              !promoted.vacatedSourcedKeys.has(holder.source_key),
+          );
+          fillMatchedTermEnds(stayingSourced);
         } else {
           for (const holder of sourced) replacedSourcedKeys.add(holder.source_key);
           bump(counts, 'derived_replaced_sourced', sourced.length);
+          stayingSourced = [];
         }
       }
+      // Count continuing sourced members who stay on the board alongside newly seated winners so
+      // fallback holdovers never push a multi-seat board above `office.seats`.
+      const occupiedSeats = stayingSourced.length + emitted;
+      if (occupiedSeats < office.seats) {
+        const occupiedNameReadings = new Set<string>();
+        for (const entry of activeWinners) {
+          for (const reading of winnerReadings(entry.winner)) {
+            occupiedNameReadings.add(reading);
+          }
+        }
+        for (const holder of stayingSourced) {
+          for (const reading of personReadings(input.people.get(holder.person_key))) {
+            occupiedNameReadings.add(reading);
+          }
+        }
+        seatFallbackHolders(office, occupiedNameReadings, occupiedSeats, occupiedSeats > 0);
+      }
+      recordOfficeIncomingStart(emittedHolders);
       continue;
     }
 
@@ -4024,8 +4817,8 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         const key = winnerKey(entry.winner);
         return key === null || !promoted.vacatedDerivedKeys.has(`${office.slug}|${key}`);
       });
-      const emitted = emitWinners(activeUnmatched);
-      if (emitted > 0) {
+      const emittedHolders = emitWinners(activeUnmatched);
+      if (emittedHolders.length > 0) {
         const replacedLoserSet = new Set(loserHolders.map((entry) => entry.holder.source_key));
         for (const key of replacedLoserSet) replacedSourcedKeys.add(key);
         bump(counts, 'derived_replaced_sourced', loserHolders.length);
@@ -4036,9 +4829,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               !promoted.vacatedSourcedKeys.has(holder.source_key),
           ),
         );
+        recordOfficeIncomingStart(emittedHolders);
         continue;
       }
     }
+    recordOfficeIncomingStart([]);
     // Sourced holder stays when replacement criteria are not met: fill term_end for any exact
     // or short-name match against active-term certified winners with an exact cited term start
     // rule (never write since for a re-elected or retained holder), and extend term_end on
@@ -4155,6 +4950,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         `${b.office_key}|${b.person_key}|${b.result_key}`,
       ),
     ),
+    resultStarts: [...resultStarts.values()].sort((a, b) => byteOrder(a.result_key, b.result_key)),
     partyFacts: [...partyFactsByPerson.values()]
       .filter((fact): fact is DerivedFact => fact !== null)
       .sort((a, b) => byteOrder(a.key, b.key)),

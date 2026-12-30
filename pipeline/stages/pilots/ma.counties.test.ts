@@ -707,15 +707,19 @@ describe('Massachusetts statute pass, county', () => {
       expect(o.term_start?.value, o.key).toEqual(firstWednesdayNextYear);
       expect(o.term_years?.value, o.key).toBe(o.office_type === 'district-attorney' ? 4 : 6);
     }
-    // No section read fixes when Barnstable's charter officers or Dukes County's commissioners
-    // begin their terms ("the first business day in January" is no fixed day or nth weekday).
-    for (const key of [
-      'barnstable-regional-commissioner',
-      'barnstable-assembly-delegate-truro',
-      'dukes-county-commissioner',
-    ]) {
-      expect(entry(key).term_start, key).toBeNull();
+    // Barnstable's charter officers begin on the first business day in January (roll from Jan 1),
+    // and Dukes County's commissioners begin on the first Wednesday in January (M.G.L. c. 34, § 4).
+    const firstBusinessDayNextYear = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'weekend_or_holiday',
+      year_offset: 1,
+    } as const;
+    for (const key of ['barnstable-regional-commissioner', 'barnstable-assembly-delegate-truro']) {
+      expect(entry(key).term_start?.value, key).toEqual(firstBusinessDayNextYear);
     }
+    expect(entry('dukes-county-commissioner').term_start?.value).toEqual(firstWednesdayNextYear);
     // A district attorney elected on 3 November 2026 enters office on 6 January 2027, the first
     // Wednesday of the year after the election.
     const rule = entry('district-attorney-cape-and-islands').term_start;

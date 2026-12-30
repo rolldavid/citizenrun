@@ -19,6 +19,10 @@ import {
 } from './state-results/read.ts';
 import { ResultsFetchError, ResultsFormatError } from './state-results/types.ts';
 import type { ContestTally } from './state-results/types.ts';
+import {
+  expandJointGovernorTallies,
+  isJointGovernorTicketContest,
+} from './state-results/ticket-split.ts';
 
 export const SOURCE_ID = 'enhanced-voting';
 /** Enhanced Voting's own host; county and state results hosts serve the same paths. */
@@ -177,11 +181,30 @@ const DataSchema = z.object({
   ballotItems: z.array(BallotItemSchema),
 });
 
-/** The English text of a list of translations, else the first text; null when there is none. */
-function english(texts: Texts): string | null {
+/** The raw English text of a list of translations, else the first text; null when there is none. */
+function englishRaw(texts: Texts): string | null {
   const list = (texts ?? []).filter((t) => (t.text ?? '').trim() !== '');
   const chosen = list.find((t) => t.languageId === 'en') ?? list[0];
-  return chosen?.text?.trim().replace(/\s+/gu, ' ') ?? null;
+  return chosen?.text?.trim() ?? null;
+}
+
+/** The English text of a list of translations, else the first text; null when there is none. */
+function english(texts: Texts): string | null {
+  const raw = englishRaw(texts);
+  return raw === null ? null : raw.replace(/\s+/gu, ' ');
+}
+
+function normalizeJointTicketOption(texts: Texts): string {
+  const raw = englishRaw(texts);
+  if (raw === null) return '';
+  const lines = raw
+    .replace(/<br\s*\/?>/giu, '\n')
+    .split(/\r?\n+/u)
+    .map((line) => line.replace(/\s+/gu, ' ').trim())
+    .filter((line) => line !== '');
+  if (lines.length <= 1) return lines[0] ?? '';
+  const joined = lines.join(' ');
+  return /(?:\/|&|\s+\band\b\s+)/iu.test(joined) ? joined : lines.join(' / ');
 }
 
 function parseJson(source: string, raw: Uint8Array): unknown {
@@ -285,9 +308,12 @@ export function parseEnhancedVotingData(
       partyText: cleanCell(item.partyName ?? undefined) || null,
       electionLabel: about.name,
     });
+    const isJointGov = isJointGovernorTicketContest(contestName);
     const magnitude = parseEnhancedVotingSeatCount(item.voteFor, contestName);
     for (const option of item.summaryResults?.ballotOptions ?? []) {
-      const name = english(option.name) ?? '';
+      const name = isJointGov
+        ? normalizeJointTicketOption(option.name)
+        : (english(option.name) ?? '');
       if (option.voteCount === null) {
         throw new ResultsFormatError(source, 'a choice has no total');
       }
@@ -305,7 +331,11 @@ export function parseEnhancedVotingData(
     const contestGroupText = resolveGroupText(item);
     tallies.push(contestGroupText !== null ? { ...built, contestGroupText } : built);
   }
-  return { ...about, jurisdictionName, tallies: sortTallies(tallies) };
+  return {
+    ...about,
+    jurisdictionName,
+    tallies: sortTallies(expandJointGovernorTallies(tallies).tallies),
+  };
 }
 
 // --- reading through the fetcher ---------------------------------------------------------------------

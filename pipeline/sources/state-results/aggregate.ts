@@ -347,10 +347,15 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
   };
 }
 
+/** District qualifier in a contest title indicating a single-member district seat. */
+const DISTRICT_SEAT_TITLE = /\b(?:district|dist\.?)\s*\d+\b/iu;
+
 /**
  * Resolves how many seats a contest fills, capping the result at `officeSeats` whenever the
  * office size is known so no contest can ever seat more winners than the office has:
- * 1. Positive `tally.magnitude` read from the export's vote-for field
+ * 1. Positive `tally.magnitude` read from the export's vote-for field (except Indiana non-staggered
+ *    3-seat at-large township board generals where ENR erroneously emits `NumofSeats=1` while the
+ *    office has all 3 seats up at once)
  * 2. Seat count embedded in the contest title
  * 3. Explicit single-seat term or slot qualifier in the contest title (`Term Commencing`,
  *    `Unexpired Term`, `Seat A`, `Place 6`, `Position 2`, `Ward 3`)
@@ -378,6 +383,9 @@ export function resolveContestMagnitude(input: {
   readonly contestTotalVotes?: number | null | undefined;
   readonly unitSingleSeatMaxVotes?: number | null | undefined;
   readonly allowOfficeSizeFallback?: boolean | undefined;
+  readonly state?: string;
+  readonly officeTypeId?: string;
+  readonly kind?: ElectionKind;
 }): number | null {
   const officeCap =
     input.seatCountKnown !== false &&
@@ -392,6 +400,19 @@ export function resolveContestMagnitude(input: {
   const hasSeatKey = input.seatKey !== undefined && input.seatKey !== null && input.seatKey !== '';
 
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
+    const isInAtLargeTownshipBoard =
+      input.state === 'IN' &&
+      input.officeTypeId === 'township-board' &&
+      (input.kind === undefined || input.kind === 'general') &&
+      input.tally.magnitude === 1 &&
+      input.officeSeats === 3 &&
+      input.seatsUpNext === 3 &&
+      !namesSingleSeatInTitle(input.tally.contestName) &&
+      parseContestTermFromTitle(input.tally.contestName)?.kind !== 'short' &&
+      !DISTRICT_SEAT_TITLE.test(input.tally.contestName);
+    if (isInAtLargeTownshipBoard) {
+      return clamp(3);
+    }
     return clamp(input.tally.magnitude);
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);

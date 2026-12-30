@@ -389,7 +389,27 @@ function assembleState(
     deadlines.meta,
   );
   // Stage 7's results; the writer keeps those of offices in the bundle (PIPE-bundle-writer).
-  rows.results = [...(input.results?.results ?? [])];
+  // Stamp incoming-winner term-start fields from s10-derive's verified `result_starts` when present.
+  const resultStartsByKey = new Map(
+    (input.derive?.result_starts ?? []).map((row) => [row.result_key, row]),
+  );
+  rows.results = (input.results?.results ?? []).map((result) => {
+    const start = resultStartsByKey.get(result.source_key);
+    if (
+      start === undefined ||
+      !result.certified ||
+      result.party !== null ||
+      (result.kind !== 'general' && result.kind !== 'general_runoff') ||
+      (start.takes_office_on !== null && start.takes_office_on < result.election_date)
+    ) {
+      return result;
+    }
+    return {
+      ...result,
+      takes_office_on: start.takes_office_on,
+      takes_office_basis: start.takes_office_basis,
+    };
+  });
   // Stage 12's forms of the state, as its newest complete output wrote them (B-forms).
   rows.forms = [...(input.forms?.forms ?? [])];
   // Stage 7's registered voters of the state, sorted by key (B-district_registrations).
@@ -665,6 +685,20 @@ function assembleState(
       derivedByOffice.set(holder.office_key, list);
     }
 
+    const renewedTermEndByHolder = new Map<string, string>();
+    for (const fact of derive.facts) {
+      if (
+        fact.table === 'officeholders' &&
+        fact.field === 'term_end' &&
+        typeof fact.value === 'string'
+      ) {
+        const prior = renewedTermEndByHolder.get(fact.key);
+        if (prior === undefined || fact.value > prior) {
+          renewedTermEndByHolder.set(fact.key, fact.value);
+        }
+      }
+    }
+
     const isSourcedStale = (
       holder: BOfficeholder,
       office: BOffice,
@@ -674,6 +708,10 @@ function assembleState(
     ): boolean => {
       if (effectiveToday === null) return false;
       if (office.placeholder || office.seat_count_known === false) return false;
+      const renewedTermEnd = renewedTermEndByHolder.get(holder.source_key);
+      if (renewedTermEnd !== undefined && renewedTermEnd > claimFrom) {
+        return false;
+      }
       const heldEnded = holder.term_ended_on ?? null;
       if (heldEnded !== null && heldEnded <= effectiveToday) {
         return true;
@@ -750,9 +788,11 @@ function assembleState(
 
     const replacedSourcedKeys = new Set<string>();
     const retainedReelected = new Map<string, BOfficeholder>();
+    const keptContinuingKeys = new Set<string>();
     const appliedDerivedKeys = new Set<string>();
     const partOffices = new Set<string>();
     const partialBoardReplacedOffices = new Set<string>();
+    const skippedOlderDerivedKeys = new Set<string>();
     for (const [officeKey, derivedCohort] of derivedByOffice) {
       const sourcedCohort = currentSourcedByOffice.get(officeKey);
       if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
@@ -760,17 +800,27 @@ function assembleState(
       if (office === undefined) continue;
       // Never clear a board whose seat count is unknown or whose office is a placeholder.
       if (office.placeholder || office.seat_count_known === false) continue;
-      const uniqueDerived = new Set(derivedCohort.map((h) => h.person_key)).size;
-      if (uniqueDerived > office.seats) continue;
       // Only a cohort whose derived holders carry a cited statutory handover date (`since`)
-      // may replace stale sourced holders.
-      const claimFrom = derivedCohort[0]?.since ?? null;
-      if (claimFrom === null || derivedCohort.some((h) => h.since === null)) continue;
+      // may replace stale sourced holders. Always take the start day of the newest member,
+      // never the first row alphabetically.
+      if (derivedCohort.some((h) => h.since === null)) continue;
+      let claimFrom: string | null = null;
+      for (const h of derivedCohort) {
+        if (h.since !== null && (claimFrom === null || h.since > claimFrom)) {
+          claimFrom = h.since;
+        }
+      }
+      if (claimFrom === null) continue;
       if (effectiveToday === null || effectiveToday < claimFrom) continue;
+      // When replacing sourced holders on a staggered board, use only the newest cohort taking
+      // office on `claimFrom` and never resurrect older cohorts over sitting members.
+      const newestDerived = derivedCohort.filter((h) => h.since === claimFrom);
+      const uniqueNewestDerived = new Set(newestDerived.map((h) => h.person_key)).size;
+      if (uniqueNewestDerived === 0 || uniqueNewestDerived > office.seats) continue;
       // The rows stage 10 compared with the certified result and found to name the officer before
       // it. The day such a page was read proves nothing; a row with another name has another key.
       const comparedByStage10 = new Set(
-        derivedCohort.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
+        newestDerived.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
       );
       // A board elected in part: only the rows that stage 10 names change (plus any sitting
       // member who won re-election in this cohort); the others stay.
@@ -779,42 +829,54 @@ function assembleState(
       if (office.seats > 1 && compared.length > 0 && compared.length < sourcedCohort.length) {
         partOffices.add(officeKey);
         activeSourced = sourcedCohort.filter(
-          (h) => comparedByStage10.has(h.source_key) || derivedCohort.some((d) => samePerson(h, d)),
+          (h) => comparedByStage10.has(h.source_key) || newestDerived.some((d) => samePerson(h, d)),
         );
-      }
-      // The seats of this election stand empty on the list: the winners take them, if they fit.
-      if (
-        office.seats > 1 &&
-        compared.length === 0 &&
-        sourcedCohort.length + uniqueDerived <= office.seats &&
-        !sourcedCohort.some((s) => derivedCohort.some((d) => samePerson(s, d)))
-      ) {
-        partOffices.add(officeKey);
-        continue;
       }
       const staleCohort = activeSourced.filter(
         (holder) =>
           comparedByStage10.has(holder.source_key) ||
-          isSourcedStale(holder, office, claimFrom, uniqueDerived, derivedCohort),
+          isSourcedStale(holder, office, claimFrom, uniqueNewestDerived, newestDerived),
       );
+      // The seats of this election stand empty on the list: the winners take them, if they fit.
+      if (
+        office.seats > 1 &&
+        compared.length === 0 &&
+        staleCohort.length === 0 &&
+        sourcedCohort.length + uniqueNewestDerived <= office.seats &&
+        !sourcedCohort.some((s) => newestDerived.some((d) => samePerson(s, d)))
+      ) {
+        for (const h of derivedCohort) {
+          if (h.since !== claimFrom) skippedOlderDerivedKeys.add(h.source_key);
+        }
+        partOffices.add(officeKey);
+        continue;
+      }
+      const continuingSourced = activeSourced.filter((holder) => !staleCohort.includes(holder));
       const allSourcedStale = staleCohort.length === activeSourced.length;
+      const continuingMatches = newestDerived.filter((derived) =>
+        continuingSourced.some((sourced) => samePerson(sourced, derived)),
+      );
+      const netAdded = uniqueNewestDerived - continuingMatches.length;
       const replaceStaleSubset =
         !partOffices.has(officeKey) &&
         !allSourcedStale &&
         office.seats > 1 &&
         staleCohort.length > 0 &&
-        staleCohort.length <= uniqueDerived &&
-        activeSourced.length - staleCohort.length + uniqueDerived <= office.seats;
+        staleCohort.length <= uniqueNewestDerived &&
+        continuingSourced.length + netAdded <= office.seats;
       if (!allSourcedStale && !replaceStaleSubset) continue;
+      for (const h of derivedCohort) {
+        if (h.since !== claimFrom) skippedOlderDerivedKeys.add(h.source_key);
+      }
       const targetCohort = replaceStaleSubset ? staleCohort : activeSourced;
       const partial =
         !partOffices.has(officeKey) &&
         allSourcedStale &&
         office.seats > 1 &&
-        uniqueDerived < activeSourced.length;
+        uniqueNewestDerived < activeSourced.length;
       const matchedDerived = new Set<string>();
       for (const sourced of targetCohort) {
-        const match = derivedCohort.find(
+        const match = newestDerived.find(
           (derived) => !matchedDerived.has(derived.source_key) && samePerson(sourced, derived),
         );
         if (match !== undefined) {
@@ -847,6 +909,16 @@ function assembleState(
       }
       if (replaceStaleSubset) {
         partialBoardReplacedOffices.add(officeKey);
+        for (const sourced of continuingSourced) {
+          keptContinuingKeys.add(sourced.source_key);
+          const match = newestDerived.find(
+            (derived) => !matchedDerived.has(derived.source_key) && samePerson(sourced, derived),
+          );
+          if (match !== undefined) {
+            matchedDerived.add(match.source_key);
+            appliedDerivedKeys.add(match.source_key);
+          }
+        }
       }
     }
     if (replacedSourcedKeys.size > 0 || retainedReelected.size > 0) {
@@ -870,6 +942,7 @@ function assembleState(
       if (holder.until !== null) continue;
       if (
         !retainedReelected.has(holder.source_key) &&
+        !keptContinuingKeys.has(holder.source_key) &&
         !partialBoardReplacedOffices.has(holder.office_key)
       ) {
         heldOfficesWithUnreplacedSourced.add(holder.office_key);
@@ -878,6 +951,7 @@ function assembleState(
     const candidates = inBundle.filter(
       (holder) =>
         !appliedDerivedKeys.has(holder.source_key) &&
+        !skippedOlderDerivedKeys.has(holder.source_key) &&
         (partOffices.has(holder.office_key) ||
           !heldOfficesWithUnreplacedSourced.has(holder.office_key)),
     );
@@ -905,6 +979,7 @@ function assembleState(
       if (
         h.until === null &&
         (retainedReelected.has(h.source_key) ||
+          keptContinuingKeys.has(h.source_key) ||
           partOffices.has(h.office_key) ||
           partialBoardReplacedOffices.has(h.office_key))
       ) {
