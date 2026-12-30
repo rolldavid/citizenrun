@@ -41,8 +41,9 @@ import { LayersIcon } from './layers';
 import { LinkIcon } from './link';
 import { LockIcon } from './lock';
 import { MapIcon } from './map';
+import { ChatsIcon } from './chats';
+import { ChatsFilledIcon } from './chats-filled';
 import { MessagesIcon } from './messages';
-import { MessagesFilledIcon } from './messages-filled';
 import { MinusIcon } from './minus';
 import { MoreIcon } from './more';
 import { MoveIcon } from './move';
@@ -63,6 +64,7 @@ import { SendIcon } from './send';
 import { SettingsIcon } from './settings';
 import { ShareIcon } from './share';
 import { SlidesIcon } from './slides';
+import { SmileIcon } from './smile';
 import { SoundIcon } from './sound';
 import { StarIcon } from './star';
 import { StarFilledIcon } from './star-filled';
@@ -92,7 +94,8 @@ export const ICONS = {
   profile: ProfileIcon,
   profileFilled: ProfileFilledIcon,
   messages: MessagesIcon,
-  messagesFilled: MessagesFilledIcon,
+  chats: ChatsIcon,
+  chatsFilled: ChatsFilledIcon,
   // Post actions and video
   heart: HeartIcon,
   heartFilled: HeartFilledIcon,
@@ -132,6 +135,7 @@ export const ICONS = {
   tag: TagIcon,
   camera: CameraIcon,
   image: ImageIcon,
+  smile: SmileIcon,
   // The post studio
   text: TextIcon,
   move: MoveIcon,

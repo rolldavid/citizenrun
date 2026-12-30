@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import { renderWithProviders, setViewport } from '@/test/render';
 
-import { PersonScreenView } from './person-screen';
+import { PersonScreenView } from './person-screen-view';
 
 // The fetch of what draws a loaded person, held by the test: it waits until `settle` is called,
 // then arrives or fails as `fails` says.

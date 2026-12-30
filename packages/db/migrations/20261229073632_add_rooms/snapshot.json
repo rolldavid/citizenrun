@@ -1,0 +1,2700 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e3aeb4ac-c792-4708-beca-a0ac24c2b8b1",
+  "prevIds": [
+    "2f4af794-fbb8-4fc5-a027-334510078317"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_invitations"
+      ],
+      "writes": [
+        "s|tbl|public.room_invitations",
+        "n|tbl|public.room_invitations",
+        "e|tbl|public.room_invitations",
+        "n|rel|public.room_invitations",
+        "n|type|public.room_invitations",
+        "n|rel|public.room_invitations_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_join_intents"
+      ],
+      "writes": [
+        "s|tbl|public.room_join_intents",
+        "n|tbl|public.room_join_intents",
+        "e|tbl|public.room_join_intents",
+        "n|rel|public.room_join_intents",
+        "n|type|public.room_join_intents",
+        "n|rel|public.room_join_intents_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_members"
+      ],
+      "writes": [
+        "s|tbl|public.room_members",
+        "n|tbl|public.room_members",
+        "e|tbl|public.room_members",
+        "n|rel|public.room_members",
+        "n|type|public.room_members",
+        "n|rel|public.room_members_pkey",
+        "n|rel|public.room_members_ref_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_sanctions"
+      ],
+      "writes": [
+        "s|tbl|public.room_sanctions",
+        "n|tbl|public.room_sanctions",
+        "e|tbl|public.room_sanctions",
+        "n|rel|public.room_sanctions",
+        "n|type|public.room_sanctions",
+        "n|rel|public.room_sanctions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_seats"
+      ],
+      "writes": [
+        "s|tbl|public.room_seats",
+        "n|tbl|public.room_seats",
+        "e|tbl|public.room_seats",
+        "n|rel|public.room_seats",
+        "n|type|public.room_seats",
+        "n|rel|public.room_seats_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rooms"
+      ],
+      "writes": [
+        "s|tbl|public.rooms",
+        "n|tbl|public.rooms",
+        "e|tbl|public.rooms",
+        "n|rel|public.rooms",
+        "n|type|public.rooms",
+        "n|rel|public.rooms_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_pending"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_pending",
+        "n|idx|public.room_invitations_pending",
+        "e|idx|public.room_invitations_pending",
+        "n|rel|public.room_invitations_pending"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.room_id",
+        "n|col|public.room_invitations.invitee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_invitee"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_invitee",
+        "n|idx|public.room_invitations_invitee",
+        "e|idx|public.room_invitations_invitee",
+        "n|rel|public.room_invitations_invitee"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.invitee_id",
+        "n|col|public.room_invitations.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_invitee_all"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_invitee_all",
+        "n|idx|public.room_invitations_invitee_all",
+        "e|idx|public.room_invitations_invitee_all",
+        "n|rel|public.room_invitations_invitee_all"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.invitee_id",
+        "n|col|public.room_invitations.room_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_inviter"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_inviter",
+        "n|idx|public.room_invitations_inviter",
+        "e|idx|public.room_invitations_inviter",
+        "n|rel|public.room_invitations_inviter"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.inviter_id",
+        "n|col|public.room_invitations.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_room"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_room",
+        "n|idx|public.room_invitations_room",
+        "e|idx|public.room_invitations_room",
+        "n|rel|public.room_invitations_room"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.room_id",
+        "n|col|public.room_invitations.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_invitations",
+        "room_invitations_expires"
+      ],
+      "writes": [
+        "s|idx|public.room_invitations_expires",
+        "n|idx|public.room_invitations_expires",
+        "e|idx|public.room_invitations_expires",
+        "n|rel|public.room_invitations_expires"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|col|public.room_invitations.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_join_intents",
+        "room_join_intents_next"
+      ],
+      "writes": [
+        "s|idx|public.room_join_intents_next",
+        "n|idx|public.room_join_intents_next",
+        "e|idx|public.room_join_intents_next",
+        "n|rel|public.room_join_intents_next"
+      ],
+      "reads": [
+        "n|tbl|public.room_join_intents",
+        "n|sch|public",
+        "n|col|public.room_join_intents.next_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_members",
+        "room_members_user"
+      ],
+      "writes": [
+        "s|idx|public.room_members_user",
+        "n|idx|public.room_members_user",
+        "e|idx|public.room_members_user",
+        "n|rel|public.room_members_user"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|col|public.room_members.user_id",
+        "n|col|public.room_members.room_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_members",
+        "room_members_room"
+      ],
+      "writes": [
+        "s|idx|public.room_members_room",
+        "n|idx|public.room_members_room",
+        "e|idx|public.room_members_room",
+        "n|rel|public.room_members_room"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|col|public.room_members.room_id",
+        "n|col|public.room_members.role_since",
+        "n|col|public.room_members.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_members",
+        "room_members_ended"
+      ],
+      "writes": [
+        "s|idx|public.room_members_ended",
+        "n|idx|public.room_members_ended",
+        "e|idx|public.room_members_ended",
+        "n|rel|public.room_members_ended"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|col|public.room_members.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_members",
+        "room_members_owner"
+      ],
+      "writes": [
+        "s|idx|public.room_members_owner",
+        "n|idx|public.room_members_owner",
+        "e|idx|public.room_members_owner",
+        "n|rel|public.room_members_owner"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|col|public.room_members.room_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_sanctions",
+        "room_sanctions_one"
+      ],
+      "writes": [
+        "s|idx|public.room_sanctions_one",
+        "n|idx|public.room_sanctions_one",
+        "e|idx|public.room_sanctions_one",
+        "n|rel|public.room_sanctions_one"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|col|public.room_sanctions.room_id",
+        "n|col|public.room_sanctions.user_id",
+        "n|col|public.room_sanctions.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_sanctions",
+        "room_sanctions_user"
+      ],
+      "writes": [
+        "s|idx|public.room_sanctions_user",
+        "n|idx|public.room_sanctions_user",
+        "e|idx|public.room_sanctions_user",
+        "n|rel|public.room_sanctions_user"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|col|public.room_sanctions.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "room_sanctions",
+        "room_sanctions_lifted"
+      ],
+      "writes": [
+        "s|idx|public.room_sanctions_lifted",
+        "n|idx|public.room_sanctions_lifted",
+        "e|idx|public.room_sanctions_lifted",
+        "n|rel|public.room_sanctions_lifted"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|col|public.room_sanctions.lifted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rooms",
+        "rooms_subject"
+      ],
+      "writes": [
+        "s|idx|public.rooms_subject",
+        "n|idx|public.rooms_subject",
+        "e|idx|public.rooms_subject",
+        "n|rel|public.rooms_subject"
+      ],
+      "reads": [
+        "n|tbl|public.rooms",
+        "n|sch|public",
+        "n|col|public.rooms.subject_kind",
+        "n|col|public.rooms.subject_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_invitations"
+      ],
+      "writes": [
+        "s|fk|public.room_invitations.room_invitations_room_id_fkey",
+        "n|fk|public.room_invitations.room_invitations_room_id_fkey",
+        "e|fk|public.room_invitations.room_invitations_room_id_fkey",
+        "n|con|public.room_invitations.room_invitations_room_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|tbl|public.rooms",
+        "n|sch|public",
+        "n|col|public.room_invitations.room_id",
+        "n|col|public.rooms.id",
+        "e|uniqueness|public.rooms.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_invitations"
+      ],
+      "writes": [
+        "s|fk|public.room_invitations.room_invitations_inviter_id_fkey",
+        "n|fk|public.room_invitations.room_invitations_inviter_id_fkey",
+        "e|fk|public.room_invitations.room_invitations_inviter_id_fkey",
+        "n|con|public.room_invitations.room_invitations_inviter_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_invitations.inviter_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_invitations"
+      ],
+      "writes": [
+        "s|fk|public.room_invitations.room_invitations_invitee_id_fkey",
+        "n|fk|public.room_invitations.room_invitations_invitee_id_fkey",
+        "e|fk|public.room_invitations.room_invitations_invitee_id_fkey",
+        "n|con|public.room_invitations.room_invitations_invitee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_invitations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_invitations.invitee_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_join_intents"
+      ],
+      "writes": [
+        "s|fk|public.room_join_intents.room_join_intents_user_id_fkey",
+        "n|fk|public.room_join_intents.room_join_intents_user_id_fkey",
+        "e|fk|public.room_join_intents.room_join_intents_user_id_fkey",
+        "n|con|public.room_join_intents.room_join_intents_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_join_intents",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_join_intents.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_members"
+      ],
+      "writes": [
+        "s|fk|public.room_members.room_members_room_id_fkey",
+        "n|fk|public.room_members.room_members_room_id_fkey",
+        "e|fk|public.room_members.room_members_room_id_fkey",
+        "n|con|public.room_members.room_members_room_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|tbl|public.rooms",
+        "n|sch|public",
+        "n|col|public.room_members.room_id",
+        "n|col|public.rooms.id",
+        "e|uniqueness|public.rooms.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_members"
+      ],
+      "writes": [
+        "s|fk|public.room_members.room_members_user_id_fkey",
+        "n|fk|public.room_members.room_members_user_id_fkey",
+        "e|fk|public.room_members.room_members_user_id_fkey",
+        "n|con|public.room_members.room_members_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_members",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_members.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_sanctions"
+      ],
+      "writes": [
+        "s|fk|public.room_sanctions.room_sanctions_room_id_fkey",
+        "n|fk|public.room_sanctions.room_sanctions_room_id_fkey",
+        "e|fk|public.room_sanctions.room_sanctions_room_id_fkey",
+        "n|con|public.room_sanctions.room_sanctions_room_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|tbl|public.rooms",
+        "n|sch|public",
+        "n|col|public.room_sanctions.room_id",
+        "n|col|public.rooms.id",
+        "e|uniqueness|public.rooms.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_sanctions"
+      ],
+      "writes": [
+        "s|fk|public.room_sanctions.room_sanctions_user_id_fkey",
+        "n|fk|public.room_sanctions.room_sanctions_user_id_fkey",
+        "e|fk|public.room_sanctions.room_sanctions_user_id_fkey",
+        "n|con|public.room_sanctions.room_sanctions_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_sanctions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_sanctions"
+      ],
+      "writes": [
+        "s|fk|public.room_sanctions.room_sanctions_created_by_fkey",
+        "n|fk|public.room_sanctions.room_sanctions_created_by_fkey",
+        "e|fk|public.room_sanctions.room_sanctions_created_by_fkey",
+        "n|con|public.room_sanctions.room_sanctions_created_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_sanctions.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_sanctions"
+      ],
+      "writes": [
+        "s|fk|public.room_sanctions.room_sanctions_lifted_by_fkey",
+        "n|fk|public.room_sanctions.room_sanctions_lifted_by_fkey",
+        "e|fk|public.room_sanctions.room_sanctions_lifted_by_fkey",
+        "n|con|public.room_sanctions.room_sanctions_lifted_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_sanctions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.room_sanctions.lifted_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "room_seats"
+      ],
+      "writes": [
+        "s|fk|public.room_seats.room_seats_room_id_fkey",
+        "n|fk|public.room_seats.room_seats_room_id_fkey",
+        "e|fk|public.room_seats.room_seats_room_id_fkey",
+        "n|con|public.room_seats.room_seats_room_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.room_seats",
+        "n|sch|public",
+        "n|tbl|public.rooms",
+        "n|sch|public",
+        "n|col|public.room_seats.room_id",
+        "n|col|public.rooms.id",
+        "e|uniqueness|public.rooms.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_invitations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_join_intents",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_members",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_sanctions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "room_seats",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rooms",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "inviter_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "invitee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "group_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "silent",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "subject_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "subject_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "next_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "ref",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'member'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "role_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "epoch",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "entry",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "via_subject_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "joined_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "history_floor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "last_read_position",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "muted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "last_sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "last_visible_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "lifted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "lifted_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "room_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "member_limit",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "active_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "subject_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "subject_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "slow_mode_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "head_position",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "revision",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "reset_revision",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "last_message_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "last_position",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "last_message_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "last_sender_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_pending",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "invitee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'pending'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_invitee",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invitee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'pending'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_invitee_all",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invitee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_inviter",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "inviter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_room",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_expires",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "room_join_intents_next",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "next_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_user",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'active'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_room",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "role_since",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'active'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_ended",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" <> 'active'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_owner",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"role\" = 'owner' and \"status\" = 'active'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_one",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"lifted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_user",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"lifted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_lifted",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lifted_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"lifted_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_subject",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "subject_kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "subject_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"subject_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_room_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "rooms",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_inviter_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "inviter_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_invitee_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "invitee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "room_join_intents_user_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_room_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "rooms",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_user_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_room_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "rooms",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_user_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_created_by_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_lifted_by_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "lifted_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "room_seats_room_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "rooms",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "room_join_intents_pkey",
+        "columns": [
+          "user_id",
+          "subject_kind",
+          "subject_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_pkey",
+        "columns": [
+          "room_id",
+          "user_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "room_seats_pkey",
+        "columns": [
+          "room_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_ref_key",
+        "nameExplicit": true,
+        "columns": [
+          "ref"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_pair_check",
+        "value": "\"inviter_id\" <> \"invitee_id\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_status_check",
+        "value": "\"status\" in ('pending', 'accepted', 'declined', 'revoked', 'expired')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_invitations",
+        "name": "room_invitations_name_check",
+        "value": "char_length(\"group_name\") between 1 and 320",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "room_join_intents_kind_check",
+        "value": "\"subject_kind\" in ('office', 'person')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_join_intents",
+        "name": "room_join_intents_source_check",
+        "value": "\"source\" in ('follow', 'fill_in')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_role_check",
+        "value": "\"role\" in ('owner', 'admin', 'member')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_status_check",
+        "value": "\"status\" in ('active', 'left', 'removed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_entry_check",
+        "value": "\"entry\" in ('follow', 'discuss', 'fill_in', 'invite', 'created')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_epoch_check",
+        "value": "\"epoch\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_members",
+        "name": "room_members_ended_check",
+        "value": "(\"status\" = 'active') = (\"ended_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_kind_check",
+        "value": "\"kind\" in ('ban', 'read_only')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_sanctions",
+        "name": "room_sanctions_reason_check",
+        "value": "\"reason\" ~ '^[a-z_]{1,40}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_seats",
+        "name": "room_seats_count_check",
+        "value": "\"active_count\" >= 0 and \"member_limit\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_kind_check",
+        "value": "\"kind\" in ('discussion', 'group')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_subject_kind_check",
+        "value": "\"subject_kind\" in ('office', 'person')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_shape_check",
+        "value": "case when \"kind\" = 'discussion'\n      then \"subject_kind\" is not null and \"subject_id\" is not null and \"name\" is null\n      else \"subject_kind\" is null and \"subject_id\" is null and \"name\" is not null end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_name_check",
+        "value": "char_length(\"name\") between 1 and 320",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_reset_check",
+        "value": "\"reset_revision\" between 0 and \"revision\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_state_check",
+        "value": "\"state\" in ('open', 'read_only', 'archived', 'hidden')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_slow_check",
+        "value": "\"slow_mode_seconds\" between 0 and 3600",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
+        "name": "rooms_numbers_check",
+        "value": "\"head_position\" >= 0 and \"revision\" >= \"head_position\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

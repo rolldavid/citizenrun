@@ -11,6 +11,7 @@ import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -28,6 +29,7 @@ let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   const now = testApp.deps.clock.now();
   testApp.deps.clock.set(
     new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS + 5 * SECOND_MS),
@@ -78,7 +80,10 @@ describe('DELETE /v1/offices/:id/follow', () => {
     const { userId, auth } = await follower(target.id);
     const response = await unfollow(target.id, { auth });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: false });
+    expect(await response.json()).toEqual({
+      following: false,
+      chat: { state: 'none', roomId: null },
+    });
     expect(await rows(userId)).toHaveLength(0);
   });
 
@@ -156,7 +161,10 @@ describe('DELETE /v1/offices/:id/follow', () => {
     for (let call = 0; call < 3; call += 1) {
       const response = await unfollow(target.id, { auth });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ following: false });
+      expect(await response.json()).toEqual({
+        following: false,
+        chat: { state: 'none', roomId: null },
+      });
     }
     expect(await rows(userId)).toHaveLength(0);
   });

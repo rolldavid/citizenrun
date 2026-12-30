@@ -23,7 +23,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const SENTENCE = 'Your account is suspended. You can read, but you cannot post.';
+const SENTENCE = 'Your account is suspended. You can read, but you cannot write.';
 const VIEWPORTS = [
   [360, 740],
   [430, 932],

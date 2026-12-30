@@ -17,6 +17,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { motion, useOncePerItem, useReducedMotion, useRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
+import { mediaShape } from '@/ui/media-shape';
 import { gesture, radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -24,7 +25,7 @@ import { Icon } from './icon';
 import { IconButton } from './icon-button';
 import { Link } from './link';
 import { MediaImage } from './media-tap-layer';
-import { useInteractionPreview } from './pressable';
+import { Pressable, useInteractionPreview } from './pressable';
 import { SharedItemLongPressContext } from './shared-item-card';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -40,9 +41,28 @@ export type MessageBubbleProps = {
     height: number | null;
     blurhash: string | null;
     alt: string;
+    /** It is kept in memory alone, and nothing of it on the device. */
+    isPrivate?: boolean;
+    /** Its address opens nothing any more. */
+    onBroken?: () => void;
   } | null;
   /** A C-SharedItemCard. */
   shared: ReactElement | null;
+  /** A file or a video, drawn by the caller: a card of its own width, or a picture of a shape. */
+  attachment?: ReactElement | null;
+  attachmentShape?: ReturnType<typeof mediaShape> | null;
+  /**
+   * Who wrote it, over the first of several messages by one person in a room of many; with an
+   * address the name leads there.
+   */
+  author?: { name: string; href: string | null } | null;
+  /** The message this one answers, in short. `onPress` shows it; null where it cannot be seen. */
+  quote?: { author: string | null; text: string; onPress: (() => void) | null } | null;
+  /**
+   * What can be pressed inside of the bubble, by name: a phone's screen reader takes the bubble as one
+   * element, and offers these as its actions.
+   */
+  inside?: readonly { name: string; label: string; run: () => void }[];
   /** False inside a request: nothing in the text can be pressed. */
   linksClickable: boolean;
   /** The sentence of a failed, a blocked, a removed and a collapsed message. */
@@ -107,8 +127,15 @@ const PHOTO: ViewStyle = {
 };
 // Typed by what it holds: the box is the style of an image.
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
-const PORTRAIT = 4 / 5;
+// What is answered stands behind a line at its start, over the words of the answer.
+const QUOTE: ViewStyle = {
+  paddingLeft: space.x2,
+  borderLeftWidth: rule.control,
+  marginBottom: space.x1,
+};
 const SQUARE = 1;
+const QUOTED_LINES = 2;
+const AUTHOR: ViewStyle = { paddingHorizontal: space.x3, paddingTop: space.x1 };
 const STATUS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 const STATUS_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const BUTTONS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
@@ -130,8 +157,8 @@ type Action = { name: string; label: string; run: () => void };
 /**
  * C-MessageBubble: one message of a thread. A photo, a shared item's card and the text stand one
  * under the other at the sender's side: theirs at the start, a raised surface bubble; yours at the
- * end, on the brand color. A photo is a block of its own with square corners, 4 to 5 or square, and
- * is never inside a bubble, masked or covered. A message on its way says so under it; one that
+ * end, on the brand color. A photo is a block of its own with square corners, in its own shape from
+ * the start, and is never inside a bubble, masked or covered. A message on its way says so under it; one that
  * failed says why, with the buttons that send it again or drop it; a photo being made ready is a
  * skeleton of its shape; a message that could not be sent, one that was removed and one that is
  * hidden are each a sentence. Links in the text can be pressed only where the caller says so. A
@@ -145,6 +172,11 @@ export function MessageBubble({
   text,
   photo,
   shared,
+  attachment = null,
+  attachmentShape = null,
+  author = null,
+  quote = null,
+  inside = [],
   linksClickable,
   statusText,
   onRetry,
@@ -219,38 +251,98 @@ export function MessageBubble({
       </NativePressable>
     );
 
-  const words =
-    text === null ? null : (
-      <View style={[BUBBLE, yours ? { backgroundColor: theme.color.brand } : theirsGround]}>
-        <Text role="body" tone={yours ? 'onBrand' : 'primary'} testID={`${testID}-text`}>
-          {linksClickable
-            ? linkify(text).map((segment, at) =>
-                segment.type === 'link' ? (
-                  <Link
-                    // The segments of one text never change places.
-                    key={at}
-                    href={segment.href}
-                    external={true}
-                    userContent={true}
-                    variant="inline"
-                    tone={yours ? 'inverse' : 'default'}
-                    label={segment.value}
-                    testID={`${testID}-link`}
-                  >
-                    {segment.value}
-                  </Link>
-                ) : (
-                  segment.value
-                ),
-              )
-            : text}
+  const quotedLines =
+    quote === null ? null : (
+      <View style={[QUOTE, { borderLeftColor: yours ? theme.color.onBrand : theme.color.brand }]}>
+        {quote.author === null ? null : (
+          <Text role="meta" tone={yours ? 'onBrand' : 'primary'} numberOfLines={1}>
+            {/* The space keeps the name and the text apart where they are read as one line. */}
+            {`${quote.author} `}
+          </Text>
+        )}
+        <Text role="caption" tone={yours ? 'onBrand' : 'secondary'} numberOfLines={QUOTED_LINES}>
+          {quote.text}
         </Text>
+      </View>
+    );
+  const quoted =
+    quote === null ? null : quote.onPress === null ? (
+      <View testID={`${testID}-quote`}>{quotedLines}</View>
+    ) : (
+      <Pressable
+        role="button"
+        label={quote.author === null ? quote.text : `${quote.author}. ${quote.text}`}
+        onPress={quote.onPress}
+        feedback="none"
+        within={true}
+        testID={`${testID}-quote`}
+      >
+        {quotedLines}
+      </Pressable>
+    );
+  const words =
+    text === null && quoted === null ? null : (
+      <View style={[BUBBLE, yours ? { backgroundColor: theme.color.brand } : theirsGround]}>
+        {quoted}
+        {text === null ? null : (
+          <Text role="body" tone={yours ? 'onBrand' : 'primary'} testID={`${testID}-text`}>
+            {linksClickable
+              ? linkify(text).map((segment, at) =>
+                  segment.type === 'link' ? (
+                    <Link
+                      // The segments of one text never change places.
+                      key={at}
+                      href={segment.href}
+                      external={true}
+                      userContent={true}
+                      variant="inline"
+                      tone={yours ? 'inverse' : 'default'}
+                      label={segment.value}
+                      testID={`${testID}-link`}
+                    >
+                      {segment.value}
+                    </Link>
+                  ) : (
+                    segment.value
+                  ),
+                )
+              : text}
+          </Text>
+        )}
       </View>
     );
 
   const parts: { key: string; part: ReactNode }[] = [];
+  if (author !== null) {
+    parts.push({
+      key: 'author',
+      part: (
+        <View style={[AUTHOR, TEXT_BLOCK]}>
+          {author.href === null ? (
+            <Text role="meta" tone="secondary" numberOfLines={1}>
+              {author.name}
+            </Text>
+          ) : (
+            <Link
+              href={author.href}
+              variant="bare"
+              label={author.name}
+              drawn={{ width: size.target, height: space.x4 }}
+              room={{ bottom: 0 }}
+              testID={`${testID}-author`}
+            >
+              <Text role="meta" tone="brand" numberOfLines={1}>
+                {author.name}
+              </Text>
+            </Link>
+          )}
+        </View>
+      ),
+    });
+  }
   if (whole && photo !== null) {
-    const portrait = photo.width !== null && photo.height !== null && photo.height > photo.width;
+    const { aspectRatio, maxWidth } = mediaShape(photo.width, photo.height);
+    const { onBroken } = photo;
     parts.push({
       key: 'photo',
       part: held(
@@ -258,7 +350,7 @@ export function MessageBubble({
           style={[
             PHOTO,
             {
-              aspectRatio: portrait ? PORTRAIT : SQUARE,
+              aspectRatio,
               borderColor: theme.color.ruleSoft,
               backgroundColor: averageColor(photo.blurhash) ?? theme.color.well,
             },
@@ -275,13 +367,28 @@ export function MessageBubble({
               alt={photo.alt}
               accessibilityLabel={photo.alt}
               style={FILL}
+              {...(photo.isPrivate === true ? { cachePolicy: 'memory' as const } : {})}
+              {...(onBroken === undefined
+                ? {}
+                : {
+                    onError: () => {
+                      onBroken();
+                    },
+                  })}
             />
           </Suspense>
         </View>,
-        PHOTO_BLOCK,
+        { ...PHOTO_BLOCK, maxWidth },
         'photo-hold',
       ),
     });
+  }
+  if (whole && attachment !== null) {
+    const room =
+      attachmentShape === null
+        ? CARD_BLOCK
+        : { ...PHOTO_BLOCK, maxWidth: attachmentShape.maxWidth };
+    parts.push({ key: 'attachment', part: held(attachment, room, 'attachment-hold') });
   }
   if (whole && shared !== null) {
     parts.push({
@@ -327,6 +434,17 @@ export function MessageBubble({
       part: (
         <View style={[BLOCKED, TEXT_BLOCK, { backgroundColor: theme.color.well }]}>
           <Text role="caption">{statusText ?? ''}</Text>
+          {onDiscard === undefined ? null : (
+            <View style={BUTTONS_IN_BUBBLE}>
+              <Button
+                variant="secondary"
+                size="sm"
+                label={t('ui.message.discard')}
+                testID={`${testID}-discard`}
+                onPress={onDiscard}
+              />
+            </View>
+          )}
         </View>
       ),
     });
@@ -390,6 +508,16 @@ export function MessageBubble({
       part: (
         <Text role="meta" tone="secondary">
           {t('ui.message.sending')}
+        </Text>
+      ),
+    });
+  }
+  if (state === 'sent' && statusText !== null) {
+    parts.push({
+      key: 'said',
+      part: (
+        <Text role="meta" tone="secondary" testID={`${testID}-said`}>
+          {statusText}
         </Text>
       ),
     });
@@ -463,7 +591,7 @@ export function MessageBubble({
     ...(state === 'failed' && onRetry !== undefined
       ? [{ name: 'retry', label: t('ui.message.retry'), run: onRetry }]
       : []),
-    ...(state === 'failed' && onDiscard !== undefined
+    ...((state === 'failed' || state === 'blocked') && onDiscard !== undefined
       ? [{ name: 'discard', label: t('ui.message.discard'), run: onDiscard }]
       : []),
     ...(state === 'collapsed' && onReveal !== undefined
@@ -475,6 +603,7 @@ export function MessageBubble({
     ...(state === 'collapsed' && onReport !== undefined
       ? [{ name: 'report', label: t('ui.message.report'), run: onReport }]
       : []),
+    ...inside,
     ...(onOpenMenu === undefined ? [] : [{ name: 'menu', label: t('ui.more'), run: onOpenMenu }]),
   ];
   const group = {
@@ -495,7 +624,7 @@ export function MessageBubble({
   const lines = parts.map(({ key, part }, at) => (
     <View key={key} style={line}>
       {part}
-      {at === 0 ? more : null}
+      {at === (author === null ? 0 : 1) ? more : null}
     </View>
   ));
 

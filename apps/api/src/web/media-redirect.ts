@@ -1,6 +1,6 @@
 // E-WEB-19 and L-media-key-resolver: the one way public pages and previews show public media
 // from the private bucket. Only a key whose row allows it is ever signed (INV-54).
-import { forms, people, personTakenDown, postMedia, posts, users } from '@citizenrun/db';
+import { feedOpen, forms, people, personTakenDown, postMedia, posts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { mediaUrl } from '@citizenrun/shared/storage';
 import { and, eq, not, or, sql } from 'drizzle-orm';
@@ -177,7 +177,8 @@ export function mediaRedirectRoutes(deps: Deps): Hono<RouterEnv> {
       return notFound(c);
     }
     const resolved = await resolvePublicMediaKey(deps.db, pathname.slice(PREFIX.length));
-    if (resolved === null) {
+    // The files of a post go with the feed; every other picture stays.
+    if (resolved === null || (resolved.startsWith('posts/') && !feedOpen())) {
       return notFound(c);
     }
     const { client, bucket } = deps.storage.media;

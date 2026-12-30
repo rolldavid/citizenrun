@@ -1,5 +1,11 @@
 import type { Db } from '@citizenrun/db';
-import { getTestDb, insertModelVersion, insertUser, setUserIssues } from '@citizenrun/db/testing';
+import {
+  getTestDb,
+  insertModelVersion,
+  insertUser,
+  setUserIssues,
+  withFeedOpen,
+} from '@citizenrun/db/testing';
 import {
   FEED_RANKER_MODELS,
   FeedPageSchema,
@@ -27,6 +33,9 @@ import { buildSnapshot } from './build-snapshot.ts';
 import type { FeedDeps } from './build-snapshot.ts';
 import { MODEL_CACHE_POLL_MS } from './model-cache.ts';
 import { readFeedPage } from './read-page.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // The model arm in service with three feed models of the size training writes (ML-train-params):
 // TEST-model-registry's activation and rollback and TEST-arms' holdout and personalisation cases.

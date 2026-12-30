@@ -9,6 +9,8 @@ import { useFocusOnMount } from '@/ui/focus';
 import { AppBar } from '@/ui/shells/app-bar';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import type { Layout } from '@/ui/shells/use-breakpoint';
+import { linesIn } from '@/ui/text-lines';
 import { useTheme } from '@/ui/theme';
 import { color, radius, size, space, textScale } from '@/ui/tokens';
 
@@ -33,6 +35,12 @@ export type HeroFrameProps = {
   /** Look only: a drawing on the white plate at the right of the title (the office page). */
   drawing?: ReactNode;
   /**
+   * Look only. Default 'fixed': the plate keeps its side and the title breaks as it must. 'fit': the
+   * plate gives way to the title, a person's name, which no word may break inside: it takes the small
+   * side where that keeps every word whole, and else stands above the title.
+   */
+  plate?: 'fixed' | 'fit';
+  /**
    * Look only. Default 'bleed': as wide as the screen, with two round lower corners. 'block': a block
    * of the page with four, whose drawing stands before the title where the page has a right column.
    */
@@ -52,6 +60,38 @@ const LOADING_LINES = 3;
 const LOADING: ViewStyle = { width: '100%', maxWidth: size.actionCard };
 /** The room under the hero's last line. */
 const UNDER_LAST_LINE = space.x8 + space.x3;
+
+/** The plate beside a title, or above it, and the role the title is drawn in. */
+type Fit = { side: number; stacked: boolean; role: 'display' | 'title' | 'heading' };
+
+/**
+ * The largest plate that leaves a title its words whole and its lines, on a hero with the given
+ * width of content. Above the title it keeps its full side; a word too wide for the hero itself steps
+ * the title down.
+ */
+function fitTitle(
+  title: string,
+  input: { content: number; gap: number; sides: readonly number[]; role: Fit['role'] },
+  at: { lines: number; scale: number; stacked: boolean },
+): Fit {
+  const { content, gap, sides, role } = input;
+  const [full = 0] = sides;
+  const beside = at.stacked
+    ? undefined
+    : sides.find((side) => {
+        const lines = linesIn(title, content - gap - side, role, at.scale);
+        return lines !== null && lines <= at.lines;
+      });
+  if (beside !== undefined) return { side: beside, stacked: false, role };
+  const whole = linesIn(title, content, role, at.scale) !== null;
+  return { side: full, stacked: true, role: whole ? role : 'heading' };
+}
+
+/** How wide a hero's own content is: the window's on a phone, the page's column from medium up. */
+function contentWidth(layout: Layout, block: boolean): number {
+  const window = layout.mainWidth - 2 * layout.gutter;
+  return block ? Math.min(window, size.officeContent) : window;
+}
 
 const TITLE_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
 // The drawing before the title: the title still comes first for whoever has it read out.
@@ -92,6 +132,7 @@ export function HeroFrame({
   titleRole = 'display',
   lines = [],
   drawing,
+  plate = 'fixed',
   form = 'bleed',
   titleLines,
   overlap,
@@ -116,10 +157,28 @@ export function HeroFrame({
   const hasPlate = drawing !== undefined && drawing !== null;
   const block = form === 'block';
   const led = block && layout.showsRightColumn;
-  const plateSide = led ? size.heroPlate.wide : size.heroPlate.base;
-  const large = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
+  const fullSide = led ? size.heroPlate.wide : size.heroPlate.base;
+  const scale = Math.max(layout.fontScale, theme.textScale);
+  const large = scale >= textScale.tightFrom;
   // At large text a plate stands above the title, which then has the whole measure.
-  const stacked = hasPlate && large;
+  const fit: Fit =
+    plate === 'fixed' || !hasPlate || title === null
+      ? { side: fullSide, stacked: hasPlate && large, role: titleRole }
+      : fitTitle(
+          title,
+          {
+            content: contentWidth(layout, block),
+            gap: led ? space.x6 : space.x4,
+            sides: [fullSide, size.heroPlate.small],
+            role: titleRole,
+          },
+          {
+            lines: titleLines ?? Number.POSITIVE_INFINITY,
+            scale: Math.min(scale, textScale.maxLargeRoles),
+            stacked: large,
+          },
+        );
+  const { side: plateSide, stacked } = fit;
   const hasOverlap = overlap !== undefined && overlap !== null;
   return (
     <View testID={testID}>
@@ -168,10 +227,12 @@ export function HeroFrame({
               ) : (
                 <Text
                   ref={titleRef}
-                  role={titleRole}
+                  role={fit.role}
                   tone="onHero"
                   heading={1}
-                  {...(titleLines === undefined || large ? {} : { numberOfLines: titleLines })}
+                  {...(titleLines === undefined || large || (plate === 'fit' && stacked)
+                    ? {}
+                    : { numberOfLines: titleLines })}
                 >
                   {title}
                 </Text>

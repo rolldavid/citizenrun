@@ -1,4 +1,4 @@
-import type { Page, PostView, PublicPageData, UserProfile, UserSummary } from '@citizenrun/shared';
+import type { Page, PublicPageData, UserProfile, UserSummary } from '@citizenrun/shared';
 import { getGetUserQueryKey } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,6 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
 import {
   FIXTURE_BELL_ID,
-  fixturePost,
   fixtureUser,
   fixtureUserProfile,
 } from '@/lib/view-models/__fixtures__/social';
@@ -28,7 +27,6 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { FOLLOW_PAGE_SIZE } from '../data/follow-list-queries';
-import { USER_POSTS_PAGE_SIZE } from '../data/user-queries';
 
 import type { UserProfileViewModel } from './user-profile.types';
 import { useUserProfileViewModel } from './use-user-profile-view-model';
@@ -79,25 +77,12 @@ const BELL: UserProfile = fixtureUserProfile({
   name: 'Bell Fixture',
   counts: { posts: 2, followers: 48, following: 31 },
 });
-const BELL_SUMMARY = fixtureUser({ id: FIXTURE_BELL_ID, handle: HANDLE, name: 'Bell Fixture' });
-const LIVE = fixturePost({ id: '01890000-0000-7000-8000-000000009201', author: BELL_SUMMARY });
-const PROCESSING = fixturePost({
-  id: '01890000-0000-7000-8000-000000009202',
-  author: BELL_SUMMARY,
-  status: 'processing',
-  media: [],
-});
-const POSTS_PAGE: Page<PostView> = { items: [PROCESSING, LIVE], nextCursor: null };
 const FOLLOWERS_PAGE: Page<UserSummary> = { items: [fixtureUser()], nextCursor: null };
 
 let stub: ApiStub;
 
 function profileRoutes(extra: readonly StubRoute[] = []): StubRoute[] {
-  return [
-    ...extra,
-    { method: 'GET', path: PROFILE_PATH, reply: json(200, BELL) },
-    { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
-  ];
+  return [...extra, { method: 'GET', path: PROFILE_PATH, reply: json(200, BELL) }];
 }
 
 function requestsTo(path: string, method: RecordedRequest['method'] = 'GET'): RecordedRequest[] {
@@ -147,29 +132,20 @@ afterEach(() => {
 });
 
 describe('useUserProfileViewModel', () => {
-  it('reads the profile and the grid', async () => {
+  it('reads the profile, and never the posts of an account', async () => {
     stub.use(profileRoutes());
     const hook = await mount();
     expect(requestsTo(PROFILE_PATH)).toHaveLength(1);
-    expect(requestsTo(POSTS_PATH).map((request) => request.query)).toEqual([
-      { limit: String(USER_POSTS_PAGE_SIZE) },
-    ]);
-    expect(USER_POSTS_PAGE_SIZE).toBe(24);
+    expect(requestsTo(POSTS_PATH)).toEqual([]);
     const data = dataOf(hook.result.current);
     expect(data.profile).toEqual(BELL);
-    // The author's processing post has no finished media and no cell.
-    expect(data.posts.items).toEqual([{ post: LIVE, href: `/p/${LIVE.id}` }]);
-    expect(data.posts.status).toBe('end');
     expect(data.blockedByViewer).toBe(false);
     expect(data.editHref).toBeNull();
     expect(data.followList).toBeNull();
   });
 
   it('a missing user is not found', async () => {
-    stub.use([
-      { method: 'GET', path: PROFILE_PATH, reply: apiError(404, 'not_found') },
-      { method: 'GET', path: POSTS_PATH, reply: apiError(404, 'not_found') },
-    ]);
+    stub.use([{ method: 'GET', path: PROFILE_PATH, reply: apiError(404, 'not_found') }]);
     const hook = await mount();
     expect(hook.result.current).toMatchObject({ status: 'error', code: 'not_found' });
   });
@@ -181,12 +157,6 @@ describe('useUserProfileViewModel', () => {
         method: 'GET',
         path: PROFILE_PATH,
         reply: (_request, index) => (index === 0 ? json(200, BELL) : apiError(404, 'not_found')),
-      },
-      {
-        method: 'GET',
-        path: POSTS_PATH,
-        reply: (_request, index) =>
-          index === 0 ? json(200, POSTS_PAGE) : apiError(404, 'not_found'),
       },
     ]);
     const hook = await mount();
@@ -235,11 +205,6 @@ describe('useUserProfileViewModel', () => {
         path: PROFILE_PATH,
         reply: () => (blocked ? apiError(404, 'not_found') : json(200, BELL)),
       },
-      {
-        method: 'GET',
-        path: POSTS_PATH,
-        reply: () => (blocked ? apiError(404, 'not_found') : json(200, POSTS_PAGE)),
-      },
     ]);
     const hook = await mount();
     act(() => {
@@ -266,7 +231,6 @@ describe('useUserProfileViewModel', () => {
     const data = dataOf(hook.result.current);
     expect(data.blockedByViewer).toBe(false);
     expect(data.profile).toEqual(BELL);
-    expect(data.posts.items).toHaveLength(1);
   });
 
   it('follow is optimistic', async () => {
@@ -341,7 +305,6 @@ describe('useUserProfileViewModel', () => {
       data.onToggleFollow?.();
     });
     expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
     expect(requestsTo(FOLLOWERS_PATH)).toEqual([]);
@@ -362,23 +325,8 @@ describe('useUserProfileViewModel', () => {
     expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
   });
 
-  it('a report targets the account', async () => {
-    stub.use(profileRoutes());
-    const hook = await mount();
-    act(() => {
-      dataOf(hook.result.current).menu.onReport?.();
-    });
-    expect(dataOf(hook.result.current).report.target).toEqual({
-      type: 'user',
-      id: FIXTURE_BELL_ID,
-    });
-  });
-
   it("one's own profile offers editing and no follow", async () => {
-    stub.use([
-      { method: 'GET', path: PROFILE_PATH, reply: json(200, { ...BELL, isSelf: true }) },
-      { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
-    ]);
+    stub.use([{ method: 'GET', path: PROFILE_PATH, reply: json(200, { ...BELL, isSelf: true }) }]);
     const hook = await mount();
     const data = dataOf(hook.result.current);
     expect(data.editHref).toBe('/settings/profile');
@@ -397,7 +345,6 @@ describe('useUserProfileViewModel', () => {
           path: LOOKUP_PATH,
           reply: json(200, { conversation: null, startMode: 'request' }),
         },
-        { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
       ];
     }
 
@@ -406,7 +353,7 @@ describe('useUserProfileViewModel', () => {
         messageRoutes([{ method: 'GET', path: PROFILE_PATH, reply: json(200, MESSAGEABLE) }]),
       );
       const hook = await mount();
-      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      expect(dataOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${FIXTURE_BELL_ID}`);
       expect(requestsTo(LOOKUP_PATH)).toHaveLength(1);
       expect(recipientFor(FIXTURE_BELL_ID)?.handle).toBe(HANDLE);
     });
@@ -431,7 +378,7 @@ describe('useUserProfileViewModel', () => {
         ]),
       );
       const hook = await mount();
-      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      expect(dataOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${FIXTURE_BELL_ID}`);
       act(() => {
         dataOf(hook.result.current).menu.onBlock?.();
       });
@@ -470,7 +417,7 @@ describe('useUserProfileViewModel', () => {
         type: 'user',
         user: { id: FIXTURE_BELL_ID, handle: HANDLE },
       });
-      expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+      expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
       expect(dataOf(hook.result.current).shareMenu.open).toBe(false);
     });
 
@@ -509,8 +456,7 @@ describe('useUserProfileViewModel on a public page', () => {
     expect(hook.result.current.status).toBe('ready');
     expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
     expect(dataOf(hook.result.current).profile).toEqual(BELL);
-    expect(requestsTo(POSTS_PATH)).toHaveLength(1);
-    expect(requestsTo(PROFILE_PATH)).toEqual([]);
+    expect(stub.requests.filter(({ path }) => path.startsWith(PROFILE_PATH))).toEqual([]);
     hook.rerender();
     await settle();
     expect(requestsTo(PROFILE_PATH)).toEqual([]);

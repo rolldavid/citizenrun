@@ -1,9 +1,12 @@
 import {
   FLAG_CACHE_MS,
+  candidacyChangedRow,
   insertNotificationRows,
+  newFilingRow,
   newMoneyRow,
   newRegistrationRow,
   newVoteRow,
+  resultCertifiedRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
 import {
@@ -12,6 +15,7 @@ import {
   insertDataBundle,
   insertElection,
   insertFinanceFilerLink,
+  insertFollow,
   insertJurisdiction,
   insertMeasure,
   insertMeasureVersion,
@@ -25,6 +29,7 @@ import {
   insertRecordBody,
   insertRecordHold,
   insertRecordOverride,
+  insertResult,
   insertRollCall,
   insertUser,
   insertVoteLoads,
@@ -32,6 +37,7 @@ import {
 import {
   NotificationsPageSchema,
   createI18n,
+  newId,
   newMoneySentence,
   newVoteNote,
 } from '@citizenrun/shared';
@@ -72,8 +78,8 @@ async function write(userId: string, row: NotificationRowInput): Promise<string>
   return id;
 }
 
-async function items(auth: TestAuth): Promise<NotificationView[]> {
-  const response = await testApp.request.get(PATH, { auth });
+async function items(auth: TestAuth, client?: string): Promise<NotificationView[]> {
+  const response = await testApp.request.get(PATH, { auth, ...(client && { client }) });
   expect(response.status).toBe(200);
   return NotificationsPageSchema.parse(await response.json()).items;
 }
@@ -93,7 +99,10 @@ describe('hydration of registrations, votes and money', () => {
   it('a registration hydrates with its office, person and candidacy', async () => {
     const me = await viewer();
     const office = await houseOffice();
-    const election = await insertElection(db(), { officeId: office.id });
+    const election = await insertElection(db(), {
+      officeId: office.id,
+      electionDate: '2027-11-02',
+    });
     const person = await insertPerson(db(), { name: 'Fixture Registrant' });
     const candidacy = await insertCandidacy(db(), {
       personId: person.id,
@@ -111,7 +120,108 @@ describe('hydration of registrations, votes and money', () => {
       office: { id: office.id, slug: office.slug, title: office.title },
       person: { id: person.id, name: 'Fixture Registrant' },
       candidacyId: candidacy.id,
+      electionDate: '2027-11-02',
     });
+  });
+
+  it('a filing and a change of a candidacy say when the election is', async () => {
+    testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+    const me = await viewer();
+    const office = await houseOffice();
+    const election = await insertElection(db(), {
+      officeId: office.id,
+      electionDate: '2027-11-02',
+    });
+    const person = await insertPerson(db(), { name: 'Fixture Candidate' });
+    const candidacy = await insertCandidacy(db(), {
+      personId: person.id,
+      electionId: election.id,
+      status: 'withdrawn',
+    });
+    const about = { candidacyId: candidacy.id, officeId: office.id, personId: person.id };
+    await write(me.id, newFilingRow(about));
+    await write(
+      me.id,
+      candidacyChangedRow({ ...about, contestId: candidacy.id, news: 'withdrawn', step: 1 }),
+    );
+    const views = await items(me.auth, 'ios/1.4.0');
+    const named = {
+      office: { id: office.id },
+      person: { id: person.id },
+      candidacyId: candidacy.id,
+    };
+    expect(views).toHaveLength(2);
+    expect(views).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'new_filing', electionDate: '2027-11-02' }),
+        expect.objectContaining({
+          type: 'candidacy_changed',
+          news: 'withdrawn',
+          electionDate: '2027-11-02',
+        }),
+      ]),
+    );
+    for (const view of views) {
+      expect(view).toMatchObject(named);
+    }
+  });
+
+  it('a result names somebody the viewer follows who was in that race, a winner first', async () => {
+    const me = await viewer();
+    const office = await houseOffice();
+    const day = '2027-01-12';
+    const election = await insertElection(db(), { officeId: office.id, electionDate: day });
+    const result = await insertResult(db(), {
+      officeId: office.id,
+      electionId: election.id,
+      electionDate: day,
+      certified: true,
+      sourceUrl: 'https://results.example.test/2027',
+    });
+    const racer = async (name: string, status: string) => {
+      const person = await insertPerson(db(), { name });
+      await insertCandidacy(db(), { personId: person.id, electionId: election.id, status });
+      return person.id;
+    };
+    const loser = await racer('Fixture Loser', 'lost');
+    const winner = await racer('Fixture Winner', 'won');
+    const withdrawn = await racer('Fixture Withdrawn', 'withdrawn');
+    // Somebody else follows the winner: it says nothing to this viewer.
+    const other = await insertUser(db());
+    await insertFollow(db(), { followerId: other.id, targetType: 'person', targetId: winner });
+    await write(
+      me.id,
+      resultCertifiedRow({ officeId: office.id, electionDate: day, bundleId: newId() }),
+    );
+    const named = async () => {
+      const views = await items(me.auth);
+      expect(views).toHaveLength(1);
+      const [view] = views;
+      return view?.type === 'result_certified' ? (view.person?.name ?? null) : 'no result';
+    };
+    const follow = (targetId: string) =>
+      insertFollow(db(), { followerId: me.id, targetType: 'person', targetId });
+    expect(await named()).toBeNull();
+    await follow(withdrawn);
+    expect(await named()).toBeNull();
+    await follow(loser);
+    expect(await named()).toBe('Fixture Loser');
+    // A follow of a person merged into the winner is one of the winner.
+    const merged = await insertPerson(db(), { name: 'Fixture Winner Before' });
+    await db().execute(
+      sql`update people set merged_into = ${winner}::uuid where id = ${merged.id}::uuid`,
+    );
+    await follow(merged.id);
+    expect(await named()).toBe('Fixture Winner');
+    // A result of another contest of the day that is certified says nothing about this one.
+    await db().execute(sql`update results set certified = false where id = ${result.id}::uuid`);
+    await insertResult(db(), {
+      officeId: office.id,
+      electionDate: day,
+      kind: 'special',
+      certified: true,
+    });
+    expect(await named()).toBeNull();
   });
 
   it('a vote hydrates with its headline vote, and is left out once that vote is held', async () => {
@@ -168,10 +278,11 @@ describe('hydration of registrations, votes and money', () => {
       },
     });
 
+    // A later load only works the vote out from the result: it is no notice, for as long as that is so.
     await db().execute(sql`update roll_calls set vote_basis = 'tally_derived'`);
-    expect(await items(me.auth)).toMatchObject([
-      { vote: { option: 'no', voteBasis: 'tally_derived' } },
-    ]);
+    expect(await items(me.auth)).toEqual([]);
+    await db().execute(sql`update roll_calls set vote_basis = null`);
+    expect(await items(me.auth)).toHaveLength(1);
 
     await insertRecordHold(db(), {
       targetType: 'member_vote',
@@ -584,35 +695,43 @@ describe('hydration of registrations, votes and money', () => {
     [[1, 1], 2, '1 more new vote.'],
     [[3, 1], 4, '3 more new votes.'],
     [[2, 4, 3], 9, '8 more new votes.'],
-  ])('loads of %j votes on one day are one row of %i', async (counts, votes, words) => {
-    const me = await viewer();
-    await setFlag('records_on', true);
-    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
-    const views = await items(me.auth);
-    expect(views).toHaveLength(1);
-    const [view] = views;
-    // The other holder's votes and the load whose vote is held are not counted.
-    expect(view).toMatchObject({
-      type: 'new_vote',
-      person: { name: 'Fixture Holder' },
-      rollCallCount: votes,
-    });
-    if (view?.type === 'new_vote') {
-      const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
-      const note = newVoteNote(
-        { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
-        t,
-        'en',
-      );
-      expect(note).toContain(words);
-    }
-  });
+  ])(
+    'loads of %j votes of one holder on one day are one row of %i',
+    async (counts, votes, words) => {
+      const me = await viewer();
+      await setFlag('records_on', true);
+      await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
+      // Each holder of the office has a row of their own: neither hides nor counts the other's votes.
+      const [view, ...rest] = await items(me.auth);
+      expect(rest).toMatchObject([
+        { type: 'new_vote', person: { name: 'Fixture Other' }, rollCallCount: 5 },
+      ]);
+      // The load whose vote is held is not counted.
+      expect(view).toMatchObject({
+        type: 'new_vote',
+        person: { name: 'Fixture Holder' },
+        rollCallCount: votes,
+      });
+      if (view?.type === 'new_vote') {
+        const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
+        const note = newVoteNote(
+          { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
+          t,
+          'en',
+        );
+        expect(note).toContain(words);
+      }
+    },
+  );
 
   it('one load on a day keeps its own number', async () => {
     const me = await viewer();
     await setFlag('records_on', true);
     await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts: [1] });
-    expect(await items(me.auth)).toMatchObject([{ rollCallCount: 1 }]);
+    expect(await items(me.auth)).toMatchObject([
+      { person: { name: 'Fixture Holder' }, rollCallCount: 1 },
+      { person: { name: 'Fixture Other' }, rollCallCount: 5 },
+    ]);
   });
 
   it.each([

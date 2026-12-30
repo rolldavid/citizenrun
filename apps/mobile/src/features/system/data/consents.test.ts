@@ -69,7 +69,41 @@ describe('recordAgreements', () => {
     expect(readMeFromCache(client)?.consents.needed).toEqual([]);
   });
 
-  it('stops at the first refusal and keeps what was recorded', async () => {
+  it('sends the documents at once and joins answers that cross', async () => {
+    const me = changedMe();
+    const client = queryClient.get();
+    writeMeToCache(client, me);
+    const agreed = { agreedVersion: VERSION, currentVersion: VERSION };
+    const waiting: (() => void)[] = [];
+    // Neither answer knows of the other document, and the first one sent comes back last.
+    const answers: ConsentState[] = [
+      { ...me.consents, terms: agreed, needed: ['privacy_policy'] },
+      { ...me.consents, privacyPolicy: agreed, needed: ['terms'] },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const answer = answers[waiting.length];
+        await new Promise<void>((resolve) => waiting.push(resolve));
+        return Response.json(answer);
+      }),
+    );
+
+    const recording = recordAgreements(['terms', 'privacy_policy'], me, client);
+    await vi.waitFor(() => {
+      expect(waiting).toHaveLength(2);
+    });
+    waiting[1]?.();
+    waiting[0]?.();
+
+    expect(await recording).toEqual({ ok: true, value: undefined });
+    const consents = readMeFromCache(client)?.consents;
+    expect(consents?.needed).toEqual([]);
+    expect(consents?.terms).toEqual(agreed);
+    expect(consents?.privacyPolicy).toEqual(agreed);
+  });
+
+  it('keeps what was recorded beside a refusal', async () => {
     const me = changedMe();
     const client = queryClient.get();
     writeMeToCache(client, me);
@@ -94,12 +128,32 @@ describe('recordAgreements', () => {
     expect(readMeFromCache(client)?.consents.needed).toEqual(['privacy_policy']);
   });
 
-  it('sends nothing more after a failed first document', async () => {
+  it('records the second document when the first one fails', async () => {
     const me = changedMe();
-    stub.use([{ method: 'POST', path: '/v1/me/consents', reply: { kind: 'network_error' } }]);
-    const outcome = await recordAgreements(['terms', 'privacy_policy'], me, queryClient.get());
+    const client = queryClient.get();
+    writeMeToCache(client, me);
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/me/consents',
+        reply: (_request, index) =>
+          index === 0 ? { kind: 'network_error' } : json(200, consentsAfter(me, ['terms'])),
+      },
+    ]);
+    const outcome = await recordAgreements(['terms', 'privacy_policy'], me, client);
     expect(outcome).toEqual({ ok: false, failure: { kind: 'network' } });
-    expect(stub.requests).toHaveLength(1);
+    expect(stub.requests).toHaveLength(2);
+    expect(readMeFromCache(client)?.consents.needed).toEqual(['terms']);
+  });
+
+  it('changes nothing when every document fails', async () => {
+    const me = changedMe();
+    const client = queryClient.get();
+    writeMeToCache(client, me);
+    stub.use([{ method: 'POST', path: '/v1/me/consents', reply: { kind: 'network_error' } }]);
+    const outcome = await recordAgreements(['terms', 'privacy_policy'], me, client);
+    expect(outcome).toEqual({ ok: false, failure: { kind: 'network' } });
+    expect(readMeFromCache(client)?.consents).toEqual(me.consents);
   });
 });
 

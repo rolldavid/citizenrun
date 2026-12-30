@@ -1,4 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
+import { View } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -301,5 +302,57 @@ describe('Hero', () => {
     expect(
       messages.querySelector<HTMLElement>('[style*="background-color"]')?.style.backgroundColor,
     ).toBe(written(color.light.heroGlass));
+  });
+
+  it('a plate that fits gives way to a long name, and no word of the name breaks', () => {
+    const plateOf = (title: string, viewport: [number, number], textScale: number) => {
+      cleanup();
+      setViewport(...viewport);
+      renderWithProviders(
+        <Hero
+          title={title}
+          titleRole="title"
+          titleLines={3}
+          plate="fit"
+          drawing={<View testID="gallery.plate" />}
+          testID="gallery.hero-fit"
+        />,
+        { textScale },
+      );
+      const heading = screen.getByRole('heading', { level: 1 });
+      const plate = [
+        ...screen.getByTestId('gallery.hero-fit').querySelectorAll<HTMLElement>('*'),
+      ].find(
+        (part) =>
+          part.style.width !== '' &&
+          part.style.width === part.style.height &&
+          part.contains(screen.getByTestId('gallery.plate')),
+      );
+      return {
+        side: plate?.style.width,
+        cut: heading.style.getPropertyValue('-webkit-line-clamp'),
+        size: heading.style.fontSize,
+      };
+    };
+    const SMALL = `${String(size.heroPlate.small)}px`;
+    const FULL = `${String(size.heroPlate.base)}px`;
+    // A short name keeps the plate at its full side.
+    expect(plateOf('Ana Reyes', [390, 844], 1)).toMatchObject({ side: FULL, cut: '3' });
+    // A long word needs the room beside it: the plate shrinks first.
+    expect(plateOf('Marisol Vandermeersch', [360, 740], 1)).toMatchObject({
+      side: SMALL,
+      cut: '3',
+    });
+    // No side leaves the word whole: the plate stands above, and the name is never cut.
+    expect(plateOf('Bartholomew Featherstonehaugh', [360, 740], 1)).toMatchObject({
+      side: FULL,
+      cut: '',
+    });
+    // At large text the plate always stands above, and a word wider than the page steps down.
+    const large = plateOf('Bartholomew Featherstonehaughley', [360, 740], 1.3);
+    expect(large).toMatchObject({ side: FULL, cut: '' });
+    expect(Number.parseFloat(large.size)).toBeLessThan(
+      Number.parseFloat(plateOf('Ana Reyes', [360, 740], 1.3).size),
+    );
   });
 });

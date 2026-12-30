@@ -283,7 +283,7 @@ describe('usePushWiring', () => {
     await settle();
     expect(routerCalls).toEqual([
       { op: 'dismissTo', path: '/office/county-treasurer' },
-      { op: 'push', path: '/messages' },
+      { op: 'push', path: '/chats' },
     ]);
   });
 
@@ -323,6 +323,22 @@ describe('usePushWiring', () => {
     expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
     expect(requestsTo(READ)).toEqual([]);
     expect(onUnreadChanged).not.toHaveBeenCalled();
+  });
+
+  it("a tap on the push of an account that left opens the page and takes nothing of the next one's", async () => {
+    // The server marks no row that is not the reader's own, and answers the reader's own count.
+    stub.use(routes(json(200, { unread: 6 })));
+    const { onUnreadChanged } = renderWiring();
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/chats/group/r1', nid: NID, t: 'room_reply' });
+    });
+    await waitFor(() => {
+      expect(onUnreadChanged).toHaveBeenCalledWith(6);
+    });
+    // The page asks the server, which does not know this chat for the reader.
+    expect(routerCalls).toEqual([{ op: 'push', path: '/chats/group/r1' }]);
+    expect(requestsTo(READ).map((request) => request.body)).toEqual([{ ids: [NID] }]);
   });
 
   it('an unsafe url opens the start', async () => {

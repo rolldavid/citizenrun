@@ -2,7 +2,7 @@ import type { ErrorCode } from '@citizenrun/shared';
 import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { clearRememberedNext, leaveForHome } from '@/lib/navigation';
+import { clearRememberedNext, leaveForStart } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode, useIsOnline } from '@/lib/view-models/query';
 import { session } from '@/platform/session';
@@ -18,7 +18,7 @@ export async function logout(): Promise<void> {
   clearRememberedNext();
   const ended = session.endLocal('logout');
   // In the same moment, so the page the person was on is not drawn once more for nobody.
-  leaveForHome();
+  leaveForStart();
   await ended;
   void confirmNewLogout();
 }
@@ -69,7 +69,7 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   setSessionPresence('absent');
   clearRememberedNext();
   const ended = session.endLocal('logout_all');
-  leaveForHome();
+  leaveForStart();
   await ended;
   return { ok: true };
 }

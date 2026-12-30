@@ -68,6 +68,11 @@ export function TextScaleLimit(props: { max: number; children: ReactNode }): JSX
   );
 }
 
+/** How much larger a holder draws the C-Text in it, and with which props (text-grow.tsx). */
+export const TextGrowContext = createContext<{ by: number; style?: object; props?: object }>({
+  by: 1,
+});
+
 /**
  * The largest scale a text takes: the lower of its role's limit and its holder's, and undefined
  * with neither. A holder never makes text smaller than its role, and a phone reads a limit under 1
@@ -166,6 +171,7 @@ export function Text({
   const theme = useTheme();
   const parentTone = useContext(ToneContext);
   const held = useContext(ScaleLimitContext);
+  const grow = useContext(TextGrowContext);
   const run = useContext(TextRunContext);
   const asked = tone ?? (parentTone === null ? 'primary' : 'inherit');
   const resolved: ResolvedTone = asked === 'inherit' ? (parentTone ?? 'primary') : asked;
@@ -173,10 +179,11 @@ export function Text({
   // A capped role stops growing at the largest scale the big roles take, and text in a holder of a
   // fixed size at the scale its holder sets.
   const largest = largestScale(typography[role].maxFontSizeMultiplier, held);
-  const scale = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
+  const chosen = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
+  const scale = chosen * grow.by;
   const face = faceStyle(role, children);
   // A phone grows the text with its own text size, up to the limit of the role.
-  const room = roomUnderLastLine(face, Math.max(scale, largest ?? 1));
+  const room = roomUnderLastLine(face, Math.max(scale, (largest ?? 1) * grow.by));
   const lineHeight = lineHeightIn(run, times(face.lineHeight, scale));
   const style: TextStyle = {
     ...face,
@@ -189,6 +196,7 @@ export function Text({
     ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
     ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
     ...(head.pageLines ? {} : DRAWN_WHOLE),
+    ...grow.style,
   };
 
   return (
@@ -200,6 +208,7 @@ export function Text({
           role={heading === undefined ? undefined : 'heading'}
           style={style}
           numberOfLines={numberOfLines}
+          {...grow.props}
           selectable={selectable}
           maxFontSizeMultiplier={largest}
           aria-label={accessibilityLabel}

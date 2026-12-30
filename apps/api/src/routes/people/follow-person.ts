@@ -10,6 +10,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { followPerson } from '../../services/people/follow-person.ts';
+import { chatAfterFollow } from '../../services/rooms/states.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -76,11 +77,17 @@ export function followPersonHandler(deps: Deps): Handler<RouterEnv, string, Foll
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    const state = await followPerson(deps, {
+    const now = deps.clock.now();
+    const { personId } = await followPerson(deps, {
       viewer: { userId: viewer.userId, createdAt: viewer.createdAt },
       personId: id,
-      now: deps.clock.now(),
+      now,
     });
-    return respond(c, FollowPersonResponseSchema, state);
+    const chat = await chatAfterFollow(deps, {
+      userId: viewer.userId,
+      subject: { kind: 'person', id: personId },
+      now,
+    });
+    return respond(c, FollowPersonResponseSchema, { following: true, chat });
   };
 }

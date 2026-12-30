@@ -5,6 +5,7 @@ import { desks } from './en/desks.ts';
 import { errors } from './en/errors.ts';
 import { explore } from './en/explore.ts';
 import { feed } from './en/feed.ts';
+import { landing } from './en/landing.ts';
 import { native } from './en/native.ts';
 import { notifications } from './en/notifications.ts';
 import { office } from './en/office.ts';
@@ -17,6 +18,7 @@ import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
+import { campaigns } from './en/campaigns.ts';
 import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
@@ -37,12 +39,14 @@ export const CORE = {
   desks,
   feed,
   explore,
+  landing,
   cards,
   share,
   calendar,
   run,
   forms,
   activity,
+  campaigns,
   post,
   safety,
   messages,

@@ -42,6 +42,11 @@ export function parseClientValue(raw: string | null | undefined): ClientValue | 
   return { platform, version: [Number(major), Number(minor), Number(patch)] };
 }
 
+/** The version of an `X-OS-Client` value as text, such as `1.4.0`; null when it names none. */
+export function clientVersionText(raw: string | null | undefined): string | null {
+  return parseClientValue(raw)?.version?.join('.') ?? null;
+}
+
 // The env module has already checked the minimum against the same version format.
 function versionOf(text: string): Version {
   const [major = 0, minor = 0, patch = 0] = text.split('.').map(Number);

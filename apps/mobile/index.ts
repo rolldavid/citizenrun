@@ -1,3 +1,5 @@
+// First of all, so its requests go out before the app starts.
+import './first-page';
 import 'react-native-get-random-values';
 import '@formatjs/intl-pluralrules/polyfill.js';
 import '@formatjs/intl-pluralrules/locale-data/en.js';

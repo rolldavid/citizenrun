@@ -1,15 +1,21 @@
-import { addUsage, aiSpend, dayPeriod, monthPeriod } from '@citizenrun/db';
+import { addUsage, aiSpend, chatAttachments, dayPeriod, monthPeriod } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   idAt,
   insertAiSpend,
+  insertConversation,
+  insertMessage,
+  insertRoom,
+  insertRoomMessageRow,
   insertUpload,
   insertUsageCounter,
+  insertUser,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -20,6 +26,7 @@ import {
   AI_WORKER_ALERT_SHARE,
   STORAGE_THRESHOLD_CENTS,
   aiWorkerCostLine,
+  chatAccountStorageCostLine,
   storageLine,
 } from './cost-lines.ts';
 import type { CostLine } from './cost-lines.ts';
@@ -76,7 +83,7 @@ describe('J-cost.check', () => {
     expect(await peekQueue('ops.alert')).toEqual([]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 9, alerts: 0 });
+    ).toMatchObject({ lines: 11, alerts: 0 });
   });
 
   it('the storage line sums every object of the backups bucket', async () => {
@@ -222,7 +229,7 @@ describe('J-cost.check, upload, email and sign-in lines', () => {
     ]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 9, alerts: 4 });
+    ).toMatchObject({ lines: 11, alerts: 4 });
   });
 
   it('stays quiet under the thresholds', async () => {
@@ -560,6 +567,91 @@ describe('J-cost.check, the worker AI line', () => {
     ]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 8, alerts: 1 });
+    ).toMatchObject({ lines: 10, alerts: 1 });
+  });
+});
+
+describe('J-cost.check, the lines of what chats store', () => {
+  const GB = 1_000_000_000;
+
+  async function store(messageId: string, sizeBytes: number, gone = false): Promise<void> {
+    await getTestDb()
+      .insert(chatAttachments)
+      .values({
+        id: newId(),
+        roomMessageId: messageId,
+        kind: 'file',
+        state: 'ready',
+        objectKey: `chats/${newId()}/file`,
+        name: 'fixture-secret.pdf',
+        contentType: 'application/pdf',
+        sizeBytes,
+        objectDeletedAt: gone ? new Date() : null,
+      });
+  }
+
+  it('names the account that stores the most, and nothing of what it sent', async () => {
+    const db = getTestDb();
+    const [one, two] = [(await insertUser(db)).id, (await insertUser(db)).id];
+    const room = await insertRoom(db, { members: [one, two] });
+    const sent = async (senderId: string | null): Promise<string> =>
+      (await insertRoomMessageRow(db, { roomId: room.id, senderId })).id;
+    await store(await sent(one), 2 * GB);
+    // Whose account is gone counts in all, for nobody. What was deleted counts nowhere.
+    await store(await sent(null), 198 * GB);
+    await store(await sent(two), 50 * GB, true);
+    expect((await runJob(costCheckJob, {})).outcome).toBe('completed');
+    expect(await peekQueue('ops.alert')).toEqual([]);
+
+    await store(await sent(one), 1);
+    await store(await sent(two), 3 * GB);
+    expect((await runJob(costCheckJob, {})).outcome).toBe('completed');
+    expect((await peekQueue('ops.alert')).map((alert) => alert.data)).toEqual([
+      {
+        kind: 'cost_projection',
+        values: {
+          line: 'chat_storage',
+          value: 203 * GB + 1,
+          projected: 203 * GB + 1,
+          threshold: 200 * GB,
+        },
+      },
+      {
+        kind: 'cost_projection',
+        values: {
+          line: 'chat_account_storage',
+          value: 3 * GB,
+          projected: 3 * GB,
+          threshold: 2 * GB,
+          userId: two,
+          accounts: 2,
+        },
+      },
+    ]);
+    expect(captureLogs().lines.some((line) => line.raw.includes('secret'))).toBe(false);
+  });
+
+  it('counts what an account sent in direct messages with it', async () => {
+    const db = getTestDb();
+    const conversation = await insertConversation(db);
+    const message = await insertMessage(db, {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+    });
+    await db.insert(chatAttachments).values({
+      id: newId(),
+      messageId: message.id,
+      kind: 'video',
+      state: 'ready',
+      objectKey: `chats/${newId()}/720.mp4`,
+      contentType: 'video/mp4',
+      sizeBytes: 5 * GB,
+    });
+    const { ctx } = await runJob(costCheckJob, {});
+    expect(await chatAccountStorageCostLine.compute(ctx)).toMatchObject({
+      value: 5 * GB,
+      over: true,
+      more: { userId: conversation.userA, accounts: 1 },
+    });
   });
 });

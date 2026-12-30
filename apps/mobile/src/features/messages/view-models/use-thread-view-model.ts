@@ -8,9 +8,10 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH, dmPath } from '@/lib/chat-paths';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
@@ -32,10 +33,11 @@ import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 import { storage } from '@/platform/storage';
 
+import { localFileOf } from '../data/local-files';
 import { useConversationActions } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
-import { useMessagePhoto } from '../data/use-message-photo';
-import type { PhotoToast } from '../data/use-message-photo';
+import type { ChosenAttachment } from '../data/attachment-upload';
+import type { ChatAttachmentKind } from '../data/chat-types';
 import {
   invalidateConversationLists,
   useLocalSends,
@@ -46,6 +48,7 @@ import { useStartConversation } from '../data/use-start-conversation';
 import { useConversation, useThreadMessages } from '../data/use-thread';
 
 import { pagedStatus, sharingRef, userEntryFor } from './inbox.build';
+import { pictureOf } from './room.build';
 import {
   composerState,
   confirmedMessages,
@@ -59,14 +62,16 @@ import {
 } from './thread.build';
 import type { ComposerState, ThreadBinders } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
+import { useChatFiles } from './use-chat-files';
+import type { FilesNotice } from './use-chat-files';
 
 /** An unsent text is written this long after typing stops (L-optimistic-send). */
 export const DRAFT_WRITE_DELAY_MS = 500;
 
-type ToastInput =
-  | { kind: 'photoOnly' }
-  | Omit<Extract<ThreadToast, { kind: 'upload' }>, 'seq'>
-  | Omit<Extract<ThreadToast, { kind: 'error' }>, 'seq'>;
+type ToastInput = FilesNotice;
+
+const ALL_KINDS: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
+const NO_KINDS: readonly ChatAttachmentKind[] = [];
 
 /** The state of one thread on screen; all of it starts again when the route's id changes. */
 type ThreadLocal = {
@@ -76,7 +81,6 @@ type ThreadLocal = {
   answering: 'accept' | 'decline' | null;
   sharing: SharedItem | null;
   initialNewestId: string | null; // null until the first ready render of this thread
-  draft: string; // read once per thread
   toastSeq: number; // the last toast's seq; it keeps rising across threads, so a toast is never taken for one already shown
 };
 
@@ -105,11 +109,7 @@ function writeDraft({ conversationId, text, isSameSession }: PendingDraft): void
   storage.set(draftKey(conversationId), { text, savedAt: new Date().toISOString() });
 }
 
-function freshThread(
-  routeId: string,
-  conversationId: string | null,
-  toastSeq: number,
-): ThreadLocal {
+function freshThread(routeId: string, toastSeq: number): ThreadLocal {
   return {
     routeId,
     revealed: NO_IDS,
@@ -117,13 +117,9 @@ function freshThread(
     answering: null,
     sharing: null,
     initialNewestId: null,
-    draft: readDraft(conversationId),
     toastSeq,
   };
 }
-
-const INBOX_PATH = '/messages';
-const REQUESTS_PATH = '/messages/requests';
 
 /** Replaces the route with a path built here. */
 function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
@@ -144,6 +140,7 @@ type Latest = {
   appFocused: boolean;
   composer: ComposerState;
   sharing: SharedItem | null;
+  chosen: ChosenAttachment | null;
   otherId: string | null;
 };
 
@@ -174,7 +171,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const foundId = newPairUserId === null ? null : (lookupData?.conversation?.id ?? null);
   useEffect(() => {
     if (foundId === null) return;
-    replaceWith(router, `${INBOX_PATH}/${foundId}`);
+    replaceWith(router, dmPath(foundId));
   }, [foundId, router]);
 
   const local = useLocalSends({ conversationId, recipientId: other?.id ?? null });
@@ -186,7 +183,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const block = useBlockFlow();
 
   // Per-thread state, started again when the route's id changes.
-  const [stored, setStored] = useState<ThreadLocal>(() => freshThread(routeId, conversationId, 0));
+  const [stored, setStored] = useState<ThreadLocal>(() => freshThread(routeId, 0));
   const updateThread = useCallback(
     (change: (current: ThreadLocal) => ThreadLocal) => {
       setStored((current) => (current.routeId === routeId ? change(current) : current));
@@ -204,19 +201,12 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     },
     [updateThread],
   );
-  const showPhotoToast = useCallback(
-    (toast: PhotoToast) => {
-      showToast(toast);
-    },
-    [showToast],
-  );
   const showFailure = useCallback(
     (error: unknown) => {
       showToast({ kind: 'error', code: failureCode(readApiFailure(error)) });
     },
     [showToast],
   );
-  const photo = useMessagePhoto(showPhotoToast);
 
   // A block closes the thread once E-USR-07 has answered; the overlay shows its toast first.
   const blockStatus = block.status;
@@ -227,7 +217,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     if (blockStatus !== 'done' || previous === 'done') return;
     invalidateConversationLists(client);
     void client.invalidateQueries({ queryKey: liveKeys.unreadCounts(), refetchType: 'active' });
-    replaceWith(router, INBOX_PATH);
+    replaceWith(router, CHATS_PATH);
   }, [blockStatus, client, router]);
 
   const [zone] = useState(() => push.deviceTimezone());
@@ -258,16 +248,25 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
         other !== null);
 
   // The thread's state: started again for a new route id; at its first ready render, what is already
-  // there is history, which never animates. The draft is read again there: before Me has come it is not
-  // known whose it is.
-  const base =
-    stored.routeId === routeId ? stored : freshThread(routeId, conversationId, stored.toastSeq);
+  // there is history, which never animates.
+  const base = stored.routeId === routeId ? stored : freshThread(routeId, stored.toastSeq);
   const initialNewestId = base.initialNewestId ?? newestConfirmedId ?? '';
-  const thread =
-    hasData && base.initialNewestId === null
-      ? { ...base, initialNewestId, draft: readDraft(conversationId) }
-      : base;
+  const thread = hasData && base.initialNewestId === null ? { ...base, initialNewestId } : base;
   if (thread !== stored) setStored(thread);
+
+  const dropSharing = useCallback(() => {
+    updateThread((current) => ({ ...current, sharing: null }));
+  }, [updateThread]);
+  // A thread under another one in the stack stays drawn: the one in front alone hears of files.
+  const inFront = useIsFocused();
+  const files = useChatFiles({
+    isRoom: false,
+    kinds: hasData && composer.canAttach ? ALL_KINDS : NO_KINDS,
+    inFront,
+    onChoose: dropSharing,
+    onNotice: showToast,
+  });
+  const { chosen, handOff, onSeen } = files;
 
   // The values the callbacks read; written after each render.
   const latest = useRef<Latest>({
@@ -278,6 +277,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     appFocused,
     composer,
     sharing: thread.sharing,
+    chosen,
     otherId: other?.id ?? null,
   });
   useEffect(() => {
@@ -289,6 +289,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       appFocused,
       composer,
       sharing: thread.sharing,
+      chosen,
       otherId: other?.id ?? null,
     };
   });
@@ -351,9 +352,22 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     maybeMarkRead();
   }, [confirmed, conversation, appFocused, maybeMarkRead]);
 
+  // The stills of videos on screen, and of those that were made ready while nothing moved.
+  const showPictures = useCallback(() => {
+    const entries = latest.current.confirmed.map(({ id, isOwn, attachment = null }) => ({
+      key: id,
+      picture: pictureOf(attachment, isOwn ? localFileOf(id) : null),
+    }));
+    onSeen(entries, visibleIds.current);
+  }, [onSeen]);
+  useEffect(() => {
+    showPictures();
+  }, [confirmed, showPictures]);
+
   const onVisibleChange = useCallback(
     (visibleMessageIds: readonly string[]) => {
       visibleIds.current = new Set(visibleMessageIds);
+      showPictures();
       if (conversationId !== null) {
         const parts = pageReads();
         if (parts !== null) parts.showMessages(client, conversationId, visibleMessageIds);
@@ -368,7 +382,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       }
       maybeMarkRead();
     },
-    [client, conversationId, maybeMarkRead],
+    [client, conversationId, maybeMarkRead, showPictures],
   );
 
   // The open thread (L-realtime-dispatch): while this screen is the one in front, the poll and the
@@ -409,19 +423,18 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     [conversationId, writePending],
   );
 
-  const handOff = photo.handOff;
-  const pick = photo.pick;
-  const removePhoto = photo.remove;
-  const attachment = photo.attachment;
-  const attachmentRef = useRef(attachment);
-  useEffect(() => {
-    attachmentRef.current = attachment;
-  });
+  // What is typed and not sent, also what is not written yet, for each bar as it is drawn.
+  const readUnsent = useCallback((): string => {
+    const pending = pendingDraft.current;
+    return pending !== null && pending.conversationId === conversationId && pending.isSameSession()
+      ? pending.text
+      : readDraft(conversationId);
+  }, [conversationId]);
 
   const onSend = useCallback(
     (text: string) => {
       const current = latest.current;
-      const held = attachmentRef.current;
+      const held = current.chosen;
       if (current.composer.mode !== 'open' || current.otherId === null) return;
       const body = text.trim();
       if (held !== null && held.status !== 'ready') return;
@@ -429,11 +442,18 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const id = newId(); // once per tap, kept for every retry
       const hand = held === null ? null : handOff(id);
+      // Sent by a press just before this one.
+      if (held !== null && hand === null) return;
       const shared = hand === null ? sharingRef(current.sharing) : null;
       const input: MessageInput = {
         id,
         ...(body === '' ? {} : { body }),
-        ...(hand === null ? {} : { uploadKey: hand.uploadKey }),
+        ...(hand === null
+          ? {}
+          : hand.kind === 'photo'
+            ? { uploadKey: hand.uploadKey }
+            : { attachmentUploadId: hand.uploadId }),
+        ...(hand?.name == null ? {} : { fileName: hand.name }),
         ...(shared === null ? {} : { shared }),
       };
       const variables: LocalSend = {
@@ -441,7 +461,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
         recipientId: current.otherId,
         input,
         local: {
-          photo: hand === null ? null : { uri: hand.uri, width: hand.width, height: hand.height },
+          attachment: hand,
           sharing: hand === null ? current.sharing : null,
         },
       };
@@ -451,21 +471,6 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     },
     [handOff, sender, starter, updateThread],
   );
-
-  const onPickPhoto = useCallback(() => {
-    if (!latest.current.composer.canAttachPhoto) return;
-    updateThread((current) => ({ ...current, sharing: null }));
-    // At once, inside the press: the web picker needs the person's gesture.
-    pick();
-  }, [pick, updateThread]);
-
-  const onRemoveAttachment = useCallback(() => {
-    if (attachmentRef.current !== null) {
-      removePhoto();
-      return;
-    }
-    updateThread((current) => ({ ...current, sharing: null }));
-  }, [removePhoto, updateThread]);
 
   const setAnswering = useCallback(
     (answering: ThreadLocal['answering']) => {
@@ -490,7 +495,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     decline().then(
       () => {
         // Declining removes it from Requests and tells the sender nothing.
-        replaceWith(router, REQUESTS_PATH);
+        replaceWith(router, CHAT_REQUESTS_PATH);
       },
       (error: unknown) => {
         showFailure(error);
@@ -507,7 +512,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
 
   const onDeleteConversation = useCallback(() => {
     deleteConversation().then(() => {
-      replaceWith(router, INBOX_PATH);
+      replaceWith(router, CHATS_PATH);
     }, showFailure);
   }, [deleteConversation, router, showFailure]);
 
@@ -593,15 +598,18 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       onEndReached,
       onRetryMore,
     },
+    attachments: files.access,
     seenMessageId: seenMessageIdFor(conversation, confirmed),
     composer: {
       ...composer,
-      draft: thread.draft,
-      attachment,
+      readDraft: readUnsent,
+      attachment: chosen,
+      dragging: files.dragging,
       sharing: thread.sharing,
       onDraftChange,
-      onPickPhoto,
-      onRemoveAttachment,
+      onAttach: files.onAttach,
+      onRetryAttachment: files.onRetry,
+      onRemoveAttachment: chosen === null ? dropSharing : files.onTakeOff,
       onSend,
       onAccept,
       onDecline,

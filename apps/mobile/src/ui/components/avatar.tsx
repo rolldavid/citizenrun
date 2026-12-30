@@ -31,6 +31,11 @@ export type AvatarProps = {
   decorative?: boolean;
   /** Default false. True: a page avatar has its wide side on a phone too. */
   wide?: boolean;
+  /**
+   * What the initials stand on. Default 'gradient'. 'tint': flat blue, for a list of many people.
+   * 'surface': the same letters on a row that lies on that tint itself.
+   */
+  ground?: 'gradient' | 'tint' | 'surface';
   testID?: string;
 };
 
@@ -93,11 +98,11 @@ const PhotoImage = lazy(async () => ({ default: (await import('expo-image')).Ima
 const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 /**
- * The photo of an avatar, filling its disc. It is drawn once it has loaded, by a fade, and a photo
+ * The photo of an avatar, filling its disc, or of a portrait, filling its plate. It is drawn once it has loaded, by a fade, and a photo
  * that never loads leaves the disc. Nothing is drawn over it, and no blurred preview stands in for
  * it (D-471).
  */
-function Photo({ image }: { image: { key: string; url: string } }): JSX.Element {
+export function AvatarPhoto({ image }: { image: { key: string; url: string } }): JSX.Element {
   const reduced = useReducedMotion();
   // The key of the photo that has loaded: a recycled row that takes another person's photo starts
   // unloaded, with nothing to reset.
@@ -127,7 +132,8 @@ function Photo({ image }: { image: { key: string; url: string } }): JSX.Element 
 }
 
 /**
- * C-Avatar: a person, always round. Without a photo it is the initials on the avatar gradient; a
+ * C-Avatar: a person, always round. Without a photo it is the initials on the avatar gradient, or on
+ * a flat tint where many stand together; a
  * photo fades in over a bare disc of the well, which is its placeholder. No ring, no status dot, no
  * silhouette, and nothing over the photo.
  */
@@ -138,6 +144,7 @@ export function Avatar({
   handle,
   decorative = false,
   wide = false,
+  ground: groundName = 'gradient',
   testID,
 }: AvatarProps): JSX.Element {
   const theme = useTheme();
@@ -155,15 +162,20 @@ export function Avatar({
     justifyContent: 'center',
     // A photo and the gradient are cut to the disc.
     overflow: 'hidden',
-    ...(image === null ? {} : { backgroundColor: theme.color.well }),
+    ...(image !== null
+      ? { backgroundColor: theme.color.well }
+      : groundName === 'gradient'
+        ? {}
+        : { backgroundColor: theme.color[groundName === 'tint' ? 'tintBlue' : 'surface'] }),
   };
-  const ground = image === null ? <GradientFill gradient="avatar" /> : null;
+  const isGradient = image === null && groundName === 'gradient';
+  const ground = isGradient ? <GradientFill gradient="avatar" /> : null;
   const letters =
     image !== null ? (
-      <Photo image={image} />
+      <AvatarPhoto image={image} />
     ) : initials === '' ? null : (
       <TextScaleLimit max={(side * LARGEST_INITIALS_SHARE) / typeRoles[role].size}>
-        <Text role={role} tone="onHero">
+        <Text role={role} tone={isGradient ? 'onHero' : 'onTintBlue'}>
           {initials}
         </Text>
       </TextScaleLimit>

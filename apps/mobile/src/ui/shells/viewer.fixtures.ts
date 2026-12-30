@@ -6,8 +6,6 @@ export const UNKNOWN_VIEWER = { kind: 'unknown' } as const satisfies ShellViewer
 
 export const VISITOR = {
   kind: 'visitor',
-  onMethodPage: false,
-  onHowWeCount: noop,
   onSignUp: noop,
   onLogIn: noop,
 } as const satisfies ShellViewer;

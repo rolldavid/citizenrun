@@ -11,10 +11,16 @@ import {
   notificationDeepLink,
   peopleNamed,
 } from '@citizenrun/shared';
-import type { TFunction as FormatT, MoneyBefore, SuspendedReason } from '@citizenrun/shared';
-import type { VoteBasis } from '@citizenrun/shared/kinds';
+import type {
+  CandidacyNews,
+  TFunction as FormatT,
+  MoneyBefore,
+  SuspendedReason,
+} from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
+import { groupInvitedText, roomReplyText } from './chats.ts';
+import type { GroupInvitedRow, RoomReplyRow } from './chats.ts';
 import { PUSH_DELIVERY } from './delivery.ts';
 
 /** What the app reads from a push (INV-46): the path it opens, the notification id and the type. */
@@ -32,7 +38,9 @@ export type PushedNotice =
   | 'post_failed'
   | 'profile_reset'
   | 'links_approved'
-  | 'links_rejected';
+  | 'links_rejected'
+  | 'chat_removed'
+  | 'chat_read_only';
 
 /** A person a push names, read from current rows when sending: its slug and its name. */
 export type PushPersonFacts = { slug: string; name: string };
@@ -44,13 +52,13 @@ export type PushPersonFacts = { slug: string; name: string };
 export type PushVote = {
   option: string;
   /** Whether the record names the vote or it is worked out from the result (D-1138). */
-  voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;
 };
 
 /** The subject an account notice names (03c section 4.4). */
-export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
+export type NoticeSubjectType =
+  'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
 
 /** Of a row that stands for the news of many offices: how many, and those it kept by id. */
 export type PushNewsSummary = { officeCount: number; officeIds: readonly string[] };
@@ -60,11 +68,14 @@ export type PushNewsSummary = { officeCount: number; officeIds: readonly string[
  * from `generic`, true when the recipient's open declaration on the office, or with none open the
  * newest ended one (D-1172), is private with `name_in_alerts` off (the row's own run, when it was
  * written for one); `declared` is true when the recipient has an open declaration on the office, and
- * `runId` is the run that decides `generic`. A social row
+ * `runId` is the run that decides `generic`; `byOffice` is true when the recipient follows the office
+ * or ran for it, and not the person alone. A social row
  * carries its actor's current handle and its `group_key`; an admin alert has no member, because it
  * is never pushed (D-801).
  */
 export type PushRow =
+  | GroupInvitedRow
+  | RoomReplyRow
   | {
       // A repost's postId is its original's.
       type: 'like' | 'comment' | 'reply' | 'repost' | 'tag';
@@ -128,10 +139,23 @@ export type PushRow =
       type: 'new_filing';
       id: string;
       office: PushOfficeFacts;
-      /** The filed person's current slug. */
+      /** The filed person's current slug and name. */
       personSlug: string;
+      personName: string;
       declared: boolean;
       generic: boolean;
+      byOffice: boolean;
+    }
+  | {
+      type: 'candidacy_changed';
+      id: string;
+      office: PushOfficeFacts;
+      personSlug: string;
+      personName: string;
+      news: CandidacyNews;
+      declared: boolean;
+      generic: boolean;
+      byOffice: boolean;
     }
   | {
       type: 'claim_prompt';
@@ -233,6 +257,7 @@ type DeadlineChangedRow = Extract<PushRow, { type: 'deadline_changed' }>;
 type GovernmentEndsRow = Extract<PushRow, { type: 'government_ends' }>;
 type AccountNoticeRow = Extract<PushRow, { type: 'account_notice' }>;
 type NewFilingRow = Extract<PushRow, { type: 'new_filing' }>;
+type CandidacyChangedRow = Extract<PushRow, { type: 'candidacy_changed' }>;
 type ClaimPromptRow = Extract<PushRow, { type: 'claim_prompt' }>;
 type NewRegistrationRow = Extract<PushRow, { type: 'new_registration' }>;
 type NewVoteRow = Extract<PushRow, { type: 'new_vote' }>;
@@ -254,7 +279,7 @@ function formatT(t: NotificationsT): FormatT {
 const MANY_OFFICES_PATH = '/activity';
 
 // The text and link of a push, before the delivery values of its type.
-type PushText = { title: string | null; body: string; url: string };
+export type PushText = { title: string | null; body: string; url: string };
 
 function sameType<T extends PushRow['type']>(
   rows: readonly PushRow[],
@@ -449,15 +474,74 @@ function newFilingText(rows: readonly NewFilingRow[], t: NotificationsT): PushTe
   if (count === 1) {
     return {
       title: null,
-      body: t('notifications:newFiling.single', { office: newest.office.title, ...PLAIN_TEXT }),
+      body: t('notifications:newFiling.single', {
+        person: newest.personName,
+        office: newest.office.title,
+        ...PLAIN_TEXT,
+      }),
       url,
     };
   }
   const offices = new Set(rows.map((row) => row.office.id)).size;
   const body =
     offices > 1
-      ? t('notifications:newFiling.pushMany', { count, ...PLAIN_TEXT })
+      ? rows.some((row) => row.byOffice)
+        ? t('notifications:newFiling.pushMany', { count, ...PLAIN_TEXT })
+        : t('notifications:newFiling.pushPeople', { count, ...PLAIN_TEXT })
       : t('notifications:newFiling.grouped', { office: newest.office.title, count, ...PLAIN_TEXT });
+  return { title: null, body, url };
+}
+
+// The one sentence of each news of a candidacy: an explicit key each, so the catalog check sees them.
+function candidacyNewsBody(row: CandidacyChangedRow, t: NotificationsT): string {
+  const values = { person: row.personName, office: row.office.title, ...PLAIN_TEXT };
+  switch (row.news) {
+    case 'qualified':
+      return t('notifications:candidacyChanged.qualified', values);
+    case 'on_ballot':
+      return t('notifications:candidacyChanged.onBallot', values);
+    case 'advanced':
+      return t('notifications:candidacyChanged.advanced', values);
+    case 'withdrawn':
+      return t('notifications:candidacyChanged.withdrawn', values);
+    case 'disqualified':
+      return t('notifications:candidacyChanged.disqualified', values);
+    case 'again':
+      return t('notifications:candidacyChanged.again', values);
+    default:
+      return assertNever(row.news);
+  }
+}
+
+// One change says what it is, several only how many. Any row about a private declaration's office keeps
+// the push nameless and the link on the profile.
+function candidacyChangedText(rows: readonly CandidacyChangedRow[], t: NotificationsT): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const generic = rows.some((row) => row.generic);
+  const count = rows.length;
+  if (!generic && count > 1) {
+    return {
+      title: null,
+      body: rows.some((row) => row.byOffice)
+        ? t('notifications:candidacyChanged.pushRaces', { count, ...PLAIN_TEXT })
+        : t('notifications:candidacyChanged.pushPeople', { count, ...PLAIN_TEXT }),
+      url: MANY_OFFICES_PATH,
+    };
+  }
+  const url = notificationDeepLink({
+    type: 'candidacy_changed',
+    personSlug: newest.personSlug,
+    generic,
+  });
+  if (!generic) {
+    return { title: null, body: candidacyNewsBody(newest, t), url };
+  }
+  const body = runsForAll(rows)
+    ? t('notifications:candidacyChanged.generic', PLAIN_TEXT)
+    : t('notifications:candidacyChanged.genericAfterRun', PLAIN_TEXT);
   return { title: null, body, url };
 }
 
@@ -535,7 +619,6 @@ function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: Rende
     {
       person: newest.personName,
       option: newest.vote.option,
-      voteBasis: newest.vote.voteBasis,
       measureNumber: newest.vote.measureIdentifier,
       measureTitle: newest.vote.measureTitle,
     },
@@ -853,10 +936,20 @@ function removedText(subjectType: NoticeSubjectType, t: NotificationsT): string 
     case 'user':
     case 'export':
     case 'person':
+    case 'room':
       throw new RangeError('A removal names a post, a comment or a declaration.');
     default:
       return assertNever(subjectType);
   }
+}
+
+// The address to appeal to; RangeError without one.
+function supportEmailOf(ctx: RenderContext): string {
+  const supportEmail = ctx.supportEmail ?? null;
+  if (supportEmail === null) {
+    throw new RangeError('A suspension names the support address.');
+  }
+  return supportEmail;
 }
 
 function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
@@ -864,13 +957,18 @@ function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
   switch (row.notice) {
     case 'export_ready':
       return t('notifications:accountNotice.exportReady', PLAIN_TEXT);
-    case 'suspended': {
-      const supportEmail = ctx.supportEmail ?? null;
-      if (supportEmail === null) {
-        throw new RangeError('A suspension names the support address.');
-      }
-      return suspendedText(row.suspendedReason, supportEmail, t);
-    }
+    case 'suspended':
+      return suspendedText(row.suspendedReason, supportEmailOf(ctx), t);
+    case 'chat_removed':
+      return t('notifications:accountNotice.chatRemovedAppeal', {
+        supportEmail: supportEmailOf(ctx),
+        ...PLAIN_TEXT,
+      });
+    case 'chat_read_only':
+      return t('notifications:accountNotice.chatReadOnlyAppeal', {
+        supportEmail: supportEmailOf(ctx),
+        ...PLAIN_TEXT,
+      });
     case 'restored':
       return t('notifications:accountNotice.restored', PLAIN_TEXT);
     case 'content_removed':
@@ -966,6 +1064,22 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
       const row = onlyRow(sameType(rows, 'claim_decision'));
       return finish(claimDecisionText(row, ctx.t), row.type, row.id, `n:claim:${row.claimId}`);
     }
+    case 'group_invited': {
+      const row = onlyRow(sameType(rows, 'group_invited'));
+      return finish(
+        groupInvitedText(row, ctx.t),
+        row.type,
+        row.id,
+        `n:invited:${row.invitationId}`,
+      );
+    }
+    case 'room_reply':
+      return finish(
+        roomReplyText(sameType(rows, 'room_reply'), ctx.t),
+        newest.type,
+        newest.id,
+        'n:room_reply',
+      );
     case 'report_outcome': {
       const row = onlyRow(sameType(rows, 'report_outcome'));
       return finish(reportOutcomeText(row, ctx.t), row.type, row.id, `n:report:${row.reportId}`);
@@ -983,6 +1097,13 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         newest.type,
         newest.id,
         'n:new_filing',
+      );
+    case 'candidacy_changed':
+      return finish(
+        candidacyChangedText(sameType(rows, 'candidacy_changed'), ctx.t),
+        newest.type,
+        newest.id,
+        'n:candidacy_changed',
       );
     case 'result_certified':
       return finish(

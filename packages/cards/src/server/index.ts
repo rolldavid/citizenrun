@@ -8,6 +8,8 @@ export {
   renderCardPng,
 } from './render-png.ts';
 export type { RenderOptions } from './render-png.ts';
+export { renderTiles } from './render-tiles.ts';
+export type { GridTile } from './render-tiles.ts';
 export { KindThumbnailCanvas } from '../templates/thumbnail-kinds.tsx';
 export type { KindThumbnailCanvasProps } from '../templates/thumbnail-kinds.tsx';
 export {

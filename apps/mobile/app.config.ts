@@ -78,6 +78,9 @@ const LINK_PATH_PREFIXES = [
   '/c/',
   '/u/',
   '/p/',
+  '/campaigns',
+  '/chats',
+  // The chats' addresses before D-1175, which the app still opens.
   '/messages',
   '/settings',
   '/activity',
@@ -376,7 +379,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     slug: brand.slug,
     ...(owner === null ? {} : { owner }),
     scheme: v.scheme,
-    version: '1.0.0',
+    version: '1.1.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     icon: icons.icon,

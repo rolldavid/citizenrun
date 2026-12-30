@@ -9,14 +9,15 @@ import {
 } from '@citizenrun/db';
 import type { UserRow } from '@citizenrun/db';
 import {
-  FIXTURE_BLURHASH,
   captureOsEvents,
+  FIXTURE_BLURHASH,
   idAt,
   insertFollow,
   insertOffice,
   insertPerson,
   insertPost,
   insertUser,
+  itWithFeedOpen,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
@@ -321,7 +322,7 @@ describe('request or active', () => {
 });
 
 describe('requests', () => {
-  it('requests', async () => {
+  itWithFeedOpen('requests', async () => {
     const requester = await member();
     const author = await insertUser(testApp.deps.db);
     const post = await insertPost(testApp.deps.db, { authorId: author.id });
@@ -423,7 +424,7 @@ describe('declined', () => {
 });
 
 describe('content', () => {
-  it('content', async () => {
+  itWithFeedOpen('content', async () => {
     const sender = await member();
     const { other, id } = await active(sender);
 

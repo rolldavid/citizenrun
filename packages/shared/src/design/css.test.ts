@@ -3,13 +3,17 @@ import { describe, expect, it } from 'vitest';
 import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
-  FONT_FACE_CSS,
+  EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { issue } from './issues.ts';
+import { landingNight } from './landing.ts';
+import { level } from './levels.ts';
 import {
   color,
   elevation,
@@ -372,11 +376,15 @@ describe('server CSS from tokens', () => {
       ...Object.values(color.dark),
       ...Object.values(fixed).flat(),
       ...GRADIENT_STOPS,
+      ...Object.values(issue).flatMap((one) => Object.values(one)),
+      ...Object.values(level).flatMap((one) => Object.values(one)),
+      ...landingNight.stops.map(([ink]) => ink),
     ]);
     const sources = [
       tokensCss(),
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
+      EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
@@ -450,19 +458,44 @@ describe('server CSS from tokens', () => {
     expect(publicHeroRules()).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/);
   });
 
-  it('LANDING_HERO_CSS sets the headline as the app does and hands over as the other heroes do', () => {
-    expect(LANDING_HERO_CSS.startsWith(tokensCss())).toBe(true);
-    const rules = LANDING_HERO_CSS.slice(tokensCss().length + 1);
-    expect(rules).toContain(
-      '.os-landing__title{font:700 36px/40px var(--font-sans);letter-spacing:-0.025em}',
-    );
-    expect(rules).toContain(
-      '.os-landing__title{font:700 56px/60px var(--font-sans);letter-spacing:-0.03em}',
-    );
-    // The words stand beside the card from 696: twice the narrowest card, the gap and the sides.
-    expect(rules).toContain('@media (min-width:696px)');
+  it('EXPLORE_HERO_CSS hides the app beneath the view, and draws what only the app answers as not ready', () => {
+    const ruleOf = (selector: string): string => {
+      const line = EXPLORE_HERO_CSS.split('\n').find((one) => one.startsWith(`${selector}{`));
+      return line ?? '';
+    };
+    expect(EXPLORE_HERO_CSS).toContain('#os-hero~#root{visibility:hidden}');
+    for (const selector of ['.os-explore__field', '.os-explore__button', '.os-explore__zip']) {
+      expect(ruleOf(selector), selector).toContain('background:var(--well)');
+      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
+    }
+    for (const selector of ['.os-explore__views .os-explore__view--on', '.os-explore__zip b']) {
+      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
+      expect(ruleOf(selector), selector).not.toContain('--brand');
+    }
+  });
+
+  it('EXPLORE_HERO_CSS has the heading of the topics and All topics on one row, as the app does', () => {
+    const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
+    // Its place in the text is after the topics: without one of its own it would take a third row.
+    expect(rules).toMatch(/\.os-explore__issues-all\{[^}]*grid-area:1\/2[;}]/);
+    expect(rules).toMatch(/\.os-explore__topics\{[^}]*grid-column:1\/-1/);
+  });
+
+  it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
+    expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
+    const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
+    for (const [, name] of rules.matchAll(/var\((--[\w-]+)\)/g)) {
+      expect(EXPLORE_HERO_CSS, name).toContain(`${name ?? ''}:`);
+    }
+    const [light, dark] = rules.split('\n');
+    const named = (line = ''): string[] =>
+      [...line.matchAll(/(--[\w-]+):/g)].map(([, n]) => n ?? '');
+    expect(named(light).length).toBeGreaterThan(0);
+    expect(named(dark)).toEqual(named(light));
     const handOver = publicHeroRules().split('\n').slice(-4);
-    expect(rules.split('\n').slice(-4)).toEqual(handOver);
+    expect(rules).toContain(handOver.join('\n'));
+    // The bar the server may write above the app stands above this view too.
+    expect(rules).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
   });
 
   it('PUBLIC_HERO_CSS starts with the token properties', () => {
@@ -557,13 +590,6 @@ describe('server CSS from tokens', () => {
     expect(publicHeroRules().split('\n')).toContain(
       `#os-hero[data-app-bar]{padding-top:${String(size.getAppBar + band)}px}`,
     );
-    const landing = LANDING_HERO_CSS.split('\n');
-    expect(landing).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
-    expect(landing.find((line) => line.startsWith('#os-hero{box-sizing'))).toMatch(
-      /padding-top:var\(--bar\);.*;--bar:0px;/,
-    );
-    // The card beside the words is as high as the window lets it, less the bar where there is one.
-    expect(LANDING_HERO_CSS).toContain('(100vh - var(--bar) - ');
     // The column at expanded starts where the app's page block does: right of the rail, centered in the rest.
     expect(PUBLIC_HERO_CSS).toContain(
       `padding-left:calc(${String(size.rail)}px + max(${String(gutter.regular)}px,(100vw - ${String(size.rail)}px - ${String(size.pageBlock)}px)/2))`,

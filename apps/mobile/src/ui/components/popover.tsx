@@ -10,6 +10,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { noteLayer } from '@/lib/opener';
 import { focusRingStyle } from '@/ui/focus';
 import { useFade } from '@/ui/motion';
+import { useWindowBottomInset } from '@/ui/shells/bottom-inset';
 import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -163,6 +164,7 @@ export function Popover({
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
   const windowTop = useWindowTopInset();
+  const windowBottom = useWindowBottomInset();
   const { mounted, shown } = usePresence(open);
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [anchorRect, setAnchorRect] = useState<Rect | null>(null);
@@ -229,7 +231,7 @@ export function Popover({
   // The window the popover may stand in: what the safe-area insets leave of it.
   const safe = {
     width: layout.width - insets.left - insets.right,
-    height: layout.height - windowTop - insets.bottom,
+    height: layout.height - windowTop - windowBottom,
   };
   const margin = layout.gutter;
   const surfaceWidth = Math.min(

@@ -1,6 +1,6 @@
 import type { ExploreItemPage, OfficeSummary } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -25,6 +25,7 @@ import type { ExploreScreenProps } from '../screens/explore-screen';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { clearFirstOpenSession } from './first-open-session';
+import { loadExploreChoices } from '../components/explore-choices-loader';
 import { loadExploreReady } from '../components/explore-ready-loader';
 
 /** What a list hands the list library, as far as the stand-in reads it. */
@@ -132,6 +133,7 @@ async function gridDrawn(): Promise<void> {
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
   await loadExploreReady();
+  await loadExploreChoices();
 }, 60_000);
 
 beforeEach(() => {
@@ -163,10 +165,8 @@ it.each([
   // In place of the notice about a place: the field that takes a ZIP code.
   expect(screen.queryByTestId('explore.location-off')).toBeNull();
   expect(screen.getByLabelText('ZIP code', { selector: 'input' })).toBeTruthy();
-  // On a phone the field and its button say it by themselves.
-  expect(screen.queryAllByText('Type a ZIP code to see offices near you.')).toHaveLength(
-    width < 700 ? 0 : 1,
-  );
+  expect(screen.getAllByText('See the offices near you.')).toHaveLength(1);
+  expect(within(screen.getByTestId('explore.zip-card')).getByText('Near me')).toBeTruthy();
   expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
 });
 
@@ -204,4 +204,26 @@ it("has no back button in the app's own tabs", async () => {
   open(390, 844, { view: 'map', office: OFFICES[0]?.slug ?? '' });
   await screen.findByTestId('explore.search-field');
   expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
+});
+
+it('stays the page it is while a tile has the pointer or the focus', async () => {
+  useRoutes(json(200, PAGE));
+  open(1440, 900);
+  await screen.findByTestId('explore.search-field');
+  await gridDrawn();
+  const [first, second] = OFFICES.map(({ id }) => screen.getByTestId(`explore.grid-${id}`));
+  if (first === undefined || second === undefined) throw new Error('the grid has no two tiles');
+  // Each tells the map its district, which draws the page again. With tiles that are new at every
+  // drawing it would never end: React says so once, and that ends it here.
+  const errors = vi.spyOn(console, 'error').mockImplementation((message: unknown) => {
+    if (String(message).includes('Maximum update depth')) throw new Error(String(message));
+  });
+  fireEvent.mouseEnter(first);
+  fireEvent.mouseLeave(first);
+  act(() => {
+    second.focus();
+  });
+  errors.mockRestore();
+  expect(document.activeElement).toBe(second);
+  expect(screen.getByTestId('explore.search-field')).toBeTruthy();
 });

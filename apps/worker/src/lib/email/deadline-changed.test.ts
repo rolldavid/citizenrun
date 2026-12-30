@@ -54,14 +54,8 @@ describe('the changed deadline email', () => {
   it('a changed deadline names each field once, in order', () => {
     const email = changed(['closes_on', 'fee_cents']);
     expect(email.subject).toBe('The filing details for Fixture Board of Education changed');
-    const intro =
-      'The official filing details for Fixture Board of Education changed since we last checked.';
-    const order = [
-      intro,
-      'The filing deadline changed.',
-      'The filing fee changed.',
-      'Confirm with your election office.',
-    ];
+    const intro = 'The filing details for Fixture Board of Education changed.';
+    const order = [intro, 'The filing deadline changed.', 'The filing fee changed.'];
     let at = 0;
     for (const sentence of order) {
       const found = email.text.indexOf(sentence, at);
@@ -71,15 +65,14 @@ describe('the changed deadline email', () => {
       expect(email.html).toContain(escapeHtml(sentence));
     }
     expect(email.text).not.toContain('The election date changed.');
+    expect(email.text).not.toContain('Confirm with your election office.');
     const runUrl = `${PUBLIC_URL}/office/fixture-board-of-education/run`;
     expect(email.html).toContain(`href="${escapeHtml(runUrl)}"`);
     expect(email.text).toContain(`\n${runUrl}\n`);
 
     const generic = changed(['closes_on', 'fee_cents'], null);
     expect(generic.subject).toBe("Filing details changed for an office you're running for");
-    expect(generic.text).toContain(
-      "The official filing details for an office you're running for changed since we last checked.",
-    );
+    expect(generic.text).toContain("The filing details for an office you're running for changed.");
     expect(generic.text).toContain('The filing deadline changed.\n\nThe filing fee changed.');
     for (const part of [generic.subject, generic.text, generic.html]) {
       expect(part).not.toContain(NAMED.office);

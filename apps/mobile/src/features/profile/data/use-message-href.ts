@@ -2,10 +2,9 @@ import type { ConversationLookup, UserProfile, UserSummary } from '@citizenrun/s
 import { useLookupConversation } from '@citizenrun/shared/api';
 import { useEffect, useRef } from 'react';
 
+import { dmPath, newDmPath, newDmUserOf } from '@/lib/chat-paths';
 import { rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
-
-const NEW_PAIR_PREFIX = '/messages/to-';
 
 /** The summary part of a profile, the person the thread's app bar names before the first message. */
 function summaryOf(profile: UserProfile): UserSummary {
@@ -31,11 +30,7 @@ export function useMessageHref(profile: UserProfile | null): Href | null {
   const conversationId = userId === null ? null : (lookup.data?.conversation?.id ?? null);
   // While the lookup loads or after it fails, the new-pair route: SCR-messages-id resolves it (PC6B-29).
   const href: Href | null =
-    userId === null
-      ? null
-      : conversationId !== null
-        ? `/messages/${conversationId}`
-        : `${NEW_PAIR_PREFIX}${userId}`;
+    userId === null ? null : conversationId !== null ? dmPath(conversationId) : newDmPath(userId);
 
   const latest = useRef(profile);
   useEffect(() => {
@@ -44,7 +39,7 @@ export function useMessageHref(profile: UserProfile | null): Href | null {
   // A new pair's thread has no conversation to name the other person: it reads them from memory.
   useEffect(() => {
     const current = latest.current;
-    if (href === null || !href.startsWith(NEW_PAIR_PREFIX)) return;
+    if (href === null || newDmUserOf(href) === null) return;
     if (current === null || current.id !== userId) return;
     rememberRecipient(summaryOf(current));
   }, [href, userId]);

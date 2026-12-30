@@ -10,7 +10,10 @@ export function usePublicHeroRemoval(input: {
   tookPageData: boolean;
   chromeShown: boolean;
   ready: boolean;
+  /** The test id of the screen's list, for the focus a link of the hero had. */
+  list?: string;
 }): void {
+  const { list } = input;
   const removed = useRef(false);
   const due = input.tookPageData && !input.chromeShown && input.ready;
   // A layout effect runs before the browser paints, in the same commit as the view's first 'ready'
@@ -21,6 +24,6 @@ export function usePublicHeroRemoval(input: {
       return;
     }
     removed.current = true;
-    links.removePublicHero();
-  }, [due]);
+    links.removePublicHero(list);
+  }, [due, list]);
 }

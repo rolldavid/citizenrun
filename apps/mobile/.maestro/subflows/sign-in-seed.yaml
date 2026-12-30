@@ -4,6 +4,13 @@
 appId: ${APP_ID}
 ---
 - runScript: ../scripts/clear-sign-in-limits.js
+# The app opens on the landing.
+- extendedWaitUntil:
+    visible:
+      id: 'landing.sign-in'
+    timeout: 30000
+- tapOn:
+    id: 'landing.sign-in'
 - extendedWaitUntil:
     visible:
       id: 'auth.email-field'
@@ -27,8 +34,8 @@ appId: ${APP_ID}
     id: 'auth.code-field'
 # The field sends the code at the sixth digit.
 - inputText: ${output.code}
-# Signed in: Home shows.
+# Signed in: Explore shows.
 - extendedWaitUntil:
     visible:
-      id: 'shell.tab-home'
+      id: 'shell.tab-explore'
     timeout: 30000

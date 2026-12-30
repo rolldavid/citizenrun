@@ -1,13 +1,9 @@
 /// <reference lib="dom" />
-import { resolve } from 'node:path';
-
 import { expect, test } from '@playwright/test';
 import type { Browser, Page, TestInfo } from '@playwright/test';
-import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
-import { expectNoA11yViolations, expectNoA11yViolationsAtRunners } from './helpers/a11y.ts';
-import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
@@ -28,7 +24,6 @@ import {
   withdrawInPlace,
   withdrawRun,
 } from './helpers/nudges.ts';
-import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
@@ -38,19 +33,15 @@ import { shot } from './helpers/shot.ts';
 // dismissed, over nothing, and measured with nothing about the person. In all four projects, which
 // share one seeded database: every test first leaves the office not followed and not run for.
 
-const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
+const { activity, appbar, auth, explore, messages, office, run, share, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
-/** How long the worker may take over a photo post. */
-const LIVE_WITHIN_MS = 10_000;
-/** The member who follows, runs and posts here; no other journey reads what it does. */
+/** The member who follows and runs here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
 /** The member whose inbox holds conversations. */
 const READER = seedUser('seed_user_01');
 /** The address a visitor with no session sends (TC-26). */
 const VISITOR_ADDRESS = '198.51.100.200';
-const PHOTO_FILE = resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg');
-const CAPTION = 'Fixture caption from the nudge journey.';
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 /** The announcement bar comes back this long after it was closed. */
@@ -61,8 +52,6 @@ const DISMISSED_MS = 30 * DAY_MS;
 const STILL_PX = 1;
 /** The step rows' flags change with the date, inside rows whose ids are not live. */
 const STEP_DEADLINES = `[data-testid="${run.stepDeadline}"]`;
-
-const CreatedPostSchema = z.object({ id: z.string().min(1) }).loose();
 
 function isDesktop(testInfo: TestInfo): boolean {
   return testInfo.project.name.startsWith('desktop');
@@ -78,7 +67,7 @@ async function openOffice(page: Page, slug: string): Promise<void> {
 
 /** Opens the inbox and waits for its first conversation, which is when its nudge may stand. */
 async function openInbox(page: Page): Promise<void> {
-  await page.goto('/messages');
+  await page.goto('/chats');
   await inboxReady(page);
   await expect(page.getByTestId(appbar.close)).toBeVisible();
 }
@@ -127,20 +116,40 @@ test.describe('a member who acts', () => {
     await withdrawRun(page, officeWithDeadline);
   });
 
-  test('after_follow_office in the office footer slot', async ({ page }, testInfo) => {
+  test('after a follow the page asks nothing, and the next office offers its seat', async ({
+    page,
+  }, testInfo) => {
+    const { officeWithDeadline } = readSeedFacts();
     await freezeClock(page);
-    await openOffice(page, readSeedFacts().officeWithDeadline);
+    await openOffice(page, officeWithDeadline);
     const now = page.getByTestId(office.now);
-    const actions = page.getByTestId(office.actions);
-    const prompt = nudge(page, 'after_follow_office');
-    await expect(prompt).toHaveCount(0);
-    // Measured once the bar has gone: the page moves up when the bar leaves, not when the nudge comes.
+    const seat = page.getByTestId(share.seatLine).filter({ visible: true });
+    // Measured once the bar has gone: the page moves up when the bar leaves, not at the follow.
     const before = await boxOf(now);
     await follow(page);
-    await expect(prompt).toBeVisible();
-    await expect(anyNudge(page)).toHaveCount(1);
+    await page.waitForLoadState('networkidle');
+    await expect(seat).toHaveCount(0);
+    await expect(anyNudge(page)).toHaveCount(0);
+    const after = await boxOf(now);
+    for (const side of ['x', 'y', 'width', 'height'] as const) {
+      expect(
+        Math.abs(after[side] - before[side]),
+        `${side} of who holds the office`,
+      ).toBeLessThanOrEqual(STILL_PX);
+    }
 
-    const place = await boxOf(prompt);
+    // Another office in the same visit, opened from Explore. An office has no tabs on a phone.
+    const toExplore = isDesktop(testInfo) ? shell.rail.id('explore') : shell.appBarBack;
+    await page.getByTestId(toExplore).filter({ visible: true }).click();
+    const others = page
+      .getByTestId(explore.gridList)
+      .locator(`a[href^="/office/"]:not([href="/office/${officeWithDeadline}"])`);
+    await others.first().click();
+    await expect(page).toHaveURL((url) => url.pathname.startsWith('/office/'));
+    await expect(seat).toBeVisible();
+    await expect(anyNudge(page)).toHaveCount(0);
+    const place = await boxOf(seat);
+    const actions = page.getByTestId(office.actions).filter({ visible: true });
     const card = await boxOf(actions);
     if (isDesktop(testInfo)) {
       // Under the action card, in the card's column.
@@ -148,19 +157,14 @@ test.describe('a member who acts', () => {
       expect(place.x).toBeLessThan(card.x + card.width);
       expect(card.x).toBeLessThan(place.x + place.width);
     } else {
-      expect(await precedes(prompt, actions)).toBe(true);
+      expect(await precedes(seat, actions)).toBe(true);
       expect(place.y + place.height).toBeLessThanOrEqual(card.y);
     }
-    const after = await boxOf(now);
-    for (const side of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(after[side] - before[side]), `the deal line's ${side}`).toBeLessThanOrEqual(
-        STILL_PX,
-      );
-    }
+    expect(await isUncovered(seat)).toBe(true);
     await expectNoCspViolations(page, 'the office page');
-    // Taken before the page is scrolled to a row of it.
     await shot(page, 'nudges-after-follow-office');
-    await expectNoA11yViolationsAtRunners(page);
+    // Whichever office Explore shows first: it may have nobody running.
+    await expectNoA11yViolations(page);
   });
 
   test('after_run in run plan block 4', async ({ page }) => {
@@ -177,93 +181,6 @@ test.describe('a member who acts', () => {
     await expectNoA11yViolations(page);
     await expectNoCspViolations(page, 'the run plan');
     await shot(page, 'nudges-after-run', { mask: [STEP_DEADLINES] });
-  });
-
-  test('one inline nudge per screen', async ({ page }, testInfo) => {
-    // The upload tickets expire by the server's clock (PM-upload) and the bar's return is counted
-    // from its close, so this case keeps the real clock from the first load to the last.
-    const desktop = isDesktop(testInfo);
-    let postId: string | null = null;
-    try {
-      await page.goto('/');
-      await expect(page.getByTestId(feed.item).first()).toBeVisible();
-      await expect(page.getByTestId(appbar.close)).toBeVisible();
-      await closeAppBar(page);
-      const choose = page.getByTestId(post.fileInput);
-      if (desktop) {
-        await expect(nudge(page, 'right_rail')).toBeVisible();
-        await page.getByTestId(shell.createOpenDesktop.id('post')).click();
-        await expect(page.getByTestId(post.createDialog)).toBeVisible();
-      } else {
-        await page.getByTestId(shell.createOpenPhone.id('post')).click();
-        await expect.poll(() => new URL(page.url()).pathname).toBe('/create');
-      }
-      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
-      await chooser.setFiles(PHOTO_FILE);
-      await expect(page.getByTestId(post.canvas)).toBeVisible();
-      await page.getByTestId(post.cropConfirm).click();
-      await page.getByTestId(post.captionField).fill(CAPTION);
-
-      // The answer waits until the row of the post on its way has been seen on Home.
-      const createPath = operationPath('createPost');
-      let release: () => void = () => undefined;
-      const held = new Promise<void>((done) => {
-        release = done;
-      });
-      await page.route(`**${createPath}`, async (route) => {
-        await held;
-        await route.continue();
-      });
-      const created = page.waitForResponse(
-        (response) =>
-          response.request().method() === 'POST' && new URL(response.url()).pathname === createPath,
-      );
-      try {
-        await page.getByTestId(post.submit).click();
-        await expect.poll(() => new URL(page.url()).pathname).toBe('/');
-        await expect(page.getByTestId(feed.upload)).toBeVisible();
-        await expect(nudge(page, 'after_post')).toHaveCount(0);
-      } finally {
-        release();
-      }
-      const answer = await created;
-      expect(answer.status(), 'E-POST-01 creates the post').toBe(201);
-      postId = CreatedPostSchema.parse(await answer.json()).id;
-      await page.unroute(`**${createPath}`);
-
-      // The row stays until the post is live; then the post and the prompt take its place.
-      const own = page.getByTestId(feed.ownPost);
-      await expect(own.getByTestId(feed.itemMedia).first()).toBeVisible({
-        timeout: LIVE_WITHIN_MS,
-      });
-      const prompt = nudge(page, 'after_post');
-      await expect(prompt).toBeVisible();
-      await expect(page.getByTestId(feed.upload)).toHaveCount(0);
-      const place = await boxOf(prompt);
-      const newest = await boxOf(own);
-      expect(place.y + place.height).toBeLessThanOrEqual(newest.y);
-      // The new post is the feed's first item. The list's cells stand in no order in the document.
-      await expect(own).toHaveCount(1);
-      // The card is the group; its row of buttons carries the same id.
-      await expect(own.getByTestId(feed.item).and(page.getByRole('group'))).toHaveCount(1);
-      for (const item of await page.getByTestId(feed.item).filter({ visible: true }).all()) {
-        expect((await boxOf(item)).y).toBeGreaterThanOrEqual(newest.y);
-      }
-      // One prompt at a time: the card of the right column leaves while the nudge stands.
-      await expect(anyNudge(page)).toHaveCount(1);
-      await expect(nudge(page, 'right_rail')).toHaveCount(0);
-      await expectNoA11yViolations(page);
-      await expectNoCspViolations(page, 'Home after a post');
-      await shot(page, 'nudges-after-post');
-    } finally {
-      // E-POST-03: the next project's feeds and grids hold no post of this one.
-      if (postId !== null) {
-        const deleted = await page.request.delete(pathOf('deletePost', postId), {
-          headers: await apiHeaders(page),
-        });
-        expect(deleted.ok(), 'E-POST-03 deletes the post').toBe(true);
-      }
-    }
   });
 
   test('the bar holds inline nudges', async ({ page }) => {
@@ -316,13 +233,9 @@ test.describe('a member who acts', () => {
     await freezeClock(page);
     await openOffice(page, readSeedFacts().officeWithDeadline);
     await follow(page);
-    const afterFollow = nudge(page, 'after_follow_office');
-    await expect(afterFollow).toBeVisible();
-    expect(await isUncovered(afterFollow)).toBe(true);
-    expect(
-      boxesIntersect(await boxOf(afterFollow), await boxOf(page.getByTestId(office.actions))),
-    ).toBe(false);
-    await expectNoA11yViolationsAtRunners(page);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId(share.seatLine)).toHaveCount(0);
+    await expect(anyNudge(page)).toHaveCount(0);
 
     await pressRun(page);
     const afterRun = nudge(page, 'after_run');
@@ -368,37 +281,6 @@ test.describe('a member who reads', () => {
     await expectNoA11yViolations(page);
     await expectNoCspViolations(page, 'the inbox');
     await shot(page, 'nudges-messages-inbox', { mask: timeMasks(page) });
-  });
-
-  test('right_rail after the bar is closed', async ({ page }, testInfo) => {
-    await freezeClock(page);
-    await page.goto('/');
-    await expect(page.getByTestId(feed.item).first()).toBeVisible();
-    await expect(page.getByTestId(appbar.close)).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await expect(anyNudge(page)).toHaveCount(0);
-    await closeAppBar(page);
-    const card = nudge(page, 'right_rail');
-    if (!isDesktop(testInfo)) {
-      // Home has no right column on a phone, so no card.
-      await expect(page.getByTestId(feed.rightColumn)).toHaveCount(0);
-      await expect(card).toHaveCount(0);
-      return;
-    }
-    const column = page.getByTestId(feed.rightColumn);
-    await expect(card).toBeVisible();
-    await expect(
-      column.locator(':scope > :last-child').getByTestId(SELECTORS.nudge.rightRail),
-    ).toHaveCount(1);
-    for (const above of [feed.asideDeadlines, feed.asidePeople]) {
-      const element = column.getByTestId(above);
-      if ((await element.count()) > 0) {
-        expect(await precedes(element, card), above).toBe(true);
-      }
-    }
-    await expectNoA11yViolations(page);
-    await expectNoCspViolations(page, 'Home');
-    await shot(page, 'nudges-right-rail');
   });
 
   test('dismissed stays quiet 30 days', async ({ page }) => {
@@ -472,11 +354,10 @@ test.describe('a member who reads', () => {
     const visitor = await visitorPage(browser);
     const beacons = await watchBeacons(visitor);
     const events = watchAppEvents(visitor);
-    // The footer that offers the app stands under a post.
-    await visitor.goto(`/p/${await postOfSeed02(visitor.request)}`);
-    await expect(visitor.getByTestId(SELECTORS.public.footer)).toBeVisible();
-    await visitor.getByTestId(SELECTORS.public.openInApp).click();
-    await expect(visitor.getByTestId(SELECTORS.public.qr)).toBeVisible();
+    await visitor.goto(`/office/${readSeedFacts().officeWithDeadline}`);
+    await expect(visitor.getByTestId(office.actions)).toBeVisible();
+    await visitor.getByTestId(appbar.getApp).click();
+    await expect(visitor.getByTestId(appbar.qr)).toBeVisible();
     await expect
       .poll(() => beacons.beacons)
       .toEqual([{ path: '/r/public_page', body: JSON.stringify({ target: 'desktop' }) }]);
@@ -484,7 +365,7 @@ test.describe('a member who reads', () => {
     await visitor.waitForLoadState('networkidle');
     expect(events.events).toEqual([]);
     await expectNoA11yViolations(visitor);
-    await expectNoCspViolations(visitor, 'the post page');
+    await expectNoCspViolations(visitor, 'the office page');
     await visitor.context().close();
   });
 });
@@ -518,7 +399,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
   const page = await visitorPage(browser);
   const bar = page.getByTestId(appbar.close);
   const ready = async (): Promise<void> => {
-    await expect(page.getByTestId(landing.logIn)).toBeVisible();
+    await expect(page.getByTestId(explore.searchField)).toBeVisible();
     await page.waitForLoadState('networkidle');
   };
   const reloadAt = async (offset: number): Promise<void> => {
@@ -526,7 +407,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
     await page.reload();
     await ready();
   };
-  await page.goto('/');
+  await page.goto('/explore');
   await ready();
   await expect(bar).toBeVisible();
   await closeAppBar(page);
@@ -538,6 +419,6 @@ test('the bar returns after 14 days', async ({ browser }) => {
   await reloadAt(BAR_RETURNS_MS + MINUTE_MS);
   await expect(bar).toBeVisible();
   await expectNoA11yViolations(page);
-  await expectNoCspViolations(page, 'the landing page');
+  await expectNoCspViolations(page, 'Explore');
   await page.context().close();
 });

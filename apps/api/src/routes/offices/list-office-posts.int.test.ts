@@ -6,6 +6,7 @@ import {
   insertPost,
   insertPostTag,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { PostRow, UserRow } from '@citizenrun/db';
 import { ERROR_CODES, ErrorEnvelopeSchema, PostViewPageSchema } from '@citizenrun/shared';
@@ -16,6 +17,9 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-OFF-03: TEST-api-OFF posts for GET /v1/offices/:id/posts (CTL-49). Authors are factory users
 // made 30 days before the real time, so establishedAuthor (the database's clock) admits them.

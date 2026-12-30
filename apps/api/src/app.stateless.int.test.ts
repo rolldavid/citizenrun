@@ -78,8 +78,8 @@ describe('a stateless API', () => {
 
   it('both instances serve the same shell', async () => {
     const [a, b] = await twoInstances();
-    const fromA = await a.request.get('/', { client: null, ip: freshIp() });
-    const fromB = await b.request.get('/', { client: null, ip: freshIp() });
+    const fromA = await a.request.get('/explore', { client: null, ip: freshIp() });
+    const fromB = await b.request.get('/explore', { client: null, ip: freshIp() });
     expect(fromA.status).toBe(200);
     expect(fromB.status).toBe(200);
     const bodyA = await fromA.text();

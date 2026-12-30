@@ -14,7 +14,6 @@ import type { OfficeBlockProps } from './office-block';
 import { ROWS } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { candidatePartyOf, presentRunning } from './present-office';
-import { RunnerMenu } from './runner-menu';
 
 const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 // The people who say they are running stand apart from the people who filed.
@@ -32,20 +31,14 @@ const QUIET = {
  * Who is running: the people who filed for the office, then the people who say they are running, both
  * counted in the section's head. Every person who filed gets the same row: the name, and under it how
  * far the filing got and the party in words. A declared runner is a person row told apart by its tag
- * alone, and a link to the account's page; a signed-in viewer finds at its end the menu the
- * declaration is reported from. While the page shows the data it came with, the people who say they
+ * alone, and a link to the account's page. While the page shows the data it came with, the people who say they
  * are running are not known yet: the head carries no count and loading rows stand in their place.
  * Where nobody is on file, one line says that no candidate is listed yet, and not that nobody runs.
  * Everything a person only says of themselves is in one view that search engines are told not to
  * quote (INV-19).
  */
-export function OfficeRunning({
-  data,
-  t,
-  ctx,
-  stale,
-}: OfficeBlockProps & { stale: boolean }): JSX.Element {
-  const { report, signedIn, userContentPending } = data;
+export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+  const { userContentPending } = data;
   const running = presentRunning(
     data.candidates,
     data.declaredRunners,
@@ -54,23 +47,6 @@ export function OfficeRunning({
     candidatePartyOf(data.office, data.depth),
   );
   const { declared } = running;
-  /** The menu of the declared runner at `index`; none for a visitor. */
-  const menuOf = (index: number): JSX.Element | null => {
-    const declaration = data.declaredRunners.entries[index]?.declaration;
-    if (!signedIn || declaration === undefined) {
-      return null;
-    }
-    return (
-      <RunnerMenu
-        handle={declaration.user.handle}
-        stale={stale}
-        onReport={() => {
-          report.onOpen({ type: 'declaration', id: declaration.id });
-        }}
-        t={t}
-      />
-    );
-  };
   return (
     <View>
       <SectionHeader
@@ -127,8 +103,8 @@ export function OfficeRunning({
               {declared.head}
             </Text>
             <View style={DECLARED_ROWS}>
-              {declared.rows.map((row, index) => (
-                <PersonRow key={row.testID} {...row} action={menuOf(index)} />
+              {declared.rows.map((row) => (
+                <PersonRow key={row.testID} {...row} />
               ))}
             </View>
             {declared.showAll === null ? null : (

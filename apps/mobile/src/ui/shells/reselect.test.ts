@@ -61,18 +61,18 @@ describe('reselect', () => {
 
   it('one function subscribed twice is two subscriptions', () => {
     const listener = vi.fn();
-    const first = subscribeReselect('messages', listener);
-    const second = subscribeReselect('messages', listener);
+    const first = subscribeReselect('chats', listener);
+    const second = subscribeReselect('chats', listener);
 
-    emitReselect('messages');
+    emitReselect('chats');
     expect(listener).toHaveBeenCalledTimes(2);
 
     first();
-    emitReselect('messages');
+    emitReselect('chats');
     expect(listener).toHaveBeenCalledTimes(3);
 
     second();
-    emitReselect('messages');
+    emitReselect('chats');
     expect(listener).toHaveBeenCalledTimes(3);
   });
 
@@ -80,21 +80,21 @@ describe('reselect', () => {
     const calls: string[] = [];
     const stops: (() => void)[] = [];
     stops.push(
-      subscribeReselect('post', () => {
+      subscribeReselect('profile', () => {
         calls.push('first');
         // The first listener takes itself and the one after it away.
         for (const stop of stops) stop();
       }),
-      subscribeReselect('post', () => {
+      subscribeReselect('profile', () => {
         calls.push('second');
       }),
     );
 
-    emitReselect('post');
+    emitReselect('profile');
     // The round was set when it began, so the second listener still hears this one.
     expect(calls).toEqual(['first', 'second']);
 
-    emitReselect('post');
+    emitReselect('profile');
     expect(calls).toEqual(['first', 'second']);
   });
 });

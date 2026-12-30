@@ -19,6 +19,7 @@ const CODE = {
 
 export const signInMethods = {
   stage: 'methods',
+  reason: null,
   signingUp: false,
   chosenMethod: null,
   providersBusy: false,
@@ -40,6 +41,27 @@ export const signInMethods = {
   offline: false,
   canLeave: false,
   onBack: noop,
+} satisfies SignInViewModel;
+
+/** A visitor asked for their campaigns by an address. */
+export const signInForCampaigns = {
+  ...signInMethods,
+  reason: 'campaigns',
+  canLeave: true,
+} satisfies SignInViewModel;
+
+/** A visitor opened the address of a discussion, of which nothing is known here. */
+export const signInForDiscussion = {
+  ...signInMethods,
+  reason: 'discussion',
+  canLeave: true,
+} satisfies SignInViewModel;
+
+/** A visitor pressed Discuss on a record page. */
+export const signInForDiscuss = {
+  ...signInMethods,
+  reason: 'discuss',
+  canLeave: true,
 } satisfies SignInViewModel;
 
 export const signInMethodsEmailOnly = {

@@ -4,6 +4,21 @@ export const notifications = {
     shared: 'Shared a card.',
     generic: 'Sent you a message.',
   },
+  // A chat is named only while the person lets notices of messages show what they say.
+  groupInvited: {
+    generic: '{{actor}} invited you to a group chat.',
+  },
+  roomReply: {
+    generic: '{{actor}} replied to you in a chat.',
+    genericGrouped_one: '{{actor}} and {{count, number}} other person replied to you in a chat.',
+    genericGrouped_other: '{{actor}} and {{count, number}} other people replied to you in a chat.',
+    pushMany_one: 'New replies to you in {{count, number}} chat.',
+    pushMany_other: 'New replies to you in {{count, number}} chats.',
+  },
+  groupActive: {
+    single: 'New messages in {{group}}.',
+    generic: 'New messages in a group chat.',
+  },
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
@@ -19,20 +34,37 @@ export const notifications = {
     },
   },
   like: {
+    single: '{{actor}} liked your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person liked your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people liked your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person liked your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people liked your posts.',
   },
   comment: {
+    single: '{{actor}} commented on your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person commented on your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people commented on your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person commented on your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people commented on your posts.',
   },
   reply: {
+    single: '{{actor}} replied to your comment.',
+    grouped_one: '{{actor}} and {{count, number}} other person replied to your comment.',
+    grouped_other: '{{actor}} and {{count, number}} other people replied to your comment.',
     pushMany_one: '{{actor}} and {{count, number}} other person replied to your comments.',
     pushMany_other: '{{actor}} and {{count, number}} other people replied to your comments.',
   },
   repost: {
+    single: '{{actor}} reposted your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person reposted your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people reposted your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person reposted your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people reposted your posts.',
+  },
+  tag: {
+    single: '{{actor}} tagged you in a post.',
+    grouped_one: '{{actor}} and {{count, number}} other person tagged you in posts.',
+    grouped_other: '{{actor}} and {{count, number}} other people tagged you in posts.',
   },
   publicDeclaration: {
     grouped_one:
@@ -49,13 +81,22 @@ export const notifications = {
   newFiling: {
     grouped_one: '{{count}} person filed for {{office}}.',
     grouped_other: '{{count}} people filed for {{office}}.',
-    pushMany_one: '{{count}} new filing in offices you follow.',
-    pushMany_other: '{{count}} new filings in offices you follow.',
+    pushMany_one: '{{count}} new filing in races you follow.',
+    pushMany_other: '{{count}} new filings in races you follow.',
+    pushPeople_one: '{{count}} new filing by candidates you follow.',
+    pushPeople_other: '{{count}} new filings by candidates you follow.',
     generic: "Someone filed for an office you're running for.",
     genericAfterRun: 'Someone filed for one of your offices.',
   },
+  candidacyChanged: {
+    pushRaces_one: '{{count}} update in races you follow.',
+    pushRaces_other: '{{count}} updates in races you follow.',
+    pushPeople_one: '{{count}} update about candidates you follow.',
+    pushPeople_other: '{{count}} updates about candidates you follow.',
+    generic: "A candidate's status changed for an office you're running for.",
+    genericAfterRun: "A candidate's status changed for one of your offices.",
+  },
   newRegistration: {
-    single: '{{person}} registered to run for {{office}}.',
     grouped_one: '{{count}} candidate registered to run for {{office}}.',
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
@@ -66,8 +107,8 @@ export const notifications = {
     grouped_other: 'New votes by {{count}} officials you follow.',
   },
   newMoney: {
-    grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
-    grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
+    grouped_one: 'New campaign money reports for {{count}} person.',
+    grouped_other: 'New campaign money reports for {{count}} people.',
   },
   resultCertified: {
     title: 'Results are in',
@@ -109,6 +150,7 @@ export const notifications = {
     generic: "The government of an office you're running for has an end date. Check your run plan.",
   },
   accountNotice: {
+    postFailed: "Your post couldn't be processed. Try posting it again.",
     suspendedContentPolicy:
       'Your account is suspended for breaking the content policy. To appeal, email {{supportEmail}}.',
     suspendedSpam: 'Your account is suspended for spam. To appeal, email {{supportEmail}}.',
@@ -163,21 +205,15 @@ export const notifications = {
     date: 'The filing deadline is {{date}}.',
     time: 'Filing closes at {{time}}.',
     timeUnknown: 'The closing time is not known yet.',
-    confidenceHigh: 'Confidence: high. Two sources agree.',
-    confidenceMedium: 'Confidence: medium. One source with the exact text.',
-    confidenceLow: 'Confidence: low. A default from the law or an estimate.',
-    source: 'Source: {{url}}',
-    genericBody: 'Open {{appName}} to see the deadline, its source and how sure we are of it.',
-    caution: 'Confirm with your election office.',
+    genericBody: 'Open {{appName}} to see the deadline.',
     cta: 'Open your run plan',
     why: "You get this email because you turned on deadline emails for offices you're running for.",
   },
   emailDeadlineChanged: {
     subject: 'The filing details for {{office}} changed',
     subjectGeneric: "Filing details changed for an office you're running for",
-    intro: 'The official filing details for {{office}} changed since we last checked.',
-    introGeneric:
-      "The official filing details for an office you're running for changed since we last checked.",
+    intro: 'The filing details for {{office}} changed.',
+    introGeneric: "The filing details for an office you're running for changed.",
     changedElectionDate: 'The election date changed.',
     changedOpensOn: 'The date filing opens changed.',
     changedClosesOn: 'The filing deadline changed.',
@@ -189,7 +225,6 @@ export const notifications = {
     changedWhereToFile: 'Where to file changed.',
     changedEligibility: 'The eligibility rules changed.',
     changedFormStatus: 'A filing form changed.',
-    caution: 'Confirm with your election office.',
     cta: 'See what changed',
     why: "You get this email because you're running for this office.",
   },
@@ -197,9 +232,7 @@ export const notifications = {
     subjectEnds: 'The government of {{office}} ends on {{date}}',
     subjectEnded: 'The government of {{office}} ended on {{date}}',
     subjectGeneric: "The government of an office you're running for has an end date",
-    genericBody: 'Open {{appName}} to see the date, its source and your run plan.',
-    source: 'Source: {{url}}',
-    caution: 'Confirm with your election office.',
+    genericBody: 'Open {{appName}} to see the date and your run plan.',
     cta: 'Open your run plan',
     why: "You get this email because you're running for this office.",
   },
@@ -304,6 +337,10 @@ export const notifications = {
         'The labels spend settled this month (UTC) is {{value}}, at or over 80% of the monthly cap of {{threshold}}.',
       bodyAiWorker:
         "The worker's AI spend this month (UTC) is {{value}}, projected at {{projected}} for the month, over the threshold of {{threshold}}.",
+      bodyChatStorage:
+        'The photos, videos and files of chats take {{value}} GB, over the threshold of {{threshold}} GB.',
+      bodyChatAccountStorage:
+        'The photos, videos and files that account {{userId}} sent in chats take {{value}} GB, over the threshold of {{threshold}} GB for one account. Accounts over it: {{accounts}}.',
     },
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
@@ -322,6 +359,11 @@ export const notifications = {
         'In {{minutes}} minutes of today (UTC) the database was too busy to answer a public list of offices, so visitors got its last answer, up to an hour old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is read.last_good.',
       bodyLanding:
         'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
+    },
+    // `place` is the folder of the store the sweep read: chats or incoming.
+    sweepStopped: {
+      subject: '[{{appName}} {{env}}] The weekly clean-up of files stopped itself',
+      body: 'In {{place}}/ the weekly clean-up found {{found}} of {{objects}} files that nothing seems to need. More than {{threshold}} at once is unusual, so it deleted none. Check whether an older backup of the database was restored, or a job stopped deleting its files. If the files may go, an admin can let one run delete up to {{found}}; until then it deletes none here.',
     },
     pipelineJobAlarm: {
       subject: '[{{appName}} {{env}}] Pipeline job alarm: {{workflow}} ({{job}})',

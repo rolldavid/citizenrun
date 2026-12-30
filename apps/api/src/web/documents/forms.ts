@@ -2,7 +2,7 @@
 // `/report-intimate-image` (E-WEB-32, E-WEB-33). Server-rendered HTML that works without an account
 // and without scripts. No field value is ever logged, put in an error or put in a job payload; a
 // link a requester types is parsed as text and never fetched (INV-62).
-import { removalRequests } from '@citizenrun/db';
+import { lockItem, removalRequests } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { addBusinessDays, createI18n, newId, parseSafeUrl } from '@citizenrun/shared';
 import { signToken, verifyToken } from '@citizenrun/shared/crypto';
@@ -17,6 +17,7 @@ import {
   resolveRemovalAvatar,
   resolveRemovalTarget,
 } from '../../services/removals/removal-target.ts';
+import type { RemovalTarget } from '../../services/removals/removal-target.ts';
 import { resolveRecordContext } from '../../services/records/context.ts';
 import { createSupportItemRequest, supportKindsOf } from '../../services/records/support-report.ts';
 import type { SupportContext, SupportKind } from '../../services/records/support-report.ts';
@@ -571,6 +572,11 @@ async function submitSupportItem(
   return { kind: 'received', number: result.duplicateOf };
 }
 
+async function stillThere(tx: Tx, target: RemovalTarget): Promise<boolean> {
+  const { targetType: type, targetId: id } = target;
+  return type === 'post' || type === 'post_media' ? lockItem(tx, { type, id }) : true;
+}
+
 /** A request of one of the four support kinds or an intimate-image request, in the caller's transaction. */
 async function submitRequest(
   tx: Tx,
@@ -587,8 +593,11 @@ async function submitRequest(
     return { kind: 'received', number: earlier };
   }
   // Parsed as text against PUBLIC_URL, never fetched (INV-62).
-  const target =
+  const named =
     targetUrl === null ? null : await resolveRemovalTarget(tx, targetUrl, env.PUBLIC_URL);
+  // A post is locked first, so that no deletion takes it away from under the request; one that went
+  // meanwhile is named by its link alone.
+  const target = named !== null && (await stillThere(tx, named)) ? named : null;
   const id = newId();
   const [row] = await tx
     .insert(removalRequests)

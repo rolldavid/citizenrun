@@ -1,8 +1,9 @@
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
-import { people, uploads, users } from '@citizenrun/db';
+import { areFilesStopped, people, uploads, users } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
+  FILE_MAX_BYTES,
   PHOTO_MAX_BYTES,
   UPLOAD_POLICY_TTL_S,
   VIDEO_MAX_BYTES_PHONE,
@@ -14,8 +15,9 @@ import type { CreateUploadBody, UploadTicket } from '@citizenrun/shared';
 import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { retryAfterSeconds } from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { checkUploadQuota } from './quota.ts';
 
 // The daily avatar limit counts the rows of the last 24 hours (D-240).
@@ -26,6 +28,9 @@ const SECOND_MS = 1000;
 function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number {
   if (kind === 'photo') {
     return PHOTO_MAX_BYTES;
+  }
+  if (kind === 'file') {
+    return FILE_MAX_BYTES;
   }
   return platform === 'web' ? VIDEO_MAX_BYTES_WEB : VIDEO_MAX_BYTES_PHONE;
 }
@@ -76,10 +81,12 @@ export async function createUpload(
 /**
  * The ticket of E-UPL-01 once its purpose checks have passed: an `uploads` row and a presigned POST
  * policy bound to one key, one content type, the byte range 1 to the limit and UPLOAD_POLICY_TTL_S
- * seconds (D-248, CTL-05). In order: the switch `uploads_open`, then for a web video
- * `web_video_open`; a size over the limit for the kind and the platform answers 422
+ * seconds (D-248, CTL-05). In order: a file of a post while the feed is not part of the app, the
+ * switch `uploads_open`, then for a web video `web_video_open`, and for a file or a video of a chat
+ * `room_files_open`; a size over the limit for the kind and the platform answers 422
  * `upload_too_large`; the twenty-first avatar ticket in 24 hours, or an upload past the daily quota
- * of the account's age, answers 429 `daily_limit_reached`. Both counts run with the user's row
+ * of the account's age, answers 429 `daily_limit_reached`, as does every file for the rest of a day in
+ * which some of the account took long to look at. Both counts run with the user's row
  * locked, so tickets asked for at once are counted one after another. `platform` is the request's;
  * a caller without one, the admin web app (D-801), is `web`. Nothing is logged here: never the
  * URL, the fields or the key.
@@ -91,9 +98,19 @@ export async function issueUploadTicket(
   const { userId, body, now } = input;
   const platform = input.platform ?? 'web';
   const media = deps.storage.media;
+  if (body.purpose === 'post') {
+    // The code of a paused upload: it is the one every installed app knows at this step.
+    requireFeedOpen('uploads_paused');
+  }
   await requireSwitch(deps, 'uploads_open', 'uploads_paused');
   if (body.kind === 'video' && platform === 'web') {
     await requireSwitch(deps, 'web_video_open', 'web_video_paused');
+  }
+  if (body.kind === 'file' || (body.purpose === 'chat' && body.kind === 'video')) {
+    await requireSwitch(deps, 'room_files_open', 'uploads_paused');
+  }
+  if (body.kind === 'file' && (await areFilesStopped(deps.db, userId, now))) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
   const maxBytes = maxBytesFor(body.kind, platform);
   if (body.size > maxBytes) {

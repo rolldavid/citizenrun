@@ -217,12 +217,7 @@ const DOCUMENT_ENTRIES: readonly RouteEntry[] = [
 ];
 
 /** The public pages as the server writes them, before the app takes over. */
-const HERO_IDS = [
-  'public-hero-office',
-  'public-hero-candidate',
-  'public-hero-user',
-  'public-hero-post',
-] as const;
+const HERO_IDS = ['public-hero-office', 'public-hero-candidate', 'public-hero-user'] as const;
 
 /** An id that names when a screen was built, not what it shows. */
 const STAGE_NAME = /\bm\d{2}\b|stage|milestone/i;

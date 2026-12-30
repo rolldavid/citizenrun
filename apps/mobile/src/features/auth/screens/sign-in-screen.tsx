@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
+import type { AuthT } from '@/features/auth/components/auth-translation';
 import { AuthScreen, WholeWindow } from '@/features/auth/components/auth-screen';
 import type { AuthAction, AuthScreenProps } from '@/features/auth/components/auth-screen';
 import {
@@ -62,6 +63,31 @@ function Or({ shown }: { shown: boolean }): JSX.Element {
       ) : null}
     </View>
   );
+}
+
+/** The first stage's heading and sentence: what was asked for that needs an account, or a plain welcome. */
+function wordsFor(reason: SignInViewModel['reason'], t: AuthT): { title: string; body: string } {
+  const title = t('auth:methods.title');
+  switch (reason) {
+    case null:
+      return { title, body: t('auth:methods.body') };
+    case 'campaigns':
+      return { title, body: t('auth:methods.reason.campaigns') };
+    case 'chats':
+      return { title, body: t('auth:methods.reason.chats') };
+    case 'activity':
+      return { title, body: t('auth:methods.reason.activity') };
+    case 'profile':
+      return { title, body: t('auth:methods.reason.profile') };
+    case 'settings':
+      return { title, body: t('auth:methods.reason.settings') };
+    case 'discussion':
+      return { title: t('auth:methods.chatTitle'), body: t('auth:methods.reason.discussion') };
+    case 'discuss':
+      return { title: t('auth:methods.chatTitle'), body: t('auth:methods.reason.discuss') };
+    default:
+      return assertNever(reason);
+  }
 }
 
 type MethodsStageProps = StageProps & {
@@ -150,8 +176,7 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
     ...frameOf(vm),
     first: true,
     onBack: vm.canLeave ? vm.onBack : null,
-    title: t('auth:methods.title'),
-    body: t('auth:methods.body'),
+    ...wordsFor(vm.reason, t),
     notice,
     // Where a provider was chosen its button takes the focus; the field takes it by itself.
     controlTakesFocus: lead !== null || chosenMethod !== null || breakpoint !== 'compact',

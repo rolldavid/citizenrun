@@ -11,34 +11,34 @@ import {
 } from './viewer.fixtures';
 
 export const STATES = {
-  iconsHome: {
+  iconsExplore: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   iconsUnread: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 3, activity: 12 },
+    active: 'explore',
+    unread: { chats: 3, activity: 12 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  labeledHome: {
+  labeledExplore: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   labeledUnread: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 3, activity: 12 },
+    active: 'explore',
+    unread: { chats: 3, activity: 12 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -47,7 +47,7 @@ export const STATES = {
   labeledInSettings: {
     variant: 'labeled',
     active: 'profile',
-    unread: { messages: 0, activity: 0 },
+    unread: { chats: 0, activity: 0 },
     viewer: { ...ACCOUNT, inSettings: true },
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -56,7 +56,7 @@ export const STATES = {
   labeledNoActive: {
     variant: 'labeled',
     active: null,
-    unread: { messages: 0, activity: 0 },
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -64,8 +64,8 @@ export const STATES = {
   // Signed in, while the person's own record still loads.
   labeledLoading: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT_LOADING,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -73,8 +73,8 @@ export const STATES = {
   // A name and a handle too long for one line of the foot.
   labeledLongName: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT_LONG_NAME,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -83,23 +83,15 @@ export const STATES = {
   labeledVisitor: {
     variant: 'labeled',
     active: 'explore',
-    unread: { messages: 0, activity: 0 },
+    unread: { chats: 0, activity: 0 },
     viewer: VISITOR,
-    onNavigate: () => undefined,
-    onReselect: () => undefined,
-  },
-  labeledVisitorMethod: {
-    variant: 'labeled',
-    active: null,
-    unread: { messages: 0, activity: 0 },
-    viewer: { ...VISITOR, onMethodPage: true },
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   iconsVisitor: {
     variant: 'icons',
     active: 'explore',
-    unread: { messages: 0, activity: 0 },
+    unread: { chats: 0, activity: 0 },
     viewer: VISITOR,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -108,16 +100,16 @@ export const STATES = {
   labeledUnknown: {
     variant: 'labeled',
     active: null,
-    unread: { messages: 0, activity: 0 },
+    unread: { chats: 0, activity: 0 },
     viewer: UNKNOWN_VIEWER,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  // Unread activity and no unread message: one badge.
+  // Unread activity and no unread chat: one badge.
   iconsActivityOnly: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 0, activity: 7 },
+    active: 'explore',
+    unread: { chats: 0, activity: 7 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -125,8 +117,8 @@ export const STATES = {
   // Above the largest count a badge writes out.
   labeledActivityOverflow: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 250 },
+    active: 'explore',
+    unread: { chats: 0, activity: 250 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -134,24 +126,24 @@ export const STATES = {
   labeledActivityActive: {
     variant: 'labeled',
     active: 'activity',
-    unread: { messages: 0, activity: 2 },
+    unread: { chats: 0, activity: 2 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  // More unread messages than a badge writes out, on the icon's corner and at the row's end.
-  iconsMessagesOverflow: {
+  // More unread chats than a badge writes out, on the icon's corner and at the row's end.
+  iconsChatsOverflow: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 100, activity: 0 },
+    active: 'explore',
+    unread: { chats: 100, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  labeledMessagesOverflow: {
+  labeledChatsOverflow: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 100, activity: 0 },
+    active: 'explore',
+    unread: { chats: 100, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
@@ -159,48 +151,48 @@ export const STATES = {
   // The items under a pointer, under a press and with the keyboard's focus, in each form.
   labeledHovered: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   labeledPressed: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   labeledFocused: {
     variant: 'labeled',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   iconsHovered: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   iconsPressed: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
   iconsFocused: {
     variant: 'icons',
-    active: 'home',
-    unread: { messages: 0, activity: 0 },
+    active: 'explore',
+    unread: { chats: 0, activity: 0 },
     viewer: ACCOUNT,
     onNavigate: () => undefined,
     onReselect: () => undefined,

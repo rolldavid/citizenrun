@@ -11,6 +11,7 @@ import {
   insertPostTag,
   insertSuppression,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { takeDown } from '@citizenrun/db/undo';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
@@ -23,6 +24,9 @@ import { buildOgInput } from '../../web/og.ts';
 import { resolvePublicMediaKey } from '../../web/media-redirect.ts';
 import { filedCounts } from '../feed/read-page-facts.ts';
 import { listRaceCandidates } from '../offices/list-candidates.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // D-1124: a person under a whole-row takedown has no page, and no list, count, card or image names
 // them, also while the row is still live.

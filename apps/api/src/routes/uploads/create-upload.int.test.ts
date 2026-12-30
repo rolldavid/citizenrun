@@ -7,9 +7,11 @@ import {
   insertRateCounter,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   makeUpload,
   registerScanValue,
   uploadWithPolicy,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, UploadTicketSchema } from '@citizenrun/shared';
 import type { ErrorCode, UploadTicket } from '@citizenrun/shared';
@@ -418,6 +420,8 @@ describe('POST /v1/uploads', () => {
 });
 
 describe('POST /v1/uploads for posts', () => {
+  withFeedOpen();
+
   const POST_PHOTO = { kind: 'photo', purpose: 'post', contentType: 'image/jpeg', size: 500_000 };
   const POST_VIDEO = { kind: 'video', purpose: 'post', contentType: 'video/mp4', size: 5_000_000 };
   const PHONE_VIDEO_LIMIT = 62_914_560;
@@ -742,7 +746,7 @@ describe('POST /v1/uploads for messages', () => {
     expect(await uploadsOf(user.id)).toEqual([]);
   });
 
-  it('message photos count toward the daily photo quota', async () => {
+  itWithFeedOpen('message photos count toward the daily photo quota', async () => {
     const { user, auth } = await aged(3);
     // 49 post photos and 1 message photo today.
     const values = Array.from({ length: 50 }, (_, index) => {

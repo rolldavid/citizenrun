@@ -1177,9 +1177,17 @@ describe('events and jobs', () => {
     expect((await queuedJobs(testApp.deps.db, 'notify.push')).map((job) => job.data)).toEqual([
       { kind: 'message', messageId: s08.message.id, recipientId: active.id, sessionIds: null },
     ]);
-    expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
+    // The receiver is told once that the conversation is there; ids only.
+    const started = [
+      { event: 'chat_started', conversationId: s08.conversation.id, userId: active.id },
+    ];
+    const events = async () =>
+      (await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data);
+    expect(await events()).toEqual(started);
 
+    // A request that waits is told to nobody.
     await expectStarted(await start(a.auth, (await member()).id, text()), 201);
+    expect(await events()).toEqual(started);
     expect(await queuedJobs(testApp.deps.db, 'notify.push')).toHaveLength(1);
     expect(await queuedJobs(testApp.deps.db, 'media.process.image')).toEqual([]);
 
@@ -1194,8 +1202,12 @@ describe('events and jobs', () => {
       (await queuedJobs(testApp.deps.db, 'media.process.image')).map((job) => job.data),
     ).toEqual([{ target: 'message', messageId: photo.message.id }]);
     expect(await queuedJobs(testApp.deps.db, 'notify.push')).toHaveLength(1);
-    expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
+    expect((await events())[1]).toMatchObject({ conversationId: photo.conversation.id });
     expect(await queuedJobs(testApp.deps.db, 'moderate.text')).toEqual([]);
+
+    // Once for each conversation: the next message in it tells nothing.
+    await expectStarted(await start(a.auth, active.id, text()), 200);
+    expect(await events()).toHaveLength(2);
   });
 
   it('dms_open off refuses every start', async () => {

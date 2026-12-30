@@ -20,9 +20,10 @@ import {
   presentPersonHeader,
   presentPersonPositions,
   presentPersonSupport,
+  presentPersonTop,
   presentSeat,
 } from './present-person';
-import type { PersonHeaderParts, PositionsBind, PresentCtx } from './present-person';
+import type { PersonHeaderParts, PersonTop, PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
 
 // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
@@ -81,32 +82,32 @@ function withSeats(data: PersonReadyData, seats: PersonReadyData['seats']): Pers
   return { ...withPerson(data, { seats: seats.map((each) => each.seat) }), seats };
 }
 
-/** The header of a person, on the fixtures' day. */
-function headerOf(data: PersonReadyData, now: Date = CTX.now): PersonHeaderParts {
-  return presentPersonHeader(data, t, { ...CTX, now });
+/** What a person's page says beside their offices. */
+function headerOf(data: PersonReadyData): PersonHeaderParts {
+  return presentPersonHeader(data, t);
 }
 
-/** The lines under the name as a reader hears them, each office's link as its words. */
-function linesOf(data: PersonReadyData, now: Date = CTX.now): [string, string | null][] {
-  return headerOf(data, now).lines.map((line) => [
-    t(line.i18nKey, line.values).replace(/<\/?office>/gu, ''),
-    line.under,
-  ]);
+/** The top of a person's page, on the fixtures' day. */
+function topOf(data: PersonReadyData, now: Date = CTX.now): PersonTop {
+  return presentPersonTop(data, t, { ...CTX, now });
 }
 
-/** The first of them. */
-function lineOf(data: PersonReadyData, now: Date = CTX.now): string | null {
-  return linesOf(data, now)[0]?.[0] ?? null;
+/** The rows of the top as they read: the title, the place, the day where there is one. */
+function rowsOf(data: PersonReadyData, now: Date = CTX.now): (string | null)[][] {
+  return topOf(data, now).lines.map(({ title, place, note }) =>
+    note === null ? [title, place] : [title, place, note],
+  );
 }
 
-/** What stands under the first of them. */
+/** What the page says of the time in the office, the last line under the name. */
 function underOf(data: PersonReadyData, now: Date = CTX.now): string | null {
-  return linesOf(data, now)[0]?.[1] ?? null;
+  return topOf(data, now).facts.at(-1) ?? null;
 }
 
-/** The party the first of them names; empty where it names none. */
-function partyOf(data: PersonReadyData): string | undefined {
-  return headerOf(data).lines[0]?.values.party;
+/** The date in its card, as it reads; null where there is none. */
+function dateOf(data: PersonReadyData, now: Date = CTX.now): (string | null)[] | null {
+  const { date } = topOf(data, now);
+  return date === null ? null : [date.label, date.value, date.line];
 }
 
 /** A party label that names no party. */
@@ -123,38 +124,38 @@ function seat(over: Partial<PersonDetail['seats'][number]>): PersonReadyData['se
 }
 
 describe('presentPersonHeader', () => {
-  it('a line names the office, its place and the party as a word, with what is next under it', () => {
-    // Who runs for an office is said to run for it, and it is a link to the office.
+  it('an office is a row with its place, and the party and the term stand under the name', () => {
     const running = withSeats(CLAIMED, []);
-    expect(linesOf(running)).toEqual([
-      [
-        expect.stringMatching(/^Running for Mayor\u00a0· Fixture Alder City/u) as string,
-        'Qualified · Election on Tue, Nov 2, 2027',
-      ],
+    expect(rowsOf(running)).toEqual([
+      ['Running for Mayor', expect.stringMatching(/^Fixture Alder City/u) as string],
     ]);
-    expect(headerOf(running).lines[0]?.officeHref).toBe(`/office/${newestOf(CLAIMED).office.slug}`);
-    // Who holds one is not.
+    expect(topOf(running).lines[0]?.officeHref).toBe(`/office/${newestOf(CLAIMED).office.slug}`);
+    expect(dateOf(running)).toEqual(['Election', 'Tue, Nov 2, 2027', 'Qualified']);
     const known = dataOf(fixtures.personPartyKnown);
-    expect(lineOf(known)).toBe('County Treasurer\u00a0· Fixture Wren County\u00a0· Democratic');
-    expect(underOf(known, IN_TERM.now)).toMatch(/^In office since 2019/u);
-    // With no seat and no race there is no line.
-    expect(headerOf(dataOf(fixtures.personNoCurrentSeat)).lines).toEqual([]);
+    expect(rowsOf(known, IN_TERM.now)).toEqual([['County Treasurer', 'Fixture Wren County']]);
+    expect(topOf(known, IN_TERM.now).facts).toEqual(['Democratic', 'In office since 2019']);
+    // With no seat and no race there is nothing to say at the top but the name.
+    expect(topOf(dataOf(fixtures.personNoCurrentSeat))).toEqual({
+      facts: [],
+      lines: [],
+      date: null,
+    });
   });
 
-  it('the office held stands first, and the race on a line of its own', () => {
+  it('the office held stands first, and the race in a row of its own', () => {
     const [held] = OFFICEHOLDER.seats;
     if (held === undefined) throw new Error('the fixture has a seat');
     const holder = withSeats(CLAIMED, [{ ...held, seat: { ...held.seat, current: true } }]);
-    expect(headerOf(holder).lines.map((each) => [each.id, each.values.office])).toEqual([
+    expect(topOf(holder).lines.map((each) => [each.id, each.title])).toEqual([
       ['office', 'County Treasurer'],
-      ['race', 'Mayor'],
+      ['race', 'Running for Mayor'],
     ]);
-    // The party is said once, and the day to come belongs to the race.
-    expect(headerOf(holder).lines[1]?.values.party).toBe('');
-    expect(underOf(holder)).toBe('In office since 2019');
+    // The day to come belongs to the race.
+    expect(dateOf(holder)).toEqual(['Election', 'Tue, Nov 2, 2027', 'Qualified']);
+    expect(topOf(holder).facts.at(-1)).toBe('In office since 2019');
     // The race over, the office alone is left.
     const after = new Date('2028-01-10T12:00:00.000Z');
-    expect(headerOf(holder, after).lines.map((each) => each.id)).toEqual(['office']);
+    expect(topOf(holder, after).lines.map((each) => each.id)).toEqual(['office']);
   });
 
   it('a holder who runs for the same office runs to stay, and the office is named once', () => {
@@ -165,9 +166,11 @@ describe('presentPersonHeader', () => {
       withPerson(CLAIMED, { candidacies: [{ ...race, office: held.seat.office }] }),
       [{ ...held, seat: { ...held.seat, current: true } }],
     );
-    expect(linesOf(again)[1]).toEqual([
-      'Running to stay in office',
-      'Qualified · Election on Tue, Nov 2, 2027',
+    expect(rowsOf(again)).toHaveLength(1);
+    expect(dateOf(again)).toEqual([
+      'Election',
+      'Tue, Nov 2, 2027',
+      expect.stringMatching(/^Running to stay in office.*Qualified$/u) as string,
     ]);
   });
 
@@ -180,20 +183,24 @@ describe('presentPersonHeader', () => {
         partyLabel: { ...each.partyLabel, key: 'zz_harvest_party' },
       })),
     });
-    expect(partyOf(other)).toBe('Zz harvest party');
+    expect(topOf(other).facts[0]).toBe('Zz harvest party');
     // An independent is a party word like any other, and so is a fusion of two.
-    expect(partyOf(dataOf(fixtures.personPresident))).toBe('Independent');
-    expect(partyOf(dataOf(fixtures.personFusion))).toBe('Democratic, Working families');
+    expect(topOf(dataOf(fixtures.personPresident)).facts[0]).toBe('Independent');
+    expect(topOf(dataOf(fixtures.personFusion)).facts[0]).toBe('Democratic, Working families');
   });
 
   it('a seat on a nonpartisan ballot names no party, whatever party the person has', () => {
     const judge = dataOf(fixtures.personNonpartisanJudge);
-    expect(partyOf(judge)).toBe('');
-    expect(partyOf(reread(judge, { party: 'democratic' }, ballot(false)))).toBe('');
+    for (const each of [judge, reread(judge, { party: 'democratic' }, ballot(false))]) {
+      expect(topOf(each).facts).toHaveLength(1);
+      expect(topOf(each).facts[0]).not.toMatch(/democrat|partisan/iu);
+    }
   });
 
   it('a party the sources differ on, or that nobody knows, is not said', () => {
-    expect(partyOf(dataOf(fixtures.personPartyConflict))).toBe('');
+    expect(topOf(dataOf(fixtures.personPartyConflict)).facts.join(' ')).not.toMatch(
+      /democrat|republican/iu,
+    );
     const known = dataOf(fixtures.personPartyKnown);
     const unknown = reread(
       known,
@@ -208,15 +215,14 @@ describe('presentPersonHeader', () => {
       },
       ballot(true),
     );
-    expect(lineOf(unknown)).toBe('County Treasurer\u00a0· Fixture Wren County');
-    expect(headerOf(unknown).lines[0]?.i18nKey).toBe('profile:person.officeLinePlain');
+    expect(topOf(unknown, IN_TERM.now).facts).toEqual(['In office since 2019']);
+    expect(rowsOf(unknown)).toEqual([['County Treasurer', 'Fixture Wren County']]);
   });
 
   it('the newest candidacy is the one said, not the one lost before', () => {
     expect(CLAIMED.person.candidacies.map((each) => each.status)).toEqual(['qualified', 'lost']);
-    expect(underOf(withSeats(CLAIMED, []))).toMatch(/^Qualified · /u);
-    expect(underOf(withSeats(UNCLAIMED, []))).toMatch(/^Filed · /u);
-    expect(underOf(OFFICEHOLDER)).toMatch(/^In office since 2019/u);
+    expect(dateOf(withSeats(CLAIMED, []))?.[2]).toBe('Qualified');
+    expect(dateOf(withSeats(UNCLAIMED, []))?.[2]).toBe('Filed');
   });
 
   it('a status newer than this build is no word, and the day stands alone', () => {
@@ -226,7 +232,7 @@ describe('presentPersonHeader', () => {
         status: 'runoff' as CandidacyStatus,
       })),
     });
-    expect(underOf(newer)).toBe('Election on Tue, Nov 2, 2027');
+    expect(dateOf(newer)).toEqual(['Election', 'Tue, Nov 2, 2027', null]);
   });
 
   it('nobody runs in a race that is over, was left or was never filed for', () => {
@@ -243,20 +249,23 @@ describe('presentPersonHeader', () => {
       const over = withPerson(noSeat, {
         candidacies: noSeat.person.candidacies.map((each) => ({ ...each, status })),
       });
-      expect(underOf(over), status).toBe(`${label} · Election on Tue, Nov 2, 2027`);
-      expect(lineOf(over), status).toMatch(/^County Treasurer\u00a0· Fixture Wren County/u);
+      expect(dateOf(over), status).toEqual(['Election', 'Tue, Nov 2, 2027', label]);
+      expect(rowsOf(over)[0]?.[0], status).toBe('County Treasurer');
     }
     // On the day of the election the person still runs, in every place that votes; after it, not,
     // even while the list still says "filed".
-    expect(lineOf(noSeat, new Date('2027-11-03T09:00:00.000Z'))).toMatch(/^Running for /u);
+    const title = (data: PersonReadyData, now: Date) => rowsOf(data, now)[0]?.[0];
+    expect(title(noSeat, new Date('2027-11-03T09:00:00.000Z'))).toBe(
+      'Running for County Treasurer',
+    );
     const after = new Date('2027-11-03T13:00:00.000Z');
-    expect(lineOf(noSeat, after)).toMatch(/^Ran for County Treasurer\u00a0· /u);
+    expect(title(noSeat, after)).toBe('Ran for County Treasurer');
     // A committee alone, or a race that was left, is not one they ran.
     for (const status of ['committee_registered', 'withdrawn'] as const) {
       const left = withPerson(noSeat, {
         candidacies: noSeat.person.candidacies.map((each) => ({ ...each, status })),
       });
-      expect(lineOf(left, after), status).toMatch(/^County Treasurer\u00a0· /u);
+      expect(title(left, after), status).toBe('County Treasurer');
     }
   });
 
@@ -265,51 +274,45 @@ describe('presentPersonHeader', () => {
     const race = newestOf(CLAIMED);
     if (held === undefined) throw new Error('the fixture holds a seat');
     const day = '2027-11-02';
-    const at = (over: Partial<typeof race>, seat: Partial<typeof held.seat> = {}, now = AFTER) =>
-      headerOf(
-        withSeats(
-          withPerson(CLAIMED, {
-            candidacies: [{ ...race, status: 'won', electionDate: day, ...over }],
-          }),
-          [{ ...held, seat: { ...held.seat, current: true, termEnd: null, ...seat } }],
-        ),
-        now,
-      ).lines.map((each) => [each.id, each.i18nKey, each.under]);
     const AFTER = new Date('2027-11-20T17:00:00.000Z');
-    const won = 'Won · Election on Tue, Nov 2, 2027';
-    expect(at({})[1]).toEqual(['race', 'profile:person.electedLine', won]);
-    // The office they hold already: chosen again.
+    const at = (over: Partial<typeof race>, seat: Partial<typeof held.seat> = {}, now = AFTER) => {
+      const data = withSeats(
+        withPerson(CLAIMED, {
+          candidacies: [{ ...race, status: 'won', electionDate: day, ...over }],
+        }),
+        [{ ...held, seat: { ...held.seat, current: true, termEnd: null, ...seat } }],
+      );
+      return { rows: rowsOf(data, now).slice(1), date: dateOf(data, now) };
+    };
+    const elected = [
+      'Elected to Mayor',
+      expect.stringMatching(/^Fixture Alder City/u) as string,
+      'Elected Nov 2, 2027',
+    ];
+    expect(at({}).rows).toEqual([elected]);
+    // The office they hold already is named once, and the day they were chosen is the date.
     const same = { office: held.seat.office };
-    expect(at(same)[1]).toEqual(['race', 'profile:person.electedAgain', won]);
-    // Not known since when they sit there: the newcomer can be listed already.
-    for (const since of [null, '2027']) {
-      expect(at(same, { since })[1], String(since)).toEqual([
-        'race',
-        'profile:person.electedLine',
-        won,
-      ]);
-    }
+    expect(at(same)).toEqual({ rows: [], date: ['Election', 'Tue, Nov 2, 2027', 'Won'] });
     // The term has begun: they hold the seat since after the vote, or the old term ran out.
-    expect(at(same, { since: '2027-11-15' })).toHaveLength(1);
-    expect(at(same, { termEnd: '2027-11-10' })).toHaveLength(1);
+    expect(at(same, { since: '2027-11-15' }).date).toBeNull();
+    expect(at(same, { termEnd: '2027-11-10' }).date).toBeNull();
     // Nothing known of it: not longer than a hundred days.
-    expect(at({}, {}, new Date('2028-02-20T17:00:00.000Z'))).toHaveLength(1);
-    // A primary gives nobody an office, and one who lost has no second line.
-    expect(at({ electionKind: 'primary' })).toHaveLength(1);
-    expect(at({ status: 'lost' })).toHaveLength(1);
+    expect(at({}, {}, new Date('2028-02-20T17:00:00.000Z')).rows).toEqual([]);
+    // A primary gives nobody an office, and one who lost has no second row.
+    expect(at({ electionKind: 'primary' }).rows).toEqual([]);
+    expect(at({ status: 'lost' }).rows).toEqual([]);
   });
 
-  it('the next election of a seat stands beside the term, and a day the sources differ on does not', () => {
+  it('the next election of a seat has the last one under it, and a day the sources differ on is not said', () => {
     const data = dataOf(fixtures.personTermEnds);
     const said = { ...data, person: { ...data.person, candidacies: [] } };
     const withNext = (value: string | null, over = {}): PersonReadyData => ({
       ...said,
       depth: { ...said.depth, nextElection: { ...said.depth.nextElection, value, ...over } },
     });
-    expect(underOf(withNext('2027-04-06'), IN_TERM.now)).toBe(
-      'In office since 2019 · Next election Tue, Apr 6, 2027',
-    );
-    expect(underOf(withNext(null), IN_TERM.now)).toBe('In office since 2019');
+    const next = ['Next election', 'Tue, Apr 6, 2027', null];
+    expect(dateOf(withNext('2027-04-06'), IN_TERM.now)).toEqual(next);
+    expect(dateOf(withNext(null), IN_TERM.now)).toBeNull();
     const proof = {
       meta: null,
       derivedFrom: null,
@@ -318,16 +321,44 @@ describe('presentPersonHeader', () => {
       asOf: null,
       stale: false,
     } as unknown as PersonReadyData['depth']['nextElection']['proof'];
-    expect(underOf(withNext('2027-04-06', { proof }), IN_TERM.now)).toBe('In office since 2019');
+    expect(dateOf(withNext('2027-04-06', { proof }), IN_TERM.now)).toBeNull();
     // One that is over is not next.
-    expect(underOf(withNext('2026-11-03'), IN_TERM.now)).toBe('In office since 2019');
+    expect(dateOf(withNext('2026-11-03'), IN_TERM.now)).toBeNull();
+
+    // How the last one went: chosen again where they sat there before it, chosen where that is not known.
+    const seat = data.seats.find((each) => each.seat.current);
+    if (seat === undefined) throw new Error('the fixture holds a seat');
+    const won = (since: string | null, over = {}): PersonReadyData => {
+      const race = {
+        ...newestOf(CLAIMED),
+        office: seat.seat.office,
+        status: 'won' as const,
+        electionDate: '2026-11-03',
+        electionKind: 'general' as const,
+        ...over,
+      };
+      const at = withNext('2027-04-06');
+      return {
+        ...at,
+        person: {
+          ...at.person,
+          candidacies: [race],
+          seats: at.person.seats.map((each) => ({ ...each, since })),
+        },
+        seats: at.seats.map((each) => ({ ...each, seat: { ...each.seat, since } })),
+      };
+    };
+    expect(dateOf(won('2019'), IN_TERM.now)?.[2]).toBe('Re-elected Nov 3, 2026');
+    expect(dateOf(won(null), IN_TERM.now)?.[2]).toBe('Elected Nov 3, 2026');
+    expect(dateOf(won('2019', { status: 'lost' }), IN_TERM.now)?.[2]).toBeNull();
+    expect(dateOf(won('2019', { electionKind: 'primary' }), IN_TERM.now)?.[2]).toBeNull();
   });
 
   it('a person with no seat and no race has no party', () => {
     const former = dataOf(fixtures.personNoCurrentSeat);
     expect(former.person.party).toBe('democratic');
     expect(former.person.candidacies).toEqual([]);
-    expect(headerOf(former).lines).toEqual([]);
+    expect(topOf(former).facts).toEqual([]);
   });
 
   it('puts the website in the header link first', () => {
@@ -335,7 +366,6 @@ describe('presentPersonHeader', () => {
     expect(CLAIMED.claimedProfile?.link).toBe('https://example.test/dana');
     const header = headerOf(CLAIMED);
     expect(header.link).toEqual({ href: 'https://example.test/okafor', domain: 'example.test' });
-    expect(header.linkTestID).toBe('person.website');
   });
 
   it("uses the owner's link when there is no website", () => {

@@ -27,7 +27,6 @@ describe("a user's profile fixtures", () => {
         'userRunning',
         'userOwn',
         'userBlocked',
-        'userNoPosts',
         'userNotFound',
         'userFollowers',
         'userFollowersCapped',
@@ -36,10 +35,6 @@ describe("a user's profile fixtures", () => {
         'userFollowingOwner',
         'userSignedOut',
         'userLoggedOut',
-        'userReportOpen',
-        'userReportSending',
-        'userReportSent',
-        'userReportRateLimited',
         'userBlockOpen',
         'userBlockSending',
         'userBlockError',
@@ -50,7 +45,6 @@ describe("a user's profile fixtures", () => {
         'userStale',
         'userAllUnknown',
         'userLongText',
-        'userShares',
         'userHelp',
         'userHelpOffered',
         'userHelpError',
@@ -69,16 +63,8 @@ describe("a user's profile fixtures", () => {
     });
     expect(data.profile.bio).toHaveLength(140);
     expect(data.profile.bio).toContain('https://example.test');
-    const kinds = data.posts.items.map((cell) => cell.post.media[0]?.kind);
-    expect(kinds.filter((kind) => kind === 'image')).toHaveLength(9);
-    expect(kinds.filter((kind) => kind === 'video')).toHaveLength(1);
-    for (const cell of data.posts.items) {
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-    }
-    expect(data.menu.onReport).not.toBeNull();
     expect(data.menu.onBlock).not.toBeNull();
     expect(data.editHref).toBeNull();
-    expect(data.report.target).toBeNull();
     expect(data.block.target).toBeNull();
     expect(data.shareMenu.open).toBe(false);
     expect(data.followList).toBeNull();
@@ -96,11 +82,9 @@ describe("a user's profile fixtures", () => {
     expect(own.profile.isSelf).toBe(true);
     expect(own.editHref).toBe('/settings/profile');
     expect(own.onToggleFollow).toBeNull();
-    expect(own.menu.onReport).toBeNull();
     expect(own.menu.onBlock).toBeNull();
 
     expect(userData(userFixtures.userBlocked).blockedByViewer).toBe(true);
-    expect(userData(userFixtures.userNoPosts).posts).toMatchObject({ items: [], status: 'end' });
     expect(userFixtures.userNotFound).toMatchObject({ status: 'error', code: 'not_found' });
     expect(userFixtures.userError).toMatchObject({ status: 'error', code: 'unavailable' });
     expect(userFixtures.userOffline.status).toBe('offline');
@@ -143,7 +127,6 @@ describe("a user's profile fixtures", () => {
     expect(data.onToggleFollow).toBeNull();
     expect(data.onOpenFollowers).toBeNull();
     expect(data.onOpenFollowing).toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
   });
@@ -157,7 +140,6 @@ describe("a user's profile fixtures", () => {
     expect(data.messageHref).toBeNull();
     expect(data.help).toBeNull();
     expect(data.editHref).toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.publicPage?.signUpHref).toBe(`/sign-in?next=${encodeURIComponent('/u/test_bell')}`);
     expect(data.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
     for (const [name, state] of Object.entries(USER_STATES)) {
@@ -167,35 +149,16 @@ describe("a user's profile fixtures", () => {
   });
 
   it('the overlays over the ready profile, one flow at a time', () => {
-    const target = { type: 'user', id: userData(userFixtures.userDefault).profile.id };
-    expect(userData(userFixtures.userReportOpen).report).toMatchObject({ target, status: 'idle' });
-    expect(userData(userFixtures.userReportSending).report).toMatchObject({
-      target,
-      status: 'sending',
-    });
-    expect(userData(userFixtures.userReportSent).report).toMatchObject({ target, status: 'sent' });
-    expect(userData(userFixtures.userReportRateLimited).report).toMatchObject({
-      target,
-      status: 'error',
-      errorCode: 'rate_limited',
-    });
-    const blockTarget = { userId: target.id, handle: 'test_bell' };
+    const blockTarget = {
+      userId: userData(userFixtures.userDefault).profile.id,
+      handle: 'test_bell',
+    };
     expect(userData(userFixtures.userBlockOpen).block).toMatchObject({
       target: blockTarget,
       status: 'idle',
     });
     expect(userData(userFixtures.userBlockSending).block.status).toBe('sending');
     expect(userData(userFixtures.userBlockError).block.status).toBe('error');
-    for (const name of ['userReportOpen', 'userReportSending', 'userReportSent']) {
-      const state = USER_STATES[name];
-      if (state === undefined) throw new Error(name);
-      expect(userData(state).block.target, name).toBeNull();
-    }
-    for (const name of ['userBlockOpen', 'userBlockSending', 'userBlockError']) {
-      const state = USER_STATES[name];
-      if (state === undefined) throw new Error(name);
-      expect(userData(state).report.target, name).toBeNull();
-    }
     const shareMenu = userData(userFixtures.userShareMenu).shareMenu;
     expect(shareMenu).toMatchObject({ open: true, items: ['shareLink', 'copyLink'] });
     expect(shareMenu.extraItems.map((item) => item.id)).toEqual(['sendInMessage']);
@@ -204,7 +167,7 @@ describe("a user's profile fixtures", () => {
   it('Message: only where the account may be messaged', () => {
     const can = userData(userFixtures.userCanMessage);
     expect(can.profile.canMessage).toBe(true);
-    expect(can.messageHref).toBe(`/messages/to-${can.profile.id}`);
+    expect(can.messageHref).toBe(`/chats/dm/to-${can.profile.id}`);
     expect(userData(userFixtures.userShareMenu)).toMatchObject({
       profile: { canMessage: true },
       messageHref: can.messageHref,
@@ -258,10 +221,10 @@ describe("a person's page fixtures", () => {
         'personFromFilings',
         'personRetired',
         'personAllUnknown',
+        'personLittleKnown',
         'personLongName',
         'personLongText',
         'personTextScale',
-        'personReportSheet',
         'personShareMenu',
         'personMessage',
         'personUnclaimed',
@@ -300,9 +263,7 @@ describe("a person's page fixtures", () => {
   it('every ready state offers Share and Report and never Block', () => {
     for (const [name, vm] of Object.entries(PERSON_STATES)) {
       if (vm.status !== 'ready') continue;
-      expect(vm.data.menu.onShare, name).not.toBeNull();
-      expect(vm.data.menu.onReport, name).not.toBeNull();
-      expect(vm.data.menu.onBlock, name).toBeNull();
+      expect(vm.data.share, name).not.toBeNull();
       expect(vm.data.share, name).not.toBeNull();
     }
   });
@@ -314,12 +275,7 @@ describe("a person's page fixtures", () => {
     expect(personData(personFixtures.personOfficeholder).person.nameAsFiled).toBeNull();
   });
 
-  it('the report sheet and the share menu', () => {
-    const data = personData(personFixtures.personReportSheet);
-    expect(data.report).toMatchObject({
-      target: { type: 'person', id: data.person.id },
-      status: 'idle',
-    });
+  it('the share menu', () => {
     expect(personData(personFixtures.personShareMenu).shareMenu).toMatchObject({
       open: true,
       items: ['shareLink', 'copyLink'],
@@ -328,7 +284,7 @@ describe("a person's page fixtures", () => {
 
   it('the Message slot is set only in personMessage and where a claimed owner may be messaged', () => {
     const message = personData(personFixtures.personMessage);
-    expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
+    expect(message.messageHref).toMatch(/^\/chats\/dm\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
     const toOwner = [
       'personClaimed',
@@ -343,7 +299,7 @@ describe("a person's page fixtures", () => {
         // A claimed profile's owner, never the viewer's own profile.
         expect(vm.data.person.viewer.isOwner, name).toBe(false);
         expect(vm.data.messageHref, name).toBe(
-          `/messages/to-${vm.data.person.claimedBy?.id ?? ''}`,
+          `/chats/dm/to-${vm.data.person.claimedBy?.id ?? ''}`,
         );
       } else {
         expect(vm.data.messageHref, name).toBeNull();

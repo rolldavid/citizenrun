@@ -18,7 +18,6 @@ function readyWith(
       me: fixtureMe(me),
       saving: null,
       errorCode: null,
-      onSetTagPolicy: noop,
       onSetPersonalize: noop,
       onSetDmPolicy: noop,
       onSetAcceptsHelp: noop,
@@ -32,23 +31,13 @@ function readyWith(
 
 export const privacyM1 = readyWith() satisfies SettingsPrivacyViewModel;
 
-// "Who can tag me" set to the people the viewer follows
-export const privacyTags = readyWith({
-  me: { tagPolicy: 'following' },
-}) satisfies SettingsPrivacyViewModel;
-
-export const privacyTagsSaving = readyWith({
-  me: { tagPolicy: 'following' },
-  saving: 'tagPolicy',
-}) satisfies SettingsPrivacyViewModel;
-
 // A refused change: the radio keeps Me's value and the screen shows the error toast
 export const privacySaveFailed = readyWith({
-  me: { tagPolicy: 'following' },
+  me: { dmPolicy: 'following' },
   errorCode: 'unavailable',
 }) satisfies SettingsPrivacyViewModel;
 
-// Personalization off: the feed uses only the viewer's issues and location (INV-20)
+// Personalization off (INV-20)
 export const privacyPersonalizeOff = readyWith({
   me: { personalize: false },
 }) satisfies SettingsPrivacyViewModel;

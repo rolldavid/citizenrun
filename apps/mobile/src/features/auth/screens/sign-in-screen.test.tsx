@@ -163,7 +163,7 @@ describe('SignInScreenView', () => {
       [1440, 900],
       [1920, 1080],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(26);
+      expect(Object.keys(FIXTURES)).toHaveLength(29);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
@@ -188,9 +188,31 @@ describe('SignInScreenView', () => {
       .filter((id) => offered.includes(id));
   }
 
+  it('says why a private place, or a chat, needs an account', () => {
+    draw(fixtures.signInForCampaigns);
+    expect(
+      screen.getByText(
+        'Sign in to see your campaigns. Only you can see the offices and people you follow.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('New here or coming back, start here.')).toBeNull();
+    expect(screen.getByTestId('auth.back')).toBeTruthy();
+    cleanup();
+    draw(fixtures.signInForDiscussion);
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in to chat' })).toBeTruthy();
+    expect(screen.getByText('Anyone signed in can join this discussion.')).toBeTruthy();
+    cleanup();
+    draw(fixtures.signInForDiscuss);
+    expect(
+      screen.getByText(
+        'Anyone signed in can join. Other members will see your name when you send a message.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
-    expect(title()).toBe('Sign up or log in');
+    expect(title()).toBe('Sign up or sign in');
     expect(within(root).getByText('New here or coming back, start here.')).toBeTruthy();
     expect(waysIn(root)).toEqual([
       'auth.email-field',
@@ -303,7 +325,7 @@ describe('SignInScreenView', () => {
     for (const vm of [fixtures.signInMethods, fixtures.signInCode, fixtures.signInAgreements]) {
       draw(vm);
       expect([shown(half), shown(band)]).toEqual([true, false]);
-      expect(button(half).textContent).toContain('See the offices you could run for.');
+      expect(button(half).textContent).toContain('See who represents you.');
     }
     // Its words are no heading: each step has its own.
     expect(within(button(half)).queryAllByRole('heading')).toEqual([]);
@@ -963,7 +985,7 @@ describe('SignInScreenView', () => {
     // Nobody is signed in here, so there is no account to delete.
     expect(screen.queryByTestId('system.state-unavailable-delete')).toBeNull();
     fireEvent.click(button('system.state-unavailable-browse'));
-    expect(navigation.navigateTo.mock.calls).toEqual([['/']]);
+    expect(navigation.navigateTo.mock.calls).toEqual([['/explore']]);
   });
 
   it('offline', () => {

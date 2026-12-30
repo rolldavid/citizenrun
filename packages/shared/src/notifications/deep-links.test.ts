@@ -24,8 +24,35 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     path: '/c/fixture-person-1',
   },
   {
+    input: { type: 'candidacy_changed', personSlug: PERSON, generic: false },
+    path: '/c/fixture-person-1',
+  },
+  {
     input: { type: 'public_declaration', officeSlug: OFFICE, generic: false },
     path: '/office/fixture-office-1',
+  },
+  {
+    input: { type: 'new_chat', conversationId: CONVERSATION_ID },
+    path: `/messages/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'group_invited' }, path: '/chats/requests' },
+  {
+    input: { type: 'discussion_added', roomId: CONVERSATION_ID },
+    path: `/chats/discussion/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'discussion_added', roomId: null }, path: '/chats' },
+  {
+    input: { type: 'room_reply', room: { kind: 'group', id: CONVERSATION_ID } },
+    path: `/chats/group/${CONVERSATION_ID}`,
+  },
+  {
+    input: { type: 'room_reply', room: { kind: 'discussion', id: CONVERSATION_ID } },
+    path: `/chats/discussion/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'room_reply', room: null }, path: '/chats' },
+  {
+    input: { type: 'group_active', roomId: CONVERSATION_ID },
+    path: `/chats/group/${CONVERSATION_ID}`,
   },
   {
     input: { type: 'claim_prompt', personSlug: PERSON, generic: false },
@@ -74,6 +101,8 @@ const NOTICE_PATHS = {
   profile_reset: '/profile',
   links_approved: '/c/fixture-person-1',
   links_rejected: '/c/fixture-person-1',
+  chat_removed: '/activity',
+  chat_read_only: '/activity',
 } as const;
 
 describe('notificationDeepLink', () => {
@@ -116,6 +145,7 @@ describe('notificationDeepLink', () => {
     const generic: DeepLinkInput[] = [
       { type: 'new_filing', personSlug: PERSON, generic: true },
       { type: 'new_registration', personSlug: PERSON, generic: true },
+      { type: 'candidacy_changed', personSlug: PERSON, generic: true },
       { type: 'claim_prompt', personSlug: PERSON, generic: true },
       { type: 'public_declaration', officeSlug: OFFICE, generic: true },
       { type: 'deadline_reminder', officeSlug: OFFICE, declared: true, generic: true },

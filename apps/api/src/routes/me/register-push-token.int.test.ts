@@ -123,7 +123,15 @@ describe('POST /v1/me/push-tokens', () => {
       { auth: { kind: 'bearer', token: bearer }, client: 'android/1.4.0' },
     );
     expect(response.status).toBe(204);
-    expect((await tokenRow(token))?.platform).toBe('android');
+    expect(await tokenRow(token)).toMatchObject({ platform: 'android', clientVersion: '1.4.0' });
+
+    // An update of the app registers the same token with its new version.
+    const updated = await register(
+      { token, timezone: ZONE },
+      { auth: { kind: 'bearer', token: bearer }, client: 'android/1.5.0' },
+    );
+    expect(updated.status).toBe(204);
+    expect((await tokenRow(token))?.clientVersion).toBe('1.5.0');
   });
 
   it('a re-send updates last_seen_at and the zone', async () => {

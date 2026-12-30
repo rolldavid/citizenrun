@@ -12,7 +12,12 @@ export type QueueOptions = {
   deleteAfterSeconds: 86400; // finished jobs kept 24 hours
   deadLetter: 'ops.dead' | null; // null only for ops.dead itself
 };
-export type WorkOptions = { localConcurrency: number; pollingIntervalSeconds: number };
+export type WorkOptions = {
+  localConcurrency: number;
+  pollingIntervalSeconds: number;
+  /** Jobs one worker fetches and runs side by side, each with its own outcome; 1 when absent. */
+  batchSize?: number;
+};
 
 export type JobDefinition<N extends JobName> = {
   name: N;

@@ -5,6 +5,7 @@ import {
   insertRateCounter,
   insertRepost,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { CommentViewPageSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { CommentViewPage, ErrorCode } from '@citizenrun/shared';
@@ -13,6 +14,9 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-CMT-01: TEST-api-CMT for GET /v1/posts/:id/comments.
 const SECOND_MS = 1000;

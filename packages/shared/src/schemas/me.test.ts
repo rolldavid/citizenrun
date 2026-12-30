@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { resolveNotificationSettings } from '../notifications/settings.ts';
+import { ExportFileSchema, ExportFileSocialSectionsSchema } from './export-file.ts';
 import * as me from './me.ts';
 import {
   AccountDeletionViewSchema,
@@ -10,7 +11,6 @@ import {
   ConsentStateSchema,
   DataExportStatusSchema,
   EMAIL_CHANNEL_TYPES,
-  ExportFileSchema,
   HandleCheckSchema,
   LocationResultSchema,
   LocationStateSchema,
@@ -389,6 +389,8 @@ describe('ExportFile', () => {
     helpOffersMade: [],
     recordReportsFiled: [],
     repliesWritten: [],
+    rooms: [],
+    roomMessages: [],
   };
 
   it('ExportFile holds its sections', () => {
@@ -418,6 +420,8 @@ describe('ExportFile', () => {
       'helpOffersMade',
       'recordReportsFiled',
       'repliesWritten',
+      'rooms',
+      'roomMessages',
     ]);
     expect(Object.keys(ExportFileSchema.shape.account.shape)).not.toContain('calendarTokenHash');
     const result = ExportFileSchema.safeParse(EMPTY_FILE);
@@ -619,6 +623,7 @@ describe('ExportFile', () => {
     fromMe: true,
     body: null,
     hasPhoto: true,
+    attachment: null,
     sharedType: null,
     sharedId: null,
     createdAt: AT,
@@ -639,6 +644,7 @@ describe('ExportFile', () => {
               fromMe: false,
               body: 'Fixture message',
               hasPhoto: false,
+              attachment: { kind: 'file', name: 'Fixture.pdf' },
               sharedType: 'post',
               sharedId: OFFICE_ID,
             },
@@ -950,7 +956,7 @@ describe('component ids', () => {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }
     expect(me.MeSocialFieldsSchema.meta()?.id).toBeUndefined();
-    expect(me.ExportFileSocialSectionsSchema.meta()?.id).toBeUndefined();
+    expect(ExportFileSocialSectionsSchema.meta()?.id).toBeUndefined();
   });
 });
 
@@ -1024,7 +1030,7 @@ describe('social pieces of Me and ExportFile', () => {
       ],
       copyrightStrikes: [{ noticeRef: 'fixture-notice-1', upheldAt: at, withdrawnAt: null }],
     };
-    expect(me.ExportFileSocialSectionsSchema.parse(sections)).toEqual(sections);
+    expect(ExportFileSocialSectionsSchema.parse(sections)).toEqual(sections);
     const empty = {
       posts: [],
       comments: [],
@@ -1033,10 +1039,10 @@ describe('social pieces of Me and ExportFile', () => {
       reportsFiled: [],
       copyrightStrikes: [],
     };
-    expect(me.ExportFileSocialSectionsSchema.parse(empty)).toEqual(empty);
-    expect(
-      me.ExportFileSocialSectionsSchema.safeParse({ ...empty, likes: undefined }).success,
-    ).toBe(false);
+    expect(ExportFileSocialSectionsSchema.parse(empty)).toEqual(empty);
+    expect(ExportFileSocialSectionsSchema.safeParse({ ...empty, likes: undefined }).success).toBe(
+      false,
+    );
   });
 });
 

@@ -1,0 +1,166 @@
+import { sql } from 'drizzle-orm';
+import { insertAdminAction } from '../admin-actions.ts';
+import type { Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import { eraseComment, erasePost } from './erase.ts';
+import { goneWith, holdsOnGone } from './gone-with.ts';
+
+// The deletion of one earlier post or comment that its author asked the support address for, as the
+// privacy policy promises (D-1176). An admin does it; the outcome is the author's own deletion.
+
+export type AuthorDeletionTarget = { type: 'post' | 'comment'; id: string };
+
+/** The `admin_actions.action` each deletion is written as. */
+export const AUTHOR_DELETION_ACTIONS = { post: 'post.delete', comment: 'comment.delete' } as const;
+
+/**
+ * Why nothing was deleted. `not_found`: there is no such row, so also after a first call;
+ * `not_the_author`: it is somebody else's. The others keep what is still needed: `legal_hold`, active
+ * or asked for, also when its job failed (`readHoldsOnItem` names them); `open_report`; `open_request`, a
+ * removal request that is not decided. For these `of` says whether it lies on the item `itself` or on
+ * something that would go with it, `attached`: a reply, a comment or a repost.
+ */
+export type AuthorDeletionRefusal =
+  | { deleted: false; reason: 'not_found' | 'not_the_author' }
+  | {
+      deleted: false;
+      reason: 'legal_hold' | 'open_report' | 'open_request';
+      of: 'itself' | 'attached';
+    };
+
+export type AuthorDeletion = { deleted: true; adminActionId: string } | AuthorDeletionRefusal;
+
+type Target = { author_id: string; status: string; repost_of: string | null; post_id: string };
+
+async function readTarget(tx: Tx, target: AuthorDeletionTarget): Promise<Target | undefined> {
+  // index: posts_pkey, comments_pkey
+  const [row] = await tx.execute<Target>(
+    target.type === 'post'
+      ? sql`select author_id, status, repost_of, id as post_id from posts
+            where id = ${target.id}::uuid`
+      : sql`select author_id, status, null::uuid as repost_of, post_id from comments
+            where id = ${target.id}::uuid`,
+    'objects',
+  );
+  return row;
+}
+
+/**
+ * Locks everything that would be deleted, and its authors against a hold of their account. A comment
+ * comes before its post and a repost before its original, the order in which a report or a decision
+ * takes them, whose counters they lower. Again until a pass finds no more than the one before: the
+ * rows then locked let no comment, reply or repost be added.
+ */
+async function lockAll(tx: Tx, target: AuthorDeletionTarget): Promise<void> {
+  const gone = goneWith(target);
+  let locked = -1;
+  for (;;) {
+    await tx.execute(
+      sql`with recursive ${gone}
+          select u.id from users u
+          where u.id in (select author_id from gone_posts union select author_id from gone_comments)
+          order by u.id for share of u`,
+      'objects',
+    );
+    const comments = await tx.execute(
+      sql`with recursive ${gone}
+          select c.id from comments c where c.id in (select id from gone_comments)
+          order by c.id for update of c`,
+      'objects',
+    );
+    const posts = await tx.execute(
+      sql`with recursive ${gone}
+          select p.id from posts p where p.id in (select id from gone_posts)
+          order by p.id = ${target.id}::uuid, p.id for update of p`,
+      'objects',
+    );
+    const found = comments.length + posts.length;
+    if (found === locked) {
+      return;
+    }
+    locked = found;
+  }
+}
+
+type Needed = Extract<AuthorDeletionRefusal, { of: string }>;
+
+/** What still needs the item or something that goes with it; a hold before a report before a request. */
+async function neededFor(tx: Tx, target: AuthorDeletionTarget): Promise<Needed | null> {
+  // index: reports_target, removal_requests_queue
+  const [row] = await tx.execute<{ reason: Needed['reason']; itself: boolean }>(
+    sql`with recursive ${goneWith(target)}, ${holdsOnGone(target)}, needed(rank, reason, itself) as (
+          select 1, 'legal_hold', itself from holds
+          union all
+          select 2, 'open_report', i.itself from gone i
+            join reports r on r.target_type = i.type and r.target_id = i.id and r.status = 'open'
+          union all
+          select 3, 'open_request', i.itself from gone i
+            join removal_requests q on q.target_type = i.type and q.target_id = i.id
+              and q.status = 'open'
+        )
+        select reason, itself from needed order by rank, itself desc limit 1`,
+    'objects',
+  );
+  return row === undefined
+    ? null
+    : { deleted: false, reason: row.reason, of: row.itself ? 'itself' : 'attached' };
+}
+
+/**
+ * Deletes one post or one comment for good, at the request of its author, inside the caller's
+ * transaction: the row and all that hangs on it, the counters, the media objects through
+ * J-uploads.cleanup, the audit row (ids and the reason only) and the replay entry that deletes it again
+ * after a restore. `authorId` is the account the request came from. Whatever its status, a removed
+ * item too. A refusal is an answer, not an error, and has written nothing. The transaction is read
+ * committed, the default: the refusals must see what was committed while it waited. Logs nothing.
+ */
+export async function deleteForAuthor(
+  tx: Tx,
+  input: { adminId: string; authorId: string; target: AuthorDeletionTarget },
+  ctx: { enqueue: Enqueue },
+): Promise<AuthorDeletion> {
+  const { target } = input;
+  const first = await readTarget(tx, target);
+  if (first === undefined) {
+    return { deleted: false, reason: 'not_found' };
+  }
+  if (first.author_id !== input.authorId) {
+    return { deleted: false, reason: 'not_the_author' };
+  }
+  // Everything from here is read under the locks: whoever wrote a report, a request or a hold with
+  // `lockItem` is seen, and whoever comes later finds the item gone.
+  await lockAll(tx, target);
+  const row = await readTarget(tx, target);
+  if (row === undefined) {
+    return { deleted: false, reason: 'not_found' };
+  }
+  const needed = await neededFor(tx, target);
+  if (needed !== null) {
+    return needed;
+  }
+  const adminActionId = await insertAdminAction(tx, {
+    adminId: input.adminId,
+    action: AUTHOR_DELETION_ACTIONS[target.type],
+    target: { type: target.type, id: target.id, reason: 'author_request' },
+  });
+  if (target.type === 'post') {
+    await erasePost(
+      tx,
+      { id: target.id, status: row.status, repostOf: row.repost_of },
+      ctx.enqueue,
+    );
+  } else {
+    await eraseComment(tx, { id: target.id, postId: row.post_id });
+  }
+  await ctx.enqueue(
+    'replay.log',
+    {
+      kind: target.type === 'post' ? 'post_deleted' : 'comment_deleted',
+      targetId: target.id,
+      adminActionId,
+      reason: null,
+    },
+    { tx },
+  );
+  return { deleted: true, adminActionId };
+}

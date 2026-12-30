@@ -1,10 +1,10 @@
-import { bookmarks, follows } from '@citizenrun/db';
+import { bookmarks, follows, noteJoinIntent } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { OfficeBookmarkState, OfficeFollowState } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { governmentHasEnded, resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-04 to E-OFF-07: follow and bookmark, idempotent by primary key. No
@@ -27,7 +27,10 @@ export async function liveOffice(tx: Db | Tx, officeId: string, now: Date): Prom
   }
 }
 
-/** E-OFF-04: follows the office; a follow that exists answers without counting. */
+/**
+ * E-OFF-04: follows the office; a follow that exists answers without counting. The wish to be in the
+ * office's discussion is saved with the follow; the caller tries the join afterwards.
+ */
 export function followOffice(
   deps: Deps,
   input: { viewer: ToggleViewer; officeId: string; now: Date },
@@ -35,6 +38,8 @@ export function followOffice(
   const { viewer, officeId, now } = input;
   return deps.db.transaction(async (tx) => {
     await liveOffice(tx, officeId, now);
+    // The same follow, sent twice, counts once.
+    await countInTurn(tx, viewer.userId);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })
@@ -46,7 +51,15 @@ export function followOffice(
           eq(follows.targetId, officeId),
         ),
       );
+    const chat = {
+      userId: viewer.userId,
+      subject: { kind: 'office', id: officeId },
+      source: 'follow',
+      now,
+    } as const;
     if (existing !== undefined) {
+      // A follow from before the discussions, or one whose join ended without a chat, asks again.
+      await noteJoinIntent(tx, chat);
       return { following: true };
     }
     const allowed = await checkDailyLimit(tx, 'follows', viewer, now);
@@ -62,6 +75,7 @@ export function followOffice(
         createdAt: now,
       })
       .onConflictDoNothing();
+    await noteJoinIntent(tx, chat);
     return { following: true };
   });
 }

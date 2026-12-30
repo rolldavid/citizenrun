@@ -4,9 +4,10 @@ export const activity = {
     today: 'Today',
     yesterday: 'Yesterday',
   },
+  markAllRead: 'Mark all as read',
   empty: {
     title: 'Nothing yet.',
-    body: 'Follow an office and you will hear when someone files or a deadline nears.',
+    body: 'Follow an office or a candidate to see here who files, who is no longer running and when results are in. New chats, invitations and replies to you come here too.',
     action: 'Explore offices',
   },
   pushOff: 'Notifications are off on this device.',

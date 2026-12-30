@@ -7,6 +7,7 @@ import {
   insertUpload,
   insertUser,
   insertUserAffinity,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, Me } from '@citizenrun/shared';
@@ -485,7 +486,7 @@ describe('PATCH /v1/me', () => {
     expect((await userRow(user.id)).name).toBe(user.name);
   });
 
-  it('turning personalisation off keeps the weights', async () => {
+  itWithFeedOpen('turning personalisation off keeps the weights', async () => {
     const { db } = testApp.deps;
     // GET /v1/feed may write feed_features, which has no default partition.
     await db.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);

@@ -1,7 +1,8 @@
 import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useUserFollowToggle } from '@/features/profile';
+import { useMe } from '@/features/system';
 import { navigateTo, requestClaimDialog, useScreenFocused } from '@/lib/navigation';
 import { usePushDeviceState } from '@/lib/push-permission';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
@@ -12,12 +13,12 @@ import { useNotificationPages } from '../data/notification-pages';
 import { usePersonClaimStates } from '../data/person-claims';
 
 import {
-  READ_DELAY_MS,
   activityListStatus,
   buildActivity,
   claimActionOf,
   claimPromptPeople,
-  unreadHeads,
+  loadedRows,
+  newestId,
 } from './activity.build';
 import type { ClaimLookup, ClaimPrompt } from './activity.build';
 import type { ActivityViewModel } from './activity.types';
@@ -35,22 +36,23 @@ export function useActivityViewModel(): ActivityViewModel {
   const zone = useMemo(() => push.deviceTimezone(), []);
   const pages = useNotificationPages();
   const focused = useScreenFocused();
-  const { markIds } = useMarkRead();
+  const markRead = useMarkRead();
+  const { me } = useMe();
   const device = usePushDeviceState();
   const online = useIsOnline();
   // Follow back on a single new follower (E-USR-05), optimistic: the patch reaches the notification
   // cache, so the row's button flips at once.
   const { toggle: onToggleFollow } = useUserFollowToggle();
 
-  const { data, dataUpdatedAt, hasNextPage, isFetching, isFetchingNextPage } = pages;
+  const { data, hasNextPage, isFetching, isFetchingNextPage } = pages;
   const { isFetchNextPageError, fetchNextPage, refetch } = pages;
   const loadedPages = data?.pages ?? NO_PAGES;
   const loaded = data !== undefined;
 
-  // The latest values for the callbacks and the timer, which outlive a render.
-  const latest = useRef({ pages: loadedPages, loaded, refetch });
+  // The latest values for the effect of the focus, which outlives a render.
+  const latest = useRef({ loaded, refetch });
   useEffect(() => {
-    latest.current = { pages: loadedPages, loaded, refetch };
+    latest.current = { loaded, refetch };
   });
 
   // Refresh on focus: a tab is never unmounted, so a return to Activity sees new rows this way. Only
@@ -68,13 +70,29 @@ export function useActivityViewModel(): ActivityViewModel {
     (n: NotificationView) => {
       // A writing callback does nothing while offline.
       if (!online) return;
-      // A pinned row is marked read only here; once read it leaves `pinned` and joins `items`.
-      void markIds([n.id]).then(() => {
+      // Once read, a pinned row leaves `pinned` and joins `items`.
+      void markRead({ id: n.id }).then(() => {
         if (n.pinned) void refetch();
       });
     },
-    [online, markIds, refetch],
+    [online, markRead, refetch],
   );
+
+  // Up to the newest row on the screen: one that comes while the list is read stays unread.
+  const [marking, setMarking] = useState(false);
+  const rows = useMemo(() => loadedRows(loadedPages), [loadedPages]);
+  const newest = newestId(rows);
+  const unread = (me?.unreadNotifications ?? 0) > 0 || rows.some((row) => !row.read);
+  const onMarkAllRead = useMemo(() => {
+    if (!online || !unread || marking || newest === null) return null;
+    return () => {
+      setMarking(true);
+      void markRead({ upTo: newest }).then(() => {
+        setMarking(false);
+        void refetch();
+      });
+    };
+  }, [online, unread, marking, newest, markRead, refetch]);
 
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetching) void fetchNextPage();
@@ -127,30 +145,10 @@ export function useActivityViewModel(): ActivityViewModel {
       exploreHref: '/explore',
       zone,
       onRefresh,
+      onMarkAllRead,
     }),
     online,
   );
   // The push notice must not flash before the permission is read.
-  const vm: ActivityViewModel = device.known ? state : { status: 'loading' };
-
-  // The read rule: the unread unpinned heads of the loaded pages, once each, one second after the
-  // list is on screen with focus. The dots stay for this visit; only the badge changes now.
-  const sent = useRef(new Set<string>());
-  const readable = focused && vm.status === 'ready' && !vm.stale;
-  useEffect(() => {
-    if (!readable) return undefined;
-    const timer = setTimeout(() => {
-      const ids = unreadHeads(latest.current.pages, sent.current);
-      if (ids.length === 0) return;
-      for (const id of ids) sent.current.add(id);
-      void markIds(ids).then((failed) => {
-        for (const id of failed) sent.current.delete(id);
-      });
-    }, READ_DELAY_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [readable, dataUpdatedAt, markIds]);
-
-  return vm;
+  return device.known ? state : { status: 'loading' };
 }

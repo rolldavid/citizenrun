@@ -337,7 +337,7 @@ describe('OfficeRow', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('says in words that a date is not known', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = frameOf(draw(STATES.unknown, { theme }));
       // Said in words, at the line's and the date's own contrast: never a dash or a blank.

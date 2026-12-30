@@ -1,4 +1,4 @@
-import { emitEvent } from '@citizenrun/db';
+import { emitEvent, endInvitationsBetween } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
@@ -21,7 +21,12 @@ export async function applyBlockToConversations(
             and user_b = greatest(${args.blockerId}::uuid, ${args.blockedId}::uuid)
             and status = 'request'`,
     );
+    await endInvitationsBetween(tx, { a: args.blockerId, b: args.blockedId });
   }
   await emitEvent(tx, { u: args.blockerId, t: 'unread' });
   await emitEvent(tx, { u: args.blockedId, t: 'unread' });
+  // Rooms are kept, and each of the two now sees others of their messages. Only who blocks or unblocks
+  // is told so: nothing else sends `rooms_reset`, so it would tell the other one that somebody did.
+  // The other one's next read follows the block without it.
+  await emitEvent(tx, { u: args.blockerId, t: 'rooms_reset' });
 }

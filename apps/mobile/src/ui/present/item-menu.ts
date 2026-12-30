@@ -14,8 +14,8 @@ export type ItemMenuContext = {
 };
 
 /**
- * C-Menu's items for the three-dot menu of a post, a comment, a profile or a page: Share, Report,
- * Block, "Remove my tag" and Delete, in that order, each only where the view-model offers it.
+ * C-Menu's items for the three-dot menu of a page or a profile: Share, Block, "Remove my tag" and
+ * Delete, in that order, each only where the view-model offers it.
  * Delete is the one destructive item and comes last. A block names the account, so with no handle
  * it is not offered.
  */
@@ -31,14 +31,6 @@ export function presentItemMenu(
       label: t('common:device.share.share'),
       icon: 'share',
       onSelect: menu.onShare,
-    });
-  }
-  if (menu.onReport !== null) {
-    items.push({
-      id: 'report',
-      label: t('common:report'),
-      icon: 'report',
-      onSelect: menu.onReport,
     });
   }
   if (menu.onBlock !== null && ctx.handle !== null) {

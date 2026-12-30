@@ -13,6 +13,7 @@ import {
   insertUser,
   putTestObject,
   resetStorage,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { MEDIA_URL_WINDOW_MS, mediaUrl } from '@citizenrun/shared/storage';
@@ -22,6 +23,9 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../testing/request.ts';
 import { resolvePublicMediaKey } from './media-redirect.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-media-redirect and TEST-media-route (E-WEB-19, L-media-key-resolver, INV-54, INV-42).
 

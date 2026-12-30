@@ -16,6 +16,7 @@ export const PUSH_DELIVERY = {
   public_declaration: { ttl: 3_600, priority: 'normal', channelId: 'civic' },
   new_filing: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   claim_prompt: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
+  candidacy_changed: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_registration: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_vote: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_money: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
@@ -26,6 +27,8 @@ export const PUSH_DELIVERY = {
   government_ends: { ttl: 604_800, priority: 'high', channelId: 'deadlines' },
   claim_decision: { ttl: 86_400, priority: 'normal', channelId: 'account' },
   report_outcome: { ttl: 86_400, priority: 'normal', channelId: 'account' },
+  group_invited: { ttl: 86_400, priority: 'normal', channelId: 'messages' },
+  room_reply: { ttl: 3_600, priority: 'high', channelId: 'messages' },
   account_notice: { ttl: 86_400, priority: 'normal', channelId: 'account' },
 } as const satisfies Record<
   string,

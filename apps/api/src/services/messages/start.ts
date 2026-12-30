@@ -1,11 +1,22 @@
+import { countInvitationsSent } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
-import { ApiError, decideExisting, decideStart, isNewAccount, newId } from '@citizenrun/shared';
+import {
+  ApiError,
+  FIRST_CONTACTS_PER_DAY,
+  decideExisting,
+  decideStart,
+  isNewAccount,
+  newId,
+} from '@citizenrun/shared';
 import type { StartConversationBody, StartConversationResponse } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { countInTurn } from '../limits/daily-limits.ts';
+import { firstContactWait } from '../limits/first-contacts.ts';
 import { canStartConversation } from './lookup.ts';
 import { requestCounts, startCounts } from './queries.ts';
+import type { StartCounts } from './queries.ts';
 import { buildConversationViews, loadConversationForViewer } from './read.ts';
 import {
   ConcurrentRepeatError,
@@ -17,6 +28,8 @@ import {
   normaliseMessageInput,
   planFromExisting,
   requireDmsOpen,
+  requireShareable,
+  directKinds,
   runSendCore,
   startLimitRetryAfter,
 } from './send.ts';
@@ -24,6 +37,8 @@ import type { SendPlan } from './send.ts';
 
 // E-MSG-02: the first message to a user, into a new conversation or the pair's existing one. Nothing
 // here logs: never the body, the upload key, the keyword result or the shared item's id.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type PairRow = {
   id: string;
@@ -118,6 +133,26 @@ async function responseFor(
   return { conversation, message: await messageViewFor(deps, viewerId, messageId) };
 }
 
+/** Conversations started and invitations sent share one number of people a day. */
+async function requireFirstContact(
+  tx: Tx,
+  input: { viewerId: string; senderIsNew: boolean; counts: StartCounts; now: Date },
+): Promise<void> {
+  const { viewerId, senderIsNew, counts, now } = input;
+  const limit = senderIsNew
+    ? FIRST_CONTACTS_PER_DAY.newAccount
+    : FIRST_CONTACTS_PER_DAY.established;
+  const invited = await countInvitationsSent(tx, {
+    userId: viewerId,
+    since: new Date(now.getTime() - DAY_MS),
+  });
+  if (counts.conversationsStartedLast24h + invited.count >= limit) {
+    throw new ApiError('daily_limit_reached', {
+      retryAfterSeconds: firstContactWait([counts.oldestStartedAt, invited.oldest], now),
+    });
+  }
+}
+
 /** E-MSG-02: 201 when a pair row was created, 200 for a send into the pair's conversation or a repeat. */
 export async function startConversation(
   deps: Deps,
@@ -144,6 +179,8 @@ export async function startConversation(
     if (recipientId === viewerId) {
       throw new ApiError('cannot_message_self');
     }
+    requireShareable(message.shared);
+    const kinds = await directKinds(deps, message);
     let outcome: { conversationId: string; created: boolean };
     try {
       outcome = await deps.db.transaction(async (tx) => {
@@ -153,6 +190,11 @@ export async function startConversation(
           throw new ApiError('not_found');
         }
         let pair = await lockPair(tx, viewerId, recipientId);
+        if (pair === null) {
+          await countInTurn(tx, viewerId);
+          // The same start, sent twice, has made it by now.
+          pair = await lockPair(tx, viewerId, recipientId);
+        }
         let created = false;
         let plan: SendPlan;
         if (pair === null) {
@@ -176,6 +218,7 @@ export async function startConversation(
             }
             throw new ApiError(decided.code);
           }
+          await requireFirstContact(tx, { viewerId, senderIsNew, counts, now });
           const insertedId = await insertPair(tx, {
             viewerId,
             userId: recipientId,
@@ -198,7 +241,11 @@ export async function startConversation(
           }
         }
         if (created) {
-          plan = { resulting: pair.status === 'active' ? 'active' : 'request', stateChange: null };
+          plan = {
+            resulting: pair.status === 'active' ? 'active' : 'request',
+            created: true,
+            stateChange: null,
+          };
         } else {
           // A request that waited on the lock behind its own twin answers as the repeat.
           await assertNotWrittenMeanwhile(tx, message.id);
@@ -232,6 +279,7 @@ export async function startConversation(
           otherId: recipientId,
           plan,
           message,
+          kinds,
           now,
         });
         return { conversationId: pair.id, created };

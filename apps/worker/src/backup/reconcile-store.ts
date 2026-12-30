@@ -2,24 +2,29 @@ import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import {
   comments,
   earlyMedia,
+  eraseComment,
+  erasePost,
+  outlastsAgeFinding,
   postMedia,
   posts,
+  recordLateBan,
   recordSystemAdminAction,
+  removeMessage,
   sessions,
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
-import type { JobPayload, SuspendedReason } from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
-import { recordLateBan } from '../lib/late-ban.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
+import { applyRoomEntry } from './reconcile-rooms.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
   DeletionOutcome,
@@ -54,7 +59,7 @@ function singletonKeyOf(userId: string): string {
   return `reconcile-delete:${userId}`;
 }
 
-function audit(tx: Tx, type: 'user' | 'post' | 'comment', id: string): Promise<string> {
+function audit(tx: Tx, type: ModerationReplayEntry['targetType'], id: string): Promise<string> {
   return recordSystemAdminAction(tx, {
     adminId: NIL_ADMIN_ID,
     action: 'restore.reconcile',
@@ -89,8 +94,8 @@ async function moveCommentCounters(tx: Tx, commentId: string, delta: 1 | -1): Pr
   );
 }
 
-function sameInstant(a: Date | null, b: Date): boolean {
-  return a !== null && a.getTime() === b.getTime();
+function sameInstant(a: Date | null, b: Date | null): boolean {
+  return a?.getTime() === b?.getTime();
 }
 
 /** The Postgres implementation of ReconcileStore, through Drizzle with parameters. */
@@ -98,8 +103,9 @@ export function createReconcileStore(deps: {
   db: Db;
   boss: PgBoss;
   enqueue: Enqueue;
+  now?: () => Date;
 }): ReconcileStore {
-  const { db, boss, enqueue } = deps;
+  const { db, boss, enqueue, now = () => new Date() } = deps;
 
   // Runs `work` in one transaction; without `apply` the transaction is rolled back.
   async function inTransaction<T>(apply: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -152,7 +158,7 @@ export function createReconcileStore(deps: {
     tx: Tx,
     userId: string,
     at: Date,
-    suspension: { at: Date; reason: SuspendedReason | null; under13: boolean } | null,
+    suspension: { at: Date | null; reason: string | null; under13: boolean } | null,
   ): Promise<void> {
     await tx
       .update(users)
@@ -279,6 +285,56 @@ export function createReconcileStore(deps: {
     return 'applied' as const;
   }
 
+  async function postDeleted(tx: Tx, postId: string, apply: boolean): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: posts.id, status: posts.status, repostOf: posts.repostOf })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await erasePost(tx, row, enqueue);
+      await audit(tx, 'post', postId);
+    }
+    return 'applied';
+  }
+
+  async function commentDeleted(
+    tx: Tx,
+    commentId: string,
+    apply: boolean,
+  ): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: comments.id, postId: comments.postId })
+      .from(comments)
+      .where(eq(comments.id, commentId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await eraseComment(tx, row);
+      await audit(tx, 'comment', commentId);
+    }
+    return 'applied';
+  }
+
+  // A direct message a legal hold took: nobody is told again.
+  async function messageRemoved(tx: Tx, messageId: string, at: Date): Promise<ModerationOutcome> {
+    if ((await removeMessage(tx, messageId, at)).changed) {
+      await audit(tx, 'message', messageId);
+      return 'applied';
+    }
+    // index: messages_pkey
+    const there = await tx.execute(
+      sql`select 1 from messages where id = ${messageId}::uuid`,
+      'objects',
+    );
+    return there.length === 0 ? 'target_missing' : 'unchanged';
+  }
+
   async function userSuspended(
     tx: Tx,
     userId: string,
@@ -294,9 +350,15 @@ export function createReconcileStore(deps: {
     if (row === undefined) {
       return 'target_missing';
     }
+    // A finding of age leaves the reason and the time of the suspension the account has already.
+    const stands =
+      reason === 'under_18' && !lateBan && (await outlastsAgeFinding(tx, { id: userId, ...row }));
+    const suspension = stands
+      ? { at: row.suspendedAt, reason: row.suspendedReason }
+      : { at, reason };
     const same =
-      sameInstant(row.suspendedAt, at) &&
-      row.suspendedReason === reason &&
+      sameInstant(row.suspendedAt, suspension.at) &&
+      row.suspendedReason === suspension.reason &&
       (row.under13 || !under13);
     if (row.status === 'deleting') {
       // CTL-65: never leaves deleting; only the suspension columns follow the entry, and an
@@ -309,8 +371,8 @@ export function createReconcileStore(deps: {
         await tx
           .update(users)
           .set({
-            suspendedAt: at,
-            suspendedReason: reason,
+            suspendedAt: suspension.at,
+            suspendedReason: suspension.reason,
             ...(under13 ? { under13 } : {}),
           })
           .where(eq(users.id, userId));
@@ -324,7 +386,10 @@ export function createReconcileStore(deps: {
     if (reason === 'under_18' && !lateBan) {
       // The suspension that also started a deletion (E-ME-12, E-ADM-21).
       if (apply) {
-        await startDeletion(tx, userId, at, { at, reason, under13: row.under13 || under13 });
+        await startDeletion(tx, userId, at, {
+          ...suspension,
+          under13: row.under13 || under13,
+        });
         await audit(tx, 'user', userId);
       }
       return 'applied';
@@ -463,6 +528,10 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : postRestored(tx, entry.targetId, apply);
+          case 'post_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : postDeleted(tx, entry.targetId, apply);
           case 'comment_removed':
             return entry.targetId === null
               ? 'target_missing'
@@ -471,10 +540,30 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : commentRestored(tx, entry.targetId, apply);
+          case 'comment_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : commentDeleted(tx, entry.targetId, apply);
+          case 'message_removed':
+            return entry.targetId === null
+              ? 'target_missing'
+              : messageRemoved(tx, entry.targetId, at);
           case 'user_suspended':
             return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':
             return userId === null ? 'target_missing' : userRestored(tx, userId, apply);
+          case 'room_message_removed':
+          case 'room_message_restored':
+          case 'room_sanctioned':
+          case 'room_sanction_lifted':
+          case 'room_state_set': {
+            const outcome = await applyRoomEntry(tx, entry, userId, now());
+            const id = entry.targetId ?? userId;
+            if (outcome === 'applied' && id !== null) {
+              await audit(tx, entry.targetType, id);
+            }
+            return outcome;
+          }
         }
       });
     },

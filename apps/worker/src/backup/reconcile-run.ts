@@ -203,22 +203,47 @@ type Kept<E> = { key: string; at: number; entry: E };
 const USER_KINDS: ReadonlySet<ModerationReplayEntry['kind']> = new Set([
   'user_suspended',
   'user_restored',
+  'room_sanctioned',
+  'room_sanction_lifted',
 ]);
 
-function targetTypeOf(kind: ModerationReplayEntry['kind']): 'post' | 'comment' | 'user' {
-  if (kind === 'post_removed' || kind === 'post_restored') {
-    return 'post';
+function targetTypeOf(kind: ModerationReplayEntry['kind']): ModerationReplayEntry['targetType'] {
+  switch (kind) {
+    case 'post_removed':
+    case 'post_restored':
+    case 'post_deleted':
+      return 'post';
+    case 'comment_removed':
+    case 'comment_restored':
+    case 'comment_deleted':
+      return 'comment';
+    case 'message_removed':
+      return 'message';
+    case 'room_message_removed':
+    case 'room_message_restored':
+      return 'room_message';
+    case 'room_state_set':
+      return 'room';
+    case 'user_suspended':
+    case 'user_restored':
+    case 'room_sanctioned':
+    case 'room_sanction_lifted':
+      return 'user';
   }
-  if (kind === 'comment_removed' || kind === 'comment_restored') {
-    return 'comment';
-  }
-  return 'user';
 }
 
-// A moderation entry whose target fields fit its kind: a user kind names a hash, the others an id.
+// A moderation entry whose target fields fit its kind: a user kind names a hash, the others an id. A
+// sanction names its room, and the state of a room says which.
 function fitsKind(entry: ModerationReplayEntry): boolean {
   const type = targetTypeOf(entry.kind);
   if (entry.targetType !== type) {
+    return false;
+  }
+  const sanctions = entry.kind === 'room_sanctioned' || entry.kind === 'room_sanction_lifted';
+  if (sanctions !== (entry.sanction !== undefined)) {
+    return false;
+  }
+  if ((entry.kind === 'room_state_set') !== (entry.roomState !== undefined)) {
     return false;
   }
   return type === 'user' ? entry.userHash !== null : entry.targetId !== null;

@@ -367,22 +367,26 @@ async function apiSmoke(ctx: JobContext): Promise<void> {
     if (!db.success || db.data.db !== 'ok') {
       throw new JobFailure(`api smoke: /readyz answered ${JSON.stringify(ready)}`);
     }
-    const shell = await fetch(`${origin}/`);
+    const start = await fetch(`${origin}/`, { redirect: 'manual' });
+    if (start.status !== 302 || start.headers.get('location') !== '/explore') {
+      throw new JobFailure(`api smoke: / does not lead to /explore (${String(start.status)})`);
+    }
+    const shell = await fetch(`${origin}/explore`);
     const body = await shell.text();
     if (shell.status !== 200) {
-      throw new JobFailure(`api smoke: / answered ${String(shell.status)}`);
+      throw new JobFailure(`api smoke: /explore answered ${String(shell.status)}`);
     }
     if (!/^no-cache/i.test(shell.headers.get('cache-control') ?? '')) {
-      throw new JobFailure('api smoke: / has no Cache-Control: no-cache');
+      throw new JobFailure('api smoke: /explore has no Cache-Control: no-cache');
     }
     if (!body.includes('<style id="os-shell">')) {
-      throw new JobFailure('api smoke: / is not the web shell');
+      throw new JobFailure('api smoke: /explore is not the web shell');
     }
     const chunk = /\/_expo\/static\/js\/web\/[^"]*\.js/.exec(body)?.[0] ?? '';
     const script = await fetch(`${origin}${chunk}`, { headers: { 'Accept-Encoding': 'br' } });
     await script.body?.cancel();
     if (chunk === '' || script.headers.get('content-encoding') !== 'br') {
-      throw new JobFailure('api smoke: the first chunk of / is not served as Brotli');
+      throw new JobFailure('api smoke: the first chunk of /explore is not served as Brotli');
     }
     await startApiImage(
       ctx,
@@ -391,7 +395,7 @@ async function apiSmoke(ctx: JobContext): Promise<void> {
       hostedSmokeEnv(CI_DATABASE_URL),
     );
     console.log(
-      'api smoke: migrated, /readyz db ok, / and its first chunk are served, ready as staging too',
+      'api smoke: migrated, /readyz db ok, /explore and its first chunk are served, ready as staging too',
     );
   } finally {
     await showLogsAndRemove(ctx, API_CONTAINER);

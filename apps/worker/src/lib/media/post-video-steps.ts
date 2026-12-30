@@ -76,7 +76,7 @@ async function checkedUpload(ctx: JobContext, source: MediaSource): Promise<Post
   const { upload } = source;
   if (
     upload === null ||
-    upload.purpose !== 'post' ||
+    upload.purpose !== (source.purpose ?? 'post') ||
     upload.userId !== source.ownerId ||
     upload.kind !== 'video'
   ) {
@@ -194,7 +194,7 @@ async function makePoster(
   return processedPhoto(await readFile(path));
 }
 
-// Video step 7: the frames, one every 2 seconds from 0 s, ceil(duration / 2) of them (TC-20).
+// The frames of video step 7, one every 2 seconds from 0 s, ceil(duration / 2) of them (TC-20).
 async function readFrames(
   ctx: JobContext,
   dir: string,
@@ -317,6 +317,15 @@ export async function openPostVideo(
   };
 }
 
+/** The frames a converted video is looked at by. */
+export function readVideoFrames(
+  ctx: JobContext,
+  opened: OpenedVideo,
+  timeoutMs: number,
+): Promise<Uint8Array[]> {
+  return readFrames(ctx, opened.dir, opened.output.durationMs, timeoutMs);
+}
+
 /**
  * Video step 7: the frames, then the near block-list match on the poster, else the video band over
  * the frames and the poster in one batch. No frame ever goes to the AI service and there is no
@@ -327,7 +336,15 @@ export async function screenPostVideo(
   opened: OpenedVideo,
   timeoutMs: number,
 ): Promise<Screened> {
-  const frames = await readFrames(ctx, opened.dir, opened.output.durationMs, timeoutMs);
+  return screenVideoFrames(ctx, opened, await readVideoFrames(ctx, opened, timeoutMs));
+}
+
+/** Video step 7 over frames that were read before. */
+export async function screenVideoFrames(
+  ctx: JobContext,
+  opened: OpenedVideo,
+  frames: readonly Uint8Array[],
+): Promise<Screened> {
   if (await isNearBlocked(ctx.db, opened.poster.dhash)) {
     return {
       band: 'blocklist_near',
@@ -362,12 +379,13 @@ export async function writePostVideo(
   keys: { object: string; poster: string; thumb: string },
   opened: OpenedVideo,
   bytes: number,
+  cacheControl = DERIVATIVE_CACHE_CONTROL,
 ): Promise<void> {
   await putObject(
     ctx.storage.media,
     keys.object,
     createReadStream(join(opened.dir, OUTPUT)),
-    { contentType: 'video/mp4', cacheControl: DERIVATIVE_CACHE_CONTROL, contentLength: bytes },
+    { contentType: 'video/mp4', cacheControl, contentLength: bytes },
     ctx.signal,
   );
   for (const [key, photo] of [
@@ -378,7 +396,7 @@ export async function writePostVideo(
       ctx.storage.media,
       key,
       photo.bytes,
-      { contentType: 'image/jpeg', cacheControl: DERIVATIVE_CACHE_CONTROL },
+      { contentType: 'image/jpeg', cacheControl },
       ctx.signal,
     );
   }

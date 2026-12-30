@@ -10,4 +10,5 @@ export const CreateUploadBodyPurpose = {
   post: 'post',
   message: 'message',
   person_photo: 'person_photo',
+  chat: 'chat',
 } as const;

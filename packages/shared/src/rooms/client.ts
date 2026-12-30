@@ -1,11 +1,11 @@
 // Which builds of the app have Chats. An older one has no screen for a room, so it is sent no push and
 // no notice that would lead there.
 
-/** The first version with Chats on each platform; null while none is released. */
+/** The first version with Chats on each platform; null where none is released. */
 export const CHATS_CLIENT_MIN: Readonly<Record<'ios' | 'android' | 'web', string | null>> = {
-  ios: null,
-  android: null,
-  web: null,
+  ios: '1.1.0',
+  android: '1.1.0',
+  web: '1.1.0',
 };
 
 /** `1.4.0` as numbers; null for anything else. */

@@ -1,5 +1,6 @@
+import { feedOpen } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
-import { ApiError, FEED_CONSTANTS, parseFeedCursor } from '@citizenrun/shared';
+import { ApiError, FEED_CONSTANTS, newId, parseFeedCursor } from '@citizenrun/shared';
 import type { FeedPage, GetFeedQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -119,6 +120,20 @@ async function firstPage(run: Run, refresh: boolean): Promise<FeedPage> {
   });
 }
 
+/**
+ * The feed while the feed is closed: empty and at its end, whatever page is asked for, so an
+ * installed app shows its empty state and asks no further. No snapshot is read or stored.
+ */
+function closedFeed(query: GetFeedQuery, now: Date): FeedPage {
+  return {
+    items: [],
+    nextCursor: null,
+    snapshotId: query.cursor === undefined ? newId() : parseFeedCursor(query.cursor).s,
+    snapshotCreatedAt: now.toISOString(),
+    endOfFeed: true,
+  };
+}
+
 /** E-FEED-01: one page of the viewer's feed. */
 export async function getFeed(
   deps: Deps,
@@ -127,6 +142,9 @@ export async function getFeed(
   platform: Platform,
 ): Promise<FeedPage> {
   const now = deps.clock.now();
+  if (!feedOpen()) {
+    return closedFeed(query, now);
+  }
   // Read before any transaction opens: a read inside one takes a second pool connection, and enough
   // feeds at once then wait on each other for ever.
   const featuresOn = await flagsOf(deps).isOn('feed_features_on');

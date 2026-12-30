@@ -387,10 +387,10 @@ describe('loadMe location', () => {
     expect(fresh.notificationSettings).toEqual(resolveNotificationSettings({}));
     await testApp.deps.db.execute(
       sql`insert into notifications (id, user_id, type, target)
-          select gen_random_uuid(), ${user.id}::uuid, 'like', null
+          select gen_random_uuid(), ${user.id}::uuid, 'follow', null
           from generate_series(1, 1005)`,
     );
-    await insertNotification(testApp.deps.db, { userId: user.id, type: 'like', target: null });
+    await insertNotification(testApp.deps.db, { userId: user.id, type: 'follow', target: null });
     const hash = '5d'.repeat(32);
     await testApp.deps.db
       .update(users)

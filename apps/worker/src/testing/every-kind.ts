@@ -4,6 +4,14 @@ import {
   bookmarks,
   emailCodes,
   issues,
+  roomBackfills,
+  insertGroupRoom,
+  insertInvitation,
+  roomJoinIntents,
+  roomMembers,
+  roomSanctions,
+  roomSeats,
+  rooms,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -52,6 +60,7 @@ import {
   insertRecordReport,
   insertReport,
   insertRestoreCredential,
+  insertRoomMessageRow,
   insertRepost,
   insertSuggestion,
   insertUnmatchedFiling,
@@ -109,6 +118,21 @@ export type EveryKind = {
   feed: EveryKindFeed;
   /** The candidate rows: the user's claims, the person the user owns, help offers and a merge. */
   candidate: EveryKindCandidate;
+  /** What the user and the other user wrote in rooms. */
+  rooms: EveryKindRooms;
+};
+
+/** The ids the room step records; empty until it has run. */
+export type EveryKindRooms = {
+  /** The discussion both are in, and the group the user made. */
+  discussionId: string;
+  groupId: string;
+  /** The user's messages in the discussion: an answer to the other user, and one they took back. */
+  answerId: string;
+  takenBackId: string;
+  /** The user's message in the group, and the other user's in the discussion. */
+  groupMessageId: string;
+  otherMessageId: string;
 };
 
 /** The ids and values the candidate step records as it runs; empty until its step has run. */
@@ -282,6 +306,7 @@ export type EveryKindBuild = {
   social: EveryKindSocial;
   feed: EveryKindFeed;
   candidate: EveryKindCandidate;
+  rooms: EveryKindRooms;
 };
 
 const MINUTE_MS = 60_000;
@@ -406,6 +431,14 @@ export async function everyKindUsers(
       affinity: { kind: '', key: '', weight: 0 },
       otherSuggestedId: '',
       modelVersionId: '',
+    },
+    rooms: {
+      discussionId: '',
+      groupId: '',
+      answerId: '',
+      takenBackId: '',
+      groupMessageId: '',
+      otherMessageId: '',
     },
     candidate: {
       personId: '',
@@ -1408,6 +1441,120 @@ export async function everyKindRestoreCredentials(build: EveryKindBuild): Promis
   }
 }
 
+/**
+ * The rooms: the user and the other user are in the discussion of the followed office, the user has
+ * left another one and waits for a third, was read-only once in the first, and each has invited the
+ * other to a group of theirs; the other user is in the user's too. Both wrote in the discussion, and
+ * the user in their group. The user, as an admin, started a fill-in and lifted a sanction.
+ */
+export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
+  const { db, now, user, other } = build;
+  const [discussion, leftOne, groupA, groupB] = [newId(), newId(), newId(), newId()];
+  const day = 24 * 60 * 60 * 1000;
+  await db.insert(rooms).values([
+    {
+      id: discussion,
+      kind: 'discussion',
+      subjectKind: 'office',
+      subjectId: build.civic.officeId,
+    },
+    { id: leftOne, kind: 'discussion', subjectKind: 'person', subjectId: newId() },
+  ]);
+  await db.transaction(async (tx) => {
+    await insertGroupRoom(tx, { roomId: groupA, name: 'Fixture group one', now });
+    await insertGroupRoom(tx, { roomId: groupB, name: 'Fixture group two', now });
+  });
+  await db.insert(roomSeats).values([
+    { roomId: discussion, memberLimit: 10, activeCount: 2 },
+    { roomId: leftOne, memberLimit: 10, activeCount: 0 },
+    { roomId: groupA, memberLimit: 10, activeCount: 2 },
+    { roomId: groupB, memberLimit: 10, activeCount: 1 },
+  ]);
+  const member = { joinedAt: now, roleSince: now };
+  await db.insert(roomMembers).values([
+    { ...member, roomId: discussion, userId: user.id, entry: 'follow' },
+    { ...member, roomId: discussion, userId: other.id, entry: 'discuss' },
+    {
+      ...member,
+      roomId: leftOne,
+      userId: user.id,
+      entry: 'discuss',
+      status: 'left',
+      endedAt: now,
+    },
+    { ...member, roomId: groupA, userId: user.id, entry: 'created', role: 'owner' },
+    { ...member, roomId: groupA, userId: other.id, entry: 'invite' },
+    { ...member, roomId: groupB, userId: other.id, entry: 'created', role: 'owner' },
+  ]);
+  const invitation = { status: 'pending', silent: false, now } as const;
+  const expiresAt = new Date(now.getTime() + 30 * day);
+  await db.transaction(async (tx) => {
+    for (const [roomId, inviter, invitee] of [
+      [groupA, user, other],
+      [groupB, other, user],
+    ] as const) {
+      await insertInvitation(tx, {
+        ...invitation,
+        id: newId(),
+        roomId,
+        inviterId: inviter.id,
+        inviteeId: invitee.id,
+        expiresAt,
+      });
+    }
+  });
+  const wrote = { createdAt: now };
+  const theirs = await insertRoomMessageRow(db, {
+    ...wrote,
+    roomId: discussion,
+    senderId: other.id,
+    body: 'Fixture words of the other one',
+  });
+  const mine = { ...wrote, senderId: user.id };
+  const answer = await insertRoomMessageRow(db, {
+    ...mine,
+    roomId: discussion,
+    replyToId: theirs.id,
+  });
+  const takenBack = await insertRoomMessageRow(db, {
+    ...mine,
+    roomId: discussion,
+    body: 'Fixture words taken back',
+    deletedAt: now,
+    removedBy: 'author',
+  });
+  const inGroup = await insertRoomMessageRow(db, { ...mine, roomId: groupA });
+  build.forbidden.push(theirs.id, theirs.body ?? theirs.id, takenBack.id, takenBack.body ?? '');
+  build.rooms = {
+    discussionId: discussion,
+    groupId: groupA,
+    answerId: answer.id,
+    takenBackId: takenBack.id,
+    groupMessageId: inGroup.id,
+    otherMessageId: theirs.id,
+  };
+  await db.insert(roomJoinIntents).values({
+    userId: user.id,
+    subjectKind: 'office',
+    subjectId: newId(),
+    source: 'follow',
+    nextAt: now,
+    createdAt: now,
+  });
+  const sanction = { roomId: discussion, kind: 'read_only', reason: 'spam', liftedAt: now };
+  await db.insert(roomSanctions).values([
+    { ...sanction, id: newId(), userId: user.id },
+    { ...sanction, id: newId(), userId: other.id, createdBy: user.id, liftedBy: user.id },
+  ]);
+  await db.insert(roomBackfills).values({
+    id: newId(),
+    mode: 'dry',
+    status: 'done',
+    startedBy: user.id,
+    finishedAt: now,
+  });
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1446,6 +1593,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindConversations,
   everyKindCandidates,
   everyKindRestoreCredentials,
+  everyKindRooms,
 ];
 
 /**
@@ -1488,5 +1636,6 @@ export async function insertEveryKind(
     },
     feed: { ...build.feed, affinity: { ...build.feed.affinity } },
     candidate: { ...build.candidate, photoKeys: [...build.candidate.photoKeys] },
+    rooms: { ...build.rooms },
   };
 }

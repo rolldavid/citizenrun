@@ -19,12 +19,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
-import {
-  fixtureBlockFlow,
-  fixtureItemMenu,
-  fixtureReportFlow,
-  fixtureShareMenu,
-} from '@/lib/view-models/__fixtures__/social';
+import { fixtureItemMenu, fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import {
   fixtureCampaignLinks,
   fixtureFinanceReports,
@@ -47,7 +42,6 @@ import { CAMPAIGNS_KNOWN, SEAT_KNOWN } from '@/lib/view-models/__fixtures__/race
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { RepostFlow } from '@/features/post';
 
 import {
   buildCandidates,
@@ -722,16 +716,6 @@ function declaration(n: number, user: UserSummary, declaredAt: string): PublicDe
   };
 }
 
-const REPOST_CLOSED: RepostFlow = {
-  target: null,
-  status: 'idle',
-  errorCode: null,
-  notice: null,
-  onOpen: noop,
-  onConfirm: noop,
-  onClose: noop,
-};
-
 /** The ready data every fixture but the generic states starts from. */
 // ready() builds these again from the fixture's own office, issues and candidates.
 const officeDepth = officeDepthOf(OFFICE);
@@ -762,9 +746,6 @@ const officeReadyData: OfficeReadyData = {
   share: noop,
   shareMenu: fixtureShareMenu(),
   menu: fixtureItemMenu({ onShare: noop }),
-  report: fixtureReportFlow(),
-  block: fixtureBlockFlow(),
-  repostFlow: REPOST_CLOSED,
   publicPage: null,
   userContentPending: false,
   onOpenContact: () => Promise.resolve('opened'),
@@ -1005,7 +986,6 @@ export const officeSignedOut: OfficeViewModel = ready({
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   }),
   signedIn: false,
-  repostFlow: null,
 });
 
 export const officeAllUnknown: OfficeViewModel = ready({
@@ -2333,7 +2313,6 @@ export const officeCandidatesShowAll: OfficeViewModel = ready(
 export const officeCandidatesSignedOut: OfficeViewModel = ready({
   ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING], false),
   signedIn: false,
-  repostFlow: null,
 });
 
 export const officeSingleIssue: OfficeViewModel = ready({
@@ -2388,7 +2367,6 @@ const loggedOutData: OfficeReadyData = {
   },
   actions: { ...SINGLE_ISSUE_DATA.actions, following: false, bookmarked: false },
   signedIn: false,
-  repostFlow: null,
   declaredRunners: {
     entries: LOGGED_OUT_RUNNERS.map(declaredRunnerEntry),
     total: LOGGED_OUT_RUNNERS.length,
@@ -2604,20 +2582,12 @@ export const officeMapLongName = ready(
   }),
 );
 
-export const officeShareDialog: OfficeViewModel = ready({
-  ...officeReadyData,
-  repostFlow: { ...REPOST_CLOSED, target: { kind: 'office', officeId: OFFICE.id } },
-});
-
 export const officeShareMenu: OfficeViewModel = ready({
   ...officeReadyData,
   shareMenu: {
     open: true,
     items: ['shareImage', 'shareLink', 'copyLink', 'downloadImage'],
-    extraItems: [
-      { id: 'shareToFollowers', onSelect: noop },
-      { id: 'sendInMessage', onSelect: noop },
-    ],
+    extraItems: [{ id: 'sendInMessage', onSelect: noop }],
     notice: null,
     onSelect: noop,
     onClose: noop,

@@ -1,8 +1,6 @@
-import type { ReactElement } from 'react';
-
 export type SignUpMethod = 'apple' | 'google' | 'email';
 
-/** What an action is about: the office, the person or the post, as the prompt and the kept action show it. */
+/** What an action is about: the office or the person, as the prompt and the kept action show it. */
 export type SignUpSubject =
   | {
       kind: 'office';
@@ -19,13 +17,4 @@ export type SignUpSubject =
       detail: string | null;
       /** The person's photo; null draws the initials. */
       image: { key: string; url: string } | null;
-    }
-  | {
-      kind: 'post';
-      /** Who posted it. */
-      title: string;
-      /** The first line of its caption; null where it has none. */
-      detail: string | null;
-      /** Its picture, which fills the square it is drawn in; null draws none. */
-      thumbnail: ReactElement | null;
     };

@@ -99,12 +99,13 @@ test('settings keeps an address for every page', async ({ page }) => {
 });
 
 test('messages waits for a conversation beside the list', async ({ page }) => {
-  await page.goto('/messages');
+  await page.goto('/chats');
   await expect(page.getByTestId(messages.newMessage)).toBeVisible();
   const wide = isWide(page);
   await expect(page.getByTestId(messages.listPane)).toHaveCount(wide ? 1 : 0);
   await expect(page.getByTestId(messages.paneNew)).toHaveCount(wide ? 1 : 0);
   await expectNoA11yViolations(page);
   await page.getByTestId(wide ? messages.paneNew : messages.newMessage).click();
+  // While nobody can join a group, New chat begins with the people.
   await expect(page.getByTestId(messages.pickerSearch)).toBeVisible();
 });

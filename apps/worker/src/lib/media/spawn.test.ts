@@ -105,6 +105,15 @@ describe('runTool', () => {
     expect(result.stdout.trim()).toBe('closed');
   });
 
+  it('a child reads what it is given, and may end without reading it', async () => {
+    const input = Buffer.alloc(1024 * 1024, 'a');
+    const counts = await script('count.sh', 'wc -c');
+    const ends = await script('ends.sh', 'exit 3');
+
+    expect((await runTool(counts, [], { ...options(), input })).stdout.trim()).toBe('1048576');
+    expect((await runTool(ends, [], { ...options(), input })).code).toBe(3);
+  });
+
   it('a hung child is killed at its timeout', async () => {
     const pidFile = join(dir, 'hung.pid');
     const path = await hangingScript('hung.sh', pidFile);
