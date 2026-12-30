@@ -5,10 +5,6 @@ export const post = {
     delete: 'Delete post',
     removeTag: 'Remove my tag',
   },
-  media: {
-    alt: 'Photo by {{name}}',
-    videoAlt: 'Video by {{name}}',
-  },
   notFound: {
     title: 'This post is not available.',
   },

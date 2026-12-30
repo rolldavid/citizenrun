@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { engineQuiet, readDataEngine } from '@citizenrun/db';
 import { bucketReader } from '@citizenrun/db/bundle';
 import { EDITION_LANES, lanesOf } from '@citizenrun/shared';
 import type { EditionLane } from '@citizenrun/shared';
@@ -236,7 +237,8 @@ export async function checkLanes(ctx: JobContext): Promise<void> {
     }
   }
   const missingFull = fullEditionAgeAlarm(rows, now);
-  if (missingFull !== null) {
+  // While the engine is off, no edition is written, and nobody waits for one.
+  if (missingFull !== null && !engineQuiet(await readDataEngine(ctx.db), now)) {
     const sent = await ctx.enqueue(
       'ops.alert',
       {

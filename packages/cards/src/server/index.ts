@@ -8,6 +8,7 @@ export {
   renderCardPng,
 } from './render-png.ts';
 export type { RenderOptions } from './render-png.ts';
+export { renderOfficeArt } from './render-art.ts';
 export { renderTiles } from './render-tiles.ts';
 export type { GridTile } from './render-tiles.ts';
 export { issueShortLabel, renderIssueTile } from './render-topic.ts';

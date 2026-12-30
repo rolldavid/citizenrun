@@ -82,6 +82,7 @@ type OpsAlertKey =
   | `${OpsAlertSection}.visitorReadingHigh.${'subject' | 'bodyList' | 'bodyPage'}`
   | `${OpsAlertSection}.readsDegraded.${'subject' | 'bodyLastGood' | 'bodyLanding'}`
   | `${OpsAlertSection}.dataDigest.${DataDigestKey}`
+  | `${OpsAlertSection}.dataEngine.${'off' | 'catchingUp'}`
   | 'notifications:email.footerOps'
   | 'common:notKnownYet';
 
@@ -221,7 +222,11 @@ function subjectAndBody(
     case 'moderation_digest':
       return {
         subject: t('notifications:opsAlert.moderationDigest.subject', options),
-        body: t('notifications:opsAlert.moderationDigest.body', options),
+        body: withEngineLine(
+          t('notifications:opsAlert.moderationDigest.body', options),
+          options.replace,
+          t,
+        ),
       };
     case 'stuck_items':
       return {
@@ -372,6 +377,18 @@ function visitorReadingBody(replace: AlertReplace, t: Translate): string {
     : t('notifications:opsAlert.visitorReadingHigh.bodyList', options);
 }
 
+/** A digest's first part, and under it one line while the data engine is off or catches up. */
+function withEngineLine(text: string, replace: AlertReplace, t: Translate): string {
+  const engine = replace['engine'];
+  if (engine === 'off') {
+    return `${text}\n\n${t('notifications:opsAlert.dataEngine.off', alertOptions(replace))}`;
+  }
+  if (engine === 'catching_up') {
+    return `${text}\n\n${t('notifications:opsAlert.dataEngine.catchingUp', alertOptions(replace))}`;
+  }
+  return text;
+}
+
 /** The most lines one section of the data digest lists (J-data-ops.digest). */
 export const DATA_DIGEST_LINES = 5;
 
@@ -433,7 +450,7 @@ export function dataDigestBody(replace: AlertReplace, t: Translate): string {
     received: countValue(replace, 'ownerReceived'),
   };
   const sections = [
-    t('notifications:opsAlert.dataDigest.intro', alertOptions(replace)),
+    withEngineLine(t('notifications:opsAlert.dataDigest.intro', alertOptions(replace)), replace, t),
     digestSection(
       t('notifications:opsAlert.dataDigest.failures', total('failures')),
       countValue(replace, 'failures'),

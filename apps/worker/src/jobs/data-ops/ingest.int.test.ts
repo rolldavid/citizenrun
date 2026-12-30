@@ -1,10 +1,10 @@
 import { dataBlockers, dataOpsRuns, dataOpsSnapshots } from '@citizenrun/db';
 import { captureLogs, getTestDb, putTestObject, resetStorage } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
+import { OPS_JOB_ALARMS_KEY, newId } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { runJob } from '../../testing/job.ts';
+import { peekQueue, runJob } from '../../testing/job.ts';
 import {
   fixtureBlocker,
   fixtureRunRecord,
@@ -109,6 +109,28 @@ describe('J-data-ops.ingest', () => {
     expect(lines('data_ops.ingest.done')).toEqual([
       expect.objectContaining({ snapshot: 'current', runsStored: 0, runsInvalid: 3 }),
     ]);
+  });
+
+  it('raises no job alarm while the data engine is off', async () => {
+    const alarms = {
+      version: 1,
+      generated_at: GENERATED.toISOString(),
+      status: 'not_checked',
+      not_checked_reason: 'fixture',
+      alarms: [],
+    };
+    await putData(OPS_JOB_ALARMS_KEY, jsonBytes(alarms));
+    const setEngine = (on: boolean) =>
+      getTestDb().execute(sql`update app_flags set enabled = ${on} where key = 'data_engine_on'`);
+    const ingest = async () => {
+      const { outcome } = await runJob(dataOpsIngest, {}, { clock: new FakeClock(NOW) });
+      expect(outcome).toBe('completed');
+      return (await peekQueue('ops.alert')).length;
+    };
+    await setEngine(false);
+    expect(await ingest()).toBe(0);
+    await setEngine(true);
+    expect(await ingest()).toBe(1);
   });
 
   it('is idempotent', async () => {

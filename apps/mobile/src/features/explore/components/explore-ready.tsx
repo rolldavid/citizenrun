@@ -543,13 +543,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
  */
 function useExploreNow({ grid, search, map: { sheet } }: ReadyProps['vm']['data']): Date {
   return useOfficeNow([
-    ...grid.items.flatMap((cell) =>
-      cell.kind === 'office'
-        ? [cell.office.office]
-        : cell.kind === 'candidate'
-          ? [cell.office]
-          : [],
-    ),
+    ...grid.items.map((cell) => (cell.kind === 'office' ? cell.office.office : cell.office)),
     ...search.offices.map(({ office }) => office),
     ...(sheet?.offices.items ?? []).map(({ office }) => office),
     ...(sheet?.byLevel?.groups ?? []).flatMap(({ offices }) => offices.map(({ office }) => office)),

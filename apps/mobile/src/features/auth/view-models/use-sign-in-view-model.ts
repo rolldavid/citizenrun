@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
+import { joinsOpenKnown, joinsOpenNow } from '@/lib/joins-open';
 import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
 import { chosenSignUpMethod, forgetSignUpMethod } from '@/lib/sign-up-request';
@@ -105,6 +106,22 @@ async function checkAge(): Promise<SignInEvent> {
   return { type: 'storeSignal', outcome };
 }
 
+/** Whether a discussion can be joined, asked for only where the page speaks of one. */
+function useJoinsOpen(asks: boolean): boolean | null {
+  const [open, setOpen] = useState(() => (asks ? joinsOpenKnown() : null));
+  useEffect(() => {
+    if (!asks) return;
+    let isHere = true;
+    void joinsOpenNow().then((answer) => {
+      if (isHere && answer !== null) setOpen(answer);
+    });
+    return () => {
+      isHere = false;
+    };
+  }, [asks]);
+  return open;
+}
+
 /** SCR-sign-in. The route file passes the `next` parameter. */
 export function useSignInViewModel(input: { next: string | null }): SignInViewModel {
   const [state, dispatch] = useReducer(signInReducer, INITIAL_SIGN_IN_STATE);
@@ -115,6 +132,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const [reason] = useState(() =>
     signInReasonOf(input.next, storage.get('action.pending')?.action.kind ?? null),
   );
+  const joinsOpen = useJoinsOpen(reason === 'discussion' || reason === 'discuss');
   const [hasPageBehind] = useState(canGoBack);
   // Whoever was sent here from a private address has a way on without an account.
   const canLeave = hasPageBehind || reason !== null;
@@ -323,6 +341,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   return {
     stage: state.stage,
     reason,
+    joinsOpen,
     signingUp: isSigningUp(state),
     chosenMethod,
     providersBusy: state.providersBusy,

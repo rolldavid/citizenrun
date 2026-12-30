@@ -41,6 +41,8 @@ export function useMe(): {
   source: QuerySource;
   /** The server was asked who is here and could not say. */
   checkFailed: boolean;
+  /** The same of anybody: no Me has come, though it was asked for. */
+  unanswered: boolean;
 } {
   const boot = useBoot();
   const presence = useSessionPresence();
@@ -53,12 +55,14 @@ export function useMe(): {
     },
     queryClient.get(),
   );
+  const unanswered = query.data === undefined && query.errorUpdateCount > 0;
   return {
     // A session end empties the cache only after it sets 'absent' (on phones after an await), so the
     // last Me is never read once the session is gone.
     me: presence === 'absent' ? null : (query.data ?? null),
     source: querySource(query),
-    checkFailed: presence === 'unknown' && query.data === undefined && query.errorUpdateCount > 0,
+    checkFailed: presence === 'unknown' && unanswered,
+    unanswered,
   };
 }
 

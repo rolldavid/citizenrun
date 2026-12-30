@@ -2,6 +2,7 @@
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { frameRules } from './css-frame.ts';
+import { officeHeroRules } from './css-office.ts';
 import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
 import {
@@ -19,6 +20,7 @@ import {
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
 import {
+  LANDING_CLOSE_WORD,
   landingFirst,
   landingLights,
   landingNight,
@@ -614,14 +616,16 @@ function landingHeroRules(): string[] {
     return `line-height:${String(Math.round((1000 * lineHeight) / at) / 1000)};letter-spacing:${String(tracking)}em`;
   };
   const white = 'background:var(--on-hero);color:var(--hero-ink)';
-  /** A way in: small and white in a narrow window, its target higher than what is drawn. */
-  const pill = `position:relative;display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x3)};border:${px(rule.control)} solid transparent;border-radius:${px(radius.control)};${white};font:${cssFont('label')}`;
+  /** A way in at the top: small in a narrow window, its target higher than what is drawn. */
+  const pill = `position:relative;display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:${px(space.x2)} ${px(space.x3)};border:${px(rule.control)} solid transparent;border-radius:${px(radius.control)};font:${cssFont('label')}`;
+  /** The mark, and the height of its line: a name with no room beside it goes to a next one, unseen. */
+  const markSide = px(Math.round(size.wordmarkCap.appBar * 1.5));
   const reach = (size.buttonSmall - size.target) / 2;
   /** The office under the words, as wide as the room the app leaves under them. */
   const cardUnder = (ends: number, most: number): string =>
     `width:min(${px(most)},calc((100vh - ${px(ends + landingFirst.room)})/${String(landingFirst.aspect)}))`;
   const { compact: endCompact, medium: endMedium } = landingFirst.ends;
-  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:0 ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('bodyStrong')}`;
+  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:${px(space.x2)} ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('bodyStrong')}`;
   return [
     `:root{${tileProperties('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')}}}`,
@@ -637,11 +641,13 @@ function landingHeroRules(): string[] {
     `.os-landing__sky{${sky};color:var(--on-hero)}`,
     darkSky('tall'),
     `.os-landing__first{display:flex;flex-direction:column;min-height:100vh;padding-top:${px(space.x3)}}`,
-    `.os-landing__bar{display:flex;align-items:center;justify-content:space-between;min-height:${px(size.buttonSmall)};padding:0 var(--side)}`,
-    `.os-landing__name{display:flex;align-items:center;gap:${px(space.x2)};fill:currentColor}`,
+    `.os-landing__bar{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:space-between;gap:${px(space.x2)};min-height:${px(size.buttonSmall)};padding:0 var(--side)}`,
+    `.os-landing__name{display:flex;flex:1 1 ${markSide};flex-wrap:wrap;align-items:center;align-content:flex-start;gap:${px(space.x2)};height:${markSide};overflow:hidden;fill:currentColor}`,
     '.os-landing__name path{fill:currentColor}',
     `.os-landing__name svg+svg{height:${px(size.wordmarkCap.appBar)};width:auto}`,
-    `.os-landing__nav{display:flex;align-items:center;gap:${px(space.x2)}}.os-landing__nav a{${pill}}.os-landing__nav a::after{content:"";position:absolute;inset:${px(reach)} 0}.os-landing__name svg+svg{display:none}`,
+    `.os-landing__nav{display:flex;flex-wrap:wrap;align-items:center;gap:${px(space.x2)}}.os-landing__nav a{${pill}}.os-landing__nav a::after{content:"";position:absolute;inset:${px(reach)} 0}`,
+    // Three ranks: words alone, words with an edge, the one filled button.
+    `.os-landing__nav a:first-child{margin-right:${px(-space.x1)};padding:${px(space.x2)};border:0}.os-landing__nav .os-landing__up{border-color:currentColor}.os-landing__nav .os-landing__in{${white}}`,
     `.os-landing__words{width:100%;max-width:${px(landingWords.compact + 2 * side.compact)};padding:${px(space.x6)} var(--side) 0}`,
     `.os-landing__words h1{${cssRole('displayHeroMedium')}}`,
     `.os-landing__claim{margin-top:${px(space.x3)};${cssRole('leadStrong')}}`,
@@ -664,10 +670,10 @@ function landingHeroRules(): string[] {
     `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
     `.os-landing__line{color:var(--text-secondary);${cssRole('leadCompact')}}`,
     `.os-landing__end{display:grid;justify-items:center;gap:${px(space.x6)};margin-top:${px(2 * space.x12)};padding:${px(3 * space.x12)} var(--side);border-radius:${px(radius.hero)} ${px(radius.hero)} 0 0;text-align:center}`,
-    `.os-landing__end h2{${cssRole('displayHero')}}`,
+    `.os-landing__end h2{${cssRole('displayHero')};font-size:min(${px(typeRoles.displayHero.size)},calc((100vw - 2*var(--side))/${String(LANDING_CLOSE_WORD)}))}`,
     from(
       breakpoints.medium,
-      `#os-hero{--side:${px(side.medium)}}.os-landing__name svg+svg{display:block}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,
+      `#os-hero{--side:${px(side.medium)}}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,
     ),
     from(
       breakpoints.expanded,
@@ -677,7 +683,7 @@ function landingHeroRules(): string[] {
     `@media (min-width:${px(wide.least.width)}) and (min-height:${px(wide.least.height)}){` +
       `#os-hero{--u:min(100vw/${String(wide.width)},100vh/${String(wide.height)});--at:calc((100vw - ${String(wide.width)}*var(--u))/2);--from:calc((100vh - ${String(wide.height)}*var(--u))/2)}` +
       `.os-landing__first{display:block;position:relative;height:100vh;padding:0}.os-landing__first .os-landing__bar{min-height:${px(wide.header)};padding:0 calc(var(--at) + ${on(wide.left)})}` +
-      `.os-landing__name svg{width:${px(wide.markSide)};height:${px(wide.markSide)}}.os-landing__name svg+svg{height:${px(wide.mark)}}.os-landing__nav{gap:${px(space.x2)}}.os-landing__nav a{min-height:${px(size.target)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}}.os-landing__nav a:not(.os-landing__in){background:none;color:inherit}.os-landing__nav a:first-child{border:0}.os-landing__nav .os-landing__up{border-color:currentColor}` +
+      `.os-landing__name{flex:none;flex-wrap:nowrap;height:auto}.os-landing__name svg{width:${px(wide.markSide)};height:${px(wide.markSide)}}.os-landing__name svg+svg{height:${px(wide.mark)}}.os-landing__nav{gap:${px(space.x2)}}.os-landing__nav a{min-height:${px(size.target)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}}.os-landing__nav a:first-child{margin-right:0;padding:0 ${px(space.x4)}}` +
       `.os-landing__first .os-landing__words{position:absolute;max-width:none;left:calc(var(--at) + ${on(wide.left)});top:calc(var(--from) + ${on(wide.top)});width:${on(wide.hero.room)};padding:0}` +
       `.os-landing__first h1{max-width:none;font-size:${sized(wide.hero.title)};${lined('posterWide')}}` +
       `.os-landing__first .os-landing__claim{margin-top:${on(wide.hero.lineGap)};max-width:${on(wide.hero.lineRoom)};font-size:${sized(wide.hero.line)};${lined('title')}}` +
@@ -810,6 +816,9 @@ export const SIGN_IN_HERO_CSS: string = tokensCss() + '\n' + signInHeroRules().j
 
 /** The stylesheet of the server-written #os-hero of a person's page (DS-css). */
 export const PAGE_HERO_CSS: string = tokensCss() + '\n' + pageHeroRules().join('\n');
+
+/** The stylesheet of the first view of an office's page. */
+export const OFFICE_HERO_CSS: string = tokensCss() + '\n' + officeHeroRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on the landing (DS-css). */
 export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');

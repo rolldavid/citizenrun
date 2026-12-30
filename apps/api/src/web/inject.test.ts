@@ -193,8 +193,11 @@ describe('the head and the data block', () => {
       noindexHeader: true,
     });
     expect(publicPageResult({ ...parts, preloadSrc: null })).toMatchObject({ heroImage: false });
-    // A page with a first screen of its own answers at once: the app never waits for its photo.
-    expect(publicPageResult({ ...parts, heroCss: 'page' })).toMatchObject({ heroImage: false });
+    // A person's first screen is no different: an app that starts beside the photo keeps it off the screen.
+    expect(publicPageResult({ ...parts, heroCss: 'page' })).toMatchObject({ heroImage: true });
+    expect(publicPageResult({ ...parts, heroCss: 'page', preloadSrc: null })).toMatchObject({
+      heroImage: false,
+    });
     expect(publicPageResult(parts, true)).toEqual(shown);
     expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
     expect(withSummary).toContain('rel="preload"');
@@ -216,10 +219,16 @@ describe('the head and the data block', () => {
     }
     expect(JSON.stringify(office)).not.toContain('test_marker_handle');
     expect(JSON.stringify(office)).not.toContain('Marker Name');
+    // How many say that they run, and nothing else of them (D-1201).
+    expect(officeDetailFixture.declaredRunners).toHaveLength(1);
+    expect(office.data).toHaveProperty('declaredRunnersCount', 1);
+    for (const { id, user, declaredAt } of officeDetailFixture.declaredRunners) {
+      for (const theirs of [id, user.id, declaredAt]) {
+        expect(JSON.stringify(office)).not.toContain(theirs);
+      }
+    }
     const rest = Object.fromEntries(
-      Object.entries(officeDetailFixture).filter(
-        ([key]) => key !== 'declaredRunners' && key !== 'declaredRunnersCount',
-      ),
+      Object.entries(officeDetailFixture).filter(([key]) => key !== 'declaredRunners'),
     );
     expect(office.data).toEqual(rest);
 

@@ -1,3 +1,4 @@
+# engine: step=sources
 name: pipeline-crawl-registered
 
 on:
@@ -13,6 +14,12 @@ on:
         description: Crawl budget per state in minutes (1-330)
         type: string
         default: '45'
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -26,6 +33,9 @@ concurrency:
 
 # Every job reads the staging Environment's data bucket once staging is ready.
 # Logs print counts only and no job uploads an artifact.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
