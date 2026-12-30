@@ -88,6 +88,450 @@
   source_url: https://www.in.gov/dlgf/files/2027-reports/02_Township_Point_List_FINAL.xlsx
   reason: Nineveh Township (Johnson County, IN) merged with Hensley Township into Southern Johnson Township effective January 1, 2026 and is omitted from the Indiana DLGF 2027 Township Point List.
 
+# Louisiana Soil and Water Conservation Districts organized under La. R.S. 3:1201 et seq.
+# (omitted from the Census Government Units Listing as dependent or unenumerated units;
+# each elects three supervisors on a staggered annual July 1 cycle under R.S. 3:1207).
+- pid6: '992201'
+  add: true
+  tab: Special District
+  name: Acadia Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '001'
+  county_area_name: Acadia
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992202'
+  add: true
+  tab: Special District
+  name: Allen Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '003'
+  county_area_name: Allen
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992203'
+  add: true
+  tab: Special District
+  name: Avoyelles Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '009'
+  county_area_name: Avoyelles
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992204'
+  add: true
+  tab: Special District
+  name: Bodcau Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '015'
+  county_area_name: Bossier
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992205'
+  add: true
+  tab: Special District
+  name: Boeuf River Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '083'
+  county_area_name: Richland
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992206'
+  add: true
+  tab: Special District
+  name: Bogue Chitto-Pearl River Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '117'
+  county_area_name: Washington
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992207'
+  add: true
+  tab: Special District
+  name: Caddo Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '017'
+  county_area_name: Caddo
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992208'
+  add: true
+  tab: Special District
+  name: Calcasieu Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '011'
+  county_area_name: Beauregard
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992209'
+  add: true
+  tab: Special District
+  name: Capital Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '033'
+  county_area_name: East Baton Rouge
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992210'
+  add: true
+  tab: Special District
+  name: Catahoula Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '025'
+  county_area_name: Catahoula
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992211'
+  add: true
+  tab: Special District
+  name: Crescent Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '089'
+  county_area_name: St. Charles
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992212'
+  add: true
+  tab: Special District
+  name: "D'Arbonne Soil and Water Conservation District"
+  fips_state: '22'
+  fips_county: '111'
+  county_area_name: Union
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992213'
+  add: true
+  tab: Special District
+  name: De Soto Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '031'
+  county_area_name: De Soto
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992214'
+  add: true
+  tab: Special District
+  name: Dorcheat Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '119'
+  county_area_name: Webster
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992215'
+  add: true
+  tab: Special District
+  name: Dugdemona Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '127'
+  county_area_name: Winn
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992216'
+  add: true
+  tab: Special District
+  name: East Carroll Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '035'
+  county_area_name: East Carroll
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992217'
+  add: true
+  tab: Special District
+  name: Evangeline Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '039'
+  county_area_name: Evangeline
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992218'
+  add: true
+  tab: Special District
+  name: Feliciana Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '037'
+  county_area_name: East Feliciana
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992219'
+  add: true
+  tab: Special District
+  name: Grant Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '043'
+  county_area_name: Grant
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992220'
+  add: true
+  tab: Special District
+  name: Gulf Coast Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '019'
+  county_area_name: Calcasieu
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992221'
+  add: true
+  tab: Special District
+  name: Iberia Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '045'
+  county_area_name: Iberia
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992222'
+  add: true
+  tab: Special District
+  name: Jefferson Davis Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '053'
+  county_area_name: Jefferson Davis
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992223'
+  add: true
+  tab: Special District
+  name: Lafayette Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '055'
+  county_area_name: Lafayette
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992224'
+  add: true
+  tab: Special District
+  name: Lafourche-Terrebonne Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '057'
+  county_area_name: Lafourche
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992225'
+  add: true
+  tab: Special District
+  name: La Salle Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '059'
+  county_area_name: La Salle
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992226'
+  add: true
+  tab: Special District
+  name: Lower Delta Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '047'
+  county_area_name: Iberville
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992227'
+  add: true
+  tab: Special District
+  name: Madison Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '065'
+  county_area_name: Madison
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992228'
+  add: true
+  tab: Special District
+  name: Morehouse Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '067'
+  county_area_name: Morehouse
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992229'
+  add: true
+  tab: Special District
+  name: Natchitoches Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '069'
+  county_area_name: Natchitoches
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992230'
+  add: true
+  tab: Special District
+  name: New River Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '005'
+  county_area_name: Ascension
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992231'
+  add: true
+  tab: Special District
+  name: Northeast Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '041'
+  county_area_name: Franklin
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992232'
+  add: true
+  tab: Special District
+  name: Plaquemines Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '075'
+  county_area_name: Plaquemines
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992233'
+  add: true
+  tab: Special District
+  name: Rapides Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '079'
+  county_area_name: Rapides
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992234'
+  add: true
+  tab: Special District
+  name: Red River Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '081'
+  county_area_name: Red River
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992235'
+  add: true
+  tab: Special District
+  name: Sabine Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '085'
+  county_area_name: Sabine
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992236'
+  add: true
+  tab: Special District
+  name: Saline Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '013'
+  county_area_name: Bienville
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992237'
+  add: true
+  tab: Special District
+  name: St. Landry Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '097'
+  county_area_name: St. Landry
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992238'
+  add: true
+  tab: Special District
+  name: St. Martin Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '099'
+  county_area_name: St. Martin
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992239'
+  add: true
+  tab: Special District
+  name: St. Mary Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '101'
+  county_area_name: St. Mary
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992240'
+  add: true
+  tab: Special District
+  name: Tangipahoa-St. Helena Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '105'
+  county_area_name: Tangipahoa
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992241'
+  add: true
+  tab: Special District
+  name: Tensas-Concordia Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '107'
+  county_area_name: Tensas
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992242'
+  add: true
+  tab: Special District
+  name: Upper Delta Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '077'
+  county_area_name: Pointe Coupee
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992243'
+  add: true
+  tab: Special District
+  name: Vermilion Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '113'
+  county_area_name: Vermilion
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+- pid6: '992244'
+  add: true
+  tab: Special District
+  name: West Carroll Soil and Water Conservation District
+  fips_state: '22'
+  fips_county: '123'
+  county_area_name: West Carroll
+  function_name: '88 - SOIL AND WATER CONSERVATION'
+  source_url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  reason: Statutory Louisiana Soil and Water Conservation District under La. R.S. 3:1201 with three elected supervisors.
+
 # Texas multi-county emergency services district duplicate cleanup: Waller-Harris ESD 200 appears
 # twice in Census (247063 in Harris County and 247126 in Waller County). Drop 247063 and tie
 # 247126 to both Waller County (48473) and Harris County (48201).

@@ -263,6 +263,51 @@ describe('ar-results 2026 Tally ENR parse and fetch', () => {
     });
   });
 
+  it('strips embedded job titles from ENR ballot names across mixed and upper case', async () => {
+    const nonPartisan = 'c13d01d1-663b-4cdb-b379-743d9f8e6990';
+    const rep = '4c1a540e-cfe4-4ba0-8435-1dd7c3eeb1e6';
+    const ind = 'c51b7bb8-dfe1-4c24-b9aa-e79a014c9fae';
+    expect(arEnrPartyAndName(nonPartisan, 'City Council Member Jordan Vance')).toEqual({
+      partyText: null,
+      choiceName: 'Jordan Vance',
+    });
+    expect(arEnrPartyAndName(ind, 'IND Council Mbr Avery Brooks')).toEqual({
+      partyText: 'IND',
+      choiceName: 'Avery Brooks',
+    });
+    expect(arEnrPartyAndName(rep, 'REP State Representative Morgan Lane')).toEqual({
+      partyText: 'REP',
+      choiceName: 'Morgan Lane',
+    });
+    expect(arEnrPartyAndName(rep, 'REP Justice of the Peace Taylor Cole')).toEqual({
+      partyText: 'REP',
+      choiceName: 'Taylor Cole',
+    });
+    expect(arEnrPartyAndName(rep, 'REP JUSTICE OF THE PEACE CASEY PARKER')).toEqual({
+      partyText: 'REP',
+      choiceName: 'CASEY PARKER',
+    });
+    expect(arEnrPartyAndName(nonPartisan, 'Mayor Riley Quinn')).toEqual({
+      partyText: null,
+      choiceName: 'Riley Quinn',
+    });
+    expect(arEnrPartyAndName(nonPartisan, 'Judge Samira Ellis')).toEqual({
+      partyText: null,
+      choiceName: 'Samira Ellis',
+    });
+
+    // No candidate parsed from the saved 2026 ENR fixture retains a leading office title.
+    const list = await SOURCE.parse(enr2026Bytes(), DATE_2026);
+    const allNames = list.flatMap((t) => t.candidates.map((c) => c.name));
+    expect(
+      allNames.filter((name) =>
+        /^(?:city\s+council\s+member|council\s+(?:member|mbr\.?)|justice\s+of\s+the\s+peace|state\s+representative|mayor|judge)\s+/iu.test(
+          name,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it('rejects malformed ENR JSON payloads', () => {
     expect(() => parseArEnrJson(new TextEncoder().encode('{bad'), DATE_2026)).toThrow(
       ResultsFormatError,

@@ -18,10 +18,11 @@ describe('which builds have Chats', () => {
     expect(clientHasChats(platform, version, FIRST)).toBe(expected);
   });
 
-  it('none, until a version is named', () => {
+  it('all from 1.1.0 on, and none before', () => {
     for (const platform of ['ios', 'android', 'web'] as const) {
-      expect(CHATS_CLIENT_MIN[platform]).toBeNull();
-      expect(clientHasChats(platform, '99.0.0')).toBe(false);
+      expect(CHATS_CLIENT_MIN[platform]).toBe('1.1.0');
+      expect(clientHasChats(platform, '1.0.0')).toBe(false);
+      expect(clientHasChats(platform, '1.1.0')).toBe(true);
     }
   });
 });

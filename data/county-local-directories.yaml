@@ -7111,6 +7111,58 @@
   name_order: first_last
   notes: Putnam County Highway Department HTML table filling one Highway Commissioner seat per township across 4 townships.
 
+- directory: il-marshall-townships-directory
+  state: IL
+  county: Marshall
+  county_geoid: '17123'
+  publisher: Marshall County Clerk and Recorder
+  landing_url: https://marshallcountyillinois.gov/election/
+  edition_link:
+    href_pattern: 'Township[-_ ]?Elected[-_ ]?Officials.*\.pdf'
+    text_pattern: null
+    direct_url: https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Township-Elected-Officials-2025-2029-4.pdf
+    pick: newest_year
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2029-06-30'
+  turnover_hold_on: null
+  edition_date: '2026-12'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Marshall County Clerk Township Elected Officers PDF (2025-2029) discovered dynamically from the county elections page; extracts Supervisors, Clerks, Highway Commissioners, Trustees, and Assessors across 12 townships while dropping all home addresses and phone numbers.
+
+- directory: il-iroquois-highway-commissioners
+  state: IL
+  county: Iroquois
+  county_geoid: '17075'
+  publisher: Iroquois County Highway Department
+  landing_url: https://iroquoiscountyil.gov/wp-content/uploads/2025/06/2025-Commissioners-Phone-No_.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://iroquoiscountyil.gov/wp-content/uploads/2025/06/2025-Commissioners-Phone-No_.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2029-06-30'
+  turnover_hold_on: null
+  edition_date: '2025-05'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Iroquois County Highway Department three-column PDF (Effective May 2025) filling one Highway Commissioner seat per township across 26 townships while ignoring county highway staff and dropping all addresses and phone numbers.
+
 - directory: il-quad-cities-regional-directory
   state: IL
   county: Rock Island and Mercer

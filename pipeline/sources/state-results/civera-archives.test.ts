@@ -641,6 +641,14 @@ describe('civera-archives', () => {
       expect(v2Source.state).toBe('CA');
       expect(v2Source.status).toBe('export');
       expect(v2Source.backfillListedDates).toBe(true);
+      expect(v2Source.backfillLimit).toBe(1);
+      // Non-CA v2 archives also enable backfillListedDates with a rate-limited cap of 1 per run.
+      const nonCaV2 = CIVERA_PUBLIC_ARCHIVES.find((a) => a.version === 'v2' && a.state !== 'CA');
+      if (nonCaV2 !== undefined) {
+        const otherSource = createCiveraArchiveSource(nonCaV2);
+        expect(otherSource.backfillListedDates).toBe(true);
+        expect(otherSource.backfillLimit).toBe(1);
+      }
       expect(v2Source).not.toHaveProperty('certifiedStored');
       const v2Bytes = new TextEncoder().encode(SYNTHETIC_V2_CSV);
       const v2Parsed = await v2Source.parse(v2Bytes, '2026-11-03');

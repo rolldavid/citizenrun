@@ -204,5 +204,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Montana State Library, Administrative Boundaries Framework (Voting Precincts)', url: 'https://services.arcgis.com/' },
   { name: 'Sedgwick County GIS (Election Precincts)', url: 'https://services7.arcgis.com/' },
   { name: 'Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts', url: 'https://bcgishub.broward.org/' },
+  { name: 'Kentucky Department for Local Government / Kentucky Association of Counties', url: 'https://kaco.org/' },
+  { name: 'Oregon Secretary of State', url: 'https://data.oregon.gov/' },
   { name: 'U.S. Department of the Interior, Bureau of Indian Affairs', url: 'https://services1.arcgis.com/' },
 ] as const;

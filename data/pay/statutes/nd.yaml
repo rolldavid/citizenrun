@@ -68,3 +68,135 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Electors set the rate for days of necessary service at the annual township meeting. The calendar-year cap excludes expenses and mileage. Merged clerk-treasurers receive clerk compensation only under § 58-07-01.'
+  - key: county-auditor-treasurer-recorder-floor-under-8000
+    office_types: ['county-clerk', 'county-treasurer', 'county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(county-auditor|county-treasurer|recorder)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 7999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1900000
+      period: year
+      annual_floor_cents: 1900000
+      source_url: https://ndlegis.gov/cencode/t11c10.pdf
+      quote: 'The salary of the county auditor, county treasurer, and county recorder must be regulated by the population in the respective counties according to the last preceding official federal census from and after the date when the official report of such census is published by the director of the census or such other official as may be charged with the duty of making such official publication, and may not be less than nineteen thousand dollars in counties having a population of less than eight thousand.'
+      citation: 'N.D.C.C. § 11-10-10(2)(a), county auditor, treasurer, and recorder salary floor (population under 8,000).'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory minimum salary floor; county boards of commissioners set actual county officer salaries by resolution under N.D.C.C. § 11-10-10.1.'
+  - key: county-auditor-treasurer-recorder-floor-8000-plus
+    office_types: ['county-clerk', 'county-treasurer', 'county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(county-auditor|county-treasurer|recorder)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 8000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 1950000
+      period: year
+      annual_floor_cents: 1950000
+      source_url: https://ndlegis.gov/cencode/t11c10.pdf
+      quote: 'Nineteen thousand five hundred dollars in counties having a population of eight thousand or more, plus additional compensation of one hundred dollars per year for each one thousand additional population or major fraction thereof over eight thousand.'
+      citation: 'N.D.C.C. § 11-10-10(2)(a), county auditor, treasurer, and recorder base salary floor (population 8,000 or more).'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base minimum salary floor ($19,500 plus $100 per additional 1,000 inhabitants over 8,000); county boards of commissioners set actual salaries under N.D.C.C. § 11-10-10.1.'
+  - key: county-sheriff-floor-under-8000
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 7999
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 2190000
+      period: year
+      annual_floor_cents: 2190000
+      source_url: https://ndlegis.gov/cencode/t11c10.pdf
+      quote: 'The county sheriff must receive a salary of not less than twenty-one thousand nine hundred dollars in counties having a population of less than eight thousand.'
+      citation: 'N.D.C.C. § 11-10-10(2)(b), county sheriff salary floor (population under 8,000).'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory minimum salary floor; county boards of commissioners set actual sheriff salaries under N.D.C.C. § 11-10-10.1.'
+  - key: county-sheriff-floor-8000-plus
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 8000
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 2290000
+      period: year
+      annual_floor_cents: 2290000
+      source_url: https://ndlegis.gov/cencode/t11c10.pdf
+      quote: 'Twenty-two thousand nine hundred dollars in counties having a population of eight thousand or more, plus additional compensation of one hundred dollars per year for each one thousand additional population or major fraction thereof over eight thousand.'
+      citation: 'N.D.C.C. § 11-10-10(2)(b), county sheriff base salary floor (population 8,000 or more).'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory base minimum salary floor ($22,900 plus $100 per additional 1,000 inhabitants over 8,000); county boards of commissioners set actual salaries under N.D.C.C. § 11-10-10.1.'
+  - key: county-states-attorney-floor-over-35000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^states-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35001
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 4700000
+      period: year
+      annual_floor_cents: 4700000
+      source_url: https://ndlegis.gov/cencode/t11c10.pdf
+      quote: "An elected state's attorney in counties having a population exceeding thirty-five thousand, or in other counties where the board of county commissioners has determined by resolution that the state's attorney must be full time, must receive a salary of not less than forty-seven thousand dollars."
+      citation: "N.D.C.C. § 11-10-10(2)(c), county state's attorney salary floor (population exceeding 35,000)."
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: "Statutory minimum salary floor for full-time state's attorneys in counties over 35,000 population; county boards set actual salaries under N.D.C.C. § 11-10-10.1."
+  - key: soil-conservation-supervisor-floor
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^soil-conservation-district-supervisors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 7500
+      period: day
+      annual_floor_cents: null
+      source_url: https://ndlegis.gov/cencode/t04-1c20.pdf
+      quote: 'A supervisor is entitled to receive compensation for services in an amount at least equal to seventy-five dollars per day and not to exceed the amount per day provided members of the legislative management.'
+      citation: 'N.D.C.C. § 4.1-20-18(5), soil conservation district supervisor daily compensation floor.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory daily compensation floor ($75 per day); each soil conservation district board sets actual daily compensation up to the legislative management per-diem ceiling.'

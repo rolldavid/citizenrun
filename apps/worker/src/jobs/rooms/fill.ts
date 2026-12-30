@@ -26,18 +26,19 @@ async function step(ctx: JobContext): Promise<FillStep> {
 
 /**
  * Adds the people whose follows are older than the discussions, a batch at a time, and queues itself
- * again until the run has ended or was stopped. Joining switched off stops it as a pause does. Logs
- * numbers only.
+ * again until the run has ended or was stopped. Joining switched off stops it as a pause does; a dry
+ * run, which adds nobody, goes on. Logs numbers only.
  */
 export const roomsFill: JobDefinition<'rooms.fill'> = {
   name: 'rooms.fill',
   queue: QUEUE_OPTIONS['rooms.fill'].queue,
   work: QUEUE_OPTIONS['rooms.fill'].work,
   async handle(_payload, ctx) {
-    if (!(await ctx.flags.isOn('room_joins_open'))) {
-      if ((await stopFill(ctx.db, { status: 'paused', now: ctx.now() })) !== null) {
-        ctx.log.info('rooms.fill.paused', { reason: 'joins_closed' });
-      }
+    if (
+      !(await ctx.flags.isOn('room_joins_open')) &&
+      (await stopFill(ctx.db, { status: 'paused', now: ctx.now(), mode: 'run' })) !== null
+    ) {
+      ctx.log.info('rooms.fill.paused', { reason: 'joins_closed' });
       return;
     }
     let follows = 0;

@@ -659,7 +659,6 @@ government_types:
           population_min: null
           population_max: null
           exclude_unit_keys:
-            # Aurora and Naperville do not elect a separate city clerk (2025 audit / city page).
             - census:189929
             - census:162299
         title: '{jurisdiction} Clerk'
@@ -725,7 +724,6 @@ government_types:
           population_min: null
           population_max: null
           exclude_unit_keys:
-            # Aurora and Naperville do not elect a city treasurer (2025 audit / city page).
             - census:189929
             - census:162299
         title: '{jurisdiction} Treasurer'
@@ -834,12 +832,249 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: rockford-alderpersons
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Rockford city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Alderperson, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 14
+            source_url: https://rockfordil.gov/city-council/
+            quote: The Rockford City Council consists of 14 alderpersons, one elected from each of 14 wards, all elected concurrently for four-year terms (2025-2029; next election April 2029).
+            citation: City of Rockford City Council; Board of Election Commissioners April 1, 2025 Sample Ballot
+          label_pattern: Ward {n}
+        body_size:
+          value: 14
+          source_url: https://rockfordil.gov/city-council/
+          quote: The Rockford City Council consists of 14 alderpersons, one elected from each of 14 wards, all elected concurrently for four-year terms (2025-2029; next election April 2029).
+          citation: City of Rockford City Council; Board of Election Commissioners April 1, 2025 Sample Ballot
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: 65 ILCS 5/11-13-1(1)
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: The corporate authorities may levy and collect taxes for corporate purposes.
+            citation: 65 ILCS 5/8-3-1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.
+            citation: 65 ILCS 5/8-11-20
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.
+            citation: 65 ILCS 5/11-30-4
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.
+            citation: 65 ILCS 5/11-125-3
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.
+            citation: 65 ILCS 5/11-117-12
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: (c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.
+            citation: 65 ILCS 5/11-1-2(c)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases
+            citation: 65 ILCS 5/11-20-5
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: The corporate authorities of each municipality may regulate the use of the streets and other municipal property.
+            citation: 65 ILCS 5/11-80-2
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.
+            citation: 65 ILCS 5/3.1-50-10
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grayville-commissioners
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Grayville city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://grayville-il.gov/
+            quote: The City of Grayville operates under the nonpartisan commission form of municipal government (65 ILCS 5/4-3-1) with a Mayor and four Commissioners elected at large together for four-year terms (next election April 6, 2027).
+            citation: City of Grayville; 65 ILCS 5/4-3-1
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://grayville-il.gov/
+          quote: The City of Grayville operates under the nonpartisan commission form of municipal government (65 ILCS 5/4-3-1) with a Mayor and four Commissioners elected at large together for four-year terms (next election April 6, 2027).
+          citation: City of Grayville; 65 ILCS 5/4-3-1
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: 65 ILCS 5/11-13-1(1)
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: The corporate authorities may levy and collect taxes for corporate purposes.
+            citation: 65 ILCS 5/8-3-1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.
+            citation: 65 ILCS 5/8-11-20
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.
+            citation: 65 ILCS 5/11-30-4
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.
+            citation: 65 ILCS 5/11-125-3
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.
+            citation: 65 ILCS 5/11-117-12
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: (c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.
+            citation: 65 ILCS 5/11-1-2(c)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases
+            citation: 65 ILCS 5/11-20-5
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: The corporate authorities of each municipality may regulate the use of the streets and other municipal property.
+            citation: 65 ILCS 5/11-80-2
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.
+            citation: 65 ILCS 5/3.1-50-10
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-alderpersons-to-3000-a
         office_type: city-council
         applies_to:
           name_pattern: ' city$'
           population_min: null
           population_max: 3000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -955,6 +1190,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: 3000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1070,6 +1308,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1185,6 +1426,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1300,6 +1544,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1415,6 +1662,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1530,6 +1780,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1645,6 +1898,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1760,6 +2016,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1875,6 +2134,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -1990,6 +2252,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -2105,6 +2370,9 @@ government_types:
           name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
+          exclude_unit_keys:
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -2221,10 +2489,10 @@ government_types:
           population_min: 90001
           population_max: 500000
           exclude_unit_keys:
-            # Aurora (12 seats: 10 wards + 2 at large) and Naperville (8 at large) differ from
-            # the 20-alderperson statutory bracket and take verified sizes from board-sizes.yaml.
             - census:189929
             - census:162299
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
@@ -2343,6 +2611,8 @@ government_types:
           exclude_unit_keys:
             - census:189929
             - census:162299
+            - census:102882
+            - census:162682
         title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district

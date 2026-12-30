@@ -18,6 +18,7 @@
 // - Excludes known statutorily appointed groundwater conservation districts.
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import type { TxWaterDistrictAlias } from '../../lib/data-files-added-units.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -111,6 +112,50 @@ export const TX_TCEQ_ZERO_COUNT_TERM_CUTOFF = '2026-12-31';
 
 /** Default statutory maximum seats when Number of Directors is printed as 0 on a water district report. */
 export const TX_TCEQ_DEFAULT_STATUTORY_MAX_SEATS = 5;
+
+const REPORT_DATE_LABELS = [
+  'report date:',
+  'date printed:',
+  'as of:',
+  'as of date:',
+  'last updated:',
+  'date updated:',
+] as const;
+
+/**
+ * Unified Texas water report date rule: accept a director or report only when the report carries
+ * a calendar date (either a printed report date, confirmation date, or explicit term date) AND
+ * the person's term runs past `readOn`. Reports without any calendar date are always refused.
+ */
+export function isTxWaterReportDateAccepted(input: {
+  readonly reportDate: string | null;
+  readonly termEnd: string | null;
+  readonly readOn: string;
+}): boolean {
+  if (!IsoDateSchema.safeParse(input.readOn).success) return false;
+  if (input.termEnd === null || !IsoDateSchema.safeParse(input.termEnd).success) return false;
+  if (input.reportDate !== null && !IsoDateSchema.safeParse(input.reportDate).success) return false;
+  return !isTermEndBeyondReaderFloor(input.termEnd, input.readOn);
+}
+
+/**
+ * Resolves a TCEQ state district number against verified Texas state-number, renamed-board, and
+ * same-board aliases so reports map cleanly to their canonical Census board without merging
+ * distinct boards (`distinct_board` or `hold_for_review`).
+ */
+export function resolveTxWaterDistrictAlias(
+  districtNumber: string,
+  aliases: readonly TxWaterDistrictAlias[],
+): TxWaterDistrictAlias | null {
+  const digits = words(districtNumber);
+  if (digits === '') return null;
+  const found = aliases.find((a) => a.state_district_number === digits);
+  if (found === undefined) return null;
+  if (found.match_kind === 'distinct_board' || found.match_kind === 'hold_for_review') {
+    return null;
+  }
+  return found;
+}
 
 const HONORIFIC_RE = /^(?:(?:Dr|Mr|Ms|Mrs|Rev|Hon)\.?\s+)+/iu;
 const CREDENTIAL_RE = /,?\s+(?:Ed\.?D\.?|Ph\.?D\.?|M\.?D\.?|J\.?D\.?|P\.?E\.?|Esq\.?|CPA)$/iu;
@@ -227,6 +272,16 @@ function findVoterApprovedAmount(tokens: readonly string[]): number | null {
   return null;
 }
 
+function findPrintedReportDate(tokens: readonly string[]): string | null {
+  for (const label of REPORT_DATE_LABELS) {
+    const val = valueAfter(tokens, label);
+    if (val === null) continue;
+    const iso = parseUsDateToIso(val) ?? (IsoDateSchema.safeParse(val).success ? val : null);
+    if (iso !== null) return iso;
+  }
+  return null;
+}
+
 export type TxTceqWaterReportParseOptions = {
   readonly districtNumber: string;
   readonly districtName?: string;
@@ -237,11 +292,15 @@ export type TxTceqWaterReportParseOptions = {
   readonly emitBoardSizeRow?: boolean;
   /** Maximum legal board size allowed when `Number of Directors` is 0 (default: 5). */
   readonly maxLegalSeats?: number;
+  /** Optional verified Texas state-number/renamed-board aliases to normalize canonical unit names. */
+  readonly districtAliases?: readonly TxWaterDistrictAlias[];
 };
 
 export type TxTceqWaterReportParseResult = {
   readonly districtNumber: string;
   readonly districtName: string;
+  readonly canonicalUnitKey: string | null;
+  readonly reportDate: string | null;
   readonly county: string | null;
   readonly districtType: string | null;
   readonly activityStatus: string | null;
@@ -283,6 +342,7 @@ export function parseTxTceqWaterReportHtml(
   const dateEnded = dateEndedRaw !== null ? parseUsDateToIso(dateEndedRaw) : null;
   const dateConfirmedRaw = valueAfter(tokens, 'Date Confirmed:');
   const dateConfirmed = dateConfirmedRaw !== null ? parseUsDateToIso(dateConfirmedRaw) : null;
+  const reportDate = findPrintedReportDate(tokens) ?? dateConfirmed;
   const voterApprovedAmount = findVoterApprovedAmount(tokens);
   const districtType = valueAfter(tokens, 'Type:');
   const districtWayChosen = valueAfter(tokens, 'Way Chosen:');
@@ -294,7 +354,12 @@ export function parseTxTceqWaterReportHtml(
       ? parsedDirectors
       : null;
 
+  const resolvedAlias =
+    opts.districtAliases !== undefined
+      ? resolveTxWaterDistrictAlias(opts.districtNumber, opts.districtAliases)
+      : null;
   const parsedName =
+    resolvedAlias?.census_name ??
     opts.districtName ??
     valueAfter(tokens, 'District Name:') ??
     valueAfter(tokens, 'Name:') ??
@@ -303,6 +368,7 @@ export function parseTxTceqWaterReportHtml(
     return null;
   }
   const districtName = words(parsedName);
+  const canonicalUnitKey = resolvedAlias?.census_unit_key ?? null;
   const county = normalizeCountyName(opts.county ?? valueAfter(tokens, 'Primary County:'));
 
   const headerText = tokens.slice(0, 80).join(' ');
@@ -317,6 +383,8 @@ export function parseTxTceqWaterReportHtml(
     return {
       districtNumber: opts.districtNumber,
       districtName,
+      canonicalUnitKey,
+      reportDate,
       county,
       districtType,
       activityStatus,
@@ -342,6 +410,8 @@ export function parseTxTceqWaterReportHtml(
     return {
       districtNumber: opts.districtNumber,
       districtName,
+      canonicalUnitKey,
+      reportDate,
       county,
       districtType,
       activityStatus,
@@ -431,6 +501,8 @@ export function parseTxTceqWaterReportHtml(
     return {
       districtNumber: opts.districtNumber,
       districtName,
+      canonicalUnitKey,
+      reportDate,
       county,
       districtType,
       activityStatus,
@@ -460,6 +532,8 @@ export function parseTxTceqWaterReportHtml(
     return {
       districtNumber: opts.districtNumber,
       districtName,
+      canonicalUnitKey,
+      reportDate,
       county,
       districtType,
       activityStatus,
@@ -482,16 +556,22 @@ export function parseTxTceqWaterReportHtml(
   }
 
   // Determine whether this active, voter-confirmed report qualifies for full-board seating of
-  // blank-term directors (never seating directors whose printed term has already ended, and
-  // refusing any report whose newest term is May 2026 or earlier).
+  // blank-term directors under the unified date rule: the report must carry a calendar date and
+  // its newest term must still run past both `readOn` and `TX_TCEQ_STALE_REPORT_CUTOFF`.
   let newestTermEnd: string | null = null;
   for (const official of directorOfficials) {
     if (official.termEnd !== null && (newestTermEnd === null || official.termEnd > newestTermEnd)) {
       newestTermEnd = official.termEnd;
     }
   }
+  const effectiveReportDate = reportDate ?? newestTermEnd;
   const hasVoteProof = dateConfirmed !== null || voterApprovedAmount !== null;
   const maxLegalSeats = opts.maxLegalSeats ?? TX_TCEQ_DEFAULT_STATUTORY_MAX_SEATS;
+  const reportDateAccepted = isTxWaterReportDateAccepted({
+    reportDate: effectiveReportDate,
+    termEnd: newestTermEnd,
+    readOn: opts.readOn,
+  });
   const qualifiesSizedFullBoard =
     !isInactive &&
     hasVoteProof &&
@@ -499,6 +579,7 @@ export function parseTxTceqWaterReportHtml(
     numberOfDirectors >= 3 &&
     numberOfDirectors <= 9 &&
     directorOfficials.length === numberOfDirectors &&
+    reportDateAccepted &&
     newestTermEnd !== null &&
     newestTermEnd > TX_TCEQ_STALE_REPORT_CUTOFF;
   const qualifiesZeroCountBoard =
@@ -508,9 +589,9 @@ export function parseTxTceqWaterReportHtml(
     directorOfficials.length >= 3 &&
     directorOfficials.length <= maxLegalSeats &&
     electedCount > directorOfficials.length / 2 &&
+    reportDateAccepted &&
     newestTermEnd !== null &&
-    newestTermEnd > TX_TCEQ_ZERO_COUNT_TERM_CUTOFF &&
-    newestTermEnd > opts.readOn;
+    newestTermEnd > TX_TCEQ_ZERO_COUNT_TERM_CUTOFF;
   const fullBoardApplied = qualifiesSizedFullBoard || qualifiesZeroCountBoard;
 
   const rawRows: DirectoryRow[] = [];
@@ -527,8 +608,12 @@ export function parseTxTceqWaterReportHtml(
       continue;
     }
 
-    const hasDatedTerm = official.termEnd !== null;
-    if (hasDatedTerm) {
+    const hasRunningTerm = isTxWaterReportDateAccepted({
+      reportDate: effectiveReportDate,
+      termEnd: official.termEnd,
+      readOn: opts.readOn,
+    });
+    if (hasRunningTerm) {
       if (official.wayChosen === null && !fullBoardApplied) {
         skippedUndated += 1;
         continue;
@@ -560,7 +645,7 @@ export function parseTxTceqWaterReportHtml(
       `${districtName} (TCEQ ${opts.districtNumber})`,
       official.title,
       holder.full,
-      ...(hasDatedTerm && official.termEnd !== null ? [`Term Expires ${official.termEnd}`] : []),
+      ...(hasRunningTerm && official.termEnd !== null ? [`Term Expires ${official.termEnd}`] : []),
       ...(official.wayChosen !== null ? [official.wayChosen] : []),
       ...(isInactive ? [`Activity Status: ${activityStatus}`] : []),
     ];
@@ -578,7 +663,7 @@ export function parseTxTceqWaterReportHtml(
         bodyName: `${districtName} Board of Directors`,
         holder,
         role: words(official.title),
-        termEnd: hasDatedTerm ? official.termEnd : null,
+        termEnd: hasRunningTerm ? official.termEnd : null,
         selection: official.wayChosen,
         bodySize: numberOfDirectors,
         sourceUrl: opts.sourceUrl,
@@ -628,6 +713,8 @@ export function parseTxTceqWaterReportHtml(
   return {
     districtNumber: opts.districtNumber,
     districtName,
+    canonicalUnitKey,
+    reportDate: effectiveReportDate,
     county,
     districtType,
     activityStatus,

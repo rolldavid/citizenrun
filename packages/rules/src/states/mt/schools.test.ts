@@ -357,8 +357,10 @@ describe('MT school and education rules', () => {
     ]);
   });
 
-  it('no certification date: no canvass section read gives one', () => {
-    expect(rules.certificationDate({ office: trustee, contest: general('2026-05-05') })).toBeNull();
+  it('school trustee elections finalize within 25 days under MCA 20-3-321(1) and 20-20-415', () => {
+    const cert = rules.certificationDate({ office: trustee, contest: general('2026-05-05') });
+    expect(cert?.value).toBe('2026-05-30');
+    expect(cert?.citation.citation).toContain('20-20-415');
   });
 
   it('run plans pass the shared check', () => {

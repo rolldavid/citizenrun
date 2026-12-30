@@ -464,4 +464,91 @@ describe('Kansas township registers', () => {
     expect(ksPeriod('2027-01-15', 'Clerk', { asOf: '2027-01-15' })).toBe(true);
     expect(ksPeriod('2027-01-15', 'Clerk', { termEnd: '2030' })).toBe(true);
   });
+
+  it('allows county, city, and school rows from Douglas County elected officials to place cleanly', () => {
+    const douglasWithOthers = html().replace(
+      '</div><div class="tab-pane" id="b"></div></div></div>',
+      '</div><div class="tab-pane" id="b"></div></div></div>' +
+        '<div class="views-bootstrap-tabs"><div class="nav-tabs">' +
+        '<button class="nav-link" aria-controls="c-co" data-bs-target="#c-co">County Officials</button>' +
+        '<button class="nav-link" aria-controls="c-city" data-bs-target="#c-city">Lawrence</button>' +
+        '<button class="nav-link" aria-controls="c-sch" data-bs-target="#c-sch">Lawrence USD 497</button>' +
+        '</div><div class="tab-content">' +
+        '<div class="tab-pane" id="c-co"><div class="official-details"><h3 class="card-title">Morgan Vance</h3><h4 class="card-title">County Clerk</h4><div>Term Expires: 2028</div></div></div>' +
+        '<div class="tab-pane" id="c-city"><div class="official-details"><h3 class="card-title">Casey Lin</h3><h4 class="card-title">City Commission</h4><div>Term Expires: 2028</div></div></div>' +
+        '<div class="tab-pane" id="c-sch"><div class="official-details"><h3 class="card-title">Jordan Ortiz</h3><h4 class="card-title">Public School Board Member</h4><div>Term Expires: 2028</div></div></div>' +
+        '</div></div>',
+    );
+    const parsed = parseKsTownships(douglas, douglasWithOthers, today);
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind !== 'ok') throw Error('Expected ok');
+    expect(parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle])).toEqual(
+      expect.arrayContaining([
+        ['county', 'Douglas County', 'County Clerk'],
+        ['city', 'Lawrence', 'City Commission'],
+        ['school_district', 'Lawrence USD 497', 'Public School Board Member'],
+      ]),
+    );
+    const holders = parsed.rows.map(directoryHolderOf).filter((r) => r !== null);
+    const countyUnit = jurisdiction('census:200450', {
+      state: 'KS',
+      kind: 'county',
+      name: 'Douglas County',
+      census_active: true,
+    });
+    const cityUnit = jurisdiction('census:200451', {
+      state: 'KS',
+      kind: 'city',
+      name: 'Lawrence city',
+      census_active: true,
+    });
+    const schoolUnit = jurisdiction('census:200452', {
+      state: 'KS',
+      kind: 'school_district',
+      name: 'Lawrence USD 497',
+      census_active: true,
+    });
+    const countyClerk = office('ks-douglas-county-clerk', {
+      title: 'Douglas County Clerk',
+      jurisdiction_key: countyUnit.source_key,
+      district_key: 'county:20045',
+      office_type_id: 'county-clerk',
+      seats: 1,
+    });
+    const cityCouncil = office('ks-lawrence-city-commission', {
+      title: 'Lawrence City Commission',
+      jurisdiction_key: cityUnit.source_key,
+      district_key: 'place:2038900',
+      office_type_id: 'city-council',
+      seats: 5,
+    });
+    const schoolBoard = office('ks-lawrence-usd-497-school-board', {
+      title: 'Lawrence USD 497 Board of Education',
+      jurisdiction_key: schoolUnit.source_key,
+      district_key: 'unsd:2008490',
+      office_type_id: 'school-board',
+      seats: 7,
+    });
+    const base = fixture(html(), douglas);
+    const allRecords = new Map(base.records);
+    for (const o of [countyClerk, cityCouncil, schoolBoard]) allRecords.set(o.slug, o);
+    const placed = placeDirectoryRows({
+      ...base,
+      units: [...base.units, countyUnit, cityUnit, schoolUnit],
+      records: allRecords,
+      offices: [...base.offices, ...[countyClerk, cityCouncil, schoolBoard].map(bodyOfficeOf)],
+      rows: holders,
+    });
+    expect(placed.listed.filter((d) => d.reason === 'directory_out_of_scope')).toEqual([]);
+    expect(placed.holdings.map((h) => h.officeKey)).toEqual(
+      expect.arrayContaining([
+        'ks-sample-0',
+        'ks-sample-1',
+        'ks-sample-2',
+        countyClerk.slug,
+        cityCouncil.slug,
+        schoolBoard.slug,
+      ]),
+    );
+  });
 });

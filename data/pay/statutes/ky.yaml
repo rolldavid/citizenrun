@@ -385,3 +385,135 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'No salary. A meeting allowance depends on attendance and local payment. The required training rate does not establish how many days a member will serve.'
+  # Statutory 2026 maximums computed by the Department for Local Government under
+  # KRS 64.527 / Ky. Const. § 246 (CPI index 970.722 / 71.4). These are upper limits
+  # set by state law, never actual local salaries.
+  - key: county-magistrates-commissioners-coroner-max
+    office_types: ['county-commission', 'county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(?:magistrates|county-commissioners|coroner)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 9788793
+      period: year
+      annual_cap_cents: null
+      source_url: https://kaco.org/media/6537/2026-salary-maximum-mag.pdf
+      quote: '2026 maximum annual compensation for county commissioners, magistrates/justices of the peace, and coroners under KRS 64.527: $97,887.93 (7,200 x 970.722 / 71.4).'
+      citation: 'Kentucky Department for Local Government, 2026 Maximum Salary Letter (January 27, 2026); KRS 64.527'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory maximum only, not actual salary; each fiscal court sets local pay up to this limit.'
+  - key: consolidated-coroner-max
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^(?:jefferson|fayette)-coroner$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 9788793
+      period: year
+      annual_cap_cents: null
+      source_url: https://kaco.org/media/6537/2026-salary-maximum-mag.pdf
+      quote: '2026 maximum annual compensation for county commissioners, magistrates/justices of the peace, and coroners under KRS 64.527: $97,887.93 (7,200 x 970.722 / 71.4).'
+      citation: 'Kentucky Department for Local Government, 2026 Maximum Salary Letter (January 27, 2026); KRS 64.527'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory maximum only, not actual salary.'
+  - key: county-attorney-max
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^county-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16314655
+      period: year
+      annual_cap_cents: null
+      source_url: https://kaco.org/media/6536/2026-salary-maximum-county-attorney.pdf
+      quote: '2026 maximum annual compensation for county attorneys under KRS 64.527 and Ky. Const. § 246: $163,146.55.'
+      citation: 'Kentucky Department for Local Government, 2026 County Attorney Salary Maximum Letter; KRS 64.527'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory maximum only, not actual salary.'
+  - key: consolidated-county-attorney-max
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^(?:jefferson|fayette)-county-attorney$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16314655
+      period: year
+      annual_cap_cents: null
+      source_url: https://kaco.org/media/6536/2026-salary-maximum-county-attorney.pdf
+      quote: '2026 maximum annual compensation for county attorneys under KRS 64.527 and Ky. Const. § 246: $163,146.55.'
+      citation: 'Kentucky Department for Local Government, 2026 County Attorney Salary Maximum Letter; KRS 64.527'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Statutory maximum only, not actual salary.'
+  # Calculated municipal maximums under KRS 83A.075 using the 2026 CPI index (970.722 / 71.4).
+  # Applies to cities other than Lexington-Fayette (urban county government) and Louisville Metro
+  # Council (governed separately by KRS 67C.131).
+  - key: city-mayor-council-max
+    office_types: ['mayor', 'city-council']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^(?:ky-muni-mayor|ky-muni-mayor-nonpartisan-june|ky-muni-legislative-body|ky-muni-legislative-body-nonpartisan-june)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 9788793
+      period: year
+      annual_cap_cents: null
+      source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25173
+      quote: 'mayors in cities other than the first class and legislative body members shall be paid at a rate no greater than seven thousand two hundred dollars ($7,200) per annum'
+      citation: 'KRS 83A.075(1) calculated for 2026 with DLG CPI index (7,200 x 970.722 / 71.4 = $97,887.93)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Calculated statutory maximum only, not actual salary. Excludes Lexington-Fayette and Louisville Metro Council (KRS 67C.131).'
+  - key: louisville-mayor-max
+    office_types: ['mayor']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^ky-muni-louisville-mayor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16314655
+      period: year
+      annual_cap_cents: null
+      source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25173
+      quote: 'the mayor in cities of the first class shall be paid at a rate no greater than twelve thousand dollars ($12,000) per annum'
+      citation: 'KRS 83A.075(1) calculated for 2026 with DLG CPI index (12,000 x 970.722 / 71.4 = $163,146.55)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Calculated statutory maximum only, not actual salary; Louisville Metro Council is governed separately by KRS 67C.131.'

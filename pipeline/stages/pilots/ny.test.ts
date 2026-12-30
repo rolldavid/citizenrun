@@ -234,14 +234,24 @@ describe('New York, the merged template', () => {
     // constitutional officers (art. XIII, § 13(a)) and the courts family's five county judges
     // (Judiciary Law § 182).
     const erie = 'tiger:county:36029';
-    expect(rows(capture('counties'), ERIE)).toEqual([
-      ['Erie County Clerk', 'county-clerk', 1, false, erie],
-      ['Erie County Court Judge', 'trial-judge', 5, false, erie],
-      ['Erie County District Attorney', 'district-attorney', 1, false, erie],
-      ['Erie County Executive', 'county-executive', 1, false, erie],
-      ['Erie County Legislature', 'county-commission', 1, true, erie],
-      ['Erie County Sheriff', 'sheriff', 1, false, erie],
-    ]);
+    expect(rows(capture('counties'), ERIE)).toEqual(
+      (
+        [
+          ['Erie County Clerk', 'county-clerk', 1, false, erie],
+          ['Erie County Court Judge', 'trial-judge', 5, false, erie],
+          ['Erie County District Attorney', 'district-attorney', 1, false, erie],
+          ['Erie County Executive', 'county-executive', 1, false, erie],
+          ...Array.from({ length: 11 }, (_, i): Row => [
+            `Erie County Legislator, District ${String(i + 1)}`,
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${ERIE}:district-${String(i + 1)}`,
+          ]),
+          ['Erie County Sheriff', 'sheriff', 1, false, erie],
+        ] as Row[]
+      ).sort(byFirst),
+    );
     // Hamilton: a board of supervisors (no separate office), no charter, so the treasurer.
     const hamilton = 'tiger:county:36041';
     expect(rows(capture('counties'), HAMILTON)).toEqual([
