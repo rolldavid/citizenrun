@@ -907,6 +907,17 @@ describe('modes', () => {
     expect(nameRole('Same Day Registration (SDR)')).toBe('non_vote');
     expect(nameRole('Over-Votes')).toBe('non_vote');
     expect(nameRole('Under-Votes')).toBe('non_vote');
+    expect(nameRole('UNDER VOTE COUNT')).toBe('non_vote');
+    expect(nameRole('OVER VOTE COUNT')).toBe('non_vote');
+    expect(nameRole('NO NOMINATION MADE')).toBe('non_vote');
+    expect(nameRole('(NON) NO CANDIDATE FILED')).toBe('non_vote');
+    expect(nameRole('(DEM) NO NOMINATION MADE')).toBe('non_vote');
+    expect(nameRole('[NP] NO CANDIDATE FILED')).toBe('non_vote');
+    expect(nameRole('NO NOMINEE')).toBe('non_vote');
+    expect(nameRole('NO ONE FILED')).toBe('non_vote');
+    expect(nameRole('VACANT')).toBe('non_vote');
+    expect(nameRole('No Candidate Nominated')).toBe('non_vote');
+    expect(nameRole('No candidate has filed')).toBe('non_vote');
     expect(nameRole('Blank Ballots')).toBe('non_vote');
     expect(nameRole('Spoiled')).toBe('non_vote');
 
@@ -919,6 +930,9 @@ describe('modes', () => {
 
     expect(nameRole('John Blank')).toBe('candidate');
     expect(nameRole('Rebecca Blanks')).toBe('candidate');
+    expect(nameRole('John Vacant')).toBe('candidate');
+    expect(nameRole('Mary Nominee')).toBe('candidate');
+    expect(nameRole('(REP) Jane Doe')).toBe('candidate');
     expect(nameRole('David Levy')).toBe('candidate');
     expect(nameRole('Sarah Early')).toBe('candidate');
 

@@ -199,18 +199,29 @@ function electedMoreOftenThanTerm(
  * once a term. Any other group would elect a seat more often than its term, and anchors nothing.
  */
 function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
-  const term = ref.term_years;
-  if (term === null) {
+  const defaultTerm = ref.term_years;
+  if (defaultTerm === null && ref.stagger.every((g) => g.term_years === undefined)) {
     return ref.stagger;
   }
-  const whole = ref.stagger.filter((g) => g.every >= term);
-  const dividing = ref.stagger.filter((g) => g.every < term && term % g.every === 0);
+  const termOf = (g: OfficeRefRow['stagger'][number]): number | null =>
+    g.term_years?.value ?? defaultTerm;
+  const whole = ref.stagger.filter((g) => {
+    const t = termOf(g);
+    return t === null || g.every >= t;
+  });
+  const dividing = ref.stagger.filter((g) => {
+    const t = termOf(g);
+    return t !== null && g.every < t && t % g.every === 0;
+  });
   if (dividing.length === 0) {
     return whole;
   }
   const seatsOverTerm =
     whole.reduce((sum, g) => sum + g.seats, 0) +
-    dividing.reduce((sum, g) => sum + g.seats * (term / g.every), 0);
+    dividing.reduce((sum, g) => {
+      const t = termOf(g) ?? g.every;
+      return sum + g.seats * (t / g.every);
+    }, 0);
   if (seatsOverTerm > ref.seats) {
     return whole;
   }

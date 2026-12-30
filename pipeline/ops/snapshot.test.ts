@@ -1,4 +1,8 @@
-import { OpsSnapshotSchema } from '@citizenrun/shared';
+import {
+  BundlePointerSchema,
+  OpsSnapshotSchema,
+  WorkflowJobAlarmsReportSchema,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
@@ -13,7 +17,7 @@ import {
   writeCrawlAndFreshness,
 } from './__fixtures__/zz-home.ts';
 import { NEXT_CRAWL, NOW } from './__fixtures__/zz-inputs.ts';
-import { buildOpsSnapshot, opsStamp, snapshotLines } from './snapshot.ts';
+import { buildOpsSnapshot, opsStamp, runOpsSnapshot, snapshotLines } from './snapshot.ts';
 
 describe('the ops snapshot', () => {
   it('opsStamp is the UTC second of the instant', () => {
@@ -134,5 +138,162 @@ describe('the ops snapshot', () => {
     expect(snapshot.coverage).toBeNull();
     expect(snapshot.owner_saves).toBeNull();
     expect(snapshot.schedules.length).toBeGreaterThan(20);
+  });
+
+  it('returns firing workflow job alarms from runOpsSnapshot and reports them in snapshotLines', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const result = await runOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+      actionsFetch: (url) => {
+        if (url.includes('/runs?')) {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () =>
+              Promise.resolve({
+                workflow_runs: [
+                  { id: 901, event: 'schedule', created_at: '2026-12-07T03:17:00.000Z' },
+                ],
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              jobs: [
+                {
+                  name: 'local-bodies (TX)',
+                  status: 'completed',
+                  conclusion: 'timed_out',
+                  started_at: '2026-12-07T03:17:00.000Z',
+                  completed_at: '2026-12-07T07:17:00.000Z',
+                },
+              ],
+            }),
+        });
+      },
+    });
+    expect(
+      result.jobAlarms?.some(
+        (a) =>
+          a.workflow === 'pipeline-local.yml' &&
+          a.jobName === 'local-bodies (TX)' &&
+          a.reason === 'timed_out',
+      ),
+    ).toBe(true);
+    expect(
+      lines.some(
+        (l) => l.parsed.event === 'ops_snapshot.job_alarm' && l.parsed.job === 'local-bodies (TX)',
+      ),
+    ).toBe(true);
+    expect(snapshotLines(result).some((line) => line.startsWith('job alarms: '))).toBe(true);
+  });
+
+  it('reports job alarms as not checked once when GitHub returns 403 instead of emitting false alarms', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const result = await runOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+      actionsFetch: () =>
+        Promise.resolve({
+          ok: false,
+          status: 403,
+          json: () => Promise.resolve({ message: 'Forbidden' }),
+        }),
+    });
+    expect(result.jobAlarms).toEqual([]);
+    expect(result.jobAlarmsStatus).toBe('not_checked');
+    expect(result.jobAlarmsNotCheckedReason).toBe('http_403');
+    expect(lines.filter((l) => l.parsed.event === 'ops_snapshot.job_alarm')).toHaveLength(0);
+    expect(
+      lines.filter((l) => l.parsed.event === 'ops_snapshot.job_alarms_not_checked'),
+    ).toHaveLength(1);
+    expect(snapshotLines(result).filter((line) => line === 'job alarms: not checked')).toHaveLength(
+      1,
+    );
+    const storedNotChecked = await bucket.getJson(
+      bucketKeys.opsJobAlarms(),
+      WorkflowJobAlarmsReportSchema,
+    );
+    expect(storedNotChecked).toMatchObject({
+      status: 'not_checked',
+      not_checked_reason: 'http_403',
+      alarms: [],
+    });
+  });
+
+  it('writes reports/ops/job-alarms.json for worker ops.alert routing including 30-hour full-edition age alarms', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version: '20261205T200000Z-full',
+        manifest: 'bundles/20261205T200000Z-full/manifest.json',
+        published_at: '2026-12-05T20:00:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const result = await runOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+      actionsFetch: (url) => {
+        if (url.includes('/runs?')) {
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () =>
+              Promise.resolve({
+                workflow_runs: [
+                  { id: 902, event: 'schedule', created_at: '2026-12-07T09:37:00.000Z' },
+                ],
+              }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              jobs: [
+                {
+                  name: 'results (TX, weekly)',
+                  status: 'completed',
+                  conclusion: 'failure',
+                  started_at: '2026-12-07T09:37:00.000Z',
+                  completed_at: '2026-12-07T09:50:00.000Z',
+                },
+              ],
+            }),
+        });
+      },
+    });
+
+    expect(result.fullEditionAlarm?.ok).toBe(false);
+    expect(result.fullEditionAlarm?.version).toBe('20261205T200000Z-full');
+    expect(lines.some((l) => l.parsed.event === 'ops_snapshot.full_edition_stale')).toBe(true);
+    expect(snapshotLines(result).some((line) => line.startsWith('full edition alarm: '))).toBe(
+      true,
+    );
+
+    const stored = await bucket.getJson(bucketKeys.opsJobAlarms(), WorkflowJobAlarmsReportSchema);
+    expect(stored).not.toBeNull();
+    expect(stored?.status).toBe('checked');
+    expect(
+      stored?.alarms.some(
+        (a) =>
+          a.workflow === 'pipeline-results.yml' &&
+          a.job_name === 'results (TX, weekly)' &&
+          a.reason === 'failed',
+      ),
+    ).toBe(true);
+    expect(stored?.full_edition_alarm).toMatchObject({
+      version: '20261205T200000Z-full',
+      published_at: '2026-12-05T20:00:00.000Z',
+      threshold_hours: 30,
+    });
   });
 });

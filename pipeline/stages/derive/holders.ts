@@ -249,7 +249,33 @@ const OFFICE_TYPE_PARTY_LOOKBACK_YEARS: Readonly<Record<string, number>> = {
   'supreme-court': 6,
   'us-senate': 6,
 };
-const UNEXPIRED_KEY = /\bunexpired\b/iu;
+const UNEXPIRED_KEY = /\b(?:unexpired|short-term)\b/iu;
+
+/**
+ * The optional 5th segment of a result's source_key (`office|date|kind|party|<seat>`), or null
+ * when the result carries no seat/term discriminator.
+ */
+export function resultSeatKey(sourceKey: string): string | null {
+  const parts = sourceKey.split('|');
+  if (parts.length < 5) return null;
+  const seat = parts.slice(4).join('|').trim();
+  return seat === '' ? null : seat;
+}
+
+/**
+ * The seat identity carried by a result's source_key (stripping a trailing `-short-term` marker),
+ * or null when the result is whole-board / unlabelled or bare `short-term`.
+ */
+function seatIdentityOf(sourceKey: string): string | null {
+  const raw = resultSeatKey(sourceKey);
+  if (raw === null || raw === 'short-term') return null;
+  return raw.endsWith('-short-term') ? raw.slice(0, -'-short-term'.length) || null : raw;
+}
+
+/** True when a later special/unexpired/runoff on `otherSeatId` can apply to `targetSeatId`. */
+function seatApplies(targetSeatId: string | null, otherSeatId: string | null): boolean {
+  return targetSeatId === null || otherSeatId === null || targetSeatId === otherSeatId;
+}
 
 /**
  * True when an Arkansas local November general election leader fell below the statutory threshold
@@ -630,6 +656,14 @@ function certifiedGeneralsDesc(results: readonly BResult[]): BResult[] {
 /** The office's newest certified regular general (or general runoff), with no party. */
 export function newestGeneral(results: readonly BResult[]): BResult | null {
   return certifiedGeneralsDesc(results)[0] ?? null;
+}
+
+/** All certified regular general (or general runoff) contests on the office's newest election date. */
+export function newestGenerals(results: readonly BResult[]): readonly BResult[] {
+  const sorted = certifiedGeneralsDesc(results);
+  const newestDate = sorted[0]?.election_date;
+  if (newestDate === undefined) return [];
+  return sorted.filter((row) => row.election_date === newestDate);
 }
 
 /**
@@ -2520,13 +2554,15 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       electionDate: string,
       termStartDay: string | null = null,
       cohortTermEnd: string | null = null,
+      seatId: string | null = null,
     ) =>
       results.some((result) => {
         if (
           !result.certified ||
           !(result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key)) ||
           result.election_date <= electionDate ||
-          (termStartDay !== null && result.election_date < termStartDay)
+          (termStartDay !== null && result.election_date < termStartDay) ||
+          !seatApplies(seatId, seatIdentityOf(result.source_key))
         ) {
           return false;
         }
@@ -2597,6 +2633,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       };
       let pending: PendingCohort | null = null;
       const pendingSameDay: PendingCohort[] = [];
+      const seenSeatedSeatIds = new Set<string>();
       let termUnknown: BResult | null = null;
       const heldCandidates: {
         readonly result: BResult;
@@ -2688,6 +2725,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'seated') {
+          const candidateSeatId = seatIdentityOf(candidateResult.source_key);
+          if (candidateSeatId !== null && seenSeatedSeatIds.has(candidateSeatId)) {
+            continue;
+          }
           const termStartDay =
             claim.basis === 'cited_term_start'
               ? claim.from
@@ -2697,7 +2738,14 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           // A certified special or unexpired-term election on or after term start supersedes the
           // prior regular cohort on single-seat offices and holds affected prior cohorts on
           // multi-seat boards when the special does not identify which member left.
-          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date, termStartDay, claim.to)) {
+          if (
+            hasSpecialOrUnexpiredForTerm(
+              candidateResult.election_date,
+              termStartDay,
+              claim.to,
+              candidateSeatId,
+            )
+          ) {
             if (office.seats === 1) break;
             continue;
           }
@@ -2723,6 +2771,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             candidateResult.kind === 'general' &&
             seatedCohorts.some((newer) => {
               if (newer.result.kind !== 'general_runoff') return false;
+              if (!seatApplies(candidateSeatId, seatIdentityOf(newer.result.source_key))) {
+                return false;
+              }
               const gap =
                 dayNumber(newer.result.election_date) - dayNumber(candidateResult.election_date);
               return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
@@ -2731,12 +2782,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           if (candidateWinners.length < office.seats) {
             partialWinnerCertifiedYears.add(cycleYearOf(candidateResult, electing));
           }
+          if (candidateSeatId !== null) {
+            seenSeatedSeatIds.add(candidateSeatId);
+          }
           seatedCohorts.push({ result: candidateResult, claim });
           if (office.seats === 1) break;
           continue;
         }
         if (claim.state === 'expired') {
-          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date)) {
+          const expiredSeatId = seatIdentityOf(candidateResult.source_key);
+          if (
+            hasSpecialOrUnexpiredForTerm(candidateResult.election_date, null, null, expiredSeatId)
+          ) {
             if (office.seats === 1) break;
             continue;
           }
@@ -2744,12 +2801,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             candidateResult.kind === 'general' &&
             (seatedCohorts.some((newer) => {
               if (newer.result.kind !== 'general_runoff') return false;
+              if (!seatApplies(expiredSeatId, seatIdentityOf(newer.result.source_key))) {
+                return false;
+              }
               const gap =
                 dayNumber(newer.result.election_date) - dayNumber(candidateResult.election_date);
               return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
             }) ||
               heldCandidates.some((newer) => {
                 if (newer.result.kind !== 'general_runoff') return false;
+                if (!seatApplies(expiredSeatId, seatIdentityOf(newer.result.source_key))) {
+                  return false;
+                }
                 const gap =
                   dayNumber(newer.result.election_date) - dayNumber(candidateResult.election_date);
                 return gap > 0 && gap <= RUNOFF_WINDOW_DAYS;
