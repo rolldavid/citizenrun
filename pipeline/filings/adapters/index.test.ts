@@ -349,7 +349,7 @@ describe('the filing adapter registry', () => {
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
       'wi-local-2027': 'single_file',
-      'il-county-2027': 'single_file',
+      'il-county-2027': 'fragmented',
       'il-sbe-finance': 'single_file',
       'al-fcpa-finance': 'single_file',
       'hi-csc-finance': 'single_file',
