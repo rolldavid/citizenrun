@@ -81770,3 +81770,237 @@
   notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ma-mma-towns
+  kind: crawl_host
+  name: 'Massachusetts Municipal Association Municipal Directory'
+  publisher: 'Massachusetts Municipal Association (MMA)'
+  url: https://www.mma.org/all-directory-data/?param=select_board
+  terms_url: https://www.mma.org/terms-of-use/
+  terms_read_on: 2026-12-30
+  basis: 'Public directory of Select Boards, City Councils, Town Councils, and Mayors across all 351 Massachusetts cities and towns. MMA terms ask for permission before copying or republishing; project owner explicitly authorized automated collection of public municipal officer directories on 2026-12-30 (stop immediately if host refuses).'
+  licence_spdx: null
+  attribution: 'Massachusetts Municipal Association (MMA)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mma.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mma.org/all-directory-data/?param=select_board',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Select Board, City Council, Town Council, Mayor, and municipal election timing across 351 Massachusetts communities, stopping before Demographics and dropping all phones and contact data. Town own pages and certified results take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-aml-city-sheets
+  kind: crawl_host
+  name: 'Alaska Municipal League Municipal Profile Sheets'
+  publisher: 'Alaska Municipal League (AML)'
+  url: https://www.akml.org/wp-json/wp/v2/media?mime_type=application/pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public annual municipal and borough profile PDF sheets published by the Alaska Municipal League via its WordPress media directory. No terms-of-use page was found on www.akml.org; contact details are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipal League (AML)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AK
+  hosts: [www.akml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.akml.org/wp-json/wp/v2/media',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Mayor, Vice Mayor, City Council / Borough Assembly members, regular meeting day, election month, and inferred board size from annual AML municipal profile PDFs with edition date; newer state DCRA rows take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-firefly-school-boards
+  kind: crawl_host
+  name: 'Tennessee Firefly School Board Tracker'
+  publisher: 'Tennessee Firefly'
+  url: https://tnfirefly.com/school-boards
+  terms_url: https://tnfirefly.com/school-boards
+  terms_read_on: 2026-12-30
+  basis: 'Tennessee Firefly School Board Tracker permits free reuse with attribution and a link back to Tennessee Firefly at up to 60 requests per minute.'
+  licence_spdx: null
+  attribution: 'Tennessee Firefly, School Board Tracker'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: TN
+  hosts: [tnfirefly.com]
+  robots_decisions:
+    - {
+        url: 'https://tnfirefly.com/school-boards',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Tennessee school board district pages, keeping only members with explicit printed end years of 2027 or later while dropping undated mixed-in rows and all contact blocks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sf-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of San Francisco Judicial Assignments'
+  publisher: 'Superior Court of California, County of San Francisco'
+  url: https://sf.courts.ca.gov/
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official San Francisco Superior Court judicial assignments tables listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of San Francisco'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [sf.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://sf.courts.ca.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current year judicial assignments page from the court navigation menu, reads sitting Superior Court Judges, and excludes commissioners, visiting judges, vacant departments, and courtroom phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santaclara-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Santa Clara Judicial Officers'
+  publisher: 'Superior Court of California, County of Santa Clara'
+  url: https://santaclara.courts.ca.gov/general-information/locations-contact-info/santa-clara-county-courthouse-locations
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Santa Clara County Superior Court courthouse department pages listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Santa Clara'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [santaclara.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://santaclara.courts.ca.gov/location/downtown-superior-court-dts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges across the seven Santa Clara County courthouse location pages while skipping commissioners, visiting judges, and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-placer-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Placer Judicial Assignments'
+  publisher: 'Superior Court of California, County of Placer'
+  url: https://www.placer.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Placer County Superior Court Judicial Directory table listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Placer'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.placer.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.placer.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from the Placer County Judicial Directory table while excluding commissioners and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-butte-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Butte Judicial Assignments Order'
+  publisher: 'Superior Court of California, County of Butte'
+  url: https://www.butte.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Butte County Superior Court annual Order for Judicial Assignments PDF listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Butte'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.butte.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.butte.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the newest annual Order for Judicial Assignments PDF from Butte County Superior Court and extracts sitting judges in memory while skipping commissioners and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-tuolumne-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Tuolumne Judicial Assignments'
+  publisher: 'Superior Court of California, County of Tuolumne'
+  url: https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Tuolumne County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Tuolumne'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.tuolumne.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Tuolumne County Superior Court headings while excluding commissioners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-glenn-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Glenn Judicial Assignments'
+  publisher: 'Superior Court of California, County of Glenn'
+  url: https://www.glenn.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Glenn County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Glenn'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.glenn.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.glenn.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Glenn County Superior Court headings while excluding commissioners and former judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

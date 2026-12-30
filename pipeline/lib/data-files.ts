@@ -1162,6 +1162,12 @@ const UNNAMED_PARTY_KEY = 'independent';
 export const PartiesFileSchema = z
   .strictObject({
     aliases: z.record(PartySchema, z.array(PartyLabelSchema).min(1).max(50)),
+    state_aliases: z
+      .record(
+        z.string().regex(/^[A-Z]{2}$/, 'not a two-letter state code'),
+        z.record(PartySchema, z.array(PartyLabelSchema).min(1).max(50)),
+      )
+      .optional(),
     nonpartisan: z.array(PartyLabelSchema).max(50),
     names: z.record(PartySchema, PartyNameSchema),
   })
@@ -1178,6 +1184,23 @@ export const PartiesFileSchema = z
         }
         seen.add(label);
       });
+    }
+    if (file.state_aliases !== undefined) {
+      for (const [state, stateMap] of Object.entries(file.state_aliases)) {
+        const stateSeen = new Set<string>();
+        for (const [key, labels] of Object.entries(stateMap)) {
+          labels.forEach((label, i) => {
+            if (stateSeen.has(label)) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['state_aliases', state, key, i],
+                message: 'the state label is listed twice',
+              });
+            }
+            stateSeen.add(label);
+          });
+        }
+      }
     }
     for (const [key, entry] of Object.entries(file.names)) {
       if (key === UNNAMED_PARTY_KEY) {

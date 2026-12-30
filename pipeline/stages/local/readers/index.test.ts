@@ -11,6 +11,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
   AK: [
     'ak-dcra-city-councils',
     'ak-aml-municipal-websites',
+    'ak-aml-city-sheets',
     'ak-courts-judges',
     'ak-juneau-assembly',
     'ak-matsu-assembly',
@@ -182,6 +183,12 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-stanislaus-judges',
     'ca-monterey-judges',
     'ca-marin-judges',
+    'ca-sf-judges',
+    'ca-santaclara-judges',
+    'ca-placer-judges',
+    'ca-butte-judges',
+    'ca-tuolumne-judges',
+    'ca-glenn-judges',
     'ca-san-diego-democratic-central-committee',
     'ca-san-mateo-democratic-central-committee',
     'ca-sacramento-republican-central-committee',
@@ -692,6 +699,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
     'ma-town-boards',
+    'ma-mma-towns',
     'civicpatch-verified-ma',
   ],
   MD: [
@@ -1330,6 +1338,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tn-republican-state-executive-committee',
     'tn-democratic-county-chairs',
     'tn-democratic-executive-committee',
+    'tn-firefly-school-boards',
     'civicpatch-verified-tn',
   ],
   TX: [

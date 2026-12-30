@@ -586,6 +586,7 @@ export function tallyToResult(input: {
       : maxSeats !== null
         ? Math.min(rawMagnitude, maxSeats)
         : rawMagnitude;
+  const officeState = /^([a-z]{2})-/u.exec(input.officeSlug)?.[1]?.toUpperCase();
   if (effectiveTally.unopposedNoVotes === true) {
     if (
       magnitude === null ||
@@ -601,7 +602,7 @@ export function tallyToResult(input: {
     const winners = effectiveTally.candidates
       .map((candidate) => ({
         name: candidate.name,
-        party: filingParty(candidate.partyText),
+        party: filingParty(candidate.partyText, officeState),
         votes: 0,
         winner: true,
       }))
@@ -627,7 +628,7 @@ export function tallyToResult(input: {
   const order = effectiveTally.candidates
     .map((candidate) => ({
       name: candidate.name,
-      party: filingParty(candidate.partyText),
+      party: filingParty(candidate.partyText, officeState),
       votes: candidate.votes,
       writeIn: candidate.writeIn,
       isWinner: candidate.isWinner,
