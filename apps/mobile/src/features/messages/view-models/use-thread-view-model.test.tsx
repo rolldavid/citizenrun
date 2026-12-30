@@ -417,7 +417,9 @@ describe('useThreadViewModel', () => {
     });
     await run(() => {
       data(hook.result.current).composer.onAccept();
+      data(hook.result.current).onVisibleChange([idAt(2)]);
     });
+    // Nor does who asked learn that it was looked at.
     expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
   });
 

@@ -16,11 +16,20 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
+const timeOf = ({ last }: ChatView): number => last?.time ?? 0;
 
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
   const listeners = new Set<() => void>();
-  // As on a real device: one that was begun and has no word in it is in no list.
-  let begun: ChatView | null = null;
+  // As on a real device: what was only begun is in no list and can be read all the same, somebody who is
+  // blocked is in neither, a deleted chat leaves the list, and the newest stands first.
+  const begun = new Map<string, ChatView>();
+  const blocked = new Set<string>();
+  const deleted = new Set<string>();
+  const isBlocked = ({ other }: ChatView): boolean => other !== null && blocked.has(other);
+  const listed = (): ChatView[] =>
+    now.chats
+      .filter((one) => !deleted.has(one.chat) && !isBlocked(one))
+      .sort((a, b) => timeOf(b) - timeOf(a) || (a.chat < b.chat ? -1 : 1));
   const now: PrivateChatsStub['now'] = {
     device: {
       account,
@@ -39,23 +48,36 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
   };
   const chats = {
     device: vi.fn(() => Promise.resolve(now.device)),
-    list: vi.fn(() => Promise.resolve([...now.chats])),
+    list: vi.fn(() => Promise.resolve(listed())),
     thread: vi.fn(
       ({ chat, before, limit }: { chat: string; before: number | null; limit: number }) => {
-        const view = now.chats.find((one) => one.chat === chat) ?? begun;
-        if (view?.chat !== chat) return Promise.resolve(null);
+        const view = now.chats.find((one) => one.chat === chat) ?? begun.get(chat);
+        if (view === undefined || isBlocked(view)) return Promise.resolve(null);
         const older = now.lines.filter(({ order }) => before === null || order < before);
         return Promise.resolve({
           chat: view,
           lines: older.slice(-limit),
           hasBefore: older.length > limit,
-          people: now.people,
+          // It always names the one other person, also where it knows nothing of them.
+          people:
+            view.other === null
+              ? now.people
+              : [
+                  now.people.find(({ account: one }) => one === view.other) ??
+                    privatePerson(view.other),
+                ],
         });
       },
     ),
     chatWith: vi.fn(({ person }: { person: string }) => {
-      begun = privateChat({ chat: 'a-new-chat', other: person });
-      return Promise.resolve(begun.chat);
+      const known = [...now.chats, ...begun.values()]
+        .filter(({ kind, other }) => kind === 'dm' && other === person)
+        .map(({ chat }) => chat)
+        .sort()[0];
+      if (known !== undefined) return Promise.resolve(known);
+      const chat = begun.size === 0 ? 'a-new-chat' : `a-new-chat-${String(begun.size + 1)}`;
+      begun.set(chat, privateChat({ chat, other: person }));
+      return Promise.resolve(chat);
     }),
     send: vi.fn<OpenChats['chats']['send']>(done),
     sendAgain: vi.fn<OpenChats['chats']['sendAgain']>(done),
@@ -63,7 +85,11 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     remove: vi.fn<OpenChats['chats']['remove']>(done),
     markRead: vi.fn<OpenChats['chats']['markRead']>(done),
     accept: vi.fn<OpenChats['chats']['accept']>(done),
-    block: vi.fn<OpenChats['chats']['block']>(done),
+    block: vi.fn<OpenChats['chats']['block']>(({ person, isBlocked: is }) => {
+      if (is) blocked.add(person);
+      else blocked.delete(person);
+      return done();
+    }),
     report: vi.fn<OpenChats['chats']['report']>(done),
     numbers: vi.fn<OpenChats['chats']['numbers']>(({ person }) =>
       Promise.resolve({
@@ -76,9 +102,16 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       Promise.resolve(privatePerson(person, { compared: { at: 1, stillTrue: true } })),
     ),
     sync: vi.fn<OpenChats['chats']['sync']>(done),
-    deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(done),
+    deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(({ chat }) => {
+      deleted.add(chat);
+      return done();
+    }),
     startFresh: vi.fn<OpenChats['chats']['startFresh']>(done),
-    setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(done),
+    setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(({ people }) => {
+      blocked.clear();
+      for (const person of people) blocked.add(person);
+      return done();
+    }),
     heard: vi.fn<OpenChats['chats']['heard']>(done),
     heardRead: vi.fn<OpenChats['chats']['heardRead']>(done),
     sawNames: vi.fn<OpenChats['chats']['sawNames']>(done),

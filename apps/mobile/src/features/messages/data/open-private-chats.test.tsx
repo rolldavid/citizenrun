@@ -132,6 +132,34 @@ describe('opening the private chats', () => {
     expect(privateCoreFake.opened).toEqual(['session']);
   });
 
+  it('is answered by the stand-in of the other tests as by the device itself', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    const third = '01890000-0000-7000-8000-0000000066a4';
+    const said: unknown[] = [];
+    for (const { chats } of [await opened(), privateChats(FIXTURE_USER_ID)]) {
+      const chat = await chats.chatWith({ person: OTHER_ID });
+      const next = await chats.chatWith({ person: third });
+      const read = async () => {
+        const thread = await chats.thread({ chat, before: null, limit: 10 });
+        return thread && [thread.chat.other, thread.lines, thread.people.map((one) => one.account)];
+      };
+      const answers = [
+        (await chats.chatWith({ person: OTHER_ID })) === chat,
+        next === chat,
+        await chats.list(null),
+        await read(),
+      ];
+      await chats.setBlocked({ people: [OTHER_ID] });
+      answers.push(await read());
+      await chats.setBlocked({ people: [] });
+      said.push([...answers, await read()]);
+    }
+    const there = [OTHER_ID, [], [OTHER_ID]];
+    expect(said[0]).toEqual([true, false, [], there, null, there]);
+    expect(said[1]).toEqual(said[0]);
+  });
+
   it('shows somebody else at this device nothing of the chats that are kept here', async () => {
     privateCoreFake.keep(OTHER_ID);
     answer(apiError(404, 'not_found'));
