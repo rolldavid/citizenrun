@@ -124,6 +124,10 @@ async function openHere(page: Page): Promise<void> {
   await page.goto('/chats');
   await seen(page, sealed.cardKeep).click();
   await expect(seen(page, sealed.card)).toHaveCount(0, { timeout: OPENED_MS });
+  // The card goes with the press. A page left before the browser holds anything is asked again.
+  await expect
+    .poll(async () => (await leftIn(page)).keys, { timeout: OPENED_MS })
+    .toBeGreaterThan(0);
 }
 
 async function writeTo(from: Page, to: Person): Promise<void> {
