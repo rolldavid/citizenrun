@@ -6298,6 +6298,8 @@ describe('derived holders', () => {
     );
     expect(hiOut.counts.term_unknown ?? 0).toBe(0);
     expect(hiOut.officeholders).toHaveLength(1);
+  });
+
   it('derives short-term special election winners with verified contestTerms and expires them at the short-term end', () => {
     const slug = 'zz-special-short-term-mayor';
     const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
