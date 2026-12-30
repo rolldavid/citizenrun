@@ -83840,3 +83840,116 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: ct-stamford-board-of-reps
+  kind: crawl_host
+  name: 'Stamford Board of Representatives District Listing'
+  publisher: 'City of Stamford Board of Representatives'
+  url: https://www.boardofreps.org/district-listing.aspx
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal legislative district roster published by the City of Stamford Board of Representatives covering 20 paired districts (40 unpaid members, 4-year cycle).'
+  licence_spdx: null
+  attribution: 'City of Stamford Board of Representatives'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CT
+  hosts: [www.boardofreps.org, boardofreps.org]
+  fetch_class: adapter
+  notes: 'Reads Stamford Board of Representatives district table (20 paired districts x 2 peers = 40 unpaid members) and cross-checks alphabetical index and roll-call action reports; drops all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-special-districts
+  kind: crawl_host
+  name: 'Missouri Special District Direct Board Rosters'
+  publisher: 'Missouri Public Water Supply, Fire Protection, and Ambulance Districts'
+  url: https://www.sccad.com/about/command-structure/board-of-directors/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public governing board rosters published directly by resident-voter Missouri special districts under RSMo chapters 190, 247, and 321; excludes landowner-only boards and drops all contact fields.'
+  licence_spdx: null
+  attribution: 'Missouri Special District Boards'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts:
+    - www.sccad.com
+    - centraltaneycountyfire.org
+    - krakowwater.com
+    - ccwd1.com
+    - consolidatedwater.com
+    - www.waterdistrict2.com
+    - www.daviess2.com
+    - www.pwsd5water.com
+  fetch_class: adapter
+  notes: 'Reads resident-voter Missouri PWSD, fire protection, and ambulance district director rosters with cell-boundary preservation, cross-county host conflict blocking, and subdistrict disposition guards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-knox-townships
+  kind: crawl_host
+  name: 'Knox County Nebraska Township Officers Directory'
+  publisher: 'Knox County Clerk'
+  url: https://knoxcountyne.gov/wp-content/uploads/sites/37/2026/07/2026-7-9-Township-Officers.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Knox County Clerk township officers directory PDF covering 30 elected township boards (Neb. Rev. Stat. 32-530); drops all street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Knox County Clerk, Nebraska'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NE
+  hosts: [knoxcountyne.gov, www.knoxcountyne.gov]
+  fetch_class: adapter
+  notes: 'Reads Knox County Township Officers PDF by dynamic column x-boundaries, joins wrapped two-line township headings, attaches inline appointment dates without adding a 4th seat, and drops contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-south-portland-wards
+  kind: crawl_host
+  name: 'South Portland Elected Wardens and Ward Clerks'
+  publisher: 'City of South Portland'
+  url: https://southportland.gov/594/Serve-as-an-Election-Worker
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal listing of South Portland elected Wardens and Ward Clerks across Voting Districts 1-5 under South Portland Charter §§1001-1004.'
+  licence_spdx: null
+  attribution: 'City of South Portland'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ME
+  hosts: [southportland.gov, www.southportland.gov]
+  fetch_class: adapter
+  notes: 'Reads South Portland Districts 1-5 Wardens and Ward Clerks, keeping pro tempore service strictly separate from permanent holders and never extrapolating to Maine towns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-school-districts
+  kind: crawl_host
+  name: 'Wyoming Direct School District Trustee Rosters'
+  publisher: 'Wyoming Public School Districts'
+  url: https://laramie1.org/board-of-trustees
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public governing board trustee pages published directly by Wyoming public school districts under W.S. 21-3-106 and 22-22-102; drops all contact fields and excludes charter and staff sections.'
+  licence_spdx: null
+  attribution: 'Wyoming Public School Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WY
+  hosts:
+    - laramie1.org
+    - www.hotsprings1.org
+    - www.natronaschools.org
+    - www.sublette9.org
+    - www.arapahoeschools.com
+    - www.uinta4.com
+    - www.wsh2.k12.wy.us
+    - www.wcsd1.org
+    - lcsd2.org
+    - www.sub1.org
+  fetch_class: adapter
+  notes: 'Reads direct Wyoming school district trustee rosters preserving Laramie 1 triad areas vs at-large seats, Sublette 9 5-seat capacity with short remainder guard, and printed term precision.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
