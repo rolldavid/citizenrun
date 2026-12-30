@@ -14,6 +14,7 @@ import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
+import { expectKeptPress, signUpAfterPress } from './helpers/sign-up.ts';
 
 // Discussions and groups with the real app on the real server: two people, one of them in two browsers,
 // and a third who takes over a browser. The chats are opened with the tool that opens them on staging,
@@ -173,6 +174,12 @@ async function journey(browser: Browser): Promise<void> {
     await seen(b.page, campaigns.discuss).click();
     await expect(seen(b.page, messages.composer)).toBeVisible();
     await expect.poll(() => pathOf(b.page)).toBe(roomPath);
+    // Back is the page the press was made on, not the list of chats.
+    await b.page.goBack();
+    await expect.poll(() => pathOf(b.page)).toBe('/campaigns');
+    await expect(seen(b.page, campaigns.row)).toHaveCount(1);
+    await b.page.goForward();
+    await expect(seen(b.page, messages.composer)).toBeVisible();
   });
 
   await test.step('what one writes is there for the other, and in every browser', async () => {
@@ -294,6 +301,72 @@ async function journey(browser: Browser): Promise<void> {
   for (const context of [a.context, secondBrowser, b.context]) await context.close();
 }
 
+/** A visitor presses Discuss: the press waits through sign-up and opens the chat at its end. */
+async function discussAfterSignUp(browser: Browser): Promise<void> {
+  const slug = readSeedFacts().officeWithDeadline;
+  const runId = newRunId();
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': clientAddress(runId) },
+  });
+  const page = await context.newPage();
+  await page.goto(`/office/${slug}`);
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.getByRole('button', { name: /^Discuss/u }).click();
+  await signUpAfterPress(
+    page,
+    { email: `e2e_discuss_${runId}@example.test`, handle: `dis${runId}` },
+    async (step) => {
+      await expectKeptPress(page, title, t('common:ui.pending.discussion'));
+      if (step === 'email') await expectNoA11yViolations(page);
+    },
+  );
+
+  await expect(page).toHaveURL(/\/chats\/discussion\/[^/]+$/u);
+  await expect(seen(page, messages.composer)).toBeVisible();
+  // Nobody has written for them, and to discuss an office is not to follow it.
+  await expect(seen(page, messages.composer)).toHaveValue('');
+  const room = pathOf(page);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/office/${slug}$`));
+  await expect(seen(page, office.followButton)).toHaveText(t('common:ui.actions.follow'));
+
+  // Done once: the page opened again leads nowhere, and the chat is in the list.
+  await page.goto(`/office/${slug}`);
+  await expect(seen(page, office.followButton)).toBeVisible();
+  await page.goto('/chats');
+  await expect(seen(page, messages.row)).toHaveCount(1);
+  await seen(page, messages.row).click();
+  await expect.poll(() => pathOf(page)).toBe(room);
+  await context.close();
+}
+
+/** Follow pressed on the page of an office: who has signed up is told of the chat they are in by it. */
+async function followAfterSignUp(browser: Browser): Promise<void> {
+  const slug = readSeedFacts().officeWithDeadline;
+  const runId = newRunId();
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': clientAddress(runId) },
+  });
+  const page = await context.newPage();
+  await page.goto(`/office/${slug}`);
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await seen(page, office.followButton).click();
+  await signUpAfterPress(
+    page,
+    { email: `e2e_follow_chat_${runId}@example.test`, handle: `fch${runId}` },
+    () => expectKeptPress(page, t('common:ui.pending.followOffice', { office: title })),
+  );
+
+  await expect(page).toHaveURL(new RegExp(`/office/${slug}$`));
+  await expect(page.getByTestId('follow-notice')).toContainText('Discussion added to Chats');
+  await page.getByTestId('follow-notice.open-chat').click();
+  await expect(page).toHaveURL(/\/chats\/discussion\/[^/]+$/u);
+  await expect(seen(page, messages.composer)).toBeVisible();
+  await context.close();
+}
+
 test.beforeAll(() => {
   test.setTimeout(SWITCHING_MS);
   chats();
@@ -314,3 +387,19 @@ for (const [name, size] of Object.entries(SIZES)) {
     });
   });
 }
+
+test.describe('a visitor', () => {
+  test.use(SIZES.phone);
+  test('Discuss, pressed before there is an account, opens the chat after sign-up', async ({
+    browser,
+  }) => {
+    test.setTimeout(JOURNEY_MS);
+    await discussAfterSignUp(browser);
+  });
+  test('Follow, pressed before there is an account, says after sign-up that the chat is there', async ({
+    browser,
+  }) => {
+    test.setTimeout(JOURNEY_MS);
+    await followAfterSignUp(browser);
+  });
+});
