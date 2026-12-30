@@ -1,3 +1,4 @@
+import { landingScene } from '@citizenrun/shared/landing';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -29,7 +30,7 @@ import {
 } from './objects';
 import type { Place, PlaceId } from './story';
 
-const { card, map, page, pin, room } = size.landing.scene;
+const { card, map, page, pin, room } = landingScene;
 const NAME_HALF = 13;
 const HOME_BOX = { width: HOME_SIZE, height: HOME_SIZE } as const;
 const HOME_ZOOM = 3.2;
@@ -101,7 +102,7 @@ export function StillPicture({
   isFirst: boolean;
 }): JSX.Element {
   const { t } = useTranslation('landing');
-  const { places, shape } = drawnAt(width, ROOM, width < size.landing.scene.object);
+  const { places, shape } = drawnAt(width, ROOM, width < landingScene.object);
   const at = (id: PlaceId, children: ReactNode): JSX.Element | null => {
     const place = places[id];
     return place === undefined ? null : (

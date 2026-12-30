@@ -7,6 +7,7 @@
 // stops, wherever it stops.
 
 import { motion } from '@citizenrun/shared';
+import { landingPageEasing as PAGE, landingTimes as MS } from '@citizenrun/shared/landing';
 
 /** Where the object can be: 0 the hero, 1 the card on its pin, 2 the office, 3 the person, 4 the row in Campaigns, 5 the discussion, 6 the notice, 7 the end. */
 export type PlaceId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -75,8 +76,7 @@ export type Story = {
   touched: number[];
 };
 
-const { scene: MS } = motion.duration;
-const { out: OUT, entrance: ENTRANCE, page: PAGE } = motion.easing;
+const { out: OUT, entrance: ENTRANCE } = motion.easing;
 /** The same times in seconds. */
 const MOVE = MS.move / 1000;
 const SLIDE = MS.page / 1000;

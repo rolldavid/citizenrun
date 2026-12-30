@@ -13,9 +13,13 @@ import type { TypeRole } from '@/ui/typography';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
 
+import { keepEnd } from './keep-end';
+
 const STEP: ViewStyle = { gap: space.x3 };
 const HEADING = { heading: 2 } as const;
 const CENTERED: ViewStyle = { alignItems: 'center' };
+/** A headline may use some of the room at its side, so a short one stays on one line on a small phone. */
+const WIDER: ViewStyle = { marginRight: -space.x3 };
 const LABEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
 const ICONS: Record<LandingStepId, IconName> = {
@@ -88,11 +92,18 @@ export function LandingStep({
           {words.label}
         </Text>
       </View>
-      <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align}>
-        {words.title}
-      </Text>
-      <Text role={breakpoint === 'compact' ? 'leadCompact' : 'lead'} tone="secondary" align={align}>
-        {words.line}
+      <View style={breakpoint === 'compact' ? WIDER : null}>
+        <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align} even>
+          {words.title}
+        </Text>
+      </View>
+      <Text
+        role={breakpoint === 'compact' ? 'leadCompact' : 'lead'}
+        tone="secondary"
+        align={align}
+        even
+      >
+        {keepEnd(words.line)}
       </Text>
     </View>
   );

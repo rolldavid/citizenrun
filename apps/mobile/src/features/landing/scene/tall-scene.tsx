@@ -1,3 +1,4 @@
+import { landingScene, landingTimes } from '@citizenrun/shared/landing';
 // The upright scene: one map behind everything and one object that goes through it (D-1184). It draws
 // what story.ts answers for the scroll, on the thread that scrolls, and only moves and fades.
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
@@ -12,7 +13,7 @@ import { scheduleOnUI } from 'react-native-worklets';
 import { EdgeFade } from '@/ui/components/edge-fade';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Text } from '@/ui/components/text';
-import { motion, useWorkletStyle } from '@/ui/motion';
+import { useWorkletStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -65,8 +66,8 @@ const UNSEEN: ViewStyle = { opacity: 0 };
 const LONGEST = 0.05;
 /** Seconds without a change after which the clock stops until the next scroll. */
 const QUIET = 0.4;
-const { scene: MS } = motion.duration;
-const { card, pin: PIN } = size.landing.scene;
+const MS = landingTimes;
+const { card, pin: PIN } = landingScene;
 const NAME_HALF = 13;
 /** The fade is drawn for the foot of a column; turned over it stands at the head of the window. */
 const TURNED: ViewStyle = { ...COVER, transform: [{ rotate: '180deg' }] };
@@ -497,7 +498,7 @@ export function TallScene({
       {shown.includes(6)
         ? RINGS.map((turn) => <Ring key={turn} frame={frame} turn={turn} />)
         : null}
-      <Veil frame={frame} height={plan.wordsTop + size.landing.scene.fade} />
+      <Veil frame={frame} height={plan.wordsTop + landingScene.fade} />
       <PinPart frame={frame} />
       {shown.map((id) => (
         <PlatePart key={id} frame={frame} id={id} style={boxOf(id)}>

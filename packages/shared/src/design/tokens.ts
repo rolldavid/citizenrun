@@ -673,66 +673,10 @@ export const size = {
   landing: {
     header: { compact: 60, wide: 76 },
     side: { compact: 20, medium: 32, expanded: 48 }, // the room at each side of its content
-    ride: { compact: 180, medium: 56, expanded: 72 }, // how far the office card hangs below the hero
     text: 560, // the hero's words at most
-    words: { compact: 560, medium: 640, expanded: 860 }, // the headline's own room
     field: 440, // the ZIP field at most
     fieldHeight: 60,
-    card: {
-      min: 300,
-      max: 440,
-      besideCanvas: 232, // the window's height less this holds the canvas
-      // The canvas loses its empty room in at most this many steps, each in units of its 1080.
-      closeStep: 22,
-      closeMost: 5,
-    },
-    fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
-    tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways
-    // The moving scene of the landing.
-    scene: {
-      tile: { compact: 206, medium: 260, expanded: 310 }, // the office in the hero, at most
-      side: { compact: 16, medium: 40 }, // the room at each side of its words and pictures
-      object: 480, // a picture at most
-      icon: 20,
-      // The office over its pin: its width, its picture and the drawing in it, then its lines.
-      card: {
-        compact: 252,
-        medium: 300,
-        art: 160,
-        artSide: 106,
-        gap: 12,
-        name: 24,
-        line: 18,
-        pay: 28,
-        below: 16,
-      },
-      // The office's page and the person's over it; its heights with less and less on it.
-      page: {
-        band: 176,
-        over: 40,
-        plate: 70,
-        art: 54,
-        avatar: 56,
-        nameLeft: 88,
-        person: 72,
-        gap: 10,
-        section: 26,
-        facts: 88,
-        actions: 76,
-        whole: 508,
-        noFacts: 402,
-        noSection: 366,
-        least: 284,
-        more: 40,
-        most: 560,
-      },
-      room: { head: 68, tile: 36, height: 520, still: 440, withRule: 440 }, // the discussion
-      row: { padding: 14, tile: 48, gap: 12, eyebrow: 16, name: 22, line: 18, button: 44 }, // a row of Campaigns
-      pin: { width: 44, height: 54, tip: 52 },
-      map: { still: 420, drawn: 640 }, // the places round home: in the still page, and as it is drawn once
-      fade: 230, // how far under the words' top the ground runs before the map is seen
-    },
   },
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state

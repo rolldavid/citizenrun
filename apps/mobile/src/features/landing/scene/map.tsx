@@ -1,9 +1,10 @@
+import { landingScene } from '@citizenrun/shared/landing';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { Circle, Defs, G, Mask, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
 
 import { useTheme } from '@/ui/theme';
-import { fixed, size } from '@/ui/tokens';
+import { fixed } from '@/ui/tokens';
 
 import { COUNTRY } from './layout';
 import { COUNTRY_POINTS, HOME_LINES } from './map-data';
@@ -21,7 +22,7 @@ const POINT = 19;
 
 /** How far the lines round home reach, in kilometres. */
 const REACH = 150;
-export const HOME_SIZE = size.landing.scene.map.drawn;
+export const HOME_SIZE = landingScene.map.drawn;
 export const HOME_SCALE = HOME_SIZE / (2 * REACH);
 const HOME_BOX = `${String(-REACH)} ${String(-REACH)} ${String(2 * REACH)} ${String(2 * REACH)}`;
 const DISTRICT = 'M-15-9L-9-15 1-14 7-17 15-11 14-2 18 6 9 10 3 16-8 13-12 5-19 2z';
@@ -113,7 +114,7 @@ export function HomeMap(): JSX.Element {
   );
 }
 
-const PIN = size.landing.scene.pin;
+const PIN = landingScene.pin;
 const PIN_BOX = `0 0 ${String(PIN.width)} ${String(PIN.height)}`;
 const PIN_SHAPE = 'M22 52C16 43 3 34 3 21a19 19 0 0 1 38 0c0 13-13 22-19 31z';
 

@@ -1,3 +1,4 @@
+import { landingScene, landingWords } from '@citizenrun/shared/landing';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -79,7 +80,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   });
 
   const box = measured ?? { width: windowWidth, height: freeHeight };
-  const { side, object } = size.landing.scene;
+  const { side, object } = landingScene;
   const mayMove = scene !== null && !isStill && breakpoint !== 'expanded' && measured !== null;
   const { steps, open } = vm;
   const route = useMemo(() => (scene === null ? null : scene.routeOf(open)), [scene, open]);
@@ -118,7 +119,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   const isWide = breakpoint === 'expanded';
   const isCompact = breakpoint === 'compact';
   const sceneSide = isCompact ? side.compact : side.medium;
-  const wordsWidth = isCompact ? box.width - 2 * sceneSide : size.landing.words.medium;
+  const wordsWidth = isCompact ? box.width - 2 * sceneSide : landingWords.medium;
   const stepSide = size.landing.side[breakpoint];
   const pictureWidth = Math.min(box.width - 2 * stepSide, object);
 

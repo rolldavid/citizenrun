@@ -1,3 +1,4 @@
+import { landingWords } from '@citizenrun/shared/landing';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ import { size, space } from '@/ui/tokens';
 
 import type { LandingViewModel } from '../view-models/landing.types';
 
+import { keepEnd } from './keep-end';
 import { LANDING_TEST_IDS } from './landing-test-ids';
 
 const BAR: ViewStyle = {
@@ -88,15 +90,15 @@ export function LandingHero({
       </View>
       <View
         style={{
-          maxWidth: size.landing.words[breakpoint],
+          maxWidth: landingWords[breakpoint],
           gap: breakpoint === 'expanded' ? space.x6 : space.x3,
         }}
       >
-        <Text role={TITLES[breakpoint]} tone="onHero" heading={1}>
+        <Text role={TITLES[breakpoint]} tone="onHero" heading={1} even>
           {t('landing:hero.title')}
         </Text>
-        <Text role={breakpoint === 'compact' ? 'leadStrong' : 'title'} tone="onHero">
-          {t('landing:hero.line')}
+        <Text role={breakpoint === 'compact' ? 'leadStrong' : 'title'} tone="onHero" even>
+          {keepEnd(t('landing:hero.line'))}
         </Text>
       </View>
       <View style={WAYS}>

@@ -1,3 +1,4 @@
+import { landingScene } from '@citizenrun/shared/landing';
 // What each place of the story shows. The moving scene draws the name and the drawing over these, and
 // the still page draws them in their place, so both are one set of pictures.
 import { OfficeArtSvg } from '@citizenrun/cards';
@@ -21,7 +22,7 @@ import type { Shape } from './layout';
 import type { PlaceId } from './story';
 
 export const PICTURED_OFFICE = 'school-board';
-const { card, page, room, row } = size.landing.scene;
+const { card, page, room, row } = landingScene;
 
 /** A last touch of a step, which comes once: a stamp, or something that rises into its place. */
 export type Touch = ComponentType<{ how: 'stamp' | 'rise'; children: ReactNode }>;
@@ -467,7 +468,7 @@ function Bubble({
           backgroundColor: own ? theme.color.brand : theme.color.surface,
         }}
       >
-        <Text role="body" tone={own ? 'onBrand' : 'primary'}>
+        <Text role="body" tone={own ? 'onBrand' : 'primary'} even>
           {children}
         </Text>
       </View>
@@ -542,6 +543,7 @@ export function Conversation({
         ]}
       >
         <Icon name="plus" size="medium" tone="brand" />
+        <Icon name="smile" tone="secondary" />
         <View
           style={[
             ROW,

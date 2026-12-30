@@ -22,6 +22,8 @@ export type TextProps = {
   /** Cut with an ellipsis after this many lines. */
   numberOfLines?: number;
   align?: 'start' | 'center' | 'end';
+  /** Default false. True: the lines come out about as long as each other, and no word is left alone on the last. */
+  even?: boolean;
   /** The heading role, at this level. */
   heading?: 1 | 2 | 3;
   /** Default false; true for source lines and long-form text. */
@@ -124,6 +126,10 @@ function lineHeightIn(run: number | null, own: number | undefined): number | und
   return head.pageLines || run === null || own === undefined ? own : Math.max(run, own);
 }
 
+/** Only the web reads it; a phone breaks its lines by the two props beside the style. */
+const EVEN_BREAKS = { lineBreakStrategyIOS: 'push-out', textBreakStrategy: 'balanced' } as const;
+const EVEN_LINES = { textWrap: 'balance' } as const;
+
 /** A phone cuts a text at its box, below which the tails of the last line stand (roomUnderLastLine). */
 const DRAWN_WHOLE: TextStyle = { overflow: 'visible' };
 
@@ -154,6 +160,7 @@ export function Text({
   tabular = false,
   numberOfLines,
   align,
+  even = false,
   heading,
   selectable = false,
   hidden = false,
@@ -189,6 +196,7 @@ export function Text({
     ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
     ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
     ...(head.pageLines ? {} : DRAWN_WHOLE),
+    ...(even ? EVEN_LINES : {}),
   };
 
   return (
@@ -200,6 +208,7 @@ export function Text({
           role={heading === undefined ? undefined : 'heading'}
           style={style}
           numberOfLines={numberOfLines}
+          {...(even ? EVEN_BREAKS : {})}
           selectable={selectable}
           maxFontSizeMultiplier={largest}
           aria-label={accessibilityLabel}

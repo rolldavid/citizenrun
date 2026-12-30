@@ -63,7 +63,7 @@ export function LandingClose({
             },
           ]}
         >
-          <Text role={TITLES[breakpoint]} tone="onHero" heading={2} align="center">
+          <Text role={TITLES[breakpoint]} tone="onHero" heading={2} align="center" even>
             {t('close.title')}
           </Text>
           <View style={MIDDLE}>

@@ -3,6 +3,7 @@
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
+import { landingScene } from './landing.ts';
 import { level } from './levels.ts';
 import { motion } from './motion.ts';
 import {
@@ -536,6 +537,7 @@ function exploreHeroRules(): string[] {
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
+    '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
     // The bar of a visitor on a phone.
     `.os-explore__bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:${px(gap)};min-height:${px(size.visitorBar)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-bottom:${hairline}}`,
     `.os-explore__lockup{display:flex;align-items:center;min-height:${px(size.chipSmall)};gap:${px(gap)};fill:var(--text)}`,
@@ -672,6 +674,7 @@ function landingHeroRules(): string[] {
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
+    '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
     `.os-landing__sky{${sky};color:var(--on-hero)}`,
     `.os-landing__first{min-height:calc(100vh - var(--bar));padding-bottom:${px(space.x8)}}`,
     `.os-landing__bar{display:flex;align-items:center;justify-content:space-between;min-height:${px(header.compact)};padding:0 var(--side)}`,
@@ -689,7 +692,7 @@ function landingHeroRules(): string[] {
     `.os-landing__zip{display:flex;align-items:center;gap:${px(space.x2)};max-width:${px(field)};min-height:${px(fieldHeight)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-radius:${px(radius.row)};background:var(--surface);color:var(--text-secondary)}`,
     `.os-landing__zip span{flex:1}.os-landing__zip b{display:flex;align-items:center;min-height:${px(size.target)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};background:var(--well);font:${cssFont('bodyStrong')}}`,
     '@media (scripting:none){.os-landing__or,.os-landing__zip{display:none}}',
-    `.os-landing__card{display:block;width:${px(size.landing.scene.tile.compact)};margin:${px(space.x8)} auto 0;border-radius:${px(radius.row)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
+    `.os-landing__card{display:block;width:${px(landingScene.tile.compact)};margin:${px(space.x8)} auto 0;border-radius:${px(radius.row)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
     `.os-landing__step{max-width:${px(size.landingMax.base)};margin:0 auto;padding:${px(2 * space.x12)} var(--side) 0}`,
     `.os-landing__step h2{margin:${px(space.x3)} 0;${cssRole('display')}}`,
     `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
@@ -703,7 +706,7 @@ function landingHeroRules(): string[] {
     from(
       breakpoints.expanded,
       `#os-hero{--side:${px(side.expanded)}}.os-landing__bar{min-height:${px(header.wide)}}.os-landing__first{position:relative}.os-landing__words{max-width:none}.os-landing__words h1{max-width:9em;${cssRole('posterWide')}}.os-landing__claim{max-width:${px(text)}}` +
-        `.os-landing__card{position:absolute;right:var(--side);top:25%;width:${px(size.landing.scene.tile.expanded)};margin:0}.os-landing__end h2{${cssRole('posterEnd')}}`,
+        `.os-landing__card{position:absolute;right:var(--side);top:25%;width:${px(landingScene.tile.expanded)};margin:0}.os-landing__end h2{${cssRole('posterEnd')}}`,
     ),
     ...TAKE_OVER_RULES,
     '#os-hero~#root{visibility:hidden}',

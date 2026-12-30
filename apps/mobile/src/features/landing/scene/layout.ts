@@ -1,3 +1,4 @@
+import { landingScene } from '@citizenrun/shared/landing';
 // Where everything of the upright scene stands in a window: pure, and worked out once for each window.
 import { breakpoints, landingSteps, size, typeRoles } from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId } from '@citizenrun/shared';
@@ -5,7 +6,7 @@ import type { LandingOpen, LandingStepId } from '@citizenrun/shared';
 import { clamp } from './story';
 import type { Box, Place, PlaceId, Plan, Pose, View } from './story';
 
-const { card, page, room, row, object: WIDEST, side: SIDE } = size.landing.scene;
+const { card, page, room, row, object: WIDEST, side: SIDE } = landingScene;
 const SMALL_WINDOW = 600;
 const LOW_WINDOW = 700;
 
@@ -239,7 +240,7 @@ function cameraOf(
 
 /** On a wide window the country and the office stand beside the words. */
 function wideHeroOf(width: number, height: number): { tile: Box; first: View } {
-  const { expanded: tileWidth } = size.landing.scene.tile;
+  const { expanded: tileWidth } = landingScene.tile;
   const tileHeight = tileWidth * ASPECT;
   const middle = width - Math.max(size.landing.side.expanded, width * 0.09) - tileWidth / 2;
   const zoom = Math.min((0.62 * width) / COUNTRY.width, (0.9 * height) / COUNTRY.height);
@@ -264,7 +265,7 @@ export function heroOf(measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>)
   const { width, height, heroEnd } = measured;
   if (width >= breakpoints.expanded) return wideHeroOf(width, height);
   const below = Math.max(0, height - heroEnd);
-  const { tile } = size.landing.scene;
+  const { tile } = landingScene;
   const tileWidth = Math.min(
     width < SMALL_WINDOW ? tile.compact : tile.medium,
     (below - 40) / ASPECT,
