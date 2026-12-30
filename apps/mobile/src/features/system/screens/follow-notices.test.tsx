@@ -65,19 +65,23 @@ describe('FollowNotices', () => {
     ['pending', 'Following. Adding chat …'],
     ['full', 'Following. This discussion is full.'],
     ['chat_limit', 'Following. You are in as many chats as we allow.'],
-    ['paused', 'Following.'],
     ['left', 'Following. You left this discussion.'],
     ['unavailable', "Following. The discussion can't be added right now."],
     ['a state of a later server', "Following. The discussion can't be added right now."],
   ])('a follow whose discussion is %s says so and offers no chat', (state, text) => {
     say(true, { following: true, chat: { state, roomId: null } });
     expect(said()).toContain(text);
-    if (state === 'paused') expect(said()).not.toMatch(/discussion|chat/iu);
     expect(screen.queryByRole('button', { name: 'Open chat' })).toBeNull();
   });
 
   it('a follow says nothing of a discussion the server does not speak of', () => {
     say(true, { following: true });
+    expect(said()).toBeNull();
+  });
+
+  it('a follow while no discussion can be joined says nothing, and takes the notice away', () => {
+    say(false, null);
+    say(true, { following: true, chat: { state: 'paused', roomId: null } });
     expect(said()).toBeNull();
   });
 

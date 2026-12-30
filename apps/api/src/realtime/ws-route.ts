@@ -15,6 +15,7 @@ import { readSessionCookie } from '../middleware/session-cookie.ts';
 import {
   SESSION_TOKEN_PATTERN,
   publicSessionOptions,
+  refusalOf,
   resolveSession,
 } from '../middleware/session.ts';
 import type { ApiEnv as RouterEnv, ApiRouteMeta } from '../router.ts';
@@ -201,7 +202,7 @@ async function admit(
   }
   const viewer = await resolveSession(deps.db, token, now);
   if (viewer === null) {
-    throw new ApiError('unauthenticated');
+    throw new ApiError(await refusalOf(deps.db, token, now, { tellsClosed: true }));
   }
 
   // After authentication, so anonymous upgrades cannot use up a user's allowance (PCM-28).

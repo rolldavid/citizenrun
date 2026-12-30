@@ -171,9 +171,9 @@ function NewestVotes({
   );
 }
 
-/** What the counts are of: each body's sentences as sent, and how to read a topic's count. */
+/** What the counts are of: each body's sentences as sent. */
 function AboutCounts({ shown }: { shown: RecordShown }): JSX.Element {
-  const { props, bodies } = shown;
+  const { bodies } = shown;
   return (
     <View style={PARTS}>
       {bodies.map((body) =>
@@ -198,11 +198,6 @@ function AboutCounts({ shown }: { shown: RecordShown }): JSX.Element {
             )}
           </View>
         ),
-      )}
-      {props.topicsNote === null ? null : (
-        <Text role="caption" tone="secondary">
-          {props.topicsNote}
-        </Text>
       )}
     </View>
   );

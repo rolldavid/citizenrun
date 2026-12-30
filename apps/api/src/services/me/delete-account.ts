@@ -9,15 +9,16 @@ import { enqueueOf } from '../../deps.ts';
 /**
  * The request's part of L-account-deletion inside the caller's transaction: marks the user
  * deleting, ends every session and enqueues account.delete in the same transaction, then reads
- * the request time. `skipDeferral` is true only for an under-13 account (D-492).
+ * the request time. `skipDeferral` is true only for an under-13 account (D-492). `isByOwner`: the person
+ * asked for it, and their other devices learn it.
  */
 export async function startAccountDeletion(
   tx: Tx,
   enqueue: Enqueue,
-  input: { userId: string; skipDeferral: boolean },
+  input: { userId: string; skipDeferral: boolean; isByOwner: boolean },
 ): Promise<AccountDeletionView> {
-  const { userId, skipDeferral } = input;
-  await markAccountDeleting(tx, userId, enqueue);
+  const { userId, skipDeferral, isByOwner } = input;
+  await markAccountDeleting(tx, userId, enqueue, { isByOwner });
   await enqueue('account.delete', { userId, skipDeferral }, { tx });
   const [row] = await tx
     .select({ deletionRequestedAt: users.deletionRequestedAt })
@@ -44,6 +45,10 @@ export async function requestAccountDeletion(
 ): Promise<AccountDeletionView> {
   const enqueue = enqueueOf(deps);
   return deps.db.transaction((tx) =>
-    startAccountDeletion(tx, enqueue, { userId: input.userId, skipDeferral: false }),
+    startAccountDeletion(tx, enqueue, {
+      userId: input.userId,
+      skipDeferral: false,
+      isByOwner: true,
+    }),
   );
 }

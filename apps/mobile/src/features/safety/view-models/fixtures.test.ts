@@ -6,8 +6,7 @@ import * as fixtures from './safety.fixtures';
 
 const REPORT = [
   'reportClosed',
-  'reportChoosingPost',
-  'reportChoosingComment',
+  'reportChoosingMessage',
   'reportChoosingUser',
   'reportChoosingPerson',
   'reportChoosingDeclaration',
@@ -45,7 +44,7 @@ describe('safety fixtures', () => {
       REPORT.filter((name) => name.startsWith('reportChoosing')).map(
         (name) => reports[name].target?.type,
       ),
-    ).toEqual(['post', 'comment', 'user', 'person', 'declaration']);
+    ).toEqual(['message', 'user', 'person', 'declaration']);
     expect(reports.reportError.errorCode).toBe('unavailable');
     expect(reports.reportRateLimited.errorCode).toBe('rate_limited');
 

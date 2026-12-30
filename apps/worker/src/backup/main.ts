@@ -3,7 +3,7 @@ import { createS3Client } from '@citizenrun/shared/storage';
 import { pgDumpVersion, runDump, verifyDump } from './dump.ts';
 import { BackupEnvError, loadBackupEnvFromProcess } from './env.ts';
 import type { BackupEnv } from './env.ts';
-import { readDatabaseFacts } from './facts.ts';
+import { readDatabaseFacts, readKeyLogFacts } from './facts.ts';
 import { backupCrashHandler, runBackup } from './run.ts';
 
 // The backup cron's entry (OPS-backup-job). Railway never stops a cron run, so every path ends in
@@ -66,6 +66,7 @@ async function main(): Promise<number> {
       verifyDump,
       pgDumpVersion,
       readDatabaseFacts,
+      readKeyLogFacts: (databaseUrl) => readKeyLogFacts(databaseUrl),
     });
   } finally {
     s3.destroy();

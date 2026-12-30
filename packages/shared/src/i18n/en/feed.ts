@@ -1,11 +1,7 @@
-// What is left of the feed: the reasons and labels the server still writes for installed apps, the
-// sentence above the first offices, and the lines of an office's card.
+// What is left of the feed: the reasons and labels the server still writes for installed apps, and
+// the sentence above the first offices.
 export const feed = {
   offices: { setLocation: 'Set location' },
-  card: {
-    closesAtHour: 'Filing closes at {{time}}.',
-    closesNoHour: 'Filing closes today, hour not known.',
-  },
   suggestion: {
     coFollow: 'Followed by people you follow',
     declaredInDistrict: "Says they're running near you",

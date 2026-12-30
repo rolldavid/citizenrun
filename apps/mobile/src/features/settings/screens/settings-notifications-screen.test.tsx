@@ -7,6 +7,7 @@ import type { SettingsNotificationsViewModel } from '@/features/settings/view-mo
 import { renderWithProviders, setViewport } from '@/test/render';
 import type * as Toast from '@/ui/components/toast';
 
+import { getsPush } from '@/features/settings/components/this-device-group';
 import { SettingsNotificationsScreenView } from './settings-notifications-screen';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -38,7 +39,6 @@ vi.mock('@/ui/components/toast', async (importOriginal) => ({
 const FIXTURES: Readonly<Record<string, SettingsNotificationsViewModel>> = fixtures;
 type Ready = Extract<SettingsNotificationsViewModel, { status: 'ready' }>;
 
-const ON = 'This device gets notifications.';
 const OFF = "This device doesn't get notifications.";
 const STATUS = 'settings.push-device-status';
 const UNAVAILABLE = {
@@ -65,7 +65,7 @@ function withData(base: Ready, data: Partial<Ready['data']>): Ready {
 
 function groupsOf(root: HTMLElement): (string | null)[] {
   return within(root)
-    .getAllByRole('heading', { level: 2 })
+    .queryAllByRole('heading', { level: 2 })
     .map((group) => group.textContent);
 }
 
@@ -112,8 +112,9 @@ describe('SettingsNotificationsScreenView', () => {
         name,
       ).toEqual(['Notifications']);
       if (vm.status === 'ready') {
+        // The device has a group only where it gets no notifications.
         expect(groupsOf(root), name).toEqual([
-          'This device',
+          ...(getsPush(vm.data.push) ? [] : ['This device']),
           'Races you follow',
           'Your own run',
           'Chats and groups',
@@ -124,28 +125,25 @@ describe('SettingsNotificationsScreenView', () => {
     }
   });
 
-  it('this device is on', () => {
-    const root = draw(fixtures.notificationsDefault);
-    expect(screen.getByTestId(STATUS).textContent).toBe(ON);
-    expect(screen.queryByTestId('settings.push-enable')).toBeNull();
-    expect(screen.queryByTestId('settings.push-open-settings')).toBeNull();
-    expect(screen.queryByTestId('settings.push-web')).toBeNull();
-    // The device's line stands before the switches.
-    expect(root.textContent.indexOf(ON)).toBeLessThan(root.textContent.indexOf('Races you follow'));
-
-    // A provisional grant delivers too.
-    draw(
-      withData(fixtures.notificationsDefault, {
-        push: { supported: true, permission: 'limited', registered: true },
-      }),
-    );
-    expect(screen.getByTestId(STATUS).textContent).toBe(ON);
+  it('says nothing of a device that gets notifications', () => {
+    for (const push of [
+      { supported: true, permission: 'granted', registered: true },
+      // A provisional grant delivers too.
+      { supported: true, permission: 'limited', registered: true },
+    ] as const) {
+      const root = draw(withData(fixtures.notificationsDefault, { push }));
+      expect(groupsOf(root)[0]).toBe('Races you follow');
+      expect(screen.queryByTestId(STATUS)).toBeNull();
+      expect(screen.queryByTestId('settings.push-enable')).toBeNull();
+      expect(screen.queryByTestId('settings.push-open-settings')).toBeNull();
+      expect(screen.queryByTestId('settings.push-web')).toBeNull();
+      expect(root.textContent).not.toContain('This device');
+    }
   });
 
   it('granted but not registered is off', () => {
-    const root = draw(fixtures.notificationsNotRegistered);
+    draw(fixtures.notificationsNotRegistered);
     expect(screen.getByTestId(STATUS).textContent).toBe(OFF);
-    expect(root.textContent).not.toContain(ON);
     expect(screen.queryByTestId('settings.push-enable')).toBeNull();
     expect(screen.queryByTestId('settings.push-open-settings')).toBeNull();
   });
@@ -206,7 +204,6 @@ describe('SettingsNotificationsScreenView', () => {
     expect(screen.queryByTestId(STATUS)).toBeNull();
     expect(screen.queryByTestId('settings.push-enable')).toBeNull();
     expect(screen.queryByTestId('settings.push-open-settings')).toBeNull();
-    expect(root.textContent).not.toContain(ON);
     expect(root.textContent).not.toContain(OFF);
     // The switches are the account's, so they are there on the web too.
     expect(within(root).getAllByRole('switch')).toHaveLength(14);
@@ -232,9 +229,9 @@ describe('SettingsNotificationsScreenView', () => {
   });
 
   it('generic states', () => {
-    // Loading: the first group's head over three rows, of which a screen reader meets one.
+    // Loading: three rows, of which a screen reader meets one. Which group comes first is not known yet.
     const loading = draw(fixtures.notificationsLoading);
-    expect(groupsOf(loading)).toEqual(['This device']);
+    expect(groupsOf(loading)).toEqual([]);
     expect(loading.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
     expect(within(loading).getAllByRole('progressbar')).toHaveLength(1);
     expect(within(loading).queryAllByRole('switch')).toEqual([]);

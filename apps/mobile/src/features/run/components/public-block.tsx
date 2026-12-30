@@ -19,12 +19,12 @@ const BETWEEN: ViewStyle = { marginVertical: space.x3 };
 /**
  * Block 13: whether the run is listed on the office page, asked before it is made public and
  * turned off at once; why a public run was refused; and whether alerts name the office. Offline,
- * each switch says what it needs in place of its helper.
+ * each switch says what it needs.
  */
 export function PublicBlock({ data, t, writable, stale }: BlockProps & WriteState): JSX.Element {
   const { declaration, errorCode, saving } = data;
   const [asking, setAsking] = useState(false);
-  const offline = t('common:states.offlineAction');
+  const helper = stale ? { helper: t('common:states.offlineAction') } : {};
   const refused =
     errorCode === 'account_too_new' ||
     errorCode === 'public_limit' ||
@@ -40,7 +40,7 @@ export function PublicBlock({ data, t, writable, stale }: BlockProps & WriteStat
       <GroupCard>
         <Switch
           label={t('run:public.label')}
-          helper={stale ? offline : t('run:public.helper')}
+          {...helper}
           value={declaration.isPublic}
           busy={saving === 'public'}
           disabled={!writable}
@@ -58,7 +58,7 @@ export function PublicBlock({ data, t, writable, stale }: BlockProps & WriteStat
         </View>
         <Switch
           label={t('run:alerts.nameOffice')}
-          helper={stale ? offline : t('run:alerts.nameOfficeHelper')}
+          {...helper}
           value={declaration.nameInAlerts}
           busy={saving === 'alerts'}
           disabled={!writable}

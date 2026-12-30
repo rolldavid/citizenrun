@@ -40,15 +40,11 @@ export function buildUserProfile(input: {
   const other = viewerId !== null && !profile.isSelf;
   const menu: ItemMenu = {
     onShare: handlers.share,
-    onWhy: null,
-    onHide: null,
     onBlock: other
       ? () => {
           handlers.block.onOpen({ userId: profile.id, handle: profile.handle });
         }
       : null,
-    onRemoveTag: null,
-    onDelete: null,
   };
   return {
     profile,

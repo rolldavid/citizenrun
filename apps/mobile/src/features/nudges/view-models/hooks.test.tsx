@@ -21,10 +21,9 @@ import { requestNudge } from '../data/registry';
 import { noteStorageHydrated, resetNudgeVisitForTests } from '../data/visit-state';
 
 import type { GetAppBarViewModel } from './get-app-bar.types';
-import type { GetAppCardViewModel, InlineNudgeId, NudgeViewModel } from './nudge.types';
+import type { InlineNudgeId, NudgeViewModel } from './nudge.types';
 import type { PublicPageChrome } from './public-page.types';
 import { useGetAppBar } from './use-get-app-bar';
-import { useGetAppCard } from './use-get-app-card';
 import { useNudge } from './use-nudge';
 import { usePublicPageChrome } from './use-public-page-chrome';
 
@@ -34,6 +33,18 @@ const focus = await vi.hoisted(async () => {
 });
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+const onView = vi.hoisted(() => ({ close: null as (() => void) | null }));
+vi.mock('@/platform/first-view', () => ({
+  firstView: {
+    partRead: () => null,
+    onBarClosed: (closed: () => void) => {
+      onView.close = closed;
+      return () => {
+        onView.close = null;
+      };
+    },
+  },
+}));
 vi.mock('@/lib/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof Navigation>();
   return {
@@ -109,7 +120,6 @@ function recordTargets(): string[] {
 const nudges = new Map<string, NudgeViewModel>();
 // Every answer each probe rendered, in order; a case presses the last one.
 const bars: GetAppBarViewModel[] = [];
-const cards: GetAppCardViewModel[] = [];
 const chromes: PublicPageChrome[] = [];
 
 function NudgeProbe({ slot, name }: { slot: InlineNudgeId; name?: string }): JSX.Element | null {
@@ -124,20 +134,6 @@ function BarProbe(): JSX.Element {
   return (
     <span data-testid="probe.bar">
       {JSON.stringify({ showing: vm.showing, reserveSlot: vm.reserveSlot })}
-    </span>
-  );
-}
-
-function CardProbe(): JSX.Element {
-  const vm = useGetAppCard();
-  cards.push(vm);
-  return (
-    <span data-testid="probe.card">
-      {JSON.stringify({
-        show: vm.show,
-        qrOpen: vm.qr.open,
-        qrSize: vm.qr.matrix === null ? null : [vm.qr.matrix.length, vm.qr.matrix[0]?.length],
-      })}
     </span>
   );
 }
@@ -161,12 +157,6 @@ function barState(): { showing: boolean; reserveSlot: boolean } {
 
 function reserveSlot(): boolean {
   return barState().reserveSlot;
-}
-
-type CardState = { show: boolean; qrOpen: boolean; qrSize: [number, number] | null };
-
-function cardState(): CardState {
-  return JSON.parse(screen.getByTestId('probe.card').textContent) as CardState;
 }
 
 function advance(ms: number): void {
@@ -195,7 +185,6 @@ beforeEach(() => {
   });
   nudges.clear();
   bars.length = 0;
-  cards.length = 0;
   chromes.length = 0;
 });
 
@@ -208,42 +197,22 @@ afterEach(async () => {
 });
 
 describe('the nudge hooks', () => {
-  it('after_follow_office asks once per visit', () => {
-    closeBarNow();
-    const asked = recordTargets();
-    requestNudge('after_follow_office', '/office/a');
-    requestNudge('after_follow_office', '/office/b');
-    setRoute('/office/b');
-    const view = renderWithProviders(<NudgeProbe slot="after_follow_office" />);
-    expect(shown('after_follow_office')).toBe(true);
-    act(() => {
-      nudges.get('after_follow_office')?.onPress();
-    });
-    expect(asked).toEqual(['/office/a']);
-    view.unmount();
-
-    requestNudge('after_follow_office', '/office/c');
-    setRoute('/office/c');
-    renderWithProviders(<NudgeProbe slot="after_follow_office" />);
-    expect(shown('after_follow_office')).toBe(false);
-  });
-
   it('a screen under a pushed one does not claim', () => {
     closeBarNow();
-    requestNudge('after_follow_office', '/office/x');
-    setRoute('/office/x');
+    requestNudge('after_run', '/office/x/run');
+    setRoute('/office/x/run');
     renderWithProviders(
       <>
         <FocusContext.Provider value={false}>
-          <NudgeProbe slot="after_follow_office" name="covered" />
+          <NudgeProbe slot="after_run" name="covered" />
         </FocusContext.Provider>
-        <NudgeProbe slot="after_follow_office" name="front" />
+        <NudgeProbe slot="after_run" name="front" />
       </>,
     );
     expect(shown('covered')).toBe(false);
     expect(shown('front')).toBe(true);
     advance(2_000);
-    expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_follow_office' }]);
+    expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
   it('records one nudge_shown under StrictMode', () => {
@@ -260,32 +229,6 @@ describe('the nudge hooks', () => {
     expect(shown('after_run')).toBe(true);
     advance(2_000);
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
-  });
-
-  it('the card waits for the bar', () => {
-    setRoute('/');
-    renderWithProviders(
-      <>
-        <BarProbe />
-        <CardProbe />
-      </>,
-    );
-    expect(cardState().show).toBe(false);
-    act(() => {
-      bars.at(-1)?.onClose();
-    });
-    expect(cardState().show).toBe(true);
-  });
-
-  it('the card is shown once per visit', () => {
-    closeBarNow();
-    renderWithProviders(<CardProbe />);
-    act(() => {
-      cards.at(-1)?.onShown();
-      cards.at(-1)?.onShown();
-    });
-    advance(2_000);
-    expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'right_rail' }]);
   });
 
   it('the reserved slot', () => {
@@ -340,6 +283,24 @@ describe('the nudge hooks', () => {
     expect(reserveSlot()).toBe(false);
   });
 
+  it("a bar closed on the server's view is closed for good and keeps its place on this page", () => {
+    linksFake.scriptPublicPageData(null);
+    linksFake.scriptPublicHero(true);
+    setRoute('/explore');
+    renderWithProviders(<BarProbe />);
+    expect(barState()).toEqual({ showing: true, reserveSlot: false });
+    act(() => {
+      onView.close?.();
+    });
+    expect(barState()).toEqual({ showing: false, reserveSlot: true });
+    expect(storage.get('appBar.closedAt')).not.toBeNull();
+    expect(onView.close).toBeNull();
+    act(() => {
+      setRoute('/campaigns');
+    });
+    expect(reserveSlot()).toBe(false);
+  });
+
   it('keeps the place of a closed bar wherever the server drew the page with one', () => {
     /** One page load at `path` with the bar closed before it; whether its place is kept. */
     const keeps = (path: string, hasView: boolean): boolean => {
@@ -371,7 +332,7 @@ describe('the nudge hooks', () => {
     expect(keeps('/explore', false)).toBe(false);
   });
 
-  it('the bar, the card and a nudge follow the store once it hydrates', () => {
+  it('the bar and a nudge follow the store once it hydrates', () => {
     let hydrated = false;
     const read = storage.get.bind(storage);
     vi.spyOn(storage, 'get').mockImplementation((key) => {
@@ -383,7 +344,6 @@ describe('the nudge hooks', () => {
     renderWithProviders(
       <>
         <BarProbe />
-        <CardProbe />
         <NudgeProbe slot="after_run" />
       </>,
     );
@@ -395,7 +355,6 @@ describe('the nudge hooks', () => {
       noteStorageHydrated();
     });
     expect(barState().showing).toBe(true);
-    expect(cardState().show).toBe(false);
     // Rule 4: the request waits while the bar shows.
     expect(shown('after_run')).toBe(false);
 
@@ -403,7 +362,6 @@ describe('the nudge hooks', () => {
       bars.at(-1)?.onClose();
     });
     expect(barState().showing).toBe(false);
-    expect(cardState().show).toBe(true);
     expect(shown('after_run')).toBe(true);
   });
 
@@ -426,21 +384,28 @@ describe('the nudge hooks', () => {
   it('the QR popover opens and closes', async () => {
     closeBarNow();
     linksFake.scriptAppTarget(DESKTOP);
-    setRoute('/');
-    renderWithProviders(<CardProbe />);
+    requestNudge('after_run', '/office/x/run');
+    setRoute('/office/x/run');
+    renderWithProviders(<NudgeProbe slot="after_run" />);
+    const nudge = (): NonNullable<NudgeViewModel> => {
+      const vm = nudges.get('after_run');
+      if (vm === null || vm === undefined) throw new Error('no nudge is shown');
+      return vm;
+    };
     act(() => {
-      cards.at(-1)?.onPress();
+      nudge().onPress();
     });
-    expect(cardState()).toEqual({ show: true, qrOpen: true, qrSize: null });
+    expect(nudge().qr).toMatchObject({ open: true, matrix: null });
     await act(async () => {
       await vi.dynamicImportSettled();
     });
-    expect(cardState().qrSize).toEqual([25, 25]);
-    expect(cards.at(-1)?.qr.matrix).toHaveLength(25);
+    expect(nudge().qr.matrix?.map((row) => row.length)).toEqual(
+      Array.from({ length: 25 }, () => 25),
+    );
 
     act(() => {
-      cards.at(-1)?.qr.onOpenStore('apple');
-      cards.at(-1)?.qr.onOpenStore('google');
+      nudge().qr.onOpenStore('apple');
+      nudge().qr.onOpenStore('google');
     });
     expect(linksFake.calls.filter((call) => call.op === 'openExternal')).toEqual([
       { op: 'openExternal', url: APP_STORE_URL },
@@ -449,21 +414,21 @@ describe('the nudge hooks', () => {
     act(() => {
       setRoute('/explore');
     });
-    expect(cardState().qrOpen).toBe(false);
+    expect(nudge().qr.open).toBe(false);
 
     act(() => {
-      cards.at(-1)?.onPress();
+      nudge().onPress();
     });
-    expect(cardState().qrOpen).toBe(true);
+    expect(nudge().qr.open).toBe(true);
     act(() => {
-      cards.at(-1)?.qr.onClose();
+      nudge().qr.onClose();
     });
-    expect(cardState().qrOpen).toBe(false);
+    expect(nudge().qr.open).toBe(false);
     // A matrix that arrives after the popover closed is ignored.
     await act(async () => {
       await vi.dynamicImportSettled();
     });
-    expect(cardState()).toEqual({ show: true, qrOpen: false, qrSize: null });
+    expect(nudge().qr).toMatchObject({ open: false, matrix: null });
   });
 
   it('the public chrome', () => {

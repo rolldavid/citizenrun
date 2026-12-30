@@ -1,13 +1,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { Button, QUIET_EDGE } from '@/ui/components/button';
-import { Text } from '@/ui/components/text';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import type { ExploreReadyData } from '../view-models/explore.types';
 
@@ -16,19 +15,12 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ALL_TOPICS_ID, presentTopics } from './present-topics';
 import type { Topic } from './present-topics';
 import { FittedTopics, ScrollingTopics } from './topic-row';
+import { TopicsHead } from './topics-head';
 import { TopicsNotice } from './topics-notice';
 import { useExploreT } from './use-explore-t';
 
-const HEAD: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.x3,
-  minHeight: size.target,
-};
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
-const UNDER: ViewStyle = { paddingTop: space.x2 };
 const NO_IDS: readonly string[] = [];
 /** How long after a heart has moved topics a press on one of them is taken for a second press of the first. */
 const MOVE_MS = motion.duration.heartHold;
@@ -89,6 +81,7 @@ export function ExploreTopics({
   floats = false,
   coveredEnd = 0,
   button,
+  end,
 }: {
   data: ExploreReadyData;
   /** The line alone, over the map of a phone. */
@@ -97,6 +90,8 @@ export function ExploreTopics({
   coveredEnd?: number;
   /** The panel's button where the caller draws it. */
   button?: { ref: React.RefObject<ViewInstance | null>; open: boolean; onClose: () => void };
+  /** What a phone has at the end of the heading's line, which is short where the words leave no room. */
+  end?: (short: boolean) => ReactNode;
 }): JSX.Element {
   const { t } = useExploreT();
   const { breakpoint, gutter } = useBreakpoint();
@@ -191,26 +186,12 @@ export function ExploreTopics({
   const under = (
     <View style={{ paddingHorizontal: compact ? gutter : 0 }}>
       <TopicsNotice {...notice} testID={EXPLORE_TEST_IDS.topicsNotice} />
-      {hearts.showsHint && notice.text === null && !floats ? (
-        <View style={UNDER}>
-          <Text role="caption" tone="secondary">
-            {t('explore:topics.hint')}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
   if (compact) {
     return (
       <View>
-        {floats ? null : (
-          <View style={[HEAD, { paddingHorizontal: gutter }]}>
-            <Text role="label" heading={2}>
-              {t('explore:topics.label')}
-            </Text>
-            {openButton}
-          </View>
-        )}
+        {floats ? null : <TopicsHead button={openButton} end={end} />}
         {data.issuesFailed ? null : <ScrollingTopics {...row} coveredEnd={coveredEnd} />}
         {floats && notice.text === null ? null : under}
         {panel}

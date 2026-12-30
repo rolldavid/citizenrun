@@ -1,10 +1,6 @@
 // What is left of posts: the page of an address that no longer shows one, what the server still
 // writes for it, and the words a shared post keeps inside a conversation.
 export const post = {
-  menu: {
-    delete: 'Delete post',
-    removeTag: 'Remove my tag',
-  },
   notFound: {
     title: 'This post is not available.',
   },

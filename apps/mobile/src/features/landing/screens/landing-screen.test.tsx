@@ -132,7 +132,7 @@ describe('the landing in words', () => {
     const names = await screen.findAllByText('School Board, District 3', {}, SCENE_WAIT);
     expect(names.length).toBeGreaterThan(3);
     for (const name of names) expect(name.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(screen.getAllByText('Example. Cedar Bend and its people are invented.')).toHaveLength(1);
+    expect(screen.queryByText(/invented/)).toBeNull();
     // The bar, the two ways in, the end and the foot: nothing of a picture can be reached.
     expect(screen.getAllByRole('button', { hidden: true }).length).toBeLessThanOrEqual(5);
   });

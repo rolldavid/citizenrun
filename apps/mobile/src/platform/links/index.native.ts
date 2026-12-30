@@ -105,7 +105,6 @@ export const links: Links = {
     }
     return 'unsupported';
   },
-  subscribeHistoryStep: () => () => undefined,
   holdBack: (onBack) => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       onBack();

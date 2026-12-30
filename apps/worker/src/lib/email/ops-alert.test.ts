@@ -93,7 +93,7 @@ describe('renderOpsAlert', () => {
       expect(members).toContain(value);
     }
     // Every element the layout draws carries its style: body, container, the lockup's, heading,
-    // paragraph, rule and footer.
+    // and paragraph.
     expect(new Set(styles)).toEqual(
       new Set([
         EMAIL_STYLES.body,
@@ -101,8 +101,6 @@ describe('renderOpsAlert', () => {
         ...Object.values(EMAIL_MARK_STYLES),
         EMAIL_STYLES.heading,
         EMAIL_STYLES.paragraph,
-        EMAIL_STYLES.rule,
-        EMAIL_STYLES.footer,
       ]),
     );
     // A style attribute that a quote inside it ended early would leave stray text behind.
@@ -131,15 +129,14 @@ describe('renderOpsAlert', () => {
     expect(html.startsWith('<!doctype html><html lang="en">')).toBe(true);
   });
 
-  it('the footer names the environment', () => {
-    const footer = `Operational alert for the ${BRAND.displayName} staging environment.`;
+  it('the subject names the environment, and nothing follows the body', () => {
     const rendered = renderOpsAlert(JOB_FAILED, t);
+    expect(rendered.subject.startsWith(`[${BRAND.displayName} staging] `)).toBe(true);
     expect(rendered.text).toBe(
       'Job 0195d2c4-0000-7000-8000-000000000001 on backup.check failed three times with ' +
-        'TypeError. Further failures of this queue within the hour are not emailed.' +
-        `\n\n${footer}\n`,
+        'TypeError. Further failures of this queue within the hour are not emailed.\n',
     );
-    expect(rendered.html).toContain(`>${footer}</p>`);
+    expect(rendered.html).not.toContain('<hr');
   });
 
   it('a count renders without plural keys', () => {
@@ -412,7 +409,7 @@ describe('renderOpsAlert', () => {
       t,
     );
     expect(rendered.subject).toBe(
-      `[${BRAND.displayName} staging] Feed logging paused: feed_features_on`,
+      `[${BRAND.displayName} staging] Logging paused: feed_features_on`,
     );
     expect(rendered.text.split('\n')[0]).toBe(
       'The database reached 70% of the volume, so feed_features_on was turned off. Turn it back on in the admin app-flags screen once space is freed.',

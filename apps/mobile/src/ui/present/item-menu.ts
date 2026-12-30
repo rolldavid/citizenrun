@@ -5,24 +5,14 @@ import type { MenuProps } from '@/ui/components/menu';
 
 type MenuItem = MenuProps['items'][number];
 
-/** What the menu's words need of the item it stands on. */
-export type ItemMenuContext = {
-  /** The handle of the account a block would block; null where the menu offers no block. */
-  handle: string | null;
-  /** How Delete is worded: "Delete post" on a post, the plain word elsewhere. */
-  deleteLabel: 'post' | 'comment' | 'plain';
-};
-
 /**
- * C-Menu's items for the three-dot menu of a page or a profile: Share, Block, "Remove my tag" and
- * Delete, in that order, each only where the view-model offers it.
- * Delete is the one destructive item and comes last. A block names the account, so with no handle
- * it is not offered.
+ * C-Menu's items for the three-dot menu of a page or a profile: Share, then Block, each only where
+ * the view-model offers it. A block names the account.
  */
 export function presentItemMenu(
   menu: ItemMenu,
   t: TFunction,
-  ctx: ItemMenuContext,
+  ctx: { handle: string },
 ): MenuProps['items'] {
   const items: MenuItem[] = [];
   if (menu.onShare !== null) {
@@ -33,29 +23,12 @@ export function presentItemMenu(
       onSelect: menu.onShare,
     });
   }
-  if (menu.onBlock !== null && ctx.handle !== null) {
+  if (menu.onBlock !== null) {
     items.push({
       id: 'block',
       label: t('common:block', { handle: ctx.handle }),
       icon: 'block',
       onSelect: menu.onBlock,
-    });
-  }
-  if (menu.onRemoveTag !== null) {
-    items.push({
-      id: 'remove-tag',
-      label: t('post:menu.removeTag'),
-      icon: 'tag',
-      onSelect: menu.onRemoveTag,
-    });
-  }
-  if (menu.onDelete !== null) {
-    items.push({
-      id: 'delete',
-      label: ctx.deleteLabel === 'post' ? t('post:menu.delete') : t('common:delete'),
-      icon: 'trash',
-      destructive: true,
-      onSelect: menu.onDelete,
     });
   }
   return items;

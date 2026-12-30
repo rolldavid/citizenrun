@@ -14,6 +14,8 @@ const { messages } = SELECTORS;
 const NONE = 'threadNewActive';
 const ONE = 'threadHelpCandidate';
 const MANY = 'threadMany';
+/** A discussion with nothing in it and with much, and a group. */
+const ROOMS = ['roomEmpty', 'roomMany', 'roomGroup'] as const;
 /** How far a place may be from the one it is meant to be, in CSS pixels. */
 const TOLERANCE = 1;
 /** A phone's keyboard, as a browser that makes the page smaller for it draws one. */
@@ -74,6 +76,28 @@ test('the bar stands at the foot with none, one and many messages', async ({ pag
     expect(Math.abs(place.top - (places[0]?.top ?? 0))).toBeLessThanOrEqual(TOLERANCE);
   }
   await expectNoA11yViolations(page);
+});
+
+test('a group and a discussion have the same bar at the same place', async ({ page }) => {
+  await open(page, NONE);
+  const direct = await boxOf(page, messages.bar);
+  const window = page.viewportSize();
+  if (window === null) throw new Error('no window');
+  for (const room of ROOMS) {
+    await page.setViewportSize(window);
+    await page.goto(`/dev/screens/messages-room/${room}`);
+    await expect(page.getByTestId(messages.composer)).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await expectAtFoot(page, `in ${room}`);
+    const place = await boxOf(page, messages.bar);
+    expect(Math.abs(place.top - direct.top), room).toBeLessThanOrEqual(TOLERANCE);
+    await page.getByTestId(messages.composer).fill('Line\nLine\nLine');
+    await expectAtFoot(page, `with three lines in ${room}`);
+    await page.setViewportSize({ width: window.width, height: window.height - KEYBOARD });
+    await expectAtFoot(page, `over a keyboard in ${room}`);
+  }
 });
 
 test('only the history scrolls', async ({ page }) => {

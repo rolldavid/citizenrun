@@ -88,8 +88,6 @@ export type FundingPeriodProps = {
     id: string;
     /** `sentence`: a heading sent as a sentence; false: a short label. */
     heading: { text: string; sentence: boolean };
-    /** What the bars of the rows compare; null or absent where no row has one. */
-    barNote?: string | null;
     rows: readonly MoneyRowProps[];
     /**
      * The places, from 0, of the rows that begin a part of the group, as a purpose's subtotal
@@ -141,7 +139,6 @@ const CONTROLS: ViewStyle = {
 };
 // A quiet button keeps room beside its words; without it they start where the figures do.
 const LINK: ViewStyle = { alignItems: 'flex-start', marginLeft: -space.x2 };
-const BAR_NOTE: ViewStyle = { marginBottom: space.x2 };
 const OUTSIDE: ViewStyle = { gap: space.x4 };
 const WAITING: ViewStyle = { paddingVertical: space.x3 };
 const FAILED: ViewStyle = { marginTop: space.x2 };
@@ -215,17 +212,10 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
   const { t } = useTranslation('common');
   // The sentence of "Show all", kept from the press that opened the group, for the status below.
   const [opened, setOpened] = useState<string | null>(null);
-  const { heading, barNote, rows, parts, topicRows, showAll, more, partTestIDs } = group;
+  const { heading, rows, parts, topicRows, showAll, more, partTestIDs } = group;
   return (
     <View testID={group.testID}>
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
-      {barNote === null || barNote === undefined ? null : (
-        <View style={BAR_NOTE}>
-          <Text role="caption" tone="secondary">
-            {barNote}
-          </Text>
-        </View>
-      )}
       {rows.length === 0 ? null : (
         <View role="list" aria-label={heading.text}>
           {rows.map((row, index) => {

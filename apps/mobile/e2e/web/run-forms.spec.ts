@@ -29,7 +29,8 @@ import { pressRunAndSayYes } from './helpers/nudges.ts';
 
 // INV-11: what a runner types into an official form stays in the browser. Every request the page
 // makes is recorded from before the first navigation; a marker typed into the form sheet must reach
-// no request, no header and no storage, and the blank form is fetched once with nothing sent. As
+// no request, no header and no storage, and the blank form is fetched once with nothing sent. A form
+// that is no longer the one that was checked is not filled in: the way to the official one is. As
 // seed user 05, in all four projects; the user is left as the journey found them, not running.
 
 const { office, run } = SELECTORS;
@@ -317,6 +318,33 @@ async function openFormOfStep(page: Page, formId: string): Promise<void> {
   throw new Error(`No step of the plan offers the form ${formId}`);
 }
 
+/** The same form after its office has put out another: nothing is made of it, and the official one opens. */
+async function expectChangedFormRefused(page: Page, form: FormView, name: string): Promise<void> {
+  const context = page.context();
+  const blank = new URL(form.file.url, page.url()).href;
+  await context.route(blank, (route) =>
+    route.fulfill({ contentType: 'application/pdf', body: `${PDF_MAGIC}1.7 another edition` }),
+  );
+  await context.route(form.sourceUrl, (route) =>
+    route.fulfill({ contentType: 'text/plain', body: 'The official form' }),
+  );
+  await openFormOfStep(page, form.id);
+  await page.getByTestId(run.fillField.id('name')).fill(name);
+  await page.getByTestId(run.fillSubmit).click();
+  await expect(page.getByTestId('run.fill-failure')).toContainText(common.device.pdf.formChanged);
+  await expect(page.getByTestId(run.fillSubmit)).toBeDisabled();
+  await expect(page.getByTestId(run.fillDownload)).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  const [official] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByTestId('run.fill-official').click(),
+  ]);
+  await expect.poll(() => official.url()).toBe(form.sourceUrl);
+  await official.close();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId(run.fillSheet)).toBeHidden();
+}
+
 test('no request body during form filling contains the typed marker', async ({ page }) => {
   // Recorded from before the first navigation, so nothing the page sends is missed.
   const requests: Recorded[] = [];
@@ -433,6 +461,7 @@ test('no request body during form filling contains the typed marker', async ({ p
 
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
+    await expectChangedFormRefused(page, form, marker);
     await withdraw(page, declarationId);
     reset = true;
   } finally {

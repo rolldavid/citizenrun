@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -16,6 +16,7 @@ import { size } from '@/ui/tokens';
 import * as fixtures from '../view-models/safety.fixtures';
 
 import { ShareMenu } from './share-menu';
+import { shareMenuCode } from './share-menu-loader';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -73,6 +74,11 @@ function rows(): HTMLElement[] {
 function drawn(): (readonly [string | null, string | null])[] {
   return rows().map((row) => [row.getAttribute('data-testid'), row.textContent] as const);
 }
+
+// The rows arrive on demand: loaded first, every case draws them at once.
+beforeAll(async () => {
+  await shareMenuCode.load();
+});
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -4,6 +4,7 @@ import {
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
@@ -51,7 +52,7 @@ function required(value: string | undefined, name: string): string {
 
 /**
  * An in-memory stand-in for the one bucket the backup job writes: it answers the multipart upload,
- * PutObject, HeadObject, paginated ListObjectsV2 and DeleteObject, records each command's class
+ * PutObject, HeadObject, GetObject as text, paginated ListObjectsV2 and DeleteObject, records each command's class
  * name in `calls`, and throws for any other command. `failOn` makes every later call of a command
  * throw; `headSize` overrides the size HeadObject reports for a key.
  */
@@ -126,6 +127,13 @@ export function createFakeS3(): FakeS3 {
         ContentLength: headSize.get(key) ?? stored.body.length,
         LastModified: stored.lastModified,
       };
+    }
+    if (command instanceof GetObjectCommand) {
+      const stored = objects.get(required(command.input.Key, 'Key'));
+      if (stored === undefined) {
+        throw notFound();
+      }
+      return { Body: { transformToString: () => Promise.resolve(stored.body.toString('utf8')) } };
     }
     if (command instanceof ListObjectsV2Command) {
       const prefix = command.input.Prefix ?? '';

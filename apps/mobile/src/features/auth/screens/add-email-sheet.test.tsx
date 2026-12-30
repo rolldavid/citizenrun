@@ -139,9 +139,7 @@ describe('AddEmailSheet', () => {
     redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode } });
     expect(within(sheet()).queryByTestId('auth.email-field')).toBeNull();
     expect(sheet().textContent).toContain('fixture@example.test');
-    expect(within(sheet()).getByTestId('auth.code-no-email').textContent).toBe(
-      'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.',
-    );
+    expect(within(sheet()).queryByTestId('auth.code-no-email')).toBeNull();
     const verify = within(sheet()).getByTestId('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);
     expect(verify.textContent).toBe('Enter the 6 digits');

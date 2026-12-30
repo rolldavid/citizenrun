@@ -134,7 +134,10 @@ export function activityHref(n: NotificationView): Href | null {
       }
       return notificationDeepLink({ type: 'account_notice', notice: n.notice, personSlug: null });
     case 'help_offer':
-      return notificationDeepLink({ type: 'help_offer' });
+      return notificationDeepLink({
+        type: 'help_offer',
+        actorHandle: n.actorCount === 1 ? (n.actors[0]?.handle ?? null) : null,
+      });
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':

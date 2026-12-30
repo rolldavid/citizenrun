@@ -1,10 +1,8 @@
 import { landingScene } from '@citizenrun/shared/landing';
 import type { JSX, ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { Text } from '@/ui/components/text';
 import { radius, size, space } from '@/ui/tokens';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
@@ -95,16 +93,13 @@ export function StillPicture({
   open,
   width,
   grown,
-  isFirst,
 }: {
   step: LandingStepId;
   open: LandingOpen;
   width: number;
   /** How many times as large the reader's text is. */
   grown: number;
-  isFirst: boolean;
 }): JSX.Element {
-  const { t } = useTranslation('landing');
   const { places, shape } = drawnAt(width, ROOM, width < landingScene.object, grown);
   const at = (id: PlaceId, children: ReactNode): JSX.Element | null => {
     const place = places[id];
@@ -167,11 +162,6 @@ export function StillPicture({
       importantForAccessibility="no-hide-descendants"
     >
       {pictures[step]()}
-      {isFirst ? (
-        <Text role="meta" tone="secondary">
-          {t('example.note')}
-        </Text>
-      ) : null}
     </View>
   );
 }

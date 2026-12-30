@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
-
 import { expect } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { closeAppBar } from '../web/helpers/app-bar.ts';
 import { afterMapIdle } from '../web/helpers/map.ts';
 import { nudge, pressRun, unfollowOffice, withdrawRun } from '../web/helpers/nudges.ts';
 import { readSeedFacts } from '../web/helpers/seed-facts.ts';
-import { seedUser, signedInState } from '../web/helpers/session.ts';
 
 /** A viewport of the capture, as its projects name it. */
 export type ScreenViewport = '360x740' | '430x932' | '820x1180' | '1440x900';
@@ -322,47 +319,11 @@ async function openSeededOffice(page: Page): Promise<void> {
   await closeAppBar(page);
 }
 
-/** The office page once its Follow has gone through, with the nudge that follows it. */
-async function nudgeAfterFollowOffice(page: Page): Promise<void> {
-  await openSeededOffice(page);
-  await page.getByTestId('office.follow-button').click();
-  await expect(nudge(page, 'after_follow_office')).toBeVisible();
-}
-
 /** The run plan just opened by Run, with the nudge that follows it. */
 async function nudgeAfterRun(page: Page): Promise<void> {
   await openSeededOffice(page);
   await pressRun(page);
   await expect(nudge(page, 'after_run')).toBeVisible();
-}
-
-/** The inbox with its nudge over the first conversation. */
-async function nudgeMessagesInbox(page: Page): Promise<void> {
-  await closeAppBar(page);
-  await expect(nudge(page, 'messages_inbox')).toBeVisible();
-}
-
-/** Activity as the seeded account with no notification sees it, with the nudge under the empty state. */
-async function nudgeActivityEmpty(page: Page): Promise<void> {
-  const context = page.context();
-  const browser = context.browser();
-  if (browser === null) {
-    throw new Error('The page has no browser to sign in with');
-  }
-  const file = await signedInState(
-    browser,
-    new URL(page.url()).origin,
-    seedUser(readSeedFacts().userEmptyActivity),
-  );
-  const state = JSON.parse(readFileSync(file, 'utf8')) as {
-    cookies: Parameters<BrowserContext['addCookies']>[0];
-  };
-  await context.clearCookies();
-  await context.addCookies(state.cookies);
-  await page.reload();
-  await expect(page.getByTestId('activity.empty-explore')).toBeVisible();
-  await closeAppBar(page);
-  await expect(nudge(page, 'activity_empty')).toBeVisible();
 }
 
 /** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
@@ -814,12 +775,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter',
-    path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary',
     path: '/dev/gallery?only=position-summary',
     auth: 'none',
@@ -886,12 +841,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell',
-    path: '/dev/gallery?only=card-shell',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row',
     path: '/dev/gallery?only=action-row',
     auth: 'none',
@@ -900,18 +849,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button',
     path: '/dev/gallery?only=follow-button',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card',
-    path: '/dev/gallery?only=office-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header',
-    path: '/dev/gallery?only=repost-header',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -948,12 +885,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider',
     path: '/dev/gallery?only=slider',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots',
-    path: '/dev/gallery?only=page-dots',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1086,12 +1017,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-store-badges',
     path: '/dev/gallery?only=store-badges',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-get-app-card',
-    path: '/dev/gallery?only=get-app-card',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1794,12 +1719,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter-x130',
-    path: '/dev/gallery?only=meter&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary-x130',
     path: '/dev/gallery?only=position-summary&textScale=1.3',
     auth: 'none',
@@ -1866,12 +1785,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell-x130',
-    path: '/dev/gallery?only=card-shell&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row-x130',
     path: '/dev/gallery?only=action-row&textScale=1.3',
     auth: 'none',
@@ -1880,18 +1793,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button-x130',
     path: '/dev/gallery?only=follow-button&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card-x130',
-    path: '/dev/gallery?only=office-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header-x130',
-    path: '/dev/gallery?only=repost-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1928,12 +1829,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider-x130',
     path: '/dev/gallery?only=slider&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots-x130',
-    path: '/dev/gallery?only=page-dots&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2066,12 +1961,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-store-badges-x130',
     path: '/dev/gallery?only=store-badges&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-get-app-card-x130',
-    path: '/dev/gallery?only=get-app-card&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6431,13 +6320,8 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/explorePhases',
     auth: 'none',
   },
-  // The topics: the first visit, a heart that was not saved, a changed order, no match, no catalog,
+  // The topics: a heart that was not saved, a changed order, no match, no catalog,
   // and all of them open.
-  {
-    id: 'explore-explore-topics-hint',
-    path: '/dev/screens/explore/exploreTopicsHint',
-    auth: 'none',
-  },
   {
     id: 'explore-explore-heart-failed',
     path: '/dev/screens/explore/exploreHeartFailed',
@@ -6783,8 +6667,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'dev-safety-report-choosing-post-x130',
-    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
+    id: 'dev-safety-report-choosing-message-x130',
+    path: '/dev/screens/dev-safety/reportChoosingMessage?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6860,13 +6744,8 @@ export const SCREENS: ScreenEntry[] = [
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
-    id: 'dev-safety-report-choosing-post',
-    path: '/dev/screens/dev-safety/reportChoosingPost',
-    auth: 'none',
-  },
-  {
-    id: 'dev-safety-report-choosing-comment',
-    path: '/dev/screens/dev-safety/reportChoosingComment',
+    id: 'dev-safety-report-choosing-message',
+    path: '/dev/screens/dev-safety/reportChoosingMessage',
     auth: 'none',
   },
   {
@@ -8241,23 +8120,7 @@ export const SCREENS: ScreenEntry[] = [
   heroEntry('public-hero-user', 'user', () => '/u/seed_user_02'),
   // The get-the-app pieces, each alone.
   { id: 'nudges-nudge-after-run', path: '/dev/screens/nudges/nudgeAfterRun', auth: 'none' },
-  {
-    id: 'nudges-nudge-after-follow-office',
-    path: '/dev/screens/nudges/nudgeAfterFollowOffice',
-    auth: 'none',
-  },
-  {
-    id: 'nudges-nudge-messages-inbox',
-    path: '/dev/screens/nudges/nudgeMessagesInbox',
-    auth: 'none',
-  },
-  {
-    id: 'nudges-nudge-activity-empty',
-    path: '/dev/screens/nudges/nudgeActivityEmpty',
-    auth: 'none',
-  },
   { id: 'nudges-nudge-public-page', path: '/dev/screens/nudges/nudgePublicPage', auth: 'none' },
-  { id: 'nudges-nudge-right-rail', path: '/dev/screens/nudges/nudgeRightRail', auth: 'none' },
   { id: 'nudges-nudge-held-by-bar', path: '/dev/screens/nudges/nudgeHeldByBar', auth: 'none' },
   { id: 'nudges-nudge-dismissed', path: '/dev/screens/nudges/nudgeDismissed', auth: 'none' },
   { id: 'nudges-nudge-qr-open', path: '/dev/screens/nudges/nudgeQrOpen', auth: 'none' },
@@ -8342,15 +8205,7 @@ export const SCREENS: ScreenEntry[] = [
   },
   // The announcement bar above the signed-in shell.
   { id: 'app-bar-explore-live', path: '/explore', auth: 'user' },
-  // The nudges in their slots, on the live pages. They change what
-  // the signed-in account follows and runs for, so they stay after every other entry.
-  {
-    id: 'nudge-slot-after-follow-office',
-    path: '/',
-    auth: 'user',
-    prepare: nudgeAfterFollowOffice,
-  },
+  // The nudge in its slot, on the live run plan. It changes what the signed-in account runs for, so it
+  // stays after every other entry.
   { id: 'nudge-slot-after-run', path: '/', auth: 'user', prepare: nudgeAfterRun },
-  { id: 'nudge-slot-messages-inbox', path: '/chats', auth: 'user', prepare: nudgeMessagesInbox },
-  { id: 'nudge-slot-activity-empty', path: '/activity', auth: 'user', prepare: nudgeActivityEmpty },
 ];

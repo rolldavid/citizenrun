@@ -44,3 +44,4 @@ export * from './realtime.ts';
 export * from './realtime-rooms.ts';
 export * from './report-discussion.ts';
 export * from './os-events.ts';
+export * from './protected-files.ts';

@@ -31,7 +31,12 @@ type SettingsNotificationsData = Extract<
   { status: 'ready' }
 >['data'];
 
-export type NotificationSwitchesProps = { data: SettingsNotificationsData; stale: boolean };
+export type NotificationSwitchesProps = {
+  data: SettingsNotificationsData;
+  stale: boolean;
+  /** Nothing stands over the switches on their page. */
+  first: boolean;
+};
 
 const PUSH_IDS = {
   offices: 'settings.notify-offices',
@@ -63,25 +68,13 @@ const ADD_EMAIL: ViewStyle = { marginTop: space.x3 };
 function pushWords(row: NotificationRowId, t: SettingsT): { label: string; helper?: string } {
   switch (row) {
     case 'offices':
-      return {
-        label: t('settings:notifications.offices'),
-        helper: t('settings:notifications.officesHelper'),
-      };
+      return { label: t('settings:notifications.offices') };
     case 'money_votes':
-      return {
-        label: t('settings:notifications.moneyVotes'),
-        helper: t('settings:notifications.moneyVotesHelper'),
-      };
+      return { label: t('settings:notifications.moneyVotes') };
     case 'results':
-      return {
-        label: t('settings:notifications.results'),
-        helper: t('settings:notifications.resultsHelper'),
-      };
+      return { label: t('settings:notifications.results') };
     case 'holders':
-      return {
-        label: t('settings:notifications.holders'),
-        helper: t('settings:notifications.holdersHelper'),
-      };
+      return { label: t('settings:notifications.holders') };
     case 'deadline_reminder':
       return {
         label: t('settings:notifications.deadlineReminder'),
@@ -95,10 +88,7 @@ function pushWords(row: NotificationRowId, t: SettingsT): { label: string; helpe
     case 'help':
       return { label: t('settings:notifications.help') };
     case 'messages':
-      return {
-        label: t('settings:notifications.messages'),
-        helper: t('settings:notifications.messagesHelper'),
-      };
+      return { label: t('settings:notifications.messages') };
     case 'followers':
       return { label: t('settings:notifications.followers') };
     case 'account':
@@ -142,7 +132,11 @@ function emailLabel(row: EmailRowId, t: SettingsT): string {
  * value until the server answers: it waits while its own change is on its way, and the others take no
  * press meanwhile.
  */
-export function NotificationSwitches({ data, stale }: NotificationSwitchesProps): JSX.Element {
+export function NotificationSwitches({
+  data,
+  stale,
+  first,
+}: NotificationSwitchesProps): JSX.Element {
   const addEmailTarget = useLineTarget('body');
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const { settings, saving } = data;
@@ -192,8 +186,12 @@ export function NotificationSwitches({ data, stale }: NotificationSwitchesProps)
           <Notice kind="warning" text={t(`settings:account.emailStatus.${data.emailStatus}`)} />
         </View>
       )}
-      {NOTIFICATION_GROUPS.map((group) => (
-        <SettingsGroup key={group.id} label={groupLabel(group.id, t)}>
+      {NOTIFICATION_GROUPS.map((group, index) => (
+        <SettingsGroup
+          key={group.id}
+          label={groupLabel(group.id, t)}
+          first={first && index === 0 && data.emailStatus === 'ok'}
+        >
           {group.rows.map(row)}
           {group.id === 'chats' ? (
             <View style={NEXT_KIND}>

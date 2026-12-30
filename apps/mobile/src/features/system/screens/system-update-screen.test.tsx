@@ -92,9 +92,8 @@ describe('SystemUpdateScreenView', () => {
     sized(COMPACT);
     const onOpenStore = vi.fn<() => void>();
     const root = draw({ storeSupported: true, onOpenStore });
-    expect(
-      within(root).getByText('This version is too old to work with the service.'),
-    ).toBeTruthy();
+    // The title and the button are all it says.
+    expect(within(root).queryByText(/too old/)).toBeNull();
     const action = screen.getByTestId('system.update-action');
     expect(action.textContent).toBe('Update');
     expect(controlsOf(root)).toEqual([action]);
@@ -109,9 +108,6 @@ describe('SystemUpdateScreenView', () => {
     const body = getI18n().t('system:update.bodyNoStore');
     expect(body).toMatch(/^Close .+ and open it again in a few minutes\.$/);
     expect(within(root).getByText(body)).toBeTruthy();
-    expect(
-      within(root).queryByText('This version is too old to work with the service.'),
-    ).toBeNull();
     expect(screen.queryByTestId('system.update-action')).toBeNull();
     expect(controlsOf(root)).toEqual([]);
     expect(onOpenStore).not.toHaveBeenCalled();

@@ -9,6 +9,7 @@ import {
   SIGN_IN_HERO_CSS,
 } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
+import { APP_BAR_JS } from '../web/app-bar.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
 import { KEPT_PRESS_JS } from '../web/kept-press.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
@@ -20,6 +21,13 @@ export const CSP_ENFORCED: boolean = true; // D-232
 /** The policy of every `/v1` response (L-security-headers, D-446). */
 export const V1_CSP = "default-src 'none'; frame-ancestors 'none'"; // L-security-headers, D-446
 
+/**
+ * The policy of the files that encrypt private messages, which run in a worker of their own: they may
+ * compile their module and ask this address alone. No page may do the former.
+ */
+export const PROTECTED_CORE_CSP =
+  "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+
 /** A CSP hash source: `'sha256-` + base64 of the SHA-256 of the UTF-8 text + `'`. */
 export function sha256Source(text: string): string {
   return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
@@ -29,7 +37,8 @@ export function sha256Source(text: string): string {
  * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
  * public pages', Explore's, the landing's and sign-in's hero stylesheets, the document stylesheet, the
  * unsubscribe page's script, the script that starts the app after a hero's image, the one that notes
- * what is pressed before the app is there and the one that holds sign-in's room for a kept press.
+ * what is pressed before the app is there, the one that holds sign-in's room for a kept press and the
+ * one that takes a closed announcement bar away.
  */
 export const pageHashes: {
   readonly styles: readonly string[];
@@ -49,6 +58,7 @@ export const pageHashes: {
     sha256Source(HERO_FIRST_JS),
     sha256Source(EARLY_PRESS_JS),
     sha256Source(KEPT_PRESS_JS),
+    sha256Source(APP_BAR_JS),
   ]),
 });
 

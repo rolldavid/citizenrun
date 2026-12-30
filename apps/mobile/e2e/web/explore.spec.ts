@@ -675,6 +675,44 @@ test.describe('with no account', () => {
     storageState: { cookies: [], origins: [] },
   });
 
+  test("a visitor's row stands still while a ZIP code is looked up, and says so", async ({
+    page,
+  }) => {
+    let answer = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route(`**${operationPath('lookupZip')}`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await freezeClock(page);
+    await page.goto('/explore');
+    await expect(page.getByTestId(explore.gridList).locator('a[href]').first()).toBeVisible();
+    const row = page.getByTestId(explore.zipCard);
+    const field = page.getByTestId(explore.zipField);
+    await field.fill(SEEDED_ZIP);
+    const before = await row.boundingBox();
+    expect(before).not.toBeNull();
+
+    await field.press('Enter');
+    await expect(page.getByTestId(`${explore.zipField}-submit`)).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    // The offices of before are gone, and those of the ZIP code are on their way.
+    await expect(page.getByTestId(explore.gridList).locator('a[href]')).toHaveCount(0);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    expect(await row.boundingBox()).toEqual(before);
+    await expect(field).toHaveValue(SEEDED_ZIP);
+    await expect(field).toBeFocused();
+    await expectNoA11yViolations(page);
+
+    answer();
+    await expect(page.getByTestId(explore.zipClear)).toBeVisible();
+    await expect(page.getByTestId(explore.resultsLine)).toContainText(SEEDED_ZIP);
+  });
+
   test('Explore works for a visitor: order, filters, issue, search and the whole map', async ({
     page,
   }, testInfo) => {
@@ -684,9 +722,9 @@ test.describe('with no account', () => {
     await page.goto('/explore');
     const cells = page.getByTestId(explore.gridList).locator('a[href]');
     await expect(cells.first()).toBeVisible();
-    await expect(page.getByTestId(explore.resultsSentence)).toHaveText(
-      'Offices across the country',
-    );
+    // The heading says so to a screen reader alone, and no line stands for it.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offices across the country');
+    await expect(page.getByTestId(explore.resultsLine)).toHaveCount(0);
 
     await test.step('each order the menu offers, one page of offices each', async () => {
       const furtherPages: string[] = [];

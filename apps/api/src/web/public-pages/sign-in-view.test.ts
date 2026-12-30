@@ -60,7 +60,9 @@ describe('sign-in as the server writes it', () => {
 
   it('says why a visitor was sent here and leads back, and holds nothing of the address', () => {
     expect(PLAIN).toContain('<h1>Sign up or sign in</h1>');
-    expect(PLAIN).toContain('New here or coming back, start here.');
+    // Where nobody was sent here there is no line, only the place a press on Discuss fills.
+    expect(PLAIN).toContain('</h1><p class="os-sign-in__body" hidden></p>');
+    expect(PLAIN).not.toContain('start here');
     expect(PLAIN).toContain('<a class="os-sign-in__back" hidden href=');
     expect(CHATS).toContain('<a class="os-sign-in__back" href=');
     expect(CHATS).toContain('Sign in to see your chats.');

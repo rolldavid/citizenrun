@@ -83,7 +83,6 @@ export const NATIVE_STRING_MAP = [
   ['permissions.calendar', 'NSCalendarsFullAccessUsageDescription'],
   ['permissions.photos', 'NSPhotoLibraryUsageDescription'],
   ['permissions.camera', 'NSCameraUsageDescription'],
-  ['permissions.microphone', 'NSMicrophoneUsageDescription'],
 ] as const;
 
 const BRAND_MODULE_PATH = 'packages/shared/src/brand.ts';

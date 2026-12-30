@@ -34,6 +34,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const ALL: LandingOpen = { dms: true, rooms: true, activity: true };
 const STAGE = stageIn(1440, 900);
+const LINE = { y: 247, width: 560, height: 72 };
 
 function Page({ open, onLost }: { open: LandingOpen; onLost: () => void }): JSX.Element | null {
   const offset = useSharedValue(0);
@@ -44,6 +45,7 @@ function Page({ open, onLost }: { open: LandingOpen; onLost: () => void }): JSX.
     <WideScene
       plan={widePlanOf(open)}
       stage={STAGE}
+      line={LINE}
       open={open}
       offset={offset}
       frame={frame}
@@ -78,7 +80,12 @@ describe('WideScene', () => {
     const { onLost } = openMap(map);
     const { unmount } = renderWithProviders(<Page open={ALL} onLost={onLost} />);
     expect(map.resize).toHaveBeenCalledWith(1440, 900);
-    expect(map.draw).toHaveBeenCalled();
+    expect(map.draw).toHaveBeenCalledWith(
+      expect.objectContaining({
+        quiet: { x: 350, y: 451, halfWidth: 250, halfHeight: 22, easeX: 140, easeY: 100 },
+        quietShare: 1,
+      }),
+    );
     unmount();
     expect(map.close).toHaveBeenCalledOnce();
     expect(onLost).not.toHaveBeenCalled();

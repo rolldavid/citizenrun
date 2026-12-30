@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,8 @@ import {
   DOCUMENT_PAGE_CSS,
   OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
+  PROTECTED_CORE_FILES,
+  PROTECTED_CORE_URL_BASE,
   PUBLIC_HERO_CSS,
   STATE_CODES,
   brandVariant,
@@ -355,6 +357,44 @@ describe('the web shell and static files', () => {
     expect(response.headers.get('content-security-policy')).toBeNull();
     const body = Buffer.from(await response.arrayBuffer());
     expect(body.equals(fixtureBytes('fonts/1/SpecialGothic-Medium.woff2'))).toBe(true);
+  });
+
+  it('the files that encrypt private messages have a policy of their own, and no page has it', async () => {
+    const dir = temporaryDir();
+    cpSync(FIXTURE_DIR, dir, { recursive: true });
+    const vendored = join(import.meta.dirname, '../../../../vendor/protected-core-web');
+    cpSync(vendored, join(dir, PROTECTED_CORE_URL_BASE), { recursive: true });
+    const testApp = await createTestApp({ env: { WEB_DIST_DIR: dir } });
+    const policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+    const types = ['text/javascript', 'text/javascript', 'application/wasm', 'text/javascript'];
+    for (const [index, name] of PROTECTED_CORE_FILES.entries()) {
+      for (const encoding of ['identity', 'br']) {
+        const path = `${PROTECTED_CORE_URL_BASE}/${name}`;
+        const response = await send(testApp, 'GET', path, { 'Accept-Encoding': encoding });
+        expect(response.status, name).toBe(200);
+        expect(response.headers.get('content-security-policy'), name).toBe(policy);
+        expect(response.headers.get('cache-control'), name).toBe(IMMUTABLE);
+        expect(response.headers.get('content-type'), name).toContain(types[index]);
+        expect(response.headers.get('cross-origin-resource-policy'), name).toBe('same-origin');
+      }
+    }
+    const module = await send(
+      testApp,
+      'GET',
+      `${PROTECTED_CORE_URL_BASE}/protected_core_web_bg.wasm`,
+      {
+        'Accept-Encoding': 'br',
+      },
+    );
+    expect((await module.arrayBuffer()).byteLength).toBeLessThan(800_000);
+    // An old folder is gone, and nothing else gets that policy.
+    const gone = await send(testApp, 'GET', '/protected-core/0000000000000000/worker.mjs');
+    expect(gone.headers.get('content-security-policy')).not.toBe(policy);
+    expect(gone.headers.get('content-type')).not.toContain('javascript');
+    const page = await send(testApp, 'GET', '/explore');
+    const scripts = /script-src[^;]*/.exec(page.headers.get('content-security-policy') ?? '')?.[0];
+    expect(scripts).toContain("'self'");
+    expect(scripts).not.toContain('unsafe-eval');
   });
 
   it('other public files are cached for an hour', async () => {

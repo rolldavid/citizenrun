@@ -14,7 +14,6 @@ export const PERSON_TEST_IDS = {
   /** Follow and Discuss, under the page or on a card beside it, and the line under them. */
   actionBar: 'person.action-bar',
   actionCard: 'person.action-card',
-  discussNote: 'person.discuss-note',
   /** The bio and the small links under the top. */
   words: 'person.words',
   /** A folded part of the page, by its id. */

@@ -58,13 +58,7 @@ function entriesOf(vm: OfficeViewModel): Entry[] {
   };
   renderWithProviders(
     <NowOverrideContext.Provider value={NOW}>
-      <OfficePage
-        vm={vm}
-        heroKey={null}
-        section={null}
-        onBack={() => undefined}
-        discuss={discuss}
-      />
+      <OfficePage vm={vm} section={null} onBack={() => undefined} discuss={discuss} />
     </NowOverrideContext.Provider>,
   );
   expect(screen.getAllByTestId('stand-in.discuss')).toHaveLength(1);

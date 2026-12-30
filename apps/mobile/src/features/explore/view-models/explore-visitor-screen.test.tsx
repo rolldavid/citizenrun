@@ -165,8 +165,11 @@ it.each([
   // In place of the notice about a place: the field that takes a ZIP code.
   expect(screen.queryByTestId('explore.location-off')).toBeNull();
   expect(screen.getByLabelText('ZIP code', { selector: 'input' })).toBeTruthy();
-  expect(screen.getAllByText('See the offices near you.')).toHaveLength(1);
-  expect(within(screen.getByTestId('explore.zip-card')).getByText('Near me')).toBeTruthy();
+  // Beside it the way that asks the device, with a name that says what comes of it.
+  const near = within(screen.getByTestId('explore.zip-card')).getByRole('button', {
+    name: 'Show offices near me',
+  });
+  expect(near.textContent).toBe('Near me');
   expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
 });
 

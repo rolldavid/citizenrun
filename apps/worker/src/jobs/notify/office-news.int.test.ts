@@ -1545,8 +1545,8 @@ describe('office_news: the push', () => {
     const [row] = await db.select().from(offices).where(eq(offices.id, officeId));
     const [message] = await push(fan, 'result_certified');
     expect(message).toMatchObject({
-      title: 'Results are in',
-      body: `The Nov 3, 2026 election for ${row?.title ?? ''} has certified results.`,
+      title: row?.title,
+      body: 'The results of the Nov 3, 2026 election are certified.',
       channelId: 'civic',
       data: { url: `/office/${row?.slug ?? ''}?section=results`, t: 'result_certified' },
     });
@@ -1563,8 +1563,8 @@ describe('office_news: the push', () => {
     expect(await push(fan, 'holder_changed', NIGHT)).toEqual([]);
     expect(await push(fan, 'holder_changed')).toEqual([
       expect.objectContaining({
-        title: 'New in office',
-        body: `Ben New, ${title}.`,
+        title,
+        body: 'Ben New is new in office.',
         data: expect.objectContaining({ url: `/office/${slug}` }),
       }),
     ]);
@@ -1669,7 +1669,8 @@ describe('office_news: the push', () => {
     const [row] = await db.select().from(offices).where(eq(offices.id, last));
     expect(await push(fan, 'result_certified')).toMatchObject([
       {
-        body: `The Nov 3, 2026 election for ${row?.title ?? ''} has certified results.`,
+        title: row?.title,
+        body: 'The results of the Nov 3, 2026 election are certified.',
         data: { url: `/office/${row?.slug ?? ''}?section=results` },
       },
     ]);

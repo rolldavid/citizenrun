@@ -33,6 +33,7 @@ export interface ChatsUnread {
    * @maximum 100
    */
   threads: number;
+  waiting: boolean;
   /** @minimum 1 */
   refreshSeconds: number;
 }

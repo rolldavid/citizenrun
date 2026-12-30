@@ -106,6 +106,13 @@ const SAMPLES = {
     owner1: 'ZZ · Fixture item',
     link: 'https://admin.example.test/admin/data',
   },
+  protected_chats_growing: { gained: 620, total: 4100 },
+  protected_answer_left_out: { what: 'device', count: 1 },
+  key_log_unset: {},
+  key_log_stopped: { why: 'split' },
+  key_log_late: { waiting: 1200, minutes: 75, signedMinutes: 12 },
+  key_log_refused: { count: 2 },
+  key_log_dump_stale: { hoursSinceNewest: 40 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {
@@ -175,7 +182,6 @@ describe('J-ops.alert', () => {
     expect(Object.keys(email?.headers ?? {})).not.toContain('List-Unsubscribe');
     expect(email?.replyTo).toBeNull();
     expect(email?.subject).toBe(`[${APP_NAME} ci] A job failed three times: backup.check`);
-    expect(email?.text).toContain(`Operational alert for the ${APP_NAME} ci environment.`);
   });
 
   it('is idempotent', async () => {

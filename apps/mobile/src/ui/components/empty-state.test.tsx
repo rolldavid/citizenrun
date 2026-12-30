@@ -120,7 +120,7 @@ describe('EmptyState', () => {
   it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.empty.title).toBe('Nothing saved yet.');
-    expect(STATES.empty.body).toBe('Bookmark an office and it stays here with its filing date.');
+    expect('body' in STATES.empty).toBe(false);
     expect(STATES.empty.action.label).toBe('Explore offices');
     expect('action' in STATES.emptyNoAction).toBe(false);
     expect(STATES.emptyHref.action.href).toBe('/');
@@ -230,15 +230,15 @@ describe('EmptyState', () => {
   });
 
   it('is centered in its column with the gaps of its parts', () => {
-    const { root, title, container } = draw(STATES.empty);
+    const { root, title, container } = draw(STATES.error);
     expect(root.style.alignItems).toBe('center');
     expect(root.style.paddingTop).toBe(`${String(space.x6)}px`);
     expect(root.style.paddingBottom).toBe(`${String(space.x6)}px`);
     expect(title.style.textAlign).toBe('center');
 
     const chair = container.querySelector('svg');
-    const body = within(container).getByText(STATES.empty.body);
-    const button = within(container).getByTestId(STATES.empty.action.testID);
+    const body = within(container).getByText(STATES.error.body);
+    const button = within(container).getByTestId(STATES.error.action.testID);
     if (chair === null) {
       throw new Error('no chair was drawn');
     }

@@ -5,12 +5,10 @@ import {
   ThemeProvider as NavigationThemeProvider,
   usePathname,
   useRootNavigationState,
-  useRouter,
   useSegments,
 } from 'expo-router';
-import { ctx as routeContext } from 'expo-router/_ctx';
 import * as SplashScreen from 'expo-splash-screen';
-import { Fragment, useCallback, useEffect, useLayoutEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import { FinishedActionSlot } from '@/features/auth/root';
@@ -34,19 +32,9 @@ import {
   useRootViewModel,
 } from '@/features/system';
 import { routePattern } from '@/lib/client-errors';
-import {
-  armHeroPush,
-  disarmHeroPush,
-  heroAnimationFor,
-  hrefPath,
-  pruneHeroClaims,
-  rootStackRouteKeys,
-  routePathOf,
-} from '@/lib/hero-push';
 import { getI18n } from '@/lib/i18n';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { LiveSlot } from '@/lib/realtime';
-import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
 import { useSessionEnds } from '@/lib/session-generation';
 import { useStartViewRemoval } from '@/lib/use-start-view-removal';
@@ -61,54 +49,20 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutListSlot } from '@/ui/shortcut-list-slot';
 import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
-import { HeroTransitionProvider } from '@/ui/transition';
-import type { HeroKind } from '@/ui/transition';
 
 // The native splash stays up until the first screen has something to show; the root view-model lets it
 // go (D-195).
 void SplashScreen.preventAutoHideAsync();
-
-// The route files a shared transition opens, with the layout above each, as the router's own
-// loader names them. The web build fetches a route's code on demand, and a screen that was not
-// here at its first render is shown too late for its transition (D-036): the code of a kind's
-// route is loaded when the first of its sources is drawn.
-const HERO_ROUTE_FILES: Record<HeroKind, string[]> = {
-  cardToPage: ['./office/[slug]/_layout.tsx', './office/[slug]/index.tsx'],
-  gridToPost: ['./p/[id].tsx'],
-};
-
-/**
- * Loads the route of a kind once, through the request the router itself makes when it first shows
- * the route: the files are taken off the list as they are asked for. A route that does not come is
- * loaded by the router when it is opened, as any is.
- */
-function preloadHeroRoute(kind: HeroKind): void {
-  for (const file of HERO_ROUTE_FILES[kind].splice(0)) {
-    Promise.resolve(file)
-      .then(routeContext)
-      .catch(() => undefined);
-  }
-}
 
 export default function RootLayout() {
   // Before the first hook that takes words: a hook finds the instance only once it is made.
   const i18n = getI18n();
   const segments = useSegments();
   const pathname = usePathname();
-  const router = useRouter();
   const vm = useRootViewModel();
   const ends = useSessionEnds();
   const route = routePattern(segments);
   useScreenRestart(pathname, route, vm.boot === 'ready');
-  // The mark comes first: the stack asks the new route for its animation as soon as it is pushed.
-  const heroPush = useCallback(
-    (href: string) => {
-      assertRouterPath(href); // a path inside the app: the transition takes no other
-      armHeroPush(hrefPath(href));
-      router.push(href);
-    },
-    [router],
-  );
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
   const agreements = useAgreementsGate(vm.system === 'agreements', vm.onLogOut);
   const systemScreen =
@@ -142,39 +96,29 @@ export default function RootLayout() {
               <FontsProvider ready={vm.fontsReady}>
                 <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
                   <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
-                  <HeroTransitionProvider
-                    push={heroPush}
-                    release={releaseHeroPush}
-                    preload={preloadHeroRoute}
-                    subscribeHistoryStep={links.subscribeHistoryStep}
-                    pathname={pathname}
-                    viewTransitionsSupported={links.viewTransitionsSupported}
-                    runViewTransition={links.runViewTransition}
-                  >
-                    <ToastHost>
-                      <RootLayoutScreenView
-                        vm={vm}
-                        systemScreen={systemScreen}
-                        overlay={agreements.overlay}
-                        topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
-                        banner={banner}
-                      >
-                        <NavigationGuard />
-                        {/* What a person wrote or chose on a screen that stays mounted goes with
+                  <ToastHost>
+                    <RootLayoutScreenView
+                      vm={vm}
+                      systemScreen={systemScreen}
+                      overlay={agreements.overlay}
+                      topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
+                      banner={banner}
+                    >
+                      <NavigationGuard />
+                      {/* What a person wrote or chose on a screen that stays mounted goes with
                           their session: the screens start new for whoever is next. */}
-                        <Fragment key={ends}>
-                          <RootStack />
-                        </Fragment>
-                        <SignUpHost />
-                        <FollowNotices />
-                        <RetiredPageNotice />
-                        <ShareHost />
-                        <FinishedActionSlot />
-                      </RootLayoutScreenView>
-                      {/* Beside the shell and not in it: the celebration stands over the rail too. */}
-                      {vm.system === null ? <RunHost /> : null}
-                    </ToastHost>
-                  </HeroTransitionProvider>
+                      <Fragment key={ends}>
+                        <RootStack />
+                      </Fragment>
+                      <SignUpHost />
+                      <FollowNotices />
+                      <RetiredPageNotice />
+                      <ShareHost />
+                      <FinishedActionSlot />
+                    </RootLayoutScreenView>
+                    {/* Beside the shell and not in it: the celebration stands over the rail too. */}
+                    {vm.system === null ? <RunHost /> : null}
+                  </ToastHost>
                   <ShortcutListSlot />
                 </ShortcutProvider>
               </FontsProvider>
@@ -223,38 +167,16 @@ function RootStack() {
   const navigatorTheme = useNavigatorTheme(DefaultTheme);
   const { breakpoint } = useBreakpoint();
   const rootState = useRootNavigationState();
-  useLayoutEffect(() => {
-    const keys = rootStackRouteKeys(rootState);
-    if (keys !== null) pruneHeroClaims(keys);
-  }, [rootState]);
   return (
     <NavigationThemeProvider value={navigatorTheme}>
       <Stack screenOptions={{ headerShown: false, animation: 'default' }}>
         <Stack.Screen
           name="office/[slug]"
-          options={({ route }) => ({
-            ...officeUnderPlanOptions(breakpoint, rootState, route.key),
-            ...(arrivesByHero(route) ? { animation: 'none' as const } : {}),
-          })}
+          options={({ route }) => officeUnderPlanOptions(breakpoint, rootState, route.key)}
         />
       </Stack>
     </NavigationThemeProvider>
   );
-}
-
-/** True for a route a shared transition opened: the transition is its animation (D-036). */
-function arrivesByHero(route: {
-  key?: string | undefined; // absent while the router describes a screen no route shows yet
-  name: string;
-  params?: object | undefined;
-}): boolean {
-  if (route.key === undefined) return false;
-  return heroAnimationFor(route.key, routePathOf(route.name, { ...route.params })) === 'none';
-}
-
-/** Drops the mark of a push whose transition ended without its page. */
-function releaseHeroPush(href: string): void {
-  disarmHeroPush(hrefPath(href));
 }
 
 /** SCR-system-error. The boundary stands outside every provider, so this brings the two it reads. */

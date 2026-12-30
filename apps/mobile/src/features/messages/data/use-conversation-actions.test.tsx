@@ -70,6 +70,7 @@ const ROW: ChatThread = {
   unread: true,
   muted: false,
   subject: null,
+  personId: null,
 };
 
 function seedInbox(): void {

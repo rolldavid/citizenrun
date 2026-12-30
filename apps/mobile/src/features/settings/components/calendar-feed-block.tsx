@@ -80,9 +80,7 @@ export function CalendarFeedBlock({
   if (data.enabled) {
     return (
       <>
-        <Text role="body">
-          {t('settings:calendar.on', { count: LIMITS.calendarFollowedOffices })}
-        </Text>
+        <Text role="body">{t('settings:calendar.on')}</Text>
         <View style={NOTICE}>
           <Notice kind="info" text={t('settings:calendar.thirdParty')} />
         </View>

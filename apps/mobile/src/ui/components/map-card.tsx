@@ -1,4 +1,4 @@
-import { assertNever, districtTitle, typeRoles } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { DistrictRef, TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
@@ -7,11 +7,11 @@ import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { mapStyle, radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
+import { useMapCardHeight } from './map-card-height';
 import { Pressable } from './pressable';
 import { Text } from './text';
 import { WordSpace } from './word-space';
@@ -123,19 +123,6 @@ const CREDIT: ViewStyle = {
   justifyContent: 'flex-end',
   padding: mapStyle.controlInset,
 };
-
-/** The height of a map card's picture: one for phones, one for wider windows. */
-export function useMapCardHeight(): number {
-  return useBreakpoint().breakpoint === 'compact' ? size.mapCard : size.mapCardWide;
-}
-
-/** The height of a whole map card whose words take one line. */
-export function useMapCardFullHeight(): number {
-  const theme = useTheme();
-  const { fontScale } = useBreakpoint();
-  const words = typeRoles.label.lineHeight * theme.textScale * fontScale;
-  return useMapCardHeight() + Math.max(size.target, words + 2 * space.x3);
-}
 
 /**
  * C-MapCard: where a district is: the live map once it has drawn, a still picture until then, and

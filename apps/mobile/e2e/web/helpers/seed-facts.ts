@@ -13,6 +13,7 @@ const SeedFactsSchema = z
   .object({
     officeWithDeadline: z.string().min(1),
     claimedPerson: z.string().min(1).nullable(),
+    unclaimedPerson: z.string().min(1),
     postOfSeed02: z.uuid().optional(),
     unsubscribeToken: z.string().min(1),
     userEmptyActivity: z.string().regex(/^seed_user_\d{2}$/),

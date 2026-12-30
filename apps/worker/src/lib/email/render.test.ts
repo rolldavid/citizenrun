@@ -101,9 +101,9 @@ describe('user emails', () => {
   it('renders the deletion confirmation', () => {
     const email = deleted(FIXTURE_CONTACTS);
     expect(email.subject).toBe(`Your ${BRAND.displayName} account has been deleted`);
-    expect(email.text).toContain('Your account, posts, messages and other data have been deleted.');
+    // The headline is the subject, and what is kept follows it at once.
     expect(email.text).toContain(
-      'We keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.',
+      `${email.subject}\n\nWe keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.`,
     );
     expect(email.text).not.toContain('{{');
     expect(email.text).not.toContain('emailAccountDeleted.');
@@ -211,9 +211,8 @@ describe('the deadline emails', () => {
   it('the footer carries the address, why, unsubscribe and settings', () => {
     const { reminder, changed } = deadlineEmails();
     const whys = {
-      reminder:
-        "You get this email because you turned on deadline emails for offices you're running for.",
-      changed: "You get this email because you're running for this office.",
+      reminder: 'You get this because you turned on deadline emails.',
+      changed: "You get this because you're running for this office.",
     };
     for (const [name, email] of [
       ['reminder', reminder],
@@ -406,7 +405,8 @@ describe('the moderation emails', () => {
     expect(suspended.text.endsWith(`\n\n${footer.join('\n\n')}\n`)).toBe(true);
     const restored = accountNotice('restored');
     expect(restored.subject).toBe(`Your ${BRAND.displayName} account has been restored`);
-    expect(restored.text).toContain('Your account has been restored.');
+    // The headline says it, and the footer follows.
+    expect(restored.text).toBe(`${restored.subject}\n\n${footer.join('\n\n')}\n`);
     // A suspension names the support address, so it is never rendered without it.
     expect(() => accountNotice('suspended', { ...FIXTURE_CONTACTS, supportEmail: null })).toThrow(
       RangeError,
@@ -417,7 +417,7 @@ describe('the moderation emails', () => {
     const email = adminAlert();
     expect(email.subject).toBe('A child-safety report needs review now.');
     expect(email.headers).toBeNull();
-    expect(email.text).toContain(`Open the admin queue\n${ADMIN_LINK}`);
+    expect(email.text).toContain(`${email.subject}\n\nOpen the admin queue\n${ADMIN_LINK}`);
     expect([...email.html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([
       ADMIN_LINK,
     ]);

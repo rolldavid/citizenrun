@@ -36,8 +36,7 @@ const LABELS = [
 ];
 
 const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
-  [fixtures.reportChoosingPost, 'Report this post'],
-  [fixtures.reportChoosingComment, 'Report this comment'],
+  [fixtures.reportChoosingMessage, 'Report this message'],
   [fixtures.reportChoosingUser, 'Report this account'],
   [fixtures.reportChoosingPerson, 'Report this profile'],
   [fixtures.reportChoosingDeclaration, 'Report this listing'],
@@ -81,7 +80,7 @@ describe('presentReportSheet', () => {
   });
 
   it('helpers only for the four reasons', () => {
-    const sheet = presentReportSheet(fixtures.reportChoosingPost, t, NOTHING);
+    const sheet = presentReportSheet(fixtures.reportChoosingMessage, t, NOTHING);
     const helped = sheet.reasons.filter((reason) => reason.helper !== undefined);
     expect(helped.map((reason) => [reason.value, reason.helper])).toEqual([
       ['voting_misinfo', 'False claims about how, when or where to vote'],
@@ -121,13 +120,13 @@ describe('presentReportSheet', () => {
     for (const type of ['message', 'conversation', 'room_message', 'room'] as const) {
       expect(noteOf(type), type).toBe(t('safety:report.messagesNote'));
     }
-    for (const type of ['post', 'user', 'person'] as const) {
+    for (const type of ['user', 'person', 'declaration'] as const) {
       expect(noteOf(type), type).toBeNull();
     }
   });
 
   it('the form shows what was chosen and typed, and nothing is chosen for the person', () => {
-    const untouched = presentReportSheet(fixtures.reportChoosingPost, t, NOTHING);
+    const untouched = presentReportSheet(fixtures.reportChoosingMessage, t, NOTHING);
     expect(untouched.reason).toBeNull();
     expect(untouched.detail).toBe('');
     expect(untouched.detailLabel).toBe('Add details (optional)');
@@ -157,7 +156,7 @@ describe('presentReportSheet', () => {
     // Nothing of it says who reported.
     expect(JSON.stringify(sent.sent)).not.toMatch(/@|test_/u);
     for (const flow of [
-      fixtures.reportChoosingPost,
+      fixtures.reportChoosingMessage,
       fixtures.reportSending,
       fixtures.reportError,
       fixtures.reportRateLimited,
@@ -188,9 +187,9 @@ describe('presentReportSheet', () => {
         testID: 'safety.report-policy',
       },
     ];
-    expect(presentReportSheet(fixtures.reportChoosingPost, t, NOTHING).links).toEqual(policy);
+    expect(presentReportSheet(fixtures.reportChoosingMessage, t, NOTHING).links).toEqual(policy);
     // The same one link whatever reason is chosen: no page for intimate images is linked yet.
-    const intimate = presentReportSheet(fixtures.reportChoosingPost, t, {
+    const intimate = presentReportSheet(fixtures.reportChoosingMessage, t, {
       reason: 'intimate_image',
       detail: '',
     });

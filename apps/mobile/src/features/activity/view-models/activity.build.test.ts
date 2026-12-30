@@ -655,7 +655,8 @@ describe('candidate rows', () => {
         '/c/fixture-person',
       );
     }
-    expect(activityHref(VIEWS.help_offer)).toBe('/profile');
+    expect(activityHref(VIEWS.help_offer)).toBe(`/u/${USER.handle}`);
+    expect(activityHref({ ...VIEWS.help_offer, actors: [], actorCount: 0 })).toBe('/profile');
     expect(
       activityHref({
         ...VIEWS.help_offer,

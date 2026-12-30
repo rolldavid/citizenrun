@@ -1,4 +1,3 @@
-import type { ExplorePhase } from '@citizenrun/shared';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -7,7 +6,8 @@ import { Icon } from '@/ui/components/icon';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Text } from '@/ui/components/text';
 import type { TextTone } from '@/ui/components/text';
-import { size, space } from '@/ui/tokens';
+import { useTight } from '@/ui/shells/use-tight';
+import { rule, size } from '@/ui/tokens';
 
 import type { ExploreReadyData } from '../view-models/explore.types';
 
@@ -15,53 +15,44 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { presentResultsHead } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
-// At least a target high; the sentence wraps at large text and the bar grows with it.
-const BAR: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x3,
-  minHeight: size.target,
-};
-// Under a phone's chips the switch keeps clear of them and of the grid.
-const BAR_WITH_SWITCH: ViewStyle = { ...BAR, paddingTop: space.x3, paddingBottom: space.x2 };
-const SENTENCE: ViewStyle = { flex: 1, minWidth: 0 };
-
-export type ExploreResultsBarProps = {
-  data: ExploreReadyData;
-  /** The heading is the screen's level 1 heading; the screen moves focus to it. */
-  headingRef: RefObject<TextInstance | null>;
-  /** The place chosen on the map, which the heading then names. */
-  place?: string | null;
-  /** The part of the list being read, once its heading has gone up under this one. */
-  reading?: ExplorePhase | null;
-  /** On a phone: the switch between the grid and the map, unless this device cannot draw the map. */
-  switches?: boolean;
+// At least a target high; the sentence wraps at large text and the line grows with it.
+const LINE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+/** What a screen reader reads and the eye does not: one point, cut. */
+export const UNSEEN: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
 };
 
-/** The heading of the results: where the offices are, and how many. */
-export function ExploreResultsHeading({
+/** The screen's level 1 heading, for a screen reader: where the offices are, and how many. */
+export function ExploreHeading({
   data,
   headingRef,
   place = null,
-  reading = null,
-}: Omit<ExploreResultsBarProps, 'switches'>): JSX.Element {
+}: {
+  data: ExploreReadyData;
+  /** The screen moves focus to it. */
+  headingRef: RefObject<TextInstance | null>;
+  /** The place chosen on the map, which the heading then names. */
+  place?: string | null;
+}): JSX.Element {
   const { t, locale } = useExploreT();
-  const { title, count } = presentResultsHead(data, t, locale, place, reading);
+  const { title, count } = presentResultsHead(data, t, locale, place);
   return (
-    <Text role="label" heading={1} ref={headingRef} testID={EXPLORE_TEST_IDS.resultsSentence}>
-      {title}
-      {count === null ? null : (
-        <Text role="label" tone="secondary">
-          {count}
-        </Text>
-      )}
-    </Text>
+    <View style={UNSEEN} pointerEvents="none">
+      <Text role="label" heading={1} ref={headingRef} testID={EXPLORE_TEST_IDS.resultsSentence}>
+        {title}
+        {count}
+      </Text>
+    </View>
   );
 }
 
 /**
  * A phone's switch between the grid and the map; nothing where this device cannot draw the map.
- * `short` draws the icons alone: their words are then the names a screen reader says.
+ * `short`, and a narrow window at a large text size, draw the icons alone: their words are then the
+ * names a screen reader says.
  */
 export function ExploreModeSwitch({
   data,
@@ -71,12 +62,13 @@ export function ExploreModeSwitch({
   short?: boolean;
 }): JSX.Element | null {
   const { t } = useExploreT();
+  const tight = useTight();
   if (data.map.status === 'unsupported') return null;
   const pick = (mode: string): void => {
     if (mode === 'grid' || mode === 'map') data.onModeChange(mode);
   };
   const face = (icon: 'grid' | 'map') =>
-    short
+    short || tight
       ? { glyph: (tone: TextTone) => <Icon name={icon} size="medium" tone={tone} /> }
       : { icon };
   return (
@@ -93,19 +85,25 @@ export function ExploreModeSwitch({
   );
 }
 
-/** The line above the grid: the heading, and on a phone the switch between the grid and the map. */
-export function ExploreResultsBar({
-  data,
-  headingRef,
-  reading = null,
-  switches = false,
-}: ExploreResultsBarProps): JSX.Element {
+/**
+ * The line the list begins with: where its offices are, and how many. It scrolls with them, as the
+ * heading of each later part does, and the screen's own heading says it to a screen reader. Null where
+ * there is nothing to say.
+ */
+export function ExploreResultsLine({ data }: { data: ExploreReadyData }): JSX.Element | null {
+  const { t, locale } = useExploreT();
+  const { title, count, isSeen } = presentResultsHead(data, t, locale);
+  if (!isSeen) return null;
   return (
-    <View style={switches ? BAR_WITH_SWITCH : BAR}>
-      <View style={SENTENCE}>
-        <ExploreResultsHeading data={data} headingRef={headingRef} reading={reading} />
-      </View>
-      {switches ? <ExploreModeSwitch data={data} /> : null}
+    <View style={LINE} testID={EXPLORE_TEST_IDS.resultsLine}>
+      <Text role="label" hidden={true}>
+        {title}
+        {count === null ? null : (
+          <Text role="label" tone="secondary">
+            {count}
+          </Text>
+        )}
+      </Text>
     </View>
   );
 }
