@@ -204,7 +204,6 @@ export function ActivityList({
                 kind="empty"
                 art="chair"
                 title={t('activity:empty.title')}
-                body={t('activity:empty.body')}
                 action={{
                   label: t('activity:empty.action'),
                   href: data.exploreHref,

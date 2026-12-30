@@ -1660,7 +1660,7 @@ describe('The candidate profile', () => {
     const email = screen.getByTestId('person.claim-email');
     expect(nameOf(website)).toBe('Campaign website');
     expect(nameOf(email)).toBe('Email address at that website');
-    expect(describedBy(email)).toContain("The part after @ must be the website's domain.");
+    expect(dialog.textContent).not.toContain('The part after @');
     expect(
       within(dialog)
         .getAllByRole('button')

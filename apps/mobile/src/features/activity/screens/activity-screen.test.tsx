@@ -945,11 +945,7 @@ describe('ActivityScreenView', () => {
   it('empty', () => {
     draw(fixtures.activityEmpty);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Nothing yet.');
-    expect(
-      screen.getByText(
-        'Follow an office or a candidate to see here who files, who is no longer running and when results are in. New chats, invitations and replies to you come here too.',
-      ),
-    ).toBeDefined();
+    expect(document.body.textContent).not.toContain('to see here who files');
     const explore = screen.getByTestId('activity.empty-explore');
     expect(explore.getAttribute('role')).toBe('link');
     expect(explore.getAttribute('href')).toBe('/explore');
