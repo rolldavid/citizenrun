@@ -22,7 +22,7 @@ function copyHas(p: SQL, m: SQL, message: SQL): SQL {
 
 /**
  * SQL: report `p` is one of child abuse on the whole room of message `m` (these are their names in the
- * query), and has a copy of the message.
+ * query), and has or had a copy of the message.
  */
 export function shownByRoomReport(p: SQL, m: SQL): SQL {
   return copyHas(p, m, sql`jsonb_build_object('id', ${m}.id::text)`);
