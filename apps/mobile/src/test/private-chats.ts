@@ -1,0 +1,126 @@
+import { vi } from 'vitest';
+
+import type {
+  ChatView,
+  LineView,
+  OpenChats,
+  PersonView,
+  ThisDevice,
+} from '@/lib/protected-chats';
+
+// Private chats that answer what a test tells them, and remember what they were asked for.
+
+export type PrivateChatsStub = OpenChats & {
+  now: {
+    device: ThisDevice;
+    chats: ChatView[];
+    lines: LineView[];
+    people: PersonView[];
+  };
+  /** Something was stored: whoever listens asks again. */
+  tell: () => void;
+};
+
+const done = () => Promise.resolve(null);
+
+export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
+  const listeners = new Set<() => void>();
+  const now: PrivateChatsStub['now'] = {
+    device: { account, state: 'active', hasOthers: false, round: 'ready' },
+    chats: [],
+    lines: [],
+    people: [],
+    ...start,
+  };
+  const chats = {
+    device: vi.fn(() => Promise.resolve(now.device)),
+    list: vi.fn(() => Promise.resolve([...now.chats])),
+    thread: vi.fn(
+      ({ chat, before, limit }: { chat: string; before: number | null; limit: number }) => {
+        const view = now.chats.find((one) => one.chat === chat);
+        if (view === undefined) return Promise.resolve(null);
+        const older = now.lines.filter(({ order }) => before === null || order < before);
+        return Promise.resolve({
+          chat: view,
+          lines: older.slice(-limit),
+          hasBefore: older.length > limit,
+          people: now.people,
+        });
+      },
+    ),
+    chatWith: vi.fn((_ask: { person: string }) => Promise.resolve('a-new-chat')),
+    send: vi.fn<OpenChats['chats']['send']>(done),
+    sendAgain: vi.fn<OpenChats['chats']['sendAgain']>(done),
+    discard: vi.fn<OpenChats['chats']['discard']>(() => Promise.resolve(true)),
+    remove: vi.fn<OpenChats['chats']['remove']>(done),
+    markRead: vi.fn<OpenChats['chats']['markRead']>(done),
+    accept: vi.fn<OpenChats['chats']['accept']>(done),
+    block: vi.fn<OpenChats['chats']['block']>(done),
+    report: vi.fn<OpenChats['chats']['report']>(done),
+    numbers: vi.fn<OpenChats['chats']['numbers']>(({ person }) =>
+      Promise.resolve({
+        digits: ['11111', '22222'],
+        code: 'numbers-of-two-people',
+        person: { account: person, changedAt: null, compared: null },
+      }),
+    ),
+    match: vi.fn<OpenChats['chats']['match']>(({ person }) =>
+      Promise.resolve({ account: person, changedAt: null, compared: { at: 1, stillTrue: true } }),
+    ),
+    sync: vi.fn<OpenChats['chats']['sync']>(done),
+    deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(done),
+  };
+  return {
+    chats,
+    now,
+    onNews: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    tell: () => {
+      for (const listener of [...listeners]) listener();
+    },
+  } satisfies PrivateChatsStub;
+}
+
+/** A chat of two people, as the device answers for it. */
+export function privateChat(fields: Partial<ChatView> & Pick<ChatView, 'chat' | 'other'>): ChatView {
+  return {
+    kind: 'dm',
+    conversation: null,
+    room: null,
+    people: [],
+    state: 'active',
+    waitsFor: [],
+    isTooOld: false,
+    isRequest: false,
+    name: null,
+    last: null,
+    unread: 0,
+    readPlace: 0,
+    ...fields,
+  };
+}
+
+/** A text of a chat; its order is its place, or after all others while it has none. */
+export function privateText(
+  fields: Partial<Extract<LineView, { type: 'text' }>> & { message: string; body: string | null },
+): LineView {
+  const { body, place = 1, ...rest } = fields;
+  return {
+    key: rest.message,
+    order: place ?? 1_000_000,
+    type: 'text',
+    from: rest.isOwn === true ? 'own' : 'other',
+    isOwn: false,
+    time: 1_795_000_000,
+    place,
+    content: body === null ? null : { t: 'text', body, files: [] },
+    state: rest.isOwn === true ? 'sent' : 'read',
+    refusal: null,
+    removal: null,
+    ...rest,
+  };
+}

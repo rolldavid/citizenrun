@@ -92,7 +92,7 @@ export const sealed = {
     sync: 'Your private chats are on your other device.',
     arriving: 'Getting your chats from your other device',
     added: '{{device}} can read your private chats now.',
-    see: 'See devices',
+    see: 'Devices',
     replaced:
       "Your private chats were started fresh on another device. If that wasn't you, check how you sign in.",
     account: 'Open Account',

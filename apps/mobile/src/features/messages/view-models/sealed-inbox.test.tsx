@@ -1,0 +1,86 @@
+import type { UserSummary } from '@citizenrun/shared';
+import { describe, expect, it, vi } from 'vitest';
+
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { privateChat } from '@/test/private-chats';
+
+import type { ChatThread } from '../data/chat-types';
+
+import type { ChatEntry } from './inbox.types';
+import { withSealedRows } from './sealed-inbox.build';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+const DANA: UserSummary = fixtureUser({ id: 'dana', handle: 'dana.okafor', name: 'Dana Okafor' });
+const at = (iso: string): number => Date.parse(iso) / 1_000;
+
+function row(fields: Partial<ChatThread>): ChatEntry {
+  const thread: ChatThread = {
+    kind: 'dm',
+    id: 'a',
+    title: 'Dana Okafor',
+    subtitle: null,
+    photo: null,
+    activityAt: '2026-11-16T10:00:00.000Z',
+    preview: null,
+    unread: false,
+    muted: false,
+    subject: null,
+    ...fields,
+  };
+  return { thread, href: '/chats/dm/a' };
+}
+const last = (iso: string, body: string, isOwn = false) => ({
+  message: 'm',
+  from: isOwn ? 'me' : 'dana',
+  isOwn,
+  time: at(iso),
+  content: { t: 'text', body, files: [] } as const,
+  state: null,
+});
+const OPTIONS = { takesDms: true, personOf: (id: string) => (id === 'dana' ? DANA : null) };
+
+describe('the list with private chats', () => {
+  it('has their words, their time and what is unread from the device', () => {
+    const rows = [
+      row({ kind: 'discussion', id: 'd', activityAt: '2026-11-16T11:00:00.000Z' }),
+      row({}),
+    ];
+    const chat = privateChat({
+      chat: 'c',
+      conversation: 'a',
+      other: 'dana',
+      unread: 2,
+      last: last('2026-11-16T12:00:00.000Z', 'See you there'),
+    });
+    const [first, second] = withSealedRows(rows, [chat], OPTIONS);
+    expect(first?.thread).toMatchObject({
+      id: 'a',
+      unread: true,
+      activityAt: '2026-11-16T12:00:00.000Z',
+      preview: { text: 'See you there', own: false },
+    });
+    expect(second).toBe(rows[0]);
+  });
+
+  it('holds a chat whose first text has not left yet, where direct messages stand', () => {
+    const chat = privateChat({
+      chat: 'c',
+      other: 'dana',
+      last: last('2026-11-16T12:00:00.000Z', 'Hello', true),
+    });
+    const [only] = withSealedRows([], [chat], OPTIONS);
+    expect(only?.thread.title).toBe('Dana Okafor');
+    expect(only?.href).toBe('/chats/dm/to-dana');
+    expect(withSealedRows([], [chat], { ...OPTIONS, takesDms: false })).toEqual([]);
+    expect(withSealedRows([], [{ ...chat, other: 'nobody' }], OPTIONS)).toEqual([]);
+  });
+});
