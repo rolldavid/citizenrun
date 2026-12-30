@@ -14,7 +14,13 @@ export type WinnerHoldsResult = {
 
 function candidateReadings(rawName: string): ReadonlySet<string> {
   const parsed = parseName(rawName, 'auto');
-  return new Set(nameKeyReadings(parsed));
+  const readings = new Set(nameKeyReadings(parsed));
+  if (parsed.nickname !== null) {
+    for (const reading of nameKeyReadings({ ...parsed, first: parsed.nickname })) {
+      readings.add(reading);
+    }
+  }
+  return readings;
 }
 
 function matchesOffice(office: BOffice, hold: WinnerHoldEntry): boolean {

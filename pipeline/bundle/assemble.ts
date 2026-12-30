@@ -228,6 +228,294 @@ export function emptyRows(): AssembledRows {
   };
 }
 
+const DISPLAY_ROMAN_NUMERALS: ReadonlySet<string> = new Set([
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+]);
+
+const DISPLAY_SUFFIX_CANONICAL: Readonly<Record<string, string>> = Object.freeze({
+  JR: 'Jr.',
+  'JR.': 'Jr.',
+  SR: 'Sr.',
+  'SR.': 'Sr.',
+  II: 'II',
+  III: 'III',
+  IV: 'IV',
+  V: 'V',
+  VI: 'VI',
+  VII: 'VII',
+  VIII: 'VIII',
+  PHD: 'Ph.D.',
+  'PH.D.': 'Ph.D.',
+  MD: 'M.D.',
+  'M.D.': 'M.D.',
+  ESQ: 'Esq.',
+  'ESQ.': 'Esq.',
+});
+
+const DISPLAY_SPECIAL_SURNAMES: Readonly<Record<string, string>> = Object.freeze({
+  MACARTHUR: 'MacArthur',
+  MACDONALD: 'MacDonald',
+  MACKENZIE: 'MacKenzie',
+  MACLEOD: 'MacLeod',
+  MACMILLAN: 'MacMillan',
+  MACGREGOR: 'MacGregor',
+  MACINTYRE: 'MacIntyre',
+  MACLEAN: 'MacLean',
+  MACNEIL: 'MacNeil',
+  MACFARLANE: 'MacFarlane',
+  MACPHERSON: 'MacPherson',
+  MACBRIDE: 'MacBride',
+  MACALLISTER: 'MacAllister',
+  MACAULAY: 'MacAulay',
+  MACCORMICK: 'MacCormick',
+  DESANTIS: 'DeSantis',
+  DEBLASIO: 'DeBlasio',
+  DEWINE: 'DeWine',
+  DELAURO: 'DeLauro',
+  DESAULNIER: 'DeSaulnier',
+  DEGETTE: 'DeGette',
+  DELUCA: 'DeLuca',
+  DELEO: 'DeLeo',
+  DEMARCO: 'DeMarco',
+  DEANGELIS: 'DeAngelis',
+  DEBOSE: 'DeBose',
+  DEFOREST: 'DeForest',
+  DEGROOT: 'DeGroot',
+  DEHAVEN: 'DeHaven',
+  DELONG: 'DeLong',
+  DENIRO: 'DeNiro',
+  DEVRIES: 'DeVries',
+  DEWITT: 'DeWitt',
+  DEYOUNG: 'DeYoung',
+  DIFRANCO: 'DiFranco',
+  DINAPOLI: 'DiNapoli',
+  DIMAGGIO: 'DiMaggio',
+  DIBLASI: 'DiBlasi',
+  DICARLO: 'DiCarlo',
+  DIPASQUALE: 'DiPasquale',
+  LAHOOD: 'LaHood',
+  LAMALFA: 'LaMalfa',
+  LAROSE: 'LaRose',
+  LAFOLLETTE: 'LaFollette',
+  LAGUARDIA: 'LaGuardia',
+  LAPORTE: 'LaPorte',
+  LARUE: 'LaRue',
+  LATOUR: 'LaTour',
+  LEPAGE: 'LePage',
+  LESAGE: 'LeSage',
+  LEBLANC: 'LeBlanc',
+  LECLAIR: 'LeClair',
+  LEFEBVRE: 'LeFebvre',
+  LEMAY: 'LeMay',
+  DUPONT: 'DuPont',
+  DUBOIS: 'DuBois',
+  VANMETER: 'VanMeter',
+  VANHOOSE: 'VanHoose',
+  VANDERBILT: 'Vanderbilt',
+  VANZANDT: 'VanZandt',
+  VANDYKE: 'VanDyke',
+  FITZGERALD: 'FitzGerald',
+});
+
+const DISPLAY_KEEP_UPPER_MONOGRAMS: ReadonlySet<string> = new Set([
+  'AJ',
+  'BJ',
+  'CJ',
+  'DJ',
+  'EJ',
+  'JD',
+  'JJ',
+  'JP',
+  'JR',
+  'JT',
+  'KC',
+  'KJ',
+  'LJ',
+  'MJ',
+  'PJ',
+  'RJ',
+  'TJ',
+]);
+
+const NON_NAME_PAREN_RE =
+  /\b(?:district|ward|precinct|seat|place|position|area|zone|division|at-?large|write-?in|incumbent|democrat|republican|independent|nonpartisan|libertarian|green|party|county|city|town|village|borough)\b|\d/iu;
+
+function isAllCapsText(text: string): boolean {
+  return /[A-Z]/u.test(text) && !/[a-z]/u.test(text);
+}
+
+function titleCaseSegment(segment: string): string {
+  if (segment === '') return '';
+  const upper = segment.toUpperCase();
+  const special = DISPLAY_SPECIAL_SURNAMES[upper];
+  if (special !== undefined) return special;
+  if (/^MC[A-Z]{2,}$/u.test(upper)) {
+    return `Mc${upper.charAt(2)}${upper.slice(3).toLowerCase()}`;
+  }
+  return `${upper.charAt(0)}${upper.slice(1).toLowerCase()}`;
+}
+
+function formatAllCapsToken(token: string, index: number, totalTokens: number): string {
+  if (token === '') return '';
+  // Preserve surrounding quotation marks or parentheses on nickname tokens like `"BOB"` or `'CHRIS'`.
+  const quoteWrap = /^([("'“‘]+)(.+?)([)"'”’.,;]+)$/u.exec(token);
+  if (quoteWrap?.[1] !== undefined && quoteWrap[2] !== undefined && quoteWrap[3] !== undefined) {
+    return `${quoteWrap[1]}${formatAllCapsToken(quoteWrap[2], index, totalTokens)}${quoteWrap[3]}`;
+  }
+  const leading = /^([("'“‘]+)(.+)$/u.exec(token);
+  if (leading?.[1] !== undefined && leading[2] !== undefined) {
+    return `${leading[1]}${formatAllCapsToken(leading[2], index, totalTokens)}`;
+  }
+  const trailing = /^(.+?)([)"'”’,;]+)$/u.exec(token);
+  if (trailing?.[1] !== undefined && trailing[2] !== undefined) {
+    return `${formatAllCapsToken(trailing[1], index, totalTokens)}${trailing[2]}`;
+  }
+
+  const upper = token.toUpperCase();
+  const isTrailing = index === totalTokens - 1 && totalTokens > 1;
+  if (isTrailing && Object.hasOwn(DISPLAY_SUFFIX_CANONICAL, upper)) {
+    return DISPLAY_SUFFIX_CANONICAL[upper] ?? token;
+  }
+  if (DISPLAY_ROMAN_NUMERALS.has(upper) && index > 0) {
+    return upper;
+  }
+  // Single-letter or dotted initials (`A`, `A.`, `J.R.`, `T.J.`).
+  if (/^(?:[A-Z]\.?){1,3}$/u.test(upper) && (upper.includes('.') || upper.length === 1)) {
+    return upper;
+  }
+  // Two-letter consonant initial monograms in leading position (`TJ`, `JD`, `AJ`, `RJ`).
+  if (index === 0 && DISPLAY_KEEP_UPPER_MONOGRAMS.has(upper)) {
+    return upper;
+  }
+  if (token.includes('-')) {
+    return token
+      .split('-')
+      .map((part, partIdx, arr) => formatAllCapsToken(part, partIdx, arr.length))
+      .join('-');
+  }
+  if (token.includes("'")) {
+    const parts = token.split("'");
+    if (parts.length === 2 && parts[0] !== undefined && parts[1] !== undefined) {
+      const prefixUpper = parts[0].toUpperCase();
+      if (prefixUpper.length === 1 && /^[ODL]$/u.test(prefixUpper)) {
+        return `${prefixUpper}'${titleCaseSegment(parts[1])}`;
+      }
+      return `${titleCaseSegment(parts[0])}'${titleCaseSegment(parts[1])}`;
+    }
+    return parts.map((p) => titleCaseSegment(p)).join("'");
+  }
+  if (upper === 'ST.') return 'St.';
+  if (upper === 'DR.') return 'Dr.';
+  return titleCaseSegment(token);
+}
+
+function formatAllCapsTokens(text: string): string {
+  const tokens = text.trim().split(/\s+/u).filter(Boolean);
+  return tokens.map((tok, idx) => formatAllCapsToken(tok, idx, tokens.length)).join(' ');
+}
+
+function isSuffixOnly(text: string): boolean {
+  const cleaned = text.trim().toUpperCase();
+  return Object.hasOwn(DISPLAY_SUFFIX_CANONICAL, cleaned);
+}
+
+function extractTrailingPublicName(text: string): string | null {
+  const match = /^(.+?)\s*\(([^()]+)\)\s*$/u.exec(text);
+  if (match?.[1] === undefined || match[2] === undefined) return null;
+  const outer = match[1].trim();
+  const inner = match[2].trim();
+  if (!isAllCapsText(outer)) return null;
+  if (NON_NAME_PAREN_RE.test(inner)) return null;
+  const innerWords = inner.split(/\s+/u).filter(Boolean);
+  if (innerWords.length < 2) return null;
+  const outerTokens = new Set(
+    outer
+      .toLowerCase()
+      .replace(/[^a-z]+/gu, ' ')
+      .split(/\s+/u)
+      .filter((t) => t.length >= 2),
+  );
+  const innerTokens = inner
+    .toLowerCase()
+    .replace(/[^a-z]+/gu, ' ')
+    .split(/\s+/u)
+    .filter((t) => t.length >= 2);
+  if (!innerTokens.some((t) => outerTokens.has(t))) return null;
+  return isAllCapsText(inner) ? formatAllCapsTokens(inner) : inner;
+}
+
+/**
+ * Normalizes a person display name when writing people into the bundle:
+ * - Extracts the public name inside trailing parentheses when a register writes an ALL-CAPS legal
+ *   name followed by the public name (e.g. `MILOSCIA MARK A (Mark Miloscia)` -> `Mark Miloscia`).
+ * - Converts ALL-CAPS `LAST, FIRST [MIDDLE]` (and `LAST, FIRST, JR.`) into first-name-first
+ *   natural casing (`AAGARD, JAMES ADDISON` -> `James Addison Aagard`).
+ * - Normalizes ALL-CAPS natural-order names (`AARON BASHIR` -> `Aaron Bashir`) while handling
+ *   `McDonald`, `MacArthur`, `DeSantis`, `O'Brien`, `Van Der ...`, Roman numerals (`II`, `III`,
+ *   `IV`), and suffixes (`Jr.`, `Sr.`), and leaving already mixed-case names or ambiguous token
+ *   orders untouched.
+ */
+export function formatBundlePersonDisplayName(raw: string): string {
+  const collapsed = raw.trim().replace(/\s+/gu, ' ');
+  if (collapsed === '') return raw;
+
+  const publicFromParens = extractTrailingPublicName(collapsed);
+  if (publicFromParens !== null) {
+    return publicFromParens;
+  }
+
+  if (!isAllCapsText(collapsed)) {
+    return collapsed;
+  }
+
+  if (collapsed.includes(',')) {
+    const parts = collapsed
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length === 2 && parts[0] !== undefined && parts[1] !== undefined) {
+      if (isSuffixOnly(parts[1])) {
+        const suffix = DISPLAY_SUFFIX_CANONICAL[parts[1].toUpperCase()] ?? parts[1];
+        return `${formatAllCapsTokens(parts[0])}, ${suffix}`;
+      }
+      // Check if trailing token of surname part is a suffix (`SMITH JR., JOHN`).
+      const surnameTokens = parts[0].split(/\s+/u).filter(Boolean);
+      const maybeSuffix = surnameTokens.at(-1);
+      if (surnameTokens.length >= 2 && maybeSuffix !== undefined && isSuffixOnly(maybeSuffix)) {
+        const surnameOnly = surnameTokens.slice(0, -1).join(' ');
+        const suffix = DISPLAY_SUFFIX_CANONICAL[maybeSuffix.toUpperCase()] ?? maybeSuffix;
+        return `${formatAllCapsTokens(parts[1])} ${formatAllCapsTokens(surnameOnly)} ${suffix}`;
+      }
+      return `${formatAllCapsTokens(parts[1])} ${formatAllCapsTokens(parts[0])}`;
+    }
+    if (
+      parts.length === 3 &&
+      parts[0] !== undefined &&
+      parts[1] !== undefined &&
+      parts[2] !== undefined &&
+      isSuffixOnly(parts[2])
+    ) {
+      const suffix = DISPLAY_SUFFIX_CANONICAL[parts[2].toUpperCase()] ?? parts[2];
+      return `${formatAllCapsTokens(parts[1])} ${formatAllCapsTokens(parts[0])} ${suffix}`;
+    }
+    // Ambiguous comma structure: normalize tokens in place without reordering.
+    return parts.map((p) => formatAllCapsTokens(p)).join(', ');
+  }
+
+  return formatAllCapsTokens(collapsed);
+}
+
+function normalizeBundlePerson(person: BPerson): BPerson {
+  const formatted = formatBundlePersonDisplayName(person.name);
+  return formatted === person.name ? person : { ...person, name: formatted };
+}
+
 /** Every state's rows in one set, with the national lists. */
 export function combineRows(
   states: readonly { readonly rows: AssembledRows }[],
@@ -243,6 +531,7 @@ export function combineRows(
       appendAll(out[file] as unknown[], rows[file]);
     }
   }
+  out.people = out.people.map(normalizeBundlePerson);
   out.office_pay_years = states
     .flatMap(({ rows }) => rows.office_pay_years)
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
@@ -1097,6 +1386,9 @@ function assembleState(
   for (const [name, found] of Object.entries(doubles)) {
     if (found.length > 0) doubleCounts[`double_${name}`] = found.length;
   }
+  // Normalize ALL-CAPS and register-formatted person display names once at bundle assembly,
+  // keeping source keys, slugs, and raw evidence quotes unchanged.
+  rows.people = rows.people.map(normalizeBundlePerson);
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );

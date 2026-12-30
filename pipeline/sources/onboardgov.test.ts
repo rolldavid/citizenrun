@@ -585,4 +585,51 @@ describe('OnBoardGOV index discovery and tenant reader', () => {
     });
     expect(boardRead.kind).toBe('format');
   });
+
+  it('resolves same-day Jan 6 renewals deterministically independent of HTML row order', () => {
+    const outgoingRow = `
+      <tr>
+        <td>Jordan Rivera</td>
+        <td>Member</td>
+        <td>Nonpartisan</td>
+        <td>Elected</td>
+        <td>Ward 2</td>
+        <td>Active</td>
+        <td>01/04/2023 - 01/06/2027</td>
+      </tr>`;
+    const incomingRow = `
+      <tr>
+        <td>Jordan Rivera</td>
+        <td>Member</td>
+        <td>Nonpartisan</td>
+        <td>Elected</td>
+        <td>Ward 2</td>
+        <td>Active</td>
+        <td>01/06/2027 - 01/01/2031</td>
+      </tr>`;
+    const wrap = (rowsHtml: string) => `
+      <!doctype html><html><body>
+        <h1>City Council</h1>
+        <table>
+          <thead><tr><th>Name</th><th>Title</th><th>Party</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body></html>`;
+
+    const opts = {
+      sourceUrl: 'https://onboard.gahanna.gov/board/101',
+      readOn: '2027-01-06',
+      unit: UNIT,
+    };
+    const outgoingFirst = parseOnBoardGovBoardHtml(wrap(outgoingRow + incomingRow), opts);
+    const incomingFirst = parseOnBoardGovBoardHtml(wrap(incomingRow + outgoingRow), opts);
+
+    for (const parsed of [outgoingFirst, incomingFirst]) {
+      expect(parsed.rows).toHaveLength(1);
+      expect(parsed.rows[0]?.holder?.full).toBe('Jordan Rivera');
+      expect(parsed.rows[0]?.termStart).toBe('2027-01-06');
+      expect(parsed.rows[0]?.termEnd).toBe('2031-01-01');
+      expect(parsed.skippedExpired).toBe(1);
+    }
+  });
 });

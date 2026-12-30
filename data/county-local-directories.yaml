@@ -10253,7 +10253,7 @@
     - administrative personnel
     - appointed
   expected_refresh_by: '2027-03-31'
-  turnover_hold_on: '2027-01-01'
+  turnover_hold_on: null
   edition_date: '2026-09-01'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -10262,7 +10262,7 @@
   column_split: true
   name_order: first_last
   max_bytes: 12000000
-  notes: Wayne RESA 2026-2027 Wayne County Schools Directory PDF covering Board of Education members across all 33 constituent public school districts (excluding RESA ISD and charter academies); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+  notes: Wayne RESA 2026-2027 Wayne County Schools Directory PDF covering Board of Education members across all 33 constituent public school districts (excluding RESA ISD and charter academies); retains continuing staggered members past 2027-01-01 while holding only expiring or canvass-replaced seats per row.
 
 - directory: mi-maresa-school-boards
   state: MI
@@ -10285,7 +10285,7 @@
     - teaching staff
     - appointed
   expected_refresh_by: '2027-03-31'
-  turnover_hold_on: '2027-01-01'
+  turnover_hold_on: null
   edition_date: '2025-10-02'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -10294,7 +10294,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 12000000
-  notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+  notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); retains continuing staggered members past 2027-01-01 while holding only expiring or canvass-replaced seats per row.
 
 - directory: mi-charemisd-school-boards
   state: MI

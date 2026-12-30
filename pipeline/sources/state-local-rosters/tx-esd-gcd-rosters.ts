@@ -23,14 +23,40 @@
 //   multi-county elected ESDs under Tex. Health & Safety Code § 775.035; partial cancellation
 //   orders never imply whole-board re-election.
 import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
+  fetchBody,
   holderName,
+  readFailure,
   rowCarriesContact,
   words,
+  type DirectoryRead,
   type DirectoryRow,
+  type DirectorySource,
 } from './types.ts';
+
+export const TX_ESD_GCD_ROSTERS: DirectorySource = {
+  key: 'tx-esd-gcd-rosters',
+  state: 'TX',
+  name: 'Texas Emergency Services & Groundwater Conservation District Rosters',
+  publisher: 'Texas Emergency Services Districts & Groundwater Conservation Districts',
+  url: 'https://www.pgcd.us/board-of-directors',
+  hosts: ['www.pgcd.us'],
+  form: 'html',
+  cadence: 'monthly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'termEnd', 'selection'],
+  notes:
+    'Reads tracked Texas ESD and GCD board rosters with strict term-expiry holds, provisional Comptroller ID anchoring, and the owner boundary gate for Smith County ESDs.',
+};
 
 /**
  * Owner gate: Smith County ESD 1 (`census:195700`) and Smith County ESD 2 (`census:247117`)
@@ -423,5 +449,64 @@ export function reconcileTxSpecialDistrictRoster(input: {
     activeRows: cleanRows(activeRows).rows,
     heldExpired,
     pendingQualification,
+  };
+}
+
+/**
+ * Fetches and reconciles tracked Texas GCD/ESD board pages while strictly enforcing
+ * `SMITH_ESD_BOUNDARY_OWNER_GATE` (no boundary geometry reads) and refusing portrait-order
+ * precinct inference.
+ */
+export async function readTxEsdGcdRosters(ctx: RunContext): Promise<DirectoryRead> {
+  const fetched = await fetchBody(ctx, TX_ESD_GCD_ROSTERS.url, {
+    class: 'adapter',
+    maxBytes: 4_000_000,
+    state: 'TX',
+  });
+  if (fetched.kind !== 'ok') {
+    return readFailure(TX_ESD_GCD_ROSTERS.key, fetched);
+  }
+  const html = new TextDecoder('utf-8').decode(fetched.bytes);
+  const $ = load(html);
+  $('script, style, noscript').remove();
+  const members: TxRosterMemberInput[] = [];
+  $('table tr').each((_, tr) => {
+    const cells = $(tr)
+      .children('td')
+      .toArray()
+      .map((td) => words($(td).text()));
+    if (cells.length === 0) return;
+    const name = cells[0] ?? '';
+    if (name === '' || /^(?:name|director|member)$/iu.test(name)) return;
+    const role = cells[1] && cells[1] !== '' ? cells[1] : null;
+    const seatMatch = /\bPrecinct\s+\d+\b/iu.exec(cells.join(' '));
+    const termMatch = /\b(20\d{2}(?:-\d{2}(?:-\d{2})?)?)\b/u.exec(cells.slice(1).join(' '));
+    members.push({
+      name,
+      role,
+      seat: seatMatch?.[0] ?? null,
+      termEnd: termMatch?.[1] ?? null,
+    });
+  });
+  const reconciled = reconcileTxSpecialDistrictRoster({
+    authorityName: TX_TRACKED_SPECIAL_DISTRICTS.panhandleGcd.name,
+    county: 'Carson',
+    unitKey: TX_TRACKED_SPECIAL_DISTRICTS.panhandleGcd.unitKey,
+    comptrollerId: TX_TRACKED_SPECIAL_DISTRICTS.panhandleGcd.comptrollerId,
+    officeTitle: 'Director',
+    bodyName: 'Board of Directors',
+    members,
+    readOn: ctx.today,
+    sourceUrl: fetched.finalUrl,
+    refuseOrderAsSeat: true,
+  });
+  return {
+    kind: 'ok',
+    directory: TX_ESD_GCD_ROSTERS.key,
+    rows: reconciled.activeRows,
+    counts: countsOf(reconciled.activeRows, 1, 0, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }

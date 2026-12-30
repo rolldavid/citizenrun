@@ -1369,6 +1369,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           filled_without_route_offices: shadowGeneration.dueSummary.filled_without_route_offices,
           duplicate_watch_keys: shadowGeneration.audit.summary.duplicate_watch_keys,
           slots_balanced: shadowGeneration.audit.summary.slots_balanced,
+          dependency_rechecks: shadowGeneration.dependencyPlans?.length ?? 0,
           audit_passed: shadowGeneration.audit.passed,
         });
       }

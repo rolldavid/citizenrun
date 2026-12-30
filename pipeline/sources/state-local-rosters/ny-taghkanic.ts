@@ -15,7 +15,43 @@
 //    vacancy notices over undated directories, excludes planning/zoning/assessment/court-clerk
 //    staff, never infers a resignation date from absence, and never promotes vacancy applicants
 //    into ballot candidates.
-import { holderName, words } from './types.ts';
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+  type DirectorySource,
+} from './types.ts';
+
+export const NY_TAGHKANIC_TOWN_BOARD_URL = 'https://www.taghkanic.org/town-board';
+
+export const NY_TAGHKANIC_ROSTER: DirectorySource = {
+  key: 'ny-taghkanic-roster',
+  state: 'NY',
+  name: 'Town of Taghkanic Official Board & Approved Minutes Roster',
+  publisher: 'Town of Taghkanic, Columbia County, NY',
+  url: NY_TAGHKANIC_TOWN_BOARD_URL,
+  hosts: ['www.taghkanic.org'],
+  form: 'html',
+  cadence: 'monthly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'selection'],
+  notes:
+    'Reads Town of Taghkanic board roster and approved minutes while keeping provisional Taghkanic Fire District strictly separate from the sponsoring town.',
+};
 
 export type ProvisionalFireDistrictRef = {
   readonly provisionalKey: string;
@@ -318,5 +354,56 @@ export function parseTownBoardVacancyMinutes(input: {
     explicitTownBoardVacancy,
     resignationDateInferred: false,
     excludedNonElectiveMentions,
+  };
+}
+
+/**
+ * Fetches and parses the Town of Taghkanic board page through the town-board minutes and
+ * non-elective exclusion rules, keeping provisional fire district entities strictly separate.
+ */
+export async function readNyTaghkanicRoster(ctx: RunContext): Promise<DirectoryRead> {
+  const fetched = await fetchBody(ctx, NY_TAGHKANIC_TOWN_BOARD_URL, {
+    class: 'adapter',
+    maxBytes: 4_000_000,
+    state: 'NY',
+  });
+  if (fetched.kind !== 'ok') {
+    return readFailure(NY_TAGHKANIC_ROSTER.key, fetched);
+  }
+  const html = new TextDecoder('utf-8').decode(fetched.bytes);
+  const $ = load(html);
+  $('script, style, noscript').remove();
+  const lines = $('body')
+    .text()
+    .split(/\r?\n/u)
+    .map((line) => words(line))
+    .filter(Boolean);
+  const parsed = parseTownBoardVacancyMinutes({ minutesLines: lines });
+  const rawRows: DirectoryRow[] = [];
+  for (const name of parsed.activeBoardMembers) {
+    const holder = holderName(name);
+    if (holder === null) continue;
+    const row = directoryRow({
+      directory: NY_TAGHKANIC_ROSTER.key,
+      unit: { state: 'NY', kind: 'town', name: 'Taghkanic', county: 'Columbia' },
+      officeTitle: 'Town Board Member',
+      bodyName: 'Town Board',
+      holder,
+      selection: 'elected',
+      sourceUrl: fetched.finalUrl,
+      quote: `Town of Taghkanic | ${holder.full} Board Member`,
+      readOn: ctx.today,
+    });
+    if (!rowCarriesContact(row)) rawRows.push(row);
+  }
+  const cleaned = cleanRows(rawRows);
+  return {
+    kind: 'ok',
+    directory: NY_TAGHKANIC_ROSTER.key,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }
