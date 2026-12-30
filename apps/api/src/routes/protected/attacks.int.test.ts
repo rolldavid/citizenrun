@@ -1,11 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import { getTestDb, idAt, insertBlock, insertConversation } from '@citizenrun/db/testing';
+import {
+  captureOsEvents,
+  getTestDb,
+  idAt,
+  insertBlock,
+  insertConversation,
+} from '@citizenrun/db/testing';
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
 import { rateLimits } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
@@ -13,6 +19,7 @@ import {
   CHANGES_PER_DAY,
   CLAIMED_PEOPLE_PER_DAY,
   CLAIMS_PER_DAY,
+  ENTRIES_OF_ACCOUNT_PER_DAY,
   ENTRIES_PER_DAY,
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
@@ -173,6 +180,8 @@ describe('what one person signs or seals and another one is shown', () => {
         people: { account: string; devices: string[]; absent: string[] }[];
       }>(await one.get(`/chat-queues/${chat}/people`)),
       waiting: await one.took(await one.post('/chat-queues/envelopes', { queues })),
+      // The chat of the two begins with one, which nobody has taken yet.
+      invitation: await one.took(await one.get(`/chat-queues/${chat}/invitation?place=1`)),
       lists: await one.took<{ lists: unknown[] }>(
         await one.post('/chat-identities', { people, handles: false }),
       ),
@@ -343,8 +352,11 @@ describe('what one person signs or seals and another one is shown', () => {
   };
 
   it.each(VALUES)('is held to what an answer can carry: $value', async ({ ways, row, costs }) => {
-    const { ann: ada, ben, chat } = await chattingOf(testApp);
+    // Ben began it, so that Ada has an invitation of his.
+    const { ann: ben, ben: ada, chat, text } = await chattingOf(testApp);
     const pair = { ada, ben, chat };
+    const signals = await captureOsEvents(testApp.deps.db);
+    onTestFinished(() => signals.stop());
     const isWhole = async (after: string, withKeys = false) => {
       const answers = await answersOf(ada, ben, chat, withKeys);
       const mine = answers.chats.queues.find((one) => one.chat === chat);
@@ -352,6 +364,10 @@ describe('what one person signs or seals and another one is shown', () => {
       const his = answers.people.people.find(({ account }) => account === ben.account);
       expect(his, after).toMatchObject({ devices: [ben.device], absent: [] });
       expect(answers.lists.lists, after).toHaveLength(1);
+      // Never an error, whatever stands there.
+      await ada.took(await ada.get(`/messages/${text.message}/state`));
+      await signals.flush();
+      expect(signals.invalidPayloads, after).toEqual([]);
       return answers;
     };
     for (const [path, body] of ways(pair)) {
@@ -385,6 +401,93 @@ describe('what one person signs or seals and another one is shown', () => {
       expect(JSON.stringify(lines)).not.toContain(ben.account);
       expect(JSON.stringify(lines)).not.toContain(wrong);
     });
+  });
+});
+
+describe('a request that nobody has answered', () => {
+  /** Somebody new who asks Ada, with what came of it. */
+  const asks = async (ada: TestPhone, days = 100) => {
+    const createdAt = new Date(testApp.deps.clock.now().getTime() - days * 86_400_000);
+    const eve = await TestPhone.ready(testApp, { createdAt });
+    await ada.took(await ada.post('/chat-devices/packages', ada.packages(1)));
+    const begun = await eve.took<{ chat: string; conversationId: string }>(
+      await eve.post('/protected-chats', eve.chatWith(ada).chat),
+    );
+    return { eve, ...begun };
+  };
+
+  it('is read from a number of its own, and never from that of the chats', async () => {
+    const { ann: ben, ben: ada, chat } = await chattingOf(testApp);
+    const { chat: waits } = await asks(ada);
+    const reads = [
+      () => ada.get(`/chat-queues/${waits}/people`),
+      () => ada.get(`/chat-queues/${waits}/invitation?place=1`),
+      () => ada.post('/chat-queues/envelopes', { queues: [{ chat: waits, after: 0 }] }),
+    ];
+    const statuses: number[] = [];
+    for (let n = 0; n < 100; n += 1) {
+      for (const read of reads) {
+        statuses.push((await read()).status);
+      }
+    }
+    expect(statuses.slice(0, 60).every((status) => status === 200)).toBe(true);
+    expect(statuses.slice(60).every((status) => status === 429)).toBe(true);
+    // Nothing of that was taken from what the chats have.
+    const both = [waits, chat].map((one) => ({ chat: one, after: 0 }));
+    for (let n = 0; n < 60; n += 1) {
+      await ada.took(await ada.get('/chat-queues'));
+      await ada.took(await ada.get(`/chat-queues/${chat}/people`));
+      await ada.took(await ada.post('/chat-queues/envelopes', { queues: both }));
+      await ada.took(await ada.get('/chat-devices'));
+    }
+    await refused(await ada.get('/chat-queues'), 'rate_limited');
+    await ben.took(await ben.get('/chat-queues'));
+  });
+});
+
+describe('a session of the account that has no device', () => {
+  it('uses up none of the reads of the devices', async () => {
+    const ada = await TestPhone.ready(testApp);
+    const thief = await ada.another();
+    for (let n = 0; n < 240; n += 1) {
+      await thief.get('/chat-devices');
+    }
+    await refused(await thief.get('/chat-devices'), 'rate_limited');
+    await ada.took(await ada.get('/chat-devices'));
+    await ada.took(await ada.get('/chat-queues'));
+  });
+
+  it('uses up none of the bytes of the day', async () => {
+    const { ada, chat } = await chatting();
+    const thief = await ada.another();
+    const { db, clock } = testApp.deps;
+    const used = () =>
+      countWindow(db, userKey(ada.account, 'protected_kb', '1d'), '1d', clock.now(), 0);
+    const before = await used();
+    const large = some(300_000);
+    const { start } = ada.chatWith(await TestPhone.ready(testApp)).chat;
+    const sent: [string, unknown][] = [
+      [`/chat-queues/${randomUUID()}/changes`, changeOf(3, { change: large })],
+      [`/chat-queues/${chat}/periods`, { ...start, period: 2, previousPlace: 1, text: null }],
+      [`/chat-queues/${chat}/texts`, ada.text().body],
+      [`/chat-queues/${chat}/rejoin`, { package: some(9_000) }],
+      ['/protected-chats', { ...ada.chatWith(await TestPhone.ready(testApp)).chat }],
+      ['/chat-devices/packages', thief.packages(3)],
+    ];
+    for (const [path, body] of sent) {
+      await refused(await thief.post(path, body), 'device_not_active');
+    }
+    expect(await used()).toBe(before);
+    // What it may send, a request to be let in, counts for itself.
+    let answer = await thief.post('/chat-devices/pairings', {});
+    for (let n = 0; n < 100 && answer.status !== 429; n += 1) {
+      clock.advance(3_000);
+      const offer = some(16_000);
+      answer = await thief.post('/chat-devices/pairings', { request: randomUUID(), offer });
+    }
+    await refused(answer, 'daily_limit_reached');
+    expect(await used()).toBe(before);
+    await asking(ada);
   });
 });
 
@@ -728,6 +831,34 @@ describe('the devices of others', () => {
     // Taking one off has a number of its own.
     const off = next({ action: 'remove', device: randomUUID() });
     await eve.took(await eve.post('/chat-devices/entries', off));
+  });
+
+  it('are changed forty times a day for an account, though each change names another device', async () => {
+    const eve = await TestPhone.ready(testApp);
+    let [by, previous] = [eve.device, hashOfText(eve.firstEntry().entry)];
+    let answer: TestResponse | null = null;
+    // The first entry was one.
+    for (let number = 2; number <= ENTRIES_OF_ACCOUNT_PER_DAY + 1; number += 1) {
+      testApp.deps.clock.advance(7_000);
+      const device = randomUUID();
+      const entry = eve.entry({ number, previous, action: 'replace', by, device });
+      answer = await eve.post('/chat-devices/entries', {
+        entry,
+        expected: number - 1,
+        device: null,
+      });
+      if (number <= ENTRIES_OF_ACCOUNT_PER_DAY) {
+        await eve.took(answer);
+        [by, previous] = [device, hashOfText(entry)];
+      }
+    }
+    expect(ENTRIES_OF_ACCOUNT_PER_DAY).toBe(40);
+    await refused(answer as TestResponse, 'daily_limit_reached');
+    // Starting over stays open.
+    testApp.deps.clock.advance(60_000);
+    const phone = await eve.another();
+    const anew = phone.entry({ identity: hashOfText(some()) });
+    await phone.took(await phone.post('/chat-devices/reset', { entry: anew }));
   });
 
   it('stay in the hands of the owner while somebody else has a session of the account', async () => {

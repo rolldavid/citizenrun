@@ -26,9 +26,11 @@ import { countInTurn } from '../limits/daily-limits.ts';
 import { canStartConversation } from '../messages/lookup.ts';
 import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
-import { deviceIdOf, requireDevice } from './devices.ts';
+import { requireDevice } from './devices.ts';
 import { countInChat } from './limits.ts';
 import { protectedOf } from './host.ts';
+import { deviceIdOf } from './own-device.ts';
+import { countRead } from './reads.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { refuseTurnedAway } from './reports.ts';
 import { sayable } from './sayable.ts';
@@ -231,7 +233,7 @@ export async function startChat(
       await noteTextTime(tx, started.queue.id);
       return queueFor(tx, device, started.queue.id);
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }
 
@@ -279,7 +281,7 @@ export async function startPeriod(
       await noteTextTime(tx, queueId);
       return queueFor(tx, device, queueId);
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }
 
@@ -307,7 +309,7 @@ export async function sendText(
       await noteTextTime(tx, queueId);
       return { place: stored.place, createdAt: stored.createdAt.toISOString() };
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }
 
@@ -342,7 +344,7 @@ export async function sendChange(
       }
       return { place: stored.place };
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }
 
@@ -367,6 +369,11 @@ export async function readWaiting(
   viewer: Viewer,
   { queues }: ProtectedFetchBody,
 ): Promise<ProtectedEnvelopes> {
+  await countRead(
+    deps,
+    viewer,
+    queues.map(({ chat }) => chat),
+  );
   const deviceId = await deviceIdOf(deps.db, viewer);
   const waiting = await readEnvelopes(deps.db, { accountId: viewer.userId, deviceId, queues });
   const chats = waiting.queues.map((queue) => ({
@@ -472,6 +479,7 @@ export async function readChatPeople(
   known: number | undefined,
 ): Promise<ProtectedPeople> {
   const queueId = idOf(id);
+  await countRead(deps, viewer, [queueId]);
   const deviceId = await deviceIdOf(deps.db, viewer);
   const input = { accountId: viewer.userId, deviceId, queueId, sees: visibleTo };
   if ((await readQueueOfDevice(deps.db, input)) === null) {
@@ -502,6 +510,7 @@ export async function readOwnInvitation(
   place: number,
 ): Promise<ProtectedInvitation> {
   const queueId = idOf(id);
+  await countRead(deps, viewer, [queueId]);
   const deviceId = await deviceIdOf(deps.db, viewer);
   const input = { accountId: viewer.userId, deviceId, queueId, place };
   const found = await readInvitation(deps.db, input);
@@ -557,7 +566,7 @@ export async function askAgain(
         throw refusedInChat(asked.code, now);
       }
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }
 

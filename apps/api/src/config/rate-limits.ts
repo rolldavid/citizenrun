@@ -334,8 +334,18 @@ export const RATE_LIMIT_POLICIES = {
   'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
   'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
   'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
-  // Protected chats. A person with two devices online reads twice for each text.
-  'protected.read': [{ subject: 'user', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  // Protected chats. A person with two devices online reads twice for each text. For each session, so
+  // that one without a device takes nothing from the others.
+  'protected.read': [{ subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  // Reads of requests that wait for this person, which strangers send.
+  'protected.requests': [
+    { subject: 'session', action: 'pcq', limit: 60, window: '1m', store: 'db' },
+  ],
+  // The routes that read one chat or some. The service counts them under one of the two above once it
+  // knows which; this one only ends a flood before that.
+  'protected.chatRead': [
+    { subject: 'session', action: 'pcc', limit: 1_200, window: '1m', store: 'db' },
+  ],
   'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
   'protected.write': [{ subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' }],
   'protected.devices': [{ subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' }],

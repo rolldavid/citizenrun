@@ -10,6 +10,8 @@ import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { sqlStateOf } from '../../lib/sql-state.ts';
 import { countWritten } from './limits.ts';
+import type { Written } from './limits.ts';
+import { deviceIdOf } from './own-device.ts';
 
 // What the store of protected chats refuses, as an error of the API.
 
@@ -66,15 +68,19 @@ const DEADLOCK_ATTEMPTS = 2;
 /**
  * One transaction of the store: `run` throws to refuse, so that nothing of it stays. `written`: whose
  * bytes come in, for what an account may write in a day. They are counted before and by themselves: what
- * is refused has cost the database as much, and nobody waits for the counter while a write goes on.
+ * is refused has cost the database as much, and nobody waits for the counter while a write goes on. A
+ * session without a device is refused before that, so it uses up nothing of what the devices may write.
  */
 export async function writeProtected<T>(
   deps: Deps,
   run: (tx: Tx, now: Date) => Promise<T>,
-  written?: { userId: string; body: unknown },
+  written?: Written,
 ): Promise<T> {
   const now = deps.clock.now();
   if (written !== undefined) {
+    if (written.of !== 'session') {
+      await deviceIdOf(deps.db, written.viewer);
+    }
     await countWritten(deps.db, written, now);
   }
   for (let attempt = 1; ; attempt += 1) {

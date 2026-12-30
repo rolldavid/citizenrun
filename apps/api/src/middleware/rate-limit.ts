@@ -281,6 +281,7 @@ export function checkRateLimitPolicy(
   input: {
     policy: RateLimitPolicyName;
     userId: string | null;
+    sessionId?: string | null;
     addrHash: string | null;
     networkHash: string | null;
     now: Date;

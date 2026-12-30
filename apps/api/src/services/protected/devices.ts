@@ -1,4 +1,4 @@
-import type { Db, Tx } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
 import {
   countPackages,
   holdDeviceOfSession,
@@ -10,13 +10,13 @@ import {
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
 import { protectedOf } from './host.ts';
 import { countEntry } from './limits.ts';
 import type { Signed } from './limits.ts';
+import { deviceIdOf } from './own-device.ts';
 import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
@@ -40,21 +40,6 @@ export async function requireDevice(tx: Tx, viewer: Viewer): Promise<ActiveDevic
     throw new ApiError('device_not_active');
   }
   return device;
-}
-
-/** The same for a read, which holds nothing. */
-export async function deviceIdOf(db: Db | Tx, viewer: Viewer): Promise<string> {
-  // index: chat_devices_session
-  const [row] = await db.execute<{ id: string }>(
-    sql`select id from chat_devices
-        where session_id = ${viewer.sessionId}::uuid and account_id = ${viewer.userId}::uuid
-          and status = 'active'`,
-    'objects',
-  );
-  if (row === undefined) {
-    throw new ApiError('device_not_active');
-  }
-  return row.id;
 }
 
 /** The proofs of the public log are null while there is none. */
@@ -203,7 +188,7 @@ export async function givePackages(
       }
       return stored.left;
     },
-    { userId: viewer.userId, body: packages },
+    { viewer, body: packages },
   );
 }
 
@@ -222,7 +207,7 @@ export async function openPairing(
       }
       return { expiresAt: opened.expiresAt.toISOString() };
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body, of: 'session' },
   );
 }
 
@@ -288,6 +273,6 @@ export async function answerPairing(
       }
       return { place: done.place };
     },
-    { userId: viewer.userId, body: body },
+    { viewer, body },
   );
 }

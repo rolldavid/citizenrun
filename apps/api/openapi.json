@@ -33465,7 +33465,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.read"
+          "rateLimit": "protected.chatRead"
         },
         "x-errors": [
           "invalid_request",
@@ -34028,7 +34028,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.read"
+          "rateLimit": "protected.chatRead"
         },
         "x-errors": [
           "invalid_request",
@@ -34299,7 +34299,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.read"
+          "rateLimit": "protected.chatRead"
         },
         "x-errors": [
           "invalid_request",

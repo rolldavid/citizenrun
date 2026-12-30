@@ -295,7 +295,15 @@ describe('rate-limit policies', () => {
       'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
       'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
       'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
-      'protected.read': [{ subject: 'user', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+      'protected.read': [
+        { subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' },
+      ],
+      'protected.requests': [
+        { subject: 'session', action: 'pcq', limit: 60, window: '1m', store: 'db' },
+      ],
+      'protected.chatRead': [
+        { subject: 'session', action: 'pcc', limit: 1_200, window: '1m', store: 'db' },
+      ],
       'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
       'protected.write': [
         { subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' },
