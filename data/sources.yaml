@@ -83840,3 +83840,309 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: nd-newspaper-notices
+  kind: crawl_host
+  name: 'North Dakota Newspaper Statutory Public Notices'
+  publisher: 'North Dakota Newspaper Association'
+  url: https://ndpublicnotices.com/index.php/main/search
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public statutory newspaper notices published under North Dakota Century Code including school board and city board roll-call minutes, township clerk and treasurer signatures, and election abstracts of votes. Fetches full /NDLegals text or PDF files rather than short search snippets and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'North Dakota Newspaper Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ND
+  hosts: [ndpublicnotices.com, www.ndpublicnotices.com, ndpublicnotices.newzgroup.com]
+  fetch_class: adapter
+  notes: 'Searches ND public notice archives for school board and city board roll calls, township officer signatures from January 20 onward, and abstract-of-votes write-in winners. Prefers full .txt files over .pdf files, excludes staff roles and single-word surnames, and strips contact PII.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-public-notice-minutes
+  kind: crawl_host
+  name: 'South Dakota Public Notice Town and School Board Minutes'
+  publisher: 'South Dakota News Media Association'
+  url: https://sdpublicnotices.com/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public statutory municipal and school board minutes published in South Dakota legal newspapers under SDCL §§ 9-18-1 and 13-8-35. Parses search grid preview rows only, never individual notice detail pages, and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'South Dakota News Media Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SD
+  hosts: [sdpublicnotices.com]
+  fetch_class: adapter
+  notes: 'Reads ASPX search grid previews on sdpublicnotices.com for town board, trustee, and school board roll calls, rejecting truncated ellipsis tails, excluding guests and finance officers, and disambiguating school districts by statutory district number.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-dotgov-town-pages
+  kind: crawl_host
+  name: 'Minnesota Town and Township Official .gov Board Pages'
+  publisher: 'Minnesota Townships (CISA .gov Registry)'
+  url: https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public official .gov town and township websites discovered from the CISA .gov domain registry for Minnesota towns not yet covered by static page lists. Enforces explicit county confirmation for same-name towns across multiple counties and strips contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Minnesota Townships / CISA .gov Registry'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MN
+  hosts: [raw.githubusercontent.com]
+  fetch_class: adapter
+  notes: 'Selects uncovered Minnesota .gov town sites from CISA dotgov-data, fetches each home page and at most one board/officials page, enforces county disambiguation on multi-county namesakes, excludes planning/road/staff roles, and strips contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-swoda-directory
+  kind: crawl_host
+  name: 'South Western Oklahoma Development Authority Directory of Local Officials'
+  publisher: 'Oklahoma Department of Libraries Digital Prairie / SWODA'
+  url: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/699102/download
+  terms_url: https://digitalprairie.ok.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public state-library government publication of the South Western Oklahoma Development Authority (SWODA) Directory of Local Officials covering eight western Oklahoma counties. Retains only seats with explicit printed terms ending in 2027 or later and strips all phone numbers and mailing addresses in memory.'
+  licence_spdx: null
+  attribution: 'Oklahoma Department of Libraries / SWODA'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OK
+  hosts: [digitalprairie.ok.gov]
+  fetch_class: adapter
+  notes: 'Reads the yearly SWODA Directory of Local Officials PDF filed in Oklahoma Digital Prairie across Beckham, Custer, Greer, Harmon, Jackson, Kiowa, Roger Mills, and Washita counties. Drops expired terms, undated chairs, phones, and mailing addresses.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-psc-utility-reports
+  kind: crawl_host
+  name: 'Wisconsin Public Service Commission Municipal Utility Annual Reports'
+  publisher: 'Public Service Commission of Wisconsin'
+  url: https://apps.psc.wi.gov/ARS/WEGSqueries/default.aspx
+  terms_url: https://psc.wi.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public annual reports filed by Wisconsin municipal water, electric, and sewer utilities with the Public Service Commission of Wisconsin. Accepts only explicit Mayor, Village President, or Village Board President titles from post-election reports and strips all mailing addresses in memory.'
+  licence_spdx: null
+  attribution: 'Public Service Commission of Wisconsin'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts: [apps.psc.wi.gov, psc.wi.gov]
+  fetch_class: adapter
+  notes: 'Reads Wisconsin PSC utility annual reports for municipal heads explicitly titled Mayor, Village President, or Village Board President, rejecting reports printed before the April 21 spring election changeover, verifying exact place+kind+county joins, and stripping mailing addresses.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-municipal-vote-articles
+  kind: crawl_host
+  name: 'West Virginia Post-Election Municipal Vote Articles and Signed Town Notices'
+  publisher: 'West Virginia Local Newspapers and Municipal Clerks'
+  url: https://wvdn.com/sitemap_index.xml
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public post-election municipal vote coverage discovered through open newspaper XML sitemaps and statutory town notices signed by mayors and recorders in West Virginia. Never calls blocked REST endpoints, assigns July 1 statutory term starts under W. Va. Code § 8-5-5, and holds undated state-hosted local.wv.gov pages as confirmation only.'
+  licence_spdx: null
+  attribution: 'West Virginia Daily News / West Virginia Municipal Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WV
+  hosts: [wvdn.com, www.wvdn.com]
+  fetch_class: adapter
+  notes: 'Discovers West Virginia municipal election result articles via XML sitemaps within 14 days of town elections, parses labeled races and signed Mayor/Recorder notices, rejects unlabeled lists, and prevents undated local.wv.gov pages from seating towns independently.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-auditor-municipal
+  kind: crawl_host
+  name: 'Florida Auditor General Municipal Annual Financial Audit Filings'
+  publisher: 'Florida Auditor General'
+  url: https://flauditor.gov/pages/municipalities_efiles.html
+  terms_url: https://flauditor.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal annual financial audit reports filed with the Florida Auditor General under Fla. Stat. § 218.39. Scans only the first 20 front-matter pages for elected governing-board listings as a fiscal-year-end baseline and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Florida Auditor General'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [flauditor.gov, www.flauditor.gov]
+  fetch_class: adapter
+  notes: 'Walks the Florida Auditor General municipal e-files index, opens the newest FY 2025+ audit report per city, extracts elected council/commission members from the first 20 pages with fiscal-year-end asOf date, and rejects staff-only officer pages.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-cdiac-bond-statements
+  kind: crawl_host
+  name: 'California CDIAC DebtWatch Official Bond Statements'
+  publisher: 'California Debt and Investment Advisory Commission (State Treasurer)'
+  url: https://debtwatch.treasurer.ca.gov/
+  terms_url: https://www.treasurer.ca.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Official Statements filed with the California Debt and Investment Advisory Commission (CDIAC) DebtWatch archive for K-12, community college, water, irrigation, and utility issuers. Reads main-text governing-board tables excluding annexed audits, keeps only unexpired terms, and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'California Debt and Investment Advisory Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [debtwatch.treasurer.ca.gov]
+  fetch_class: adapter
+  notes: 'Filters CDIAC issuances from the last 24 months to eligible school and special-district issuers, fetches one signed Official Statement URL at a time, slices text before annexed audit appendices, and keeps only board members with unexpired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-oath-news
+  kind: crawl_host
+  name: 'Missouri Local News School Board Oath-of-Office Reports'
+  publisher: 'Missouri Local News Publishers'
+  url: https://www.kttn.com/wp-json/wp/v2/posts?search=board+oath+of+office&per_page=100
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public local news reports covering Missouri school board election certifications and April oaths of office across responsive WordPress and Blox news sites. Excludes refusing hosts, excludes non-member board secretaries, assembles three-year staggered boards, and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Missouri Local News Publishers'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [www.kttn.com, kttn.com, suntimesnews.com, www.suntimesnews.com]
+  fetch_class: adapter
+  notes: 'Searches April-June school board oath-of-office posts across three consecutive years on responsive Missouri news outlets, excludes refusing hosts and non-member board secretaries, and assigns three-year April term ends.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-scsba-board-facts
+  kind: crawl_host
+  name: 'South Carolina School Boards Association Board Member Selection Facts'
+  publisher: 'South Carolina School Boards Association'
+  url: https://scsba.org/general/aboutus_schoolboardfacts_bdmemberselection.pdf
+  terms_url: https://scsba.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public reference table published by the South Carolina School Boards Association listing board size, single-member vs. at-large seat counts, term lengths, election parity, and election month for South Carolina school boards. Assigned secondary association grade so state and county official sources always take precedence.'
+  licence_spdx: null
+  attribution: 'South Carolina School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SC
+  hosts: [scsba.org, www.scsba.org]
+  fetch_class: adapter
+  notes: 'Parses per-district rows from the SCSBA School Board Member Selection PDF table (ignoring summary prose totals), emitting Grade B board-size and schedule metadata so official state and county records win.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-charles-mix-townships
+  kind: crawl_host
+  name: 'Charles Mix County South Dakota Township Supervisors Directory'
+  publisher: 'Charles Mix County, South Dakota'
+  url: https://charlesmixcounty.gov/township/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public county-published directory naming two elected supervisors for each of 23 active townships in Charles Mix County, South Dakota. Strips all phone numbers and addresses in memory, skips non-person County lines, and leaves the third township seat open.'
+  licence_spdx: null
+  attribution: 'Charles Mix County, South Dakota'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SD
+  hosts: [charlesmixcounty.gov, www.charlesmixcounty.gov]
+  fetch_class: adapter
+  notes: 'Reads the Charles Mix County township directory after the annual March township election, emitting two supervisors per township while dropping phone numbers and skipping non-person County entries.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-munihub-bonds
+  kind: crawl_host
+  name: 'New Jersey MuniHub Municipal Official Statement Library'
+  publisher: 'MuniHub'
+  url: https://munihub.com/wp-sitemap-posts-municard-1.xml
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal bond Official Statement cover pages hosted directly on munihub.com naming New Jersey mayors and councils. Restricts downloads strictly to munihub.com with 10-second request pacing and strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'MuniHub'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [munihub.com, www.munihub.com]
+  fetch_class: adapter
+  notes: 'Walks the MuniHub NJ issuer sitemap with 10-second pacing, fetches Official Statement files hosted exclusively on munihub.com, and extracts Mayor and Council rosters via bond-official-statements.ts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-lwv-east-nassau
+  kind: crawl_host
+  name: 'League of Women Voters East Nassau They Represent You Directory'
+  publisher: 'League of Women Voters of East Nassau'
+  url: https://lwveastnassau.org/wp-content/uploads/2026/08/TRY-2026-corrected.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public nonpartisan civic directory published by the League of Women Voters of East Nassau naming Nassau County village mayors. Treated strictly as secondary proof that fills a seat only where no official county or village source names it; strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'League of Women Voters of East Nassau'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [lwveastnassau.org, www.lwveastnassau.org]
+  fetch_class: adapter
+  notes: 'Reads the 2026 LWV East Nassau village mayors table as secondary civic proof (asOf 2026-03-18), never overriding official village or county lists and stripping all contact PII.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-mcgill-ruth-water
+  kind: crawl_host
+  name: 'McGill Ruth Consolidated Sewer and Water GID Board of Trustees'
+  publisher: 'McGill Ruth Consolidated Sewer and Water General Improvement District'
+  url: https://www.mcgillruthwater.com/board-members
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public official governing-board roster published by the McGill Ruth Consolidated Sewer and Water General Improvement District in White Pine County, Nevada. Strips all contact PII in memory.'
+  licence_spdx: null
+  attribution: 'McGill Ruth Consolidated Sewer and Water GID'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NV
+  hosts: [www.mcgillruthwater.com, mcgillruthwater.com]
+  fetch_class: adapter
+  notes: 'Reads the five-member elected Board of Trustees page for the McGill Ruth Consolidated Sewer and Water GID in White Pine County, Nevada, excluding staff and stripping contact PII.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-can17
+  kind: adapter
+  name: 'Indiana County Clerk Small-Town Form CAN-17 Candidate Lists'
+  publisher: 'Indiana County Clerks (Small-Town Municipal Elections)'
+  url: https://www.co.cass.in.us/department/division.php?structureid=49
+  terms_url: https://www.co.cass.in.us/department/division.php?structureid=49
+  terms_read_on: 2026-12-30
+  basis: 'Public county clerk Form CAN-17 small-town candidate filings published under IC 3-8-5-10.5(e) after the August deadline for Indiana town councils omitted from the statewide candidate workbook. Strips residential and mailing addresses in memory before snapshot storage.'
+  licence_spdx: null
+  attribution: 'Indiana County Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IN
+  hosts:
+    [
+      www.co.cass.in.us,
+      lakecountyin.gov,
+      www.parkecounty-in.gov,
+      warrencounty.in.gov,
+      unioncountyin.gov,
+      www.lagrangecounty.org,
+      www.franklincounty.in.gov,
+      www.switzerlandcounty.in.gov,
+      www.randolph.in.gov,
+      www.crawfordcountyin.com,
+      www.howardcountyin.gov,
+      www.bentoncounty.in.gov,
+      www.carrollcountygovernment.org,
+      www.fountaincounty.in.gov,
+      co.fulton.in.us,
+      jenningscounty-in.gov,
+      www.miamicountyin.gov,
+      www.newtoncounty.in.gov,
+      pulaskionline.org,
+    ]
+  fetch_class: adapter
+  notes: 'Discovers and parses county-published Indiana Form CAN-17 small-town candidate filings from August 1 onward across counties with small town councils omitted from the state list, gracefully handling no-election towns and stripping personal addresses.'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

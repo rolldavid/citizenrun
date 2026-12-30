@@ -130,6 +130,7 @@ describe('the filing adapter registry', () => {
       'id-sos',
       'il-county-2027',
       'il-sbe-finance',
+      'in-can17',
       'in-sos',
       'ks-sos',
       'ky-sos',

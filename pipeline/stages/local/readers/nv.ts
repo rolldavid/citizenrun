@@ -38,6 +38,10 @@ import {
   NV_CONSERVATION_REPORTS,
   readNvConservationReports,
 } from '../../../sources/state-local-rosters/nv-conservation-reports.ts';
+import {
+  NV_MCGILL_RUTH_WATER,
+  readNvMcgillRuthWater,
+} from '../../../sources/state-local-rosters/small-public-rosters.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NV_CLARK_COMMISSION.key, readClarkCommission],
@@ -51,6 +55,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NV_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key, (ctx) => readNvDemocraticStateCentralCommittee(ctx)],
   [NV_REPUBLICAN_COUNTY_CHAIRS.key, (ctx) => readNvRepublicanCountyChairs(ctx)],
   ...NV_DOUGLAS_GID_READERS,
+  [NV_MCGILL_RUTH_WATER.key, (ctx) => readNvMcgillRuthWater(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

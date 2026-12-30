@@ -23,7 +23,6 @@ const LOADER_EXPORT_RE =
 const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // Standalone top-level / sub-package source modules awaiting live runner or target registration
   'sources/acs-demographics.ts': 'offline demographics enrichment loader',
-  'sources/bond-official-statements.ts': 'municipal bond OS parser awaiting portal target runner',
   'sources/boston-roll-calls.ts': 'Boston roll-call vote parser awaiting records runner hook',
   'sources/ca-local-votes.ts': 'California local vote parser awaiting records runner hook',
   'sources/chicago-clerk.ts': 'Chicago clerk vote parser awaiting records runner hook',
@@ -229,6 +228,17 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/state-local-rosters/pr-municipal-legislatures.ts',
       'sources/state-local-rosters/tx-esd-gcd-rosters.ts',
       'sources/state-results/pa-writein-acceptance.ts',
+      'sources/bond-official-statements.ts',
+      'sources/state-local-rosters/nd-newspaper-notices.ts',
+      'sources/state-local-rosters/mn-dotgov-town-pages.ts',
+      'sources/state-local-rosters/ok-swoda-directory.ts',
+      'sources/state-local-rosters/wi-psc-utility-reports.ts',
+      'sources/state-local-rosters/wv-municipal-vote-articles.ts',
+      'sources/audit-rosters/fl-auditor-municipal.ts',
+      'sources/state-local-rosters/ca-cdiac-bond-statements.ts',
+      'sources/state-local-rosters/mo-oath-news.ts',
+      'sources/state-local-rosters/sc-scsba-board-facts.ts',
+      'sources/state-local-rosters/small-public-rosters.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

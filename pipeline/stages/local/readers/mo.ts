@@ -85,6 +85,7 @@ import {
   RURAL_WATER_IMPACT_SOURCE,
   readRuralWaterImpactBoards,
 } from '../../../sources/state-local-rosters/rural-water-impact.ts';
+import { MO_OATH_NEWS, readMoOathNews } from '../../../sources/state-local-rosters/mo-oath-news.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its
@@ -132,6 +133,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key, (ctx) => readMoStCharlesDemocraticCommittee(ctx)],
   [MO_EXTENSION_COUNCILS.key, (ctx) => readMoExtensionCouncils(ctx)],
   [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'MO')],
+  [MO_OATH_NEWS.key, (ctx) => readMoOathNews(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

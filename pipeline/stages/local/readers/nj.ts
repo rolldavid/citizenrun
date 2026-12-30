@@ -5,6 +5,10 @@ import {
   NJ_FIRE_DISTRICTS,
   readNjFireDistricts,
 } from '../../../sources/state-local-rosters/nj-fire-districts.ts';
+import {
+  NJ_MUNIHUB_BONDS,
+  readNjMuniHubBonds,
+} from '../../../sources/state-local-rosters/small-public-rosters.ts';
 import { NJ_NJSBA, readNjNjsba } from '../../../sources/state-local-rosters/nj-njsba.ts';
 import {
   SUSSEX_COMMITTEE,
@@ -148,6 +152,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_NJSBA.key, (ctx) => readNjNjsba(ctx)],
   ...countyLocalDirectoryReaders('NJ'),
   civicPatchVerifiedReader('NJ'),
+  [NJ_MUNIHUB_BONDS.key, (ctx) => readNjMuniHubBonds(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
