@@ -19,6 +19,7 @@ import { size, space } from '@/ui/tokens';
 import type { WideFrame } from '../scene/wide/frame';
 import type { LandingWay } from '../view-models/landing.types';
 
+import { closeBy } from './close-by';
 import { LandingGround } from './landing-ground';
 import { LANDING_TEST_IDS } from './landing-test-ids';
 import { sizeOn } from './stage';
@@ -73,7 +74,7 @@ export function LandingClose({
 }): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, fontScale } = useBreakpoint();
   const side = size.landing.side[breakpoint];
   const moved = useSceneStyle(frame, 'end');
   const role = TITLES[breakpoint];
@@ -93,7 +94,11 @@ export function LandingClose({
     >
       <TextGrow
         even
-        by={stage === null ? 1 : sizeOn(stage, landingWide.end.title) / typeRoles[role].size}
+        by={
+          stage === null
+            ? closeBy(width - 2 * side, typeRoles[role].size, fontScale * theme.textScale)
+            : sizeOn(stage, landingWide.end.title) / typeRoles[role].size
+        }
       >
         <Text role={role} tone="onHero" heading={2} align="center">
           {t('close.title')}

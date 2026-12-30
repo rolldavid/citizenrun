@@ -39,8 +39,9 @@ export function ShareHost(): JSX.Element | null {
   // Where the server does not say who is here, the person counts as a visitor.
   const visitor = useAssumedPresence() === 'absent';
   // Anybody with an account may open the window; a visitor's pages keep the device's own ways.
-  const { me } = useMe();
-  const sharesOpen = visitor ? false : me === null ? null : true;
+  const { me, unanswered } = useMe();
+  // An account that does not answer holds no press back.
+  const sharesOpen = visitor ? false : me !== null ? true : unanswered ? false : null;
   useEffect(() => {
     setSharesOpen(sharesOpen);
   }, [sharesOpen]);

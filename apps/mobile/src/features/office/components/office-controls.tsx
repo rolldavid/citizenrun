@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
 import { space } from '@/ui/tokens';
 
-import type { BudgetProps, PowerRow } from './present-office';
+import type { BudgetProps, PowerRow } from '@citizenrun/shared/pages/office-parts';
 import { WashFigure, WashValue } from './office-facts';
 
 const LIST: ViewStyle = { gap: space.x4 };

@@ -21,8 +21,8 @@ vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/i
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
-const account = vi.hoisted(() => ({ me: null as object | null }));
-vi.mock('@/features/system', () => ({ useMe: () => ({ me: account.me }) }));
+const account = vi.hoisted(() => ({ me: null as object | null, unanswered: false }));
+vi.mock('@/features/system', () => ({ useMe: () => ({ ...account }) }));
 
 const PREVIEW: SharePreview = { shared: sharedOffice, refusal: null, earlier: null, open: true };
 
@@ -111,5 +111,28 @@ describe('a press while the page still asks who is here', () => {
     act(() => {
       setSessionCheckFailed(false);
     });
+  });
+
+  it("goes a visitor's way on a phone that is signed in, once its account does not answer", () => {
+    act(() => {
+      showSharesOpen(null);
+    });
+    cleanup();
+    const drawn = renderWithProviders(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    const otherwise = vi.fn();
+    openShare({ type: 'office', key: sharedOffice.key }, otherwise);
+    expect(otherwise).not.toHaveBeenCalled();
+    account.unanswered = true;
+    drawn.rerender(
+      <WithTestClient>
+        <ShareHost />
+      </WithTestClient>,
+    );
+    account.unanswered = false;
+    expect(otherwise).toHaveBeenCalledTimes(1);
   });
 });

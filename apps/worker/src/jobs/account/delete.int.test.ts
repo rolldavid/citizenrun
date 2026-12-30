@@ -278,6 +278,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   entity_topic_links: 'public civic record; no user column',
   issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
+  data_engine_state: 'what the pipeline last reported of its switch; no user id',
   removal_requests:
     'requests from the public forms, which hold no user id; the admin column is cleared by its foreign key',
   suppressions:

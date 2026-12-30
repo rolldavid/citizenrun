@@ -493,9 +493,9 @@ describe('useOfficeViewModel', () => {
   });
 });
 
-/** The office as the page inlines it: every key but the two that hold user content. */
+/** The office as the page inlines it: every key but the one that holds user content. */
 function officePage(office: OfficeDetail, slug: string = office.slug): PublicPageData {
-  const { declaredRunners: _runners, declaredRunnersCount: _count, ...data } = office;
+  const { declaredRunners: _runners, ...data } = office;
   return { v: 1, route: 'office', params: { slug }, mode: 'placeholder', data };
 }
 

@@ -102,7 +102,9 @@ export function intProject(
       setupFiles: [TEST_ENV_FILE, files.setup],
       pool: 'forks',
       maxWorkers: 4,
-      testTimeout: 20000,
+      // Many of these take 10 to 17 seconds on a slow machine, and one that takes 4 has taken 20. A test
+      // that hangs is still ended here and named, long before the job's own limit.
+      testTimeout: 60000,
       hookTimeout: 60000,
     },
   });

@@ -89,13 +89,23 @@ const controlsOf = (html: string): string[] =>
 describe("a person's page as the server writes it", () => {
   it('says the name, the office as a link and the next election, with their words escaped', () => {
     const html = draw();
-    expect(html).toContain('<h1>Ana &lt;b&gt;Reyes&lt;/b&gt;</h1>');
+    expect(html).toContain('<h1 class="os-page__heading">Ana &lt;b&gt;Reyes&lt;/b&gt;</h1>');
     expect(html).toContain('In office since 2019');
     expect(html).toContain('href="/office/fixture-treasurer"');
     expect(html).toContain('<b>County Treasurer</b><span>Fixture County</span>');
     expect(html).toContain('<p class="os-page__day">Tue, Nov 2, 2027</p>');
     expect(html).not.toMatch(/<form| style=|\son\w+=/);
     expect(html.endsWith(`${EARLY_PRESS}</div>`)).toBe(true);
+  });
+
+  it('gives the texts that can be its largest paint a class, by which a trace can name them', () => {
+    // The app takes this page off, so only the trace still names what was painted (BUD-public-lcp).
+    const html = draw();
+    expect(html).toMatch(/<h1 class="os-page__heading">/);
+    const bare = [...html.slice(html.indexOf('<h1')).matchAll(/<(?:h1|p)>[^<]+/g)].map(
+      ([text]) => text,
+    );
+    expect(bare).toEqual([]);
   });
 
   it('has the controls the app then has, and one of Share, Follow and Discuss is carried out', () => {

@@ -1,3 +1,4 @@
+# engine: step=sources
 name: pipeline-snapshots
 
 on:
@@ -15,6 +16,12 @@ on:
         type: choice
         options: [snapshots, reachability]
         default: snapshots
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -23,11 +30,14 @@ concurrency:
   group: pipeline-snapshots
   cancel-in-progress: false
 
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   # Inventory phase: partitions due snapshot sources into restricted entries and eligible shards
   # grouped by publisher host.
   inventory:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '53 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'reachability'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '53 5 * * *' || inputs.catch_up == '53 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'reachability'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -58,7 +68,7 @@ jobs:
   snapshots:
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
     needs: inventory
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '53 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'reachability')) && needs.inventory.outputs.shards != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '53 5 * * *' || inputs.catch_up == '53 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'reachability')) && needs.inventory.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -93,7 +103,7 @@ jobs:
   # distinct failure categories (missing dependencies, parser errors, restrictions, no-change).
   disposition:
     needs: [inventory, snapshots]
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '53 5 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'reachability')) && needs.inventory.outputs.shards != '[]' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '53 5 * * *' || inputs.catch_up == '53 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'reachability')) && needs.inventory.outputs.shards != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -115,7 +125,7 @@ jobs:
 
   # Weekly reachability probe across every state.
   reachability:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 3 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.command == 'reachability'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 3 * * 0' || inputs.catch_up == '23 3 * * 0') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'reachability'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120

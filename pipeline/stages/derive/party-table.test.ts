@@ -1,4 +1,4 @@
-import { BFilingSchema } from '@citizenrun/shared';
+import { BFilingSchema, FieldMetaRowSchema } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { holder, office, person } from '../../bundle/testing/rows.ts';
@@ -532,6 +532,10 @@ describe('5-tier authoritative party resolution engine', () => {
     expect(sheriffPerson?.field_meta?.['party']?.source_url).toBe(
       'https://vote.franklincountyohio.gov/2024-primary.csv',
     );
+    expect(FieldMetaRowSchema.parse(sheriffPerson?.field_meta?.['party'])).toMatchObject({
+      confidence: 'low',
+      derived: { rule: 'result_winner' },
+    });
 
     // 2. Nonpartisan school board winner NEVER receives a party label.
     const schoolPerson = out.people.find((p) => p.name === 'Casey Harlan');
@@ -610,5 +614,39 @@ describe('5-tier authoritative party resolution engine', () => {
     expect(table.find((r) => r.tier === 'campaign_registration')?.inference_basis).toBe(
       'explicit_self_declared',
     );
+  });
+
+  it('keeps derived ballot_line party proofs at low confidence so FieldMetaRowSchema accepts them', () => {
+    const derivedBallotRow = partyRow({
+      state: 'SC',
+      tier: 'ballot_line',
+      party: 'republican',
+      raw_party: 'REP',
+      source_url: 'https://www.enr-scvotes.org/SC/2024/general.csv',
+      quote: 'Morgan Vance (REP, 2024)',
+      observed_on: '2024-11-05',
+      derived_inputs: ['sc-county-auditor|2024-11-05|general|'],
+    });
+    const corroboratingRow = partyRow({
+      state: 'SC',
+      tier: 'official_directory',
+      party: 'republican',
+      raw_party: 'Republican',
+      source_url: 'https://scvotes.gov/officials/roster',
+      quote: 'Morgan Vance (Republican)',
+      observed_on: '2025-01-10',
+    });
+
+    for (const rows of [[derivedBallotRow], [derivedBallotRow, corroboratingRow]]) {
+      const outcome = resolveOfficialParty(rows, { officePartisan: true });
+      expect(outcome.status).toBe('resolved');
+      if (outcome.status !== 'resolved') continue;
+      const parsed = FieldMetaRowSchema.parse(outcome.proof);
+      expect(parsed.confidence).toBe('low');
+      expect(parsed.derived).toEqual({
+        rule: 'result_winner',
+        inputs: ['sc-county-auditor|2024-11-05|general|'],
+      });
+    }
   });
 });

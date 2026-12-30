@@ -1,8 +1,9 @@
+# engine: step=sources
 name: pipeline-crawl
 
 on:
   schedule:
-    - cron: '11 6 * * *' # daily; the plan job picks the states due (PIPE-wf-crawl)
+    - cron: '11 6 * * *' # daily; the plan job picks the states due (PIPE-wf-crawl); engine: looks-back
     - cron: '23 22 * * *' # daily: filing forms change guard
     - cron: '37 2 * * 0' # weekly: browser collection (PIPE-collect, D-1005)
     - cron: '43 1 * * 6' # weekly: governing-body discovery (D-1016, D-1017 B1)
@@ -30,6 +31,12 @@ on:
         description: browser-probe hosts separated by commas; empty probes the register's hosts
         type: string
         default: ''
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -46,10 +53,13 @@ concurrency:
 # Every job reads the staging Environment's data bucket, so it runs once staging exists, except
 # field-reports-pull, which reads production's bucket and pushes validated exports to the home
 # bucket once production exists. Logs print counts only, and no job uploads a workflow artifact.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   plan:
     # The daily schedule, or a dispatch of the crawl command.
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'crawl'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '11 6 * * *' || inputs.catch_up == '11 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'crawl'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -70,7 +80,7 @@ jobs:
       # the weekday. The CLI checks the dispatch budget before starting any browser jobs.
       - id: plan
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.catch_up && 'schedule' || github.event_name }}
           CRAWL_MINUTES: ${{ inputs.crawl_minutes || '330' }}
           STATES: ${{ inputs.states || 'all' }}
         run: |
@@ -79,7 +89,7 @@ jobs:
 
   crawl:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'crawl')) && needs.plan.outputs.states != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '11 6 * * *' || inputs.catch_up == '11 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'crawl')) && needs.plan.outputs.states != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -127,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline field-reports pull --since-days 2 --out "$RUNNER_TEMP/field-reports-production"
+      - run: pnpm run pipeline field-reports pull --since-days "$(pnpm -s run engine:look-back days 2 31)" --out "$RUNNER_TEMP/field-reports-production"
         env:
           DATA_BUCKET: ${{ vars.DATA_BUCKET }}
           DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -180,7 +190,7 @@ jobs:
   # Daily filing forms planning: partitions due states across shards by observed runtime and
   # shared publisher host while preserving daily coverage.
   forms-plan:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 22 * * *' || inputs.catch_up == '23 22 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'forms'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -209,7 +219,7 @@ jobs:
   # checkpointing and publisher leases across shards.
   forms:
     needs: forms-plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 22 * * *' || inputs.catch_up == '23 22 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -242,7 +252,7 @@ jobs:
   # Daily filing forms reconciliation: fails if any planned form lacks a recorded outcome.
   forms-reconcile:
     needs: [forms-plan, forms]
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '23 22 * * *' || inputs.catch_up == '23 22 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -264,7 +274,7 @@ jobs:
   # What the plain client and an honest headless browser get from each host (D-1005). Dispatch only.
   # The report goes to the staging bucket; the log prints host names and results only.
   browser-probe:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'browser-probe'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -296,7 +306,7 @@ jobs:
   # spacing holds across the matrix (D-1006 item 1); the run's plan goes to the staging bucket for
   # the shard jobs. A challenge is an outcome, not a failure. The log prints counts and host names.
   collect-plan:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 2 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.command == 'collect'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '37 2 * * 0' || inputs.catch_up == '37 2 * * 0') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'collect'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -324,7 +334,7 @@ jobs:
 
   collect:
     needs: collect-plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 2 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.command == 'collect')) && needs.collect-plan.outputs.shards != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '37 2 * * 0' || inputs.catch_up == '37 2 * * 0') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'collect')) && needs.collect-plan.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -361,7 +371,7 @@ jobs:
   # 30 days ago or more; the daily crawl then fetches the bodies' registered pages. The plan job
   # lists the states stage 1 wrote. The log prints counts only.
   bodies-plan:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 1 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.command == 'bodies'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '43 1 * * 6' || inputs.catch_up == '43 1 * * 6') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'bodies'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -389,7 +399,7 @@ jobs:
 
   bodies:
     needs: bodies-plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 1 * * 6' || (github.event_name == 'workflow_dispatch' && inputs.command == 'bodies')) && needs.bodies-plan.outputs.states != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '43 1 * * 6' || inputs.catch_up == '43 1 * * 6') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'bodies')) && needs.bodies-plan.outputs.states != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360

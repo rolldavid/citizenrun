@@ -1086,6 +1086,7 @@ describe('the worker smoke', () => {
       'record-reports.sla',
       'data-ops.ingest',
       'data-ops.digest',
+      'data-engine.sync',
       'rooms.sweep-joins',
       'rooms.reconcile',
       'activity.read',

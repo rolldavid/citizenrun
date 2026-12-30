@@ -2009,7 +2009,7 @@ describe('field-reports', () => {
 });
 
 describe('field-reports pull', () => {
-  it('needs --since-days from 1 to 7 and --out, before the environment', async () => {
+  it('needs --since-days from 1 to 31 and --out, before the environment', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
       errors.push(parts.map(String).join(' '));
@@ -2019,7 +2019,7 @@ describe('field-reports pull', () => {
         throw new Error('a usage error reads no environment');
       },
     });
-    for (const days of ['0', '8', '9', '2.5', '02', 'two']) {
+    for (const days of ['0', '32', '99', '2.5', '02', 'two']) {
       errors.length = 0;
       const args = ['field-reports', 'pull', '--since-days', days, '--out', dir];
       expect(await main(args, deps), days).toBe(2);

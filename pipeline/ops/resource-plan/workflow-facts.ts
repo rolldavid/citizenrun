@@ -5,6 +5,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { withoutTwins } from '../../engine/twins.ts';
 import { schedulesOf } from '../schedules.ts';
 
 const WORKFLOW_FILE = /^pipeline-[a-z0-9-]+\.yml$/;
@@ -239,7 +240,7 @@ function maxParallelOf(job: Job): number | 'planned' | null {
 export function workflowFacts(file: string, text: string): JobFacts[] {
   let value: unknown;
   try {
-    value = parse(text);
+    value = parse(withoutTwins(text));
   } catch {
     throw new WorkflowFactsError(`${file} does not parse`);
   }

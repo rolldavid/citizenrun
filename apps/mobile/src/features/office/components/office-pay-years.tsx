@@ -9,7 +9,7 @@ import { space } from '@/ui/tokens';
 
 import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { amountWithPeriod } from './present-office';
+import { amountWithPeriod } from '@citizenrun/shared/pages/office-parts';
 
 type PayYear = OfficeDetail['payYears'][number];
 

@@ -68,6 +68,7 @@ describe('sign-in as the server writes it', () => {
     const place = signInPlaceOf('/chats/discussion/secret-id?x="><script>');
     const discussion = signInView({ place, otherWays: 0 }, CTX);
     expect(discussion).toContain('<h1>Sign in to chat</h1>');
+    expect(discussion).toContain('>Sign in to see this discussion.</p>');
     expect(discussion).not.toContain('secret-id');
   });
 

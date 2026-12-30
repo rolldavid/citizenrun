@@ -1504,7 +1504,8 @@ describe('GET /v1/notifications, candidate rows', () => {
     elected += 1;
     const electionDate = new Date(Date.UTC(2027, 3, elected)).toISOString().slice(0, 10);
     const election = await insertElection(db(), { officeId, electionDate });
-    return (await insertCandidacy(db(), { personId, electionId: election.id })).id;
+    const status = 'filed';
+    return (await insertCandidacy(db(), { personId, electionId: election.id, status })).id;
   }
 
   it('new_filing and claim_prompt rows carry the office, the person and the candidacy id', async () => {

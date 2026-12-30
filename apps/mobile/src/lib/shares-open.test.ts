@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { endSession } from './session-generation';
 import {
@@ -8,10 +8,14 @@ import {
   setSharesOpen,
   sharesOpen,
   sharesOpenSaid,
+  untilSharesSaid,
   shareWindow,
   showSharesOpen,
 } from './shares-open';
 
+beforeEach(() => {
+  setSharesOpen(false);
+});
 afterEach(() => {
   setSharesOpen(false);
   showSharesOpen(null);
@@ -98,5 +102,25 @@ describe('a press before it is known who is here', () => {
     const otherwise = vi.fn();
     expect(openShare(target, otherwise)).toBe(false);
     expect(otherwise).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a press that opens something else', () => {
+  it('waits to know who is here, and is then told', () => {
+    for (const open of [true, false]) {
+      setSharesOpen(null);
+      const press = vi.fn();
+      expect(untilSharesSaid(press)).toBe(true);
+      expect(press).not.toHaveBeenCalled();
+      setSharesOpen(open);
+      expect(press.mock.calls).toEqual([[open]]);
+    }
+  });
+
+  it('is not taken where that is known already', () => {
+    const press = vi.fn();
+    expect(untilSharesSaid(press)).toBe(false);
+    setSharesOpen(true);
+    expect(press).not.toHaveBeenCalled();
   });
 });

@@ -15,12 +15,12 @@ export const landing = {
     explore: {
       label: 'Explore',
       title: 'Find the seat.',
-      line: 'Tap an issue to see the offices behind it, and its heart to save it.',
+      line: 'Tap an issue to see the offices behind it, and how it impacts your life.',
     },
     offices: {
       label: 'Offices and people',
       title: 'See who holds it, and who’s running.',
-      line: 'Every office has one clear page, with Run if you want the seat.',
+      line: 'Get insights into voting and funding records, or decide to run yourself.',
     },
     campaigns: {
       label: 'Campaigns',
@@ -40,7 +40,7 @@ export const landing = {
       line: 'New filings and conversations, each one tap away.',
     },
   },
-  close: { title: 'Find your offices.' },
+  close: { title: 'Find your campaigns.' },
   // The invented office in the pictures, and the people and words round it.
   example: {
     note: 'Example. Cedar Bend and its people are invented.',

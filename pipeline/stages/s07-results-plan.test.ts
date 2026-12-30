@@ -315,6 +315,25 @@ describe('resultsDue', () => {
     ]);
   });
 
+  it('a weekly run that was missed is made up on another day, once', () => {
+    const quiet = state({ electionDates: [], lastFinishedAt: '2027-11-22T11:45:00.000Z' });
+    const catchUp = (missedSince: string, states = [quiet]) =>
+      resultsDue({
+        states,
+        now: new Date('2027-12-01T15:00:00.000Z'),
+        missedSince: new Date(missedSince),
+      });
+    // Not read since before Monday 2027-11-29 11:00 UTC: the Wednesday reads it.
+    expect(catchUp('2027-11-24T11:37:00.000Z')).toEqual([{ state: 'WA', mode: 'weekly' }]);
+    // Only hours after the Monday run were missed, or the state was read since: nothing to make up.
+    expect(catchUp('2027-11-29T12:37:00.000Z')).toEqual([]);
+    expect(
+      catchUp('2027-11-24T11:37:00.000Z', [
+        { ...quiet, lastFinishedAt: '2027-11-30T10:00:00.000Z' },
+      ]),
+    ).toEqual([]);
+  });
+
   it('(e) unresolved canvasses, recounts, and litigation stay due past 120 days under explicit named policy until resolved', () => {
     const day150 = '2027-04-02T15:37:00.000Z'; // 150 days after 2026-11-03
 

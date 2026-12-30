@@ -13,6 +13,7 @@ import { toDayNumber } from '@citizenrun/rules';
 import { BResultSchema, IsoInstantSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
+import { missedSince } from '../env.ts';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { errorDetail } from '../lib/error-detail.ts';
@@ -331,9 +332,10 @@ function canvassRun(state: ResultsPlanState, now: Date): boolean {
 /**
  * True on Mondays from 11:00 UTC onward, and across Tuesday UTC if Monday's weekly (`--part all`)
  * run was missed, until a weekly (`--part all`) finish occurs on or after that Monday's 11:00 UTC
- * anchor. A canvass-only (`--part state`) finish never suppresses the weekly run.
+ * anchor. A canvass-only (`--part state`) finish never suppresses the weekly run. On a run that
+ * catches up, a Monday anchor that was missed carries over to any later day.
  */
-function weeklyRun(state: ResultsPlanState, now: Date): boolean {
+function weeklyRun(state: ResultsPlanState, now: Date, missedSince: Date | null): boolean {
   const utcDay = now.getUTCDay();
   let windowStartMs: number;
   if (utcDay === WEEKLY_UTC_DAY) {
@@ -355,7 +357,13 @@ function weeklyRun(state: ResultsPlanState, now: Date): boolean {
       WEEKLY_UTC_HOUR,
     );
   } else {
-    return false;
+    windowStartMs = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() - ((utcDay - WEEKLY_UTC_DAY + 7) % 7),
+      WEEKLY_UTC_HOUR,
+    );
+    if (missedSince === null || missedSince.getTime() >= windowStartMs) return false;
   }
   const last = parseFinishedAt(weeklyFinishedAt(state));
   if (last === null) return true;
@@ -383,6 +391,8 @@ const MODE_PRIORITY: Readonly<Record<ResultsMode, number>> = {
 export function resultsDue(input: {
   readonly states: readonly ResultsPlanState[];
   readonly now: Date;
+  /** When the plan last ran, on a run that catches up. */
+  readonly missedSince?: Date | null;
 }): readonly ResultsPlanEntry[] {
   const out: ResultsPlanEntry[] = [];
   for (const state of input.states) {
@@ -407,7 +417,7 @@ export function resultsDue(input: {
       });
     } else if (canvassRun(state, input.now)) {
       out.push({ state: state.state, mode: 'canvass' });
-    } else if (weeklyRun(state, input.now)) {
+    } else if (weeklyRun(state, input.now, input.missedSince ?? null)) {
       out.push({ state: state.state, mode: 'weekly' });
     }
   }
@@ -1259,5 +1269,9 @@ export async function planResults(
 ): Promise<readonly ResultsPlanEntry[]> {
   const planStates = await resultsPlanStates(ctx, states);
   await auditVoteDayResults(ctx, planStates, opts);
-  return resultsDue({ states: planStates, now: ctx.now });
+  return resultsDue({
+    states: planStates,
+    now: ctx.now,
+    missedSince: missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }),
+  });
 }

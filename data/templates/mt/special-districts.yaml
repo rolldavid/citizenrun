@@ -81,11 +81,6 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
-        elected_in_part:
-          value: true
-          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
-          quote: 'The five trustees initially appointed by the county commissioners hold staggered terms of office until their successors are elected or appointed and qualified as provided in this section.'
-          citation: 'MCA 7-33-2106(1)(a)'
   - key: 'county-water-sewer-district'
     enabling_statute:
       value: 'MCA Title 7, chapter 13, parts 22 and 23 (county water and/or sewer districts)'

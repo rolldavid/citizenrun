@@ -2328,25 +2328,21 @@ function mergePrecinctContests(
       total: record.printedTotalVotes ?? record.computedTotalVotes,
     });
   }
-  if (withheldOut !== undefined) {
-    for (const w of withheldOut) {
-      if (w.printedTotalVotes === null) continue;
-      const key = [
-        w.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
-        w.partyText ?? '',
-        w.tally.magnitude === null ? '' : String(w.tally.magnitude),
-        extractTermYears(w.contestName) === null
-          ? ''
-          : `${String(extractTermYears(w.contestName))}y`,
-        w.flags.unexpired ? 'u' : '',
-        w.flags.shortTerm ? 's' : '',
-        w.flags.special ? 'x' : '',
-      ].join('\u0000');
-      const candSet = new Set(
-        w.tally.candidates.filter((c) => !c.writeIn).map((c) => c.name.trim().toLowerCase()),
-      );
-      totalRefs.push({ key, candidates: candSet, total: w.printedTotalVotes });
-    }
+  for (const w of withheld) {
+    if (w.printedTotalVotes === null) continue;
+    const key = [
+      w.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
+      w.partyText ?? '',
+      w.tally.magnitude === null ? '' : String(w.tally.magnitude),
+      extractTermYears(w.contestName) === null ? '' : `${String(extractTermYears(w.contestName))}y`,
+      w.flags.unexpired ? 'u' : '',
+      w.flags.shortTerm ? 's' : '',
+      w.flags.special ? 'x' : '',
+    ].join('\u0000');
+    const candSet = new Set(
+      w.tally.candidates.filter((c) => !c.writeIn).map((c) => c.name.trim().toLowerCase()),
+    );
+    totalRefs.push({ key, candidates: candSet, total: w.printedTotalVotes });
   }
   const finalRecords: CanvassContestRecord[] = [];
   for (const record of merged) {
@@ -2365,19 +2361,17 @@ function mergePrecinctContests(
       if (ref.total > docTotal) docTotal = ref.total;
     }
     if (docTotal > 0 && record.computedTotalVotes < docTotal) {
-      if (withheldOut !== undefined) {
-        withheldOut.push({
-          contestName: record.tally.contestName,
-          districtText: record.tally.districtText,
-          partyText: record.tally.partyText,
-          flags: record.flags,
-          printedTotalVotes: docTotal,
-          computedTotalVotes: record.computedTotalVotes,
-          delta: record.computedTotalVotes - docTotal,
-          verification: 'withheld_arithmetic_mismatch',
-          tally: record.tally,
-        });
-      }
+      withheld.push({
+        contestName: record.tally.contestName,
+        districtText: record.tally.districtText,
+        partyText: record.tally.partyText,
+        flags: record.flags,
+        printedTotalVotes: docTotal,
+        computedTotalVotes: record.computedTotalVotes,
+        delta: record.computedTotalVotes - docTotal,
+        verification: 'withheld_arithmetic_mismatch',
+        tally: record.tally,
+      });
       continue;
     }
     finalRecords.push(record);

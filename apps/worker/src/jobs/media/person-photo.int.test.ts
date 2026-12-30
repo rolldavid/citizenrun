@@ -292,7 +292,7 @@ describe('J-media.process for a person photo', () => {
     expect(output.includes(Buffer.from('Exif\0\0', 'latin1'))).toBe(false);
     // Turned upright: the 1600 by 1200 original stored a quarter turn reads 1200 by 1600.
     expect([meta.width, meta.height]).toEqual([320, 427]);
-  }, 30_000);
+  });
 });
 
 // OPS-media-trash: a passed person photo's original passes through the media trash; a block-list

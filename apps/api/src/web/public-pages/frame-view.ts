@@ -43,12 +43,16 @@ export const PLACES = [
 /** What the rail of a visitor holds: the page that works without an account. */
 const VISITOR_PLACES = [PLACES[0]] as const;
 
-/** One destination of the rail. Every page the server writes belongs to Explore. */
-function place({ icon, path, label }: (typeof PLACES)[number], t: TFunction): string {
-  const here = path === START_PATH;
+/** One destination of the rail; `here`: it is marked as the one a person is at, as the app marks it. */
+function place(
+  { icon, path, label }: (typeof PLACES)[number],
+  here: boolean,
+  t: TFunction,
+): string {
+  const drawn = icon === 'exploreFilled' && !here ? 'explore' : icon;
   return (
     `<a class="os-frame__place${here ? ' os-frame__place--here' : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
-    `<i>${serverIcon(icon, size.icon.standard)}</i><span class="os-frame__word">${escapeHtml(t(label))}</span></a>`
+    `<i>${serverIcon(drawn, size.icon.standard)}</i><span class="os-frame__word">${escapeHtml(t(label))}</span></a>`
   );
 }
 
@@ -67,9 +71,11 @@ export function frameBar(viewer: FrameViewer, path: string, { t, appName }: Page
 export function frameRail(viewer: FrameViewer, path: string, { t, appName }: PageContext): string {
   const visitor = viewer === 'visitor';
   const places = visitor ? VISITOR_PLACES : PLACES;
+  // A visitor reached every page from Explore; somebody with an account is at a destination or at none.
+  const at = visitor ? START_PATH : path;
   return (
     `<nav class="os-frame__rail" aria-label="${escapeHtml(t('common:ui.nav.main'))}">${lockup(appName, 'rail')}` +
-    `<div class="os-frame__places">${places.map((one) => place(one, t)).join('')}</div>` +
+    `<div class="os-frame__places">${places.map((one) => place(one, one.path === at, t)).join('')}</div>` +
     (visitor
       ? `<a class="os-frame__enter" href="${escapeHtml(signInPath(path))}" aria-label="${escapeHtml(t('common:ui.visitor.signUp'))}">${serverIcon('profile', size.icon.standard)}</a>` +
         `<div class="os-frame__card"><p>${escapeHtml(t('common:ui.visitor.prompt'))}</p>${ways(t, path, ['sign-up', 'sign-in'])}</div>`

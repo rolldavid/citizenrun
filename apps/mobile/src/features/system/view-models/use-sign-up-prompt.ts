@@ -1,6 +1,7 @@
 import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { joinsOpenNow } from '@/lib/joins-open';
 import { keepForSignIn } from '@/lib/pending-action';
 import { useAssumedPresence } from '@/lib/session-state';
 import {
@@ -32,6 +33,8 @@ export type SignUpPromptModel = {
   action: SignUpRequest['action']['kind'];
   subject: SignUpSubject | null;
   providers: ProviderAvailability;
+  /** Whether a follow brings the discussion too. */
+  joinsOpen: boolean;
   onClose: () => void;
   onMethod: (method: SignUpMethod) => void;
   onLogIn: () => void;
@@ -52,6 +55,14 @@ async function providersInTime(): Promise<ProviderAvailability> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Whether the press is a follow that adds the subject's discussion to Chats: known to be open, not guessed. */
+async function bringsDiscussion({ action }: SignUpRequest): Promise<boolean> {
+  return (
+    (action.kind === 'follow_office' || action.kind === 'follow_person') &&
+    (await joinsOpenNow()) === true
+  );
 }
 
 /** The prompt names a person even where its caller had no more than the handle in the action. */
@@ -90,6 +101,7 @@ export function useSignUpPrompt(): SignUpPromptModel | null {
   const [shown, setShown] = useState<{
     request: SignUpRequest;
     providers: ProviderAvailability;
+    joinsOpen: boolean;
     path: string;
   } | null>(null);
 
@@ -99,9 +111,11 @@ export function useSignUpPrompt(): SignUpPromptModel | null {
   useEffect(() => {
     if (request === null || presence !== 'absent') return undefined;
     let current = true;
-    void providersInTime().then((providers) => {
-      if (current) setShown({ request, providers, path });
-    });
+    void Promise.all([providersInTime(), bringsDiscussion(request)]).then(
+      ([providers, joinsOpen]) => {
+        if (current) setShown({ request, providers, joinsOpen, path });
+      },
+    );
     return () => {
       current = false;
     };
@@ -117,12 +131,13 @@ export function useSignUpPrompt(): SignUpPromptModel | null {
   // Gone at once with its page, not faded out over the next one: a window that still stands takes the
   // focus back from the field of that page.
   if (shown === null || shown.path !== path) return null;
-  const { request: asked, providers } = shown;
+  const { request: asked, providers, joinsOpen } = shown;
   return {
     open: request === asked && presence === 'absent',
     action: asked.action.kind,
     subject: subjectOf(asked),
     providers,
+    joinsOpen,
     onClose: stopAsking,
     onMethod: (method) => {
       goToSignIn(asked, method);

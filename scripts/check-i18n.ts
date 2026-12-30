@@ -109,6 +109,8 @@ const ON_DEMAND_READERS = [
   'packages/cards/src/model/shared-card.ts',
   'packages/cards/src/model/shared-words.ts',
   'packages/shared/src/pages/office-about.ts',
+  'packages/shared/src/pages/office-parts.ts',
+  'packages/shared/src/pages/office-running.ts',
   'packages/shared/src/pages/office-top.ts',
   'packages/shared/src/text/no-date.ts',
   CATALOG_DIR,

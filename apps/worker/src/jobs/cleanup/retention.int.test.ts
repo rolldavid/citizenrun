@@ -326,6 +326,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   // The data operations tables.
   data_ops_runs: { rules: ['N36'] },
   data_ops_snapshots: { rules: ['N37'] },
+  data_engine_state: { none: 'one row, written over by each look at the bucket' },
   data_blockers: { none: 'one row per blocker key, kept with its status after it clears' },
   data_owner_uploads: { rules: ['H10'] },
   // The social, moderation and compliance tables.

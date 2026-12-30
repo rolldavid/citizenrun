@@ -7310,7 +7310,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/sign-in/signInMethodsNoApple',
     auth: 'none',
   },
-  { id: 'explore-explore-grid-posts', path: '/dev/screens/explore/exploreGridPosts', auth: 'none' },
   {
     id: 'explore-explore-grid-candidate-unknown',
     path: '/dev/screens/explore/exploreGridCandidateUnknown',

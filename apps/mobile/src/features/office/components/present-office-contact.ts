@@ -12,7 +12,7 @@ import type {
   OfficeReadyData,
 } from '@/features/office/view-models/office.types';
 import type { ContactTarget } from '@/lib/contact-target';
-import { sourceDomain } from '@/ui/present/present-sources';
+import { sourceDomain } from '@citizenrun/shared/pages/source-domain';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 

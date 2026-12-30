@@ -57,7 +57,7 @@ describe('the landing in words', () => {
       'Follow it in Campaigns.',
       'Talk it over in Chats.',
       'Know when something changes.',
-      'Find your offices.',
+      'Find your campaigns.',
     ]);
   });
 

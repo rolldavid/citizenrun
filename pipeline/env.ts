@@ -146,6 +146,9 @@ const PipelineEnvFields = z.object({
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_REPOSITORY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_REF_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // When the job last ran, on a run that catches up; see pipeline/engine/missed.ts.
+  MISSED_SINCE: z.iso.datetime().optional(),
   GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -311,6 +314,10 @@ export type PipelineEnv = Readonly<{
   /** `<owner>/<repo>/.github/workflows/<file>@<ref>` on GitHub Actions; only the run record reads it, for the file name. */
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
+  /** The branch of the run. */
+  GITHUB_REF_NAME?: string | undefined;
+  /** When the job last ran, on a run that catches up. */
+  MISSED_SINCE?: string | undefined;
   GITHUB_JOB?: string | undefined;
   GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
@@ -411,6 +418,8 @@ export function loadEnv(
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_REPOSITORY: parsed.GITHUB_REPOSITORY,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
+    GITHUB_REF_NAME: parsed.GITHUB_REF_NAME,
+    MISSED_SINCE: parsed.MISSED_SINCE,
     GITHUB_JOB: parsed.GITHUB_JOB,
     GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
@@ -502,4 +511,12 @@ export function publicSitePolicy(
     source['PIPELINE_HOST_DAILY_CAP'] || undefined,
   );
   return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
+}
+
+/** When the job last ran, on a run that catches up; null on a regular one. Throws when it is no time. */
+export function missedSince(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): Date | null {
+  const value = PipelineEnvFields.shape.MISSED_SINCE.parse(source['MISSED_SINCE'] || undefined);
+  return value === undefined ? null : new Date(value);
 }

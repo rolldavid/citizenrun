@@ -166,6 +166,7 @@ const SeedFactsSchema = z
   .object({
     officeWithDeadline: z.string().min(1),
     claimedPerson: z.string().min(1).nullable(),
+    districtHolder: z.object({ person: z.string().min(1) }).loose(),
   })
   .loose();
 type SeedFacts = z.infer<typeof SeedFactsSchema>;
@@ -863,10 +864,10 @@ test.describe('the public pages are taken over from the server', () => {
   test('the app starts once the image of the hero is painted', async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();
-    const path = `/office/${seedFacts().officeWithDeadline}`;
+    const path = `/u/${POSTER}`;
     try {
       // The image comes late, so an app that ran as soon as its scripts arrive would run before it.
-      await page.route('**/og/office/**', async (route) => {
+      await page.route('**/m/**', async (route) => {
         await new Promise((resolveWait) => setTimeout(resolveWait, SLOW_IMAGE_MS));
         await route.continue();
       });
@@ -875,7 +876,7 @@ test.describe('the public pages are taken over from the server', () => {
         Object.assign(window, { heroOrder: seen });
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
-            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/og/office/')) {
+            if (seen.painted === 0 && 'url' in entry && String(entry.url).includes('/m/')) {
               seen.painted = entry.startTime;
             }
           }
@@ -891,7 +892,7 @@ test.describe('the public pages are taken over from the server', () => {
       });
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.now).first()).toBeVisible();
+      await expect(page.getByTestId(profile.content).first()).toBeVisible();
       const order = HeroOrderSchema.parse(
         await page.evaluate(() => Reflect.get(window, 'heroOrder')),
       );
@@ -900,96 +901,104 @@ test.describe('the public pages are taken over from the server', () => {
       await expectNoA11yViolations(page);
 
       // A hero whose image never comes does not hold the app back.
-      await page.unroute('**/og/office/**');
-      await page.route('**/og/office/**', (route) => route.abort());
+      await page.unroute('**/m/**');
+      await page.route('**/m/**', (route) => route.abort());
       await page.goto(path);
       await expect(page.locator('#os-hero')).toHaveCount(0);
-      await expect(page.getByTestId(office.now).first()).toBeVisible();
+      await expect(page.getByTestId(profile.content).first()).toBeVisible();
     } finally {
       await context.close();
     }
   });
 
-  test("the office page passes D-165's Lighthouse preset", async ({
-    browser,
-    baseURL,
-  }, testInfo) => {
-    test.setTimeout(LIGHTHOUSE_TEST_TIMEOUT_MS);
-    if (baseURL === undefined) {
-      throw new Error('The project has no base URL');
-    }
-    const path = `/office/${seedFacts().officeWithDeadline}`;
-    const out = testInfo.outputPath('lighthouse.json');
-    const code = await new Promise<number | null>((resolveRun, rejectRun) => {
-      const child = spawn(
-        'pnpm',
-        [
-          'perf:lighthouse',
-          '--base-url',
-          new URL(baseURL).origin,
-          '--paths',
-          path,
-          '--runs',
-          '1',
-          '--environment',
-          'ci',
-          '--out',
-          out,
-        ],
-        {
-          cwd: REPO_ROOT,
-          env: { ...process.env, CHROME_PATH: chromium.executablePath() },
-          stdio: ['ignore', 'ignore', 'pipe'],
-          timeout: LIGHTHOUSE_SPAWN_TIMEOUT_MS,
-          killSignal: 'SIGKILL',
-        },
-      );
-      child.stderr.resume();
-      child.on('error', rejectRun);
-      child.on('close', (exitCode) => {
-        resolveRun(exitCode);
+  // The first screen of the person's page too is the server's, and the app removes it as well.
+  for (const { name, pathOf } of [
+    { name: 'office', pathOf: (facts: SeedFacts) => `/office/${facts.officeWithDeadline}` },
+    { name: "person's", pathOf: (facts: SeedFacts) => `/c/${facts.districtHolder.person}` },
+  ]) {
+    test(`the ${name} page passes D-165's Lighthouse preset`, async ({
+      browser,
+      baseURL,
+    }, testInfo) => {
+      test.setTimeout(LIGHTHOUSE_TEST_TIMEOUT_MS);
+      if (baseURL === undefined) {
+        throw new Error('The project has no base URL');
+      }
+      const path = pathOf(seedFacts());
+      const out = testInfo.outputPath('lighthouse.json');
+      const code = await new Promise<number | null>((resolveRun, rejectRun) => {
+        const child = spawn(
+          'pnpm',
+          [
+            'perf:lighthouse',
+            '--base-url',
+            new URL(baseURL).origin,
+            '--paths',
+            path,
+            '--runs',
+            '1',
+            '--environment',
+            'ci',
+            '--out',
+            out,
+          ],
+          {
+            cwd: REPO_ROOT,
+            env: { ...process.env, CHROME_PATH: chromium.executablePath() },
+            stdio: ['ignore', 'ignore', 'pipe'],
+            timeout: LIGHTHOUSE_SPAWN_TIMEOUT_MS,
+            killSignal: 'SIGKILL',
+          },
+        );
+        child.stderr.resume();
+        child.on('error', rejectRun);
+        child.on('close', (exitCode) => {
+          resolveRun(exitCode);
+        });
       });
+      // A failed attempt's reason (the end of Lighthouse's error output) names why it gave no result.
+      const failed = existsSync(out)
+        ? JSON.stringify(
+            LighthouseFailuresSchema.parse(JSON.parse(readFileSync(out, 'utf8'))).pages.map(
+              (each) => each.failedAttempts,
+            ),
+          )
+        : 'no record';
+      expect(code, `perf:lighthouse exits 0; failed attempts: ${failed}`).toBe(0);
+      await testInfo.attach('lighthouse.json', { path: out, contentType: 'application/json' });
+      const record = LighthouseRecordSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
+      expect(record.settings).toEqual({
+        formFactor: 'mobile',
+        throttlingMethod: 'simulate',
+        throttling: D165_THROTTLING,
+      });
+      expect(record.pages).toHaveLength(1);
+      const runs = record.pages[0]?.runs ?? [];
+      expect(runs).toHaveLength(1);
+      const [run] = runs;
+      expect(run?.lcpMs, 'largest paint').toBeLessThan(LCP_MAX_MS);
+      expect(run?.cls, 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
+      // The largest paint is the injected hero. The app removes the hero when it takes over, and once
+      // the browser has also freed it Lighthouse cannot look it up; the trace, written at the paint,
+      // still gives the element's name, or its image, which only the hero draws.
+      const found = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`.trim();
+      const image = run?.lcpPaint?.imageUrl ?? null;
+      if (image !== null) {
+        expect(
+          await heroImages(browser, path),
+          'the largest paint is an image of the hero',
+        ).toContain(new URL(image).pathname);
+      }
+      if (found !== '') {
+        expect(found, 'the largest paint is in the hero').toMatch(/os-hero|os-page__/u);
+      } else if (image === null) {
+        // The trace has the element's name and class alone, and every element of the app has a class.
+        const name = run?.lcpPaint?.nodeName ?? '';
+        expect(name, 'the largest paint has a name').not.toBe('');
+        expect(name, 'the largest paint is not of the app').not.toContain('css-');
+      }
     });
-    // A failed attempt's reason (the end of Lighthouse's error output) names why it gave no result.
-    const failed = existsSync(out)
-      ? JSON.stringify(
-          LighthouseFailuresSchema.parse(JSON.parse(readFileSync(out, 'utf8'))).pages.map(
-            (each) => each.failedAttempts,
-          ),
-        )
-      : 'no record';
-    expect(code, `perf:lighthouse exits 0; failed attempts: ${failed}`).toBe(0);
-    await testInfo.attach('lighthouse.json', { path: out, contentType: 'application/json' });
-    const record = LighthouseRecordSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
-    expect(record.settings).toEqual({
-      formFactor: 'mobile',
-      throttlingMethod: 'simulate',
-      throttling: D165_THROTTLING,
-    });
-    expect(record.pages).toHaveLength(1);
-    const runs = record.pages[0]?.runs ?? [];
-    expect(runs).toHaveLength(1);
-    const [run] = runs;
-    expect(run?.lcpMs, 'largest paint').toBeLessThan(LCP_MAX_MS);
-    expect(run?.cls, 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
-    // The largest paint is the injected hero. The app removes the hero when it takes over, and once
-    // the browser has also freed it Lighthouse cannot look it up; the trace, written at the paint,
-    // still gives the element's class or its image, which only the hero draws.
-    const found = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`.trim();
-    const image = run?.lcpPaint?.imageUrl ?? null;
-    if (image !== null) {
-      expect(
-        await heroImages(browser, path),
-        'the largest paint is an image of the hero',
-      ).toContain(new URL(image).pathname);
-    }
-    if (found !== '' || image === null) {
-      expect(
-        found === '' ? run?.lcpPaint?.nodeName : found,
-        'the largest paint is in the hero',
-      ).toContain('os-hero');
-    }
-  });
+  }
 
   test('information links open the server pages', async ({ browser }, testInfo) => {
     const base = baseUrlOf(testInfo);
