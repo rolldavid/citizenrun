@@ -14,6 +14,7 @@ import {
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, ChatOf, QueueOfDevice } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
@@ -143,6 +144,39 @@ async function chatOf(
   };
 }
 
+/**
+ * Moves the conversation of a chat of two to the time of its newest text, so that the lists show it.
+ * Only the time: neither the message nor who sent it. The same text sent again moves nothing.
+ */
+async function noteTextTime(tx: Tx, queueId: string): Promise<void> {
+  // index: chat_queues_pkey, chat_envelopes_pkey, conversations_pkey
+  await tx.execute<never>(
+    sql`update conversations c set last_message_at = greatest(c.last_message_at, e.created_at)
+        from chat_queues q
+        join chat_envelopes e on e.queue_id = q.id and e.place = q.last_text
+        where q.id = ${queueId}::uuid and c.id = q.conversation_id`,
+  );
+}
+
+/**
+ * Takes the conversation out of this person's lists, unless a text came after what they deleted: by the
+ * time of the newest text, so that the next one brings it back.
+ */
+async function noteClearedTime(tx: Tx, queueId: string, accountId: string): Promise<void> {
+  // index: chat_queues_pkey, chat_people_pkey, conversations_pkey, conversation_members_pkey
+  await tx.execute<never>(
+    sql`update conversation_members m
+        set cleared_at = c.last_message_at
+              - case when q.last_text > p.cleared_place then interval '1 microsecond'
+                     else interval '0' end
+        from chat_queues q
+        join chat_people p on p.queue_id = q.id and p.account_id = ${accountId}::uuid
+        join conversations c on c.id = q.conversation_id
+        where q.id = ${queueId}::uuid and c.last_message_at is not null
+          and m.conversation_id = c.id and m.user_id = ${accountId}::uuid`,
+  );
+}
+
 /** A new chat with its first group and text. When one is there already, the answer is that one. */
 export async function startChat(
   deps: Deps,
@@ -158,6 +192,7 @@ export async function startChat(
     if (!started.ok && started.code !== 'exists') {
       throw refused(started.code, now);
     }
+    await noteTextTime(tx, started.queue.id);
     return queueFor(tx, device, started.queue.id);
   });
 }
@@ -176,6 +211,7 @@ export async function startPeriod(
     if (!started.ok) {
       throw refused(started.code, now);
     }
+    await noteTextTime(tx, queueId);
     return queueFor(tx, device, queueId);
   });
 }
@@ -194,6 +230,7 @@ export async function sendText(
     if (!stored.ok) {
       throw refused(stored.code, now);
     }
+    await noteTextTime(tx, queueId);
     return { place: stored.place, createdAt: stored.createdAt.toISOString() };
   });
 }
@@ -294,6 +331,7 @@ export async function clearChat(
     if (!cleared.ok) {
       throw refused(cleared.code, now);
     }
+    await noteClearedTime(tx, input.queueId, input.accountId);
   });
 }
 
