@@ -16,6 +16,7 @@ vi.mock(
   '@/platform/links/side-navigation',
   () => import('@/platform/links/side-navigation.native'),
 );
+vi.mock('@/platform/links/window-ready', () => import('@/platform/links/window-ready.native'));
 vi.mock('@/platform/share', () => import('./platform/share'));
 vi.mock('@/platform/location', () => import('./platform/location'));
 vi.mock('@/platform/haptics', () => import('./platform/haptics'));

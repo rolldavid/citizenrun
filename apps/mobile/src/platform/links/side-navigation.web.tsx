@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import type { RailProps } from '@/ui/shells/rail';
 import { RailRoom } from '@/ui/shells/rail-room';
 
-import { askForSide, isWide, listenToSide, readSide } from './side-code.web';
+import { askForSide, listenToSide, readSide } from './side-code.web';
 
 /** How long until the code is asked for again where it did not come. */
 export const SIDE_NAVIGATION_RETRY_MS = 5_000;
@@ -27,13 +27,4 @@ export function SideNavigation(props: RailProps): JSX.Element {
     };
   }, [Rail, failed, attempt]);
   return Rail === null ? <RailRoom variant={props.variant} /> : <Rail {...props} />;
-}
-
-/**
- * Whether what stands around every page is here, so that the server's view, which has its own drawing
- * of the side navigation, can go without a gap. Code that does not come holds nothing up.
- */
-export function useWindowReady(): boolean {
-  const { Rail, failed } = useSyncExternalStore(listenToSide, readSide);
-  return Rail !== null || failed || !isWide();
 }

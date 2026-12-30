@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { links } from '@/platform/links';
-import { useWindowReady } from '@/platform/links/side-navigation';
+import { useWindowReady } from '@/platform/links/window-ready';
 
 /**
  * Removes the server's #os-hero in the layout effect of the first commit whose screen is 'ready', when the screen

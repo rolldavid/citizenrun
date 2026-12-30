@@ -6,13 +6,14 @@ import { color as colors, size } from '@/ui/tokens';
 
 import type * as Code from './side-code.web';
 import type * as Web from './side-navigation.web';
+import type * as Ready from './window-ready.web';
 
 const code = vi.hoisted(() => ({ asked: 0, comes: true }));
 const color = colors.light;
 const Rail = () => <nav />;
 
 /** The web's module with nothing loaded yet, in a window of this width. */
-async function openAt(width: number): Promise<typeof Web & typeof Code> {
+async function openAt(width: number): Promise<typeof Web & typeof Code & typeof Ready> {
   vi.resetModules();
   code.asked = 0;
   vi.stubGlobal('innerWidth', width);
@@ -24,7 +25,11 @@ async function openAt(width: number): Promise<typeof Web & typeof Code> {
   vi.doMock('@/ui/theme', () => ({ useTheme: () => ({ color }) }));
   // The setup file puts the phones' one in its place.
   const web = await vi.importActual<typeof Web>('./side-navigation.web');
-  return { ...web, ...(await import('./side-code.web')) };
+  return {
+    ...web,
+    ...(await import('./side-code.web')),
+    ...(await vi.importActual<typeof Ready>('./window-ready.web')),
+  };
 }
 
 const settle = () => act(() => vi.advanceTimersByTimeAsync(0));

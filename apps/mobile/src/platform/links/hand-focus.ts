@@ -27,16 +27,20 @@ function linkIn(place: ParentNode | null, href: string): boolean {
  * until they are drawn. Without it the person gets something else, and the view goes as it is.
  */
 export function removeView(view: HTMLElement, list: string | undefined): void {
+  if (list === undefined) {
+    takeOff(view, list);
+    return;
+  }
   const until = Date.now() + HOLD_MS;
   const go = (): void => {
     if (!view.isConnected) return;
     const presses = pressesOn(view);
-    if (list !== undefined && !hasControlsFor(presses) && Date.now() < until) {
+    if (!hasControlsFor(presses) && Date.now() < until) {
       setTimeout(go, STEP_MS);
       return;
     }
     takeOff(view, list);
-    if (list !== undefined) carryOut(presses);
+    carryOut(presses);
   };
   go();
 }

@@ -131,6 +131,9 @@ export interface Links {
    *  list whose test id is given. With a list, what was pressed and typed on it is done on the app's own
    *  controls, and it stays a moment until those are drawn. Idempotent. Phones: does nothing. */
   removePublicHero(list?: string): void;
+  /** Web: whether a view the server drew still stands on the page, so what the app draws under it is not seen to
+   *  come in. Phones: false. */
+  hasPublicHero(): boolean;
   /** Web: until the returned function is called, what the router writes over the current history entry
    *  leaves the address as it stands; for the time the navigator is gone and starts again on its first
    *  route. Phones: returns a function that does nothing. */
