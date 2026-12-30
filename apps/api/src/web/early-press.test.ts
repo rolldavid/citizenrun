@@ -5,10 +5,14 @@ import { EARLY_PRESS, EARLY_PRESS_JS } from './early-press.ts';
 
 type Mark = 'data-os-pressed' | 'data-os-entered' | 'aria-busy';
 
+/** The one media query that holds here. */
+const WIDE = '(min-width:600px)';
+
 /** As much of an element as the script reads. */
 class Control {
   readonly tagName: string;
   readonly set = new Map<string, string>();
+  isFocused = false;
   constructor(tagName: 'BUTTON' | 'INPUT', group: string | null) {
     this.tagName = tagName;
     if (group !== null) this.set.set('data-os-group', group);
@@ -25,6 +29,9 @@ class Control {
   closest(): Control | null {
     return this.tagName === 'BUTTON' ? this : null;
   }
+  focus(): void {
+    this.isFocused = true;
+  }
   matches(): boolean {
     return this.tagName === 'INPUT';
   }
@@ -36,12 +43,16 @@ function view(...controls: Control[]) {
     addEventListener: (name: string, listener: (event: object) => void) => {
       listeners.set(name, listener);
     },
+    querySelector: () => controls.find((one) => one.getAttribute('data-os-focus') !== null) ?? null,
     querySelectorAll: (selector: string) => {
       const group = /="([^"]+)"/.exec(selector)?.[1];
       return controls.filter((one) => one.getAttribute('data-os-group') === group);
     },
   };
-  runInNewContext(EARLY_PRESS_JS, { document: { currentScript: { parentNode } } });
+  runInNewContext(EARLY_PRESS_JS, {
+    document: { currentScript: { parentNode } },
+    matchMedia: (query: string) => ({ matches: query === WIDE }),
+  });
   return (name: 'click' | 'keydown' | 'input', target: Control, more: object = {}) => {
     listeners.get(name)?.({ target, ...more });
   };
@@ -81,6 +92,15 @@ describe('EARLY_PRESS_JS', () => {
     expect(marked(search, 'data-os-entered')).toBe('1');
     does('input', search);
     expect(marked(search, 'data-os-entered')).toBeNull();
+  });
+
+  it('gives a field the focus in the windows it names, and in no other', () => {
+    const [wide, phone] = [new Control('INPUT', null), new Control('INPUT', null)];
+    wide.setAttribute('data-os-focus', WIDE);
+    phone.setAttribute('data-os-focus', '(max-width:599px)');
+    view(wide);
+    view(phone);
+    expect([wide.isFocused, phone.isFocused]).toEqual([true, false]);
   });
 
   it('reads no text, sends nothing, and the policy lets it run', () => {

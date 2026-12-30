@@ -5,7 +5,7 @@ import type { Deps } from '../deps.ts';
 import type { ApiEnv } from '../env.ts';
 import { compressBytes, exportPaths, isCompressedPath, readPackedExport } from './packed-export.ts';
 import type { Copies, PackProblem } from './packed-export.ts';
-import { joinedPageAt, joinedPagesOf, withJoinedScript } from './joined-scripts.ts';
+import { joinedPageAt, joinedListOf, withJoinedScript } from './joined-scripts.ts';
 import { parseShellTemplate } from './shell.ts';
 import type { ShellTemplate } from './shell.ts';
 
@@ -22,6 +22,8 @@ export type WebAssets = {
   shell: ShellTemplate;
   /** The shell of a page: with the joined file of its own code, where the export has one. */
   shellAt: (path: string, query?: URLSearchParams) => ShellTemplate;
+  /** How many ways to sign in the build offers beside email: the form keeps their place. */
+  otherWaysIn: 0 | 1 | 2;
   csp: { header: string; value: string };
   root: string;
   compressed: ReadonlyMap<string, CompressedFile>;
@@ -99,7 +101,8 @@ async function loadWebAssets(
     throw error;
   }
   const shell = parseShellTemplate(indexHtml);
-  const pages = (await joinedPagesOf(root, deps.logger)).map((page) => ({
+  const list = await joinedListOf(root, deps.logger);
+  const pages = list.pages.map((page) => ({
     ...page,
     shell: parseShellTemplate(withJoinedScript(indexHtml, page.script, page.preload)),
   }));
@@ -118,6 +121,7 @@ async function loadWebAssets(
   return {
     shell,
     shellAt,
+    otherWaysIn: list.otherWaysIn,
     csp,
     root,
     compressed: new Map([...copies].map(([path, both]) => [path, served(path, both)])),

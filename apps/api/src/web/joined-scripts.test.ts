@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { joinedPageAt, joinedPagesOf, withJoinedScript } from './joined-scripts.ts';
+import { joinedPageAt, joinedListOf, withJoinedScript } from './joined-scripts.ts';
 
 const SCRIPT = `/_expo/static/js/first/explore-${'0a'.repeat(16)}.js`;
 const LIBRARY = `/_expo/static/js/web/maplibre-gl-${'0b'.repeat(16)}.js`;
@@ -24,7 +24,7 @@ const writeList = (list: unknown): void => {
   writeFileSync(join(root, '_expo/static/js/first/pages.json'), JSON.stringify(list));
 };
 
-describe('joinedPagesOf', () => {
+describe('joinedListOf', () => {
   it('reads the list of the export', async () => {
     const logger = { warn: vi.fn() };
     const pages = [
@@ -32,19 +32,21 @@ describe('joinedPagesOf', () => {
       { paths: ['/explore'], script: SCRIPT },
     ];
     writeList({ version: 1, pages });
-    await expect(joinedPagesOf(root, logger)).resolves.toEqual(pages);
+    await expect(joinedListOf(root, logger)).resolves.toMatchObject({ pages, otherWaysIn: 0 });
+    writeList({ version: 1, otherWaysIn: 2, pages });
+    await expect(joinedListOf(root, logger)).resolves.toMatchObject({ otherWaysIn: 2 });
     expect(logger.warn).not.toHaveBeenCalled();
   });
 
   it('is empty, with a word in the log, for no list or one that names another address', async () => {
     const logger = { warn: vi.fn() };
-    await expect(joinedPagesOf(root, logger)).resolves.toEqual([]);
+    await expect(joinedListOf(root, logger)).resolves.toEqual({ pages: [], otherWaysIn: 0 });
     const elsewhere = 'https://other.example.test/x.js';
     writeList({ version: 1, pages: [{ paths: ['/explore'], script: elsewhere }] });
-    await expect(joinedPagesOf(root, logger)).resolves.toEqual([]);
+    await expect(joinedListOf(root, logger)).resolves.toEqual({ pages: [], otherWaysIn: 0 });
     const pages = [{ paths: ['/explore'], script: SCRIPT, preload: [elsewhere] }];
     writeList({ version: 1, pages });
-    await expect(joinedPagesOf(root, logger)).resolves.toEqual([]);
+    await expect(joinedListOf(root, logger)).resolves.toEqual({ pages: [], otherWaysIn: 0 });
     expect(logger.warn).toHaveBeenCalledTimes(3);
   });
 });

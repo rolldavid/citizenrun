@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FIRST_PAGES, JoinError, joinWebChunks } from './join-web-chunks.ts';
+import { FIRST_PAGES, JoinError, joinWebChunks, otherWaysInOf } from './join-web-chunks.ts';
 import type { FirstPage } from './join-web-chunks.ts';
 import { chunksHeldBy, JOINED_LIST } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
@@ -109,6 +109,7 @@ describe('joinWebChunks', () => {
     expect(page?.route).toBe('(tabs)/explore');
     expect(JSON.parse(readFileSync(join(distDir, JOINED_LIST), 'utf8'))).toEqual({
       version: 1,
+      otherWaysIn: 0,
       pages: [page],
     });
   });
@@ -189,4 +190,12 @@ it('names pages and parts the app has', () => {
       expect(() => readFileSync(join(repoRoot(), file)), file).not.toThrow();
     }
   }
+});
+
+it('counts the ways to sign in beside email by the ids of the build', () => {
+  expect(otherWaysInOf({})).toBe(0);
+  expect(otherWaysInOf({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ' ' })).toBe(0);
+  expect(
+    otherWaysInOf({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'a', EXPO_PUBLIC_APPLE_SERVICES_ID: 'b' }),
+  ).toBe(2);
 });

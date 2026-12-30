@@ -1,3 +1,4 @@
+import { SIGN_IN_CONTROLS } from '@citizenrun/shared';
 import { act, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -53,5 +54,12 @@ describe('sign-in under the view the server drew', () => {
     linksFake.scriptPublicHero(false);
     renderWithProviders(<SignInScreen next={null} />);
     expect(entering()).not.toBeNull();
+  });
+
+  it('has every control of that view', () => {
+    renderWithProviders(<SignInScreen next={null} />);
+    for (const id of Object.values(SIGN_IN_CONTROLS)) {
+      expect(screen.queryByTestId(id), id).not.toBeNull();
+    }
   });
 });

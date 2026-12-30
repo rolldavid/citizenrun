@@ -12,6 +12,8 @@ export const FIRST_VIEW = {
   pressed: 'data-os-pressed',
   /** Set by Enter in a field, in the same order; typing on takes it away. */
   entered: 'data-os-entered',
+  /** On a field that has the focus as the page opens: the window it has it in, as a media query. */
+  focus: 'data-os-focus',
 } as const;
 
 /** The controls of Explore's first view: the test id each has in the app. */
@@ -25,4 +27,23 @@ export const EXPLORE_CONTROLS = {
   near: 'explore.zip-near',
   zip: 'explore.zip-field',
   zipGo: 'explore.zip-field-submit',
+} as const;
+
+/** The two controls of a topic on it, each with `-<issue id>` behind; every topic at once is `all`. */
+export const EXPLORE_TOPIC_CONTROLS = {
+  filter: 'explore.issue-chip',
+  heart: 'explore.issue-heart',
+  all: 'all',
+} as const;
+
+/** The controls of the landing's first view. Its links are links and need no name here. */
+export const LANDING_CONTROLS = {
+  zip: 'landing.zip',
+  zipGo: 'landing.zip-submit',
+} as const;
+
+/** The controls of the first view of sign-in. Its links are links and need no name here. */
+export const SIGN_IN_CONTROLS = {
+  email: 'auth.email-field',
+  go: 'auth.email-continue',
 } as const;

@@ -184,6 +184,7 @@ describe('hostedExportProblem', () => {
     root: '/none',
     compressed: new Map(),
     packProblem,
+    otherWaysIn: 0 as const,
   });
 
   it('a deployed service needs the whole export', () => {

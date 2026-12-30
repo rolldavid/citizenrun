@@ -767,6 +767,7 @@ describe('app hand-over', () => {
       params: {},
       mode: 'initial',
       data: { items: [], nextCursor: null },
+      issues: [],
     };
     pageWith('os-page-data', element(JSON.stringify(block)));
     expect((await freshWeb()).readPublicPageData()).toEqual(block);

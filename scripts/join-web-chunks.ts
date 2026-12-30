@@ -191,11 +191,19 @@ function chunksSoon(
   return [...names];
 }
 
+/** How many ways to sign in the web build offers beside email, by the ids it is built with. */
+export function otherWaysInOf(env: Readonly<Record<string, string | undefined>>): number {
+  return ['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', 'EXPO_PUBLIC_APPLE_SERVICES_ID'].filter(
+    (name) => (env[name] ?? '').trim() !== '',
+  ).length;
+}
+
 /** Writes the joined files of the export at `distDir`, and the list that names them. */
 export function joinWebChunks(
   distDir: string,
   root: string,
   pages: readonly FirstPage[] = FIRST_PAGES,
+  otherWaysIn = 0,
 ): JoinedPage[] {
   const chunks = readChunks(distDir, root);
   const entryNames = entryChunkNames(readFileSync(join(distDir, 'index.html'), 'utf8'));
@@ -226,7 +234,7 @@ export function joinWebChunks(
   });
   writeFileSync(
     join(distDir, JOINED_LIST),
-    `${JSON.stringify({ version: 1, pages: joined }, null, 2)}\n`,
+    `${JSON.stringify({ version: 1, otherWaysIn, pages: joined }, null, 2)}\n`,
   );
   return joined;
 }
@@ -234,6 +242,11 @@ export function joinWebChunks(
 const entry = process.argv[1];
 if (entry !== undefined && resolve(entry) === fileURLToPath(import.meta.url)) {
   const root = repoRoot();
-  const joined = joinWebChunks(join(root, 'apps/mobile/dist'), root);
+  const joined = joinWebChunks(
+    join(root, 'apps/mobile/dist'),
+    root,
+    FIRST_PAGES,
+    otherWaysInOf(process.env),
+  );
   console.log(`joined the first load of ${String(joined.length)} pages`);
 }

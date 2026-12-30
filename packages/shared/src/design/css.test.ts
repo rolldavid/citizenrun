@@ -8,6 +8,7 @@ import {
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
+  SIGN_IN_HERO_CSS,
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
@@ -386,6 +387,7 @@ describe('server CSS from tokens', () => {
       PUBLIC_HERO_CSS,
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
+      SIGN_IN_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;

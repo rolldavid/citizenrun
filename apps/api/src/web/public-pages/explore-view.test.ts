@@ -1,5 +1,5 @@
-import { EXPLORE_CONTROLS, EXPLORE_HERO_CSS } from '@citizenrun/shared';
-import type { CandidacyView, OfficeSummary } from '@citizenrun/shared';
+import { EXPLORE_CONTROLS, EXPLORE_HERO_CSS, ISSUE_IDS } from '@citizenrun/shared';
+import type { CandidacyView, Issue, OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
 import {
@@ -10,7 +10,13 @@ import {
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
-import { EXPLORE_VIEW_TILES, exploreCells, exploreView } from './explore-view.ts';
+import {
+  EXPLORE_VIEW_TILES,
+  EXPLORE_VIEW_TOPICS,
+  exploreCells,
+  exploreTopics,
+  exploreView,
+} from './explore-view.ts';
 
 const APP = 'Fixture & App';
 const CTX: PageContext = {
@@ -91,11 +97,60 @@ describe('exploreCells', () => {
   });
 });
 
+/** Every topic of the catalog. */
+const ISSUES: Issue[] = ISSUE_IDS.map((id, sort) => ({
+  id,
+  name: `Long <name> of ${id}`,
+  icon: id,
+  sort,
+}));
+
+describe('exploreTopics', () => {
+  const html = exploreTopics(ISSUES, CTX);
+
+  it('has every topic at once first and chosen, then each with its short name and its heart', () => {
+    const controls = [...html.matchAll(/data-os-control="([^"]+)"/g)].map((match) => match[1]);
+    const [first, second] = ISSUE_IDS;
+    expect(controls.slice(0, 4)).toEqual([
+      'explore.issue-chip-all',
+      `explore.issue-chip-${first}`,
+      `explore.issue-heart-${first}`,
+      `explore.issue-chip-${second}`,
+    ]);
+    expect(controls).toHaveLength(1 + 2 * EXPLORE_VIEW_TOPICS);
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
+    expect(html.indexOf('aria-checked="true"')).toBeLessThan(html.indexOf(`chip-${first}`));
+    expect(html).toContain('aria-label="Filter by Rent"');
+    expect(html).toContain('aria-label="Like Rent"');
+    expect(html).not.toContain('Long');
+  });
+
+  it('is one stop of the Tab key, and only the last topic chosen counts', () => {
+    const buttons = html.match(/<button [^>]*>/g) ?? [];
+    expect(buttons.filter((button) => !button.includes('tabindex="-1"'))).toHaveLength(1);
+    expect(buttons[0]).not.toContain('tabindex');
+    for (const button of buttons) {
+      expect(button.includes('data-os-group="topic"')).toBe(button.includes('issue-chip'));
+    }
+  });
+
+  it('takes its colors from the stylesheet, draws no topic this build does not know, and is light', () => {
+    for (const [, name = ''] of html.matchAll(/var\((--[\w-]+)\)/g)) {
+      expect(EXPLORE_HERO_CSS, name).toContain(`${name}:`);
+    }
+    expect(html).not.toMatch(/#[0-9A-Fa-f]{6}\b|\sstyle=/);
+    const strange: Issue = { id: 'new-<topic>', name: 'New', icon: 'x', sort: 0 };
+    expect(exploreTopics([strange], CTX)).toBe(exploreTopics([], CTX));
+    expect(html.match(/id="os-heart"/g)).toHaveLength(1);
+    expect(html.length).toBeLessThan(18_000);
+  });
+});
+
 describe('exploreView', () => {
   const cells = exploreCells([office('first-office')], CTX, NOW);
 
   it('gives a visitor the ways in, the heading and the list', () => {
-    const html = exploreView({ viewer: 'visitor', cells }, CTX);
+    const html = exploreView({ viewer: 'visitor', cells, topics: null }, CTX);
     expect(html.startsWith('<div id="os-hero" ')).toBe(true);
     expect(html.match(/<h1 /g)).toHaveLength(1);
     expect(html).toContain('aria-label="Fixture &amp; App"');
@@ -108,7 +163,7 @@ describe('exploreView', () => {
   });
 
   it('offers a visitor the one place that works without an account', () => {
-    const html = exploreView({ viewer: 'visitor', cells: '' }, CTX);
+    const html = exploreView({ viewer: 'visitor', cells: '', topics: null }, CTX);
     expect(linksOf(html)).toEqual([
       ...Array<string>(2).fill('/sign-in?next=%2Fexplore'),
       '/explore',
@@ -118,7 +173,7 @@ describe('exploreView', () => {
 
   it('draws the mark as the app does: beside the name, without a ground, under its own name', () => {
     for (const viewer of ['visitor', 'account'] as const) {
-      const html = exploreView({ viewer, cells }, CTX);
+      const html = exploreView({ viewer, cells, topics: null }, CTX);
       const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
       expect(new Set(ids).size).toBe(ids.length);
       const marks = [
@@ -131,7 +186,10 @@ describe('exploreView', () => {
   });
 
   it('gives an account the five places in their order, and no way in', () => {
-    const html = exploreView({ viewer: 'account', cells: exploreCells(null, CTX, NOW) }, CTX);
+    const html = exploreView(
+      { viewer: 'account', cells: exploreCells(null, CTX, NOW), topics: null },
+      CTX,
+    );
     const five = ['/explore', '/campaigns', '/chats', '/activity', '/profile'];
     // The rail of a wide window, then the bar of a phone.
     expect(linksOf(html)).toEqual([...five, ...five]);
@@ -143,7 +201,7 @@ describe('exploreView', () => {
   it("gives each control the test id of the app's own and a name, and notes a press from the start", () => {
     const { search, sort, filters, topics } = EXPLORE_CONTROLS;
     for (const viewer of ['visitor', 'account'] as const) {
-      const html = exploreView({ viewer, cells }, CTX);
+      const html = exploreView({ viewer, cells, topics: null }, CTX);
       const controls = [...html.matchAll(/<(?:button|input) [^>]*data-os-control="([^"]+)"/g)];
       // An account's frame has no line over the list yet: its view and its place are the app's to say.
       expect(controls.map((match) => match[1]).sort()).toEqual(
@@ -169,7 +227,7 @@ describe('exploreView', () => {
   it('has the topics in rows of their own under the controls, and tells only a visitor how they work', () => {
     const hint = CTX.t('explore:topics.hint');
     for (const viewer of ['visitor', 'account'] as const) {
-      const html = exploreView({ viewer, cells }, CTX);
+      const html = exploreView({ viewer, cells, topics: null }, CTX);
       const [, issues = ''] =
         /<div class="os-explore__issues">(.*?)<div class="os-explore__panes">/.exec(html) ?? [];
       const order = [CTX.t('explore:topics.label'), 'os-explore__topics', 'All topics'];
@@ -182,10 +240,19 @@ describe('exploreView', () => {
     }
   });
 
+  it('has empty places for topics it does not know yet, and none beside those it draws', () => {
+    const topics = exploreTopics(ISSUES, CTX);
+    const drawn = exploreView({ viewer: 'visitor', cells, topics }, CTX);
+    expect(drawn).toContain(topics);
+    expect(drawn).toContain('role="group" aria-label="Issues"');
+    expect(drawn).not.toContain('<i></i>');
+    expect(exploreView({ viewer: 'account', cells, topics: null }, CTX)).toContain('<i></i>');
+  });
+
   it('every class it writes stands in the stylesheet', () => {
     const html =
-      exploreView({ viewer: 'visitor', cells }, CTX) +
-      exploreView({ viewer: 'account', cells }, CTX);
+      exploreView({ viewer: 'visitor', cells, topics: exploreTopics(ISSUES, CTX) }, CTX) +
+      exploreView({ viewer: 'account', cells, topics: null }, CTX);
     const classes = new Set(
       [...html.matchAll(/ class="([^"]+)"/g)].flatMap((match) => (match[1] ?? '').split(' ')),
     );

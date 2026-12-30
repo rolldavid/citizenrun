@@ -49,8 +49,15 @@ export type { AppleLinkComponent } from './app-links.ts';
 export { appOfferedTo } from './app-offer.ts';
 export type { AppOfferPlaces } from './app-offer.ts';
 export { officePlace } from './office-place.ts';
-export { safeInternalPath, signInPath } from './sign-in-path.ts';
-export { EXPLORE_CONTROLS, FIRST_VIEW } from './first-view.ts';
+export { safeInternalPath, signInPath, signInPlaceOf } from './sign-in-path.ts';
+export type { SignInPlace } from './sign-in-path.ts';
+export {
+  EXPLORE_CONTROLS,
+  EXPLORE_TOPIC_CONTROLS,
+  FIRST_VIEW,
+  LANDING_CONTROLS,
+  SIGN_IN_CONTROLS,
+} from './first-view.ts';
 export { landingSteps } from './landing-steps.ts';
 export type { LandingStepId } from './landing-steps.ts';
 export { LANDING_PATH, movedPath, RETIRED_CREATE_PATH, START_PATH } from './moved-paths.ts';

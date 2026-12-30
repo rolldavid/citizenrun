@@ -1,14 +1,22 @@
-import { EXPLORE_CONTROLS } from '@citizenrun/shared';
+import {
+  EXPLORE_CONTROLS,
+  EXPLORE_TOPIC_CONTROLS,
+  LANDING_CONTROLS,
+  SIGN_IN_CONTROLS,
+} from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EXPLORE_TEST_IDS } from '@/features/explore/components/explore-test-ids';
+import { ALL_TOPICS_ID } from '@/features/explore/components/present-topics';
+import { LANDING_TEST_IDS } from '@/features/landing/components/landing-test-ids';
 import { renderWithProviders } from '@/test/render';
 import { Button } from '@/ui/components/button';
 import { SearchField } from '@/ui/components/search-field';
+import { TextField } from '@/ui/components/text-field';
 import { ZipField } from '@/ui/components/zip-field';
 
 import { removeView } from './hand-focus';
@@ -110,6 +118,28 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The form of sign-in. An email field has no caret to read or to set. */
+function Form(): JSX.Element {
+  const [address, setAddress] = useState('');
+  return (
+    <>
+      <TextField
+        kind="email"
+        label="Email"
+        value={address}
+        onChangeText={setAddress}
+        testID={SIGN_IN_CONTROLS.email}
+      />
+      <Button
+        variant="primary"
+        label="Continue"
+        onPress={() => did.push(`send ${address}`)}
+        testID={SIGN_IN_CONTROLS.go}
+      />
+    </>
+  );
+}
+
 /** Draws the app's page under the view. */
 function open(page: JSX.Element): RenderResult {
   const drawn = renderWithProviders(page);
@@ -131,6 +161,12 @@ describe('what was done before the app was there', () => {
       zipField,
     ]);
     expect([EXPLORE_CONTROLS.grid, EXPLORE_CONTROLS.map]).toEqual([`${mode}-grid`, `${mode}-map`]);
+    const { chips, heart } = EXPLORE_TEST_IDS;
+    expect(EXPLORE_TOPIC_CONTROLS).toEqual({ filter: chips, heart, all: ALL_TOPICS_ID });
+    expect(LANDING_CONTROLS).toEqual({
+      zip: LANDING_TEST_IDS.zip,
+      zipGo: `${LANDING_TEST_IDS.zip}-submit`,
+    });
     expect(EXPLORE_CONTROLS.zipGo).toBe(`${zipField}-submit`);
   });
 
@@ -151,6 +187,26 @@ describe('what was done before the app was there', () => {
     expect(field.value).toBe('mayors');
   });
 
+  it('keeps the caret where the view goes as the page is drawn', async () => {
+    function Drawn(): JSX.Element {
+      useLayoutEffect(() => {
+        removeView(view, LIST);
+      }, []);
+      return (
+        <div id="root">
+          <Page />
+        </div>
+      );
+    }
+    typed(EXPLORE_CONTROLS.search, 'mayor', true);
+    renderWithProviders(<Drawn />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const field = fieldOf(EXPLORE_CONTROLS.search);
+    expect([field.value, field.selectionStart]).toEqual(['mayor', 2]);
+  });
+
   it('does each press on the control of the app, in the order they were made, and once', () => {
     open(<Page />);
     pressed(EXPLORE_CONTROLS.filters, 3);
@@ -168,6 +224,22 @@ describe('what was done before the app was there', () => {
     });
     settle();
     expect(did).toHaveLength(3);
+  });
+
+  it('takes an email address over, which has no caret to put back, and the press after it', () => {
+    open(<Form />);
+    const field = control('input', SIGN_IN_CONTROLS.email) as HTMLInputElement;
+    field.type = 'email';
+    field.value = 'name@example.com';
+    field.focus();
+    pressed(SIGN_IN_CONTROLS.go, 1);
+    act(() => {
+      removeView(view, LIST);
+    });
+    settle();
+    expect(fieldOf(SIGN_IN_CONTROLS.email).value).toBe('name@example.com');
+    expect(document.activeElement).toBe(fieldOf(SIGN_IN_CONTROLS.email));
+    expect(did).toEqual(['send name@example.com']);
   });
 
   it('presses Enter in the search with the text that was typed', () => {

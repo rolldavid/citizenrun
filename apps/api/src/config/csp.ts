@@ -4,6 +4,7 @@ import {
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
+  SIGN_IN_HERO_CSS,
 } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
@@ -23,7 +24,7 @@ export function sha256Source(text: string): string {
 
 /**
  * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
- * public pages', Explore's and the landing's hero stylesheets, the document stylesheet, the
+ * public pages', Explore's, the landing's and sign-in's hero stylesheets, the document stylesheet, the
  * unsubscribe page's script, the script that starts the app after a hero's image and the one that notes
  * what is pressed before the app is there.
  */
@@ -35,6 +36,7 @@ export const pageHashes: {
     sha256Source(PUBLIC_HERO_CSS),
     sha256Source(EXPLORE_HERO_CSS),
     sha256Source(LANDING_HERO_CSS),
+    sha256Source(SIGN_IN_HERO_CSS),
     sha256Source(DOCUMENT_PAGE_CSS),
   ]),
   scripts: Object.freeze([

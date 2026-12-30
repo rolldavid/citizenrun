@@ -15,6 +15,8 @@ const chunkPath = z.string().regex(/^\/_expo\/static\/js\/web\/[\w.+[\]()-]+\.js
 
 const ListSchema = z.object({
   version: z.literal(1),
+  /** How many ways to sign in the build offers beside email. */
+  otherWaysIn: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0),
   pages: z.array(
     z.object({
       paths: z.array(z.string().startsWith('/')).min(1),
@@ -24,18 +26,19 @@ const ListSchema = z.object({
     }),
   ),
 });
-export type JoinedPages = z.infer<typeof ListSchema>['pages'];
+export type JoinedList = Pick<z.infer<typeof ListSchema>, 'pages' | 'otherWaysIn'>;
+type JoinedPages = JoinedList['pages'];
 
 /** The pages with a joined file. None where the export has no list, and the app then loads as ever. */
-export async function joinedPagesOf(
+export async function joinedListOf(
   root: string,
   logger: Pick<Deps['logger'], 'warn'>,
-): Promise<JoinedPages> {
+): Promise<JoinedList> {
   try {
-    return ListSchema.parse(JSON.parse(await readFile(join(root, LIST_FILE), 'utf8'))).pages;
+    return ListSchema.parse(JSON.parse(await readFile(join(root, LIST_FILE), 'utf8')));
   } catch (error) {
     logger.warn('web.joined_scripts_missing', { errorClass: errorClassOf(error) });
-    return [];
+    return { pages: [], otherWaysIn: 0 };
   }
 }
 

@@ -70,7 +70,14 @@ export function carryOut({ typed, presses }: EarlyPresses): void {
     if (!(field instanceof HTMLInputElement)) continue;
     if (focused) field.focus({ preventScroll: true });
     if (text !== '') type(field, text);
-    if (focused) field.setSelectionRange(start, end);
+    // An email field has no caret to read or to set.
+    if (!focused || start === null) continue;
+    const setCaret = (): void => {
+      if (field.value === text) field.setSelectionRange(start, end);
+    };
+    setCaret();
+    // While React is drawing it takes the text back and writes it again as it ends, caret last.
+    queueMicrotask(setCaret);
   }
   // Each in a turn of its own, so it finds what the one before it changed.
   const [next, ...rest] = presses;

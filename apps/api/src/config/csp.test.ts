@@ -4,6 +4,7 @@ import {
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
+  SIGN_IN_HERO_CSS,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
@@ -70,6 +71,7 @@ describe('content security policy', () => {
         HERO_STYLE_HASH,
         EXPLORE_STYLE_HASH,
         sha256Source(LANDING_HERO_CSS),
+        sha256Source(SIGN_IN_HERO_CSS),
         DOCUMENT_STYLE_HASH,
       ],
       scripts: [UNSUBSCRIBE_SCRIPT_HASH, HERO_FIRST_HASH, EARLY_PRESS_HASH],
@@ -91,6 +93,7 @@ describe('content security policy', () => {
       sha256Source(PUBLIC_HERO_CSS),
       sha256Source(EXPLORE_HERO_CSS),
       sha256Source(LANDING_HERO_CSS),
+      sha256Source(SIGN_IN_HERO_CSS),
       sha256Source(DOCUMENT_PAGE_CSS),
     ]);
     const styleSrc = directive(buildShellCsp(FIXTURE_INPUTS), 'style-src') ?? '';
