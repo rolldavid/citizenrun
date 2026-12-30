@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Tx } from '../client.ts';
 import {
+  chatQueues,
   follows,
   people,
   roomJoinIntents,
@@ -15,6 +16,7 @@ import {
 import {
   captureOsEvents,
   getTestDb,
+  insertChatQueue,
   insertOffice,
   insertPerson,
   insertPersonMerge,
@@ -22,10 +24,19 @@ import {
   insertSuppression,
   insertUser,
 } from '../testing/index.ts';
+import { insertInvitation } from '../room-body.ts';
 import { enterDiscussion } from './enter.ts';
 import type { EnterInput, EnterResult } from './enter.ts';
 import { expireJoinIntents, noteJoinIntent, sweepJoinIntents } from './intents.ts';
-import { handOnOneGroup } from './groups.ts';
+import {
+  acceptInvitation,
+  handOnOneGroup,
+  leaveGroup,
+  removeGroupMember,
+  setGroupRole,
+  transferGroup,
+} from './groups.ts';
+import { applySanction } from './sanctions.ts';
 import { isInAnyRoom, leaveDiscussion, reconcileSeats, releaseMemberships } from './leave.ts';
 import type { LeaveOutcome } from './leave.ts';
 import type { DiscussionSubjectRef } from './subjects.ts';
@@ -1034,4 +1045,145 @@ describe('what others learn', () => {
       officeTypeId: null,
     });
   });
+});
+
+describe('the private chat of a group', () => {
+  type Group = { id: string; people: Record<'owner' | 'admin' | 'member' | 'guest', string> };
+  async function group(): Promise<Group> {
+    const people = {
+      ...{ owner: await user(), admin: await user(), member: await user(), guest: await user() },
+    };
+    const { id } = await insertRoom(db(), {
+      kind: 'group',
+      members: [people.owner, people.admin, people.member],
+    });
+    await db()
+      .update(roomMembers)
+      .set({ role: 'admin' })
+      .where(and(eq(roomMembers.roomId, id), eq(roomMembers.userId, people.admin)));
+    await insertChatQueue(db(), { of: { roomId: id }, devices: [], texts: 0, now: NOW });
+    return { id, people };
+  }
+  const listsOf = async (roomId: string): Promise<number | undefined> =>
+    (await db().select().from(chatQueues).where(eq(chatQueues.roomId, roomId)))[0]?.lists;
+  const refOf = async (roomId: string, userId: string): Promise<string> => {
+    const [row] = await db()
+      .select()
+      .from(roomMembers)
+      .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.userId, userId)));
+    return row?.ref ?? '';
+  };
+
+  const ways: [string, (tx: Tx, of: Group) => Promise<unknown>][] = [
+    [
+      'accepts',
+      async (tx, { id, people }) => {
+        const invitationId = newId();
+        await insertInvitation(tx, {
+          ...{ id: invitationId, roomId: id, inviterId: people.owner, inviteeId: people.guest },
+          ...{ status: 'pending', silent: false, now: NOW, expiresAt: later(DAY_MS) },
+        });
+        return acceptInvitation(tx, {
+          ...{ invitationId, userId: people.guest, joinsOpen: true, now: NOW },
+        });
+      },
+    ],
+    [
+      'leaves',
+      (tx, { id, people }) =>
+        leaveGroup(tx, { roomId: id, userId: people.member, epoch: 1, now: NOW }),
+    ],
+    [
+      'is taken out',
+      async (tx, { id, people }) =>
+        removeGroupMember(tx, {
+          ...{ roomId: id, actorId: people.admin, ref: await refOf(id, people.member), now: NOW },
+        }),
+    ],
+    [
+      'becomes an admin',
+      async (tx, { id, people }) =>
+        setGroupRole(tx, {
+          ...{ roomId: id, actorId: people.owner, ref: await refOf(id, people.member) },
+          ...{ role: 'admin', now: NOW },
+        }),
+    ],
+    [
+      'gets the group',
+      async (tx, { id, people }) =>
+        transferGroup(tx, {
+          ...{ roomId: id, actorId: people.owner, toRef: await refOf(id, people.admin), now: NOW },
+        }),
+    ],
+    ['closes the account that owns it', (tx, { people }) => handOnOneGroup(tx, people.owner, NOW)],
+    ['closes the account', (tx, { people }) => releaseMemberships(tx, people.member, 10)],
+    [
+      'is banned',
+      (tx, { id, people }) =>
+        applySanction(tx, {
+          ...{ roomId: id, userId: people.member, sanction: { kind: 'ban' }, reason: 'spam' },
+          ...{ adminId: null, now: NOW },
+        }),
+    ],
+  ];
+  it.each(ways)('hears of it when somebody %s, and only when that is stored', async (_way, act) => {
+    const of = await group();
+    const other = await group();
+    await expect(
+      db().transaction(async (tx) => {
+        await act(tx, of);
+        throw new Error('fixture failure');
+      }),
+    ).rejects.toThrow('fixture failure');
+    expect(await listsOf(of.id)).toBe(1);
+    await db().transaction((tx) => act(tx, of));
+    expect(await listsOf(of.id)).toBe(2);
+    expect(await listsOf(other.id)).toBe(1);
+  });
+
+  it('hears nothing of a role that stays as it is', async () => {
+    const { id, people } = await group();
+    const ref = await refOf(id, people.admin);
+    await db().transaction((tx) =>
+      setGroupRole(tx, { roomId: id, actorId: people.owner, ref, role: 'admin', now: NOW }),
+    );
+    expect(await listsOf(id)).toBe(1);
+  });
+
+  it('goes on under whoever has been an admin longest, also while suspended, else a member', async () => {
+    const { id, people } = await group();
+    const since = (userId: string, role: 'admin' | 'member', minutes: number) =>
+      db()
+        .update(roomMembers)
+        .set({ role, roleSince: later(minutes * MINUTE_MS), joinedAt: later(-minutes * MINUTE_MS) })
+        .where(and(eq(roomMembers.roomId, id), eq(roomMembers.userId, userId)));
+    await since(people.admin, 'admin', 1);
+    await since(people.member, 'admin', 2);
+    await db()
+      .update(users)
+      .set({ status: 'suspended', suspendedAt: NOW })
+      .where(eq(users.id, people.admin));
+    const ownerAfter = async (ownerId: string): Promise<string | undefined> => {
+      await db().transaction((tx) => handOnOneGroup(tx, ownerId, NOW));
+      const [owner] = await db()
+        .select()
+        .from(roomMembers)
+        .where(and(eq(roomMembers.roomId, id), eq(roomMembers.role, 'owner')));
+      return owner?.userId;
+    };
+    expect(await ownerAfter(people.owner)).toBe(people.admin);
+    // Of two members the one whose role is older, whoever came first.
+    await insertGroupMember(id, people.guest);
+    await since(people.member, 'member', 5);
+    await since(people.guest, 'member', 4);
+    expect(await ownerAfter(people.admin)).toBe(people.guest);
+  });
+  const insertGroupMember = (roomId: string, userId: string) =>
+    db().transaction(async (tx) => {
+      await tx.insert(roomMembers).values({ roomId, userId, entry: 'invite' });
+      await tx
+        .update(roomSeats)
+        .set({ activeCount: sql`${roomSeats.activeCount} + 1` })
+        .where(eq(roomSeats.roomId, roomId));
+    });
 });

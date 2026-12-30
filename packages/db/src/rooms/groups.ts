@@ -7,6 +7,7 @@ import {
   INVITATION_REST_DAYS,
   newId,
 } from '@citizenrun/shared';
+import { noteRoomMoved } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -168,6 +169,7 @@ export async function endMembership(
         from ended where s.room_id = ended.room_id`,
   );
   await endInvitationsBy(tx, { roomId: input.roomId, inviterId: input.userId, now: input.now });
+  await noteRoomMoved(tx, input.roomId);
   await emitEvent(tx, { u: input.userId, t: 'room_out', r: input.roomId });
 }
 
@@ -275,10 +277,13 @@ export async function setGroupRole(
     return false;
   }
   // index: room_members_ref_key
-  await tx.execute<never>(
+  const changed = await tx.execute<never>(
     sql`update room_members set role = ${role}, role_since = ${at(now)}
         where ref = ${ref}::uuid and role <> ${role}`,
   );
+  if (changed.rowCount === 1) {
+    await noteRoomMoved(tx, roomId);
+  }
   if (role === 'member') {
     await endInvitationsBy(tx, { roomId, inviterId: target.userId, now });
   }
@@ -322,13 +327,14 @@ export async function transferGroup(
     return false;
   }
   await handOver(tx, { roomId, fromId: actorId, toId: target.userId, now });
+  await noteRoomMoved(tx, roomId);
   return true;
 }
 
 /**
- * Takes a going owner out of their groups, one group to a call: the admin of longest standing takes
- * over, or else the member who came first; a group with nobody left is closed. Returns false when
- * there is no more to do.
+ * Takes a going owner out of their groups, one group to a call: whoever has been an admin longest takes
+ * over, or else whoever has been a member longest, also while suspended (D-1213); a group with nobody left
+ * is closed. Returns false when there is no more to do.
  */
 export async function handOnOneGroup(tx: Tx, ownerId: string, now: Date): Promise<boolean> {
   // index: room_members_user, rooms_pkey
@@ -361,11 +367,10 @@ export async function passOnGroup(
   // index: room_members_room
   const [next] = await tx.execute<{ userId: string }>(
     sql`select m.user_id as "userId" from room_members m
-        join users u on u.id = m.user_id and u.status = 'active'
+        join users u on u.id = m.user_id and u.status in ('active', 'suspended')
         where m.room_id = ${roomId}::uuid and m.status = 'active'
           and m.user_id <> ${ownerId}::uuid
-        order by m.role = 'admin' desc, case when m.role = 'admin' then m.role_since end,
-                 m.joined_at, m.user_id
+        order by m.role = 'admin' desc, m.role_since, m.user_id
         limit 1`,
     'objects',
   );
@@ -693,6 +698,7 @@ export async function acceptInvitation(
   await tx.execute<never>(
     sql`update room_invitations set status = 'accepted', decided_at = ${at(now)} where id = ${id}`,
   );
+  await noteRoomMoved(tx, roomId);
   await emitEvent(tx, { u: userId, t: 'unread' });
   await settleInvitation(tx, { userId, invitationId });
   return { outcome: 'joined', roomId };
