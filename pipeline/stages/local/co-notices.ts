@@ -344,6 +344,38 @@ export function coloradoTargets(input: Input) {
   return targets;
 }
 
+export type UnmatchedCoNoticeLead = {
+  readonly noticeId: string;
+  readonly districtName: string;
+  readonly normalizedName: string;
+  readonly url: string;
+  readonly publishAuthority: false;
+};
+
+/**
+ * Two-pass SDA transparency-notice intake: retains every directory link that does not yet match
+ * a modeled target in `coloradoTargets` as a structured intake lead with `publishAuthority: false`
+ * so newly formed, renamed, or unmodeled special districts remain visible for entity matching.
+ */
+export function collectUnmatchedCoNoticeLeads(
+  links: readonly NoticeLink[],
+  targets: ReadonlyMap<string, Target>,
+): readonly UnmatchedCoNoticeLead[] {
+  const leads: UnmatchedCoNoticeLead[] = [];
+  for (const link of links) {
+    const normalizedName = noticeName(link.name);
+    if (targets.has(normalizedName)) continue;
+    leads.push({
+      noticeId: link.id,
+      districtName: link.name,
+      normalizedName,
+      url: noticeUrl(link.id),
+      publishAuthority: false,
+    });
+  }
+  return leads;
+}
+
 const state = 'CO',
   source = 'co_notices';
 const entry = z.strictObject({

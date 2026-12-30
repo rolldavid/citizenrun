@@ -3201,6 +3201,22 @@
       "state": "US",
       "status": "law",
       "notes": "Second Wednesday of January 2027: Illinois (Ill. Const. art. IV, sec. 5(a)), Michigan (Mich. Const. art. IV, sec. 13) and other 2027 regular legislative sessions convene."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/sources/state-local-rosters/in-town-councils.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Indiana 2027 municipal primary candidate filing window opening date (IC 3-8-2-4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Dormant owner-gated NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
     }
   ]
 }

@@ -180,6 +180,22 @@ function inCity(
       if (inParent.length === 1) return inParent[0] ?? null;
     }
   }
+  // County-scoped unique municipal prefix fallback for abbreviated ENR town names
+  // (e.g. "Fairview" in Vermillion County -> "Fairview Park", "State Line" in Warren County ->
+  // "State Line City"). Requires an exact county parent match and strictly one matching place.
+  if (found.length === 0 && named !== '' && row.jurisdiction_text !== null) {
+    const county = inCounty('', row, parse);
+    if (county !== null) {
+      const prefixMatches = parse.jurisdictions.filter((unit) => {
+        if (unit.kind !== 'city' || unit.parentKey !== county.key) return false;
+        const unitNorm = normaliseOfficeText(unit.name)
+          .replace(/ (?:city|town)(?: \(balance\))?$/u, '')
+          .trim();
+        return unitNorm.startsWith(`${norm} `);
+      });
+      if (prefixMatches.length === 1) return prefixMatches[0] ?? null;
+    }
+  }
   return null;
 }
 
@@ -520,11 +536,16 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'city-town-council',
     test: rx(
-      String.raw`(?:(?<place1>[a-z .'-]+?) (?:city|town|common) council(?: members?)?(?: (?<atlarge>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n>\d{1,2})|(?<ord>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?|(?:city|town|common) council(?: members?)?(?: (?<atlarge2>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n2>\d{1,2})|(?<ord2>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))? (?:of(?: the)? )?(?:(?:city|town) of )?(?<place2>[a-z .'-]+?)(?: (?<atlarge3>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n3>\d{1,2})|(?<ord3>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?|council(?: members?)?(?: (?<atlarge4>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n4>\d{1,2})|(?<ord4>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))? (?:of(?: the)? )?(?:city|town) of (?<place3>[a-z .'-]+?)(?: (?<atlarge5>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n5>\d{1,2})|(?<ord5>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?)`,
+      String.raw`(?:(?<place1>[a-z .'-]+?) (?:(?:city|town|common) council|town board)(?: members?)?(?: (?<atlarge>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n>\d{1,2})|(?<ord>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?|(?:(?:city|town|common) council|town board)(?: members?)?(?: (?<atlarge2>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n2>\d{1,2})|(?<ord2>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))? (?:of(?: the)? )?(?:(?:city|town) of )?(?<place2>[a-z .'-]+?)(?: (?<atlarge3>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n3>\d{1,2})|(?<ord3>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?|council(?: members?)?(?: (?<atlarge4>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n4>\d{1,2})|(?<ord4>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))? (?:of(?: the)? )?(?:city|town) of (?<place3>[a-z .'-]+?)(?: (?<atlarge5>at[- ]large)| (?:(?:council )?(?:district|dist|ward|seat) (?<n5>\d{1,2})|(?<ord5>\d{1,2})(?:st|nd|rd|th) (?:district|dist|ward)))?)`,
     ),
     resolve: (m, row, parse) => {
       const rawPlace = m.groups?.['place1'] || m.groups?.['place2'] || m.groups?.['place3'] || '';
       if (/\bcounty\b/iu.test(rawPlace)) return null;
+      // Quarantine township-board category collisions (e.g. Borden town council title paired with
+      // Wood Township / Township Board jurisdiction).
+      if (row.jurisdiction_text !== null && /\btownship\b/iu.test(row.jurisdiction_text)) {
+        return null;
+      }
       const city = inCity(rawPlace, row, parse);
       if (city === null) return null;
       const seats = parse.offices.filter(
