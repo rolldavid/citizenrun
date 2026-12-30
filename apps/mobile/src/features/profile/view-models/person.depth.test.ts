@@ -40,14 +40,23 @@ describe('personDepthOf', () => {
 
   it("the next election is the current seat's office's, once it has loaded", () => {
     const person = personOf(personTermEnds);
-    expect(personDepthOf(person).nextElection).toEqual({ value: null, proof: null });
-    const next = { id: 'fixture-election', electionDate: '2027-04-06', kind: 'general' } as const;
+    expect(personDepthOf(person).nextElection).toEqual({
+      value: null,
+      proof: null,
+      kind: null,
+      isTheirs: null,
+    });
+    const next = { electionDate: '2027-04-06', kind: 'general', isTheirs: null } as const;
     const depth = personDepthOf(person, {
       partisan: true,
-      nextElection: { ...next, party: null },
-      nextElectionDetail: null,
+      nextVote: { ...next, electionDateMeta: null },
     });
-    expect(depth.nextElection).toEqual({ value: '2027-04-06', proof: null });
+    expect(depth.nextElection).toEqual({
+      value: '2027-04-06',
+      proof: null,
+      kind: 'general',
+      isTheirs: null,
+    });
     expect(depth.party.partisan).toBe(true);
   });
 

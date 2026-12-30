@@ -15,14 +15,40 @@
 //   Spanish accents and dual/compound surnames, and stripping ALL personal contact data.
 import { looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
+  fetchBody,
   holderName,
+  readFailure,
   rowCarriesContact,
   words,
+  type DirectoryRead,
   type DirectoryRow,
+  type DirectorySource,
 } from './types.ts';
+
+export const PR_MUNICIPAL_LEGISLATURES: DirectorySource = {
+  key: 'pr-municipal-legislatures',
+  state: 'PR',
+  name: 'Puerto Rico Municipal Legislatures Official Rosters',
+  publisher: 'Puerto Rico Municipal Governments (Caguas & Guaynabo)',
+  url: 'https://caguas.gov.pr/legislatura-municipal-de-caguas/',
+  hosts: ['caguas.gov.pr', 'www.guaynabocity.gov.pr'],
+  form: 'html',
+  cadence: 'monthly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role', 'selection'],
+  notes:
+    'Reads Puerto Rico municipal legislature rosters (Caguas and Guaynabo), preserving Spanish accents and compound surnames while stripping all personal contact data and stopping before staff sections.',
+};
 
 export const PR_MUNICIPALITY_COUNT = 78 as const;
 
@@ -383,4 +409,55 @@ export function detectPrSuccessionKeywords(text: string): readonly string[] {
     if (kw !== undefined) found.add(kw);
   }
   return [...found].sort();
+}
+
+/** Fetches and parses the verified Puerto Rico municipal legislature HTML rosters (Caguas & Guaynabo). */
+export async function readPrMunicipalLegislatures(ctx: RunContext): Promise<DirectoryRead> {
+  const targets: readonly { readonly municipality: string; readonly url: string }[] = [
+    { municipality: 'Caguas', url: PR_MUNICIPAL_ROSTER_URLS.caguas },
+    { municipality: 'Guaynabo', url: PR_MUNICIPAL_ROSTER_URLS.guaynabo },
+  ];
+  const rows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+  let lastFailure: Exclude<Awaited<ReturnType<typeof fetchBody>>, { kind: 'ok' }> | null = null;
+
+  for (const target of targets) {
+    const fetched = await fetchBody(ctx, target.url, {
+      class: 'adapter',
+      maxBytes: 8_000_000,
+      state: 'PR',
+    });
+    if (fetched.kind !== 'ok') {
+      lastFailure = fetched;
+      if (fetched.kind === 'refused') refused.push(target.url);
+      else failed.push(target.url);
+      continue;
+    }
+    documents += 1;
+    const html = new TextDecoder('utf-8').decode(fetched.bytes);
+    const parsed = parsePrMunicipalLegislatureRosterHtml(html, {
+      municipality: target.municipality,
+      sourceUrl: fetched.finalUrl,
+      readOn: ctx.today,
+    });
+    rows.push(...parsed.rows);
+    droppedContact += parsed.droppedContactCount;
+  }
+
+  if (documents === 0 && lastFailure !== null) {
+    return readFailure(PR_MUNICIPAL_LEGISLATURES.key, lastFailure);
+  }
+  const cleaned = cleanRows(rows);
+  return {
+    kind: 'ok',
+    directory: PR_MUNICIPAL_LEGISLATURES.key,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, droppedContact + cleaned.droppedContact, 0),
+    refused,
+    failed,
+    unreadLines: [],
+  };
 }

@@ -15,7 +15,7 @@ import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 
-import { queueNudgeEvent } from '../data/events';
+import { queueNudgeEvent, sendNudgeClick } from '../data/events';
 import { openGetApp, requestNudge } from '../data/registry';
 import { resetNudgeVisitForTests } from '../data/visit-state';
 
@@ -402,6 +402,50 @@ describe('TEST-nudges', () => {
     queueNudgeEvent('nudge_dismissed', 'messages_inbox');
     advance(2_000);
     expect(fetchSpy.mock.calls.length).toBe(before);
+  });
+
+  it('what is shown before the session is known counts once it is, and never for a visitor', () => {
+    closeBarNow();
+    setViewerPresence('unknown');
+    setRoute('/chats');
+    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    expect(shown('messages_inbox')).toBe(true);
+    advance(5_000);
+    expect(eventCalls()).toEqual([]);
+
+    act(() => {
+      setViewerPresence('signedIn');
+    });
+    act(() => {
+      nudges.get('messages_inbox')?.onDismiss();
+    });
+    advance(2_000);
+    expect(allEvents()).toEqual([
+      { name: 'nudge_shown', nudge: 'messages_inbox' },
+      { name: 'nudge_dismissed', nudge: 'messages_inbox' },
+    ]);
+
+    // A click waits with the rest, in its place.
+    sent.length = 0;
+    setViewerPresence('unknown');
+    queueNudgeEvent('nudge_shown', 'after_run');
+    sendNudgeClick('after_run');
+    expect(eventCalls()).toEqual([]);
+    setViewerPresence('signedIn');
+    advance(2_000);
+    expect(allEvents()).toEqual([
+      { name: 'nudge_shown', nudge: 'after_run' },
+      { name: 'nudge_clicked', nudge: 'after_run' },
+    ]);
+
+    // Whoever turns out to be a visitor leaves nothing, also after a sign-in later on.
+    sent.length = 0;
+    setViewerPresence('unknown');
+    queueNudgeEvent('nudge_shown', 'after_run');
+    setViewerPresence('signedOut');
+    setViewerPresence('signedIn');
+    advance(5_000);
+    expect(eventCalls()).toEqual([]);
   });
 
   it('nothing offers the app on the web while no store has it', () => {

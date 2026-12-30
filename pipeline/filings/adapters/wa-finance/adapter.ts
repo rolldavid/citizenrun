@@ -28,6 +28,8 @@ import type {
 } from '../../types.ts';
 import { waParty } from '../wa-sos/status-map.ts';
 import { resolveOffice } from './contest-map.ts';
+import { replayWaFinanceRegistrationEvents } from './registration-events.ts';
+import type { WaFinanceEventLedgerState, WaFinanceReplayResult } from './registration-events.ts';
 import { WA_FINANCE_STATUS_MAP } from './status-map.ts';
 
 export const WA_FINANCE_SOURCE_ID = 'wa-finance';
@@ -143,7 +145,11 @@ export type RegistrationCounts = {
   readonly pastElection: number;
 };
 
-export type RegistrationParseResult = ParseResult & { readonly counts: RegistrationCounts };
+export type RegistrationParseResult = ParseResult & {
+  readonly counts: RegistrationCounts;
+  /** Independent registration, declaration, withdrawal, and discontinuation event ledger projection. */
+  readonly registrationEvents?: WaFinanceReplayResult | undefined;
+};
 
 function cell(record: readonly string[], index: number): string {
   return (record[index] ?? '').trim();
@@ -612,6 +618,18 @@ export function parseWaFinance(raw: Uint8Array, parse: ParseContext): Registrati
       errors++;
     }
   }
+  const campaignCsv = parseWaFinanceCampaignCsv(raw);
+  const registrationEvents = replayWaFinanceRegistrationEvents({
+    records: campaignCsv.records,
+    editionId: `wa-finance-${parse.today}`,
+    observedAt: `${parse.today}T00:00:00.000Z`,
+    parse,
+    csvCounts: {
+      notCandidate: campaignCsv.notCandidate,
+      personalDataRejected: campaignCsv.personalDataRejected,
+      errors: campaignCsv.errors,
+    },
+  });
   return {
     rows: [...filings.values()],
     errors,
@@ -619,7 +637,45 @@ export function parseWaFinance(raw: Uint8Array, parse: ParseContext): Registrati
     statusLabels: [...statusLabels].sort(byteOrder),
     counts,
     withheld: Object.values(counts).reduce((sum, n) => sum + n, 0),
+    registrationEvents,
   };
+}
+
+/**
+ * Parses a WA PDC CSV snapshot and replays its independent registration/declaration/exit events
+ * against an optional prior ledger state.
+ */
+export function parseWaFinanceWithRegistrationEvents(
+  raw: Uint8Array,
+  parse: ParseContext,
+  opts?: {
+    readonly priorState?: WaFinanceEventLedgerState | undefined;
+    readonly editionId?: string | undefined;
+    readonly observedAt?: string | undefined;
+  },
+): RegistrationParseResult & { readonly registrationEvents: WaFinanceReplayResult } {
+  const base = parseWaFinance(raw, parse);
+  if (
+    opts?.priorState === undefined &&
+    opts?.editionId === undefined &&
+    opts?.observedAt === undefined
+  ) {
+    return base as RegistrationParseResult & { readonly registrationEvents: WaFinanceReplayResult };
+  }
+  const campaignCsv = parseWaFinanceCampaignCsv(raw);
+  const registrationEvents = replayWaFinanceRegistrationEvents({
+    records: campaignCsv.records,
+    priorState: opts.priorState,
+    editionId: opts.editionId ?? `wa-finance-${parse.today}`,
+    observedAt: opts.observedAt ?? `${parse.today}T00:00:00.000Z`,
+    parse,
+    csvCounts: {
+      notCandidate: campaignCsv.notCandidate,
+      personalDataRejected: campaignCsv.personalDataRejected,
+      errors: campaignCsv.errors,
+    },
+  });
+  return { ...base, registrationEvents };
 }
 
 /** The FilingFetchError of a refused or failed request. */

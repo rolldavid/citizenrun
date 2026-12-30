@@ -6,11 +6,10 @@ import {
   sentOrNull,
 } from '@citizenrun/shared';
 import type { FilingStanding, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { deadlineDate } from '@citizenrun/shared/pages/filing-words';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { ClosingInput } from '@/ui/components/deadline-line';
-
-import { deadlineDate } from './present-deadline-block';
 
 /** A flag stands before the closing date from this many days left down. */
 const FLAG_FROM_DAYS = 7;

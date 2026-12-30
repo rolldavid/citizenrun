@@ -74,7 +74,7 @@ function reread(
 
 /** A seat's office that says only how its ballot reads. */
 function ballot(partisan: boolean): SeatOfficeFacts {
-  return { partisan, nextElection: null, nextElectionDetail: null };
+  return { partisan, nextVote: null };
 }
 
 /** The same person with these seats and no others. */
@@ -324,6 +324,20 @@ describe('presentPersonHeader', () => {
     expect(dateOf(withNext('2027-04-06', { proof }), IN_TERM.now)).toBeNull();
     // One that is over is not next.
     expect(dateOf(withNext('2026-11-03'), IN_TERM.now)).toBeNull();
+
+    // Where nothing says whose seat is in the vote it is one for the office; a day worked out is expected.
+    expect(dateOf(withNext('2027-04-06', { isTheirs: null }), IN_TERM.now)).toEqual([
+      'Next vote for this office',
+      'Tue, Apr 6, 2027',
+      null,
+    ]);
+    const derived = { ...proof, conflict: null, derivedFrom: { kind: 'result' } } as typeof proof;
+    expect(dateOf(withNext('2027-04-06', { proof: derived }), IN_TERM.now)?.[1]).toBe(
+      'Expected Tue, Apr 6, 2027',
+    );
+    expect(dateOf(withNext('2028-11-07', { kind: 'retention' }), IN_TERM.now)?.[0]).toBe(
+      'Retention vote',
+    );
 
     // How the last one went: chosen again where they sat there before it, chosen where that is not known.
     const seat = data.seats.find((each) => each.seat.current);

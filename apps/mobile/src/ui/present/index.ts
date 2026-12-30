@@ -1,18 +1,12 @@
 export { officialRuleUrl } from './official-rule';
 export { eligibilityRequirement } from './eligibility';
 export type { EligibilityCheck } from './eligibility';
-export { formatList } from './list';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 export type { ProofCtx } from './proof-day';
 export { presentSources, sourceDomain } from './present-sources';
 export type { SourceEntry } from './present-sources';
-export {
-  deadlineDate,
-  deadlineInputOfElection,
-  deadlineInputOfTrack,
-  presentDeadlineBlock,
-} from './present-deadline-block';
+export { deadlineInputOfTrack, presentDeadlineBlock } from './present-deadline-block';
 export type { DeadlineInput } from './present-deadline-block';
 export { personOfficeLine } from './person-office-line';
 export { presentPersonRow } from './present-person-row';

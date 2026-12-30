@@ -1,9 +1,10 @@
 import { illustrationFor } from '@citizenrun/cards';
 import { LIMITS, daysUntil } from '@citizenrun/shared';
 import type { DeclarationView, TFunction } from '@citizenrun/shared';
+import { deadlineDate } from '@citizenrun/shared/pages/filing-words';
 
 import type { RunLimitProps, RunLimitRow } from '@/ui/components/run-limit';
-import { closingAhead, deadlineDate, officeRowPlace } from '@/ui/present';
+import { closingAhead, officeRowPlace } from '@/ui/present';
 
 import { keepNumber } from './keep-number';
 import type { PresentCtx } from './present-run-plan';

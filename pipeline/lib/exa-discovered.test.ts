@@ -125,7 +125,8 @@ describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene,
       if (row.platform === 'civicclerk') {
         expect(row.crawlable).toBe(false);
         expect(row.host.endsWith('.portal.civicclerk.com')).toBe(true);
-        expect(isForbiddenHost(row.host, hostRules)).toBe(true);
+        expect(isForbiddenHost(row.host, hostRules)).toBe(false);
+        expect(forbiddenPlatformOfUrl(row.url)).toBeNull();
       } else {
         expect(row.crawlable).toBe(true);
         expect(isForbiddenHost(row.host, hostRules)).toBe(false);

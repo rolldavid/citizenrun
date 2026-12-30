@@ -470,12 +470,21 @@ describe('Arizona statute pass, municipal', () => {
     }
   });
 
-  it('no municipal entry carries a term start no statute fixes', () => {
-    // Title 9 fixes no day a city or town term begins; 16-204(C) did so only for elections before
-    // 2014, and a charter sets its own.
-    expect(municipalEntries().map((o) => [o.key, o.term_start])).toEqual(
-      municipalEntries().map((o) => [o.key, null]),
-    );
+  it('general-law councils start within twenty days after election while charter entries stay null', () => {
+    const generalLawKeys = new Set(['city-council', 'town-council-five', 'town-council-seven']);
+    const assemblyWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 20 },
+    };
+    for (const office of municipalEntries()) {
+      if (generalLawKeys.has(office.key)) {
+        expect(office.term_start?.value, office.key).toEqual(assemblyWindow);
+        expect(office.term_start?.citation, office.key).toBe('A.R.S. § 9-232(C)');
+      } else {
+        expect(office.term_start, office.key).toBeNull();
+      }
+    }
   });
 
   it('names Glendale council districts by their six official desert-plant district names', () => {

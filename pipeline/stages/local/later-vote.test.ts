@@ -157,7 +157,7 @@ function run(input: {
       holders: after.officeholders,
       people: new Map(people.map((row) => [row.source_key, row])),
       turnoverEvidence: new Map(
-        after.listDays.map((row) => [row.holder_key, { printedDate: row.listed_on }] as const),
+        after.listDays.map((row) => [row.holder_key, { textChangedOn: row.listed_on }] as const),
       ),
     },
     after.rows.map((row) => LaterVoteRowSchema.parse(row)),
@@ -198,11 +198,15 @@ describe('a list older than the last certified vote', () => {
     expect(run({ ...oneSeat, lists, today: FIRST_DAY }).shown(MAYOR)).toEqual(['Win Wood']);
   });
 
-  it('of January is later than the vote and wins, also when it names the old member', () => {
-    for (const name of ['New Nut', 'Old Oak']) {
-      const lists = { [MAYOR]: { names: [name], day: '2027-01-12' } };
-      expect(run({ ...oneSeat, lists, today: '2027-01-20' }).shown(MAYOR)).toEqual([name]);
-    }
+  it('of January is later than the vote for a new appointee, but a printed date alone never lets a losing incumbent beat the certified winner', () => {
+    const newAppointee = { [MAYOR]: { names: ['New Nut'], day: '2027-01-12' } };
+    expect(run({ ...oneSeat, lists: newAppointee, today: '2027-01-20' }).shown(MAYOR)).toEqual([
+      'New Nut',
+    ]);
+    const staleLoser = { [MAYOR]: { names: ['Old Oak'], day: '2027-01-12' } };
+    expect(run({ ...oneSeat, lists: staleLoser, today: '2027-01-20' }).shown(MAYOR)).toEqual([
+      'Win Wood',
+    ]);
   });
 
   it('without a day of its own counts from its last new name, and a first reading proves little', () => {

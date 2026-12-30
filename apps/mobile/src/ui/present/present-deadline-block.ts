@@ -2,32 +2,26 @@ import {
   assertNever,
   deadlineFlag,
   deadlineLabel,
-  electionWindow,
   filingStanding,
-  formatDate,
   formatLocalTime,
-  localDateTimeIn,
   sentOrNull,
   standingWindow,
   sureWindow,
   trackDispute,
 } from '@citizenrun/shared';
 import type {
-  ElectionView,
   FilingStanding,
   FilingStandingInput,
   FilingTrack,
   FilingWindowInput,
-  OfficeDetail,
   TFunction,
   WindowConflicts,
   WindowDispute,
 } from '@citizenrun/shared';
+import { COUNTED_DAYS, deadlineDate } from '@citizenrun/shared/pages/filing-words';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
-
-import { COUNTED_DAYS } from './counted-days';
 
 export type DeadlineInput = {
   /** The window's dates, its closing time, the zone they are read in and what is known of its opening. */
@@ -43,23 +37,6 @@ type DeadlineData = Omit<DeadlineInput, 'itemKey' | 'testID'>;
 /** The days left at which an open window is flagged (C-DeadlineBlock). */
 const FLAG_FROM_DAYS = 7;
 
-/** An election's headline filing window. */
-export function deadlineInputOfElection(
-  election: ElectionView,
-  office: Pick<OfficeDetail, 'jurisdiction'>,
-): DeadlineData {
-  return {
-    window: {
-      status: election.filingStatus,
-      opensOn: election.filingOpens,
-      closesOn: election.filingDeadline?.date ?? null,
-      closesTime: election.filingDeadline?.time ?? null,
-      zone: election.filingDeadline?.timezone ?? office.jurisdiction.timezone,
-    },
-    dispute: electionWindow(election).dispute,
-  };
-}
-
 /** One filing track's window, with what the election's sources differ on for this very track. */
 export function deadlineInputOfTrack(track: FilingTrack, conflict: WindowConflicts): DeadlineData {
   return {
@@ -73,12 +50,6 @@ export function deadlineInputOfTrack(track: FilingTrack, conflict: WindowConflic
     },
     dispute: trackDispute(track, conflict),
   };
-}
-
-/** "Fri, Nov 27" in the current local year, "Nov 27, 2027" otherwise. */
-export function deadlineDate(date: string, zone: string | null, ctx: CardContext): string {
-  const thisYear = localDateTimeIn(zone, ctx.now).date.slice(0, 4);
-  return formatDate(date, ctx.locale, date.slice(0, 4) === thisYear ? 'weekdayShort' : 'medium');
 }
 
 /** The closing date, with its hour only where a source states one; the hour is never converted (D-081). */

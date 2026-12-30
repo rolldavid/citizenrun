@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { office } from '../../bundle/testing/rows.ts';
@@ -21,11 +24,13 @@ import {
   TX_KNOWN_GENERAL_ELECTION_IDS,
   TX_SOS_QUALIFIED_URL,
   buildTxQualifiedCountyPostBody,
+  isExcludedTxCountyContest,
   parseTxQualifiedCandidatesCsv,
   parseTxQualifiedCandidatesHtml,
   parseTxQualifiedCandidatesJson,
   parseTxQualifiedElectionIds,
   parseTxSosUnopposed,
+  sanitizeTxQualifiedCandidatesToJsonBytes,
 } from './tx-sos-unopposed.ts';
 
 const ENV: PipelineEnv = Object.freeze({
@@ -128,17 +133,18 @@ describe('tx-sos-unopposed', () => {
     expect(TX_KNOWN_GENERAL_ELECTION_IDS).toEqual({
       '2022-11-08': '47009',
       '2024-11-05': '49664',
+      '2026-11-03': '53815',
     });
   });
 
-  it('parses grouped HTML reports, counts declared write-ins as opponents, holds write-in-only contests, and drops PII', () => {
+  it('parses grouped HTML reports, counts declared write-ins as accepted candidates under Tex. Elec. Code 146.022, and drops PII', () => {
     const rawCandidates = parseTxQualifiedCandidatesHtml(GROUPED_HTML);
     expect(rawCandidates).toHaveLength(6);
 
     const tallies = parseTxSosUnopposed(new TextEncoder().encode(GROUPED_HTML), '2026-11-03');
-    // Precinct 2 (sole active candidate) and County Judge (opponent withdrew) are unopposed.
-    // Precinct 4 (1 ballot + 1 declared write-in) is contested -> excluded.
-    // Sheriff (only declared write-in) is held -> excluded.
+    // Precinct 2 (sole active party candidate), County Judge (opponent withdrew), and Sheriff
+    // (sole accepted declared write-in with no opponent) are unopposed under § 146.022.
+    // Precinct 4 (1 party candidate + 1 declared write-in) is contested -> excluded.
     expect(tallies).toEqual([
       {
         contestName: 'COUNTY COMMISSIONER, PRECINCT 2',
@@ -168,6 +174,19 @@ describe('tx-sos-unopposed', () => {
         magnitude: 1,
         candidates: [
           { name: 'Taylor Kim', partyText: 'Democratic', votes: 0, writeIn: false, isWinner: true },
+        ],
+        writeInTotal: 0,
+        unopposedNoVotes: true,
+      },
+      {
+        contestName: 'COUNTY SHERIFF',
+        jurisdictionText: 'Harris County',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        candidates: [
+          { name: 'Sam Rivera', partyText: null, votes: 0, writeIn: true, isWinner: true },
         ],
         writeInTotal: 0,
         unopposedNoVotes: true,
@@ -218,16 +237,13 @@ describe('tx-sos-unopposed', () => {
     ]);
   });
 
-  it('lists past even-year November general elections and fetches 2026 via year POST discovery', async () => {
+  it('lists past even-year November general elections and fetches 2026 directly via known election ID 53815', async () => {
     const bucket = createMemoryBucket();
     const requests: FetchRequest[] = [];
-    const selectorHtml = `<select name="idElection"><option value="53815">2026 NOVEMBER 3RD GENERAL ELECTION</option></select>`;
     const fetcher: Fetcher = {
       async fetch(req) {
         requests.push(req);
-        const bodyStr = req.body ? new TextDecoder().decode(req.body) : '';
-        const payload = bodyStr.includes('idElection=53815') ? GROUPED_HTML : selectorHtml;
-        const buf = Buffer.from(payload, 'utf8');
+        const buf = Buffer.from(GROUPED_HTML, 'utf8');
         const sha256 = createHash('sha256').update(buf).digest('hex');
         const cacheKey = bucketKeys.rawCache(sha256, 'html');
         await bucket.putBytes(cacheKey, buf, 'text/html');
@@ -261,13 +277,213 @@ describe('tx-sos-unopposed', () => {
     expect(stored).not.toBeNull();
     expect(stored?.date).toBe('2026-11-03');
     expect(stored?.url).toBe(`${TX_SOS_QUALIFIED_URL}#idElection=53815&cdOfficeType=C`);
-    expect(requests).toHaveLength(2);
-    expect(new TextDecoder().decode(requests[1]?.body)).toBe(
+    expect(requests).toHaveLength(1);
+    expect(new TextDecoder().decode(requests[0]?.body)).toBe(
       new TextDecoder().decode(buildTxQualifiedCountyPostBody('53815')),
     );
 
     // A second fetch with identical hash updates verified_at and returns null.
     expect(await SOURCE.fetchDate(ctx, '2026-11-03', stored)).toBeNull();
+  });
+
+  it('reads local saved 53815 Civix snapshots without HTTP, strips PII, excludes Brazoria Drainage District 4, handles La Salle precincts, and supports unexpired terms', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tx-unopposed-snapshot-'));
+    try {
+      const synthetic53815 = [
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY COMMISSIONER, PRECINCT 2',
+          txFullNameBallot: 'Elena Brooks',
+          cdParty: 'R',
+          cdFilingStatus: 'CG',
+          cdDeclarationStatus: 'A',
+          flActive: true,
+          mailingAddress: '100 Sample Ln, Houston, TX 77002',
+          txPhone: '713-555-0199',
+          txEmail: 'elena@example.test',
+        },
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY COMMISSIONER, PRECINCT 4',
+          txFullNameBallot: 'Devon Park',
+          cdParty: 'D',
+          cdFilingStatus: 'CG',
+          cdDeclarationStatus: 'A',
+          flActive: true,
+          mailingAddress: '200 Example Ave, Houston, TX 77003',
+          txPhone: '713-555-0188',
+          txEmail: 'devon@example.test',
+        },
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY JUDGE',
+          txFullNameBallot: 'Nadia Alvarez',
+          cdParty: 'D',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY CLERK',
+          txFullNameBallot: 'Owen Ramirez',
+          cdParty: 'R',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY TREASURER',
+          txFullNameBallot: 'Priya Shah',
+          cdParty: 'D',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'Harris',
+          txOfficeName: 'COUNTY COMMISSIONER, PRECINCT 1 (UNEXPIRED TERM)',
+          txFullNameBallot: 'Marcus Bell',
+          cdParty: 'R',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'Brazoria',
+          txOfficeName: 'COMMISSIONER, BRAZORIA DRAINAGE DISTRICT 4',
+          txFullNameBallot: 'Sonia Patel',
+          cdParty: 'R',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'LaSalle',
+          txOfficeName: 'COUNTY COMMISSIONER, PRECINCT 2',
+          txFullNameBallot: 'Hector Garza',
+          cdParty: 'D',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+        {
+          txCountyName: 'La Salle',
+          txOfficeName: 'JUSTICE OF THE PEACE, PRECINCT 4A',
+          txFullNameBallot: 'Carmen Soto',
+          cdParty: 'D',
+          cdFilingStatus: 'CG',
+          flActive: true,
+        },
+      ];
+      const filePath = join(dir, 'civix-candidates-2026-general-53815.json');
+      writeFileSync(filePath, JSON.stringify(synthetic53815), 'utf8');
+
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        fetch: () => Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' }),
+        download: () => Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' }),
+        stream: () => Promise.resolve({ kind: 'error', status: 403, reason: 'http_status' }),
+      };
+      const ctx = createRunContext({
+        env: { ...ENV, TX_SOS_UNOPPOSED_SNAPSHOT_PATH: dir },
+        now: new Date('2026-12-30T14:00:00.000Z'),
+        bucket,
+        fetcher,
+        log: captureLogger().log,
+      });
+
+      const stored = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+      expect(stored).not.toBeNull();
+      if (stored === null) throw new Error('expected local snapshot export');
+
+      const storedBytes = await bucket.getBytes(stored.objectKey);
+      expect(storedBytes).not.toBeNull();
+      const storedText = new TextDecoder().decode(storedBytes ?? new Uint8Array());
+      expect(storedText).not.toContain('Sample Ln');
+      expect(storedText).not.toContain('713-555-0199');
+      expect(storedText).not.toContain('elena@example.test');
+      expect(storedText).not.toContain('mailingAddress');
+
+      // Sanitization helper also strips all PII directly.
+      const sanitizedText = new TextDecoder().decode(
+        sanitizeTxQualifiedCandidatesToJsonBytes(
+          new TextEncoder().encode(JSON.stringify(synthetic53815)),
+        ),
+      );
+      expect(sanitizedText).not.toContain('Example Ave');
+      expect(sanitizedText).not.toContain('devon@example.test');
+
+      const tallies = await SOURCE.parse(storedBytes ?? new Uint8Array(), '2026-11-03');
+      expect(
+        isExcludedTxCountyContest('Brazoria County', 'COMMISSIONER, BRAZORIA DRAINAGE DISTRICT 4'),
+      ).toBe(true);
+      expect(tallies.some((t) => t.jurisdictionText === 'Brazoria County')).toBe(false);
+
+      const summary = tallies.map((t) => [
+        t.jurisdictionText,
+        t.contestName,
+        t.candidates[0]?.name,
+        t.unopposedNoVotes,
+      ]);
+      expect(summary).toEqual([
+        ['Harris County', 'COUNTY CLERK', 'Owen Ramirez', true],
+        ['Harris County', 'COUNTY COMMISSIONER, PRECINCT 1 (UNEXPIRED TERM)', 'Marcus Bell', true],
+        ['Harris County', 'COUNTY COMMISSIONER, PRECINCT 2', 'Elena Brooks', true],
+        ['La Salle County', 'COUNTY COMMISSIONER, PRECINCT 2', 'Hector Garza', true],
+        ['Harris County', 'COUNTY COMMISSIONER, PRECINCT 4', 'Devon Park', true],
+        ['Harris County', 'COUNTY JUDGE', 'Nadia Alvarez', true],
+        ['Harris County', 'COUNTY TREASURER', 'Priya Shah', true],
+        ['La Salle County', 'JUSTICE OF THE PEACE, PRECINCT 4A', 'Carmen Soto', true],
+      ]);
+
+      // Unexpired/remainder term begins on canvass date (e.g. 2026-11-16), whereas regular term begins 2027-01-01.
+      const unexpiredOffice = office('tx-harris-county-commissioner-precinct-1', {
+        office_type_id: 'county-commission',
+        term_years: 4,
+      });
+      const unexpiredResult: BResult = {
+        source_key: 'tx-harris-county-commissioner-precinct-1|2026-11-03|general||unexpired',
+        office_key: unexpiredOffice.slug,
+        election_key: null,
+        election_date: '2026-11-03',
+        kind: 'general',
+        party: null,
+        turnout_class: 'midterm_general',
+        contested: false,
+        total_votes: null,
+        winner_votes: null,
+        margin_votes: null,
+        yes_votes: null,
+        no_votes: null,
+        retained: null,
+        certified: true,
+        takes_office_on: '2026-11-16',
+        takes_office_basis: 'cited_term_start',
+        source_url: `${TX_SOS_QUALIFIED_URL}#idElection=53815&cdOfficeType=C`,
+        checked_at: '2026-12-30T14:00:00.000Z',
+        candidates: [{ name: 'Marcus Bell', party: 'republican', votes: 0, winner: true }],
+      };
+      const seatedOnCanvass = deriveHolders({
+        today: '2026-12-30',
+        offices: [unexpiredOffice],
+        results: [unexpiredResult],
+        resultsCheckedAt: '2026-12-30T14:00:00.000Z',
+        datasetOf: () => 'tx-sos-unopposed',
+        holders: [],
+        people: new Map(),
+        termStarts: new Map([[unexpiredOffice.slug, TX_JAN_1_TERM_START]]),
+        contestTerms: new Map([
+          [
+            unexpiredResult.source_key,
+            { kind: 'short', years: null, start: '2026-11-16', end: '2029-01-01' },
+          ],
+        ]),
+      });
+      expect(seatedOnCanvass.officeholders).toEqual([
+        expect.objectContaining({
+          office_key: unexpiredOffice.slug,
+          since: '2026-11-16',
+        }),
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('places TX county commissioner unopposed tallies onto precinct seats with null vote totals and Jan 1 term start', () => {

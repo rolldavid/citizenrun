@@ -1,4 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { DataBucket } from '../../lib/bucket.ts';
+import {
+  SITE_HEALTH_LATEST_SNAPSHOT_KEY,
+  collectRepoSiteHealthTargets,
+  runSiteHealthCli,
+  siteHealthReportKey,
+} from './site-health-cli.ts';
 import {
   alternateWwwHost,
   deriveNsProvider,
@@ -326,5 +333,61 @@ describe('nightly DNS site-health monitor', () => {
     expect(report.counts.dead).toBe(0);
     expect(report.snapshot.entries[0]?.checkedAlternate).toBe(true);
     expect(report.snapshot.entries[0]?.alternateHost).toBe('www.apex-silent.example.gov');
+  });
+
+  it('collects real hosts from repository registers and persists consecutive snapshots via CLI bucket mode', async () => {
+    const repoTargets = await collectRepoSiteHealthTargets();
+    expect(repoTargets.length).toBeGreaterThan(1000);
+    expect(repoTargets.every((t) => t.host.includes('.') && t.unitKeys.length > 0)).toBe(true);
+
+    const store = new Map<string, Uint8Array>();
+    const fakeBucket = {
+      getBytes: (key: string) => Promise.resolve(store.get(key) ?? null),
+      putBytes: (key: string, body: Uint8Array) => {
+        store.set(key, body);
+        return Promise.resolve();
+      },
+    } as unknown as DataBucket;
+
+    const resolvers = makeResolvers({
+      primary: {
+        'silent-town.example.gov': { status: 'nxdomain', ips: [], cnames: [] },
+        'www.silent-town.example.gov': { status: 'nxdomain', ips: [], cnames: [] },
+      },
+      secondary: {
+        'silent-town.example.gov': { status: 'nxdomain', ips: [], cnames: [] },
+        'www.silent-town.example.gov': { status: 'nxdomain', ips: [], cnames: [] },
+      },
+    });
+    const outputLines: string[] = [];
+
+    const code1 = await runSiteHealthCli(['--from-repo', '--bucket', '--rate', '10'], {
+      now: () => new Date('2026-12-28T04:27:00Z'),
+      collectRepoTargets: () =>
+        Promise.resolve([{ host: 'silent-town.example.gov', unitKeys: ['source:test-1'] }]),
+      makeBucket: () => fakeBucket,
+      primaryResolver: resolvers.primary,
+      secondaryResolver: resolvers.secondary,
+      sleep: () => Promise.resolve(),
+      writeStdout: (line) => outputLines.push(line),
+    });
+    expect(code1).toBe(0);
+    expect(store.has(SITE_HEALTH_LATEST_SNAPSHOT_KEY)).toBe(true);
+    expect(store.has(siteHealthReportKey('2026-12-28'))).toBe(true);
+    expect(outputLines[0]).toContain('silent_once=1');
+
+    const code2 = await runSiteHealthCli(['--from-repo', '--bucket', '--rate', '10'], {
+      now: () => new Date('2026-12-29T04:27:00Z'),
+      collectRepoTargets: () =>
+        Promise.resolve([{ host: 'silent-town.example.gov', unitKeys: ['source:test-1'] }]),
+      makeBucket: () => fakeBucket,
+      primaryResolver: resolvers.primary,
+      secondaryResolver: resolvers.secondary,
+      sleep: () => Promise.resolve(),
+      writeStdout: (line) => outputLines.push(line),
+    });
+    expect(code2).toBe(0);
+    expect(store.has(siteHealthReportKey('2026-12-29'))).toBe(true);
+    expect(outputLines[1]).toContain('dead=1');
   });
 });

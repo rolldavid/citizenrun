@@ -408,6 +408,29 @@ describe('the office facts', () => {
     }
   });
 
+  it('says which vote a deadline is for where another race is voted on first', () => {
+    const on = (id: string, electionDate: string): ElectionView => ({
+      ...electionFixture,
+      id,
+      electionDate,
+      electionDateMeta: fixtureProof('high'),
+      kind: 'general',
+    });
+    const [april, later] = [on('soon', '2027-04-06'), on('later', '2029-04-03')];
+    const deadline = (filed: ElectionView) =>
+      fact('Filing deadline', {
+        nextElectionDetail: filed,
+        upcomingElections: [april, later],
+        filingDeadline: { date: '2028-12-11', time: null, timezone: 'America/Chicago' },
+        filingOpens: '2028-11-13',
+        filingStatus: 'not_open_yet',
+      });
+    expect(deadline(later)).toBe(
+      'General election, April 3, 2029 · Monday, December 11, 2028. Filing opens Monday, November 13, 2028.',
+    );
+    expect(deadline(april)).not.toContain('General election');
+  });
+
   it('says that the closing day is not on file where people file for the next vote', () => {
     const next = (kind: 'general' | 'general_runoff' | 'retention') => ({
       filingStatus: 'dates_not_known' as const,

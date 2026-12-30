@@ -330,13 +330,12 @@ export const BODY_PLATFORMS = [
 export type BodyPlatform = (typeof BODY_PLATFORMS)[number];
 
 /** Platforms a body is recorded on but that are never crawled due to challenge gates. */
-export const FORBIDDEN_BODY_PLATFORMS = ['boarddocs', 'civicclerk'] as const;
+export const FORBIDDEN_BODY_PLATFORMS = ['boarddocs'] as const;
 export type ForbiddenBodyPlatform = (typeof FORBIDDEN_BODY_PLATFORMS)[number];
 
 /** Only the meeting domains of each forbidden platform, including their subdomains. */
 const FORBIDDEN_PLATFORM_DOMAINS: readonly (readonly [string, ForbiddenBodyPlatform])[] = [
   ['boarddocs.com', 'boarddocs'],
-  ['civicclerk.com', 'civicclerk'],
 ];
 
 /** The forbidden platform a host belongs to, or null. */

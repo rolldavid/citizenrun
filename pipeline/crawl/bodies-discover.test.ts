@@ -21,13 +21,19 @@ import {
   classifyPage,
   discoverBodies,
   discoverUnit,
+  evaluateBoardMemberRosterGate,
   findBodyName,
   findSiteContactPage,
+  isCaSchoolBoardNonStaffClerkTitle,
+  isScriptOnlyHtml,
   mergeExtraCandidates,
   namesUnit,
+  parseShortTermRangeEndYear,
+  parseVacantLineWithTitle,
   planBodyUnits,
   schoolSites,
   unitNameRule,
+  wwwAlternateUrl,
 } from './bodies-discover.ts';
 import type {
   BodiesRegisters,
@@ -522,10 +528,16 @@ describe('findBodyName and choosePlatform', () => {
     ).toBe('boarddocs');
     expect(
       choosePlatform({
-        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        linkHosts: ['fixture.portal.civicclerk.com'],
         homeHtml: home,
       }),
     ).toBe('civicclerk');
+    expect(
+      choosePlatform({
+        linkHosts: ['x.legistar.com', 'fixture.portal.civicclerk.com'],
+        homeHtml: home,
+      }),
+    ).toBe('legistar');
     expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
     expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
     expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');
@@ -2628,5 +2640,132 @@ describe('page-table proof words', () => {
     const serialized = JSON.stringify(bodies);
     expect(EMAIL.test(serialized)).toBe(false);
     expect(PHONE.test(serialized)).toBe(false);
+  });
+
+  it('retries www once when a bare domain serves a script-only shell, includes CA school-board Clerk only when names + clerk === boardSize (excluding Clerk of the Board), and parses vacant-line-with-title entries', async () => {
+    // 1. Script-only bare domain falls back once to www.<domain>
+    const scriptHtml =
+      '<html><head><script src="/app.js"></script></head><body><div id="root"></div></body></html>';
+    expect(isScriptOnlyHtml(scriptHtml)).toBe(true);
+    expect(wwwAlternateUrl('https://sampleunified.example.org/')).toBe(
+      'https://www.sampleunified.example.org/',
+    );
+    expect(wwwAlternateUrl('https://www.sampleunified.example.org/')).toBeNull();
+
+    const scriptUnit: BodyUnit = {
+      key: 'census:069991',
+      kind: 'school_district',
+      name: 'Sample Unified School District',
+      population: 8_000,
+      officeTypeIds: ['school-board'],
+      candidates: [{ url: 'https://sampleunified.example.org/', found_via: 'unit_website' }],
+      legistarPages: [],
+    };
+    const { ctx, urls } = harness(
+      {
+        'https://sampleunified.example.org/': html(scriptHtml),
+        'https://www.sampleunified.example.org/': page(
+          'Sample Unified School District',
+          '<h1>Sample Unified School District</h1><a href="/board-members">Board of Trustees Members</a>',
+        ),
+        'https://www.sampleunified.example.org/board-members': page(
+          'Board of Trustees Members',
+          '<h1>Board of Trustees Members</h1><p>Sample Unified School District</p>',
+        ),
+      },
+      NOW,
+    );
+    const discovered = await discoverUnit(ctx, 'CA', scriptUnit, REGISTERS);
+    expect(discovered.unit.outcome).toBe('body');
+    expect(urls()).toContain('https://www.sampleunified.example.org/');
+    expect(
+      discovered.body?.pages.some(
+        (p) =>
+          p.url === 'https://www.sampleunified.example.org/board-members' && p.role === 'members',
+      ),
+    ).toBe(true);
+
+    // 2. CA school-board Clerk inclusion rule & Clerk of the Board exclusion.
+    expect(isCaSchoolBoardNonStaffClerkTitle('Clerk')).toBe(true);
+    expect(isCaSchoolBoardNonStaffClerkTitle('Clerk, Trustee Area 3')).toBe(true);
+    expect(isCaSchoolBoardNonStaffClerkTitle('Clerk of the Board')).toBe(false);
+    expect(isCaSchoolBoardNonStaffClerkTitle('Deputy Clerk')).toBe(false);
+
+    const caWithClerk = evaluateBoardMemberRosterGate({
+      state: 'CA',
+      kind: 'school_district',
+      boardSize: 5,
+      entries: [
+        { name: 'Morgan Ellis', title: 'President' },
+        { name: 'Jordan Rivera', title: 'Vice President' },
+        { name: 'Casey Brooks', title: 'Trustee' },
+        { name: 'Devon Park', title: 'Trustee' },
+        { name: 'Robin Chen', title: 'Clerk' },
+      ],
+    });
+    expect(caWithClerk.accepted).toBe(true);
+    expect(caWithClerk.members).toHaveLength(5);
+    expect(caWithClerk.includedClerks.map((c) => c.name)).toEqual(['Robin Chen']);
+
+    // Clerk of the Board is hired staff and must NOT be included to reach boardSize.
+    const caWithStaffClerk = evaluateBoardMemberRosterGate({
+      state: 'CA',
+      kind: 'school_district',
+      boardSize: 5,
+      entries: [
+        { name: 'Morgan Ellis', title: 'President' },
+        { name: 'Jordan Rivera', title: 'Vice President' },
+        { name: 'Casey Brooks', title: 'Trustee' },
+        { name: 'Devon Park', title: 'Trustee' },
+        { name: 'Pat Staff', title: 'Clerk of the Board' },
+      ],
+    });
+    expect(caWithStaffClerk.accepted).toBe(false);
+    expect(caWithStaffClerk.includedClerks).toEqual([]);
+    expect(caWithStaffClerk.rejectedStaff.map((s) => s.name)).toEqual(['Pat Staff']);
+
+    // Outside CA, bare school board Clerk stays excluded as staff.
+    const ohWithClerk = evaluateBoardMemberRosterGate({
+      state: 'OH',
+      kind: 'school_district',
+      boardSize: 5,
+      entries: [
+        { name: 'Morgan Ellis', title: 'President' },
+        { name: 'Jordan Rivera', title: 'Vice President' },
+        { name: 'Casey Brooks', title: 'Member' },
+        { name: 'Devon Park', title: 'Member' },
+        { name: 'Robin Chen', title: 'Clerk' },
+      ],
+    });
+    expect(ohWithClerk.accepted).toBe(false);
+    expect(ohWithClerk.includedClerks).toEqual([]);
+
+    // 3. Vacant-line-with-title handling + 2024-28 short-range parsing (e.g. 4 members + 1 vacant on 5 seats).
+    expect(parseShortTermRangeEndYear('2024-28')).toBe(2028);
+    expect(parseVacantLineWithTitle('Trustee Area 5 - Vacant (2024-28)')).toEqual({
+      vacant: true,
+      title: 'Trustee Area 5',
+      termEndYear: 2028,
+    });
+    expect(
+      parseVacantLineWithTitle('Apply now for board vacancy by submitting a letter'),
+    ).toBeNull();
+
+    const withVacancy = evaluateBoardMemberRosterGate({
+      state: 'CA',
+      kind: 'school_district',
+      boardSize: 5,
+      entries: [
+        { name: 'Morgan Ellis', title: 'President' },
+        { name: 'Jordan Rivera', title: 'Clerk' },
+        { name: 'Casey Brooks', title: 'Trustee Area 2' },
+        { name: 'Devon Park', title: 'Trustee Area 4' },
+        { name: null, title: 'Trustee Area 5', rawLine: 'Trustee Area 5 - Vacant (2024-28)' },
+      ],
+    });
+    expect(withVacancy.accepted).toBe(true);
+    expect(withVacancy.members).toHaveLength(4);
+    expect(withVacancy.includedClerks.map((c) => c.name)).toEqual(['Jordan Rivera']);
+    expect(withVacancy.vacantSeats).toEqual([{ title: 'Trustee Area 5', termEndYear: 2028 }]);
   });
 });
