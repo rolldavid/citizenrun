@@ -151,6 +151,12 @@ function expectedOffices(county: string, commissioners: boolean, constables: num
   if (commissioners) {
     for (let n = 1; n <= 3; n++) {
       rows.push([`${county} Commissioner, District ${String(n)}`, 'county-commission', 1, false]);
+      rows.push([
+        `${county} Justice of the Peace, District ${String(n)}`,
+        'county-row-other',
+        1,
+        false,
+      ]);
     }
   } else {
     for (let n = 1; n <= constables; n++) {
@@ -218,6 +224,7 @@ describe('Kentucky counties fragment', () => {
     expect(county.map((o) => o.key)).toEqual([
       'county-judge-executive',
       'county-commissioners',
+      'county-justice-of-the-peace',
       'magistrates-3',
       'magistrates-4',
       'magistrates-5',
@@ -253,6 +260,7 @@ describe('Kentucky counties fragment', () => {
     );
     expect(offices.filter((o) => o.schedule === KY_COUNTY_QUADRENNIAL).map((o) => o.key)).toEqual([
       'county-commissioners',
+      'county-justice-of-the-peace',
       'magistrates-3',
       'magistrates-4',
       'magistrates-5',
@@ -270,6 +278,9 @@ describe('Kentucky counties fragment', () => {
       'daviess-constables',
       'mclean-constables',
       'simpson-constables',
+      'jefferson-justice-of-the-peace',
+      'fayette-county-commissioners',
+      'fayette-justice-of-the-peace',
       'jefferson-constables',
       'fayette-constables',
     ]);
@@ -294,34 +305,93 @@ describe('Kentucky counties fragment', () => {
   });
 
   it('the consolidated governments carry their county officers', () => {
-    // KRS 67C.121(2) keeps Jefferson County's elected county officers under the consolidated local
-    // government; Fayette County's are kept under the urban county government. In both counties
-    // the offices of jailer and sheriff are consolidated (Ky. Const. sec. 105, KRS 71.110), so
-    // neither has a jailer; neither has a county judge/executive of this family: the mayor is the
-    // municipal family's office. Both elect three constables by magisterial district (Ky. Const. sec. 99).
-    const officers = (county: string): Row[] =>
+    // KRS 67C.121(2) and Ky. Const. secs. 99 & 142 keep Jefferson County's and Fayette County's
+    // elected constitutional officers (including Judge/Executive, 3 Commissioners, 3 Justices
+    // of the Peace, and 3 Constables) under their consolidated governments.
+    const officers = (county: string, commissionerLabels: readonly string[]): Row[] =>
       (
         [
           [`${county} Attorney`, 'district-attorney', 1, false],
           [`${county} Circuit Court Clerk`, 'county-row-other', 1, false],
           [`${county} Clerk`, 'county-clerk', 1, false],
+          ...commissionerLabels.map((label): Row => [
+            `${county} Commissioner, ${label}`,
+            'county-commission',
+            1,
+            false,
+          ]),
           [`${county} Constable, District 1`, 'county-row-other', 1, false],
           [`${county} Constable, District 2`, 'county-row-other', 1, false],
           [`${county} Constable, District 3`, 'county-row-other', 1, false],
           [`${county} Coroner`, 'county-row-other', 1, false],
+          [`${county} Judge/Executive`, 'county-executive', 1, false],
+          [`${county} Justice of the Peace, District 1`, 'county-row-other', 1, false],
+          [`${county} Justice of the Peace, District 2`, 'county-row-other', 1, false],
+          [`${county} Justice of the Peace, District 3`, 'county-row-other', 1, false],
           [`${county} Property Valuation Administrator`, 'county-assessor', 1, false],
           [`${county} Sheriff`, 'sheriff', 1, false],
           [`${county} Surveyor`, 'county-row-other', 1, false],
         ] as Row[]
       ).sort(byTitle);
-    expect(unitOffices(consolidated, LOUISVILLE_JEFFERSON)).toEqual(officers('Jefferson County'));
-    expect(unitOffices(consolidated, LEXINGTON_FAYETTE)).toEqual(officers('Fayette County'));
+    expect(unitOffices(consolidated, LOUISVILLE_JEFFERSON)).toEqual(
+      officers('Jefferson County', ['District A', 'District B', 'District C']),
+    );
+    expect(unitOffices(consolidated, LEXINGTON_FAYETTE)).toEqual(
+      officers('Fayette County', ['District 1', 'District 2', 'District 3']),
+    );
     expect(electionDates(consolidated, LOUISVILLE_JEFFERSON, 'Jefferson County Sheriff')).toEqual(
       ELECTED_2026,
     );
     expect(
       electionDates(consolidated, LOUISVILLE_JEFFERSON, 'Jefferson County Constable, District 1'),
     ).toEqual(ELECTED_2026);
+    // Jefferson County Commissioners are staggered: District A on 2026, Districts B & C on 2028.
+    expect(
+      electionDates(
+        consolidated,
+        LOUISVILLE_JEFFERSON,
+        'Jefferson County Commissioner, District A',
+      ),
+    ).toEqual(ELECTED_2026);
+    expect(
+      electionDates(
+        consolidated,
+        LOUISVILLE_JEFFERSON,
+        'Jefferson County Commissioner, District B',
+      ),
+    ).toEqual([
+      ['2028-05-16', 'primary', 'democratic'],
+      ['2028-05-16', 'primary', 'republican'],
+      ['2028-11-07', 'general', null],
+    ]);
+  });
+
+  it('Pike County expands to six magistrates instead of three commissioners', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+    const baseUnits = await loadPilotUnits(FIXTURE);
+    const pikeUnits = {
+      ...baseUnits,
+      jurisdictions: baseUnits.jurisdictions.map((u) =>
+        u.source_key === ADAIR_COUNTY ? { ...u, name: 'Pike County' } : u,
+      ),
+    };
+    const pikeRun = await runPilotExpansion({
+      templatePath: join(tmp, 'ky.yaml'),
+      rules: withStubbedIds(whole.template),
+      units: pikeUnits,
+      today: TODAY,
+      now: NOW,
+    });
+    const fiscal = officesOf(pikeRun, ADAIR_COUNTY)
+      .filter((o) => o.office_type_id === 'county-commission')
+      .map((o) => [o.title, o.placeholder, o.body_size])
+      .sort(byTitle);
+    expect(fiscal).toEqual(
+      [1, 2, 3, 4, 5, 6].map((n) => [`Pike County Magistrate, District ${String(n)}`, false, 6]),
+    );
+    expect(
+      officesOf(pikeRun, ADAIR_COUNTY).filter((o) => o.title.includes('Commissioner')),
+    ).toEqual([]);
   });
 
   it('magistrates sit on the fiscal court', () => {

@@ -167,8 +167,8 @@ describe('Kentucky, the merged template', () => {
     expect(
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
-      ['county', 'county', true, 27],
-      ['municipality', 'city', true, 25],
+      ['county', 'county', true, 28],
+      ['municipality', 'city', true, 33],
       ['school-district', 'school_district', true, 7],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
@@ -309,6 +309,27 @@ describe('Kentucky, the merged template', () => {
           ['Jefferson County Attorney', 'district-attorney', 1, false, concity],
           ['Jefferson County Circuit Court Clerk', 'county-row-other', 1, false, concity],
           ['Jefferson County Clerk', 'county-clerk', 1, false, concity],
+          [
+            'Jefferson County Commissioner, District A',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-a`,
+          ],
+          [
+            'Jefferson County Commissioner, District B',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-b`,
+          ],
+          [
+            'Jefferson County Commissioner, District C',
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-c`,
+          ],
           ...Array.from({ length: 3 }, (_, i): Row => [
             `Jefferson County Constable, District ${String(i + 1)}`,
             'county-row-other',
@@ -317,6 +338,14 @@ describe('Kentucky, the merged template', () => {
             `parent_fallback:${LOUISVILLE}:district-${String(i + 1)}`,
           ]),
           ['Jefferson County Coroner', 'county-row-other', 1, false, concity],
+          ['Jefferson County Judge/Executive', 'county-executive', 1, false, concity],
+          ...Array.from({ length: 3 }, (_, i): Row => [
+            `Jefferson County Justice of the Peace, District ${String(i + 1)}`,
+            'county-row-other',
+            1,
+            false,
+            `parent_fallback:${LOUISVILLE}:district-${String(i + 1)}`,
+          ]),
           [
             'Jefferson County Property Valuation Administrator',
             'county-assessor',
@@ -349,6 +378,7 @@ describe('Kentucky, the merged template', () => {
           ['Fayette County Circuit Court Clerk', 'county-row-other', 1, false, place],
           ['Fayette County Clerk', 'county-clerk', 1, false, place],
           ['Fayette County Coroner', 'county-row-other', 1, false, place],
+          ['Fayette County Judge/Executive', 'county-executive', 1, false, place],
           ['Fayette County Property Valuation Administrator', 'county-assessor', 1, false, place],
           ['Fayette County Sheriff', 'sheriff', 1, false, place],
           ['Fayette County Surveyor', 'county-row-other', 1, false, place],
@@ -363,20 +393,40 @@ describe('Kentucky, the merged template', () => {
         ] as Row[]
       ).sort(byFirst),
     );
-    // Twelve council districts and three county constable districts.
+    // Twelve council districts, three county commissioners, three justices of the peace, and three county constables.
     expect(
       lexington.filter((r) => r[1] === 'city-council' && r[4].startsWith('parent_fallback:')),
     ).toHaveLength(12);
     expect(
-      lexington.filter((r) => r[1] === 'county-row-other' && r[4].startsWith('parent_fallback:')),
+      lexington.filter((r) => r[1] === 'county-commission' && r[4].startsWith('parent_fallback:')),
     ).toEqual(
       Array.from({ length: 3 }, (_, i): Row => [
-        `Fayette County Constable, District ${String(i + 1)}`,
-        'county-row-other',
+        `Fayette County Commissioner, District ${String(i + 1)}`,
+        'county-commission',
         1,
         false,
         `parent_fallback:${LEXINGTON}:district-${String(i + 1)}`,
       ]),
+    );
+    expect(
+      lexington.filter((r) => r[1] === 'county-row-other' && r[4].startsWith('parent_fallback:')),
+    ).toEqual(
+      [
+        ...Array.from({ length: 3 }, (_, i): Row => [
+          `Fayette County Constable, District ${String(i + 1)}`,
+          'county-row-other',
+          1,
+          false,
+          `parent_fallback:${LEXINGTON}:district-${String(i + 1)}`,
+        ]),
+        ...Array.from({ length: 3 }, (_, i): Row => [
+          `Fayette County Justice of the Peace, District ${String(i + 1)}`,
+          'county-row-other',
+          1,
+          false,
+          `parent_fallback:${LEXINGTON}:district-${String(i + 1)}`,
+        ]),
+      ].sort(byFirst),
     );
     // The municipal family's own capture gives the two governments the same metro and urban
     // county offices it gave them alone.

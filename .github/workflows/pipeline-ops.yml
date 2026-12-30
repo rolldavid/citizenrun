@@ -76,6 +76,9 @@ jobs:
     # The schedule has no inputs, so it always runs the existing steps.
     if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     environment: staging
     timeout-minutes: 60
     env:
@@ -94,6 +97,9 @@ jobs:
         run: pnpm run pipeline owner-saves load --from bucket
       # The snapshot still reports when the load fails; the job fails either way.
       - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: pnpm run pipeline ops-snapshot
       # Explicit small reconciliation: post-load edition readback, independent missing-report
       # wall-clock alarm, and post-cutoff late-arrival comparison against the cutoff manifest.
