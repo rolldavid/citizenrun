@@ -29,7 +29,10 @@ import { FL_13CIR_JUDGES } from '../../sources/state-local-rosters/fl-13cir-judg
 import { FL_14CIR_JUDGES } from '../../sources/state-local-rosters/fl-14cir-judges.ts';
 import { FL_15CIR_JUDGES } from '../../sources/state-local-rosters/fl-15cir-judges.ts';
 import { FL_16CIR_JUDGES } from '../../sources/state-local-rosters/fl-16cir-judges.ts';
+import { FL_17CIR_JUDGES } from '../../sources/state-local-rosters/fl-17cir-judges.ts';
+import { FL_18CIR_JUDGES } from '../../sources/state-local-rosters/fl-18cir-judges.ts';
 import { FL_19CIR_JUDGES } from '../../sources/state-local-rosters/fl-19cir-judges.ts';
+import { FL_DCA_JUDGES } from '../../sources/state-local-rosters/fl-dca-judges.ts';
 import { FL_1CIR_JUDGES } from '../../sources/state-local-rosters/fl-1cir-judges.ts';
 import { FL_20CIR_JUDGES } from '../../sources/state-local-rosters/fl-20cir-judges.ts';
 import { FL_2CIR_JUDGES } from '../../sources/state-local-rosters/fl-2cir-judges.ts';
@@ -55,6 +58,7 @@ import { IN_COURTS_JUDGES } from '../../sources/state-local-rosters/in-courts-ju
 import { KY_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ky-appellate-judges.ts';
 import { MD_MSA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/md-msa-appellate-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
+import { MI_COURTS_DIRECTORY } from '../../sources/state-local-rosters/mi-courts-directory.ts';
 import { MN_CFB_OFFICIALS } from '../../sources/state-local-rosters/mn-cfb-officials.ts';
 import { MO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/mo-appellate-judges.ts';
 import { MO_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/mo-circuit-judges.ts';
@@ -112,6 +116,9 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
     FL_14CIR_JUDGES.key,
     FL_15CIR_JUDGES.key,
     FL_16CIR_JUDGES.key,
+    FL_17CIR_JUDGES.key,
+    FL_18CIR_JUDGES.key,
+    FL_DCA_JUDGES.key,
     FL_19CIR_JUDGES.key,
     FL_20CIR_JUDGES.key,
     FL_DOS_ELECTED.key,
@@ -127,6 +134,7 @@ const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   IN: [IN_COURTS_JUDGES.key],
   KY: [KY_APPELLATE_JUDGES.key],
   MD: [MD_MSA_CIRCUIT_JUDGES.key, MD_MSA_APPELLATE_JUDGES.key],
+  MI: [MI_COURTS_DIRECTORY.key],
   MN: [MN_CFB_OFFICIALS.key],
   MO: [MO_APPELLATE_JUDGES.key, MO_CIRCUIT_JUDGES.key],
   MT: [MT_SUPREME_COURT.key],

@@ -1039,6 +1039,196 @@ function aggregateSuperiorTallies(
   return result;
 }
 
+export type ParsedGaStateCourtTitle = {
+  readonly countyName: string;
+  readonly officeTitle: string;
+  readonly seatTag: string;
+  readonly normalizedSeatKey: string;
+};
+
+/**
+ * Parses a Georgia State Court Judge contest title (from ACCG May/June 2026 CSV exports)
+ * into its canonical county name and seat tag. Explicitly rejects Solicitor / Solicitor-General
+ * and Clerk contests so only elected State Court judges are returned.
+ */
+export function parseGaStateCourtTitle(
+  rawTitle: string,
+  jurisdictionText: string | null = null,
+): ParsedGaStateCourtTitle | null {
+  const cleaned = cleanCell(rawTitle);
+  if (cleaned === '') return null;
+  if (/\b(?:solicitor(?:\s*-?\s*general)?|clerk|magistrate|probate|superior)\b/iu.test(cleaned)) {
+    return null;
+  }
+  if (!/\bstate\s+court\b/iu.test(cleaned)) return null;
+
+  let base = cleaned;
+  let seatTag = '';
+  const tailParen = /\(([^()]+)\)\s*$/u.exec(base);
+  if (tailParen?.[1] !== undefined) {
+    seatTag = cleanCell(tailParen[1]);
+    base = base.slice(0, tailParen.index).trim();
+  }
+  base = base.replace(/\s*\/\s*para\s+juez.*$/iu, '').trim();
+  if (seatTag === '') {
+    const postMatch = /\b(?:division|div\.?|post|seat)\s+([A-Z0-9-]+)\b/iu.exec(base);
+    if (postMatch?.[1] !== undefined) {
+      seatTag = `Division ${postMatch[1].toUpperCase()}`;
+    }
+  }
+
+  let countyRaw = '';
+  const ofCounty =
+    /\bstate\s+court(?:\s+judge)?\s*(?:of\s+|[-–—]\s*)?([A-Za-z][A-Za-z .'-]+?)\s+county\b/iu.exec(
+      base,
+    );
+  const leadingCounty =
+    /^([A-Za-z][A-Za-z .'-]+?)\s+county\s+(?:judge\s+of\s+the\s+)?state\s+court\b/iu.exec(base);
+  if (ofCounty?.[1] !== undefined) {
+    countyRaw = cleanCell(ofCounty[1]);
+  } else if (leadingCounty?.[1] !== undefined) {
+    countyRaw = cleanCell(leadingCounty[1]);
+  } else if (jurisdictionText !== null && jurisdictionText.trim() !== '') {
+    countyRaw = cleanCell(jurisdictionText).replace(/\s+county$/iu, '');
+  }
+  if (countyRaw === '') return null;
+
+  const countyName = countyRaw
+    .replace(/\s+county$/iu, '')
+    .split(/\s+/u)
+    .map((w) =>
+      w.toLowerCase() === 'dekalb'
+        ? 'DeKalb'
+        : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+    )
+    .join(' ');
+
+  const normalizedSeatKey = seatTag
+    .toLowerCase()
+    .replace(/,?\s+\b(?:jr|sr|ii|iii|iv)\.?\b/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+
+  return {
+    countyName,
+    officeTitle: `Judge of the State Court of ${countyName} County`,
+    seatTag: seatTag || 'At Large',
+    normalizedSeatKey: normalizedSeatKey || 'at-large',
+  };
+}
+
+export type GaStateCourtWinner = {
+  readonly countyName: string;
+  readonly officeTitle: string;
+  readonly seatTag: string;
+  readonly winnerName: string;
+  readonly winnerVotes: number;
+  readonly totalVotes: number;
+  readonly electionYear: number;
+  readonly electionDate: string;
+  readonly decidedIn: 'nonpartisan_general' | 'nonpartisan_runoff';
+  readonly termStart: string;
+  readonly termEnd: string;
+};
+
+/**
+ * Extracts incoming Georgia State Court Judges elected in May 2026 (plus June 2026 runoffs)
+ * from the ACCG export (`ers.accg.org`). Explicitly ignores solicitors and clerks; terms begin
+ * on January 1, 2027 (O.C.G.A. § 15-7-20).
+ */
+export function extractGaStateCourtJudges(input: {
+  readonly may2026Tallies?: readonly ContestTally[];
+  readonly jun2026RunoffTallies?: readonly ContestTally[];
+}): readonly GaStateCourtWinner[] {
+  const aggregate = (tallies: readonly ContestTally[]) => {
+    const bySeat = new Map<
+      string,
+      {
+        readonly parsed: ParsedGaStateCourtTitle;
+        readonly candidates: Map<string, { readonly name: string; votes: number }>;
+        writeInTotal: number;
+        readonly sample: ContestTally;
+      }
+    >();
+    for (const tally of tallies) {
+      const parsed = parseGaStateCourtTitle(tally.contestName, tally.jurisdictionText);
+      if (parsed === null) continue;
+      const key = `${parsed.countyName.toLowerCase()}|${parsed.normalizedSeatKey}`;
+      let bucket = bySeat.get(key);
+      if (bucket === undefined) {
+        bucket = { parsed, candidates: new Map(), writeInTotal: 0, sample: tally };
+        bySeat.set(key, bucket);
+      }
+      bucket.writeInTotal += tally.writeInTotal;
+      for (const candidate of tally.candidates) {
+        const cleanName = normalizeCandidateName(candidate.name).replace(/''/gu, '"');
+        const cKey = cleanName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/gu, ' ')
+          .trim();
+        const existing = bucket.candidates.get(cKey);
+        if (existing === undefined) {
+          bucket.candidates.set(cKey, { name: cleanName, votes: candidate.votes });
+        } else {
+          existing.votes += candidate.votes;
+        }
+      }
+    }
+    const out = new Map<
+      string,
+      { readonly parsed: ParsedGaStateCourtTitle; readonly tally: ContestTally }
+    >();
+    for (const [key, bucket] of bySeat.entries()) {
+      out.set(key, {
+        parsed: bucket.parsed,
+        tally: {
+          ...bucket.sample,
+          magnitude: 1,
+          writeInTotal: bucket.writeInTotal,
+          candidates: [...bucket.candidates.values()]
+            .map((c) => ({ name: c.name, partyText: null, votes: c.votes, writeIn: false }))
+            .sort((a, b) => byteOrder(a.name, b.name)),
+        },
+      });
+    }
+    return out;
+  };
+
+  const primaryBySeat = aggregate(input.may2026Tallies ?? []);
+  const runoffBySeat = aggregate(input.jun2026RunoffTallies ?? []);
+  const winners: GaStateCourtWinner[] = [];
+
+  for (const [seatKey, { parsed, tally }] of primaryBySeat.entries()) {
+    const runoff = runoffBySeat.get(seatKey);
+    let winner = strictMajorityWinner(tally);
+    let decidedIn: 'nonpartisan_general' | 'nonpartisan_runoff' = 'nonpartisan_general';
+    let electionDate = '2026-05-19';
+    if (winner === null && runoff !== undefined) {
+      winner = strictMajorityWinner(runoff.tally);
+      decidedIn = 'nonpartisan_runoff';
+      electionDate = '2026-06-16';
+    }
+    if (winner === null) continue;
+    winners.push({
+      countyName: parsed.countyName,
+      officeTitle: parsed.officeTitle,
+      seatTag: parsed.seatTag,
+      winnerName: winner.name,
+      winnerVotes: winner.votes,
+      totalVotes: winner.totalVotes,
+      electionYear: 2026,
+      electionDate,
+      decidedIn,
+      termStart: '2027-01-01',
+      termEnd: '2030-12-31',
+    });
+  }
+
+  return winners.sort(
+    (a, b) => byteOrder(a.countyName, b.countyName) || byteOrder(a.winnerName, b.winnerName),
+  );
+}
+
 /**
  * Extracts sitting and incoming Georgia Superior Court Judges across all 51 judicial circuits
  * from the May 2024 state nonpartisan general + June 2024 runoff exports (OpenElections public
