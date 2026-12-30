@@ -196,6 +196,7 @@ const COVERED: readonly string[] = [
 const NOT_USER_DATA: Readonly<Record<string, string>> = {
   closed_sessions: 'hashes of the tokens of closed sessions, with no account',
   chat_tree_pieces: 'public keys of groups, by their hash, with no account',
+  chat_log_seen: 'the number and hash of the newest state of the key log, which is public',
   issues: 'the issue list a migration loads',
   powers: 'the list of powers a migration loads',
   issue_powers: 'issue links a migration loads',
