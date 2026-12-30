@@ -1,5 +1,5 @@
 import { authChallenges, restoreCredentials, sessions } from '@citizenrun/db';
-import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import { insertRateCounter, insertUser, noJobs } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
@@ -217,7 +217,7 @@ describe('POST /v1/auth/restore-key', () => {
     const { sessionId, auth } = await phoneSession();
     const nonce = await restoreNonce(testApp);
     const response = await duringChange(
-      (tx) => deleteSession(tx, sessionId),
+      (tx) => deleteSession(tx, sessionId, { enqueue: noJobs }),
       () => sendRestoreKey(testApp, auth, new FakeRestoreKey(), { nonce }),
     );
     await expectError(response, 'unauthenticated');

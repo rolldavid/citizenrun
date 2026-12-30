@@ -624,7 +624,7 @@ export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'dige
 
 export const AiLedgerSyncPayloadSchema = Empty;
 
-export const ReplayLogPayloadSchema = z
+const ModerationReplaySchema = z
   .object({
     kind: ReplayKindSchema,
     // The post, comment, message, room message, room or user id; a sanction names the user.
@@ -638,6 +638,28 @@ export const ReplayLogPayloadSchema = z
     under13: z.literal(true).optional(),
   })
   .strict();
+
+export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
+  ModerationReplaySchema,
+  // A session that ended before its time, by the hash its token had. `isClosed`: the person asked for it
+  // (D-1200).
+  z
+    .object({
+      kind: z.literal('session_ended'),
+      tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
+      isClosed: z.boolean(),
+    })
+    .strict(),
+  // One signed entry of a list of devices; the job reads it from its row (D-1200).
+  z
+    .object({
+      kind: z.literal('device_list'),
+      accountId: Id,
+      identity: z.string().regex(/^[0-9a-f]{96}$/),
+      number: z.int32().min(1),
+    })
+    .strict(),
+]);
 
 // The item a `media.process.image` job re-encodes.
 const MediaTargetSchema = z.discriminatedUnion('target', [

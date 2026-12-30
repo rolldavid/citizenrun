@@ -1,4 +1,4 @@
-import { adminActions } from '@citizenrun/db';
+import { adminActions, chatDeviceLists, chatIdentities } from '@citizenrun/db';
 import {
   getTestBucket,
   getTestDb,
@@ -11,11 +11,16 @@ import {
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
-import { keyedHash } from '@citizenrun/shared/crypto';
+import { keyedHash, openBytes } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ModerationReplayEntrySchema } from '../../lib/replay.ts';
+import {
+  DEVICE_LIST_SEAL,
+  DeviceListReplayEntrySchema,
+  DeviceListSealedSchema,
+  ModerationReplayEntrySchema,
+} from '../../lib/replay.ts';
 import { runJob } from '../../testing/job.ts';
 import { replayLogJob } from './replay-log.ts';
 
@@ -179,6 +184,81 @@ describe('J-replay.log', () => {
       });
       expect(text).not.toContain(user.id);
     }
+  });
+
+  it('the end of a session is written with its hash, its time and whether it was asked for', async () => {
+    for (const isClosed of [true, false]) {
+      const jobId = newId();
+      const tokenHash = (isClosed ? 'a' : 'b').repeat(64);
+      const result = await runJob(
+        replayLogJob,
+        { kind: 'session_ended', tokenHash, isClosed },
+        { clock: new FakeClock(NOW), job: { id: jobId, createdOn: NOW } },
+      );
+      expect(result.outcome).toBe('completed');
+      const { entry } = await readEntry(`replay/sessions/2027-03-05/${jobId}.json`);
+      const at = NOW.toISOString();
+      expect(entry).toEqual({ v: 1, kind: 'session_ended', tokenHash, isClosed, at });
+      expect(result.logs.some((line) => line.raw.includes(tokenHash))).toBe(false);
+    }
+  });
+
+  it('an entry of a list of devices is written sealed, at the time it was made', async () => {
+    const user = await insertUser(getTestDb());
+    const identity = Buffer.alloc(48, 7);
+    const account = { accountId: user.id, identity };
+    const createdAt = new Date('2027-03-04T21:15:00.000Z');
+    const hash = Buffer.alloc(48, 8);
+    await getTestDb()
+      .insert(chatIdentities)
+      .values({ ...account, state: 'current', createdAt, listNumber: 1, listHash: hash });
+    const entry = Buffer.from(`an entry of ${user.id}`);
+    await getTestDb()
+      .insert(chatDeviceLists)
+      .values({ ...account, number: 1, hash, entry, createdAt });
+    const payload = {
+      kind: 'device_list',
+      accountId: user.id,
+      identity: identity.toString('hex'),
+      number: 1,
+    } as const;
+    const jobId = newId();
+    const result = await runJob(replayLogJob, payload, {
+      clock: new FakeClock(NOW),
+      job: { id: jobId },
+    });
+    expect(result.outcome).toBe('completed');
+    const { text, entry: written } = await readEntry(`replay/devices/2027-03-04/${jobId}.json`);
+    const { sealed, at } = DeviceListReplayEntrySchema.parse(written);
+    expect(at).toBe(createdAt.toISOString());
+    const blob = Buffer.from(sealed, 'base64');
+    expect(blob.includes(Buffer.from(user.id))).toBe(false);
+    expect(text).not.toContain(user.id);
+    const opened = openBytes(result.ctx.keys, 'replay-seal', blob, DEVICE_LIST_SEAL);
+    const said = DeviceListSealedSchema.parse(
+      JSON.parse(new TextDecoder().decode(opened ?? new Uint8Array())),
+    );
+    const { accountId, number } = payload;
+    expect(said).toEqual({
+      accountId,
+      identity: payload.identity,
+      number,
+      entry: entry.toString('base64'),
+    });
+    expect(openBytes(result.ctx.keys, 'replay-seal', blob, 'something else')).toBeNull();
+    expect(result.logs.some((line) => line.raw.includes(user.id))).toBe(false);
+  });
+
+  it('an entry of a list that is gone with its account writes nothing', async () => {
+    const payload = {
+      kind: 'device_list',
+      accountId: newId(),
+      identity: 'd'.repeat(96),
+      number: 2,
+    } as const;
+    const result = await runJob(replayLogJob, payload, { clock: new FakeClock(NOW) });
+    expect(result.outcome).toBe('completed');
+    expect(await listTestKeys('backups', 'replay/')).toEqual([]);
   });
 
   it('no user id appears in clear in any object or log line', async () => {

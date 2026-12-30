@@ -1,3 +1,4 @@
+import { chatIdentities } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   countPackages,
@@ -10,6 +11,8 @@ import {
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
+import { and, eq } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
@@ -100,6 +103,25 @@ export async function signInDevice(
 }
 
 /**
+ * The entry that was just stored is written beside the backups too, in the same transaction (D-1200): a
+ * restore from before it would bring a device back that was taken off.
+ */
+async function keepForRestore(deps: Deps, tx: Tx, accountId: string): Promise<void> {
+  // index: chat_identities_current
+  const [current] = await tx
+    .select({ identity: chatIdentities.identity, number: chatIdentities.listNumber })
+    .from(chatIdentities)
+    .where(and(eq(chatIdentities.accountId, accountId), eq(chatIdentities.state, 'current')));
+  if (current === undefined) {
+    throw new Error('A list of devices was changed and is not there.');
+  }
+  const { number } = current;
+  const identity = Buffer.from(current.identity).toString('hex');
+  const entry = { kind: 'device_list', accountId, identity, number } as const;
+  await enqueueOf(deps)('replay.log', entry, { tx });
+}
+
+/**
  * A write that hands in an entry of the own list. It counts for the device that signed it once the
  * signature held, also when it is refused for something else after that; `isReset`: for the session.
  */
@@ -120,6 +142,7 @@ async function writeEntry<T>(
       deps,
       async (tx, now) => {
         const done = await run(store, tx, now);
+        await keepForRestore(deps, tx, viewer.userId);
         if (heard.entry !== null) {
           await countEntry(tx, viewer, heard.entry, now);
         }

@@ -535,7 +535,9 @@ describe('J-legal.hold', () => {
     expect(row?.objectKeys).toEqual([]);
     expect(row?.userId).toBe(commenter.id);
     expect(row?.userSnapshot?.['content']).toEqual({ body: comment.body });
-    expect((await replayJobs()).map((job) => [job.kind, job.targetId]).sort()).toEqual([
+    expect(
+      (await replayJobs()).map((job) => [job.kind, 'targetId' in job ? job.targetId : null]).sort(),
+    ).toEqual([
       ['comment_removed', comment.id],
       ['user_suspended', commenter.id],
     ]);
@@ -559,7 +561,9 @@ describe('J-legal.hold', () => {
     }
     const [stored] = await getTestDb().select().from(posts).where(eq(posts.id, post.postId));
     expect(stored?.status).toBe('removed');
-    expect((await replayJobs()).map((job) => [job.kind, job.targetId]).sort()).toEqual([
+    expect(
+      (await replayJobs()).map((job) => [job.kind, 'targetId' in job ? job.targetId : null]).sort(),
+    ).toEqual([
       ['post_removed', post.postId],
       ['user_suspended', author.id],
     ]);

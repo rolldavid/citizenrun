@@ -2,7 +2,10 @@ import { DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
 
 export const DUMP_KEY_PATTERN = /^pg\/\d{4}\/\d{2}\/(\d{8}T\d{6}Z)\.(dump\.enc|json)$/;
-export const REPLAY_KEY_PATTERN = /^replay\/[a-z]+\/(\d{4}-\d{2}-\d{2})\/[^/]+\.json$/;
+export const REPLAY_KEY_PATTERN = /^replay\/([a-z]+)\/(\d{4}-\d{2}-\d{2})\/[^/]+\.json$/;
+
+/** The prefixes whose entries are kept as long as the oldest backup and no longer (D-1200), in days. */
+const SHORTER: Readonly<Record<string, number>> = { sessions: 28, devices: 28 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -70,8 +73,9 @@ export async function countDumpStamps(s3: S3Client, bucket: string): Promise<num
 
 /**
  * Deletes each `replay/` entry dated more than `keepDays` days before the UTC date of `now`
- * (OPS-replay-log); an entry exactly `keepDays` old is kept, and a key that does not follow the
- * replay layout is never deleted. Returns the number deleted.
+ * (OPS-replay-log), and those of ended sessions and of lists of devices after 28 days; an entry exactly
+ * that old is kept, and a key that does not follow the replay layout is never deleted. Returns the
+ * number deleted.
  */
 export async function pruneReplay(
   s3: S3Client,
@@ -83,11 +87,13 @@ export async function pruneReplay(
     throw new RangeError('keepDays must be a non-negative integer');
   }
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  const cutoff = new Date(today - keepDays * DAY_MS).toISOString().slice(0, 10);
+  const cutoffAfter = (days: number): string =>
+    new Date(today - days * DAY_MS).toISOString().slice(0, 10);
   let deleted = 0;
   for (const key of await listKeys(s3, bucket, 'replay/')) {
-    const date = REPLAY_KEY_PATTERN.exec(key)?.[1];
-    if (date !== undefined && date < cutoff) {
+    const [, prefix = '', date] = REPLAY_KEY_PATTERN.exec(key) ?? [];
+    const days = Math.min(keepDays, SHORTER[prefix] ?? keepDays);
+    if (date !== undefined && date < cutoffAfter(days)) {
       await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
       deleted += 1;
     }

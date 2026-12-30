@@ -44,6 +44,8 @@ const STORAGE_LOCATIONS = [
   'media/posts/',
   'legal/holds/',
   'backups/replay/moderation/',
+  'backups/replay/sessions/',
+  'backups/replay/devices/',
   'data/ml/',
   'data/models/',
   'media/og/',
