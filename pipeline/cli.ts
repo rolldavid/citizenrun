@@ -91,6 +91,7 @@ import {
   loadEnv,
   nycLegistarToken,
   nyOpenLegKey,
+  missedSince,
 } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
@@ -112,6 +113,7 @@ import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
+import { weekOfGap } from './engine/missed.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
 import {
@@ -1616,6 +1618,21 @@ const BUDGET_MINUTES = 'budget-minutes';
 /** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
 const SWITCH_ON = '';
 
+/** The states due today, and on each day the crawl was missed. */
+async function dueCrawlStates(
+  ctx: RunContext,
+  chosen: readonly string[],
+): Promise<readonly string[]> {
+  const open = await openWindowStates(ctx);
+  const retry = await retryCrawlStates(ctx, chosen);
+  const due = new Set(
+    weekOfGap(missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }), ctx.now).flatMap((day) =>
+      dueStates(chosen, open, day, retry),
+    ),
+  );
+  return chosen.filter((state) => due.has(state));
+}
+
 /**
  * `crawl` (PIPE-crawl-extract): the selected states, or with `--due` the day's due states; with
  * `--plan-out` it writes them and crawls nothing, because `states(ctx)` cannot express the due rule.
@@ -1645,15 +1662,7 @@ function crawlCommand(): Command {
       const all = sortedStateCodes();
       const chosen =
         states === null || states === 'all' ? all : all.filter((c) => states.includes(c));
-      const selection =
-        due === undefined
-          ? chosen
-          : dueStates(
-              chosen,
-              await openWindowStates(ctx),
-              ctx.now,
-              await retryCrawlStates(ctx, chosen),
-            );
+      const selection = due === undefined ? chosen : await dueCrawlStates(ctx, chosen);
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
         const ordered =
@@ -3818,7 +3827,7 @@ const fieldReportsCommand: Command = {
   },
 };
 
-const FIELD_REPORTS_PULL_USAGE = 'field-reports pull --since-days <1..7> --out <dir> [--dry-run]';
+const FIELD_REPORTS_PULL_USAGE = 'field-reports pull --since-days <1..31> --out <dir> [--dry-run]';
 
 /**
  * `field-reports pull` (PIPE-promote): the valid rows of a deployed environment's field-report
@@ -3841,8 +3850,8 @@ const fieldReportsPullCommand: Command = {
     if (args.states !== null || [...args.flags.keys()].some((flag) => !known.includes(flag))) {
       return usageError('field-reports pull takes --since-days, --out and --dry-run only');
     }
-    if (!/^[1-7]$/.test(args.flags.get('since-days') ?? '')) {
-      return usageError('field-reports pull needs --since-days with a number from 1 to 7');
+    if (!/^([1-9]|[12]\d|3[01])$/.test(args.flags.get('since-days') ?? '')) {
+      return usageError('field-reports pull needs --since-days with a number from 1 to 31');
     }
     if (typeof folderFlag(args, 'out') !== 'string') {
       return usageError('field-reports pull needs --out <dir>');

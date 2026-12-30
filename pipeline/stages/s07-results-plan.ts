@@ -6,6 +6,7 @@
 // onward (retrying on later Monday hours if started late) until finished for that Monday; any
 // other state is skipped.
 import { toDayNumber } from '@citizenrun/rules';
+import { missedSince } from '../env.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -95,19 +96,23 @@ function canvassRun(state: ResultsPlanState, now: Date): boolean {
 
 /**
  * True on Mondays from 11:00 UTC onward until the state has a finished run on or after that
- * Monday's 11:00 UTC mark, so a late-starting Monday run still reads every state.
+ * Monday's 11:00 UTC mark, so a late-starting Monday run still reads every state. On a run that
+ * catches up, on any day after a mark that was missed.
  */
-function weeklyRun(state: ResultsPlanState, now: Date): boolean {
-  if (now.getUTCDay() !== WEEKLY_UTC_DAY || now.getUTCHours() < WEEKLY_UTC_HOUR) return false;
-  const last = parseFinishedAt(state.lastFinishedAt);
-  if (last === null) return true;
+function weeklyRun(state: ResultsPlanState, now: Date, missedSince: Date | null): boolean {
+  const daysSince = (now.getUTCDay() - WEEKLY_UTC_DAY + 7) % 7;
   const windowStartMs = Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),
-    now.getUTCDate(),
+    now.getUTCDate() - daysSince,
     WEEKLY_UTC_HOUR,
   );
-  return last.getTime() < windowStartMs;
+  if (now.getTime() < windowStartMs) return false;
+  if (daysSince > 0 && (missedSince === null || missedSince.getTime() >= windowStartMs)) {
+    return false;
+  }
+  const last = parseFinishedAt(state.lastFinishedAt);
+  return last === null || last.getTime() < windowStartMs;
 }
 
 const MODE_PRIORITY: Readonly<Record<ResultsMode, number>> = {
@@ -123,6 +128,8 @@ const MODE_PRIORITY: Readonly<Record<ResultsMode, number>> = {
 export function resultsDue(input: {
   readonly states: readonly ResultsPlanState[];
   readonly now: Date;
+  /** When the plan last ran, on a run that catches up. */
+  readonly missedSince?: Date | null;
 }): readonly ResultsPlanEntry[] {
   const out: ResultsPlanEntry[] = [];
   for (const state of input.states) {
@@ -134,7 +141,7 @@ export function resultsDue(input: {
       out.push({ state: state.state, mode: 'election_night' });
     } else if (canvassRun(state, input.now)) {
       out.push({ state: state.state, mode: 'canvass' });
-    } else if (weeklyRun(state, input.now)) {
+    } else if (weeklyRun(state, input.now, input.missedSince ?? null)) {
       out.push({ state: state.state, mode: 'weekly' });
     }
   }
@@ -224,5 +231,9 @@ export async function planResults(
   ctx: RunContext,
   states: readonly string[],
 ): Promise<readonly ResultsPlanEntry[]> {
-  return resultsDue({ states: await resultsPlanStates(ctx, states), now: ctx.now });
+  return resultsDue({
+    states: await resultsPlanStates(ctx, states),
+    now: ctx.now,
+    missedSince: missedSince({ MISSED_SINCE: ctx.env.MISSED_SINCE }),
+  });
 }

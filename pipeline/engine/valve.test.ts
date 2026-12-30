@@ -594,10 +594,7 @@ describe('the workflows of this repository', () => {
   it('catch up after ten days without a run replaced or a timer run twice', async () => {
     const { workflows, problems } = await readEngineWorkflows(repoRoot());
     expect(problems).toEqual([]);
-    const engine = new Engine(
-      workflows.map((one) => ({ ...one, takesCatchUp: true })),
-      '2026-12-01T12:00',
-    );
+    const engine = new Engine(workflows, '2026-12-01T12:00');
     await engine.set(true);
     await engine.look();
     await engine.set(false);

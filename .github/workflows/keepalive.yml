@@ -17,10 +17,16 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Re-enable every scheduled workflow
+      - name: Re-enable the scheduled workflows that went inactive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Only what GitHub itself switched off: one that a person or the engine's switch turned
+          # off stays off.
           for file in $(grep -l '^  schedule:' .github/workflows/*.yml); do
-            gh workflow enable "$(basename "$file")" --repo "$GITHUB_REPOSITORY"
+            name="$(basename "$file")"
+            state="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$name" --jq .state)"
+            if [ "$state" = disabled_inactivity ]; then
+              gh workflow enable "$name" --repo "$GITHUB_REPOSITORY"
+            fi
           done

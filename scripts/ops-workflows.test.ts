@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -104,6 +106,30 @@ describe('uptime and keepalive workflows', () => {
     expect(asMap(step.env, 'env').GH_TOKEN).toBe('${{ github.token }}');
     expect(run).toContain("grep -l '^  schedule:' .github/workflows/*.yml");
     expect(run).toContain('gh workflow enable');
+  });
+
+  it('keepalive turns on only what went inactive, never what somebody turned off', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'keepalive-'));
+    const gh = `#!/bin/bash
+if [ "$1" = api ]; then
+  case "$2" in
+    */nightly.yml) echo disabled_inactivity ;;
+    */pipeline-base.yml) echo disabled_manually ;;
+    *) echo active ;;
+  esac
+else
+  echo "$3"
+fi
+`;
+    writeFileSync(join(dir, 'gh'), gh, { mode: 0o755 });
+    const { run } = runStep(jobOf('keepalive.yml', 'enable'));
+    const enabled = execFileSync(
+      'bash',
+      ['-c', `export PATH="$0:$PATH" GITHUB_REPOSITORY=example/fixture\n${run}`, dir],
+      { cwd: repoRoot(), encoding: 'utf8' },
+    );
+    rmSync(dir, { recursive: true });
+    expect(enabled).toBe('nightly.yml\n');
   });
 
   // keepalive.yml finds its workflows by that literal line, so none may write `on` in flow style.

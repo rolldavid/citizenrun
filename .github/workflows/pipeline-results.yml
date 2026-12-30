@@ -1,3 +1,4 @@
+# engine: step=records looks-back
 name: pipeline-results
 
 on:
@@ -21,6 +22,12 @@ on:
         description: First year the history command reads, from 1 January
         type: string
         default: '2018'
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -36,6 +43,9 @@ concurrency:
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # Logs print counts only, and no job uploads an artifact (D-116).
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
@@ -63,8 +73,8 @@ jobs:
       - uses: ./.github/actions/setup
       - id: plan
         env:
-          EVENT: ${{ github.event_name }}
-          COMMAND: ${{ inputs.command }}
+          EVENT: ${{ inputs.catch_up && 'schedule' || github.event_name }}
+          COMMAND: ${{ inputs.command || 'all' }}
           FROM_YEAR: ${{ inputs.from_year || '2018' }}
         run: |
           # The plan names each state's mode for this hour (D-945): election_night, canvass or
@@ -89,7 +99,8 @@ jobs:
           if [ "$EVENT" = "schedule" ]; then
             matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
             if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
-            now=$(date -u +%u-%H)
+            now=$(date -u +%u-%H) # engine: fixed
+            if [ -n "$MISSED_SINCE" ] && [ "$(pnpm -s run engine:look-back fired '37 7 * * *')" = true ]; then now=0-07; fi
             case "${now#*-}" in
               07 | 08) run_money=true ;;
               02 | 05 | 11 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
@@ -203,7 +214,7 @@ jobs:
   # stops at the timeout is dispatched again on its own.
   history:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'history' && needs.plan.outputs.run_history == 'true'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'history' && needs.plan.outputs.run_history == 'true'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -341,7 +352,7 @@ jobs:
   # The raw-filing self-test (PIPE-spike-fec-selftest), by dispatch only (PC12B-13). Raw filings never leave the
   # bucket, so nothing is uploaded (D-116).
   spike-fec-selftest:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'spike-fec-selftest'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'spike-fec-selftest'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 300

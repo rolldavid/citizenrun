@@ -1,6 +1,6 @@
 // Starts the next part of a chain of runs. While the engine is off GitHub refuses to start it: then
 // a note is left in the data bucket, and the valve starts that part when the engine is on again.
-//   pnpm exec tsx pipeline/engine/hand-on.ts <workflow file> <input>=<value> ...
+//   pnpm run engine:hand-on <workflow file> <input>=<value> ...
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from '@citizenrun/shared';

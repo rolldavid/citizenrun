@@ -8,6 +8,7 @@ import { parse } from 'yaml';
 import { z } from 'zod';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { withoutTwins } from '../engine/twins.ts';
 import { JOB_RUN_PERIOD } from '../lib/freshness.ts';
 
 const WORKFLOW_FILE = /^pipeline-[a-z0-9-]+\.yml$/;
@@ -138,7 +139,7 @@ function titleOf(job: WorkflowJob, id: string): string {
 export function schedulesOf(file: string, text: string): ScheduleEntry[] {
   let value: unknown;
   try {
-    value = parse(text);
+    value = parse(withoutTwins(text));
   } catch {
     throw new WorkflowReadError(`${file} does not parse`);
   }
