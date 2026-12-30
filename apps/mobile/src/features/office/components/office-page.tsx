@@ -43,7 +43,6 @@ import { focusTarget } from '@/ui/focus';
 import type { ProofCtx } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
-import { HeroTarget } from '@/ui/transition';
 
 // The screen asks the loaded parts for it when a visitor presses an action.
 export { presentSignUpSubject } from '@/features/office/components/present-office';
@@ -69,8 +68,6 @@ export function OfficePage({
 
 type OfficePageProps = {
   vm: ReadyOffice;
-  /** The key the page shares with the cards that open it; null on no route of an office. */
-  heroKey: string | null;
   /** The section the page opens at; null for its top. */
   section: OfficeSectionAddress | null;
   /** The way back of the bar on the hero. */
@@ -94,17 +91,9 @@ function openedBy(section: OfficeSectionAddress | null): readonly OfficeBlockId[
  * (D-1175). Then in one sentence what the office does, with its pay and its term, who else holds it
  * and who is running; everything else stands behind its section link, and a part that has nothing to
  * show has none. A fact is said once, and nothing is said of how it was gathered or what is missing.
- * The screen loads this module on demand (D-1058). Block 1 is where a card's transition lands
- * (MO-card-to-page): the target stands still round the block, so the frame it reports is the hero's
- * resting one while the block enters inside it.
+ * The screen loads this module on demand (D-1058).
  */
-function WholeOffice({
-  vm,
-  heroKey,
-  section,
-  onBack,
-  discuss: slot = null,
-}: OfficePageProps): JSX.Element {
+function WholeOffice({ vm, section, onBack, discuss: slot = null }: OfficePageProps): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
   // The dates are the office's own, so "today" ends when the office's day does (D-1140).
@@ -214,12 +203,12 @@ function WholeOffice({
   );
   const hero = (
     <View key="hero" ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
-      <HeroTarget kind="cardToPage" heroKey={heroKey} ready={true} testID={OFFICE_TEST_IDS.hero}>
+      <View testID={OFFICE_TEST_IDS.hero}>
         <Block id="hero" enter={0} onPlace={place}>
           <OfficeHero {...block} onBack={onBack} />
           <ShareAnchor anchor={shareAnchor} />
         </Block>
-      </HeroTarget>
+      </View>
     </View>
   );
   const rail = wide ? (

@@ -184,7 +184,6 @@ const CAUTION_KEY = 'common:confirmBeforeFiling';
 const CAUTION_SENTENCE = 'Confirm with your election office.';
 const CAUTION_PHRASE = 'confirm with your election office';
 /** The keys that may hold the caution inside a longer sentence. */
-const CAUTION_SENTENCE_PREFIXES: readonly string[] = ['common:ui.closing.'];
 const CAUTION_SENTENCE_KEYS: ReadonlySet<string> = new Set(['forms:packetNotice']);
 /** The keys that hold the caution itself, in an email, and must equal it exactly. */
 const CAUTION_EXACT_KEYS: ReadonlySet<string> = new Set([
@@ -229,10 +228,7 @@ function cautionProblems(catalogs: Catalogs): Problem[] {
         }
         continue;
       }
-      const allowed =
-        CAUTION_SENTENCE_KEYS.has(id) ||
-        CAUTION_SENTENCE_PREFIXES.some((prefix) => id.startsWith(prefix));
-      if (!allowed && value.toLowerCase().includes(CAUTION_PHRASE)) {
+      if (!CAUTION_SENTENCE_KEYS.has(id) && value.toLowerCase().includes(CAUTION_PHRASE)) {
         problems.push({
           kind: 'caution',
           detail: `${id} words the caution again; read ${CAUTION_KEY} (D-515)`,

@@ -14,6 +14,8 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 
 const { campaigns, explore, office } = SELECTORS;
 const TABLET = { width: 820, height: 1180 } as const;
+/** A phone, a tablet and a desk: the first view of a page has a frame of its own at each. */
+const FIRST_VIEW_WIDTHS = [360, TABLET.width, 1440] as const;
 const PLACES = ['explore', 'campaigns', 'chats', 'activity', 'profile'] as const;
 
 function seen(page: Page, testId: string): Locator {
@@ -80,6 +82,28 @@ test('a tablet has every main page whole, and the way between them', async ({ br
       await expectWhole(page);
       await expectNoA11yViolations(page);
     }
+  });
+
+  await test.step('the same pages as the server writes them, before the app has started', async () => {
+    const early = await browser.newContext({
+      viewport: TABLET,
+      extraHTTPHeaders: { 'x-real-ip': address },
+      serviceWorkers: 'block',
+      storageState: await context.storageState(),
+    });
+    const first = await early.newPage();
+    await first.route('**/*', async (route) => {
+      await (route.request().resourceType() === 'script' ? route.abort() : route.continue());
+    });
+    for (const path of [`/office/${slug}`, `/c/${unclaimedPerson}`]) {
+      for (const width of FIRST_VIEW_WIDTHS) {
+        await first.setViewportSize({ width, height: TABLET.height });
+        await first.goto(path);
+        await expect(first.locator('#os-hero')).toBeVisible();
+        await expectNoA11yViolations(first);
+      }
+    }
+    await early.close();
   });
   await context.close();
 });

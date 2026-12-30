@@ -11,10 +11,9 @@ import { Text } from './text';
 import { WordSpace } from './word-space';
 
 export type DeadlineLineProps = {
-  variant: 'card' | 'row';
-  /** The line, already translated: `closingLineText` builds a card's, `closingRowText` a row's. */
+  /** The line, already translated (`closingRowText`). */
   text: string;
-  /** Row: "5 days to file", drawn as a flag before the date at seven days or fewer of open filing. */
+  /** "5 days to file", drawn as a flag before the date at seven days or fewer of open filing. */
   flagLabel?: string | null;
   testID?: string;
 };
@@ -39,34 +38,11 @@ function dateOf(input: ClosingInput): string {
   return input.date;
 }
 
-/** The closing line under every office card; `date` and `time` arrive formatted (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day to come has no date; a closing that has passed may have none. */
-export function closingLineText(input: ClosingInput, t: TFunction): string {
-  switch (input.state) {
-    case 'open':
-    case 'closes':
-      if (input.hourNotKnown === true) {
-        return t('common:ui.closing.closesNoHour', { date: dateOf(input) });
-      }
-      // A closing time is said only when a source states one.
-      return input.time === null
-        ? t('common:ui.closing.closes', { date: dateOf(input) })
-        : t('common:ui.closing.closesAt', { date: dateOf(input), time: input.time });
-    case 'opens':
-      return t('common:ui.closing.opens', { date: dateOf(input) });
-    case 'closed':
-      return input.date === null
-        ? t('common:ui.closing.closedNoDay')
-        : t('common:ui.closing.closed', { date: input.date });
-    case 'unknown':
-      return t('common:ui.closing.unknown');
-    case 'none':
-      return t('common:ui.closing.none');
-    default:
-      return assertNever(input.state);
-  }
-}
-
-/** The short form a list row shows on a line of its own, from the same input. */
+/**
+ * The closing text a list row shows on a line of its own; `date` and `time` arrive formatted
+ * (formatDate 'weekdayShort', formatLocalTime). Throws RangeError when a state that names a day to
+ * come has no date; a closing that has passed may have none.
+ */
 export function closingRowText(input: ClosingInput, t: TFunction): string {
   switch (input.state) {
     case 'open':
@@ -129,24 +105,12 @@ const FLAGGED: ViewStyle = {
 };
 const DATE: ViewStyle = { flexShrink: 1 };
 /**
- * C-DeadlineLine: the closing line in native text, under every office card and in a row, so the
- * date grows with the text size and survives a crop. A date a person acts on is set in the text
- * color: never grey, never meta, and never a day count without its date.
+ * C-DeadlineLine: the closing line of a row in native text, so the date grows with the text size.
+ * A date a person acts on is set in the text color: never grey, never meta, and never a day count
+ * without its date.
  */
-export function DeadlineLine({
-  variant,
-  text,
-  flagLabel = null,
-  testID,
-}: DeadlineLineProps): JSX.Element {
+export function DeadlineLine({ text, flagLabel = null, testID }: DeadlineLineProps): JSX.Element {
   const id = testID === undefined ? {} : { testID };
-  if (variant === 'card') {
-    return (
-      <Text role="label" tone="primary" {...id}>
-        {text}
-      </Text>
-    );
-  }
   if (flagLabel === null) {
     return (
       <Text role="caption" tone="primary" {...id}>

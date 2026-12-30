@@ -112,7 +112,7 @@ describe('SettingsExportScreenView', () => {
     const onRequest = vi.fn();
     const none = draw(withData(fixtures.exportNone, { onRequest }));
     expect(none.textContent).toContain(
-      'Get a copy of your profile, issues, follows, posts, comments, runs and messages as one file.',
+      'Get a copy of your profile, issues, follows, runs and messages as one file.',
     );
     expect(within(none).queryByRole('status')).toBeNull();
     expect(within(none).queryByRole('alert')).toBeNull();

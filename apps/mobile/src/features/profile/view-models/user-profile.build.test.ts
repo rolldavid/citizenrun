@@ -81,10 +81,6 @@ describe('buildUserProfile', () => {
       }),
     });
     expect(data.menu.onShare).toBe(share);
-    expect(data.menu.onWhy).toBeNull();
-    expect(data.menu.onHide).toBeNull();
-    expect(data.menu.onRemoveTag).toBeNull();
-    expect(data.menu.onDelete).toBeNull();
     data.menu.onBlock?.();
     expect(blockOpen.mock.calls).toEqual([[{ userId: PROFILE.id, handle: 'test_ames' }]]);
     expect(data.onToggleFollow).not.toBeNull();

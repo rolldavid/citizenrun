@@ -859,10 +859,6 @@ export const SELECTORS = {
     rollCall: derived('measure.roll-call', (n: string) => `measure.roll-call-${n}`),
     notFound: 'measure.not-found',
   },
-  // The copy a shared transition flies over the pages.
-  transition: {
-    overlay: 'transition.overlay',
-  },
   // The prompt that asks a visitor for an account over the page they are on.
   signUp: {
     prompt: 'signup.prompt',

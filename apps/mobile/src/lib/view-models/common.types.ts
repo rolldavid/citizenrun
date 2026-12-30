@@ -3,7 +3,6 @@ import type {
   OfficeRef,
   OfficeSummary,
   PersonSummary,
-  PostView,
   ReportInput,
   UserSummary,
 } from '@citizenrun/shared';
@@ -58,30 +57,15 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
-export type PostEntry = {
-  post: PostView; // for a repost, the original (FeedItem.original)
-  href: Href; // '/p/<id>'
-  authorHref: Href;
-  onToggleLike: () => void; // E-POST-04 / E-POST-05, optimistic; acts on the original
-  onToggleRepost: (() => void) | null; // on somebody's share it opens the share window on the same thing; null while reposts are not offered, on one's own post and when logged out
-  onOpenComments: () => void;
-  onShare: (() => void) | null; // opens the share window or the share menu; null for a share whose thing is held or gone
-  menu: ItemMenu;
-  itemKey: string; // 'post:<id>'
-};
-
 /** What the three-dot menu of a page or a profile may offer. A report starts at a message alone. */
 export type ItemMenu = {
   onShare: (() => void) | null;
-  onWhy: (() => void) | null; // feed items only
-  onHide: (() => void) | null; // "Not interested": feed items only (E-FEED-03)
-  onBlock: (() => void) | null; // posts, comments, profiles, messages by another user
-  onRemoveTag: (() => void) | null; // a post that tags the viewer (E-POST-06)
-  onDelete: (() => void) | null; // the viewer's own post or comment, or a comment on the viewer's post
+  onBlock: (() => void) | null; // another user's profile
 };
 
+/** What the app can report. The server's list also holds what older versions could. */
 export type ReportTarget = {
-  type: ReportInput['targetType'];
+  type: Exclude<ReportInput['targetType'], 'post' | 'comment'>;
   id: string;
 };
 export type ReportFlow = {

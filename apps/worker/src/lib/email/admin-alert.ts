@@ -52,7 +52,7 @@ function sentence(kind: AdminAlertKind, t: NotificationsT): string {
 
 /**
  * The email every admin gets for one alert (D-801): the kind's sentence as the subject and the
- * body, one button to the item's admin page, and the address line while the postal address is
+ * headline, one button to the item's admin page, and the address line while the postal address is
  * known. No unsubscribe: an admin alert cannot be turned off.
  */
 export function adminAlertParts(
@@ -60,10 +60,9 @@ export function adminAlertParts(
   t: NotificationsT,
 ): EmailParts {
   const { postalAddress } = data.contacts;
-  const text = sentence(data.kind, t);
   return {
-    subject: text,
-    paragraphs: [text],
+    subject: sentence(data.kind, t),
+    paragraphs: [],
     button: { label: t('notifications:emailAdminAlert.cta', PLAIN_TEXT), url: data.link },
     footer:
       postalAddress === null

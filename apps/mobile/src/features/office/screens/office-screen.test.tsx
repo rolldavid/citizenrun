@@ -1,9 +1,8 @@
 import { createI18n, officePageMeta, typeRoles } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useContext, useEffect } from 'react';
-import type { JSX, ReactElement } from 'react';
-import { BackHandler, View } from 'react-native';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadTrackRecordParts } from '@/features/track-record';
@@ -35,14 +34,6 @@ import { openSharing, takeShared } from '@/test/shares';
 import { ToastHost } from '@/ui/components/toast';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { color, rule, size, space } from '@/ui/tokens';
-import {
-  HeroSourceScope,
-  HeroSourceView,
-  HeroTransitionProvider,
-  useHeroSource,
-} from '@/ui/transition';
-import { HeroContext } from '@/ui/transition/provider';
-import type { HeroRuntime } from '@/ui/transition/provider';
 
 import { OfficeScreen, OfficeScreenView } from './office-screen';
 
@@ -2446,183 +2437,35 @@ describe('what stands beside the page', () => {
   });
 });
 
-// MO-card-to-page: the office page as the page a card grows into.
-describe('the office page as the page of a card transition', () => {
-  const SLUG = dataOf(fixtures.officeReady).office.slug;
-  const KEY = `/office/${SLUG}`;
-  /** Where the feed drew the card's canvas, and where the page draws its hero block. */
-  const CARD = { x: 16, y: 120, width: 358, height: 447.5 };
-  const LOADING_HERO = { x: 0, y: 0, width: 390, height: 240 };
-  const HERO = { x: 0, y: 0, width: 390, height: 560 };
-
-  const heroPush = vi.fn<(href: string) => void>();
-  const heroRelease = vi.fn<(href: string) => void>();
-  const handles: { runtime: HeroRuntime | null; open: (() => boolean) | null } = {
-    runtime: null,
-    open: null,
-  };
-
-  function Probe(): null {
-    const runtime = useContext(HeroContext);
-    useEffect(() => {
-      handles.runtime = runtime;
-    });
-    return null;
-  }
-
-  /** A card of the feed that opens the office: a fixture, as plain as a source can be. */
-  function FeedCard(): JSX.Element {
-    const binding = useHeroSource({
-      kind: 'cardToPage',
-      href: KEY,
-      content: <View testID="fixture.canvas" />,
-    });
-    useEffect(() => {
-      handles.open = () => binding.open();
-    });
-    return (
-      <HeroSourceView binding={binding}>
-        <View testID="fixture.card" />
-      </HeroSourceView>
-    );
-  }
-
-  /** The app round the page: the transition's provider over the feed's card and, once pushed, the page. */
-  function App({ vm, pathname }: { vm: OfficeViewModel | null; pathname: string }): JSX.Element {
-    return (
-      <NowOverrideContext.Provider value={NOW}>
-        <HeroTransitionProvider
-          push={heroPush}
-          release={heroRelease}
-          pathname={pathname}
-          viewTransitionsSupported={false}
-          runViewTransition={() => Promise.resolve('skipped')}
-        >
-          <Probe />
-          <HeroSourceScope testID="fixture.card-hero">
-            <FeedCard />
-          </HeroSourceScope>
-          {vm === null ? null : <OfficeScreenView vm={vm} slug={SLUG} />}
-        </HeroTransitionProvider>
-      </NowOverrideContext.Provider>
-    );
-  }
-
-  function runtime(): HeroRuntime {
-    if (handles.runtime === null) throw new Error('no provider is mounted');
-    return handles.runtime;
-  }
-
-  /** Says where the page drew an element, for the measurement the transition asks for. */
-  function placeAt(
-    testID: string,
-    frame: { x: number; y: number; width: number; height: number },
-  ): void {
-    screen.getByTestId(testID).getBoundingClientRect = () =>
-      new DOMRect(frame.x, frame.y, frame.width, frame.height);
-  }
-
-  /** Lets a measurement come back: the page answers it on the next turn. */
-  function settle(): void {
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
-  }
-
-  /** The opacity the whole page is drawn at: its wrapper holds the screen in every state. */
-  function pageOpacity(testID: string): string {
-    return screen.getByTestId(testID).parentElement?.style.opacity ?? 'no page';
-  }
-
+describe('the hero and the way back in every state', () => {
   beforeEach(() => {
     cleanup();
     setViewport(...COMPACT);
-    vi.useFakeTimers();
-    heroPush.mockReset();
-    heroRelease.mockReset();
-    handles.runtime = null;
-    handles.open = null;
     resetRouterMock();
     markNavigationReady();
     setCanGoBack(true);
-    // The web's BackHandler only reports that it does nothing there.
-    vi.spyOn(BackHandler, 'addEventListener').mockImplementation(() => ({
-      remove: () => undefined,
-    }));
   });
 
   afterEach(() => {
     cleanup();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
     resetNavigationState();
     resetRouterMock();
   });
 
-  it('the hero is a transition target in every ready fixture', () => {
-    // Every fixture is drawn, and its hero block looked for, by the cases that render them all.
-    // Here the block of a ready office reports itself to the transition, ready, under the key of
-    // its own route, whatever the office: in the bar's layout and beside the action card.
-    for (const [viewport, vm] of [
-      [COMPACT, fixtures.officeReady],
-      [EXPANDED, fixtures.officeStale],
-      [COMPACT, fixtures.officeLoggedOut],
-    ] as const) {
-      cleanup();
-      setViewport(viewport[0], viewport[1]);
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      placeAt('office.hero', HERO);
-      settle();
-      expect(runtime().getState().targets).toEqual({
-        [KEY]: { kind: 'cardToPage', frame: HERO, ready: true },
-      });
-      // The target holds block 1 whole: the hero with its bar, its tiles and the holder's row.
-      const target = screen.getByTestId('office.hero');
-      expect(within(target).getByTestId('office.hero-surface')).toBeTruthy();
-      expect(within(target).getByTestId('shell.app-bar-back')).toBeTruthy();
-      expect(target.style.opacity).toBe('');
-    }
-    // With no route of an office, as a fixture is drawn, the key is the office shown.
-    cleanup();
-    setViewport(...COMPACT);
-    renderWithProviders(
-      <HeroTransitionProvider
-        push={heroPush}
-        release={heroRelease}
-        pathname="/dev/screens"
-        viewTransitionsSupported={false}
-        runViewTransition={() => Promise.resolve('skipped')}
-      >
-        <Probe />
-        <OfficeScreenView vm={fixtures.officeReady} />
-      </HeroTransitionProvider>,
-    );
-    placeAt('office.hero', HERO);
-    settle();
-    expect(Object.keys(runtime().getState().targets)).toEqual([KEY]);
-  });
-
-  it('the loading hero is a target that is not ready, in the shape of the hero', () => {
+  it('the loading hero stands in the shape of the hero', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
-      cleanup();
       setViewport(viewport[0], viewport[1]);
-      renderWithProviders(<App vm={fixtures.officeLoading} pathname={KEY} />);
-      const target = screen.getByTestId('office.hero');
-      // The target is the loading hero alone: the bar with its way back, and bars for the words.
-      expect(target.childElementCount).toBe(1);
-      expect(target.contains(screen.getByTestId('office.hero-loading'))).toBe(true);
-      expect(within(target).getByTestId('shell.app-bar-back')).toBeTruthy();
-      expect(within(target).getAllByRole('progressbar')).toHaveLength(1);
-      placeAt('office.hero', LOADING_HERO);
-      settle();
-      expect(runtime().getState().targets).toEqual({
-        [KEY]: { kind: 'cardToPage', frame: LOADING_HERO, ready: false },
-      });
+      draw(fixtures.officeLoading);
+      const hero = screen.getByTestId('office.hero');
+      // The loading hero alone: the bar with its way back, and bars for the words.
+      expect(hero.childElementCount).toBe(1);
+      expect(hero.contains(screen.getByTestId('office.hero-loading'))).toBe(true);
+      expect(within(hero).getByTestId('shell.app-bar-back')).toBeTruthy();
+      expect(within(hero).getAllByRole('progressbar')).toHaveLength(1);
     }
-    // On a phone the block leaves the gutters, as the hero does: the frame is as wide as the page.
+    // On a phone the block leaves the gutters, as the hero does: it is as wide as the page.
     setViewport(...COMPACT);
-    cleanup();
-    renderWithProviders(<App vm={fixtures.officeLoading} pathname={KEY} />);
+    draw(fixtures.officeLoading);
     const bleed = screen.getByTestId('office.hero').parentElement;
     const { gutter } = layoutFor({
       width: COMPACT[0],
@@ -2634,90 +2477,21 @@ describe('the office page as the page of a card transition', () => {
     expect(bleed?.style.marginRight).toBe(`-${String(gutter)}px`);
   });
 
-  it('no target when the office is not found, failed or offline', () => {
+  it('no hero when the office is not found, failed or offline', () => {
     for (const vm of [fixtures.officeNotFound, fixtures.officeError, fixtures.officeOffline]) {
-      cleanup();
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      settle();
+      draw(vm);
       expect(screen.getByTestId('office.screen')).toBeTruthy();
       expect(screen.queryByTestId('office.hero'), vm.status).toBeNull();
-      expect(runtime().getState().targets, vm.status).toEqual({});
     }
   });
 
-  it('back with no transition calls the original back once', () => {
-    // Opened by a link, a row or a reload: no card flew here. In every state the bar's back is
-    // the page's own, once.
-    for (const [vm, root] of [
-      [fixtures.officeReady, 'office.screen'],
-      [fixtures.officeLoading, 'office.loading'],
-      [fixtures.officeNotFound, 'office.screen'],
-    ] as const) {
-      cleanup();
+  it("the bar's back leaves the page once", () => {
+    for (const vm of [fixtures.officeReady, fixtures.officeLoading, fixtures.officeNotFound]) {
       routerCalls.length = 0;
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      settle();
-      expect(runtime().getState().records).toEqual([]);
-      // The page is whole from its first frame.
-      expect(['', '1']).toContain(pageOpacity(root));
+      draw(vm);
       fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-      settle();
       expect(routerCalls, vm.status).toEqual([{ op: 'back', path: null }]);
     }
-    // And with no provider at all, as the page is drawn in a test or a fixture.
-    cleanup();
-    routerCalls.length = 0;
-    draw(fixtures.officeReady);
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
-  });
-
-  it('a card lands on the loading hero, the office takes its place and back flies home', () => {
-    const view = renderWithProviders(<App vm={null} pathname="/" />);
-    placeAt('fixture.card-hero', CARD);
-    act(() => {
-      handles.open?.();
-    });
-    settle();
-    expect(heroPush.mock.calls).toEqual([[KEY]]);
-
-    // The route arrives while the office is on its way: the page starts unseen under the overlay,
-    // and the overlay flies to the hero's loading block.
-    view.rerender(<App vm={fixtures.officeLoading} pathname={KEY} />);
-    expect(pageOpacity('office.loading')).toBe('0');
-    placeAt('office.hero', LOADING_HERO);
-    settle();
-    expect(runtime().getState().records).toMatchObject([{ phase: 'flying', mode: 'overlay' }]);
-    expect(runtime().getState().overlay).toMatchObject({ to: LOADING_HERO, phase: 'flying' });
-    expect(screen.getByTestId('office.hero').style.opacity).toBe('0');
-    act(() => {
-      runtime().dispatch({ type: 'landed', recordId: 1, finished: true });
-    });
-    // It holds there until the office is drawn.
-    expect(runtime().getState().records).toMatchObject([{ phase: 'holding' }]);
-
-    // The office answers: the page draws its hero in the block's place, and the transition lands
-    // on it. Nothing is given up, and the route keeps its arrival.
-    view.rerender(<App vm={fixtures.officeReady} pathname={KEY} />);
-    placeAt('office.hero', HERO);
-    settle();
-    expect(runtime().getState().records).toMatchObject([
-      { id: 1, phase: 'landed', reversible: true },
-    ]);
-    expect(screen.getByTestId('office.hero').style.opacity).toBe('');
-    expect(heroRelease).not.toHaveBeenCalled();
-    expect(routerCalls).toEqual([]);
-
-    // Back: the overlay sits on the hero, the page leaves once, and the card is flown back to.
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    settle();
-    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
-    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'returning' }]);
-    expect(runtime().getState().overlay).toMatchObject({ direction: 'reverse', to: HERO });
-    // A second press while the page is on its way back does nothing more.
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    settle();
-    expect(routerCalls).toHaveLength(1);
   });
 });
 

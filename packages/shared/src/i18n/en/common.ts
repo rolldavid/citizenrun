@@ -15,7 +15,6 @@ export const common = {
   yes: 'Yes',
   no: 'No',
   block: 'Block @{{handle}}',
-  delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {
@@ -370,17 +369,7 @@ export const common = {
     factRow: { label: '{{label}}: {{value}}' },
     factTile: { withCaption: '{{name}}. {{caption}}' },
     sources: { quote: '“{{quote}}”' },
-    meter: { outOfTen: '{{name}}: {{phrase}}. {{count}} of 10.' },
-    closing: {
-      closes: 'Filing closes {{date}}. Confirm with your election office.',
-      closesAt: 'Filing closes {{date}} at {{time}}. Confirm with your election office.',
-      closesNoHour: 'Filing closes {{date}}, hour not known. Confirm with your election office.',
-      opens: 'Filing opens {{date}}. Confirm with your election office.',
-      closed: 'Filing closed {{date}}.',
-      closedNoDay: 'Filing closed.',
-      unknown: 'Filing closes: date unavailable.',
-      none: 'Next election not known yet.',
-    },
+    closing: { closed: 'Filing closed {{date}}.' },
     // A line of its own under a row's words.
     closingRow: {
       closes: 'Closes {{date}}',
@@ -422,15 +411,8 @@ export const common = {
       unfollowHint: 'Press to stop following',
       bookmark: 'Bookmark',
       bookmarked: 'Bookmarked',
-      like_one: 'Like, {{count, number}} like',
-      like_other: 'Like, {{count, number}} likes',
-      comments_one: 'Comments, {{count, number}} comment',
-      comments_other: 'Comments, {{count, number}} comments',
-      repost_one: 'Repost, {{count, number}} repost',
-      repost_other: 'Repost, {{count, number}} reposts',
       share: 'Share',
     },
-    post: { more: 'more' },
     // Over Explore, for somebody who opened the old address of the page to make a post.
     retiredPosting: 'Posting is no longer part of {{appName}}.',
     // What a press on Follow or Following came to, and what it means for the discussion.

@@ -520,15 +520,16 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-image-picker',
         {
           photosPermission: nativeText(strings, 'NSPhotoLibraryUsageDescription'),
+          // The library can open the camera, and Apple asks every such app what for.
           cameraPermission: nativeText(strings, 'NSCameraUsageDescription'),
-          microphonePermission: nativeText(strings, 'NSMicrophoneUsageDescription'),
+          microphonePermission: false, // left out, or the library writes a text of its own
         },
       ],
       [
         'expo-camera',
         {
           cameraPermission: nativeText(strings, 'NSCameraUsageDescription'),
-          microphonePermission: nativeText(strings, 'NSMicrophoneUsageDescription'),
+          microphonePermission: false,
           recordAudioAndroid: false,
         },
       ],

@@ -18,7 +18,6 @@ import { isIssuedUrlAllowed } from './issued-url';
 import type {
   AppTarget,
   BeaconTarget,
-  HistoryStep,
   Links,
   OpenOutcome,
   PageKeyEvent,
@@ -29,7 +28,7 @@ import type {
   ViewTransitionRequest,
 } from './types';
 import { removeView } from './hand-focus';
-import { isTransitionName, viewTransitionCss } from './view-transition';
+import { viewTransitionCss } from './view-transition';
 
 const TEXT_FIELD_TAGS: readonly string[] = ['INPUT', 'TEXTAREA', 'SELECT'];
 
@@ -315,24 +314,6 @@ function applyTiming(css: string): void {
   timingSheet = sheet;
 }
 
-const NAME_PROPERTY = 'view-transition-name';
-
-/** The node as an element some part of which is on screen, or null: only such an element is shared. */
-function visibleElement(node: unknown): HTMLElement | null {
-  if (typeof HTMLElement === 'undefined' || !(node instanceof HTMLElement)) {
-    return null;
-  }
-  const { left, top, right, bottom, width, height } = node.getBoundingClientRect();
-  const onScreen =
-    width > 0 &&
-    height > 0 &&
-    right > 0 &&
-    bottom > 0 &&
-    left < window.innerWidth &&
-    top < window.innerHeight;
-  return onScreen ? node : null;
-}
-
 async function runAlone(update: ViewTransitionRequest['update']): Promise<void> {
   try {
     await update();
@@ -346,31 +327,12 @@ async function transition(request: ViewTransitionRequest): Promise<ViewTransitio
     await runAlone(request.update);
     return 'unsupported';
   }
-  const name = request.name !== null && isTransitionName(request.name) ? request.name : null;
-  const named = new Set<HTMLElement>();
-  const share = (node: unknown): void => {
-    const element = name === null ? null : visibleElement(node);
-    if (element !== null) {
-      element.style.setProperty(NAME_PROPERTY, name);
-      named.add(element);
-    }
-  };
-  // a name set through the element's style outlives React's renders, so it is always taken back here
-  const unshare = (): void => {
-    for (const element of named) {
-      element.style.removeProperty(NAME_PROPERTY);
-    }
-    named.clear();
-  };
   const run = { updated: false, skipped: false };
   try {
-    applyTiming(viewTransitionCss(name, request.timing));
-    share(request.source);
+    applyTiming(viewTransitionCss(request.timing));
     const running = document.startViewTransition(async () => {
       run.updated = true;
-      // before the target takes it: two rendered elements with one name make the browser skip
-      unshare();
-      share(await request.update());
+      await request.update();
     });
     // a skipped transition rejects ready, at once, while its update goes on and finished resolves
     running.ready.catch(() => {
@@ -384,8 +346,6 @@ async function transition(request: ViewTransitionRequest): Promise<ViewTransitio
     if (!run.updated) {
       await runAlone(request.update);
     }
-  } finally {
-    unshare();
   }
   return run.skipped ? 'skipped' : 'transitioned';
 }
@@ -401,21 +361,23 @@ function historyIndex(): number | null {
   return navigation?.currentEntry?.index ?? null;
 }
 
-/** Undoes a step a screen holds and runs that screen's own way back; false when no screen holds it. */
-function takeHeldStep(event: PopStateEvent): boolean {
+/**
+ * Undoes a step a screen holds and runs that screen's own way back. Capturing, so it runs before the
+ * router's own listener on the window; a step no screen holds goes on to the router.
+ */
+function onHistoryStep(event: PopStateEvent): void {
   const hold = backHolds.at(-1);
   if (hold === undefined) {
-    return false;
+    return;
   }
   event.stopImmediatePropagation();
   const index = historyIndex();
   if (window.location.pathname === hold.pathname || (index !== null && index === hold.index)) {
-    return true; // back where the hold began: the undoing of a step
+    return; // back where the hold began: the undoing of a step
   }
   // without an index the step is taken for the common one, a single step back
   window.history.go(index === null || hold.index === null ? 1 : hold.index - index);
   hold.onBack();
-  return true;
 }
 
 function keepAddress(): Unsubscribe {
@@ -442,51 +404,6 @@ function holdBack(onBack: () => void): Unsubscribe {
     if (at !== -1) {
       backHolds.splice(at, 1);
     }
-  };
-}
-
-type HistoryStepListener = (step: HistoryStep) => boolean;
-
-const historyStepListeners = new Set<HistoryStepListener>();
-/** True while a held step is handed on: the router hears it, and no listener is asked again. */
-let handingStepOn = false;
-
-function onHistoryStep(event: PopStateEvent): void {
-  if (!handingStepOn && takeHeldStep(event)) {
-    return;
-  }
-  // a step the browser animated itself is left alone: a second movement would play over it
-  if (handingStepOn || event.hasUAVisualTransition) {
-    return;
-  }
-  const state: unknown = event.state;
-  let proceeded = false;
-  const proceed = (): void => {
-    if (proceeded) {
-      return;
-    }
-    proceeded = true;
-    handingStepOn = true;
-    // the router reads the address and the history entry as they are now, not the event; what a
-    // listener throws is reported by the page and does not come back here
-    window.dispatchEvent(new PopStateEvent('popstate', { state }));
-    handingStepOn = false;
-  };
-  for (const listener of [...historyStepListeners]) {
-    if (listener({ pathname: window.location.pathname, proceed })) {
-      event.stopImmediatePropagation();
-      return;
-    }
-  }
-}
-
-function subscribeHistoryStep(listener: HistoryStepListener): Unsubscribe {
-  // capturing, so it runs before the router's own listener on the window; added once, however
-  // often this is called, and it offers a step to nobody when no listener is left
-  window.addEventListener('popstate', onHistoryStep, true);
-  historyStepListeners.add(listener);
-  return () => {
-    historyStepListeners.delete(listener);
   };
 }
 
@@ -610,7 +527,6 @@ export const links: Links = {
     return hasViewTransitions();
   },
   runViewTransition: transition,
-  subscribeHistoryStep,
   holdBack,
   newestLink: () => null,
   whenQuiet,

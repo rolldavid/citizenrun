@@ -12,11 +12,9 @@ import type {
   BlockFlow,
   ItemMenu,
   Notice,
-  PostEntry,
   ReportFlow,
   ShareMenuViewModel,
 } from '@/lib/view-models/common.types';
-import { userHref } from '@/lib/view-models/user-href';
 
 import { fixtureOfficeSummary } from './civic';
 import { noop } from './common';
@@ -238,30 +236,7 @@ export function fixtureTag(kind: TagRef['targetType']): TagRef {
 export function fixtureItemMenu(overrides: Partial<ItemMenu> = {}): ItemMenu {
   return {
     onShare: null,
-    onWhy: null,
-    onHide: null,
     onBlock: null,
-    onRemoveTag: null,
-    onDelete: null,
-    ...overrides,
-  };
-}
-
-/** A post as a list hands it over, with no-op callbacks and a menu that offers nothing. */
-export function fixturePostEntry(
-  post: PostView = fixturePost(),
-  overrides: Partial<PostEntry> = {},
-): PostEntry {
-  return {
-    post,
-    href: `/p/${post.id}`,
-    authorHref: userHref(post.author),
-    onToggleLike: noop,
-    onToggleRepost: null,
-    onOpenComments: noop,
-    onShare: noop,
-    menu: fixtureItemMenu(),
-    itemKey: `post:${post.id}`,
     ...overrides,
   };
 }

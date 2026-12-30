@@ -178,17 +178,11 @@ describe('renderPush', () => {
 
   it("reminders count days in the office's zone", () => {
     const at = (iso: string): RenderedPush => renderPush([reminder()], { t, now: new Date(iso) });
-    expect(at('2027-03-04T04:59:59Z').body).toBe(
-      'Filing for Fixture County Treasurer closes in 2 days.',
-    );
-    expect(at('2027-03-04T05:00:00Z').body).toBe(
-      'Filing for Fixture County Treasurer closes in 1 day.',
-    );
-    expect(at('2027-03-05T05:00:00Z').body).toBe(
-      'Filing for Fixture County Treasurer closes today.',
-    );
+    expect(at('2027-03-04T04:59:59Z').body).toBe('Filing closes in 2 days.');
+    expect(at('2027-03-04T05:00:00Z').body).toBe('Filing closes in 1 day.');
+    expect(at('2027-03-05T05:00:00Z').body).toBe('Filing closes today.');
     const push = at('2027-03-04T05:00:00Z');
-    expect(push.title).toBe('Filing deadline');
+    expect(push.title).toBe(TREASURER.title);
     expect(push.collapseId).toBe(`n:deadline:${RUN_ID}:2027-03-05`);
     // Another track's day is another notification on the device; the store takes 64 bytes.
     expect(renderPush([reminder({ closesOn: '2027-03-09' })], ctx).collapseId).toBe(
@@ -196,12 +190,14 @@ describe('renderPush', () => {
     );
     // Someone who never ran for the office has no run to name, and the push names the office.
     const unsettled = renderPush([reminder({ unsettled: true })], ctx);
-    expect(unsettled.body).toBe(
-      `The filing day for ${TREASURER.title} is not settled. Ask the election office before you plan.`,
-    );
-    expect(renderPush([reminder({ unsettled: true, generic: true })], ctx).body).toBe(
-      "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
-    );
+    expect(unsettled).toMatchObject({
+      title: TREASURER.title,
+      body: 'The filing day is not settled. Ask the election office before you plan.',
+    });
+    expect(renderPush([reminder({ unsettled: true, generic: true })], ctx)).toMatchObject({
+      title: null,
+      body: "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
+    });
     expect(renderPush([reminder({ runId: null })], ctx).collapseId).toBe(
       `n:deadline:${ELECTION_ID}:2027-03-05`,
     );
@@ -231,6 +227,7 @@ describe('renderPush', () => {
       'A filing deadline for one of your offices is today.',
     ]);
     for (const push of pushes) {
+      expect(push.title).toBeNull();
       expect(push.data.url).toBe('/profile');
       for (const secret of [TREASURER.title, TREASURER.slug, TREASURER.id, ELECTION_ID]) {
         expect(strings(push)).not.toContain(secret);
@@ -266,10 +263,8 @@ describe('renderPush', () => {
   it('a changed deadline is urgent', () => {
     const row = changed();
     const push = renderPush([row], ctx);
-    expect(push.body).toBe(
-      'The filing details for Fixture County Treasurer changed. Check your run plan.',
-    );
-    expect(push.title).toBe('Filing details changed');
+    expect(push.title).toBe(TREASURER.title);
+    expect(push.body).toBe('The filing details changed. Check your run plan.');
     expect(push.priority).toBe('high');
     expect(push.ttl).toBe(604_800);
     expect(push.channelId).toBe('deadlines');
@@ -284,15 +279,16 @@ describe('renderPush', () => {
       "Filing details changed for an office you're running for. Check your run plan.",
     );
     expect(generic.data.url).toBe('/profile');
+    expect(generic.title).toBeNull();
     expect(generic.body).not.toContain(TREASURER.title);
   });
 
   it('the end of a government names the office and its day, and opens the run plan', () => {
     const row = ends();
     const push = renderPush([row], ctx);
-    expect(push.title).toBe('A government ends');
+    expect(push.title).toBe(TREASURER.title);
     expect(push.body).toBe(
-      'The government of Fixture County Treasurer ends on December 31, 2027. No later election will be held.',
+      'This government ends on December 31, 2027. No later election will be held.',
     );
     expect(push.data).toEqual({
       url: '/office/zz-fixture-county-treasurer/run',
@@ -308,7 +304,7 @@ describe('renderPush', () => {
     // From the last day on, which starts in the zone of the office.
     const last = new Date('2027-12-31T05:00:00Z');
     expect(renderPush([ends()], { ...ctx, now: last }).body).toBe(
-      'The government of Fixture County Treasurer ended on December 31, 2027. No one can run for this office.',
+      'This government ended on December 31, 2027. No one can run for this office.',
     );
     const before = new Date('2027-12-31T04:59:00Z');
     expect(renderPush([ends()], { ...ctx, now: before }).body).toContain(' ends on ');
@@ -1110,10 +1106,8 @@ describe('renderPush, registrations, votes and money', () => {
       summary: null,
     } as const;
     const push = renderPush([row], ctx);
-    expect(push.title).toBe('Results are in');
-    expect(push.body).toBe(
-      'The Nov 3, 2026 election for Fixture County Treasurer has certified results.',
-    );
+    expect(push.title).toBe(TREASURER.title);
+    expect(push.body).toBe('The results of the Nov 3, 2026 election are certified.');
     expect(push.data).toEqual({
       url: `/office/${TREASURER.slug}?section=results`,
       nid: row.id,
@@ -1126,9 +1120,9 @@ describe('renderPush, registrations, votes and money', () => {
     });
     // Two days of one office are one sentence; two offices are counted, with no name.
     const runoff = { ...row, id: rowId(), electionDate: '2026-12-01' };
-    expect(renderPush([runoff, row], ctx).body).toContain('The Dec 1, 2026 election');
+    expect(renderPush([runoff, row], ctx).body).toContain('the Dec 1, 2026 election');
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
-    expect(both.body).toBe('Certified results for 2 offices.');
+    expect(both).toMatchObject({ title: null, body: 'Certified results for 2 offices.' });
     expect(strings(both)).not.toContain('Fixture County');
   });
 
@@ -1142,8 +1136,8 @@ describe('renderPush, registrations, votes and money', () => {
       summary: null,
     } as const;
     const push = renderPush([row], ctx);
-    expect(push.title).toBe('New in office');
-    expect(push.body).toBe('Fixture Holder, Fixture County Treasurer.');
+    expect(push.title).toBe(TREASURER.title);
+    expect(push.body).toBe('Fixture Holder is new in office.');
     expect(push.data).toEqual({
       url: `/office/${TREASURER.slug}`,
       nid: row.id,
@@ -1155,7 +1149,7 @@ describe('renderPush, registrations, votes and money', () => {
       collapseId: `n:holder_changed:${TREASURER.id}`,
     });
     expect(renderPush([{ ...row, moreCount: 1 }], ctx).body).toBe(
-      'Fixture Holder and 1 more person, Fixture County Treasurer.',
+      'Fixture Holder and 1 more person are new in office.',
     );
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
     expect(both.body).toContain('2 offices');

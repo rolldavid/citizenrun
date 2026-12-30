@@ -193,7 +193,6 @@ export function ChecklistStep({
         {deadline === null ? null : (
           <View style={DEADLINE}>
             <DeadlineLine
-              variant="row"
               text={deadline.text}
               flagLabel={deadline.flagLabel}
               testID={partTestIDs?.deadline ?? `${testID}-deadline`}

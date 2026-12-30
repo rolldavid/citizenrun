@@ -130,7 +130,7 @@ describe('RightColumn', () => {
       expect(card.style.width).toBe(`${String(size.actionCard)}px`);
       expect(size.actionCard).toBe(size.rightColumn);
       expect(card.style.rowGap).toBe(`${String(space.x4)}px`);
-      expect(card.children).toHaveLength(3);
+      expect(card.children).toHaveLength(2);
 
       // The actions, stacked: Run across the card, then Follow and Bookmark on one row.
       expect(card.children[0]).toBe(actions);
@@ -157,19 +157,6 @@ describe('RightColumn', () => {
       const line = card.children[1];
       expect(line instanceof HTMLElement ? line.style.flexDirection : '').toBe('row');
       expect(line instanceof HTMLElement ? line.style.columnGap : '').toBe(`${String(space.x2)}px`);
-
-      // The two meters, neither scored yet and neither opened.
-      const meters = card.children[2];
-      const ease = within(column).getByTestId(`${CARD}-ease`);
-      const impact = within(column).getByTestId(`${CARD}-impact`);
-      expect(meters?.contains(ease)).toBe(true);
-      expect(meters?.contains(impact)).toBe(true);
-      expect(ease.compareDocumentPosition(impact) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-      expect(ease.textContent).toContain('Ease');
-      expect(impact.textContent).toContain('Impact');
-      expect(ease.textContent).toContain('not known yet');
-      expect(impact.textContent).toContain('not known yet');
-      expect(ease.getAttribute('aria-expanded')).not.toBe('true');
     }
   });
 

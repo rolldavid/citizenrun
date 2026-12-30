@@ -24,7 +24,6 @@ import { BasisSheet } from '@/ui/components/basis-sheet';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
 import { CalendarList } from '@/ui/components/calendar-list';
-import { CardShell } from '@/ui/components/card-shell';
 import { Checkbox } from '@/ui/components/checkbox';
 import { ChecklistStep } from '@/ui/components/checklist-step';
 import { Chip } from '@/ui/components/chip';
@@ -89,7 +88,6 @@ import { Menu } from '@/ui/components/menu';
 import { MessageBubble, ThreadStamp } from '@/ui/components/message-bubble';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
-import { Meter } from '@/ui/components/meter';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { CampaignMoney } from '@/ui/components/campaign-money';
 import { CampaignTotals } from '@/ui/components/campaign-totals';
@@ -100,7 +98,6 @@ import { TrackRecord } from '@/ui/components/track-record';
 import { MoneyRow } from '@/ui/components/money-row';
 import { Notice } from '@/ui/components/notice';
 import { NotificationRow } from '@/ui/components/notification-row';
-import { OfficeCard } from '@/ui/components/office-card';
 import { OfficeRow } from '@/ui/components/office-row';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { OwnWords } from '@/ui/components/own-words';
@@ -130,11 +127,9 @@ import { RecordSummary } from '@/ui/components/record-summary';
 import { RecordTopic } from '@/ui/components/record-topic';
 import { RecordCoverage } from '@/ui/components/record-coverage';
 import { CompositionLine } from '@/ui/components/composition-line';
-import { PageDots } from '@/ui/components/page-dots';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { ReplyEditor } from '@/ui/components/reply-editor';
 import { ReplyBlock } from '@/ui/components/reply-block';
-import { RepostHeader } from '@/ui/components/repost-header';
 import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
@@ -183,7 +178,6 @@ import type {
   ActionRowProps,
   AddressFieldProps,
   BasisSheetProps,
-  CardShellProps,
   CheckboxProps,
   ChipProps,
   ChipRowProps,
@@ -211,7 +205,6 @@ import type {
   MoneyRowProps,
   NamedShadow,
   NudgeProps,
-  OfficeCardProps,
   PopoverProps,
   PullToRefreshProps,
   QrPopoverProps,
@@ -247,7 +240,6 @@ import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
-import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
 import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures';
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
@@ -307,7 +299,6 @@ import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
-import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
@@ -323,7 +314,6 @@ import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
-import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
@@ -352,11 +342,9 @@ import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures'
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
-import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
-import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -1281,67 +1269,13 @@ function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Elemen
   );
 }
 
-type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
-
-/**
- * A post's actions liked and reposted by their own presses, so the stamps, the four shapes and the
- * haptics can be seen and felt: each count follows its control.
- */
-function useLikedActions(fixture: PostRowProps): PostRowProps {
-  const [liked, setLiked] = useState(fixture.liked);
-  const [reposted, setReposted] = useState(fixture.reposted);
-  return {
-    ...fixture,
-    liked,
-    likeCount: fixture.likeCount + Number(liked) - Number(fixture.liked),
-    onToggleLike: () => {
-      setLiked(!liked);
-    },
-    reposted,
-    repostCount: fixture.repostCount + Number(reposted) - Number(fixture.reposted),
-    onToggleRepost: () => {
-      setReposted(!reposted);
-    },
-  };
-}
-
-/**
- * A row a card draws, at the width the product gives it: from edge to edge of the gallery's own
- * column at compact, and as wide as the feed column from medium up.
- */
-function CardRowFrame({ children }: { children: ReactNode }): JSX.Element {
-  const layout = useBreakpoint();
-  return (
-    <View
-      style={
-        layout.breakpoint === 'compact'
-          ? { marginHorizontal: -(space.x3 + layout.gutter) }
-          : { width: size.feedColumn }
-      }
-    >
-      {children}
-    </View>
-  );
-}
-
-/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
-function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
-  const actions = useLikedActions(fixture);
-  return (
-    <CardRowFrame>
-      <ActionRow {...actions} />
-    </CardRowFrame>
-  );
-}
-
 /**
  * One state of C-ActionRow, followed and bookmarked by its own presses, at the width the product
- * gives it. At compact the gallery's own column is the window: a row a card or a page draws from
- * edge to edge takes back the room around its cell, the action card's row the cell's own room
- * alone. From medium up the row stands in a box as wide as the feed column or the action card.
+ * gives it. At compact the gallery's own column is the window: the page's bar, drawn from edge to
+ * edge, takes back the room around its cell, the action card's row the cell's own room alone. From
+ * medium up the row stands in a box as wide as the feed column or the action card.
  */
-function ActionRowSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
+function ActionRowSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
   const layout = useBreakpoint();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -1388,7 +1322,7 @@ const TIGHT_PAGE: ViewStyle = { flex: 1, justifyContent: 'flex-end' };
  * at that text size whatever the gallery's own, so Run has no room for its sentence and reads its
  * short label.
  */
-function TightBarSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
+function TightBarSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
   const theme = useTheme();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -1457,17 +1391,6 @@ function actionRowSection(): GallerySection {
       'full',
       actionRowFixtures,
       (fixture, state) => {
-        if (fixture.kind === 'post') {
-          return <PostActionRowSpecimen fixture={fixture} />;
-        }
-        // A title page's one button and a prompt's two hold no state of their own.
-        if (fixture.kind === 'single' || fixture.kind === 'location') {
-          return (
-            <CardRowFrame>
-              <ActionRow {...fixture} />
-            </CardRowFrame>
-          );
-        }
         return state === 'stickyTight' ? (
           <TightBarSpecimen fixture={fixture} />
         ) : (
@@ -1478,48 +1401,6 @@ function actionRowSection(): GallerySection {
     frame: (state) => (state === 'stickyTight' ? TIGHT_FRAME : null),
     live: { label: 'Run, then Running', testID: LIVE_RUN, render: () => <LiveRunSpecimen /> },
   };
-}
-
-/**
- * A card at the width the feed gives it. At compact the gallery's own column is the window: the
- * card takes back the room around its cell, so its box runs from edge to edge as it does in the
- * feed. From medium up the card is as wide as its canvas, at the start of its cell.
- */
-function CardSpecimen({ children }: { children: ReactNode }): JSX.Element {
-  const layout = useBreakpoint();
-  return (
-    <View
-      style={
-        layout.breakpoint === 'compact' ? { marginHorizontal: -(space.x3 + layout.gutter) } : null
-      }
-    >
-      {children}
-    </View>
-  );
-}
-
-/** One state of C-OfficeCard, followed and bookmarked by its own presses. */
-function OfficeCardSpecimen({ fixture }: { fixture: OfficeCardProps }): JSX.Element {
-  const [following, setFollowing] = useState(fixture.actions.following);
-  const [bookmarked, setBookmarked] = useState(fixture.actions.bookmarked);
-  return (
-    <CardSpecimen>
-      <OfficeCard
-        {...fixture}
-        actions={{
-          ...fixture.actions,
-          following,
-          bookmarked,
-          onToggleFollow: () => {
-            setFollowing(!following);
-          },
-          onToggleBookmark: () => {
-            setBookmarked(!bookmarked);
-          },
-        }}
-      />
-    </CardSpecimen>
-  );
 }
 
 /** One state of C-FollowButton, followed and unfollowed by a press. */
@@ -2435,7 +2316,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
   section('C-FilingTimeline', 'filing-timeline', 'wide', FilingTimeline, filingTimelineFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
-  section('C-Meter', 'meter', 'wide', Meter, meterFixtures),
   fixtureSection<PositionSummaryProps>(
     'C-PositionSummary',
     'position-summary',
@@ -2504,18 +2384,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     leavePopoverFixtures,
     (fixture, state) => <LeavePopoverSpecimen state={state} fixture={fixture} />,
   ),
-  // A card is as wide as its canvas, which a cell of a column's width cannot hold.
-  fixtureSection<CardShellProps>(
-    'C-CardShell',
-    'card-shell',
-    'full',
-    cardShellFixtures,
-    (fixture) => (
-      <CardSpecimen>
-        <CardShell {...fixture} />
-      </CardSpecimen>
-    ),
-  ),
   actionRowSection(),
   fixtureSection<FollowButtonProps>(
     'C-FollowButton',
@@ -2524,14 +2392,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     followButtonFixtures,
     (fixture) => <FollowButtonSpecimen fixture={fixture} />,
   ),
-  fixtureSection<OfficeCardProps>(
-    'C-OfficeCard',
-    'office-card',
-    'full',
-    officeCardFixtures,
-    (fixture) => <OfficeCardSpecimen fixture={fixture} />,
-  ),
-  section('C-RepostHeader', 'repost-header', 'wide', RepostHeader, repostHeaderFixtures),
   // The pill stands at the top of what holds it: each state is drawn in a frame of its own.
   section(
     'C-NewPostsPill',
@@ -2556,7 +2416,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-DropZone', 'drop-zone', 'wide', DropZone, dropZoneFixtures, () => DROP_FRAME),
   section('C-MediaStrip', 'media-strip', 'wide', MediaStrip, mediaStripFixtures),
   section('C-Slider', 'slider', 'narrow', Slider, sliderFixtures),
-  section('C-PageDots', 'page-dots', 'narrow', PageDots, pageDotsFixtures),
   section(
     'C-AttachmentPreview',
     'attachment-preview',

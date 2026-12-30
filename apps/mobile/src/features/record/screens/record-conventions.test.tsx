@@ -51,7 +51,6 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 // C-Text writes its role and tone into the page; the components that stand for a figure with a
 // picture mark themselves. Each mock replaces the defining module, so nested imports see it too.
 vi.mock('@/ui/components/text', probe.probeText);
-vi.mock('@/ui/components/meter', probe.probeForbidden('Meter'));
 vi.mock('@/ui/components/big-number', probe.probeForbidden('BigNumber'));
 vi.mock('@/ui/components/lean-bar', probe.probeForbidden('LeanBar'));
 vi.mock('@/ui/components/deadline-ring', probe.probeForbidden('DeadlineRing'));

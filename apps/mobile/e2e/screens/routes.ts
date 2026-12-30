@@ -775,12 +775,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter',
-    path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary',
     path: '/dev/gallery?only=position-summary',
     auth: 'none',
@@ -847,12 +841,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell',
-    path: '/dev/gallery?only=card-shell',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row',
     path: '/dev/gallery?only=action-row',
     auth: 'none',
@@ -861,18 +849,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button',
     path: '/dev/gallery?only=follow-button',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card',
-    path: '/dev/gallery?only=office-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header',
-    path: '/dev/gallery?only=repost-header',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -909,12 +885,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider',
     path: '/dev/gallery?only=slider',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots',
-    path: '/dev/gallery?only=page-dots',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1749,12 +1719,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter-x130',
-    path: '/dev/gallery?only=meter&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary-x130',
     path: '/dev/gallery?only=position-summary&textScale=1.3',
     auth: 'none',
@@ -1821,12 +1785,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell-x130',
-    path: '/dev/gallery?only=card-shell&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row-x130',
     path: '/dev/gallery?only=action-row&textScale=1.3',
     auth: 'none',
@@ -1835,18 +1793,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button-x130',
     path: '/dev/gallery?only=follow-button&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card-x130',
-    path: '/dev/gallery?only=office-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header-x130',
-    path: '/dev/gallery?only=repost-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1883,12 +1829,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider-x130',
     path: '/dev/gallery?only=slider&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots-x130',
-    path: '/dev/gallery?only=page-dots&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6727,8 +6667,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'dev-safety-report-choosing-post-x130',
-    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
+    id: 'dev-safety-report-choosing-message-x130',
+    path: '/dev/screens/dev-safety/reportChoosingMessage?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6804,13 +6744,8 @@ export const SCREENS: ScreenEntry[] = [
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
-    id: 'dev-safety-report-choosing-post',
-    path: '/dev/screens/dev-safety/reportChoosingPost',
-    auth: 'none',
-  },
-  {
-    id: 'dev-safety-report-choosing-comment',
-    path: '/dev/screens/dev-safety/reportChoosingComment',
+    id: 'dev-safety-report-choosing-message',
+    path: '/dev/screens/dev-safety/reportChoosingMessage',
     auth: 'none',
   },
   {

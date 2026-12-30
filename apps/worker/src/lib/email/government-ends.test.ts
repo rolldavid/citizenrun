@@ -34,11 +34,11 @@ describe('the email about the end of a government', () => {
     const runUrl = `${PUBLIC_URL}/office/fixture-village-clerk/run`;
     let at = 0;
     for (const part of [
-      'The government of Fixture Village Clerk ends on December 31, 2027. No later election will be held.',
+      `${email.subject}\n\nNo later election will be held.`,
       `Open your run plan`,
       runUrl,
       'Fixture Address',
-      "You get this email because you're running for this office.",
+      "You get this because you're running for this office.",
     ]) {
       const found = email.text.indexOf(part, at);
       expect(found, part).toBeGreaterThanOrEqual(at);
@@ -57,9 +57,7 @@ describe('the email about the end of a government', () => {
     expect(email.subject).toBe(
       'The government of Fixture Village Clerk ended on December 31, 2027',
     );
-    expect(email.text).toContain(
-      'The government of Fixture Village Clerk ended on December 31, 2027. No one can run for this office.',
-    );
+    expect(email.text).toContain(`${email.subject}\n\nNo one can run for this office.`);
   });
 
   it('names no office and no day for a private run', () => {

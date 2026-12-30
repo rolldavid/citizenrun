@@ -14,7 +14,9 @@ const NOT_RESOLVED = 'fixture key not resolved';
 describe('the words only the server writes', () => {
   it('join the catalogs of the full root, beside the words of the same group', () => {
     const { t } = createI18n();
-    expect(t('notifications:holderChanged.title')).toBe('New in office');
+    expect(t('notifications:resultCertified.single', { date: 'Nov 3' })).toBe(
+      'The results of the Nov 3 election are certified.',
+    );
     expect(t('notifications:holderChanged.row', { person: 'A. Person' })).toBe(
       'A. Person is new in office.',
     );
@@ -23,7 +25,7 @@ describe('the words only the server writes', () => {
 
   it('stay out of the app, which holds every other word of the four catalogs', () => {
     expect(Object.keys(APP_RESOURCES.en.notifications)).not.toContain('opsAlert');
-    expect(Object.keys(APP_RESOURCES.en.notifications.holderChanged)).not.toContain('title');
+    expect(Object.keys(APP_RESOURCES.en.notifications.resultCertified)).not.toContain('single');
     expect(Object.keys(APP_RESOURCES.en.common)).not.toContain('legalPages');
     for (const namespace of ['common', 'notifications', 'office', 'profile'] as const) {
       expect(RESOURCES.en[namespace]).toMatchObject(APP_RESOURCES.en[namespace]);

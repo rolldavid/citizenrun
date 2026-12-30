@@ -177,7 +177,6 @@ describe('J-ops.alert', () => {
     expect(Object.keys(email?.headers ?? {})).not.toContain('List-Unsubscribe');
     expect(email?.replyTo).toBeNull();
     expect(email?.subject).toBe(`[${APP_NAME} ci] A job failed three times: backup.check`);
-    expect(email?.text).toContain(`Operational alert for the ${APP_NAME} ci environment.`);
   });
 
   it('is idempotent', async () => {

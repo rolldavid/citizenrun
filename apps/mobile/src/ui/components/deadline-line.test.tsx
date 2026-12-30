@@ -13,15 +13,7 @@ import { GROUND, PREVIEW, STATES } from './deadline-line.fixtures';
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = [
-  'card',
-  'cardAt',
-  'cardUnknown',
-  'row',
-  'rowAt',
-  'rowFlag',
-  'rowNone',
-] as const;
+const STATE_NAMES = ['row', 'rowAt', 'rowFlag', 'rowUnknown', 'rowNone'] as const;
 
 const ALL: Readonly<Record<StateName, DeadlineLineProps>> = STATES;
 
@@ -67,7 +59,7 @@ describe('DeadlineLine', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           const words = screen.getByText(props.text);
           // The date is native text that grows with the text size, in the text color.
-          expectRole(words, props.variant === 'card' ? 'label' : 'caption', scale, name);
+          expectRole(words, 'caption', scale, name);
           expect(words.style.color, name).toBe(written(color[theme].text));
           // A flag and its date are two parts of the page's text, a space between them.
           expect(line.textContent, name).toBe(
@@ -88,12 +80,11 @@ describe('DeadlineLine', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the five states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.deadline-line-${kebab(state)}`);
     }
-    expect(STATES.card.text).toBe('Filing closes Fri, Nov 27. Confirm with your election office.');
     expect(STATES.row.text).toBe('Closes Fri, Nov 27');
     expect(STATES.rowAt.text).toBe('Closes Fri, Nov 27 at 5:00 pm Pacific');
     expect(STATES.rowFlag.flagLabel).toBe('5 days to file');
@@ -130,7 +121,7 @@ describe('DeadlineLine', () => {
     }
     // The id is the caller's to give: a line without one draws none.
     cleanup();
-    renderWithProviders(<DeadlineLine variant="row" text="Closes Fri, Nov 27" />);
+    renderWithProviders(<DeadlineLine text="Closes Fri, Nov 27" />);
     expect(document.querySelectorAll('[data-testid]')).toHaveLength(0);
     expect(screen.getByText('Closes Fri, Nov 27')).toBeDefined();
   });
@@ -152,21 +143,21 @@ describe('DeadlineLine', () => {
 
   it('shows not known yet', () => {
     for (const theme of ['light', 'dark'] as const) {
-      const line = draw(STATES.cardUnknown, { theme });
+      const line = draw(STATES.rowUnknown, { theme });
       // The words say it, at full contrast: never grey, never a dash, never a blank.
-      expect(line.textContent).toBe('Filing closes: date unavailable.');
+      expect(line.textContent).toBe('Filing closes: date unavailable');
       expect(line.style.color).toBe(written(color[theme].text));
       expect(line.style.color).not.toBe(written(color[theme].textSecondary));
       expect(line.style.opacity).toBe('');
     }
   });
 
-  it('card line in label and text color', () => {
+  it('a line wraps, in caption and text color', () => {
     for (const theme of ['light', 'dark'] as const) {
-      const line = draw(STATES.card, { theme });
-      expectRole(line, 'label', 1, theme);
+      const line = draw(STATES.rowAt, { theme });
+      expectRole(line, 'caption', 1, theme);
       expect(line.style.color, theme).toBe(written(color[theme].text));
-      // It wraps: no line limit cuts the date or the caution off.
+      // It wraps: no line limit cuts the date off.
       expect(line.style.whiteSpace, theme).not.toBe('nowrap');
       expect(line.style.textOverflow, theme).toBe('');
     }

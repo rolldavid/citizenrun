@@ -104,7 +104,7 @@ afterEach(() => {
 describe('SafetyOverlays', () => {
   it('no reason is chosen at first and Send waits for one', () => {
     const onSubmit = vi.fn();
-    draw({ report: { ...fixtures.reportChoosingPost, onSubmit } });
+    draw({ report: { ...fixtures.reportChoosingMessage, onSubmit } });
     // Fourteen reasons in the order a report offers them, none chosen for the person.
     expect(radios().map((radio) => radio.getAttribute('data-testid'))).toEqual(
       REPORT_REASONS.map((reason) => `${SHEET}-reason-${reason}`),
@@ -121,7 +121,7 @@ describe('SafetyOverlays', () => {
 
   it('Send passes the reason and the detail', () => {
     const onSubmit = vi.fn();
-    draw({ report: { ...fixtures.reportChoosingPost, onSubmit } });
+    draw({ report: { ...fixtures.reportChoosingMessage, onSubmit } });
     fireEvent.click(screen.getByTestId(`${SHEET}-reason-spam`));
     expect(chosen()).toEqual([`${SHEET}-reason-spam`]);
     expect(send().getAttribute('aria-disabled')).not.toBe('true');
@@ -138,7 +138,7 @@ describe('SafetyOverlays', () => {
 
   it('the detail is capped at 1,000 characters', () => {
     const onSubmit = vi.fn();
-    draw({ report: { ...fixtures.reportChoosingPost, onSubmit } });
+    draw({ report: { ...fixtures.reportChoosingMessage, onSubmit } });
     expect(LIMITS.reportNoteChars).toBe(1000);
     fireEvent.click(screen.getByTestId(`${SHEET}-reason-other`));
     // More than the field takes, as a paste gives it.
@@ -152,7 +152,7 @@ describe('SafetyOverlays', () => {
   });
 
   it('closing resets the choice', () => {
-    const view = draw({ report: fixtures.reportChoosingPost });
+    const view = draw({ report: fixtures.reportChoosingMessage });
     const fill = (): void => {
       fireEvent.click(screen.getByTestId(`${SHEET}-reason-spam`));
       fireEvent.change(detail(), { target: { value: TYPED } });
@@ -169,21 +169,21 @@ describe('SafetyOverlays', () => {
     );
     // Closed and opened again: nothing is chosen and nothing is typed.
     view.rerender(<Overlays report={fixtures.reportClosed} />);
-    view.rerender(<Overlays report={fixtures.reportChoosingPost} />);
+    view.rerender(<Overlays report={fixtures.reportChoosingMessage} />);
     expect(chosen()).toEqual([]);
     expect(detail().value).toBe('');
     expect(send().getAttribute('aria-disabled')).toBe('true');
     // Another target without a close between is a new report too.
     fill();
-    view.rerender(<Overlays report={fixtures.reportChoosingComment} />);
-    expect(screen.getByRole('heading', { level: 2, name: 'Report this comment' })).toBeDefined();
+    view.rerender(<Overlays report={fixtures.reportChoosingUser} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Report this account' })).toBeDefined();
     expect(chosen()).toEqual([]);
     expect(detail().value).toBe('');
   });
 
   it('a sent report shows what happens next, and Done closes the sheet', () => {
     const onClose = vi.fn();
-    const view = draw({ report: fixtures.reportChoosingPost });
+    const view = draw({ report: fixtures.reportChoosingMessage });
     view.rerender(<Overlays report={{ ...fixtures.reportSent, onClose }} />);
     const sheet = screen.getByTestId(SHEET);
     expect(within(sheet).getByTestId(`${SHEET}-sent`).textContent).toBe('Report sent.');
@@ -213,7 +213,7 @@ describe('SafetyOverlays', () => {
     const NOTE = 'The messages around this one are included so a moderator can review it.';
     const ID = '01890000-0000-7000-8000-000000002950';
     const view = draw({
-      report: { ...fixtures.reportChoosingPost, target: { type: 'message', id: ID } },
+      report: { ...fixtures.reportChoosingMessage, target: { type: 'message', id: ID } },
     });
     // A message is reported with the messages around it: the sheet says so under its heading.
     const sheet = within(screen.getByTestId(SHEET));
@@ -221,7 +221,7 @@ describe('SafetyOverlays', () => {
     expect(screen.getByTestId(`${SHEET}-note`).textContent).toBe(NOTE);
     view.rerender(
       <Overlays
-        report={{ ...fixtures.reportChoosingPost, target: { type: 'conversation', id: ID } }}
+        report={{ ...fixtures.reportChoosingMessage, target: { type: 'conversation', id: ID } }}
       />,
     );
     expect(sheet.getByRole('heading', { name: 'Report this conversation' })).toBeDefined();
@@ -233,8 +233,6 @@ describe('SafetyOverlays', () => {
 
     // Every other target is reported by itself, and no line says otherwise.
     for (const report of [
-      fixtures.reportChoosingPost,
-      fixtures.reportChoosingComment,
       fixtures.reportChoosingUser,
       fixtures.reportChoosingPerson,
       fixtures.reportChoosingDeclaration,
@@ -388,13 +386,13 @@ describe('SafetyOverlays', () => {
       drawn.push(name);
     }
     // Every state of the sheet and of the dialog, and no export of another kind passed over.
-    expect(drawn.filter((name) => name.startsWith('report'))).toHaveLength(10);
+    expect(drawn.filter((name) => name.startsWith('report'))).toHaveLength(9);
     expect(drawn.filter((name) => name.startsWith('block'))).toHaveLength(7);
-    expect(drawn).toHaveLength(17);
+    expect(drawn).toHaveLength(16);
   });
 
   it('offers the fourteen reasons in order', () => {
-    draw({ report: fixtures.reportChoosingPost });
+    draw({ report: fixtures.reportChoosingMessage });
     const options = radios();
     expect(REPORT_REASONS).toHaveLength(14);
     expect(options.map((option) => option.getAttribute('data-testid'))).toEqual(
@@ -435,12 +433,12 @@ describe('SafetyOverlays', () => {
   it('every control has a role, a name and a target of 44 points', () => {
     // The public pages are served from the site's own address.
     sessionFake.setApiOrigin('https://site.test');
-    const view = draw({ report: fixtures.reportChoosingPost });
+    const view = draw({ report: fixtures.reportChoosingMessage });
     const sheet = screen.getByTestId(SHEET);
     expect(
-      within(sheet).getByRole('heading', { level: 2, name: 'Report this post' }),
+      within(sheet).getByRole('heading', { level: 2, name: 'Report this message' }),
     ).toBeDefined();
-    const group = within(sheet).getByRole('radiogroup', { name: 'Report this post' });
+    const group = within(sheet).getByRole('radiogroup', { name: 'Report this message' });
     const options = within(group).getAllByRole('radio');
     expect(options).toHaveLength(14);
     for (const option of options) {

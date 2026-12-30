@@ -26,5 +26,3 @@ Waiting on you: 6 open, 1 emailed and waiting for an answer, 0 received and not 
 - and 2 more
 
 Everything is on the Data page: https://admin.example.test/admin/data
-
-Operational alert for the CitizenRun staging environment.

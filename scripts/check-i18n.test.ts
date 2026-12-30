@@ -256,10 +256,7 @@ describe('the election-law wording', () => {
   it('the allowed caution keys', () => {
     expect(
       wording({
-        common: {
-          confirmBeforeFiling: CAUTION,
-          ui: { closing: { closes: `Filing closes {{date}}. ${CAUTION}` } },
-        },
+        common: { confirmBeforeFiling: CAUTION },
         forms: { packetNotice: `Print it and sign it. ${CAUTION}` },
         notifications: {
           emailDeadlineReminder: { caution: CAUTION },

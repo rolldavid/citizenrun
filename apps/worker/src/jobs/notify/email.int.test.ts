@@ -1117,7 +1117,7 @@ describe('J-notify.email account notices', () => {
     expect(result.outcome, String(result.error)).toBe('completed');
     const message = mailer.last(notice.email);
     expect(message?.subject).toBe(`Your ${BRAND.displayName} account has been restored`);
-    expect(message?.text).toContain('Your account has been restored.');
+    expect(message?.text).toContain(`${message?.subject ?? 'none'}\n\n`);
     const header = message?.headers['List-Unsubscribe'];
     expect(header).toMatch(UNSUBSCRIBE_HEADER);
     expect(message?.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');

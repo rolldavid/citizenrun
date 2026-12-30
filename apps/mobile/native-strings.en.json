@@ -3,9 +3,8 @@
     "NSCalendarsFullAccessUsageDescription": "Adds filing deadlines and election dates to your calendar.",
     "NSCalendarsUsageDescription": "Adds filing deadlines and election dates to your calendar.",
     "NSCalendarsWriteOnlyAccessUsageDescription": "Adds filing deadlines and election dates to your calendar.",
-    "NSCameraUsageDescription": "Lets you take photos and videos to share, and scan the code of a device you connect.",
+    "NSCameraUsageDescription": "Scans the code of a device you connect.",
     "NSLocationWhenInUseUsageDescription": "Your location is used once to find your districts, then discarded.",
-    "NSMicrophoneUsageDescription": "Records sound with the videos you take to post.",
-    "NSPhotoLibraryUsageDescription": "Lets you choose photos and videos to post and a photo for your profile."
+    "NSPhotoLibraryUsageDescription": "Lets you choose a photo for your profile, and photos and videos to send in a chat."
   }
 }

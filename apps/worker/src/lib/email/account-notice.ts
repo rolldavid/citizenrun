@@ -40,27 +40,26 @@ function suspendedSentence(
 
 /**
  * The email of an account notice a user can turn off (`account_notice`, kinds `suspended` and
- * `restored`): the subject of the kind, the notice's one sentence, and the footer of an opt-out-able
+ * `restored`): the subject of the kind, a suspension's one sentence, and the footer of an opt-out-able
  * email (address, unsubscribe link and settings link) with both unsubscribe headers. A suspension
  * names the support address, so it is never rendered while that address is not known: RangeError.
  */
 export function accountNoticeParts(data: Data, t: NotificationsT): EmailParts {
   let subject: string;
-  let sentence: string;
+  const paragraphs: string[] = [];
   if (data.notice === 'suspended') {
     const { supportEmail } = data.contacts;
     if (supportEmail === null) {
       throw new RangeError('A suspension email names the support address.');
     }
     subject = t('notifications:emailAccountNotice.subjectSuspended', PLAIN_TEXT);
-    sentence = suspendedSentence(data.suspendedReason, supportEmail, t);
+    paragraphs.push(suspendedSentence(data.suspendedReason, supportEmail, t));
   } else {
     subject = t('notifications:emailAccountNotice.subjectRestored', PLAIN_TEXT);
-    sentence = t('notifications:accountNotice.restored', PLAIN_TEXT);
   }
   return {
     subject,
-    paragraphs: [sentence],
+    paragraphs,
     footer: null,
     footerLines: optOutFooterLines(data, null, t),
     headers: unsubscribeHeaders(data.unsubscribeUrl),
