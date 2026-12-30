@@ -164,6 +164,7 @@ import {
   applyPlausibility,
   applyPrecinctRamp,
   deriveFitsDayJob,
+  directoryReaderAlarmChecks,
   emitBundleDirectoryFunnelLogs,
   freshenRows,
   mergeFacts,
@@ -1709,6 +1710,7 @@ export async function runBundle(
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
     checks.push(...stateHolderDropAlarmChecks(bundleFunnel));
+    checks.push(...directoryReaderAlarmChecks(bundleFunnel));
   }
   assemblyMeta.directoryFunnelByState.clear();
   rampDroppedOffices = null;

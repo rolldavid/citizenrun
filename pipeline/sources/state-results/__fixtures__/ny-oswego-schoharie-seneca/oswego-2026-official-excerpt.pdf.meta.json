@@ -1,0 +1,10 @@
+{
+  "url": "https://www.oswegocountyny.gov/2026%20GE%20Election%20Book.pdf",
+  "fetchedAt": "2026-12-27T10:37:07.000Z",
+  "sha256": "8e0b0182e366c752232786c51d56bfcecdfc9e3b217cf9ce7feee649eb3147c1",
+  "contentType": "application/pdf",
+  "originalSha256": "5408bf5ae1abf1e5ba35980321f1b7e1c447195ea7d8c866080fd9403cb4280d",
+  "transformations": [
+    "retained cover page and 9 representative Summary pages (1,6,37,39,99,187,195,197,204,210 of 221)"
+  ]
+}

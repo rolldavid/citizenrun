@@ -218,17 +218,20 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
 
   // Rules 3 and 4: seats, and staggered groups against the body size.
   for (const { path, entry, scope } of offices) {
-    if (
-      entry.per_precinct !== undefined &&
-      (scope !== 'party_committee' ||
-        entry.office_type !== 'party-precinct-committee' ||
-        template.party_committee.unit !== 'precinct')
-    ) {
-      errors.push({
-        path: `${path}.per_precinct`,
-        message:
-          'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
-      });
+    if (entry.per_precinct !== undefined) {
+      const allowedParty =
+        scope === 'party_committee' &&
+        entry.office_type === 'party-precinct-committee' &&
+        template.party_committee.unit === 'precinct';
+      const allowedElectionBoard =
+        scope === 'government_type' && entry.office_type === 'county-clerk';
+      if (!allowedParty && !allowedElectionBoard) {
+        errors.push({
+          path: `${path}.per_precinct`,
+          message:
+            'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
+        });
+      }
     }
     if (
       entry.selection !== undefined &&

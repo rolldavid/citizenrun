@@ -622,11 +622,11 @@ describe('New Hampshire, the full-state check', () => {
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
-    // Party jurisdictions are made by step 6, not stage 1: the capture's 2 counties x 2 parties,
-    // each with its committee office (10 x 2 = 20 over the state).
+    // Party jurisdictions are made by step 6, not stage 1: the capture's 2 counties x 2 parties
+    // plus the 2 state party units (6 total).
     const party = family('party').expand.jurisdictions.filter((j) => j.kind === 'party');
-    expect(party).toHaveLength(4);
-    for (const j of party) {
+    expect(party).toHaveLength(6);
+    for (const j of party.filter((u) => !u.source_key.includes(':state:'))) {
       expect(officesOf(family('party'), j.source_key), j.source_key).toHaveLength(1);
     }
   });

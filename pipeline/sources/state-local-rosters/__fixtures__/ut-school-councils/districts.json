@@ -1,0 +1,1338 @@
+[
+  {
+    "id": 110575,
+    "code": "83",
+    "name": "Academy for Math Engineering & Science",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900017"
+  },
+  {
+    "id": 186506,
+    "code": "1M",
+    "name": "Advantage Arts Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900198"
+  },
+  {
+    "id": 122,
+    "code": "01",
+    "name": "Alpine District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900030"
+  },
+  {
+    "id": 186429,
+    "code": "8K",
+    "name": "American Academy of Innovation",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900186"
+  },
+  {
+    "id": 165615,
+    "code": "8B",
+    "name": "American Leadership Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900033"
+  },
+  {
+    "id": 110573,
+    "code": "74",
+    "name": "American Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900005"
+  },
+  {
+    "id": 186821,
+    "code": "9M",
+    "name": "American Principles Academy",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901202"
+  },
+  {
+    "id": 186351,
+    "code": "2J",
+    "name": "Ascent Academies of Utah",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900174"
+  },
+  {
+    "id": 187066,
+    "code": "1Z",
+    "name": "Aspen Peaks District",
+    "agencyType": 1,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901205"
+  },
+  {
+    "id": 186387,
+    "code": "4K",
+    "name": "Athenian eAcademy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900181"
+  },
+  {
+    "id": 186444,
+    "code": "1L",
+    "name": "Athlos Academy of Utah",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900189"
+  },
+  {
+    "id": 187058,
+    "code": "5N",
+    "name": "Azure Fields Charter High School",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901209"
+  },
+  {
+    "id": 186155,
+    "code": "3G",
+    "name": "Bear River Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900146"
+  },
+  {
+    "id": 197,
+    "code": "02",
+    "name": "Beaver District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900060"
+  },
+  {
+    "id": 165610,
+    "code": "3B",
+    "name": "Beehive Science & Technology Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900023"
+  },
+  {
+    "id": 186474,
+    "code": "6L",
+    "name": "Bonneville Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900195"
+  },
+  {
+    "id": 205,
+    "code": "03",
+    "name": "Box Elder District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900090"
+  },
+  {
+    "id": 186579,
+    "code": "3M",
+    "name": "Bridge Elementary School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900202"
+  },
+  {
+    "id": 185842,
+    "code": "3E",
+    "name": "C.S. Lewis Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900074"
+  },
+  {
+    "id": 243,
+    "code": "04",
+    "name": "Cache District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900120"
+  },
+  {
+    "id": 187098,
+    "code": "6N",
+    "name": "Cambridge Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": ""
+  },
+  {
+    "id": 186156,
+    "code": "5G",
+    "name": "Canyon Grove Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900143"
+  },
+  {
+    "id": 185836,
+    "code": "9D",
+    "name": "Canyon Rim Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900071"
+  },
+  {
+    "id": 186056,
+    "code": "42",
+    "name": "Canyons District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900142"
+  },
+  {
+    "id": 279,
+    "code": "05",
+    "name": "Carbon District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900150"
+  },
+  {
+    "id": 185802,
+    "code": "2D",
+    "name": "Channing Hall",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900040"
+  },
+  {
+    "id": 10527,
+    "code": "87",
+    "name": "City Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900009"
+  },
+  {
+    "id": 187056,
+    "code": "4N",
+    "name": "Custom Class Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901208"
+  },
+  {
+    "id": 300,
+    "code": "06",
+    "name": "Daggett District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900180"
+  },
+  {
+    "id": 125578,
+    "code": "A3",
+    "name": "Davinci Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900065"
+  },
+  {
+    "id": 308,
+    "code": "07",
+    "name": "Davis District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900210"
+  },
+  {
+    "id": 185843,
+    "code": "4E",
+    "name": "Dual Immersion Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900073"
+  },
+  {
+    "id": 422,
+    "code": "08",
+    "name": "Duchesne District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900240"
+  },
+  {
+    "id": 186110,
+    "code": "6F",
+    "name": "Early Light Academy at Daybreak",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900140"
+  },
+  {
+    "id": 135601,
+    "code": "A8",
+    "name": "East Hollywood High",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900036"
+  },
+  {
+    "id": 185833,
+    "code": "5E",
+    "name": "Edith Bowen Laboratory School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900070"
+  },
+  {
+    "id": 186787,
+    "code": "8M",
+    "name": "Elevated Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901201"
+  },
+  {
+    "id": 442,
+    "code": "09",
+    "name": "Emery District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900270"
+  },
+  {
+    "id": 186254,
+    "code": "3H",
+    "name": "Endeavor Hall",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900155"
+  },
+  {
+    "id": 187102,
+    "code": "9N",
+    "name": "Ensign Leadership Academy",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": ""
+  },
+  {
+    "id": 185690,
+    "code": "3C",
+    "name": "Entheos Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900041"
+  },
+  {
+    "id": 186298,
+    "code": "2I",
+    "name": "Esperanza School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900161"
+  },
+  {
+    "id": 186111,
+    "code": "7F",
+    "name": "Excelsior Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900136"
+  },
+  {
+    "id": 60560,
+    "code": "98",
+    "name": "Fast Forward High",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900019"
+  },
+  {
+    "id": 186419,
+    "code": "6K",
+    "name": "Franklin Discovery Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900187"
+  },
+  {
+    "id": 110574,
+    "code": "82",
+    "name": "Freedom Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900062"
+  },
+  {
+    "id": 456,
+    "code": "10",
+    "name": "Garfield District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900300"
+  },
+  {
+    "id": 185866,
+    "code": "7E",
+    "name": "Gateway Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900122"
+  },
+  {
+    "id": 185800,
+    "code": "5D",
+    "name": "George Washington Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900046"
+  },
+  {
+    "id": 186171,
+    "code": "8G",
+    "name": "Good Foundations Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900147"
+  },
+  {
+    "id": 468,
+    "code": "11",
+    "name": "Grand District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900330"
+  },
+  {
+    "id": 480,
+    "code": "12",
+    "name": "Granite District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900360"
+  },
+  {
+    "id": 186390,
+    "code": "7J",
+    "name": "Greenwood Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900177"
+  },
+  {
+    "id": 185837,
+    "code": "1E",
+    "name": "Guadalupe School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900072"
+  },
+  {
+    "id": 186112,
+    "code": "8F",
+    "name": "Hawthorn Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900137"
+  },
+  {
+    "id": 186275,
+    "code": "5H",
+    "name": "Highmark Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900156"
+  },
+  {
+    "id": 186461,
+    "code": "5L",
+    "name": "Ignite Entrepreneurship Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900194"
+  },
+  {
+    "id": 185804,
+    "code": "2C",
+    "name": "InTech Collegiate Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900039"
+  },
+  {
+    "id": 635,
+    "code": "13",
+    "name": "Iron District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900390"
+  },
+  {
+    "id": 125580,
+    "code": "A5",
+    "name": "Itineris Early College High",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900067"
+  },
+  {
+    "id": 186114,
+    "code": "1G",
+    "name": "Jefferson Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900139"
+  },
+  {
+    "id": 35537,
+    "code": "93",
+    "name": "John Hancock Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900014"
+  },
+  {
+    "id": 653,
+    "code": "14",
+    "name": "Jordan District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900420"
+  },
+  {
+    "id": 765,
+    "code": "15",
+    "name": "Juab District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900450"
+  },
+  {
+    "id": 772,
+    "code": "16",
+    "name": "Kane District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900480"
+  },
+  {
+    "id": 185835,
+    "code": "2E",
+    "name": "Karl G. Maeser Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900056"
+  },
+  {
+    "id": 187068,
+    "code": "3Z",
+    "name": "Lake Mountain School District",
+    "agencyType": 1,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901207"
+  },
+  {
+    "id": 185702,
+    "code": "4C",
+    "name": "Lakeview Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900043"
+  },
+  {
+    "id": 186459,
+    "code": "3L",
+    "name": "Leadership Academy of Utah",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900196"
+  },
+  {
+    "id": 186300,
+    "code": "3I",
+    "name": "Leadership Learning Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900162"
+  },
+  {
+    "id": 185694,
+    "code": "5C",
+    "name": "Legacy Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900045"
+  },
+  {
+    "id": 165609,
+    "code": "2B",
+    "name": "Lincoln Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900022"
+  },
+  {
+    "id": 1261,
+    "code": "39",
+    "name": "Logan City District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900510"
+  },
+  {
+    "id": 187105,
+    "code": "3N",
+    "name": "Louisa May Alcott Community School",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": ""
+  },
+  {
+    "id": 186385,
+    "code": "9J",
+    "name": "Lumen Scholar Institute",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900182"
+  },
+  {
+    "id": 186302,
+    "code": "4I",
+    "name": "Mana Academy Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900165"
+  },
+  {
+    "id": 186154,
+    "code": "4G",
+    "name": "Maria Montessori Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900144"
+  },
+  {
+    "id": 185870,
+    "code": "8E",
+    "name": "Merit College Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900131"
+  },
+  {
+    "id": 783,
+    "code": "17",
+    "name": "Millard District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900540"
+  },
+  {
+    "id": 135602,
+    "code": "A7",
+    "name": "Moab Charter School",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900035"
+  },
+  {
+    "id": 185798,
+    "code": "7C",
+    "name": "Monticello Academy",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900049"
+  },
+  {
+    "id": 795,
+    "code": "18",
+    "name": "Morgan District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900570"
+  },
+  {
+    "id": 186113,
+    "code": "9F",
+    "name": "Mountain Heights Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900138"
+  },
+  {
+    "id": 186581,
+    "code": "4M",
+    "name": "Mountain Sunrise Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900203"
+  },
+  {
+    "id": 186346,
+    "code": "3J",
+    "name": "Mountain View Montessori",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900169"
+  },
+  {
+    "id": 186355,
+    "code": "5J",
+    "name": "Mountain West Montessori Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900175"
+  },
+  {
+    "id": 185688,
+    "code": "8C",
+    "name": "Mountainville Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900051"
+  },
+  {
+    "id": 1275,
+    "code": "40",
+    "name": "Murray District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900600"
+  },
+  {
+    "id": 170609,
+    "code": "9B",
+    "name": "Navigator Pointe Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900034"
+  },
+  {
+    "id": 800,
+    "code": "19",
+    "name": "Nebo District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900630"
+  },
+  {
+    "id": 125576,
+    "code": "A1",
+    "name": "No. UT. Acad. for Math Engineering & Science",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900063"
+  },
+  {
+    "id": 185686,
+    "code": "6D",
+    "name": "Noah Webster Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900048"
+  },
+  {
+    "id": 125581,
+    "code": "A6",
+    "name": "North Davis Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900068"
+  },
+  {
+    "id": 837,
+    "code": "20",
+    "name": "North Sanpete District",
+    "agencyType": 1,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900660"
+  },
+  {
+    "id": 165612,
+    "code": "5B",
+    "name": "North Star Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900025"
+  },
+  {
+    "id": 849,
+    "code": "21",
+    "name": "North Summit District",
+    "agencyType": 1,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900690"
+  },
+  {
+    "id": 175612,
+    "code": "1C",
+    "name": "Odyssey Charter School",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4900021"
+  },
+  {
+    "id": 1183,
+    "code": "37",
+    "name": "Ogden City District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900720"
+  },
+  {
+    "id": 110571,
+    "code": "68",
+    "name": "Ogden Preparatory Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900058"
+  },
+  {
+    "id": 185847,
+    "code": "8D",
+    "name": "Open Classroom",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900118"
+  },
+  {
+    "id": 186276,
+    "code": "7H",
+    "name": "Pacific Heritage Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900159"
+  },
+  {
+    "id": 185692,
+    "code": "9C",
+    "name": "Paradigm High School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900052"
+  },
+  {
+    "id": 856,
+    "code": "22",
+    "name": "Park City District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900750"
+  },
+  {
+    "id": 5492,
+    "code": "86",
+    "name": "Pinnacle Canyon Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900008"
+  },
+  {
+    "id": 865,
+    "code": "23",
+    "name": "Piute District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900780"
+  },
+  {
+    "id": 186278,
+    "code": "6H",
+    "name": "Promontory School of Expeditionary Learning",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900157"
+  },
+  {
+    "id": 185871,
+    "code": "9E",
+    "name": "Providence Hall",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900124"
+  },
+  {
+    "id": 1222,
+    "code": "38",
+    "name": "Provo District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900810"
+  },
+  {
+    "id": 185872,
+    "code": "1F",
+    "name": "Quest Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900132"
+  },
+  {
+    "id": 125577,
+    "code": "A2",
+    "name": "Ranches Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900064"
+  },
+  {
+    "id": 165614,
+    "code": "7B",
+    "name": "Reagan Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900032"
+  },
+  {
+    "id": 185700,
+    "code": "1D",
+    "name": "Renaissance Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900038"
+  },
+  {
+    "id": 870,
+    "code": "24",
+    "name": "Rich District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900840"
+  },
+  {
+    "id": 187100,
+    "code": "8N",
+    "name": "Ripple Academy",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": ""
+  },
+  {
+    "id": 185873,
+    "code": "2F",
+    "name": "Rockwell Charter High School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900125"
+  },
+  {
+    "id": 186374,
+    "code": "3K",
+    "name": "Roots Charter High School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900178"
+  },
+  {
+    "id": 186490,
+    "code": "8L",
+    "name": "Salt Lake Academy High School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900197"
+  },
+  {
+    "id": 110569,
+    "code": "97",
+    "name": "Salt Lake Arts Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900018"
+  },
+  {
+    "id": 185868,
+    "code": "4F",
+    "name": "Salt Lake Center for Science Education",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900123"
+  },
+  {
+    "id": 1107,
+    "code": "36",
+    "name": "Salt Lake District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900870"
+  },
+  {
+    "id": 880,
+    "code": "25",
+    "name": "San Juan District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900900"
+  },
+  {
+    "id": 186353,
+    "code": "6J",
+    "name": "Scholar Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900170"
+  },
+  {
+    "id": 900,
+    "code": "26",
+    "name": "Sevier District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900930"
+  },
+  {
+    "id": 5495,
+    "code": "89",
+    "name": "Soldier Hollow Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900011"
+  },
+  {
+    "id": 921,
+    "code": "27",
+    "name": "South Sanpete District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900960"
+  },
+  {
+    "id": 930,
+    "code": "28",
+    "name": "South Summit District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900990"
+  },
+  {
+    "id": 185698,
+    "code": "3D",
+    "name": "Spectrum Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900042"
+  },
+  {
+    "id": 186431,
+    "code": "9K",
+    "name": "St. George Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900188"
+  },
+  {
+    "id": 165608,
+    "code": "A9",
+    "name": "Success Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900037"
+  },
+  {
+    "id": 125579,
+    "code": "A4",
+    "name": "Summit Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900066"
+  },
+  {
+    "id": 185793,
+    "code": "4D",
+    "name": "Syracuse Arts Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900044"
+  },
+  {
+    "id": 186372,
+    "code": "8J",
+    "name": "Terra Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900179"
+  },
+  {
+    "id": 186457,
+    "code": "2L",
+    "name": "The Center for Creativity Innovation and Discovery",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900193"
+  },
+  {
+    "id": 35538,
+    "code": "94",
+    "name": "Thomas Edison",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900015"
+  },
+  {
+    "id": 186840,
+    "code": "2N",
+    "name": "ThrivePoint Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901204"
+  },
+  {
+    "id": 35539,
+    "code": "95",
+    "name": "Timpanogos Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900016"
+  },
+  {
+    "id": 187067,
+    "code": "2Z",
+    "name": "Timpanogos School District",
+    "agencyType": 1,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901206"
+  },
+  {
+    "id": 940,
+    "code": "29",
+    "name": "Tintic District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901020"
+  },
+  {
+    "id": 947,
+    "code": "30",
+    "name": "Tooele District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901050"
+  },
+  {
+    "id": 186476,
+    "code": "7L",
+    "name": "Treeside Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900192"
+  },
+  {
+    "id": 972,
+    "code": "31",
+    "name": "Uintah District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901080"
+  },
+  {
+    "id": 5497,
+    "code": "92",
+    "name": "Uintah River High",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900013"
+  },
+  {
+    "id": 186740,
+    "code": "91",
+    "name": "Utah Arts Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900012"
+  },
+  {
+    "id": 186342,
+    "code": "9I",
+    "name": "Utah Career Path High School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900171"
+  },
+  {
+    "id": 186182,
+    "code": "2H",
+    "name": "Utah Connections Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900151"
+  },
+  {
+    "id": 160607,
+    "code": "1B",
+    "name": "Utah County Academy of Science",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900020"
+  },
+  {
+    "id": 186295,
+    "code": "1I",
+    "name": "Utah International Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900166"
+  },
+  {
+    "id": 186369,
+    "code": "2K",
+    "name": "Utah Military Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900176"
+  },
+  {
+    "id": 1296,
+    "code": "41",
+    "name": "Utah Schools for the Deaf and the Blind",
+    "agencyType": 5,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900069"
+  },
+  {
+    "id": 186006,
+    "code": "5F",
+    "name": "Utah Virtual Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900130"
+  },
+  {
+    "id": 186279,
+    "code": "8H",
+    "name": "Valley Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900158"
+  },
+  {
+    "id": 186380,
+    "code": "1K",
+    "name": "Vanguard Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900183"
+  },
+  {
+    "id": 185874,
+    "code": "3F",
+    "name": "Venture Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900133"
+  },
+  {
+    "id": 186838,
+    "code": "1N",
+    "name": "Virtual Horizons Charter School",
+    "agencyType": 7,
+    "ending_school_year": null,
+    "ncesAgencyID": "4901203"
+  },
+  {
+    "id": 186115,
+    "code": "2G",
+    "name": "Vista School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900141"
+  },
+  {
+    "id": 186304,
+    "code": "5I",
+    "name": "Voyage Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900160"
+  },
+  {
+    "id": 125582,
+    "code": "81",
+    "name": "Walden School of Liberal Arts",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900061"
+  },
+  {
+    "id": 186423,
+    "code": "7K",
+    "name": "Wallace Stegner Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900184"
+  },
+  {
+    "id": 992,
+    "code": "32",
+    "name": "Wasatch District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901110"
+  },
+  {
+    "id": 165611,
+    "code": "4B",
+    "name": "Wasatch Peak Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900024"
+  },
+  {
+    "id": 186421,
+    "code": "5K",
+    "name": "Wasatch Waldorf Charter School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900185"
+  },
+  {
+    "id": 1002,
+    "code": "33",
+    "name": "Washington District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901140"
+  },
+  {
+    "id": 1042,
+    "code": "34",
+    "name": "Wayne District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901170"
+  },
+  {
+    "id": 1050,
+    "code": "35",
+    "name": "Weber District",
+    "agencyType": 1,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4901200"
+  },
+  {
+    "id": 186314,
+    "code": "7I",
+    "name": "Weber State University Charter Academy",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900167"
+  },
+  {
+    "id": 186157,
+    "code": "6G",
+    "name": "Weilenmann School of Discovery",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900145"
+  },
+  {
+    "id": 186311,
+    "code": "8I",
+    "name": "Winter Sports School",
+    "agencyType": 7,
+    "ending_school_year": 2027,
+    "ncesAgencyID": "4900168"
+  }
+]

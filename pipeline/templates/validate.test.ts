@@ -338,6 +338,13 @@ describe('validateTemplateText', () => {
     expect(errorsOf(council, zzContext())).toEqual([
       { path: 'government_types.1.offices.0.per_precinct', message },
     ]);
+    // Precinct election-board entries (`county-clerk`) on a government type are allowed.
+    const electionBoard = brokenZz((t) => {
+      const entry = at(t, 'government_types', 0, 'offices', 0);
+      entry.office_type = 'county-clerk';
+      entry.per_precinct = true;
+    });
+    expect(errorsOf(electionBoard, zzContext())).toEqual([]);
   });
 
   it('selection sits only on a party entry, on the primary ballot only where its block is', () => {

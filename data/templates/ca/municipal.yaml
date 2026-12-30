@@ -335,6 +335,40 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: los-angeles-neighborhood-council-advisory
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Los Angeles Neighborhood Council Member (Advisory)
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ca_local_general
+        track_set: ca_no_filing
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: san-diego-mayor
         office_type: mayor
         applies_to:

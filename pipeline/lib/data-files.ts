@@ -3510,6 +3510,71 @@ export async function loadMunicipalPartisan(
   return deepFreeze(file);
 }
 
+export const NON_CENSUS_UNITS_FILE = 'non-census-units.yaml';
+
+export const NON_CENSUS_UNIT_KINDS = ['coop', 'special_district'] as const;
+export type NonCensusUnitKind = (typeof NON_CENSUS_UNIT_KINDS)[number];
+
+/**
+ * A source's own stable namespaced ID (for example `bia-tribe:252`, `ut-school:1234`,
+ * `coop-ein:123456789`). Never a bare body name, because names repeat across counties.
+ */
+export const NonCensusUnitKeySchema = z
+  .string()
+  .max(200)
+  .regex(
+    /^[a-z][a-z0-9-]{1,39}:[A-Za-z0-9._:-]+$/,
+    'must be a namespaced stable source ID (<prefix>:<id>) with no spaces',
+  );
+
+export const NonCensusUnitEntrySchema = z
+  .strictObject({
+    key: NonCensusUnitKeySchema,
+    name: text(200),
+    kind: z.enum(NON_CENSUS_UNIT_KINDS),
+    state: StateCodeSchema,
+    parent: SourceKeySchema,
+    source_url: SafeUrlSchema,
+    class: RefIdSchema.max(60).optional(),
+    verified_on: IsoDateSchema.optional(),
+    notes: text(1000).optional(),
+  })
+  .refine((row) => row.parent !== row.key, {
+    message: 'parent must differ from key',
+    path: ['parent'],
+  });
+export type NonCensusUnitEntry = z.infer<typeof NonCensusUnitEntrySchema>;
+
+export const NonCensusUnitsFileSchema = z
+  .array(NonCensusUnitEntrySchema)
+  .max(20_000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'key'],
+          message: 'duplicate non-census unit key',
+        });
+      }
+      seen.add(row.key);
+    });
+  });
+export type NonCensusUnitsFile = z.infer<typeof NonCensusUnitsFileSchema>;
+
+/** Loads `<dir>/non-census-units.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadNonCensusUnits(
+  dir: string = dataDir(),
+): Promise<readonly NonCensusUnitEntry[]> {
+  const path = join(dir, NON_CENSUS_UNITS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, NonCensusUnitsFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3572,6 +3637,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
+    nonCensusUnits: loadNonCensusUnits,
   });
 
 export {

@@ -1223,3 +1223,38 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # Advisory community councils in the Municipality of Anchorage (no taxing or governing power).
+      - key: 'anchorage-community-council-advisory'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: 'Anchorage Community Council Officer (Advisory)'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26; Fairbanks North Star Borough Election Information'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

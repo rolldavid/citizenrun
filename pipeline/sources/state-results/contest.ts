@@ -331,7 +331,7 @@ function isShortTermContestTitle(contestName: string, electionDate: string): boo
 }
 
 const SHORT_OR_VACANCY_TITLE =
-  /\b(?:unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|(?:partial|short)[- ]+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy|unexpired|ute\s*\d|tfv)\b/iu;
+  /\b(?:unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|(?:partial|short)[- ]+term|special\s+election\s+for|to\s+fill\s+(?:a\s+|the\s+)?vacancy|fill\s+vac(?:an(?:cy|y))?|\d+\s*y(?:r)?\.?\s*fv|unexpired|ute\s*\d|tfv)\b/iu;
 
 /** True when a contest title explicitly names an unexpired, partial, short, or vacancy term. */
 export function isShortOrVacancyContestTitle(contestName: string, electionDate?: string): boolean {
@@ -1140,6 +1140,34 @@ function officeOf(
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
                 return { officeSlug: office.slug, seatLabel: null };
+              }
+            }
+          }
+        }
+        // New York county BOE results sources resolve local county, city, town, and village
+        // contests through the NY contest map while strictly keeping statewide and out-of-county
+        // offices off a single county's partial returns.
+        if (
+          state === 'NY' &&
+          county !== null &&
+          (source.id === 'ny-oswego-results' ||
+            source.id === 'ny-schoharie-results' ||
+            source.id === 'ny-seneca-results' ||
+            source.id === 'ny-otsego-results')
+        ) {
+          const placed = resolveNy(contestRow(state, tally, electionDate, sourceUrl), parse);
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:NY') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 ||
+                  (unit.countyGeoids.length === 1 && unit.countyGeoids[0] === county))
+              ) {
+                return office.slug;
               }
             }
           }

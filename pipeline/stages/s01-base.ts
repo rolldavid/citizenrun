@@ -24,6 +24,7 @@ import type { PageIndexRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import {
+  loadNonCensusUnits,
   loadBoundarySources,
   loadPrecinctMaps,
   loadPrecinctRollout,
@@ -32,6 +33,7 @@ import {
   precinctMapForState,
 } from '../lib/data-files.ts';
 import type {
+  NonCensusUnitEntry,
   BoundarySource,
   PrecinctMapEntry,
   PrecinctRolloutRow,
@@ -192,6 +194,7 @@ import {
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
+  addedUnitJurisdictionRow,
   cousubTownshipJurisdictionRow,
   jurisdictionName,
   stateJurisdictionRow,
@@ -262,6 +265,39 @@ export class UnitOverrideRefused extends Error {
   }
 }
 
+/** An added unit in `data/added-units.yaml` whose key collides with an existing jurisdiction key. */
+export class AddedUnitKeyCollisionError extends Error {
+  override readonly name = 'AddedUnitKeyCollisionError';
+  constructor(keys: readonly string[]) {
+    super(`added-units.yaml key collides with existing jurisdiction: ${keys.join(', ')}`);
+  }
+}
+
+/**
+ * Emits validated `BJurisdiction` rows for all `data/added-units.yaml` entries in `state`,
+ * rejecting any key that collides with an already-emitted jurisdiction.
+ */
+export function emitAddedUnitJurisdictions(input: {
+  readonly addedUnits: readonly NonCensusUnitEntry[];
+  readonly state: string;
+  readonly existingKeys: ReadonlySet<string>;
+  readonly register: TimezoneRegister;
+  readonly checkedAt: string;
+}): BJurisdiction[] {
+  const matching = input.addedUnits.filter((unit) => unit.state === input.state);
+  const collisions = matching.map((unit) => unit.key).filter((key) => input.existingKeys.has(key));
+  if (collisions.length > 0) {
+    throw new AddedUnitKeyCollisionError(collisions);
+  }
+  return matching.map((unit) =>
+    addedUnitJurisdictionRow({
+      unit,
+      register: input.register,
+      checkedAt: input.checkedAt,
+    }),
+  );
+}
+
 /** The TIGER STATE row of a state differs from the pipeline's table of states: a table error. */
 export class StateTableError extends Error {
   override readonly name = 'StateTableError';
@@ -288,6 +324,7 @@ type RunInputs = {
   acs?: Promise<{ rows: readonly AcsRow[] | null; fileUrl: string | null; needsSeed: boolean }>;
   register?: Promise<TimezoneRegister>;
   overrides?: Promise<readonly UnitOverride[]>;
+  addedUnits?: Promise<readonly NonCensusUnitEntry[]>;
   boundaries?: Promise<readonly BoundarySource[]>;
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
@@ -862,6 +899,7 @@ export async function runState(
   needsSeed.push(...nces.needsSeed);
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
+  const addedUnits = await once(ctx, 'nonCensusUnits', () => loadNonCensusUnits());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
   const aspep = await readAspep(ctx);
@@ -1532,6 +1570,17 @@ export async function runState(
       stateBudget,
     ),
   );
+  const addedJurisdictions = emitAddedUnitJurisdictions({
+    addedUnits,
+    state,
+    existingKeys: new Set(jurisdictions.map((row) => row.source_key)),
+    register,
+    checkedAt,
+  });
+  if (addedJurisdictions.length > 0) {
+    jurisdictions.push(...addedJurisdictions);
+    coverage.set('units:added', addedJurisdictions.length);
+  }
 
   for (const id of needsSeed) {
     coverage.set(`dataset_needs_seed:${id}`, 1);

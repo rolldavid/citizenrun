@@ -597,6 +597,9 @@ describe('the registered sources', () => {
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-greene-results',
+      'ny-oswego-results',
+      'ny-schoharie-results',
+      'ny-seneca-results',
       'enhanced-voting',
       'county-archive-official',
     ]);

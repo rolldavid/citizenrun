@@ -2,7 +2,7 @@
 // titles, cited facts with their proof, pay, powers, the placeholder office of a `placeholder: true`
 // entry, and the placeholder of a unit the template cannot place (D-321), decided per unit.
 import { kebab } from '@citizenrun/shared';
-import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
+import type { BDistrict, BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
 import { nyTownOfficeOverride } from '@citizenrun/rules/states/ny/town-laws';
@@ -43,6 +43,12 @@ import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
+import {
+  ELECTION_BOARD_OFFICE_TYPE,
+  precinctTitle,
+  unitPrecinctTargets,
+  vtdName20,
+} from './precincts.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -66,6 +72,8 @@ export type DraftOffice = {
   readonly payYears?: readonly OfficePayYear[];
   /** The pay join's counters of this office (PAY_COUNTS). */
   readonly payCounts?: Readonly<Record<string, number>>;
+  /** Precinct ramp form marker (`precinct` or `county`), when the entry expands per precinct. */
+  readonly ramp?: 'precinct' | 'county';
 };
 
 /** A `parent_fallback:<jurisdiction key>:<kebab label>` district a by-district office stands on. */
@@ -124,6 +132,11 @@ export type OfficeContext = {
   readonly pay?: PayInputs;
   /** Optional verified per-place municipal ballot partisan entries for this state, keyed by unit_key. */
   readonly municipalPartisan?: ReadonlyMap<string, MunicipalPartisanEntry>;
+  /**
+   * Precinct districts (`precinct:<ST>:<COUNTY>:` or `tiger:vtd:`) for expanding `per_precinct`
+   * government-type election-board entries; absent: none.
+   */
+  readonly unitPrecincts?: readonly BDistrict[];
 };
 
 export type EntryOffices = {
@@ -1143,6 +1156,48 @@ export function unitOffices(
   const applying =
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
+    if (
+      entry.per_precinct !== undefined &&
+      entry.office_type === ELECTION_BOARD_OFFICE_TYPE &&
+      (entry.per_precinct === true ||
+        patternMatches(
+          entry.per_precinct.name_pattern,
+          unit.name,
+          `${path}.per_precinct.name_pattern`,
+        ))
+    ) {
+      if (
+        unit.countyGeoid !== null &&
+        ctx.unitPrecincts !== undefined &&
+        ctx.unitPrecincts.length > 0
+      ) {
+        const precinctPairs = unitPrecinctTargets({
+          state: ctx.state,
+          county: unit.countyGeoid,
+          unit,
+          districts: ctx.unitPrecincts,
+        });
+        for (const { district, target: precinctTarget } of precinctPairs) {
+          const made = entryOffices(template, entry, path, precinctTarget, ctx, {
+            atLargeOnly: true,
+          });
+          const label = vtdName20(district.name);
+          for (const draft of made.drafts) {
+            drafts.push({
+              ...draft,
+              office: {
+                ...draft.office,
+                title: precinctTitle(draft.office.title, label),
+              },
+              ramp: 'precinct',
+            });
+          }
+          fallbacks.push(...made.fallbacks);
+          staggerUnmapped += made.staggerUnmapped;
+        }
+      }
+      continue;
+    }
     if (entry.placeholder === true) {
       // Given only when no other entry of the type (or named special-district board) applies to the unit.
       // A targeted placeholder (with applies_to) wins over a catch-all placeholder (applies_to: null).

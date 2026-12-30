@@ -6,6 +6,7 @@ import { TUESDAY, novemberElectionDay, nthWeekdayOfMonth } from '@citizenrun/rul
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import { ContestAccumulator, cleanCell, decodeText, fetchPage, sortTallies } from './read.ts';
+import { PA_COUNTY_NAMES, parsePaPrecinctText, type PaPrecinct } from '../pa-precincts.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -145,6 +146,71 @@ export type PaElection = {
   readonly kind: 'primary' | 'general' | 'municipal';
   readonly url: string;
 };
+
+export type PaPrecinctStatsFile = {
+  readonly date: string;
+  readonly kind: 'primary' | 'general' | 'municipal';
+  readonly url: string;
+};
+
+/**
+ * Extracts robots-allowed bulk precinct voter registration statistics links (`/bulk-data/.../vr/`)
+ * from the PA Election Data page. Paths under `/voting-and-election-statistics/` are disallowed
+ * by www.pa.gov/robots.txt and are never returned.
+ */
+export function paPrecinctStatsLinks(html: string): readonly PaPrecinctStatsFile[] {
+  const $ = load(html);
+  const byDate = new Map<string, PaPrecinctStatsFile>();
+  $('a[href]').each((_, el) => {
+    const rawHref = ($(el).attr('href') ?? '').trim();
+    const cleanHref = rawHref.split(/[?#]/u)[0] ?? '';
+    if (!cleanHref.includes(PA_BULK_DATA_PREFIX) || !/\.(?:txt|csv)$/iu.test(cleanHref)) return;
+    const fileName = cleanHref.slice(cleanHref.lastIndexOf('/') + 1);
+    if (/readme/iu.test(fileName)) return;
+
+    let yearStr: string | undefined;
+    let kind: PaPrecinctStatsFile['kind'] | null = null;
+    const vrNamed =
+      /^voterregistration_(?<year>\d{4})_(?<kind>primary|general|municipal)(?:_precinct)?\.(?:txt|csv)$/iu.exec(
+        fileName,
+      );
+    if (vrNamed?.groups !== undefined) {
+      yearStr = vrNamed.groups['year'];
+      const rawKind = (vrNamed.groups['kind'] ?? '').toLowerCase();
+      kind = rawKind === 'primary' ? 'primary' : rawKind === 'municipal' ? 'municipal' : 'general';
+    } else {
+      const vrStat = /^vrstat(?<year>\d{4})_(?<codeChar>[pgm])(?:[^/.]*)\.(?:txt|csv)$/iu.exec(
+        fileName,
+      );
+      if (vrStat?.groups !== undefined) {
+        yearStr = vrStat.groups['year'];
+        const codeChar = (vrStat.groups['codeChar'] ?? '').toLowerCase();
+        kind = codeChar === 'p' ? 'primary' : codeChar === 'm' ? 'municipal' : 'general';
+      }
+    }
+    if (yearStr === undefined || kind === null) return;
+    const year = Number(yearStr);
+    if (!Number.isInteger(year) || year < 2018) return;
+    const date = paElectionDate(year, kind);
+    if (date < HISTORY_FROM) return;
+    const url = rawHref.startsWith('http') ? rawHref : `${PA_HOST}${rawHref}`;
+    if (!byDate.has(date)) {
+      byDate.set(date, { date, kind, url });
+    }
+  });
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * Extracts collapsed Pennsylvania precinct units (reading the voting district field, padding county
+ * FIPS and 6-character VTD codes, and collapsing district-suffix split rows) from a PA DOS bulk
+ * precinct returns or voter registration statistics export.
+ */
+export function parsePaReturnsPrecincts(text: string): readonly PaPrecinct[] {
+  return parsePaPrecinctText(text).precincts;
+}
+
+export { PA_COUNTY_NAMES };
 
 /** Pennsylvania election date for a given year and election kind. */
 export function paElectionDate(year: number, kind: 'primary' | 'general' | 'municipal'): string {

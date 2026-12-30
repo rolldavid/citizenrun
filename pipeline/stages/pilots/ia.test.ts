@@ -415,6 +415,8 @@ describe('Iowa, the merged template', () => {
       'party:IA:19003:republican',
       'party:IA:19153:democratic',
       'party:IA:19153:republican',
+      'party:IA:state:democratic',
+      'party:IA:state:republican',
     ]);
     for (const party of ['democratic', 'republican']) {
       const key = `party:IA:19153:${party}`;

@@ -1,11 +1,14 @@
+import { join } from 'node:path';
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
+import { MA_WARD_COMMITTEE_2024 } from '../../stages/expand/ma-ct-party.ts';
 import {
   directoryHolderOf,
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   BOSTON_DEMOCRATIC_WARD_PDF_URL,
   BOSTON_REPUBLICAN_WARD_PDF_URL,
@@ -282,5 +285,144 @@ describe('Boston and Cambridge ward committee PDF reader', () => {
     expect(maWardCommitteePeriod('2024-04-03')).toBe(false);
     expect(maWardCommitteePeriod('2026-12-27')).toBe(true);
     expect(maWardCommitteePeriod('2028-04-06')).toBe(false);
+  });
+
+  it('parses the saved official Boston and Cambridge PDF item fixtures and seats all 680 winners onto ward party units within printed limits', async () => {
+    const fixtureDir = join(import.meta.dirname, '__fixtures__');
+    const cases = [
+      {
+        key: 'ma-boston-democratic-ward-committees' as const,
+        file: 'ma-boston-democratic-ward-committees.json',
+        city: 'Boston' as const,
+        placeGeoid: '2507000',
+        party: 'democratic' as const,
+        seatsByWard: MA_WARD_COMMITTEE_2024.boston.democratic.seatsByWard,
+        expectedRows: 518,
+      },
+      {
+        key: 'ma-boston-republican-ward-committees' as const,
+        file: 'ma-boston-republican-ward-committees.json',
+        city: 'Boston' as const,
+        placeGeoid: '2507000',
+        party: 'republican' as const,
+        seatsByWard: MA_WARD_COMMITTEE_2024.boston.republican.seatsByWard,
+        expectedRows: 26,
+      },
+      {
+        key: 'ma-cambridge-democratic-ward-committees' as const,
+        file: 'ma-cambridge-democratic-ward-committees.json',
+        city: 'Cambridge' as const,
+        placeGeoid: '2511000',
+        party: 'democratic' as const,
+        seatsByWard: MA_WARD_COMMITTEE_2024.cambridge.democratic.seatsByWard,
+        expectedRows: 136,
+      },
+    ];
+
+    let totalSeated = 0;
+    for (const spec of cases) {
+      const { bytes } = await readSavedSample(join(fixtureDir, spec.file));
+      const pages = JSON.parse(new TextDecoder('utf-8').decode(bytes)) as PdfItem[][];
+      const read = parseMaWardCommitteePages(spec.key, pages, DAY);
+      expect(read.kind, spec.key).toBe('ok');
+      if (read.kind !== 'ok') continue;
+      expect(read.rows, spec.key).toHaveLength(spec.expectedRows);
+
+      const perWard = new Map<string, number>();
+      for (const row of read.rows) {
+        expect(rowCarriesContact(row)).toBe(false);
+        const seat = row.seat ?? '';
+        const next = (perWard.get(seat) ?? 0) + 1;
+        perWard.set(seat, next);
+        expect(next, `${spec.key} ${seat}`).toBeLessThanOrEqual(row.bodySize ?? 0);
+      }
+      if (spec.key === 'ma-boston-democratic-ward-committees') {
+        expect(perWard.get('Ward 13')).toBe(35);
+        expect(perWard.get('Ward 22')).toBe(21);
+      }
+
+      const partyLabel = spec.party === 'democratic' ? 'Democratic' : 'Republican';
+      const units = Object.keys(spec.seatsByWard).map((wStr) => {
+        const w = Number(wStr);
+        const wTag = `w${String(w).padStart(2, '0')}`;
+        return BJurisdictionSchema.parse({
+          source_key: `party:MA:ward:${spec.placeGeoid}:${wTag}:${spec.party}`,
+          kind: 'party',
+          name: `${spec.city} Ward ${String(w)} ${partyLabel} Ward Committee`,
+          state: 'MA',
+          census_id: null,
+          parent_key: null,
+          population: null,
+          website: null,
+          timezone: 'America/New_York',
+          budget_cents: null,
+          budget_year: null,
+          census_active: null,
+          label_lng: null,
+          label_lat: null,
+          field_meta: {},
+        });
+      });
+      const offices = Object.entries(spec.seatsByWard).flatMap(([wStr, seats]) => {
+        const w = Number(wStr);
+        const wTag = `w${String(w).padStart(2, '0')}`;
+        const uKey = `party:MA:ward:${spec.placeGeoid}:${wTag}:${spec.party}`;
+        return [
+          {
+            slug: `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-member`,
+            jurisdictionKey: uKey,
+            officeTypeId: 'party-precinct-committee',
+            seats,
+            label: null,
+          },
+          {
+            slug: `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-chair`,
+            jurisdictionKey: uKey,
+            officeTypeId: 'party-committee',
+            seats: 1,
+            label: null,
+          },
+        ];
+      });
+      const records = new Map(
+        Object.keys(spec.seatsByWard).flatMap((wStr) => {
+          const w = Number(wStr);
+          const uName = `${spec.city} Ward ${String(w)} ${partyLabel} Ward Committee`;
+          return [
+            [
+              `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-member`,
+              { title: `${uName} Member`, placeholder: false, partisan: true },
+            ],
+            [
+              `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-chair`,
+              { title: `${uName} Chair`, placeholder: true, partisan: true },
+            ],
+          ] as const;
+        }),
+      );
+      const holders = read.rows
+        .map((r) => directoryHolderOf(r))
+        .filter((h): h is NonNullable<typeof h> => h !== null);
+      const placed = placeDirectoryRows({
+        rows: holders,
+        units,
+        offices,
+        records,
+        today: DAY,
+        checkedAt: `${DAY}T12:00:00.000Z`,
+        outcomes: { [spec.key]: 'ok' },
+      });
+      const merged = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        holdings: placed.holdings,
+        seats: new Map(offices.map((o) => [o.slug, o.seats])),
+        derived: [],
+      });
+      expect(merged.counts.roster_over_seats, spec.key).toBe(0);
+      expect(merged.officeholders, spec.key).toHaveLength(spec.expectedRows);
+      totalSeated += merged.officeholders.length;
+    }
+    expect(totalSeated).toBe(680);
   });
 });

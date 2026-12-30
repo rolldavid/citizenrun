@@ -1,7 +1,16 @@
+import { join } from 'node:path';
+import { BJurisdictionSchema } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
+import {
+  collectPartyPrecinctOffices,
+  directoryHolderOf,
+  mergeRosterHolders,
+  placeDirectoryRows,
+} from '../../stages/s09-local.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
   NJ_SOMERSET_BOARD_REPUBLICAN_COMMITTEE,
@@ -173,6 +182,145 @@ describe('Somerset County NJ Board of Elections county committee reader', () => 
       expect(JSON.stringify(demRead)).not.toContain('Secret Home Ave');
     } finally {
       await fetcher.close();
+    }
+  });
+
+  it('parses the redacted Somerset Board HTML fixtures, strips address columns, seats all 384 D / 414 R members, and suppresses stale ballot-reader duplicates', async () => {
+    const fixtureDir = join(import.meta.dirname, '__fixtures__');
+    const cases = [
+      {
+        party: 'democratic' as const,
+        partyLabel: 'Democratic',
+        file: 'nj-somerset-board-democratic-committee.html',
+        expectedAsOf: '2026-11-03',
+        expectedFilled: 384,
+        expectedVacant: 150,
+        expectedFullyVacant: 45,
+      },
+      {
+        party: 'republican' as const,
+        partyLabel: 'Republican',
+        file: 'nj-somerset-board-republican-committee.html',
+        expectedAsOf: '2026-11-20',
+        expectedFilled: 414,
+        expectedVacant: 118,
+        expectedFullyVacant: 33,
+      },
+    ];
+
+    for (const spec of cases) {
+      const { bytes } = await readSavedSample(join(fixtureDir, spec.file));
+      const html = new TextDecoder('utf-8').decode(bytes);
+      const parsed = parseSomersetBoardHtmlDetailed(html, spec.party, DAY);
+      expect(parsed.read.kind, spec.party).toBe('ok');
+      expect(parsed.summary, spec.party).toMatchObject({
+        asOf: spec.expectedAsOf,
+        municipalities: 21,
+        districts: 267,
+        totalSeats: 534,
+        filledSeats: spec.expectedFilled,
+        vacantSeats: spec.expectedVacant,
+      });
+      expect(parsed.summary?.fullyVacantDistricts, spec.party).toHaveLength(
+        spec.expectedFullyVacant,
+      );
+      if (parsed.read.kind !== 'ok') continue;
+      const dumped = JSON.stringify(parsed.read.rows);
+      expect(dumped).not.toContain('Redacted Ave');
+      expect(dumped).not.toContain('00000');
+      expect(dumped).not.toContain('Alex Chair');
+
+      const unitKey = `party:NJ:34035:${spec.party}`;
+      const slug = `nj-somerset-county-${spec.party}-party-county-committee-member`;
+      const unit = BJurisdictionSchema.parse({
+        source_key: unitKey,
+        kind: 'party',
+        name: `Somerset County ${spec.partyLabel} Party`,
+        state: 'NJ',
+        census_id: null,
+        parent_key: null,
+        population: null,
+        website: null,
+        timezone: 'America/New_York',
+        budget_cents: null,
+        budget_year: null,
+        census_active: null,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      });
+      const offices = [
+        {
+          slug,
+          jurisdictionKey: unitKey,
+          officeTypeId: 'party-precinct-committee',
+          seats: 1,
+          label: null,
+        },
+      ];
+      const records = new Map([
+        [
+          slug,
+          {
+            title: `Somerset County ${spec.partyLabel} Party County Committee Member`,
+            placeholder: true,
+            partisan: true,
+            seats: 1,
+            body_size: null,
+            district_key: `county_approx:${unitKey}:all`,
+          },
+        ],
+      ]);
+      const holders = parsed.read.rows
+        .map((r) => directoryHolderOf(r))
+        .filter((h): h is NonNullable<typeof h> => h !== null);
+
+      // For Democratic, also include a conflicting stale row from the retired ballot reader to
+      // prove two-list conflict suppression keeps all 384 Somerset Board members seated.
+      const extraStale =
+        spec.party === 'democratic' && holders[0] !== undefined
+          ? [
+              {
+                ...holders[0],
+                directory: 'nj-somerset-democratic-committee',
+                source_url: 'https://results.enr.clarityelections.com/NJ/Somerset/126491/',
+                name: 'Stale Ballot Winner',
+                first: 'Stale',
+                middle: 'Ballot',
+                last: 'Winner',
+                suffix: null,
+              },
+            ]
+          : [];
+
+      const placed = placeDirectoryRows({
+        rows: [...holders, ...extraStale],
+        units: [unit],
+        offices,
+        records,
+        today: DAY,
+        checkedAt: `${DAY}T12:00:00.000Z`,
+        outcomes: {
+          [parsed.read.directory]: 'ok',
+          'nj-somerset-democratic-committee': 'ok',
+        },
+      });
+      expect(placed.holdings, spec.party).toHaveLength(spec.expectedFilled);
+      const partyPrecinctOffices = collectPartyPrecinctOffices({ offices, records });
+      const merged = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        holdings: placed.holdings,
+        seats: new Map([[slug, 1]]),
+        placeholderBodies: new Set([slug]),
+        partyPrecinctOffices,
+        derived: [],
+      });
+      expect(merged.counts.roster_over_seats, spec.party).toBe(0);
+      expect(
+        merged.officeholders.filter((h) => h.office_key === slug),
+        spec.party,
+      ).toHaveLength(spec.expectedFilled);
     }
   });
 });

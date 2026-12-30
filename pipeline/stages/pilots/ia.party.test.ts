@@ -199,8 +199,10 @@ describe('Iowa party family', () => {
       ['party:IA:19003:republican', 'Adams County Republican Party'],
       ['party:IA:19153:democratic', 'Polk County Democratic Party'],
       ['party:IA:19153:republican', 'Polk County Republican Party'],
+      ['party:IA:state:democratic', 'Iowa Democratic Party'],
+      ['party:IA:state:republican', 'Iowa Republican Party'],
     ]);
-    for (const [key, name] of parties) {
+    for (const [key, name] of parties.filter(([k]) => !(k ?? '').includes(':state:'))) {
       const offices = officesOf(run, key ?? '')
         .map((o) => [
           o.title,
@@ -251,8 +253,10 @@ describe('Iowa party family', () => {
     );
     expect(district?.geometry_quality).toBe('county_approx');
     expect(district?.level).toBe('special');
-    // The family's offices only: no party office takes another family's key.
-    const partyOffices = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    // The family's county-party offices only: no party office takes another family's key.
+    const partyOffices = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyOffices.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
   });
 

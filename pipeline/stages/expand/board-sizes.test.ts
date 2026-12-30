@@ -91,6 +91,14 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
     ).toBe(2295);
+    const paMagisterial = file.sizes.filter(
+      (r) => r.state === 'PA' && r.office_type_id === 'justice-of-the-peace',
+    );
+    expect(paMagisterial).toHaveLength(66);
+    expect(paMagisterial.reduce((sum, r) => sum + r.seats, 0)).toBe(497);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:133449')?.seats).toBe(16);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:173742')?.seats).toBe(10);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:193970')?.seats).toBe(45);
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
@@ -2431,6 +2439,61 @@ describe('verified board sizes', () => {
     ]) {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
+
+    // Verified New York school boards from data/board-size-rules/ny-school-boards.yaml
+    // (95 newly graduated + 4 already in verified-board-sizes.yaml = 99 boards, 681 seats).
+    for (const [unitKey, expected] of [
+      ['census:188441', 7], // Hilton CSD
+      ['census:117844', 7], // Brighton CSD
+      ['census:181589', 9], // Canandaigua City SD
+      ['census:202270', 7], // Fairport CSD
+      ['census:181552', 9], // East Irondequoit CSD
+      ['census:117873', 9], // Baldwinsville CSD
+      ['census:181568', 7], // Hicksville UFSD
+      ['census:117812', 7], // Evans-Brant CSD (Lake Shore)
+      ['census:117791', 9], // Pine Valley CSD (South Dayton)
+      ['census:117803', 5], // Franklin CSD
+    ] as const) {
+      expect(sizeOf('NY', unitKey, 'school-board'), unitKey).toBe(expected);
+    }
+  });
+
+  it('loads all 66 PA Magisterial District Judge size rows (497 seats) with zero collisions against verified-board-sizes.yaml', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    const { parseYamlWith } = await import('../../lib/yaml.ts');
+    const { repoRoot } = await import('../shared/repo.ts');
+    const { VerifiedBoardSizesFileSchema } = await import('./board-sizes.ts');
+
+    const root = repoRoot();
+    const [baseText, paText] = await Promise.all([
+      readFile(join(root, 'data', 'verified-board-sizes.yaml'), 'utf8'),
+      readFile(join(root, 'data', 'board-size-rules', 'pa-magisterial-judges.yaml'), 'utf8'),
+    ]);
+    const base = parseYamlWith(
+      baseText,
+      'data/verified-board-sizes.yaml',
+      VerifiedBoardSizesFileSchema,
+    );
+    const pa = parseYamlWith(
+      paText,
+      'data/board-size-rules/pa-magisterial-judges.yaml',
+      VerifiedBoardSizesFileSchema,
+    );
+
+    expect(pa.sizes).toHaveLength(66);
+    expect(pa.sizes.reduce((sum, row) => sum + row.seats, 0)).toBe(497);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:133449')?.seats).toBe(16);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:173742')?.seats).toBe(10);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:193970')?.seats).toBe(45);
+
+    const baseKeys = new Set(
+      base.sizes.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
+    );
+    const collisions = pa.sizes
+      .map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`)
+      .filter((key) => baseKeys.has(key));
+    expect(collisions).toEqual([]);
   });
   it('loads verified Alaska school board, borough assembly, and home-rule city sizes with citations', async () => {
     const file = await loadVerifiedBoardSizes();

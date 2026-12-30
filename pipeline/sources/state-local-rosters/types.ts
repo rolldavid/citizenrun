@@ -37,6 +37,8 @@ export type DirectoryUnit = {
   readonly kind: DirectoryUnitKind | null;
   /** The county the unit lies in, as written; null when the directory does not say. */
   readonly county: string | null;
+  /** Optional stable jurisdiction key when the source carries a unique unit identifier (e.g. `ut-school:1234`). */
+  readonly key?: string | null;
 };
 
 /** A person's name as written and its parts from the shared name parser. */

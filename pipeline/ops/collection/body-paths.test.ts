@@ -689,4 +689,52 @@ describe('navigation paths for active government sites', () => {
       expect(index.has(key), key).toBe(true);
     }
   });
+
+  it('loads all 99 New York verified school district board pages strictly as school_district', () => {
+    const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
+    const index = directoryIndex(raw);
+    const nyEntries = [...index.values()].filter(([state]) => state === 'NY');
+    const nySchoolEntries = nyEntries.filter(([, , kind]) => kind === 'school_district');
+
+    expect(nySchoolEntries).toHaveLength(99);
+    // Every NY school district entry stays strictly tagged as school_district, never town/township.
+    for (const [, key, kind, name, url] of nySchoolEntries) {
+      expect(key).toMatch(/^census:\d+$/u);
+      expect(kind).toBe('school_district');
+      expect(name).not.toMatch(/\btown\b/iu);
+      expect(schoolDirectoryPath(url), url).toBe(true);
+    }
+
+    // Verify parenthetical official Census NY district names validate and activate cleanly.
+    const sampleUnits = [
+      {
+        state: 'NY',
+        source_key: 'census:188441',
+        kind: 'school_district' as const,
+        name: 'Hilton Central School District',
+        census_active: true,
+        website: 'https://www.hilton.k12.ny.us/',
+      },
+      {
+        state: 'NY',
+        source_key: 'census:117812',
+        kind: 'school_district' as const,
+        name: 'Evans-Brant Central School District (Lake Shore)',
+        census_active: true,
+        website: null,
+      },
+      {
+        state: 'NY',
+        source_key: 'census:117791',
+        kind: 'school_district' as const,
+        name: 'Pine Valley Central School District (South Dayton)',
+        census_active: true,
+        website: 'https://old-census-host.example.org/',
+      },
+    ];
+    const active = activeDirectoryPaths('NY', sampleUnits, index);
+    expect(active.get('census:188441')).toBe('https://www.hilton.k12.ny.us/board-members');
+    expect(active.get('census:117812')).toBe('https://www.lakeshorecsd.org/boardmembers');
+    expect(active.get('census:117791')).toBe('https://www.pval.org/boe');
+  });
 });

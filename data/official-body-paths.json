@@ -11306,10 +11306,38 @@
     ],
     [
       "NY",
+      "census:109916",
+      "school_district",
+      "Little Falls City School District",
+      "https://www.lfcsd.org/30881_3"
+    ],
+    [
+      "NY",
+      "census:109917",
+      "school_district",
+      "South Jefferson Central School District",
+      "https://www.spartanpride.org/43235_3"
+    ],
+    [
+      "NY",
+      "census:109926",
+      "school_district",
+      "Wantagh Union Free School District",
+      "https://www.wantaghschools.org/32387_2"
+    ],
+    [
+      "NY",
       "census:109929",
       "school_district",
       "Plainedge Union Free School District",
       "https://www.plainedgeschools.org/meet-your-board-of-education"
+    ],
+    [
+      "NY",
+      "census:109931",
+      "school_district",
+      "Newfane Central School District",
+      "https://www.newfane.wnyric.org/482921_2"
     ],
     [
       "NY",
@@ -11341,10 +11369,31 @@
     ],
     [
       "NY",
+      "census:109948",
+      "school_district",
+      "Gilboa-Conesville Central School District",
+      "https://www.gilboa-conesville.k12.ny.us/67900_3"
+    ],
+    [
+      "NY",
+      "census:109949",
+      "school_district",
+      "Addison Central School District",
+      "https://www.addisoncsd.org/meet-the-board"
+    ],
+    [
+      "NY",
       "census:109952",
       "school_district",
       "Amityville Union Free School District",
       "https://www.amityvilleschools.org/board-of-education-2"
+    ],
+    [
+      "NY",
+      "census:109953",
+      "school_district",
+      "Mount Sinai Union Free School District",
+      "https://www.mtsinai.k12.ny.us/56119_2"
     ],
     [
       "NY",
@@ -11362,10 +11411,24 @@
     ],
     [
       "NY",
+      "census:117787",
+      "school_district",
+      "Cato-Meridian Central School District",
+      "https://www.catomeridian.org/80360_3"
+    ],
+    [
+      "NY",
       "census:117791",
       "school_district",
       "Pine Valley Central School District (South Dayton)",
       "https://www.pval.org/boe"
+    ],
+    [
+      "NY",
+      "census:117794",
+      "school_district",
+      "Panama Central School District",
+      "https://www.pancent.org/70774_3"
     ],
     [
       "NY",
@@ -11383,6 +11446,20 @@
     ],
     [
       "NY",
+      "census:117803",
+      "school_district",
+      "Franklin Central School District",
+      "https://www.franklincsd.org/57298_3"
+    ],
+    [
+      "NY",
+      "census:117812",
+      "school_district",
+      "Evans-Brant Central School District (Lake Shore)",
+      "https://www.lakeshorecsd.org/boardmembers"
+    ],
+    [
+      "NY",
       "census:117818",
       "school_district",
       "Newcomb Central School District",
@@ -11394,6 +11471,20 @@
       "school_district",
       "Salmon River Central School District",
       "https://www.srk12.org/board-of-education/members/"
+    ],
+    [
+      "NY",
+      "census:117827",
+      "school_district",
+      "Batavia City School District",
+      "https://www.bataviacsd.org/48439_3"
+    ],
+    [
+      "NY",
+      "census:117828",
+      "school_district",
+      "Le Roy Central School District",
+      "https://www.leroycsd.org/board-of-education"
     ],
     [
       "NY",
@@ -11432,10 +11523,31 @@
     ],
     [
       "NY",
+      "census:117844",
+      "school_district",
+      "Brighton Central School District",
+      "https://www.bcsd.org/84795_2"
+    ],
+    [
+      "NY",
+      "census:117849",
+      "school_district",
+      "Brockport Central School District",
+      "https://www.bcs1.org/26813_3"
+    ],
+    [
+      "NY",
       "census:117852",
       "school_district",
       "Fort Plain Central School District",
       "https://www.fortplain.org/board-of-education/"
+    ],
+    [
+      "NY",
+      "census:117859",
+      "school_district",
+      "Jericho Union Free School District",
+      "https://www.jerichoschools.org/boehome"
     ],
     [
       "NY",
@@ -11474,6 +11586,20 @@
     ],
     [
       "NY",
+      "census:117888",
+      "school_district",
+      "Garrison Union Free School District",
+      "https://www.gufs.org/44303_2"
+    ],
+    [
+      "NY",
+      "census:117893",
+      "school_district",
+      "Nanuet Union Free School District",
+      "https://www.nanuetsd.org/410437_2"
+    ],
+    [
+      "NY",
       "census:117898",
       "school_district",
       "Clifton-Fine Central School District",
@@ -11502,6 +11628,13 @@
     ],
     [
       "NY",
+      "census:117909",
+      "school_district",
+      "North Babylon Union Free School District",
+      "https://www.northbabylonschools.net/42033_3"
+    ],
+    [
+      "NY",
       "census:117910",
       "school_district",
       "Sachem Central School District",
@@ -11513,6 +11646,13 @@
       "school_district",
       "East Hampton Union Free School District",
       "https://www.easthamptonschools.org/boe"
+    ],
+    [
+      "NY",
+      "census:117917",
+      "school_district",
+      "Connetquot Central School District",
+      "https://www.ccsdli.org/129484_2"
     ],
     [
       "NY",
@@ -11537,10 +11677,31 @@
     ],
     [
       "NY",
+      "census:117927",
+      "school_district",
+      "Southold Union Free School District",
+      "https://www.southoldufsd.com/44056_3"
+    ],
+    [
+      "NY",
       "census:117939",
       "school_district",
       "Johnsburg Central School District",
       "https://www.johnsburgcsd.org/board-members"
+    ],
+    [
+      "NY",
+      "census:117943",
+      "school_district",
+      "Whitehall Central School District",
+      "https://www.railroaders.net/boemembers"
+    ],
+    [
+      "NY",
+      "census:117956",
+      "school_district",
+      "Peekskill City School District",
+      "https://www.peekskillcsd.org/home-2"
     ],
     [
       "NY",
@@ -11807,6 +11968,13 @@
       "school_district",
       "Hamilton Central School District",
       "https://www.hamiltoncentral.org/boe/index"
+    ],
+    [
+      "NY",
+      "census:131668",
+      "school_district",
+      "Galway Central School District",
+      "https://galwaycsd.org/48473_2"
     ],
     [
       "NY",
@@ -12230,6 +12398,13 @@
     ],
     [
       "NY",
+      "census:181464",
+      "school_district",
+      "Wellsville Central School District",
+      "https://www.wellsvilleschools.org/11721_4"
+    ],
+    [
+      "NY",
       "census:181481",
       "school_district",
       "Silver Creek Central School District",
@@ -12262,6 +12437,13 @@
       "school_district",
       "Cincinnatus Central School District",
       "https://www.cc.cnyric.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:181502",
+      "school_district",
+      "Homer Central School District",
+      "https://www.homercentral.org/53887_3"
     ],
     [
       "NY",
@@ -12307,6 +12489,27 @@
     ],
     [
       "NY",
+      "census:181544",
+      "school_district",
+      "Copenhagen Central School District",
+      "https://www.ccsknights.org/241297_3"
+    ],
+    [
+      "NY",
+      "census:181545",
+      "school_district",
+      "Beaver River Central School District",
+      "https://www.brcsd.org/35057_3"
+    ],
+    [
+      "NY",
+      "census:181546",
+      "school_district",
+      "Avon Central School District",
+      "https://www.avoncsd.org/66498_3"
+    ],
+    [
+      "NY",
       "census:181551",
       "school_district",
       "East Rochester Union Free School District",
@@ -12332,6 +12535,13 @@
       "school_district",
       "Island Trees Union Free School District",
       "https://www.islandtrees.org/board-of-education-members"
+    ],
+    [
+      "NY",
+      "census:181568",
+      "school_district",
+      "Hicksville Union Free School District",
+      "https://www.hicksvillepublicschools.org/boe-member-profiles"
     ],
     [
       "NY",
@@ -12454,6 +12664,13 @@
     ],
     [
       "NY",
+      "census:181630",
+      "school_district",
+      "Waterford-Halfmoon Union Free School District",
+      "https://www.whufsd.org/46819_2"
+    ],
+    [
+      "NY",
       "census:181632",
       "school_district",
       "Duanesburg Central School District",
@@ -12461,10 +12678,45 @@
     ],
     [
       "NY",
+      "census:181647",
+      "school_district",
+      "West Babylon Union Free School District",
+      "https://www.wbschools.org/trustees"
+    ],
+    [
+      "NY",
+      "census:181653",
+      "school_district",
+      "Brookhaven-Comsewogue Union Free School District",
+      "https://www.comsewogue.k12.ny.us/meet-the-board"
+    ],
+    [
+      "NY",
       "census:181654",
       "school_district",
       "Port Jefferson Union Free School District",
       "https://www.portjeffschools.org/members-of-the-board-of-education"
+    ],
+    [
+      "NY",
+      "census:181656",
+      "school_district",
+      "Center Moriches Union Free School District",
+      "https://www.cmschools.org/94133_2"
+    ],
+    [
+      "NY",
+      "census:181657",
+      "school_district",
+      "Montauk Union Free School District",
+      "https://www.montaukschool.org/40151_3"
+    ],
+    [
+      "NY",
+      "census:181658",
+      "school_district",
+      "Sag Harbor Union Free School District",
+      "https://www.sagharborschools.org/279953_2"
     ],
     [
       "NY",
@@ -12479,6 +12731,13 @@
       "school_district",
       "Smithtown Central School District",
       "https://www.smithtown.k12.ny.us/Board-of-Education/Board-Members"
+    ],
+    [
+      "NY",
+      "census:181667",
+      "school_district",
+      "Bridgehampton Union Free School District",
+      "https://www.bridgehampton.k12.ny.us/200740_3"
     ],
     [
       "NY",
@@ -12587,6 +12846,13 @@
     ],
     [
       "NY",
+      "census:186732",
+      "school_district",
+      "Greene Central School District",
+      "https://www.greenecsd.org/about-us-2"
+    ],
+    [
+      "NY",
       "census:186735",
       "school_district",
       "Canastota Central School District",
@@ -12661,6 +12927,13 @@
       "special_district",
       "Eastchester Fire District",
       "https://eastchesternyfd.gov/157/Fire-Commissioners"
+    ],
+    [
+      "NY",
+      "census:191035",
+      "school_district",
+      "Moravia Central School District",
+      "https://www.moraviaschool.org/home-2"
     ],
     [
       "NY",
@@ -12748,6 +13021,13 @@
     ],
     [
       "NY",
+      "census:202269",
+      "school_district",
+      "Sackets Harbor Central School District",
+      "https://www.sacketspatriots.org/38909_3"
+    ],
+    [
+      "NY",
       "census:202270",
       "school_district",
       "Fairport Central School District",
@@ -12776,6 +13056,13 @@
     ],
     [
       "NY",
+      "census:203473",
+      "school_district",
+      "Roxbury Central School District",
+      "https://www.roxburycs.org/407510_2"
+    ],
+    [
+      "NY",
       "census:203478",
       "school_district",
       "Hamburg Central School District",
@@ -12787,6 +13074,20 @@
       "school_district",
       "Belleville Henderson Central School District",
       "https://www.bhpanthers.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:203497",
+      "school_district",
+      "Fulton City School District",
+      "https://www.fultoncsd.org/61313_3"
+    ],
+    [
+      "NY",
+      "census:203499",
+      "school_district",
+      "Phoenix Central School District",
+      "https://www.phoenixcsd.org/43866_3"
     ],
     [
       "NY",
@@ -12808,6 +13109,13 @@
       "school_district",
       "Schalmont Central School District",
       "https://www.schalmont.org/district-office-services/board-of-education/board-members/"
+    ],
+    [
+      "NY",
+      "census:203520",
+      "school_district",
+      "Warsaw Central School District",
+      "https://www.warsawcsd.org/41102_2"
     ],
     [
       "NY",
@@ -12958,6 +13266,13 @@
     ],
     [
       "NY",
+      "census:210669",
+      "school_district",
+      "Alexander Central School District",
+      "https://www.alexandercsd.org/29931_2"
+    ],
+    [
+      "NY",
       "census:210673",
       "school_district",
       "Wells Central School District",
@@ -12965,10 +13280,24 @@
     ],
     [
       "NY",
+      "census:210678",
+      "school_district",
+      "Spencerport Central School District",
+      "https://www.spencerportschools.org/312169_2"
+    ],
+    [
+      "NY",
       "census:210680",
       "school_district",
       "Farmingdale Union Free School District",
       "https://www.farmingdaleschools.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:210683",
+      "school_district",
+      "Oyster Bay-East Norwich Central School District",
+      "https://www.obenschools.org/board-homepage"
     ],
     [
       "NY",
@@ -12997,6 +13326,13 @@
       "school_district",
       "Cobleskill-Richmondville Central School District",
       "https://www.crcsd.org/meet-the-board-of-education"
+    ],
+    [
+      "NY",
+      "census:210707",
+      "school_district",
+      "Southampton Union Free School District",
+      "https://www.southamptonschools.org/62252_2"
     ],
     [
       "NY",
@@ -13074,6 +13410,20 @@
       "school_district",
       "North Shore Central School District",
       "https://www.northshoreschools.org/boe/index.html"
+    ],
+    [
+      "NY",
+      "census:213054",
+      "school_district",
+      "South Huntington Union Free School District",
+      "https://www.shufsd.org/71061_2"
+    ],
+    [
+      "NY",
+      "census:213112",
+      "school_district",
+      "Oakfield-Alabama Central School District",
+      "https://www.oahornets.org/87495_3"
     ],
     [
       "NY",

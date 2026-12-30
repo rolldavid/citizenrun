@@ -117,6 +117,14 @@ export function extractHtmlText(html: string): string {
       header.before(header.children('h3'));
     }
   }
+  if (html.includes('ss-im-link') || html.includes('ss-lightbox-link')) {
+    $('button.ss-im-link, button.ss-lightbox-link').each((_, el) => {
+      const node = $(el);
+      if (node.find('.ss-icon-title, .ss-icon-text').length > 0) {
+        node.replaceWith(`<div>${node.html() ?? ''}</div>`);
+      }
+    });
+  }
   $(REMOVED).remove();
   $('header')
     .filter((_, element) => {

@@ -119,6 +119,10 @@ import {
   SPECIAL_WATCH_LIST_FILE,
   SpecialWatchListFileSchema,
   loadSpecialWatchList,
+  NON_CENSUS_UNITS_FILE,
+  NonCensusUnitEntrySchema,
+  NonCensusUnitsFileSchema,
+  loadNonCensusUnits,
 } from './data-files.ts';
 import { loadCrawlRegistries } from '../crawl/registry-schema.ts';
 import { chooseListLink } from './reachability.ts';
@@ -447,8 +451,11 @@ describe('the register files', () => {
       'nv-sos-results',
       'ny-greene-results',
       'ny-nyc-boe-results',
+      'ny-oswego-results',
       'ny-otsego-results',
       'ny-sboe-results',
+      'ny-schoharie-results',
+      'ny-seneca-results',
       'oh-boe-county-pdfs',
       'oh-county-canvass',
       'oh-county-results',
@@ -874,6 +881,7 @@ describe('sourceHostRules', () => {
       'candidate.texas-election.com',
       'clintonco.illinois.gov',
       'cms2.revize.com',
+      'cms3.revize.com',
       'columbiana.boe.ohio.gov',
       'countyelectionresults.nebraska.gov',
       'crawfordcountyohioboe.gov',
@@ -1013,10 +1021,13 @@ describe('sourceHostRules', () => {
       'www.nvsos.gov',
       'www.ohiosos.gov',
       'www.oscodacountymi.com',
+      'www.oswegocountyny.gov',
       'www.otsegocountyny.gov',
       'www.pa.gov',
       'www.ri.gov',
+      'www.schohariecounty-ny.gov',
       'www.sdvote.com',
+      'www.senecacountyny.gov',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
@@ -4966,5 +4977,104 @@ describe('data/municipal-partisan.yaml', () => {
       "    quote: 'Partisan municipal ballot.'",
     ].join('\n');
     expect(problemsOf(dup, MunicipalPartisanFileSchema)).not.toEqual([]);
+  });
+});
+  });
+});
+
+describe('data/non-census-units.yaml', () => {
+  it('loads data/non-census-units.yaml cleanly and is registered in DATA_FILE_LOADERS', async () => {
+    expect(NON_CENSUS_UNITS_FILE).toBe('non-census-units.yaml');
+    expect(DATA_FILE_LOADERS.nonCensusUnits).toBe(loadNonCensusUnits);
+    const units = await loadNonCensusUnits();
+    expect(Array.isArray(units)).toBe(true);
+    expect(Object.isFrozen(units)).toBe(true);
+  });
+
+  it('validates coop and special_district units and rejects duplicate keys, invalid kinds, non-HTTPS URLs, bare names, self-parenting, and missing fields', async () => {
+    const valid = [
+      "- key: 'bia-tribe:252'",
+      "  name: 'Passamaquoddy Tribe - Indian Township'",
+      '  kind: special_district',
+      '  state: ME',
+      "  parent: 'bia-tribe:251'",
+      '  source_url: https://services1.arcgis.com/UxqqIfhng71wUT9x/arcgis/rest/services/TribalLeadership_Directory/FeatureServer/0',
+      '  class: tribal-affiliate',
+      "  verified_on: '2026-12-27'",
+      "  notes: 'Federally recognized affiliate band linked to Passamaquoddy Tribe.'",
+      "- key: 'coop-ein:123456789'",
+      "  name: 'Example Rural Telephone Cooperative'",
+      '  kind: coop',
+      '  state: SD',
+      "  parent: 'state:SD'",
+      '  source_url: https://www.irs.gov/pub/irs-soi/eo3.csv',
+      '  class: telephone-coop',
+    ].join('\n');
+
+    expect(problemsOf(valid, NonCensusUnitsFileSchema)).toEqual([]);
+    const parsed = parseYamlWith(valid, 'data/non-census-units.yaml', NonCensusUnitsFileSchema);
+    expect(parsed).toHaveLength(2);
+    expect(NonCensusUnitEntrySchema.safeParse(parsed[0]).success).toBe(true);
+
+    // Reject duplicate keys.
+    expect(problemsOf(`${valid}\n${valid}`, NonCensusUnitsFileSchema).join('\n')).toMatch(
+      /duplicate non-census unit key/u,
+    );
+
+    // Reject invalid jurisdiction kinds (must only use existing kinds coop or special_district).
+    for (const badKind of ['tribe', 'city', 'county', 'neighborhood_council']) {
+      expect(
+        problemsOf(
+          valid.replace('kind: special_district', `kind: ${badKind}`),
+          NonCensusUnitsFileSchema,
+        ),
+        badKind,
+      ).not.toEqual([]);
+    }
+
+    // Reject non-HTTPS source_url.
+    expect(
+      problemsOf(valid.replace('https://www.irs.gov', 'http://www.irs.gov'), NonCensusUnitsFileSchema),
+    ).not.toEqual([]);
+
+    // Reject bare body names as keys (must be namespaced stable source ID).
+    expect(
+      problemsOf(
+        valid.replace("key: 'bia-tribe:252'", "key: 'Passamaquoddy Tribe'"),
+        NonCensusUnitsFileSchema,
+      ),
+    ).not.toEqual([]);
+
+    // Reject self-parenting.
+    expect(
+      problemsOf(
+        valid.replace("parent: 'bia-tribe:251'", "parent: 'bia-tribe:252'"),
+        NonCensusUnitsFileSchema,
+      ).join('\n'),
+    ).toMatch(/parent must differ from key/u);
+
+    // Reject missing required fields (source_url, parent, state, name, kind, key).
+    expect(
+      problemsOf(
+        valid
+          .split('\n')
+          .filter((line) => !line.includes('source_url: https://www.irs.gov'))
+          .join('\n'),
+        NonCensusUnitsFileSchema,
+      ),
+    ).not.toEqual([]);
+
+    // Returns empty frozen list when absent; loads populated YAML from temp dir.
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-added-units-'));
+    try {
+      await expect(loadNonCensusUnits(dir)).resolves.toEqual([]);
+      await writeFile(join(dir, NON_CENSUS_UNITS_FILE), valid, 'utf8');
+      const loaded = await loadNonCensusUnits(dir);
+      expect(loaded).toHaveLength(2);
+      expect(loaded[0]?.key).toBe('bia-tribe:252');
+      expect(loaded[1]?.kind).toBe('coop');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

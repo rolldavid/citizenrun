@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import {
+  PA_COUNTY_ELECTION_BOARD,
   PA_COUNTY_MUNICIPAL,
   PA_COUNTY_PARTISAN,
   paCountiesPart,
@@ -220,7 +221,9 @@ function titlesFor(name: string): string[] {
     const pattern = entry.applies_to?.name_pattern ?? null;
     return pattern === null || patternMatches(pattern, name);
   };
-  const ordinary = countyType().offices.filter((e) => e.placeholder !== true && holds(e));
+  const ordinary = countyType().offices.filter(
+    (e) => e.placeholder !== true && e.per_precinct === undefined && holds(e),
+  );
   const types = new Set(ordinary.map((e) => e.office_type));
   // A placeholder entry applies only where no other entry of its office type does (PIPE-expand
   // step 2).
@@ -338,11 +341,14 @@ describe('Pennsylvania counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
-    expect(offices).toHaveLength(36);
+    expect(offices).toHaveLength(39);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([PA_COUNTY_MUNICIPAL]);
-    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([PA_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([
+      PA_COUNTY_PARTISAN,
+      PA_COUNTY_ELECTION_BOARD,
+    ]);
     expect(paCountiesPart.schedules).toEqual([PA_COUNTY_MUNICIPAL]);
-    expect(paCountiesPart.trackSets).toEqual([PA_COUNTY_PARTISAN]);
+    expect(paCountiesPart.trackSets).toEqual([PA_COUNTY_PARTISAN, PA_COUNTY_ELECTION_BOARD]);
     // Every county officer's pay is fixed by the county commissioners (1971 Act 113 sec. 10.1).
     expect(template.county_pay).toBe('local');
     expect(
@@ -418,6 +424,8 @@ describe('Pennsylvania counties fragment', () => {
       ['philadelphia-sheriff', 'sheriff', 1, 2023],
       ['philadelphia-register-of-wills', 'county-row-other', 1, 2023],
       ['philadelphia-city-commissioners', 'county-row-other', 3, 2023],
+      ['philadelphia-judge-of-elections', 'county-clerk', 1, 2025],
+      ['philadelphia-inspector-of-elections', 'county-clerk', 2, 2025],
     ]);
     for (const entry of entries) {
       const pattern = entry.applies_to?.name_pattern ?? '';

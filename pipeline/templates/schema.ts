@@ -409,12 +409,11 @@ export const OfficeEntrySchema = z.strictObject({
   effective_from: cited(IsoDateSchema).optional(),
   // Statutory elected seat count taking effect after a scheduled future transition or expansion.
   successor_seats: cited(z.int().min(1)).optional(),
-  // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
-  // state it makes one office per voting district (PIPE-expand step 6). Only on a party
-  // committee's `party-precinct-committee` entry whose unit is `precinct`. `true`: in every party
-  // jurisdiction the entry applies to; `name_pattern`: only in those whose name matches (a
-  // regular expression), the others electing by a larger unit. Absent: the entry is elected by a
-  // larger unit (a county, a ward, a township) and keeps one office per county.
+  // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, making one office
+  // per voting district / state precinct. Allowed on a party committee's `party-precinct-committee`
+  // entry whose unit is `precinct`, and on a government-type precinct election board (`county-clerk`)
+  // entry. `true`: in every jurisdiction the entry applies to; `name_pattern`: only in those whose
+  // name matches (a regular expression). Absent: keeps one office per jurisdiction.
   per_precinct: z
     .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
     .optional(),

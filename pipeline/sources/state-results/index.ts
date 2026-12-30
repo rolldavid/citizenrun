@@ -122,6 +122,11 @@ import { SOURCE as nvSosResults } from './nv.ts';
 import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nyGreeneResults } from './ny-greene.ts';
+import {
+  nyOswegoResults,
+  nySchoharieResults,
+  nySenecaResults,
+} from './ny-oswego-schoharie-seneca.ts';
 import { nyOtsegoResults } from './ny-otsego.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
@@ -245,7 +250,15 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
-  NY: [nySboeResults, nycSource, nyOtsegoResults, nyGreeneResults],
+  NY: [
+    nySboeResults,
+    nycSource,
+    nyOtsegoResults,
+    nyGreeneResults,
+    nyOswegoResults,
+    nySchoharieResults,
+    nySenecaResults,
+  ],
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],

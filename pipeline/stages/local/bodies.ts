@@ -114,7 +114,7 @@ const GOVERNING_BODY_HEADING_BY_TYPE: Readonly<Record<string, RegExp>> = {
   'township-board':
     /\b(?:(?:township|town)\s+(?:board|committee|council|trustees|supervisors?)|board\s+of\s+(?:trustees|supervisors|select(?:m[ae]n|wom[ae]n|persons?))|select\s?board|elected\s+officials?)\b/iu,
   'school-board':
-    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors))\b/iu,
+    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors)|(?:central|union\s+free|city|common|public|unified|independent)\s+school\s+district\b[^|]*\b(?:board(?:\s+members?)?|boe|trustees)\b)\b/iu,
 };
 
 /**
@@ -330,7 +330,7 @@ export function metropolitanDistrict(
 }
 
 const JURISDICTION_DISTRICT_NUMBER =
-  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|development|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
 
 const NAMED_SEAT_SUFFIX =
   /^([A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}?)\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district|ward|precinct|beat)$/iu;

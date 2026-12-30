@@ -2872,6 +2872,9 @@ function roleNearLine(
  * On regional school committees grouped by town, deeper town subheadings preserve the enclosing
  * committee heading and are recorded as `groupLabel`.
  */
+const ROLE_CARD_HEADING =
+  /^(?:(?:town|village|city|board|common\s+council)\s+)?(?:(?:town\s+)?chair(?:man|woman|person)?(?:\s*[-–—]\s*(?:town\s+)?board)?|(?:\d+(?:st|nd|rd|th)\s+)?supervisor(?:\s+(?:i{1,3}|iv|v|[1-5]|#\d+))?|(?:\d+(?:st|nd|rd|th)\s+)?trustee(?:\s+#?\d+|\s*\/.*)?|(?:village\s+)?(?:vice\s+)?president|mayor(?:\s+pro\s+tem(?:pore)?)?|alder(?:man|woman|person)(?:\s+(?:district|ward)\s+\d+)?|council\s*(?:member|man|woman|person)(?:\s+(?:district|ward|at[-\s]large)\s*\d*)?)\s*:?$/i;
+
 export function extractRosterRows(
   lines: readonly string[],
   ownWords: ReadonlySet<string>,

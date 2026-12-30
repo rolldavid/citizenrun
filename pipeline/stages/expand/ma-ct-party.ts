@@ -27,6 +27,60 @@ type MajorParty = 'democratic' | 'republican';
 const BOSTON_PLACE_GEOID = '2507000';
 const CAMBRIDGE_PLACE_GEOID = '2511000';
 
+function numericWards(count: number): readonly string[] {
+  return Array.from({ length: count }, (_, idx) => String(idx + 1));
+}
+
+/**
+ * All 39 Massachusetts cities divided into official voting wards (285 wards total) per the
+ * Secretary of the Commonwealth Elections Division PD43+ ward/precinct tabulation (2021–2022
+ * decennial reprecincting) and M.G.L. c. 52, §§ 2–4, 9. Lawrence designates its six wards by
+ * letter (A–F); the other 38 warded cities number their wards 1..N. Non-warded Massachusetts
+ * cities (such as Amesbury, Barnstable, Braintree, Framingham, Watertown, and Weymouth) elect
+ * precinct-only municipal districts and keep a single municipal party committee per party.
+ */
+export const MA_WARDED_CITIES: Readonly<Record<string, readonly string[]>> = {
+  attleboro: numericWards(6),
+  beverly: numericWards(6),
+  boston: numericWards(22),
+  brockton: numericWards(7),
+  cambridge: numericWards(11),
+  chelsea: numericWards(4),
+  chicopee: numericWards(9),
+  everett: numericWards(6),
+  'fall river': numericWards(9),
+  fitchburg: numericWards(6),
+  gardner: numericWards(5),
+  gloucester: numericWards(5),
+  haverhill: numericWards(7),
+  holyoke: numericWards(7),
+  lawrence: ['A', 'B', 'C', 'D', 'E', 'F'],
+  leominster: numericWards(5),
+  lowell: numericWards(8),
+  lynn: numericWards(7),
+  malden: numericWards(8),
+  marlborough: numericWards(7),
+  medford: numericWards(8),
+  melrose: numericWards(7),
+  'new bedford': numericWards(6),
+  newburyport: numericWards(6),
+  newton: numericWards(8),
+  'north adams': numericWards(5),
+  northampton: numericWards(7),
+  peabody: numericWards(6),
+  pittsfield: numericWards(7),
+  quincy: numericWards(6),
+  revere: numericWards(6),
+  salem: numericWards(7),
+  somerville: numericWards(7),
+  springfield: numericWards(8),
+  taunton: numericWards(8),
+  waltham: numericWards(9),
+  westfield: numericWards(6),
+  woburn: numericWards(7),
+  worcester: numericWards(10),
+};
+
 const BOSTON_DEMOCRATIC_2024_URL =
   'https://www.boston.gov/sites/default/files/file/2024/04/014%20-%202024%20-%2003-05-24%20-%20Democratic%20Ward%20Committee%20-%20All%20wards.pdf';
 const BOSTON_REPUBLICAN_2024_URL =
@@ -159,14 +213,17 @@ function unitPid(unit: ExpandUnit): string {
   return unit.key.startsWith('census:') ? unit.key.slice('census:'.length) : unit.key;
 }
 
-function isBoston(unit: ExpandUnit): boolean {
-  return unit.placeGeoid === BOSTON_PLACE_GEOID || /^boston(?:\s+city)?$/iu.test(unit.name.trim());
+function wardedMaCityKey(unit: ExpandUnit): string | null {
+  if (unit.placeGeoid === BOSTON_PLACE_GEOID) return 'boston';
+  if (unit.placeGeoid === CAMBRIDGE_PLACE_GEOID) return 'cambridge';
+  const stem = normalizedPlaceStem(unit.name);
+  return Object.hasOwn(MA_WARDED_CITIES, stem) ? stem : null;
 }
 
-function isCambridge(unit: ExpandUnit): boolean {
-  return (
-    unit.placeGeoid === CAMBRIDGE_PLACE_GEOID || /^cambridge(?:\s+city)?$/iu.test(unit.name.trim())
-  );
+function wardKeyTag(wardLabel: string): string {
+  return /^\d+$/u.test(wardLabel)
+    ? `w${wardLabel.padStart(2, '0')}`
+    : `w${wardLabel.toLowerCase()}`;
 }
 
 /** True while the reviewed March 5, 2024 printed ward seat counts remain in their statutory term. */
@@ -410,13 +467,17 @@ export type LocalPartyOutput = {
 /**
  * Builds municipal and ward party committee jurisdictions and offices for Massachusetts and
  * Connecticut:
- * - Massachusetts: 22 ward committees per party for Boston, 11 ward committees per party for
- *   Cambridge (with verified 2024 printed ward seat counts where published), and one town or
- *   city committee per party for every other active municipality.
+ * - Massachusetts: for each of the 39 officially warded cities (285 wards total, including Boston's
+ *   22 wards, Cambridge's 11 wards, and Lawrence's 6 lettered wards A–F), one ward committee per
+ *   ward and party (with verified 2024 printed ward seat counts where published) plus one statutory
+ *   city committee chair body per city and party (M.G.L. c. 52, §§ 2–4); and one town or city
+ *   committee per party for every other active municipality.
  * - Connecticut: one town committee per party for each active town or consolidated city.
  *
- * Each local party jurisdiction carries a `party-precinct-committee` member office and a
- * `party-committee` chair office on its own `kind: 'party'` jurisdiction.
+ * Each ward committee and non-warded municipal/town committee carries a `party-precinct-committee`
+ * member office and a `party-committee` chair office on its own `kind: 'party'` jurisdiction. A
+ * warded city's statutory city committee carries only its `party-committee` chair office because
+ * its membership consists of the ward committees (M.G.L. c. 52, § 3).
  */
 export async function maCtLocalPartyCommittees(input: {
   readonly state: 'MA' | 'CT';
@@ -457,6 +518,7 @@ export async function maCtLocalPartyCommittees(input: {
     readonly viaKeys: readonly string[];
     readonly viaRows: readonly BGeometry[];
     readonly verifiedSeats: VerifiedWardSeat | null;
+    readonly includeMembers: boolean;
   }): Promise<void> {
     const districtKey = `parent_fallback:${spec.jurisdictionKey}:all`;
     const timezone =
@@ -527,19 +589,21 @@ export async function maCtLocalPartyCommittees(input: {
       statewide: false,
     };
 
-    input.committee.offices.forEach((entry, idx) => {
-      const path = `party_committee.offices.${String(idx)}`;
-      if (!appliesTo(entry, path, spec.jurisdictionName, null)) return;
-      const scopedEntry: OfficeEntry = { ...entry, title: '{jurisdiction} Member' };
-      const made = entryOffices(input.template, scopedEntry, path, target, input.ctx, {
-        atLargeOnly: true,
+    if (spec.includeMembers) {
+      input.committee.offices.forEach((entry, idx) => {
+        const path = `party_committee.offices.${String(idx)}`;
+        if (!appliesTo(entry, path, spec.jurisdictionName, null)) return;
+        const scopedEntry: OfficeEntry = { ...entry, title: '{jurisdiction} Member' };
+        const made = entryOffices(input.template, scopedEntry, path, target, input.ctx, {
+          atLargeOnly: true,
+        });
+        for (const draft of made.drafts) {
+          drafts.push(
+            spec.verifiedSeats !== null ? applyVerifiedWardSeat(draft, spec.verifiedSeats) : draft,
+          );
+        }
       });
-      for (const draft of made.drafts) {
-        drafts.push(
-          spec.verifiedSeats !== null ? applyVerifiedWardSeat(draft, spec.verifiedSeats) : draft,
-        );
-      }
-    });
+    }
 
     drafts.push(
       chairDraft({
@@ -559,24 +623,19 @@ export async function maCtLocalPartyCommittees(input: {
     const baseName = stripMunicipalSuffix(unit.name);
     const { viaKeys, viaRows } = resolveViaGeometry(unit, input.geometry);
 
-    if (input.state === 'MA' && (isBoston(unit) || isCambridge(unit))) {
-      const cityKey = isBoston(unit) ? 'boston' : 'cambridge';
-      const wardCount =
-        cityKey === 'boston'
-          ? MA_WARD_COMMITTEE_2024.boston.wards
-          : MA_WARD_COMMITTEE_2024.cambridge.wards;
-      for (let ward = 1; ward <= wardCount; ward += 1) {
-        const wardTag = `w${String(ward).padStart(2, '0')}`;
+    const wardCityKey = input.state === 'MA' ? wardedMaCityKey(unit) : null;
+    if (wardCityKey !== null) {
+      const wards = MA_WARDED_CITIES[wardCityKey] ?? [];
+      for (const wardLabel of wards) {
+        const wardTag = wardKeyTag(wardLabel);
+        const numericWard = /^\d+$/u.test(wardLabel) ? Number(wardLabel) : null;
         for (const party of input.committee.parties) {
           const jurisdictionKey = `party:MA:ward:${pid}:${wardTag}:${party}`;
-          const jurisdictionName = `${baseName} Ward ${String(ward)} ${partyLabel(party)} Ward Committee`;
-          const verifiedSeats = verifiedMaWardSeat(
-            cityKey,
-            party,
-            ward,
-            input.ctx.today,
-            input.ctx.now,
-          );
+          const jurisdictionName = `${baseName} Ward ${wardLabel} ${partyLabel(party)} Ward Committee`;
+          const verifiedSeats =
+            numericWard !== null && (wardCityKey === 'boston' || wardCityKey === 'cambridge')
+              ? verifiedMaWardSeat(wardCityKey, party, numericWard, input.ctx.today, input.ctx.now)
+              : null;
           await addLocalPartyUnit({
             jurisdictionKey,
             jurisdictionName,
@@ -585,8 +644,26 @@ export async function maCtLocalPartyCommittees(input: {
             viaKeys,
             viaRows,
             verifiedSeats,
+            includeMembers: true,
           });
         }
+      }
+      // Under M.G.L. c. 52, §§ 3–4, the ward committees of a city form a statutory city committee
+      // that elects its own city chair; members belong to the ward committees so only the chair
+      // office is placed on the city committee jurisdiction.
+      for (const party of input.committee.parties) {
+        const jurisdictionKey = `party:MA:muni:${pid}:${party}`;
+        const jurisdictionName = `${baseName} ${partyLabel(party)} City Committee`;
+        await addLocalPartyUnit({
+          jurisdictionKey,
+          jurisdictionName,
+          party,
+          unit,
+          viaKeys,
+          viaRows,
+          verifiedSeats: null,
+          includeMembers: false,
+        });
       }
       continue;
     }
@@ -609,6 +686,7 @@ export async function maCtLocalPartyCommittees(input: {
         viaKeys,
         viaRows,
         verifiedSeats: null,
+        includeMembers: true,
       });
     }
   }

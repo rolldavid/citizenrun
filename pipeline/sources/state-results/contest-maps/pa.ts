@@ -6,6 +6,8 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { normalizePaPrecinctNameForVtdMatch } from '../../pa-precincts.ts';
+import { precinctDistrictKey } from '../../precinct-keys.ts';
 import { senateSeatOfYear } from './senate.ts';
 import { resolveBoardSeat } from './sole-board.ts';
 import type { ResolvedOfficeWithSeat } from './sole-board.ts';
@@ -91,7 +93,7 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|inspector of election|judge of election|constable)\b|^president$/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|constable)\b|^president$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -492,6 +494,53 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'election-board',
+    test: rx(
+      String.raw`(?:(?<role0>judge of elections?|(?:majority |minority )?inspectors? of elections?)(?: (?<precinct2>.+))?|(?<precinct1>.+?) (?<role1>judge of elections?|(?:majority |minority )?inspectors? of elections?))`,
+    ),
+    resolve: (m, row, parse) => {
+      const roleRaw = m.groups?.['role0'] || m.groups?.['role1'] || '';
+      const isJudge = roleRaw.includes('judge');
+      const rolePhrase = isJudge ? 'judge of elections' : 'inspector of elections';
+      const precinctRaw = (
+        m.groups?.['precinct1'] ||
+        m.groups?.['precinct2'] ||
+        row.district_text ||
+        ''
+      ).trim();
+      if (precinctRaw === '') return null;
+      const wantedPrecinct = normalizePaPrecinctNameForVtdMatch(precinctRaw, {
+        dropMuniKind: true,
+      });
+      if (wantedPrecinct === '') return null;
+
+      const county = paCounty('', row, parse);
+      const isPhila = county === null && countyBase(row.jurisdiction_text ?? '') === 'philadelphia';
+
+      const matches = parse.offices.filter((office) => {
+        if (
+          office.placeholder ||
+          office.officeTypeId !== 'county-clerk' ||
+          !precinctDistrictKey(office.districtKey)
+        ) {
+          return false;
+        }
+        if (county !== null && office.jurisdictionKey !== county.key) return false;
+        if (isPhila && !normaliseOfficeText(office.title).startsWith('philadelphia ')) return false;
+        const idx = office.title.indexOf(', Precinct ');
+        if (idx === -1) return false;
+        const head = normaliseOfficeText(office.title.slice(0, idx));
+        if (!head.endsWith(rolePhrase)) return false;
+        const officePrecinct = normalizePaPrecinctNameForVtdMatch(
+          office.title.slice(idx + ', Precinct '.length),
+          { dropMuniKind: true },
+        );
+        return officePrecinct === wantedPrecinct;
+      });
+      return pickOne(matches, row, parse);
     },
   },
   {

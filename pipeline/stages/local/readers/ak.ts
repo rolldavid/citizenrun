@@ -13,6 +13,10 @@ import {
   AK_AML_MUNICIPAL_WEBSITES,
   readAkAmlMunicipalWebsites,
 } from '../../../sources/state-local-rosters/ak-aml-municipal-websites.ts';
+import {
+  AK_COMMUNITY_COUNCILS,
+  readAkCommunityCouncils,
+} from '../../../sources/state-local-rosters/ak-community-councils.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AK_COUNCILS.key, readAkCouncils],
@@ -20,6 +24,7 @@ export const READERS: readonly DirectoryReader[] = [
   [AK_JUDGES.key, readAkJudges],
   [AK_JUNEAU_ASSEMBLY.key, readJuneauAssembly],
   [AK_MATSU_ASSEMBLY.key, readMatsuAssembly],
+  [AK_COMMUNITY_COUNCILS.key, (ctx) => readAkCommunityCouncils(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [AK_COUNCILS.key];

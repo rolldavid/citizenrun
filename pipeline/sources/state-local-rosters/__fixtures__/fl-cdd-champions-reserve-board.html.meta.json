@@ -1,0 +1,10 @@
+{
+  "url": "https://championsreservecdd.org/supervisors-and-staff/",
+  "fetchedAt": "2026-12-27T11:00:00.000Z",
+  "sha256": "c71dfb7f04b761924690809b7e03e29ee725c185776a4d033fa85488f7cd4f38",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "4c286f35ebc5e800454587d7ed650c0bd48da3d05fc37275a8814b22c70691ac",
+  "transformations": [
+    "Redacted email addresses, phone numbers, and street addresses from the live Champions Reserve CDD supervisors page and normalized CRLF to LF."
+  ]
+}
