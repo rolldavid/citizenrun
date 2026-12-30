@@ -42,6 +42,7 @@ import {
   arkansasWinnerThreshold,
   meetsWinnerThreshold,
 } from '../../sources/state-results/aggregate.ts';
+import { officeAllowsBallotParty } from '../../people/party.ts';
 import {
   compatibleGivenName,
   joinOfficialPartyTable,
@@ -2814,7 +2815,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     sourced: readonly BOfficeholder[],
     results: readonly BResult[],
   ): void => {
-    if (sourced.length === 0 || office.partisan === false) return;
+    if (sourced.length === 0 || !officeAllowsBallotParty(office.partisan)) return;
     const lookbackYears =
       office.term_years ??
       OFFICE_TYPE_PARTY_LOOKBACK_YEARS[office.office_type_id] ??

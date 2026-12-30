@@ -94,6 +94,13 @@ import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
 import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
+import {
+  PARTISAN_BY_LAW_FILE,
+  PartisanByLawFileSchema,
+  loadPartisanByLaw,
+  loadPartisanByLawSync,
+} from './partisan-by-law.ts';
+import type { PartisanByLawFile } from './partisan-by-law.ts';
 import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
 import {
   ADDED_UNITS_FILE,
@@ -3618,6 +3625,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
+    partisanByLaw: loadPartisanByLaw,
   });
 
 export {
@@ -3628,6 +3636,8 @@ export {
   AddedUnitsFileSchema,
   COUNTY_COMBINED_OFFICES_FILE,
   CountyCombinedOfficeRowSchema,
+  PARTISAN_BY_LAW_FILE,
+  PartisanByLawFileSchema,
   TX_WATER_ALIAS_KINDS,
   TX_WATER_DISTRICT_ALIASES_FILE,
   TxWaterDistrictAliasSchema,
@@ -3638,6 +3648,8 @@ export {
   loadAddedUnitsSync,
   loadCountyCombinedOffices,
   loadCountyCombinedOfficesSync,
+  loadPartisanByLaw,
+  loadPartisanByLawSync,
   loadTxWaterDistrictAliases,
   loadTxWaterDistrictAliasesSync,
   parseCountyCombinedOfficesCsv,
@@ -3650,6 +3662,7 @@ export type {
   CountyCombinedOfficeFamily,
   CountyCombinedOfficeIndex,
   CountyCombinedOfficeRow,
+  PartisanByLawFile,
   TxWaterAliasKind,
   TxWaterDistrictAlias,
   TxWaterDistrictAliasesFile,
