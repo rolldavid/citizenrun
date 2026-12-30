@@ -1742,7 +1742,12 @@ special_districts:
       citation: 'ch. 2004-459, s. 1 (amending s. 10(4)), Laws of Fla.'
     classifier:
       function_names:
-        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+        [
+          '51 - DRAINAGE',
+          '63 - FLOOD CONTROL',
+          '91 - WATER SUPPLY UTILITY',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
       name_patterns: ['^south broward drainage district$']
       unit_keys: ['census:219932']
     offices:
@@ -1826,7 +1831,12 @@ special_districts:
       citation: 'ch. 2002-362, s. 1 (amending s. 4.b.), Laws of Fla.'
     classifier:
       function_names:
-        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+        [
+          '51 - DRAINAGE',
+          '63 - FLOOD CONTROL',
+          '91 - WATER SUPPLY UTILITY',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
       name_patterns: ['^central broward water control district$']
       unit_keys: ['census:144464']
     offices:
@@ -1905,7 +1915,12 @@ special_districts:
       citation: 'ch. 2021-255, s. 1 (creating s. 16(2)), Laws of Fla.'
     classifier:
       function_names:
-        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+        [
+          '51 - DRAINAGE',
+          '63 - FLOOD CONTROL',
+          '91 - WATER SUPPLY UTILITY',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
       name_patterns: ['^sunshine (water control|drainage) district$']
       unit_keys: ['census:124301']
     offices:
@@ -1983,7 +1998,12 @@ special_districts:
       citation: 'ch. 2021-254, s. 1 (amending s. 5(1)), Laws of Fla.'
     classifier:
       function_names:
-        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+        [
+          '51 - DRAINAGE',
+          '63 - FLOOD CONTROL',
+          '91 - WATER SUPPLY UTILITY',
+          '99 - OTHER MULTI-FUNCTION DISTRICTS',
+        ]
       name_patterns: []
       unit_keys: ['census:217166']
     offices:

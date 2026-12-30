@@ -379,17 +379,14 @@ export function mergeUnifiedWinnersIntoResults(input: {
 
     const certified = deduped.every((entry) => entry.item.certified !== false);
     const noVoteSeats = Math.max(
-      first.office.seats,
       first.item.noVote?.seats ?? first.item.winner.magnitude,
       deduped.length,
     );
-    const noVote = certified
-      ? buildNoVoteProof({
-          seats: noVoteSeats,
-          law: first.item.noVote?.law ?? first.item.winner.statutoryBasis,
-          lawUrl: first.item.noVote?.lawUrl ?? null,
-        })
-      : null;
+    const noVote = buildNoVoteProof({
+      seats: noVoteSeats,
+      law: first.item.noVote?.law ?? first.item.winner.statutoryBasis,
+      lawUrl: first.item.noVote?.lawUrl ?? null,
+    });
 
     const row = BResultSchema.parse({
       source_key: first.sourceKey,

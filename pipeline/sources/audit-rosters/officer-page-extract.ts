@@ -1555,7 +1555,11 @@ export function extractOfficersFromPdfPages(
         continue;
       }
 
-      if (ELECTED_SECTION_HEADING_RE.test(line) && !APPOINTED_SECTION_HEADING_RE.test(line)) {
+      if (
+        !/\t|\s{2,}/u.test(line) &&
+        ELECTED_SECTION_HEADING_RE.test(line) &&
+        !APPOINTED_SECTION_HEADING_RE.test(line)
+      ) {
         section = 'elected';
         rightStaffSplitCol = null;
         rightStaffTabIdx = null;

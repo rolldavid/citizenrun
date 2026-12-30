@@ -80203,10 +80203,7 @@
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
-    {
-      name: 'Official Wyoming county November general election canvass summaries',
-      every_days: 730,
-    }
+    { name: 'Official Wyoming county November general election canvass summaries', every_days: 730 }
 
 - id: md-municipal-results
   kind: adapter
@@ -80229,10 +80226,7 @@
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
-    {
-      name: 'Maryland State Board of Elections municipal election results index',
-      every_days: 7,
-    }
+    { name: 'Maryland State Board of Elections municipal election results index', every_days: 7 }
 
 - id: ca-fresno-special-district-directory
   kind: crawl_host
@@ -80701,7 +80695,7 @@
   county_geoid: '32011'
   hosts: [www.eurekacountynv.gov]
   fetch_class: adapter
-  notes: 'Reads Eureka County Television District trustees (5 seats) and active Eureka Conservation District supervisors (2027+ terms); excludes ex-officio Devil''s Gate GID and all contact details.'
+  notes: "Reads Eureka County Television District trustees (5 seats) and active Eureka Conservation District supervisors (2027+ terms); excludes ex-officio Devil's Gate GID and all contact details."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

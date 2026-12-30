@@ -566,7 +566,7 @@ describe('tallyToResult', () => {
       ['Bob', false],
     ]);
 
-    // Two candidates for one seat in a Minnesota nonpartisan primary both advance and are contested.
+    // Two candidates for one seat in a Minnesota nonpartisan primary both advance (2 <= 2 * 1 -> uncontested).
     const twoForOne = row(
       build(
         tally([
@@ -586,7 +586,7 @@ describe('tallyToResult', () => {
       ['Alex Rivera', true],
       ['Jordan Kim', true],
     ]);
-    expect(twoForOne.contested).toBe(true);
+    expect(twoForOne.contested).toBe(false);
     expect(twoForOne.margin_votes).toBeNull();
 
     // One candidate for one seat in a Minnesota nonpartisan primary is not contested.
@@ -602,7 +602,7 @@ describe('tallyToResult', () => {
     expect(oneForOne.contested).toBe(false);
     expect(oneForOne.margin_votes).toBeNull();
 
-    // Three candidates for two seats in a Minnesota nonpartisan primary all advance and are contested.
+    // Three candidates for two seats in a Minnesota nonpartisan primary all advance (3 <= 2 * 2 -> uncontested).
     const threeForTwo = row(
       build(
         tally([
@@ -624,7 +624,7 @@ describe('tallyToResult', () => {
       ['Jordan Kim', true],
       ['Casey Patel', true],
     ]);
-    expect(threeForTwo.contested).toBe(true);
+    expect(threeForTwo.contested).toBe(false);
     expect(threeForTwo.margin_votes).toBeNull();
   });
 

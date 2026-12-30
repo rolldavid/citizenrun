@@ -6161,7 +6161,7 @@
   title: 'Mayor'
 - state: WY
   source: wy-november-canvass
-  office_pattern: '^MAYOR (?<unit>[A-Z][A-Z .''-]+)$'
+  office_pattern: "^MAYOR (?<unit>[A-Z][A-Z .'-]+)$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -6170,7 +6170,7 @@
   title: 'Mayor'
 - state: WY
   source: wy-november-canvass
-  office_pattern: '^(?<unit>[A-Z][A-Z .''-]+?) MAYOR$'
+  office_pattern: "^(?<unit>[A-Z][A-Z .'-]+?) MAYOR$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -6215,7 +6215,7 @@
   title: 'Council'
 - state: WY
   source: wy-november-canvass
-  office_pattern: '^(?:TOWN|CITY) COUNCIL (?<unit>[A-Z][A-Z .''-]+?)(?: -?[24]YR)?$'
+  office_pattern: "^(?:TOWN|CITY) COUNCIL (?<unit>[A-Z][A-Z .'-]+?)(?: -?[24]YR)?$"
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -6224,7 +6224,7 @@
   title: 'Council'
 - state: WY
   source: wy-november-canvass
-  office_pattern: '^(?<unit>[A-Z][A-Z .''-]+?) (?:(?:CITY|TOWN) )?COUNCIL(?: MEMBER)?(?: ?-?[24]YR)?$'
+  office_pattern: "^(?<unit>[A-Z][A-Z .'-]+?) (?:(?:CITY|TOWN) )?COUNCIL(?: MEMBER)?(?: ?-?[24]YR)?$"
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
