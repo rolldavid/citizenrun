@@ -18,3 +18,5 @@ export type { OpenSeatCase } from './open-seat-cases.ts';
 export { WS_ROOM_FRAME_TYPES, WsRoomFrameSchema } from '../schemas/realtime-rooms.ts';
 export { SHARE_LONG_NOTE, sharedFixtures } from '../schemas/shares.fixtures.ts';
 export type { SharedFixtureName } from '../schemas/shares.fixtures.ts';
+// The server's sign-in view and the app's own form stand on the same lines.
+export { signInMeasures } from '../design/css.ts';

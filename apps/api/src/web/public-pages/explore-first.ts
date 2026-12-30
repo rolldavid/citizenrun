@@ -2,11 +2,12 @@
 // visitor opens it with, and the image of its link preview. Offices and candidates alone: a page kept
 // for everyone holds nothing a person of the app wrote. It names no reader, so one answer is
 // everybody's, kept a few minutes per app.
-import type { ExploreItem, ExploreItemPage, PageImage } from '@citizenrun/shared';
+import type { ExploreItem, ExploreItemPage, Issue, PageImage } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
 import { EXPLORE_LIMIT_DEFAULT, exploreGrid } from '../../services/explore/explore-grid.ts';
+import { listIssues } from '../../services/reference/list-issues.ts';
 import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
 
@@ -27,8 +28,16 @@ export type ExploreFirstItem = Exclude<ExploreItem, { kind: 'post' }>;
 /** The first page as `GET /v1/explore` answers a visitor, without its posts. */
 export type ExploreFirstPage = Omit<ExploreItemPage, 'items'> & { items: ExploreFirstItem[] };
 
-/** `page` is null while the list could not be read, or not in time: the app asks for it itself. */
-export type ExploreFirst = { page: ExploreFirstPage | null; image: PageImage; readAt: Date };
+/**
+ * `page` is null while the list could not be read, or not in time: the app asks for it itself. The
+ * topics, in their order, come and fail with it.
+ */
+export type ExploreFirst = {
+  page: ExploreFirstPage | null;
+  issues: readonly Issue[] | null;
+  image: PageImage;
+  readAt: Date;
+};
 
 /** The kept first page of one app. */
 export type ExploreFirstSource = {
@@ -92,7 +101,7 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
   const read = async (from: Deps, now: Date): Promise<ExploreFirst> => {
     const is = await imageAt(from, now);
     try {
-      const page = await pageOf(from, now);
+      const [page, issues] = await Promise.all([pageOf(from, now), listIssues(from.db)]);
       // A read that was stuck may end after a newer one has: what is kept then stays.
       if (kept !== null && kept.readAt.getTime() > now.getTime()) {
         return kept;
@@ -104,10 +113,10 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
       if (isStandIn && kept?.page != null && isYoung(kept.readAt.getTime(), now)) {
         return kept;
       }
-      kept = { page, image: is, readAt: now };
+      kept = { page, issues, image: is, readAt: now };
     } catch (error) {
       if (kept === null || !isYoung(kept.readAt.getTime(), now)) {
-        kept = { page: null, image: is, readAt: now };
+        kept = { page: null, issues: null, image: is, readAt: now };
       }
       nextRead = Math.max(nextRead, now.getTime() + EXPLORE_FIRST_RETRY_MS);
       deps.logger.warn('web.explore_first_failed', {
@@ -140,7 +149,7 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
     } finally {
       clearTimeout(timer);
     }
-    return { page: null, image: await imageAt(deps, now), readAt: now };
+    return { page: null, issues: null, image: await imageAt(deps, now), readAt: now };
   };
   const source: ExploreFirstSource = {
     get(now) {

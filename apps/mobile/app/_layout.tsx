@@ -21,7 +21,6 @@ import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentatio
 import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
-  AgreementsHost,
   FollowNotices,
   RetiredPageNotice,
   RootLayoutScreenView,
@@ -30,6 +29,7 @@ import {
   SuspendedBanner,
   SuspendedScreenView,
   SystemUpdateScreen,
+  useAgreementsGate,
   useNavigationGuard,
   useRootViewModel,
 } from '@/features/system';
@@ -45,6 +45,7 @@ import {
 } from '@/lib/hero-push';
 import { getI18n } from '@/lib/i18n';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
+import { LiveSlot } from '@/lib/realtime';
 import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
 import { useSessionEnds } from '@/lib/session-generation';
@@ -57,7 +58,7 @@ import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { ShortcutListSlot } from '@/ui/shortcut-list-host';
+import { ShortcutListSlot } from '@/ui/shortcut-list-slot';
 import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
@@ -109,6 +110,7 @@ export default function RootLayout() {
     [router],
   );
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
+  const agreements = useAgreementsGate(vm.system === 'agreements', vm.onLogOut);
   const systemScreen =
     vm.system === 'update' ? (
       <SystemUpdateScreen />
@@ -116,66 +118,71 @@ export default function RootLayout() {
       <AdultsOnlyScreen />
     ) : vm.system === 'suspended' && vm.suspendedScreen !== null ? (
       <SuspendedScreenView vm={vm.suspendedScreen} />
-    ) : null;
+    ) : (
+      agreements.screen
+    );
   useStartViewRemoval(pathname, systemScreen !== null);
-  const overlay = vm.system === 'agreements' ? <AgreementsHost /> : null;
   // The shell's banner while the account is suspended; it appeals where SCR-system-suspended does.
   const banner =
     vm.shell.suspended === null ? null : (
       <SuspendedBanner onAppeal={vm.suspendedScreen?.onAppeal ?? null} />
     );
   return (
-    <RootErrorBoundary
-      route={route}
-      fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
-    >
-      <I18nextProvider i18n={i18n}>
-        <QueryClientProvider client={queryClient.get()}>
-          <ThemeProvider choice={vm.themeChoice}>
-            <head.FocusSource />
-            <FontsProvider ready={vm.fontsReady}>
-              <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
-                <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
-                <HeroTransitionProvider
-                  push={heroPush}
-                  release={releaseHeroPush}
-                  preload={preloadHeroRoute}
-                  subscribeHistoryStep={links.subscribeHistoryStep}
-                  pathname={pathname}
-                  viewTransitionsSupported={links.viewTransitionsSupported}
-                  runViewTransition={links.runViewTransition}
-                >
-                  <ToastHost>
-                    <RootLayoutScreenView
-                      vm={vm}
-                      systemScreen={systemScreen}
-                      overlay={overlay}
-                      topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
-                      banner={banner}
-                    >
-                      <NavigationGuard />
-                      {/* What a person wrote or chose on a screen that stays mounted goes with
+    <>
+      {/* One live connection per signed-in client (L-realtime-client), whatever a screen comes to. */}
+      <LiveSlot />
+      <RootErrorBoundary
+        route={route}
+        fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
+      >
+        <I18nextProvider i18n={i18n}>
+          <QueryClientProvider client={queryClient.get()}>
+            <ThemeProvider choice={vm.themeChoice}>
+              <head.FocusSource />
+              <FontsProvider ready={vm.fontsReady}>
+                <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
+                  <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
+                  <HeroTransitionProvider
+                    push={heroPush}
+                    release={releaseHeroPush}
+                    preload={preloadHeroRoute}
+                    subscribeHistoryStep={links.subscribeHistoryStep}
+                    pathname={pathname}
+                    viewTransitionsSupported={links.viewTransitionsSupported}
+                    runViewTransition={links.runViewTransition}
+                  >
+                    <ToastHost>
+                      <RootLayoutScreenView
+                        vm={vm}
+                        systemScreen={systemScreen}
+                        overlay={agreements.overlay}
+                        topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
+                        banner={banner}
+                      >
+                        <NavigationGuard />
+                        {/* What a person wrote or chose on a screen that stays mounted goes with
                           their session: the screens start new for whoever is next. */}
-                      <Fragment key={ends}>
-                        <RootStack />
-                      </Fragment>
-                      <SignUpHost />
-                      <FollowNotices />
-                      <RetiredPageNotice />
-                      <ShareHost />
-                      <FinishedActionSlot />
-                    </RootLayoutScreenView>
-                    {/* Beside the shell and not in it: the celebration stands over the rail too. */}
-                    {vm.system === null ? <RunHost /> : null}
-                  </ToastHost>
-                </HeroTransitionProvider>
-                <ShortcutListSlot />
-              </ShortcutProvider>
-            </FontsProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </I18nextProvider>
-    </RootErrorBoundary>
+                        <Fragment key={ends}>
+                          <RootStack />
+                        </Fragment>
+                        <SignUpHost />
+                        <FollowNotices />
+                        <RetiredPageNotice />
+                        <ShareHost />
+                        <FinishedActionSlot />
+                      </RootLayoutScreenView>
+                      {/* Beside the shell and not in it: the celebration stands over the rail too. */}
+                      {vm.system === null ? <RunHost /> : null}
+                    </ToastHost>
+                  </HeroTransitionProvider>
+                  <ShortcutListSlot />
+                </ShortcutProvider>
+              </FontsProvider>
+            </ThemeProvider>
+          </QueryClientProvider>
+        </I18nextProvider>
+      </RootErrorBoundary>
+    </>
   );
 }
 
