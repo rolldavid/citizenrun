@@ -47,6 +47,17 @@ export type LightsFrame = {
   veilShare: number;
   soft: number;
   fog: number;
+  /** In this box, by its middle and half its sides, there is no map; it comes back within `ease`. */
+  quiet: {
+    x: number;
+    y: number;
+    halfWidth: number;
+    halfHeight: number;
+    easeX: number;
+    easeY: number;
+  };
+  /** From 0 to 1: how quiet it is there. */
+  quietShare: number;
   isDark: boolean;
   onSky: Ink;
   onPage: Ink;

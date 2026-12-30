@@ -19,6 +19,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
+import type { Line } from '../scene/quiet';
 import type { WideFrame } from '../scene/wide/frame';
 import type { LandingViewModel } from '../view-models/landing.types';
 
@@ -112,6 +113,7 @@ export function LandingHero({
   vm,
   stage,
   frame,
+  onLine,
   onEnd,
 }: {
   vm: LandingViewModel;
@@ -119,6 +121,8 @@ export function LandingHero({
   stage: Stage | null;
   /** Where the wide scene moves the words, while there is one. */
   frame: SharedValue<WideFrame | null>;
+  /** Where the small line stands under the first words, and its size. */
+  onLine: (line: Line) => void;
   /** Where the words end, from the top of the page. */
   onEnd: (end: number) => void;
 }): JSX.Element {
@@ -202,7 +206,13 @@ export function LandingHero({
               {t('landing:hero.title')}
             </Text>
           </TextGrow>
-          <View style={stage === null ? null : { maxWidth: hero.lineRoom * stage.scale }}>
+          <View
+            onLayout={({ nativeEvent }: LayoutChangeEvent) => {
+              const { y, width, height } = nativeEvent.layout;
+              onLine({ y: insets.top + y, width, height });
+            }}
+            style={stage === null ? null : { maxWidth: hero.lineRoom * stage.scale }}
+          >
             <TextGrow even by={grown(lineRole, hero.line)}>
               <Text role={lineRole} tone="onHero">
                 {keepEnd(t('landing:hero.line', { appName: BRAND.displayName }))}

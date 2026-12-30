@@ -21,6 +21,7 @@ import type { LandingOpen } from '../view-models/landing.types';
 import type { Shape } from './layout';
 import { HeroOffice } from './hero-picture';
 import type { HeroOfficeProps } from './hero-picture';
+import type { Quiet } from './quiet';
 import {
   COUNTRY_SCALE,
   COUNTRY_SIZE,
@@ -418,6 +419,8 @@ export type TallSceneProps = {
   rest: Wake;
   /** The real office of the hero, and where it stands. */
   hero: HeroOfficeProps;
+  /** Where the map on the hero's ground is quiet. */
+  quiet: Quiet | null;
   /** Up to where the example is named as one, in windows of the scroll. */
   end: number;
 };
@@ -433,6 +436,7 @@ export function TallScene({
   frame,
   rest,
   hero,
+  quiet,
   end,
 }: TallSceneProps): JSX.Element {
   useStory(plan, offset, frame, rest);
@@ -499,7 +503,7 @@ export function TallScene({
       <NamePart frame={frame} how="nameOver" />
       <Sky frame={frame} plan={plan}>
         <MapPart frame={frame} how="country" drawnSize={COUNTRY_SIZE} scale={COUNTRY_SCALE}>
-          <CountryMap onHero />
+          <CountryMap onHero quiet={quiet} />
         </MapPart>
         <HeroOffice {...hero} />
       </Sky>

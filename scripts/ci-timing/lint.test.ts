@@ -34,13 +34,13 @@ function repoEslintSteps(): EslintStep[] {
 
 describe('cached parallel lint runner', () => {
   describe('script parsing', () => {
-    it('parses the repository package.json into all 8 eslint buckets plus prettier', () => {
+    it('parses the repository package.json into all 9 eslint buckets plus prettier', () => {
       const steps = lintSteps(ROOT);
       expect(steps).not.toBeNull();
       const list = steps ?? [];
       const eslint = list.filter((step) => step.kind === 'eslint');
       const prettier = list.filter((step) => step.kind === 'prettier');
-      expect(eslint).toHaveLength(8);
+      expect(eslint).toHaveLength(9);
       expect(prettier).toHaveLength(1);
       expect(eslint.map((step) => step.slug)).toEqual([
         'apps-mobile',
@@ -50,6 +50,7 @@ describe('cached parallel lint runner', () => {
         'pipeline-sources-state-results',
         'pipeline-stages',
         'pipeline-money-pipeline-records',
+        'pipeline',
         'root',
       ]);
       const rootStep = eslint.find((step) => step.slug === 'root');
@@ -138,7 +139,8 @@ describe('cached parallel lint runner', () => {
       expect(owners('pipeline/sources/state-local-rosters/mo.ts')).toEqual([
         'pipeline-sources-state-local-rosters',
       ]);
-      expect(owners('pipeline/lib/http.ts')).toEqual(['root']);
+      expect(owners('pipeline/lib/http.ts')).toEqual(['pipeline']);
+      expect(owners('pipeline/cli.ts')).toEqual(['pipeline']);
       expect(owners('scripts/ci-timing/lint.ts')).toEqual(['root']);
     });
 
@@ -168,6 +170,7 @@ describe('cached parallel lint runner', () => {
       expect(invalidated(['packages/rules/src/index.ts'])).toEqual([
         'apps-api-apps-worker',
         'packages',
+        'pipeline',
         'pipeline-money-pipeline-records',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',
@@ -177,6 +180,7 @@ describe('cached parallel lint runner', () => {
       expect(invalidated(['packages/ai/src/index.ts'])).toEqual([
         'apps-api-apps-worker',
         'packages',
+        'pipeline',
         'pipeline-money-pipeline-records',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',
@@ -195,6 +199,7 @@ describe('cached parallel lint runner', () => {
         'root',
       ]);
       expect(invalidated(['pipeline/sources/state-local-rosters/mo.ts'])).toEqual([
+        'pipeline',
         'pipeline-money-pipeline-records',
         'pipeline-sources-state-local-rosters',
         'pipeline-sources-state-results',

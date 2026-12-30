@@ -20,6 +20,13 @@ float veiled(vec3 q){
   return mix(1.,n,veil.y)*mix(1.,smoothstep(.4*res.y,.55*res.y,q.y),fog.y);
 }`;
 
+/** Behind the hero's small line there is nothing; `scene/quiet.ts` has the same sum. */
+const QUIET = `
+uniform vec4 quiet;uniform vec3 hush;
+float seen(vec2 p){
+  return 1.-hush.z*(1.-smoothstep(0.,1.,length(max(abs(p-quiet.xy)-quiet.zw,0.)/hush.xy)));
+}`;
+
 /** Over the hero's ground and the last one the map is white; its corners are theirs. */
 const SKY = `
 precision highp float;
@@ -35,7 +42,7 @@ uniform float alpha;varying float v;
 void main(){float a=alpha*v;gl_FragColor=vec4(mix(onPage,onSky,inSky())*a,a);}`;
 
 export const point = {
-  vertex: `attribute vec4 a;${CAMERA}${VEIL}
+  vertex: `attribute vec4 a;${CAMERA}${VEIL}${QUIET}
 uniform vec4 wave;uniform vec4 look;uniform float dpr;uniform float unit;uniform vec2 home;
 varying float v;varying float g;varying float office;
 void main(){
@@ -52,7 +59,7 @@ void main(){
   float rest=mix(mix(.62+.38*seed,.42+.5*seed,near),1.,office);
   rest*=mix(1.,look.y,1.-step(.001,a.w));
   float hide=veiled(q);
-  v=woke*rest*look.z*mix(.42*fog.x,1.,hide)+lit*look.z*1.15*mix(.55*fog.x,1.,hide);
+  v=woke*rest*look.z*mix(.42*fog.x,1.,hide)+lit*look.z*1.15*mix(.55*fog.x,1.,hide);v*=seen(q.xy);
   g=clamp(lit,0.,1.);
   float s=mix(2.35+3.*pow(seed,7.),1.9+1.1*seed,near)*(1.+.9*lit)*(1.+near*.5)+office*(2.2+3.2*near);
   gl_PointSize=clamp(s*mix(1.,q.z,.7),1.2,16.)*3.*dpr*(q.z>4.?0.:1.);
@@ -75,7 +82,12 @@ void main(){
   vec3 q=place(a,0.);gl_Position=clip(q);float r=wave.x-distance(a,home);float e=r/170.;
   v=smoothstep(-60.,260.,r)*(1.+1.6*exp(-e*e))*mix(.08*fog.x,1.,veiled(q));if(q.z>3.5)v=0.;
 }`,
-  fragment: `${SKY}${LINE_INK}`,
+  fragment: `${SKY}${QUIET}
+uniform float alpha;varying float v;
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,size.y*dpr-gl_FragCoord.y)/dpr;
+  float a=alpha*v*seen(p);gl_FragColor=vec4(mix(onPage,onSky,inSky())*a,a);
+}`,
 };
 
 export const stem = {

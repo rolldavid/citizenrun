@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page, Route, WebSocketRoute } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
+import { storeOrigin } from '../store-origin.ts';
 
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 
@@ -184,7 +185,7 @@ function members(): Json[] {
 const INVITATION = idOf(8005, 1);
 const FILE_UPLOAD = idOf(8008, 1);
 /** The stack's own object store: the page's policy lets a browser send a file to no other. */
-const BUCKET = new URL(process.env.TEST_S3_ENDPOINT || 'http://localhost:8333').origin;
+const BUCKET = storeOrigin(process.env.TEST_S3_ENDPOINT);
 /** Where a file is saved from: the app opens an address of a store only over https, or on this machine. */
 const FILES = 'https://files.example.test';
 const AGENDA: Json = {
