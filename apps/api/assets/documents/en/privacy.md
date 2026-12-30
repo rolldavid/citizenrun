@@ -90,11 +90,11 @@ A private chat is a chat between two people. It is end-to-end encrypted: your de
 
 What we can see: that the two of you have a chat, when messages are sent and read, about how large they are, and which of your devices they go to. We need this to deliver them. We do not store beside a message who sent it, but our server knows it at the moment it takes the message in.
 
-A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. After that we keep only that there was a message, and when.
+A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. While a request waits for an answer, its messages stay until it is answered, and for at most 30 days after it began. After that we keep only that there was a message, and when.
 
 Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back.
 
-If you report somebody, we are told which account you reported, never what was written. We block the account for you as well. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
+In a private chat you report the person, not a single message: from the menu of the chat, or under a request. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
 
 The person you write to can keep, copy or show what you wrote. Encryption does not change that.
 
@@ -160,7 +160,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Image checks (scores and content hashes): as long as the photo or video.
 - Comments: until the post is deleted, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
 - A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.
-- Private chats, encrypted: each message until every device it is for has fetched it, and for 60 days at most. That there was a message, and when: until either account is deleted. A request that nobody answers: 30 days.
+- Private chats, encrypted: each message until every device it is for has fetched it, and for 60 days at most. The messages of a request that waits: until it is answered, and for at most 30 days after it began. That there was a message, and when: until either account is deleted. A request that nobody answers: 30 days.
 - Devices for private chats: until deletion, also those you have removed.
 - Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A message whose photo, video or file is part of a report about child safety on the whole chat is cleared at most 30 days after it was removed. A photo, video or file with a message goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A group that nobody is in any more is deleted after 30 days, with everything in it.
 

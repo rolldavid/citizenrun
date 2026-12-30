@@ -878,7 +878,9 @@ describe('required content', () => {
       'What we can see:',
       'for 60 days at most',
       'we cannot bring your private chats back',
+      'you report the person, not a single message',
       'never what was written',
+      'for at most 30 days after it began',
     ]) {
       expect(chats, text).toContain(text);
     }
@@ -896,6 +898,15 @@ describe('required content', () => {
         page.file,
       ).toBeUndefined();
       expect(text, page.file).not.toContain('passkey');
+    }
+  });
+
+  it('each document that explains a report says that a private chat has none on a message', () => {
+    for (const file of ['privacy.md', 'terms.md', 'content-policy.md', 'child-safety.md']) {
+      expect(draft(file), file).toContain('In a private chat you report the person');
+    }
+    for (const page of LEGAL_PAGES) {
+      expect(draft(page.file), page.file).not.toMatch(/report on any message/i);
     }
   });
 

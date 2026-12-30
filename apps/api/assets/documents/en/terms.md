@@ -30,7 +30,7 @@ We may remove content, suspend an account or end an account that breaks these te
 
 ## Reporting, blocking and appeals
 
-You can report a message or a chat in the app, and you can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
+You can report a message in a discussion or group, and the discussion or group itself. In a private chat you report the person. You can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
 
 - Email: {{supportEmail}}
 
