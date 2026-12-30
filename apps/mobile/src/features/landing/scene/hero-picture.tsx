@@ -71,13 +71,21 @@ export function HeroOffice({ office, box }: HeroOfficeProps): JSX.Element | null
   );
 }
 
-/** The hero's picture where nothing moves: the country in white, and the office on it. */
-export function StillHero({ view, ...office }: { view: Camera } & HeroOfficeProps): JSX.Element {
+/**
+ * The hero's picture where nothing moves: the country in white, and the office on it. Without a view
+ * it is the office alone: the country comes with the scene.
+ */
+export function StillHero({
+  view,
+  ...office
+}: { view: Camera | null } & HeroOfficeProps): JSX.Element {
   return (
     <>
-      <StillAt x={view.x} y={view.y} scale={view.zoom / COUNTRY_SCALE} side={COUNTRY_SIZE}>
-        <CountryMap onHero />
-      </StillAt>
+      {view === null ? null : (
+        <StillAt x={view.x} y={view.y} scale={view.zoom / COUNTRY_SCALE} side={COUNTRY_SIZE}>
+          <CountryMap onHero />
+        </StillAt>
+      )}
       <HeroOffice {...office} />
     </>
   );

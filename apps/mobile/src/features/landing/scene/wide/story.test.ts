@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+
+import { stageIn } from '../../components/stage';
+import type { Stage } from '../../components/stage';
+
+import { wideFrameOf } from './frame';
+import type { WideFrame } from './frame';
+import { startOf, widePlanOf, wideRouteOf } from './plan';
+import type { WidePlan } from './plan';
+import { goOnWide, standWide } from './story';
+import type { WideStory } from './story';
+
+const FPS = 60;
+const STILL = { x: 0, y: 0 };
+const LETTERS = 9;
+const OPEN = [
+  { name: 'all of it', open: { dms: true, rooms: true, activity: true } },
+  { name: 'direct messages alone', open: { dms: true, rooms: false, activity: true } },
+  { name: 'no chats', open: { dms: false, rooms: false, activity: true } },
+  { name: 'no activity', open: { dms: true, rooms: true, activity: false } },
+  { name: 'neither', open: { dms: false, rooms: false, activity: false } },
+] as const;
+
+function stageOf(width: number, height: number): Stage {
+  const stage = stageIn(width, height);
+  if (stage === null) throw new Error('no room for the stage');
+  return stage;
+}
+const STAGE = stageOf(1440, 900);
+
+type Seen = { at: number; story: WideStory; frame: WideFrame };
+/** Plays a scroll: `where` answers its place at a second. */
+function play(plan: WidePlan, seconds: number, where: (time: number) => number): Seen[] {
+  const story = standWide(plan, where(0), null);
+  const seen: Seen[] = [];
+  for (let tick = 1; tick <= seconds * FPS; tick += 1) {
+    const at = where(tick / FPS);
+    goOnWide(plan, story, at, 1 / FPS, STILL);
+    seen.push({
+      at,
+      story: structuredClone(story),
+      frame: wideFrameOf(plan, story, STAGE, LETTERS),
+    });
+  }
+  return seen;
+}
+const lastOf = (seen: readonly Seen[]): Seen => {
+  const last = seen.at(-1);
+  if (last === undefined) throw new Error('nothing was played');
+  return last;
+};
+const shown = ({ parts }: WideFrame, ids: readonly string[]): string[] =>
+  ids.filter((id) => (parts[id]?.o ?? 0) > 0.02);
+const PLATES = ['tilePlate', 'pagePlate', 'rowPlate', 'roomPlate'];
+
+describe('the stage', () => {
+  it('is only in a window that is wide and high enough, and stands in its middle', () => {
+    expect(stageIn(1023, 900)).toBeNull();
+    expect(stageIn(1440, 559)).toBeNull();
+    expect(stageIn(1920, 900)).toMatchObject({ scale: 1, left: 240, top: 0 });
+    expect(stageIn(1440, 1100)).toMatchObject({ scale: 1, left: 0, top: 100 });
+  });
+});
+
+describe.each(OPEN)('the wide story with $name', ({ open }) => {
+  const plan = widePlanOf(open);
+  const route = wideRouteOf(plan);
+
+  it('has the open steps one after the other, without a gap', () => {
+    const gaps = route.stops.slice(3).map((stop, index) => stop - (route.stops[index + 2] ?? 0));
+    for (const gap of gaps) expect(gap).toBeCloseTo(1.5, 0);
+    expect(plan.places.includes(4)).toBe(open.dms || open.rooms);
+    expect(plan.places.includes(5)).toBe(open.activity);
+    expect(route.length).toBe(startOf(plan.last + 1));
+  });
+
+  it('comes to rest whole at every stop, from above and from below', () => {
+    route.stops.forEach((stop, index) => {
+      for (const from of [Math.max(0, stop - 1.2), Math.min(route.length, stop + 1.2)]) {
+        const { story, frame } = lastOf(
+          play(plan, 5, (time) => from + (stop - from) * Math.min(1, time * 2)),
+        );
+        expect(story.act, `stop ${String(stop)}`).toBe(index);
+        const plates = shown(frame, PLATES);
+        expect(plates).toHaveLength(index === 0 || index > plan.last ? 0 : 1);
+        const words = plan.places.filter(
+          (id) => (frame.parts[`words${String(id)}1`]?.o ?? 0) > 0.02,
+        );
+        const place = plan.places[index] ?? 0;
+        expect(words).toEqual(place === 0 || place === 6 ? [] : [place]);
+      }
+    });
+  });
+
+  it.each([1, -1] as const)('never goes against the reader, %i', (way) => {
+    const from = way > 0 ? 0 : route.length;
+    const seen = play(plan, 14, (time) =>
+      Math.min(route.length, Math.max(0, from + (way * route.length * time) / 9)),
+    );
+    seen.slice(1).forEach(({ story }, index) => {
+      const before = seen[index]?.story;
+      if (before === undefined) return;
+      expect((story.act - before.act) * way).toBeGreaterThanOrEqual(0);
+      expect((story.camera - before.camera) * way).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  it('never shows the words of two steps, and draws no broken number', () => {
+    const there = play(plan, 12, (time) => (route.length * time) / 12);
+    const back = play(plan, 12, (time) => route.length * (1 - time / 12));
+    for (const { frame, at } of [...there, ...back]) {
+      const words = plan.places.filter((id) => (frame.parts[`words${String(id)}1`]?.o ?? 0) > 0.1);
+      expect(words.length, `at ${String(at)}`).toBeLessThanOrEqual(1);
+      for (const [id, part] of Object.entries(frame.parts)) {
+        const isWhole = Object.values(part).every((value) => Number.isFinite(value));
+        expect(isWhole, `${id} at ${String(at)}`).toBe(true);
+      }
+    }
+  });
+
+  it('shows nothing of what is closed', () => {
+    const seen = play(plan, 12, (time) => (route.length * time) / 12);
+    const closed = [
+      ...(plan.places.includes(4) ? [] : ['roomPlate', 'chats']),
+      ...(plan.places.includes(5) ? [] : ['news', 'moreNews', 'chosenNews']),
+    ];
+    for (const { frame } of seen) expect(shown(frame, closed)).toEqual([]);
+  });
+});
+
+it('stands still when nothing changes, so its clock can stop', () => {
+  const plan = widePlanOf(OPEN[0].open);
+  const story = standWide(plan, 4.05, null);
+  let moved = true;
+  for (let tick = 0; tick < 5 * FPS; tick += 1) moved = goOnWide(plan, story, 4.05, 1 / FPS, STILL);
+  expect(moved).toBe(false);
+});

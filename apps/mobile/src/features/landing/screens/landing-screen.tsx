@@ -7,7 +7,6 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { GradientSurface } from '@/ui/components/gradient-surface';
 import { OnGradientSurface } from '@/ui/components/pressable';
 import { useReducedMotion } from '@/ui/motion';
 import { useScreenReader } from '@/ui/screen-reader';
@@ -16,12 +15,15 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import { LandingClose } from '../components/landing-close';
+import { LandingGround } from '../components/landing-ground';
 import { LandingHero } from '../components/landing-hero';
 import { LandingStep } from '../components/landing-step';
 import { LANDING_TEST_IDS } from '../components/landing-test-ids';
 import { SceneWords, STEP_NUMBER } from '../components/scene-words';
+import { stageIn } from '../components/stage';
 import type { Frame } from '../scene/story';
-import { useScene } from '../scene/use-scene';
+import { useScene, useWideScene } from '../scene/use-scene';
+import type { WideFrame } from '../scene/wide/frame';
 import type { LandingStepId, LandingViewModel } from '../view-models/landing.types';
 
 import { useKeptStep } from './use-kept-step';
@@ -42,6 +44,8 @@ const BESIDE: ViewStyle = {
 };
 const TURNED: ViewStyle = { flexDirection: 'row-reverse' };
 const HALF: ViewStyle = { flex: 1 };
+/** Where a wide window's words stand for a reader, as a share of its height. */
+const WORDS_AT = 0.4;
 /** Every scroll is told to the scene. */
 const EACH_FRAME = 1;
 /** The hero's picture has at least this much of the page under the words. */
@@ -52,7 +56,8 @@ type Box = { width: number; height: number };
 /**
  * The start of the site for a person who is not signed in (D-1184). In words it is whole at once, with
  * its pictures under them: what reduced motion, large text, a low window and a phone's screen reader
- * keep. On a phone and a tablet the pictures then become one scene that goes with the scroll.
+ * keep. The pictures then become one scene that goes with the scroll: an upright one on a phone and a
+ * tablet, and in a wide window one over a map of light.
  */
 export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element {
   const theme = useTheme();
@@ -81,9 +86,28 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
 
   const box = measured ?? { width: windowWidth, height: freeHeight };
   const { side, object } = landingScene;
-  const mayMove = scene !== null && !isStill && breakpoint !== 'expanded' && measured !== null;
   const { steps, open } = vm;
-  const route = useMemo(() => (scene === null ? null : scene.routeOf(open)), [scene, open]);
+  const stage = useMemo(() => stageIn(box.width, box.height), [box.width, box.height]);
+  const wideFrame = useSharedValue<WideFrame | null>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  // A browser that cannot draw the map of light has the upright scene instead.
+  const [isDark, setDark] = useState(false);
+  const [loseLight] = useState(() => () => {
+    setDark(true);
+  });
+  const mayMoveAtAll = scene !== null && !isStill && measured !== null;
+  const asksWide = mayMoveAtAll && stage !== null && !isDark;
+  const { wide, hasFailed } = useWideScene(asksWide);
+  const isWideAsked = asksWide && !hasFailed;
+  const widePlan = useMemo(
+    () => (wide === null || !isWideAsked ? null : wide.widePlanOf(open)),
+    [wide, isWideAsked, open],
+  );
+  const mayMove = mayMoveAtAll && !isWideAsked;
+  const route = useMemo(() => {
+    if (wide !== null && widePlan !== null) return wide.wideRouteOf(widePlan);
+    return scene === null ? null : scene.routeOf(open);
+  }, [scene, wide, widePlan, open]);
   const laid = useMemo(() => {
     if (!mayMove || route === null || heroEnd === null) return null;
     const words = [0, 0, 0, 0, 0];
@@ -101,8 +125,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
     });
   }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets]);
 
+  const isMoving = laid !== null || widePlan !== null;
   const heroHeight =
-    laid === null ? Math.max(box.height, (heroEnd ?? 0) + PICTURE_LEAST) : box.height;
+    isMoving || stage !== null ? box.height : Math.max(box.height, (heroEnd ?? 0) + PICTURE_LEAST);
   const hero =
     scene === null || heroEnd === null
       ? null
@@ -113,7 +138,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
     steps,
     height: box.height,
     width: box.width,
-    route: laid === null ? null : route,
+    route: isMoving ? route : null,
   });
 
   const isWide = breakpoint === 'expanded';
@@ -126,11 +151,18 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   useLayoutEffect(() => {
     // Without the scene nothing draws a frame of it, and the next one starts from its own first.
     if (laid === null) frame.set(null);
-  }, [laid, frame]);
+    if (widePlan === null) wideFrame.set(null);
+  }, [laid, frame, widePlan, wideFrame]);
 
   return (
     <View
       style={[PAGE, { backgroundColor: theme.color.bg }]}
+      onPointerMove={(event) => {
+        if (widePlan === null || event.nativeEvent.pointerType !== 'mouse') return;
+        const { clientX, clientY } = event.nativeEvent;
+        pointer.current = { x: (clientX / box.width) * 2 - 1, y: (clientY / box.height) * 2 - 1 };
+        if (resting.get()) wakeScene();
+      }}
       onLayout={(event: LayoutChangeEvent) => {
         const { width, height } = event.nativeEvent.layout;
         setMeasured((known) =>
@@ -152,6 +184,19 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           end={route.length - 1}
         />
       )}
+      {wide === null || widePlan === null || stage === null ? null : (
+        <wide.WideScene
+          plan={widePlan}
+          stage={stage}
+          open={open}
+          offset={offset}
+          frame={wideFrame}
+          rest={{ resting, wakeRef }}
+          pointerRef={pointer}
+          office={vm.office}
+          onLost={loseLight}
+        />
+      )}
       <AnimatedScroll
         ref={scroll}
         testID={LANDING_TEST_IDS.screen}
@@ -160,9 +205,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         scrollEventThrottle={EACH_FRAME}
       >
         <View style={{ minHeight: heroHeight }}>
-          {laid !== null ? null : (
+          {isMoving ? null : (
             <View style={COVER}>
-              <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" drift={false}>
+              <LandingGround width={box.width} isWide={stage !== null}>
                 <View
                   style={{ height: heroHeight }}
                   pointerEvents="none"
@@ -171,17 +216,21 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                   importantForAccessibility="no-hide-descendants"
                 >
                   {scene === null || hero === null ? null : (
-                    <scene.StillHero view={hero.first} office={vm.office} box={hero.tile} />
+                    <scene.StillHero
+                      view={isWideAsked ? null : hero.first}
+                      office={vm.office}
+                      box={hero.tile}
+                    />
                   )}
                 </View>
-              </GradientSurface>
+              </LandingGround>
             </View>
           )}
           <OnGradientSurface>
-            <LandingHero vm={vm} onEnd={setHeroEnd} />
+            <LandingHero vm={vm} stage={stage} frame={wideFrame} onEnd={setHeroEnd} />
           </OnGradientSurface>
         </View>
-        {laid === null || route === null ? (
+        {!isMoving || route === null ? (
           <View
             onLayout={(event) => {
               keep.onSteps(event.nativeEvent.layout.y);
@@ -224,7 +273,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                     top:
                       (scene?.stopOf(route, id) ?? 1) * box.height -
                       box.height +
-                      laid.plan.wordsTop,
+                      (laid?.plan.wordsTop ?? box.height * WORDS_AT),
                   },
                 ]}
               >
@@ -234,7 +283,11 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           </View>
         )}
         <LandingClose
-          height={laid === null ? 0 : box.height}
+          width={box.width}
+          height={isMoving ? box.height : 0}
+          stage={stage}
+          frame={wideFrame}
+          isOnScene={widePlan !== null}
           onExplore={vm.onExplore}
           picture={
             scene === null || laid === null ? null : (
@@ -243,6 +296,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           }
         />
       </AnimatedScroll>
+      {wide === null || widePlan === null || stage === null ? null : (
+        <wide.WideWords steps={steps} open={open} stage={stage} frame={wideFrame} />
+      )}
       {mayMove ? (
         <SceneWords
           steps={steps}

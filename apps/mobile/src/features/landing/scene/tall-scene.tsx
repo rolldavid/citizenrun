@@ -11,12 +11,13 @@ import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { EdgeFade } from '@/ui/components/edge-fade';
-import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Text } from '@/ui/components/text';
 import { useWorkletStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
+import { LandingGround } from '../components/landing-ground';
+import { stageIn } from '../components/stage';
 import type { LandingOpen } from '../view-models/landing.types';
 
 import type { Shape } from './layout';
@@ -339,7 +340,7 @@ function Sky({
   plan: Plan;
   children: ReactNode;
 }): JSX.Element {
-  const { height } = plan;
+  const { width, height } = plan;
   const edge = useWorkletStyle(() => {
     'worklet';
     const up = frame.get()?.up ?? 0;
@@ -352,9 +353,9 @@ function Sky({
   return (
     <Animated.View style={[COVER, CLIPPED, edge]}>
       <Animated.View style={[COVER, still]}>
-        <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" drift={false}>
+        <LandingGround width={width} isWide={stageIn(width, height) !== null}>
           <View style={{ height }}>{children}</View>
-        </GradientSurface>
+        </LandingGround>
       </Animated.View>
     </Animated.View>
   );

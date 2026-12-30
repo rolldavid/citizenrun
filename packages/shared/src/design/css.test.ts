@@ -12,6 +12,7 @@ import {
   tokensCss,
 } from './css.ts';
 import { issue } from './issues.ts';
+import { landingNight } from './landing.ts';
 import { level } from './levels.ts';
 import {
   color,
@@ -377,6 +378,7 @@ describe('server CSS from tokens', () => {
       ...GRADIENT_STOPS,
       ...Object.values(issue).flatMap((one) => Object.values(one)),
       ...Object.values(level).flatMap((one) => Object.values(one)),
+      ...landingNight.stops.map(([ink]) => ink),
     ]);
     const sources = [
       tokensCss(),

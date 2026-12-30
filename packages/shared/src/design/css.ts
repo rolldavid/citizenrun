@@ -3,7 +3,7 @@
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
-import { landingScene } from './landing.ts';
+import { landingLights, landingNight, landingScene, landingWide } from './landing.ts';
 import { level } from './levels.ts';
 import { motion } from './motion.ts';
 import {
@@ -661,8 +661,34 @@ function landingHeroRules(): string[] {
   const from = (width: number, rules: string): string =>
     `@media (min-width:${px(width)}){${rules}}`;
   const { side, header, text, field, fieldHeight } = size.landing;
+  /** One of its two lights, a round fade beside an edge; in the dark theme it is weaker. */
+  const light = (form: 'wide' | 'tall', which: 'coral' | 'sky', share: number): string => {
+    const { x, y, reach } = landingLights[form][which];
+    const stops = landingLights[which].map(
+      ([at, strength]) =>
+        `${glow[which].color}${Math.round(strength * share * 255)
+          .toString(16)
+          .padStart(2, '0')} ${String(100 * at)}%`,
+    );
+    const middle = `${String(100 * y)}vw`;
+    return `radial-gradient(circle ${String(100 * reach)}vw at ${String(100 * x)}vw ${which === 'coral' ? middle : `calc(100% - ${middle})`},${stops.join(',')})`;
+  };
+  const { x, y, rx, ry, stops: nightStops } = landingNight;
+  const night = `radial-gradient(${rx} ${ry} at ${x} ${y},${nightStops.map(([ink, at]) => `${ink} ${String(100 * at)}%`).join(',')})`;
+  const { inDark } = landingLights;
+  const darkSky = (form: 'wide' | 'tall'): string =>
+    `@media (prefers-color-scheme:dark){.os-landing__sky{background:${light(form, 'coral', inDark.coral)},${light(form, 'sky', inDark.sky)},${night}}}`;
   const sky =
     'background:var(--glow-coral) 78% -34vw/120vw 120vw no-repeat,var(--gradient-hero);background-color:var(--brand)';
+  // A wide window's stage: one of its points as a length, so all that stands on it grows with the window.
+  const wide = landingWide;
+  const on = (points: number): string => `calc(${String(points)}*var(--u))`;
+  const sized = ([points, least]: readonly [number, number]): string =>
+    `max(${px(least)},${on(points)})`;
+  const lined = (role: 'posterWide' | 'title' | 'posterEnd'): string => {
+    const { size: at, lineHeight, tracking } = typeRoles[role];
+    return `line-height:${String(Math.round((1000 * lineHeight) / at) / 1000)};letter-spacing:${String(tracking)}em`;
+  };
   const pill = `display:inline-flex;align-items:center;min-height:${px(size.target)};padding:0 ${px(space.x3)};font:${cssFont('label')}`;
   const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:0 ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('leadCompactStrong')};box-shadow:var(--shadow-overlay)`;
   return [
@@ -676,6 +702,7 @@ function landingHeroRules(): string[] {
     ':where(#os-hero svg){display:block;flex:none}',
     '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
     `.os-landing__sky{${sky};color:var(--on-hero)}`,
+    darkSky('tall'),
     `.os-landing__first{min-height:calc(100vh - var(--bar));padding-bottom:${px(space.x8)}}`,
     `.os-landing__bar{display:flex;align-items:center;justify-content:space-between;min-height:${px(header.compact)};padding:0 var(--side)}`,
     `.os-landing__name{display:flex;align-items:center;gap:${px(space.x2)};fill:currentColor}`,
@@ -708,6 +735,17 @@ function landingHeroRules(): string[] {
       `#os-hero{--side:${px(side.expanded)}}.os-landing__bar{min-height:${px(header.wide)}}.os-landing__first{position:relative}.os-landing__words{max-width:none}.os-landing__words h1{max-width:9em;${cssRole('posterWide')}}.os-landing__claim{max-width:${px(text)}}` +
         `.os-landing__card{position:absolute;right:var(--side);top:25%;width:${px(landingScene.tile.expanded)};margin:0}.os-landing__end h2{${cssRole('posterEnd')}}`,
     ),
+    `@media (min-width:${px(wide.least.width)}) and (min-height:${px(wide.least.height)}){` +
+      `#os-hero{--u:min(100vw/${String(wide.width)},100vh/${String(wide.height)});--at:calc((100vw - ${String(wide.width)}*var(--u))/2);--from:calc((100vh - ${String(wide.height)}*var(--u))/2)}` +
+      `.os-landing__first{height:100vh;padding-bottom:0}.os-landing__first .os-landing__bar{padding:0 calc(var(--at) + ${on(wide.left)})}` +
+      `.os-landing__name svg+svg{height:${px(wide.mark)}}.os-landing__nav{gap:${px(space.x2)}}.os-landing__nav a{padding:0 ${px(space.x4)};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}.os-landing__nav .os-landing__up{border:${px(rule.control)} solid}` +
+      `.os-landing__first .os-landing__words{position:absolute;left:calc(var(--at) + ${on(wide.left)});top:calc(var(--from) + ${on(wide.top)});width:${on(wide.hero.room)};padding:0}` +
+      `.os-landing__first h1{max-width:none;font-size:${sized(wide.hero.title)};${lined('posterWide')}}` +
+      `.os-landing__first .os-landing__claim{margin-top:${on(wide.hero.lineGap)};max-width:${on(wide.hero.lineRoom)};font-size:${sized(wide.hero.line)};${lined('title')}}` +
+      `.os-landing__words .os-landing__go{margin-top:${on(wide.hero.waysGap)}}.os-landing__words .os-landing__go,.os-landing__zip{max-width:${px(wide.field)}}` +
+      `.os-landing__card{left:calc(var(--at) + ${on(wide.office.x)});right:auto;top:calc(var(--from) + ${on(wide.office.y)});width:${on(wide.office.width)};border-radius:${px(radius.card)}}` +
+      `.os-landing__end h2{font-size:${sized(wide.end.title)};${lined('posterEnd')}}` +
+      `.os-landing__sky{background:${light('wide', 'coral', 1)},${light('wide', 'sky', 1)},var(--gradient-hero)}${darkSky('wide')}}`,
     ...TAKE_OVER_RULES,
     '#os-hero~#root{visibility:hidden}',
     '@media (scripting:none){#os-hero{height:auto;overflow:visible}}',

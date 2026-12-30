@@ -49,6 +49,87 @@ export const landingScene = {
   fade: 230, // how far under the words' top the ground runs before the map is seen
 } as const;
 
+/**
+ * A wide window's page: a stage that is scaled to the window and stands in its middle, and what stands
+ * on it. Text has its size on the stage and the least it is drawn at.
+ */
+export const landingWide = {
+  width: 1440,
+  height: 900,
+  least: { width: 1024, height: 560 }, // under it the page is the upright one, or stands still
+  left: 100,
+  top: 168,
+  header: 88,
+  mark: 22, // the name at the top: its capitals
+  field: 440, // the two ways in, not scaled
+  button: 60,
+  office: { width: 310, x: 1005, y: 196 },
+  hero: { room: 840, title: [116, 52], line: [30, 20], lineRoom: 560, lineGap: 28, waysGap: 36 },
+  step: { label: [14, 12], labelGap: 20, line: [23, 17], lineGap: 22 },
+  // Where each step's words stand, their room, and the size of the headline.
+  steps: {
+    explore: { x: 100, y: 420, room: 420, title: [104, 48] },
+    offices: { x: 100, y: 236, room: 430, title: [76, 40] },
+    campaigns: { x: 830, y: 318, room: 520, lineRoom: 400, title: [88, 44] },
+    chats: { x: 100, y: 300, room: 405, title: [76, 40] },
+    activity: { x: 220, y: 92, room: 1000, title: [96, 48], isCentered: true },
+  },
+  end: { title: [168, 64], gap: 48 },
+  // Its pictures, as they are drawn once.
+  tile: { width: 300, height: 372, art: 208, name: 236 },
+  page: {
+    width: 480,
+    height: 604,
+    band: 214,
+    under: 174,
+    person: 72,
+    place: 132,
+    plate: 88,
+    plateTop: 64,
+  },
+  row: { width: 640, height: 88, buttons: 196, button: 92 },
+  room: { width: 460, height: 566, head: 76, send: 34 },
+  person: { width: 400, height: 510, band: 256, avatar: 60, name: 148 },
+  list: { width: 374, height: 470, line: 76, hidden: 58 }, // what of the list the conversation hides
+  stem: { width: 2, height: 1 },
+  note: 20,
+} as const;
+
+/**
+ * The two lights on the landing's ground, in shares of the window's width: where the middle of each
+ * stands (`y` from the edge it is nearer to), how far it reaches and its strength on the way there. On
+ * a phone and a tablet the light theme has the hero's own.
+ */
+export const landingLights = {
+  wide: { coral: { x: 0.88, y: -0.08, reach: 0.365 }, sky: { x: -0.01, y: -0.07, reach: 0.327 } },
+  tall: { coral: { x: 0.66, y: 0.14, reach: 0.577 }, sky: { x: 0.21, y: 0.15, reach: 0.545 } },
+  coral: [
+    [0, 0.92],
+    [0.5, 0.35],
+    [1, 0],
+  ],
+  sky: [
+    [0, 0.5],
+    [1, 0],
+  ],
+  inDark: { coral: 0.62, sky: 0.5 },
+} as const;
+
+/** The ground in the dark theme: a glow from under its foot. Shares of the box, and the color at each. */
+export const landingNight = {
+  x: '72%',
+  y: '108%',
+  rx: '120%',
+  ry: '90%',
+  stops: [
+    ['#3B2BD0', 0],
+    ['#1D1C78', 0.34],
+    ['#0E1036', 0.66],
+    ['#090B22', 1],
+  ],
+  far: '#090B22',
+} as const;
+
 /** The times of the scene. All of a step but its last touch ends within 400. */
 export const landingTimes = {
   move: 320, // the object from one place to the next

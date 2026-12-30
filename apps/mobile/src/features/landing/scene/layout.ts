@@ -1,7 +1,10 @@
-import { landingScene } from '@citizenrun/shared/landing';
+import { landingScene, landingWide } from '@citizenrun/shared/landing';
 // Where everything of the upright scene stands in a window: pure, and worked out once for each window.
-import { breakpoints, landingSteps, size, typeRoles } from '@citizenrun/shared';
+import { landingSteps, size, typeRoles } from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId } from '@citizenrun/shared';
+
+import { stageIn } from '../components/stage';
+import type { Stage } from '../components/stage';
 
 import { clamp } from './story';
 import type { Box, Place, PlaceId, Plan, Pose, View } from './story';
@@ -175,7 +178,7 @@ const BOTTOM = 44;
 /** The hero's words leave at least this much of the first window to the map. */
 const LEAST_BELOW = 60;
 
-const ASPECT = 1.25;
+export const ASPECT = 1.25;
 /** Home in the country's drawing, in kilometres from its middle (map.tsx draws it round home). */
 export const COUNTRY = {
   width: 4720,
@@ -239,18 +242,20 @@ function cameraOf(
 }
 
 /** On a wide window the country and the office stand beside the words. */
-function wideHeroOf(width: number, height: number): { tile: Box; first: View } {
-  const { expanded: tileWidth } = landingScene.tile;
-  const tileHeight = tileWidth * ASPECT;
-  const middle = width - Math.max(size.landing.side.expanded, width * 0.09) - tileWidth / 2;
+function wideHeroOf({ width, height, scale, left, top }: Stage): { tile: Box; first: View } {
+  const { office } = landingWide;
   const zoom = Math.min((0.62 * width) / COUNTRY.width, (0.9 * height) / COUNTRY.height);
-  const y = height / 2 + size.landing.header.wide / 2;
   return {
-    tile: { x: middle - tileWidth / 2, y: y - tileHeight / 2, w: tileWidth, h: tileHeight },
+    tile: {
+      x: left + office.x * scale,
+      y: top + office.y * scale,
+      w: office.width * scale,
+      h: office.width * ASPECT * scale,
+    },
     first: {
       at: 0,
       x: width * 0.68 + (COUNTRY.homeX + 40) * zoom,
-      y: y + (COUNTRY.middleY - COUNTRY.homeY) * zoom,
+      y: (height + landingWide.header) / 2 + (COUNTRY.middleY - COUNTRY.homeY) * zoom,
       zoom,
       tilt: 0,
     },
@@ -263,7 +268,8 @@ export function heroOf(measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>)
   first: View;
 } {
   const { width, height, heroEnd } = measured;
-  if (width >= breakpoints.expanded) return wideHeroOf(width, height);
+  const stage = stageIn(width, height);
+  if (stage !== null) return wideHeroOf(stage);
   const below = Math.max(0, height - heroEnd);
   const { tile } = landingScene;
   const tileWidth = Math.min(

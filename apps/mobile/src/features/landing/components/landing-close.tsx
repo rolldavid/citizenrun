@@ -1,17 +1,28 @@
+import { typeRoles } from '@citizenrun/shared';
+import { landingWide } from '@citizenrun/shared/landing';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { publicPageUrl } from '@/lib/navigation';
 import { Button } from '@/ui/components/button';
-import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Link } from '@/ui/components/link';
-import { Text } from '@/ui/components/text';
+import { OnGradientSurface } from '@/ui/components/pressable';
+import { Text, TextGrow } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
+import type { WideFrame } from '../scene/wide/frame';
+
+import { LandingGround } from './landing-ground';
 import { LANDING_TEST_IDS } from './landing-test-ids';
+import { sizeOn } from './stage';
+import type { Stage } from './stage';
+import { useSceneStyle } from './use-scene-style';
 
 const CLOSE: ViewStyle = { alignItems: 'center', justifyContent: 'center', gap: space.x8 };
 /** The picture at the foot takes this much of a whole window. */
@@ -35,49 +46,75 @@ const TITLES = {
 
 /** The last words of the page and its foot. */
 export function LandingClose({
+  width,
   height,
   picture,
+  stage,
+  frame,
+  isOnScene,
   onExplore,
 }: {
+  width: number;
   /** At least this high: the whole window where the scene ends in it. */
   height: number;
   /** What stands behind the words. */
   picture: ReactNode;
+  /** A wide window's stage; null in every other window. */
+  stage: Stage | null;
+  frame: SharedValue<WideFrame | null>;
+  /** True: the wide scene behind the page has the ground of these words. */
+  isOnScene: boolean;
   onExplore: () => void;
 }): JSX.Element {
   const { t } = useTranslation('landing');
+  const theme = useTheme();
   const { breakpoint } = useBreakpoint();
   const side = size.landing.side[breakpoint];
+  const moved = useSceneStyle(frame, 'end');
+  const role = TITLES[breakpoint];
+  const words = (
+    <Animated.View
+      style={[
+        CLOSE,
+        {
+          minHeight: height,
+          paddingHorizontal: side,
+          paddingTop: isOnScene ? 0 : space.x12,
+          paddingBottom: isOnScene ? 0 : Math.max(space.x12, height * PICTURE_SHARE),
+        },
+        stage === null ? null : { gap: landingWide.end.gap * stage.scale },
+        moved,
+      ]}
+    >
+      <TextGrow
+        by={stage === null ? 1 : sizeOn(stage, landingWide.end.title) / typeRoles[role].size}
+      >
+        <Text role={role} tone="onHero" heading={2} align="center" even>
+          {t('close.title')}
+        </Text>
+      </TextGrow>
+      <View style={MIDDLE}>
+        <Button
+          variant="onHero"
+          size="lg"
+          label={t('hero.explore')}
+          onPress={onExplore}
+          testID={LANDING_TEST_IDS.closeExplore}
+        />
+      </View>
+    </Animated.View>
+  );
   return (
     <>
-      <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="heroBlock" drift={false}>
-        {picture}
-        <View
-          style={[
-            CLOSE,
-            {
-              minHeight: height,
-              paddingHorizontal: side,
-              paddingTop: space.x12,
-              paddingBottom: Math.max(space.x12, height * PICTURE_SHARE),
-            },
-          ]}
-        >
-          <Text role={TITLES[breakpoint]} tone="onHero" heading={2} align="center" even>
-            {t('close.title')}
-          </Text>
-          <View style={MIDDLE}>
-            <Button
-              variant="onHero"
-              size="lg"
-              label={t('hero.explore')}
-              onPress={onExplore}
-              testID={LANDING_TEST_IDS.closeExplore}
-            />
-          </View>
-        </View>
-      </GradientSurface>
-      <View style={[FOOT, { paddingHorizontal: side }]}>
+      {isOnScene ? (
+        <OnGradientSurface>{words}</OnGradientSurface>
+      ) : (
+        <LandingGround isEnd width={width} isWide={stage !== null}>
+          {picture}
+          {words}
+        </LandingGround>
+      )}
+      <View style={[FOOT, { paddingHorizontal: side, backgroundColor: theme.color.bg }]}>
         <Text role="caption" tone="secondary">
           {t('example.footer')}
         </Text>

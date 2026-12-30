@@ -22,7 +22,7 @@ const CENTERED: ViewStyle = { alignItems: 'center' };
 const WIDER: ViewStyle = { marginRight: -space.x3 };
 const LABEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 
-const ICONS: Record<LandingStepId, IconName> = {
+export const STEP_ICONS: Record<LandingStepId, IconName> = {
   explore: 'explore',
   offices: 'profile',
   campaigns: 'bookmark',
@@ -44,16 +44,13 @@ export type LandingStepProps = {
   align?: 'start' | 'center';
 };
 
-/** One step in words: its label, a real heading and one sentence. The pictures stand beside it. */
-export function LandingStep({
-  id,
-  open,
-  isPicture = false,
-  align = 'start',
-}: LandingStepProps): JSX.Element {
+/** What a step says: only what is open. */
+export function useStepWords(
+  id: LandingStepId,
+  open: LandingOpen,
+): { label: string; title: string; line: string } {
   const { t } = useTranslation('landing');
-  const { breakpoint } = useBreakpoint();
-  const words = {
+  return {
     explore: {
       label: t('steps.explore.label'),
       title: t('steps.explore.title'),
@@ -84,10 +81,21 @@ export function LandingStep({
       line: t('steps.activity.line'),
     },
   }[id];
+}
+
+/** One step in words: its label, a real heading and one sentence. The pictures stand beside it. */
+export function LandingStep({
+  id,
+  open,
+  isPicture = false,
+  align = 'start',
+}: LandingStepProps): JSX.Element {
+  const { breakpoint } = useBreakpoint();
+  const words = useStepWords(id, open);
   return (
     <View style={[STEP, align === 'center' ? CENTERED : null]}>
       <View style={LABEL}>
-        <Icon name={ICONS[id]} size="medium" tone="brand" />
+        <Icon name={STEP_ICONS[id]} size="medium" tone="brand" />
         <Text role="eyebrow" tone="brand">
           {words.label}
         </Text>

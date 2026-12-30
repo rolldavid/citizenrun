@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { routeOf } from '../scene/layout';
 import type { Route } from '../scene/layout';
+import { widePlanOf, wideRouteOf } from '../scene/wide/plan';
 import type { LandingStepId } from '../view-models/landing.types';
 
 import { useKeptStep } from './use-kept-step';
@@ -28,7 +29,7 @@ function setup(first: Window, at: number) {
       }),
     { initialProps: first },
   );
-  return { ...hook, scrollTo, where: () => now };
+  return { ...hook, scrollTo, where: () => now, scrollBy: (by: number) => (now += by) };
 }
 
 describe('useKeptStep', () => {
@@ -61,6 +62,33 @@ describe('useKeptStep', () => {
     result.current.onStep('chats', 3600);
     rerender({ route: ROUTE, height: 800, width: 390 });
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 3.35 * 800, animated: false });
+  });
+
+  it('and from the upright scene to the same step of a wide window', () => {
+    const wide = wideRouteOf(widePlanOf({ dms: true, rooms: true, activity: true }));
+    const { rerender, scrollTo } = setup({ route: ROUTE, height: 1180, width: 820 }, 4.17 * 1180);
+    rerender({ route: wide, height: 820, width: 1180 });
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 5.55 * 820, animated: false });
+    rerender({ route: ROUTE, height: 1180, width: 820 });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 4.17 * 1180, animated: false });
+  });
+
+  it('keeps the step when the still page is laid out anew before the scene comes', () => {
+    const { rerender, result, scrollTo, scrollBy } = setup(
+      { route: null, height: 390, width: 844 },
+      0,
+    );
+    const lay = (all: number, tops: readonly number[]): void => {
+      result.current.onSteps(all);
+      STEPS.forEach((id, index) => {
+        result.current.onStep(id, tops[index] ?? 0);
+      });
+    };
+    lay(400, [0, 900, 1900, 2800, 3600]);
+    scrollBy(3250);
+    lay(700, [0, 500, 1100, 1700, 2300]);
+    rerender({ route: ROUTE, height: 800, width: 390 });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 4.17 * 800, animated: false });
   });
 
   it('leaves a page at its top alone', () => {

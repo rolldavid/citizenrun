@@ -32,14 +32,14 @@ export function StillTouch({ children }: { children: ReactNode }): JSX.Element {
   return <View>{children}</View>;
 }
 
-const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
-const GROW: ViewStyle = { flex: 1, minWidth: 0 };
+export const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+export const GROW: ViewStyle = { flex: 1, minWidth: 0 };
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
-const CENTER: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
+export const CENTER: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 const NAME_LINE: ViewStyle = { height: row.name };
 
 /** The words of a row: the kind over the name, and the line under it. The name's own line may stay empty. */
-function RowWords({
+export function RowWords({
   kind,
   name,
   line,
@@ -68,7 +68,7 @@ function RowWords({
 }
 
 /** A picture of a button: it takes no press and no focus. */
-function Pictured({
+export function Pictured({
   label,
   kind,
   grow,
@@ -130,7 +130,7 @@ function Surface({ children, tall = false }: { children: ReactNode; tall?: boole
   );
 }
 
-function PersonRow({ name, line }: { name: string; line: string }): JSX.Element {
+export function PersonRow({ name, line }: { name: string; line: string }): JSX.Element {
   return (
     <Surface>
       <Avatar size="sm" image={null} name={name} handle={null} decorative />
@@ -195,7 +195,7 @@ export function OfficeCard({ touch: Touched }: { touch: Touch }): JSX.Element {
   );
 }
 
-function Disc({ icon, at }: { icon: 'back' | 'share'; at: 'left' | 'right' }): JSX.Element {
+export function Disc({ icon, at }: { icon: 'back' | 'share'; at: 'left' | 'right' }): JSX.Element {
   const theme = useTheme();
   return (
     <View
@@ -217,7 +217,15 @@ function Disc({ icon, at }: { icon: 'back' | 'share'; at: 'left' | 'right' }): J
   );
 }
 
-function Fact({ label, value, line }: { label: string; value: string; line: string }): JSX.Element {
+export function Fact({
+  label,
+  value,
+  line,
+}: {
+  label: string;
+  value: string;
+  line: string;
+}): JSX.Element {
   const theme = useTheme();
   return (
     <View
@@ -440,7 +448,7 @@ export function CampaignPerson({ shape, open }: { shape: Shape; open: LandingOpe
   );
 }
 
-function Bubble({
+export function Bubble({
   by,
   own = false,
   children,
@@ -587,7 +595,7 @@ export function Conversation({
 function Strong({ children }: { children?: ReactNode }): JSX.Element {
   return <Text role="bodyStrong">{children}</Text>;
 }
-const NAMES = { name: <Strong /> };
+export const NAMES = { name: <Strong /> };
 
 /** 6: what Activity says of it. */
 export function NewsOfOffice(): JSX.Element {

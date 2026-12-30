@@ -70,6 +70,13 @@ export function TextScaleLimit(props: { max: number; children: ReactNode }): JSX
   );
 }
 
+const TextGrowContext = createContext(1);
+
+/** Draws the C-Text under it `by` times as large, over the size the reader chose: words that grow with the window. */
+export function TextGrow({ by, children }: { by: number; children: ReactNode }): JSX.Element {
+  return <TextGrowContext.Provider value={by}>{children}</TextGrowContext.Provider>;
+}
+
 /**
  * The largest scale a text takes: the lower of its role's limit and its holder's, and undefined
  * with neither. A holder never makes text smaller than its role, and a phone reads a limit under 1
@@ -173,6 +180,7 @@ export function Text({
   const theme = useTheme();
   const parentTone = useContext(ToneContext);
   const held = useContext(ScaleLimitContext);
+  const grown = useContext(TextGrowContext);
   const run = useContext(TextRunContext);
   const asked = tone ?? (parentTone === null ? 'primary' : 'inherit');
   const resolved: ResolvedTone = asked === 'inherit' ? (parentTone ?? 'primary') : asked;
@@ -180,10 +188,11 @@ export function Text({
   // A capped role stops growing at the largest scale the big roles take, and text in a holder of a
   // fixed size at the scale its holder sets.
   const largest = largestScale(typography[role].maxFontSizeMultiplier, held);
-  const scale = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
+  const chosen = largest === undefined ? theme.textScale : Math.min(theme.textScale, largest);
+  const scale = chosen * grown;
   const face = faceStyle(role, children);
   // A phone grows the text with its own text size, up to the limit of the role.
-  const room = roomUnderLastLine(face, Math.max(scale, largest ?? 1));
+  const room = roomUnderLastLine(face, Math.max(scale, (largest ?? 1) * grown));
   const lineHeight = lineHeightIn(run, times(face.lineHeight, scale));
   const style: TextStyle = {
     ...face,
