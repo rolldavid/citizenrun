@@ -57,12 +57,14 @@ export const OsEventSchema = z
     z.object({ t: z.literal(os.room_shut), r: z.uuid() }),
     z.object({ u: z.uuid(), t: z.literal(os.rooms_reset) }),
     // A protected chat `q` has something at the place `h`, for the one or two people `u`. Null: it is a
-    // group, and whoever holds a socket looks who is in it.
+    // group, and whoever holds a socket looks who is in it. `o`: whose own doing it is, for the frame of
+    // that person alone; it is kept nowhere.
     z.object({
       u: z.array(z.uuid()).max(2).nullable(),
       t: z.literal(os.chat_queue),
       q: z.uuid(),
       h: z.number().int().min(0),
+      o: z.uuid().optional(),
     }),
     z.object({ u: z.uuid(), t: z.literal(os.chat_devices) }),
     z.object({ u: z.uuid(), t: z.literal(os.chat_out), q: z.uuid() }),

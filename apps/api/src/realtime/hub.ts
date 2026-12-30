@@ -253,7 +253,8 @@ export function createHub(deps: {
       }
     }
     for (const userId of people ?? []) {
-      sendToUser(userId, { type: 'chat_queue', chat: event.q, head: event.h });
+      const own = userId === event.o ? { own: true as const } : {};
+      sendToUser(userId, { type: 'chat_queue', chat: event.q, head: event.h, ...own });
     }
   }
 

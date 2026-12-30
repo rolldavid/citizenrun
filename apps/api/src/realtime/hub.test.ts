@@ -627,6 +627,22 @@ describe('createHub', () => {
     expect(other.sent).toEqual([]);
   });
 
+  it('says of what somebody did themselves that it is their own, to them alone', () => {
+    const hub = makeHub();
+    const [here, there, other] = [
+      open(hub, USER_A),
+      open(hub, USER_A, SESSION_2),
+      open(hub, USER_B),
+    ];
+    const chat = CONVERSATION;
+    hub.handle({ u: [USER_A, USER_B], t: 'chat_queue', q: chat, h: 7, o: USER_A });
+    const frame = { type: 'chat_queue', chat, head: 7 };
+    for (const socket of [here, there]) {
+      expect(socket.sent.map((one): unknown => JSON.parse(one))).toEqual([{ ...frame, own: true }]);
+    }
+    expect(other.sent.map((one): unknown => JSON.parse(one))).toEqual([frame]);
+  });
+
   describe('listener state', () => {
     it('a listener down for 10 seconds closes every socket with 1013 and stops accepting', async () => {
       const hub = makeHub();

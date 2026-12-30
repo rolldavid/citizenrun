@@ -58,7 +58,7 @@ async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
   );
 }
 
-function hostOf(deps: Deps): ProtectedHost {
+function hostOf(deps: Deps, by: string | undefined): ProtectedHost {
   return {
     checks: deps.signatureChecks,
     newId: () => randomUUID(),
@@ -73,6 +73,7 @@ function hostOf(deps: Deps): ProtectedHost {
             t: note.t,
             q: note.q,
             h: note.h,
+            ...(by === undefined ? {} : { o: by }),
           });
         case 'chat_out':
           return emitEvent(tx, { u: note.u, t: note.t, q: note.q });
@@ -128,8 +129,8 @@ function hostOf(deps: Deps): ProtectedHost {
 
 const made = new WeakMap<Deps, ReturnType<typeof make>>();
 
-function make(deps: Deps) {
-  const host = hostOf(deps);
+function make(deps: Deps, by?: string) {
+  const host = hostOf(deps, by);
   return {
     ...chatPoints(host),
     ...deviceLists(host),
@@ -141,8 +142,14 @@ function make(deps: Deps) {
   };
 }
 
-/** The writes of the store of protected chats, made once for these `deps`. */
-export function protectedOf(deps: Deps): ReturnType<typeof make> {
+/**
+ * The writes of the store of protected chats, made once for these `deps`. `by`: who writes into a chat,
+ * so that nothing is lit on their own devices.
+ */
+export function protectedOf(deps: Deps, by?: string): ReturnType<typeof make> {
+  if (by !== undefined) {
+    return make(deps, by);
+  }
   let store = made.get(deps);
   if (store === undefined) {
     store = make(deps);
@@ -159,7 +166,7 @@ export async function requireProtected(deps: Deps): Promise<void> {
 }
 
 /** Tells the devices of both that a request was accepted. False when the chat is none of these. */
-export async function tellAccepted(tx: Tx, conversationId: string): Promise<boolean> {
+export async function tellAccepted(tx: Tx, conversationId: string, by: string): Promise<boolean> {
   // index: chat_queues_conversation
   const [chat] = await tx.execute<{ id: string; head: string; people: string[] }>(
     sql`select q.id, q.head_place as head, array[c.user_a, c.user_b]::text[] as people
@@ -168,7 +175,8 @@ export async function tellAccepted(tx: Tx, conversationId: string): Promise<bool
     'objects',
   );
   if (chat !== undefined) {
-    await emitEvent(tx, { u: chat.people, t: 'chat_queue', q: chat.id, h: Number(chat.head) });
+    const { id: q, people: u, head } = chat;
+    await emitEvent(tx, { u, t: 'chat_queue', q, h: Number(head), o: by });
   }
   return chat !== undefined;
 }
