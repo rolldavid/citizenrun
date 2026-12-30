@@ -177,9 +177,39 @@ jobs:
             pnpm run pipeline field-reports
           fi
 
-  # Daily filing forms collection for all states (and on-demand dispatch for listed states).
-  forms:
+  # Daily filing forms planning: partitions due states across shards by observed runtime and
+  # shared publisher host while preserving daily coverage.
+  forms-plan:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms'))
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: plan
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+          PLAN_ID: forms-${{ github.run_id }}
+        run: |
+          pnpm run pipeline forms --state "$STATES" --plan-id "$PLAN_ID" --plan-out "$RUNNER_TEMP/forms-plan.json"
+          echo "shards=$(jq -c .shards "$RUNNER_TEMP/forms-plan.json")" >> "$GITHUB_OUTPUT"
+
+  # Daily filing forms collection sharded by publisher host and observed runtime with per-form
+  # checkpointing and publisher leases across shards.
+  forms:
+    needs: forms-plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -187,6 +217,11 @@ jobs:
     defaults:
       run:
         shell: bash
+    strategy:
+      matrix:
+        shard: ${{ fromJSON(needs.forms-plan.outputs.shards) }}
+      max-parallel: 12
+      fail-fast: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -200,8 +235,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          STATES: ${{ inputs.states || 'all' }}
-        run: pnpm run pipeline forms --state "$STATES"
+          PLAN_ID: forms-${{ github.run_id }}
+          SHARD: ${{ matrix.shard }}
+        run: pnpm run pipeline forms --plan-id "$PLAN_ID" --shard "$SHARD"
+
+  # Daily filing forms reconciliation: fails if any planned form lacks a recorded outcome.
+  forms-reconcile:
+    needs: [forms-plan, forms]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'forms')) && needs.forms-plan.outputs.shards != '[]' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          PLAN_ID: forms-${{ github.run_id }}
+        run: pnpm run pipeline forms --plan-id "$PLAN_ID" --reconcile
 
   # What the plain client and an honest headless browser get from each host (D-1005). Dispatch only.
   # The report goes to the staging bucket; the log prints host names and results only.

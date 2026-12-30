@@ -9,19 +9,25 @@ import type { DataBucket } from './bucket.ts';
 import { bucketKeys } from './bucket.ts';
 import type { Schedule, SourceEntry } from './data-files.ts';
 import {
+  ALL_READBACK_TABLES,
+  EXTENDED_READBACK_TABLES,
   FreshnessReportSchema,
   TOP_STALE_FAMILIES_LIMIT,
   collectFetchEvidence,
+  evaluateScopeFreshness,
   formatTopStaleFamilyLines,
   freshnessRow,
+  isSourceWindowOpen,
   notePolls,
+  openWindowStates,
+  resolveSourceTimestamps,
   runFreshness,
   scheduleBelowTarget,
   sourceStatus,
   staleFieldCounts,
   topStaleFamilies,
 } from './freshness.ts';
-import type { FamilyRow } from './freshness.ts';
+import type { FamilyRow, FetchEvidence } from './freshness.ts';
 import { encodeNdjsonGz } from './ndjson.ts';
 import { StageMetaSchema } from './runner.ts';
 import type { StageId } from './runner.ts';
@@ -117,6 +123,61 @@ describe('sourceStatus', () => {
     expect(sourceStatus(entry, ago(3), NOW, true)).toBe('stale');
     expect(sourceStatus(entry, ago(1.5), NOW, true)).toBe('fresh');
     expect(sourceStatus(entry, ago(3), NOW, false)).toBe('fresh');
+  });
+
+  it('rejects implausible future timestamps (never returns fresh) and unifies open-window vs closed-window evaluation for a 3-hour-old observation', () => {
+    const entry: Entry = { cadence: 'hourly_in_filing_window', schedule: HOURLY_JOB };
+    const threeHoursAgo = new Date(NOW.getTime() - 3 * 3_600_000).toISOString();
+    expect(sourceStatus(entry, threeHoursAgo, NOW, true)).toBe('stale');
+    expect(sourceStatus(entry, threeHoursAgo, NOW, false)).toBe('fresh');
+
+    const futureOneMinute = new Date(NOW.getTime() + 60_000).toISOString();
+    const futureOneDay = new Date(NOW.getTime() + 24 * 3_600_000).toISOString();
+    expect(sourceStatus(entry, futureOneMinute, NOW, false)).toBe('future_timestamp');
+    expect(sourceStatus(entry, futureOneDay, NOW, true)).toBe('future_timestamp');
+    expect(
+      sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, futureOneMinute, NOW, false),
+    ).toBe('future_timestamp');
+    expect(sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, 'not-a-date', NOW, false)).toBe(
+      'stale',
+    );
+
+    // Future checked_at on field families also fails freshness rather than counting current.
+    const futureField = freshnessRow('officeholders', 'ZZ', {
+      field_meta: {
+        since: { checked_at: futureOneDay, source_url: 'https://example.invalid/roster' },
+      },
+    });
+    expect(staleFieldCounts([futureField], NOW, { windowOpenStates: new Set() })).toEqual([
+      {
+        state: 'ZZ',
+        family: 'holders',
+        fields: 1,
+        past_target: 1,
+        oldest_checked_at: futureOneDay,
+      },
+    ]);
+  });
+
+  it('uses the unified jurisdiction-aware filing window clock (respecting season windows, lead, and grace)', async () => {
+    // On 2027-01-11 (inside KY post-close grace & follow-up in season-2027.yaml), KY is open in
+    // the shared clock even when stage 5 outputs are empty.
+    const bucket = createMemoryBucket();
+    const jan11 = new Date('2027-01-11T15:00:00.000Z');
+    const openStates = await openWindowStates(filingsRunContext({ bucket, now: jan11 }), jan11);
+    expect(openStates.has('KY')).toBe(true);
+
+    // County-scoped source checks its county jurisdiction rather than another county's open window.
+    const clock = {
+      open: { states: new Set<string>(), jurisdictions: new Set<string>(['county:48141']) },
+      openStates: new Set<string>(['TX']),
+    };
+    expect(
+      isSourceWindowOpen({ id: 'tx-el-paso', state: 'TX', county_geoid: '48141' }, [], clock),
+    ).toBe(true);
+    expect(
+      isSourceWindowOpen({ id: 'tx-travis', state: 'TX', county_geoid: '48453' }, [], clock),
+    ).toBe(false);
   });
 
   it('intraday: fetched 2 hours ago is fresh, 4 hours ago stale', () => {
@@ -868,5 +929,151 @@ describe('top stale state and family summary', () => {
         { state: 'ZZ', family: 'holders', past_target: 1, fields: 1 },
       ],
     });
+  });
+
+  it('keeps host and people reachability diagnostics separate so one fresh page or people run cannot refresh a whole board or photo source', () => {
+    const emptyMaps: FetchEvidence = {
+      datasets: new Map(),
+      snapshots: new Map(),
+      hosts: new Map([['town.example.invalid', ago(1)]]),
+      people: ago(1),
+      localPhotos: null,
+      crawl: ago(1),
+      campaignLinks: null,
+    };
+
+    // Photo source with fresh people-stage heartbeat but empty per-ID maps -> diagnostic reachable, NEVER fresh!
+    const photoVerdict = evaluateScopeFreshness({
+      entry: {
+        id: 'synthetic-photo-source',
+        kind: 'photo_source',
+        url: 'https://photos.example.invalid/portraits',
+        cadence: 'monthly',
+        schedule: DAILY_JOB,
+      },
+      evidence: emptyMaps,
+      now: NOW,
+      windowOpen: false,
+    });
+    expect(photoVerdict.diagnosticReachable).toBe(true);
+    expect(photoVerdict.timestamps.reachability.peopleStageLastSeen).toBe(ago(1));
+    expect(photoVerdict.timestamps.exactDocumentAt).toBeNull();
+    expect(photoVerdict.timestamps.completeScopeAt).toBeNull();
+    expect(photoVerdict.status).toBe('never_fetched');
+
+    // Crawl host with 1 fresh page on the host but 2 stale/missing board pages -> incomplete_scope, never fresh!
+    const boardVerdict = evaluateScopeFreshness({
+      entry: {
+        id: 'town-board-site',
+        kind: 'crawl_host',
+        url: 'https://town.example.invalid/board',
+        cadence: 'daily',
+        schedule: DAILY_JOB,
+      },
+      evidence: emptyMaps,
+      now: NOW,
+      windowOpen: false,
+      scope: {
+        requiredItems: ['seat-1', 'seat-2', 'seat-3'],
+        observedItems: new Map([
+          ['seat-1', ago(1)],
+          ['seat-2', null],
+          ['seat-3', ago(40)],
+        ]),
+        sourceEffectiveDate: '2027-03-01',
+        comparableFieldEvidenceAt: ago(40),
+        publishedAt: ago(2),
+        servedAt: ago(2),
+      },
+    });
+    expect(boardVerdict.diagnosticReachable).toBe(true);
+    expect(boardVerdict.timestamps.reachability.hostLastSeen).toBe(ago(1));
+    expect(boardVerdict.timestamps.completeScopeAt).toBeNull();
+    expect(boardVerdict.timestamps.sourceEffectiveDate).toBe('2027-03-01');
+    expect(boardVerdict.timestamps.comparableFieldEvidenceAt).toBe(ago(40));
+    expect(boardVerdict.timestamps.publishedAt).toBe(ago(2));
+    expect(boardVerdict.timestamps.servedAt).toBe(ago(2));
+    expect(boardVerdict.status).toBe('incomplete_scope');
+
+    // Once all 3 required board items are observed, completeScopeAt is the OLDEST of the 3 (not the newest).
+    const completeStale = resolveSourceTimestamps(
+      {
+        id: 'town-board-site',
+        kind: 'crawl_host',
+        url: 'https://town.example.invalid/board',
+      },
+      emptyMaps,
+      {
+        requiredItems: ['seat-1', 'seat-2', 'seat-3'],
+        observedItems: new Map([
+          ['seat-1', ago(1)],
+          ['seat-2', ago(5)],
+          ['seat-3', ago(40)],
+        ]),
+      },
+    );
+    expect(completeStale.completeScopeAt).toBe(ago(40));
+
+    // Future timestamps are rejected instead of falsely returning fresh.
+    const futureInstant = new Date(NOW.getTime() + 2 * 3_600_000).toISOString();
+    expect(sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, futureInstant, NOW, false)).toBe(
+      'future_timestamp',
+    );
+
+    // Split effective crons satisfy intraday target without false positives.
+    expect(
+      scheduleBelowTarget({ cadence: 'intraday', schedule: INTRADAY_JOB }, [
+        '23 1 * * *',
+        '23 3-23/2 * * *',
+      ]),
+    ).toBe(false);
+  });
+
+  it('extends field-level readback coverage beyond the 8 core tables to candidates, filings, money, disclosures, votes, and meetings', () => {
+    expect(EXTENDED_READBACK_TABLES).toEqual([
+      'candidates',
+      'filings',
+      'money',
+      'disclosures',
+      'votes',
+      'meetings',
+    ]);
+    expect(ALL_READBACK_TABLES).toHaveLength(14);
+
+    const rows = [
+      freshnessRow('candidates', 'ZZ', {
+        field_meta: { ballot_status: meta('https://sos.example.invalid/cands', ago(2)) },
+      }),
+      freshnessRow('filings', 'ZZ', {
+        field_meta: { filed_on: meta('https://sos.example.invalid/filings', ago(2)) },
+      }),
+      freshnessRow('money', 'ZZ', {
+        field_meta: { cash_on_hand_cents: meta('https://cf.example.invalid/money', ago(30)) },
+      }),
+      freshnessRow('disclosures', 'ZZ', {
+        field_meta: { filed_on: meta('https://ethics.example.invalid/disclosures', ago(30)) },
+      }),
+      freshnessRow('votes', 'ZZ', {
+        field_meta: {
+          roll_call_id: meta('https://leg.example.invalid/votes', ago(30)),
+          congress_roll_call: meta('https://clerk.example.invalid/votes', ago(30)),
+          local_roll_call: meta('https://city.example.invalid/votes', ago(30)),
+        },
+      }),
+      freshnessRow('meetings', 'ZZ', {
+        field_meta: { agenda_url: meta('https://city.example.invalid/meetings', ago(30)) },
+      }),
+    ];
+    const counts = staleFieldCounts(rows, NOW, {
+      windowOpenStates: new Set(['ZZ']),
+      inSessionStates: new Set(['ZZ']),
+    });
+    const byFamily = new Map(counts.map((c) => [c.family, c]));
+    expect(byFamily.get('registrations')).toMatchObject({ fields: 2, past_target: 2 });
+    expect(byFamily.get('money')).toMatchObject({ fields: 1, past_target: 1 });
+    expect(byFamily.get('official_pages')).toMatchObject({ fields: 2, past_target: 2 });
+    expect(byFamily.get('votes_state')).toMatchObject({ fields: 1, past_target: 1 });
+    expect(byFamily.get('votes_congress')).toMatchObject({ fields: 1, past_target: 1 });
+    expect(byFamily.get('votes_local')).toMatchObject({ fields: 1, past_target: 1 });
   });
 });

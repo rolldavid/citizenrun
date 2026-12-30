@@ -211,7 +211,7 @@ export function entryRows(
   });
 }
 
-const FormStateRecordSchema = z.strictObject({
+export const FormStateRecordSchema = z.strictObject({
   id: z.string().max(80).regex(FORM_ID),
   source_url: SafeUrlSchema,
   sha256: Hex64Schema.nullable(),

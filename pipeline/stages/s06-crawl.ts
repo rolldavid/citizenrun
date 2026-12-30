@@ -13,6 +13,16 @@ import { recentFailures, registeredRotation, saveFailures } from '../crawlers/bo
 import { handoverRefreshThresholds, loadHandoverMeetings } from '../crawlers/handover-queue.ts';
 import type { HandoverMeeting } from '../crawlers/handover-queue.ts';
 import {
+  CRAWL_READER_VERSION,
+  buildQuarantinedItem,
+  isQuarantinedForReader,
+  mergeQuarantineFile,
+  readStateQuarantine,
+  selectUnfinishedScopes,
+  writeStateQuarantine,
+} from '../crawlers/quarantine.ts';
+import type { CrawlQuarantineFile, CrawlStep, QuarantinedItem } from '../crawlers/quarantine.ts';
+import {
   discoverSite,
   fetchPage,
   refusalOf,
@@ -79,6 +89,10 @@ export type S06CrawlDeps = {
   readonly bodies?: (ctx: RunContext, state: string) => Promise<readonly GoverningBodyRow[]>;
   /** Printed handover meetings; `loadHandoverMeetings` unless a test gives them. */
   readonly handoverMeetings?: () => Promise<readonly HandoverMeeting[]>;
+  /** Reader version persisted on quarantined items; changing it retries quarantined items. */
+  readonly readerVersion?: string;
+  /** When true, skips authorities already completed in the last quarantine record. */
+  readonly unfinishedOnly?: boolean;
 };
 
 function byString(a: string, b: string): number {
@@ -114,6 +128,7 @@ async function runHostPool<T, R>(
     readonly isOverBudget: () => boolean;
     readonly fetchItem: (item: T) => Promise<R>;
     readonly commit: (item: T, result: R, index: number) => Promise<void>;
+    readonly onItemError?: (item: T, error: unknown, phase: 'fetch' | 'commit') => void;
   },
 ): Promise<{ readonly unstarted: readonly T[] }> {
   if (items.length === 0) return { unstarted: [] };
@@ -123,6 +138,7 @@ async function runHostPool<T, R>(
   const busyHosts = new Set<string>();
   const ready = new Map<number, R>();
   const skipped = new Set<number>();
+  const errored = new Set<number>();
   let inFlight = 0;
   let nextCommit = 0;
   let stopped = false;
@@ -144,7 +160,15 @@ async function runHostPool<T, R>(
         const result = ready.get(idx) as R;
         ready.delete(idx);
         nextCommit += 1;
-        await options.commit(items[idx] as T, result, idx);
+        try {
+          await options.commit(items[idx] as T, result, idx);
+        } catch (error) {
+          if (options.onItemError !== undefined) {
+            options.onItemError(items[idx] as T, error, 'commit');
+          } else {
+            throw error;
+          }
+        }
       }
     });
     return commitChain;
@@ -212,6 +236,14 @@ async function runHostPool<T, R>(
               return advanceCommit();
             },
             (error: unknown) => {
+              if (options.onItemError !== undefined) {
+                options.onItemError(item, error, 'fetch');
+                errored.add(idx);
+                skipped.add(idx);
+                busyHosts.delete(host);
+                inFlight -= 1;
+                return advanceCommit();
+              }
               if (!hasError) {
                 hasError = true;
                 firstError = toError(error);
@@ -240,7 +272,10 @@ async function runHostPool<T, R>(
     schedule();
   });
 
-  const unstarted = [...skipped].sort((a, b) => a - b).map((idx) => items[idx] as T);
+  const unstarted = [...skipped]
+    .filter((idx) => !errored.has(idx))
+    .sort((a, b) => a - b)
+    .map((idx) => items[idx] as T);
   return { unstarted };
 }
 
@@ -399,6 +434,7 @@ type Counts = {
   unreadable_pdfs: number;
   non_standard_status: number;
   skipped_items: number;
+  quarantined_items: number;
   window_empty: number;
   body_pages: number;
   body_code: number;
@@ -458,6 +494,11 @@ class CrawlRun {
   readonly parsers: ReadonlyMap<string, HostParser>;
   /** Every registered body page of the state, by URL; the first body to list a URL keeps it. */
   readonly bodyPages = new Map<string, BodyPageEntry>();
+  readonly quarantined: QuarantinedItem[] = [];
+  readonly completedScopes = new Set<string>();
+  readonly unfinishedScopes = new Set<string>();
+  readonly readerVersion: string;
+  readonly previousQuarantine: CrawlQuarantineFile | null;
   #browserGate: Promise<void> = Promise.resolve();
 
   constructor(
@@ -465,11 +506,17 @@ class CrawlRun {
     state: string,
     inputs: CrawlInputs,
     parsers: ReadonlyMap<string, HostParser>,
+    opts: {
+      readonly readerVersion?: string;
+      readonly previousQuarantine?: CrawlQuarantineFile | null;
+    } = {},
   ) {
     this.ctx = ctx;
     this.state = state;
     this.inputs = inputs;
     this.parsers = parsers;
+    this.readerVersion = opts.readerVersion ?? CRAWL_READER_VERSION;
+    this.previousQuarantine = opts.previousQuarantine ?? null;
     this.rows = new Map(inputs.previousIndex);
     this.stateKey = `state:${state}`;
     this.counts = {
@@ -491,6 +538,7 @@ class CrawlRun {
       unreadable_pdfs: 0,
       non_standard_status: 0,
       skipped_items: 0,
+      quarantined_items: 0,
       window_empty: 0,
       body_pages: 0,
       body_code: 0,
@@ -504,6 +552,45 @@ class CrawlRun {
       school_shell_attempted: 0,
       school_shell_read: 0,
     };
+  }
+
+  quarantine(input: {
+    readonly scopeKind: 'site' | 'body_page' | 'listed_page';
+    readonly authorityKey: string;
+    readonly itemKey: string;
+    readonly failedStep: CrawlStep;
+    readonly lastSuccessfulStep: CrawlStep;
+    readonly error: unknown;
+  }): void {
+    const previous =
+      this.previousQuarantine?.items.find((item) => item.authority_key === input.authorityKey) ??
+      null;
+    const record = buildQuarantinedItem({
+      scopeKind: input.scopeKind,
+      state: this.state,
+      authorityKey: input.authorityKey,
+      itemKey: input.itemKey,
+      failedStep: input.failedStep,
+      lastSuccessfulStep: input.lastSuccessfulStep,
+      error: input.error,
+      readerVersion: this.readerVersion,
+      now: this.ctx.now,
+      previous,
+    });
+    this.quarantined.push(record);
+    this.unfinishedScopes.add(record.authority_key);
+    this.counts.quarantined_items += 1;
+    this.ctx.log.warn('crawl.item_quarantined', {
+      state: this.state,
+      scopeKind: record.scope_kind,
+      authorityKey: record.authority_key,
+      fingerprint: record.fingerprint,
+      itemHash: record.item_hash,
+      errorClass: record.error_class,
+      failedStep: record.failed_step,
+      lastSuccessfulStep: record.last_successful_step,
+      readerVersion: record.reader_version,
+    });
   }
 
   /** The previous text hash, when the body is the one that text came from. */
@@ -993,7 +1080,12 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const withSite = [...inputs.jurisdictions.values()].filter((j) => j.website !== null);
       const crawlable = withSite.filter((j) => officeJurisdictions.has(j.source_key));
       const template = inputs.template?.template ?? null;
-      const run = new CrawlRun(ctx, state, inputs, parsers);
+      const readerVersion = deps.readerVersion ?? CRAWL_READER_VERSION;
+      const previousQuarantine = await readStateQuarantine(ctx.bucket, state);
+      const run = new CrawlRun(ctx, state, inputs, parsers, {
+        readerVersion,
+        previousQuarantine,
+      });
       run.counts.no_offices = withSite.length - crawlable.length;
       const rosterUrls = run.rosterUrls();
       const bodies = await (deps.bodies ?? loadStateBodies)(ctx, state);
@@ -1036,9 +1128,18 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const urgency = new Map(
         crawlable.map((j) => [j.source_key, urgencyDays([j.source_key], inputs, ctx.now)]),
       );
-      const ordered = deps.registeredOnly
+      const allOrdered = deps.registeredOnly
         ? []
         : orderCrawlSites(crawlable, urgency, inputs.previousIndex);
+      const ordered =
+        deps.unfinishedOnly === true
+          ? selectUnfinishedScopes(
+              allOrdered,
+              (j) => j.source_key,
+              previousQuarantine,
+              readerVersion,
+            )
+          : allOrdered;
 
       // Long site walks can otherwise consume every run before the first registered
       // roster. Reserve at most a fifth for actionable pages, one per body. Prefer
@@ -1104,9 +1205,14 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         1,
         Math.min(CRAWL_HOSTS_IN_FLIGHT, Math.floor(deps.hostsInFlight ?? CRAWL_HOSTS_IN_FLIGHT)),
       );
-      const siteTargets = ordered.flatMap((jurisdiction) =>
-        jurisdiction.website === null ? [] : [{ jurisdiction, website: jurisdiction.website }],
-      );
+      const siteTargets = ordered.flatMap((jurisdiction) => {
+        if (jurisdiction.website === null) return [];
+        if (isQuarantinedForReader(previousQuarantine, jurisdiction.website, readerVersion)) {
+          run.unfinishedScopes.add(jurisdiction.source_key);
+          return [];
+        }
+        return [{ jurisdiction, website: jurisdiction.website }];
+      });
       const { unstarted: unstartedSites } = await runHostPool(siteTargets, {
         maxInFlight: hostsInFlight,
         hostOf: (target) => siteHostKey(target.website),
@@ -1126,14 +1232,17 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           const stopped = found.stopped;
           if (stopped === 'over_budget') {
             run.counts.over_budget += 1;
+            run.unfinishedScopes.add(target.jurisdiction.source_key);
             return;
           }
           const selectedBefore = run.counts.selected;
           if (stopped === null) {
             run.counts.crawled += 1;
             await run.site(target.jurisdiction, found.pages);
+            run.completedScopes.add(target.jurisdiction.source_key);
           } else {
             run.counts[stopped] += 1;
+            run.completedScopes.add(target.jurisdiction.source_key);
           }
           ctx.log.debug('crawl.jurisdiction', {
             jurisdictionKey: target.jurisdiction.source_key,
@@ -1142,7 +1251,20 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
             stopped,
           });
         },
+        onItemError: (target, error, phase) => {
+          run.quarantine({
+            scopeKind: 'site',
+            authorityKey: target.jurisdiction.source_key,
+            itemKey: target.website,
+            failedStep: phase === 'fetch' ? 'discover' : 'commit',
+            lastSuccessfulStep: phase === 'fetch' ? 'select' : 'discover',
+            error,
+          });
+        },
       });
+      for (const unstarted of unstartedSites) {
+        run.unfinishedScopes.add(unstarted.jurisdiction.source_key);
+      }
       run.counts.over_budget += unstartedSites.length;
 
       const calendarUrls = new Set<string>();
@@ -1155,10 +1277,32 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           entry.scope === 'state'
             ? { kind: 'state' }
             : { kind: 'jurisdiction_kind', value: entry.scope };
-        await run.listed(entry.url, run.calendarKept(scope), 'calendar_page');
+        try {
+          await run.listed(entry.url, run.calendarKept(scope), 'calendar_page');
+        } catch (error) {
+          run.quarantine({
+            scopeKind: 'listed_page',
+            authorityKey: run.stateKey,
+            itemKey: entry.url,
+            failedStep: 'parse',
+            lastSuccessfulStep: 'fetch',
+            error,
+          });
+        }
       }
       for (const url of rosterUrls) {
-        await run.listed(url, run.rosterKept(url), 'roster_url');
+        try {
+          await run.listed(url, run.rosterKept(url), 'roster_url');
+        } catch (error) {
+          run.quarantine({
+            scopeKind: 'listed_page',
+            authorityKey: run.stateKey,
+            itemKey: url,
+            failedStep: 'parse',
+            lastSuccessfulStep: 'fetch',
+            error,
+          });
+        }
       }
       for (const row of [...run.rows.values()]) {
         if (STATE_LIST_REASONS.has(row.reason) && !listedUrls.has(row.url)) {
@@ -1272,9 +1416,23 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           hostOf: (task) => pageHostKey(task.url),
           isOverBudget: overBudget,
           fetchItem: (task) => run.fetchBodyPage(task.url, task.entry, task.schoolShell),
-          commit: (_task, outcome) => run.commitBodyPage(outcome),
+          commit: async (task, outcome) => {
+            await run.commitBodyPage(outcome);
+            run.completedScopes.add(task.unitKey);
+          },
+          onItemError: (task, error, phase) => {
+            run.quarantine({
+              scopeKind: 'body_page',
+              authorityKey: task.unitKey,
+              itemKey: task.url,
+              failedStep: phase === 'fetch' ? 'fetch' : 'parse',
+              lastSuccessfulStep: phase === 'fetch' ? 'select' : 'fetch',
+              error,
+            });
+          },
         });
         if (unstarted.length > 0) {
+          for (const task of unstarted) run.unfinishedScopes.add(task.unitKey);
           run.counts.over_budget_bodies = new Set(unstarted.map((task) => task.unitKey)).size;
         }
       } else {
@@ -1310,7 +1468,20 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
               attempted.add(task.url);
               return run.fetchBodyPage(task.url, task.entry);
             },
-            commit: (_task, outcome) => run.commitBodyPage(outcome),
+            commit: async (task, outcome) => {
+              await run.commitBodyPage(outcome);
+              run.completedScopes.add(task.entry.body.unit_key);
+            },
+            onItemError: (task, error, phase) => {
+              run.quarantine({
+                scopeKind: 'body_page',
+                authorityKey: task.entry.body.unit_key,
+                itemKey: task.url,
+                failedStep: phase === 'fetch' ? 'fetch' : 'parse',
+                lastSuccessfulStep: phase === 'fetch' ? 'select' : 'fetch',
+                error,
+              });
+            },
           });
           ctx.log.info('crawl.body_reserve', {
             state,
@@ -1342,9 +1513,23 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           hostOf: (task) => pageHostKey(task.url),
           isOverBudget: overBudget,
           fetchItem: (task) => run.fetchBodyPage(task.url, task.entry),
-          commit: (_task, outcome) => run.commitBodyPage(outcome),
+          commit: async (task, outcome) => {
+            await run.commitBodyPage(outcome);
+            run.completedScopes.add(task.body.unit_key);
+          },
+          onItemError: (task, error, phase) => {
+            run.quarantine({
+              scopeKind: 'body_page',
+              authorityKey: task.body.unit_key,
+              itemKey: task.url,
+              failedStep: phase === 'fetch' ? 'fetch' : 'parse',
+              lastSuccessfulStep: phase === 'fetch' ? 'select' : 'fetch',
+              error,
+            });
+          },
         });
         if (unstartedOrdinary.length > 0) {
+          for (const task of unstartedOrdinary) run.unfinishedScopes.add(task.body.unit_key);
           run.counts.over_budget_bodies += new Set(unstartedOrdinary.map((task) => task.body)).size;
         }
       }
@@ -1364,6 +1549,22 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       await writePageIndex(ctx.bucket, state, [...run.rows.values()]);
       await writeIncoming(ctx.bucket, state, ctx.runId, entries);
       await saveFailures(ctx, state, failures, run.bodyPages.keys(), refused);
+      if (
+        run.quarantined.length > 0 ||
+        run.unfinishedScopes.size > 0 ||
+        previousQuarantine !== null
+      ) {
+        const mergedQuarantine = mergeQuarantineFile({
+          scopeId: state,
+          previous: previousQuarantine,
+          newItems: run.quarantined,
+          completedScopes: run.completedScopes,
+          unfinishedScopes: run.unfinishedScopes,
+          readerVersion,
+          now: ctx.now,
+        });
+        await writeStateQuarantine(ctx.bucket, state, mergedQuarantine);
+      }
       const unitsFile = await opts.out.writeRows(S06_CRAWL_FILES.units, unitRows);
       const totalChecked = Math.max(run.counts.pages_fetched, run.counts.skipped_items);
       const passed = !exceedsSkippedItemLimit(run.counts.skipped_items, totalChecked);
