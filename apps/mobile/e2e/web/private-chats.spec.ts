@@ -827,13 +827,19 @@ async function declined(browser: Browser): Promise<void> {
     await expect(a.page.getByText(t('messages:bubble.failed'))).toHaveCount(0);
   });
 
-  await test.step('a message of the other one later arrives like any', async () => {
+  await test.step('the other one can write later: it asks like any first message, and the two go on', async () => {
     await writeTo(b.page, a);
     await say(b.page, AFTER);
-    await a.page.goto('/chats');
-    await expect(seen(a.page, messages.row).first()).toContainText(AFTER, {
-      timeout: OPENED_MS,
-    });
+    await a.page.goto('/chats/requests');
+    const row = seen(a.page, messages.row);
+    await expect(row).toContainText(AFTER, { timeout: OPENED_MS });
+    await row.click();
+    await expect(bubble(a.page, AFTER)).toBeVisible();
+    await seen(a.page, messages.requestAccept).click();
+    await say(a.page, AGAIN);
+    await expect(bubble(b.page, AGAIN)).toBeVisible({ timeout: LIVE_MS });
+    // What was turned away stays away.
+    await expect(bubble(b.page, HELLO)).toHaveCount(0);
   });
   for (const { context } of [a, b]) await context.close();
 }
