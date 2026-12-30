@@ -72,6 +72,7 @@ import type { TableAdapterConfig } from './filings/adapters/table/config.ts';
 import { publishRun } from './filings/publish.ts';
 import { runReplay } from './filings/replay.ts';
 import {
+  evaluateUncoveredOpenFilingIssuers,
   mergeRunRecord,
   openWindowsByState,
   planAndPersistFilings,
@@ -422,6 +423,7 @@ import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
 import {
   classifyAdapterHealth,
+  collectBucketAdapterComparisons,
   parseAdapterHealthInput,
   renderAdapterHealthMarkdown,
 } from './ops/adapter-health.ts';
@@ -2119,6 +2121,10 @@ const WAVES_USAGE = 'waves [--json]';
 const JSON_SWITCH = 'json';
 /** The switch of `daily-plan` and `adapter-health` that prints a human-readable summary. */
 const SUMMARY_SWITCH = 'summary';
+/** The switch of `adapter-health` that reads recent reports from the configured bucket. */
+const FROM_BUCKET = 'from-bucket';
+/** The switch of `daily-exception-report` that refuses missing or empty input files. */
+const REQUIRE_INPUT = 'require-input';
 
 const DAILY_PLAN_USAGE = 'daily-plan [--summary] [--top <n>] [--floor <0.5-1.0>]';
 const DAILY_PLAN_FLAGS = new Set([SUMMARY_SWITCH, 'top', 'floor']);
@@ -2187,8 +2193,8 @@ function dailyPlanCommand(deps: CliDeps): Command {
   };
 }
 
-const ADAPTER_HEALTH_USAGE = 'adapter-health [--input <path>] [--summary]';
-const ADAPTER_HEALTH_FLAGS = new Set([SUMMARY_SWITCH, 'input']);
+const ADAPTER_HEALTH_USAGE = 'adapter-health [--input <path>] [--from-bucket] [--summary]';
+const ADAPTER_HEALTH_FLAGS = new Set([SUMMARY_SWITCH, FROM_BUCKET, 'input']);
 
 /** `adapter-health`: read-only drift, silent zero-row, and failure-streak diagnostics. */
 function adapterHealthCommand(deps: CliDeps): Command {
@@ -2196,24 +2202,27 @@ function adapterHealthCommand(deps: CliDeps): Command {
     name: 'adapter-health',
     usage: ADAPTER_HEALTH_USAGE,
     description:
-      'Classify adapter drift, silent zero-row runs, and failure streaks from local metrics or JSON.',
+      'Classify adapter drift, silent zero-row runs, and failure streaks from local metrics, JSON, or bucket reports.',
     needsFetcher: () => false,
-    run() {
-      return Promise.reject(new Error('adapter-health runs without the environment'));
-    },
-    runWithoutEnv(args) {
+    beforeEnv(args) {
       const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      const fromBucketFlag = args.flags.get(FROM_BUCKET);
+      const explicitInput = args.flags.get('input');
       if (
         args.states !== null ||
         args.dryRun ||
         [...args.flags.keys()].some((flag) => !ADAPTER_HEALTH_FLAGS.has(flag)) ||
-        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON) ||
+        (fromBucketFlag !== undefined && fromBucketFlag !== SWITCH_ON) ||
+        (fromBucketFlag !== undefined && explicitInput !== undefined)
       ) {
         console.error(`usage: pnpm run pipeline ${ADAPTER_HEALTH_USAGE}`);
         return Promise.resolve(2);
       }
+      if (fromBucketFlag !== undefined) {
+        return Promise.resolve(null);
+      }
 
-      const explicitInput = args.flags.get('input');
       const defaultPath =
         deps.adapterHealthDefaultPath?.() ??
         join(repoRoot(), 'pipeline-state', 'adapter-health.json');
@@ -2246,12 +2255,28 @@ function adapterHealthCommand(deps: CliDeps): Command {
       }
       return Promise.resolve(0);
     },
+    async run(ctx, args) {
+      const comparisons = await collectBucketAdapterComparisons(ctx.bucket, ctx.today);
+      const report = classifyAdapterHealth(comparisons);
+      if (args.flags.has(SUMMARY_SWITCH)) {
+        console.log(renderAdapterHealthMarkdown(report).trimEnd());
+      } else {
+        console.log(JSON.stringify(report, null, 2));
+      }
+      return 0;
+    },
   };
 }
 
 const DAILY_EXCEPTION_REPORT_USAGE =
-  'daily-exception-report [--input <path>] [--history <path>] [--history-out <path>] [--summary]';
-const DAILY_EXCEPTION_REPORT_FLAGS = new Set([SUMMARY_SWITCH, 'input', 'history', 'history-out']);
+  'daily-exception-report [--input <path>] [--history <path>] [--history-out <path>] [--require-input] [--summary]';
+const DAILY_EXCEPTION_REPORT_FLAGS = new Set([
+  SUMMARY_SWITCH,
+  REQUIRE_INPUT,
+  'input',
+  'history',
+  'history-out',
+]);
 
 /**
  * `daily-exception-report`: evaluates nightly directory funnel history (including zero-count
@@ -2270,11 +2295,13 @@ function dailyExceptionReportCommand(deps: CliDeps): Command {
     },
     runWithoutEnv(args) {
       const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      const requireInputFlag = args.flags.get(REQUIRE_INPUT);
       if (
         args.states !== null ||
         args.dryRun ||
         [...args.flags.keys()].some((flag) => !DAILY_EXCEPTION_REPORT_FLAGS.has(flag)) ||
-        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON) ||
+        (requireInputFlag !== undefined && requireInputFlag !== SWITCH_ON)
       ) {
         console.error(`usage: pnpm run pipeline ${DAILY_EXCEPTION_REPORT_USAGE}`);
         return Promise.resolve(2);
@@ -2285,6 +2312,10 @@ function dailyExceptionReportCommand(deps: CliDeps): Command {
         deps.dailyExceptionReportDefaultPath?.() ??
         join(repoRoot(), 'pipeline-state', 'daily-exception-input.json');
       const targetPath = explicitInput ?? (existsSync(defaultPath) ? defaultPath : null);
+      if (requireInputFlag !== undefined && targetPath === null) {
+        console.error(`daily-exception-report: required input file missing: ${defaultPath}`);
+        return Promise.resolve(2);
+      }
 
       const today = new Date().toISOString().slice(0, 10);
       let inputPayload: ReturnType<typeof parseDailyExceptionReportInput> =
@@ -2300,7 +2331,12 @@ function dailyExceptionReportCommand(deps: CliDeps): Command {
           return Promise.resolve(2);
         }
         try {
-          const parsedJson: unknown = JSON.parse(readFileSync(targetPath, 'utf8'));
+          const rawText = readFileSync(targetPath, 'utf8');
+          if (requireInputFlag !== undefined && rawText.trim() === '') {
+            console.error(`daily-exception-report: required input file is empty: ${targetPath}`);
+            return Promise.resolve(2);
+          }
+          const parsedJson: unknown = JSON.parse(rawText);
           inputPayload = parseDailyExceptionReportInput(parsedJson);
         } catch (error) {
           const errorCode = error instanceof Error ? error.name : 'Error';
@@ -2680,6 +2716,7 @@ function filingsCommand(deps: CliDeps): Command {
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
         const windows = await openWindowsByState(ctx, ctx.now);
+        const snapshots = await loadSnapshotSources();
         const localOnly = localOnlySources(
           registry.adapters,
           await loadSources(),
@@ -2691,7 +2728,7 @@ function filingsCommand(deps: CliDeps): Command {
           today: ctx.today,
           adapters: registry.adapters,
           jurisdictions: registry.jurisdictions,
-          snapshots: await loadSnapshotSources(),
+          snapshots,
           open: windows.open,
           openStates: windows.openStates,
           parallelTracks: windows.parallelTracks,
@@ -2699,6 +2736,28 @@ function filingsCommand(deps: CliDeps): Command {
           states: filingsStates(args),
           due: args.flags.has(DUE),
         });
+        const uncovered = await evaluateUncoveredOpenFilingIssuers({
+          windows: windows.openWindowList,
+          now: ctx.now,
+          adapters: registry.adapters,
+          jurisdictions: registry.jurisdictions,
+          snapshots,
+        });
+        if (uncovered.tasks.length > 0) {
+          ctx.log.warn('filings.uncovered_open_issuers', {
+            total: uncovered.tasks.length,
+            states: uncovered.summary.map((row) => ({
+              state: row.state,
+              windows: row.count,
+              issuers: row.issuers.length,
+              earliestClose: row.earliestClose,
+              latestClose: row.latestClose,
+            })),
+          });
+          for (const line of uncovered.lines) {
+            console.log(line);
+          }
+        }
         writeFileSync(planOut, `${JSON.stringify({ states: plan.states })}\n`);
         console.log(`states=${JSON.stringify(plan.states)}`);
         return 0;
@@ -8781,7 +8840,12 @@ export async function main(
   const noticesSwitch = chartersOnly === null ? null : takeSwitch(chartersOnly.argv, NOTICES);
   const summarySwitch =
     noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
-  const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
+  const fromBucketSwitch =
+    summarySwitch === null ? null : takeSwitch(summarySwitch.argv, FROM_BUCKET);
+  const requireInputSwitch =
+    fromBucketSwitch === null ? null : takeSwitch(fromBucketSwitch.argv, REQUIRE_INPUT);
+  const artifactAll =
+    requireInputSwitch === null ? null : takeSwitch(requireInputSwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
   const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
   const reconcileSwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, RECONCILE);
@@ -8823,6 +8887,8 @@ export async function main(
     chartersOnly === null ||
     noticesSwitch === null ||
     summarySwitch === null ||
+    fromBucketSwitch === null ||
+    requireInputSwitch === null ||
     artifactAll === null ||
     packAll === null ||
     forceSwitch === null ||
@@ -8894,6 +8960,8 @@ export async function main(
       [chartersOnly.on, CHARTERS_ONLY],
       [noticesSwitch.on, NOTICES],
       [summarySwitch.on, SUMMARY_SWITCH],
+      [fromBucketSwitch.on, FROM_BUCKET],
+      [requireInputSwitch.on, REQUIRE_INPUT],
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
       [forceSwitch.on, FORCE],

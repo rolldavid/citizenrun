@@ -177,17 +177,10 @@ describe('the ASP.NET export recipes', () => {
     });
   });
 
-  it('TRACER results run only in collect-local, and read not_enabled until the export is known', async () => {
-    const ci = collectContext({ now: AT });
-    expect(await aspnetListRecipe(TRACER_RESULTS, http).run(ci.ctx)).toEqual({
-      result: 'disallowed',
-      reason: 'local_only',
-    });
-    const local = collectContext({ now: AT, local: true });
-    expect(await aspnetListRecipe(TRACER_RESULTS, http).run(local.ctx)).toEqual({
-      result: 'not_enabled',
-      reason: 'export_not_known',
-    });
-    expect([...ci.fetcher.requests, ...local.fetcher.requests]).toEqual([]);
+  it('TRACER results expose CandidateSearch.aspx over HTTP without local_only restriction', () => {
+    expect(TRACER_RESULTS.pageUrl).toBe(
+      'https://tracer.sos.colorado.gov/PublicSite/SearchPages/CandidateSearch.aspx',
+    );
+    expect(TRACER_RESULTS.localOnly).toBe(false);
   });
 });

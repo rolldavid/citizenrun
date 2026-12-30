@@ -1,15 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { writeXlsx } from '../../../lib/xlsx.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { ParseContext, RawPart } from '../../types.ts';
+import type { AdapterContext, ParseContext, RawPart } from '../../types.ts';
 import {
   NE_SHEETS,
+  NE_SOS_PAGE_URL,
   NE_SOS_PERSONAL_COLUMNS,
   combineNeParts,
+  extractNeWorkbookLink,
   neSos,
   parseNeLists,
 } from './adapter.ts';
@@ -197,10 +202,80 @@ describe('the Nebraska statewide candidate filing list', () => {
     expect(rowsOf('Macey Budke')).toHaveLength(0);
   });
 
-  it('never requests the host', async () => {
-    await expect(neSos.fetch({} as never)).rejects.toMatchObject({
-      name: FilingFetchError.name,
-      reason: 'disallowed',
+  it('fetches the Nebraska candidates page, follows the statewide workbook link, and stores one snapshot', async () => {
+    const xlsxUrl =
+      'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx';
+    const html = `<html><body>
+      <h2>November 3, 2026 General Election</h2>
+      <a href="${xlsxUrl}">2026 Statewide Candidate Filing List</a>
+    </body></html>`;
+    expect(extractNeWorkbookLink(html, NE_SOS_PAGE_URL)).toEqual({
+      url: xlsxUrl,
+      label: 'November 3, 2026 General Election',
     });
+    const wb = await writeXlsx([
+      {
+        name: NE_SHEETS.candidates,
+        rows: [
+          ['Office', 'District Name (if applicable)', 'Party (if applicable)', 'Candidate Name'],
+          ['Governor', 'N/A', 'Republican', 'Avery Stone'],
+        ],
+      },
+    ]);
+    const requested: string[] = [];
+    const fetcher = {
+      userAgent: 'test-agent',
+      async stream(
+        req: FetchRequest,
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> {
+        requested.push(req.url);
+        const bytes = req.url === NE_SOS_PAGE_URL ? Buffer.from(html, 'utf8') : Buffer.from(wb);
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'application/octet-stream',
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: req.url,
+          bytes: bytes.byteLength,
+          aborted: false,
+        };
+      },
+    } as unknown as Fetcher;
+    const bucket = createMemoryBucket();
+    const ctx: AdapterContext = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-30T09:29:00.000Z'),
+        today: '2026-12-30',
+        runId: 'test-ne-sos',
+        dryRun: false,
+        log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      } as unknown as AdapterContext['run'],
+      parse: EMPTY,
+      previous: null,
+    };
+    const snap = await neSos.fetch(ctx);
+    if (snap === null) {
+      throw new Error('expected snapshot');
+    }
+    expect(requested).toEqual([NE_SOS_PAGE_URL, xlsxUrl]);
+    const saved = await bucket.getBytes(snap.bodyKey);
+    if (saved === null) {
+      throw new Error('expected saved snapshot body');
+    }
+    const parsed = parseNeLists(saved);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.name).toBe('Avery Stone');
+    expect(parsed.rows[0]?.row.election_date).toBe('2026-11-03');
+    expect(FilingFetchError.name).toBe('FilingFetchError');
   });
 });

@@ -4912,7 +4912,7 @@ describe('daily-plan and adapter-health commands', () => {
     ]);
   });
 
-  it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {
+  it('filings special-watch runs the daily special-order watch caller over all 17 entries and rejects unknown flags', async () => {
     const preset = newMemoryBucket();
     bucketCalls.memory = true;
     bucketCalls.preset = preset;
@@ -4925,6 +4925,27 @@ describe('daily-plan and adapter-health commands', () => {
     expect(await main(['filings', 'special-watch', '--unknown', '1'], deps)).toBe(2);
     printed.length = 0;
     expect(await main(['filings', 'special-watch', '--dry-run'], deps)).toBe(0);
-    expect(printed.some((line) => line.includes('filings special-watch: 16 watches'))).toBe(true);
+    expect(printed.some((line) => line.includes('filings special-watch: 17 watches'))).toBe(true);
+  });
+
+  it('adapter-health --from-bucket reads bucket reports and daily-exception-report --require-input fails on missing or empty input', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+
+    printed.length = 0;
+    expect(await main(['adapter-health', '--from-bucket', '--summary'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain('### Adapter drift & failure classification');
+
+    const { deps: localDeps } = noEnvDeps({
+      dailyExceptionReportDefaultPath: () => join(dir, 'absent-daily-exception-input.json'),
+    });
+    expect(await main(['daily-exception-report', '--require-input'], localDeps)).toBe(2);
+    const emptyFile = join(dir, 'empty-daily-exception-input.json');
+    await writeFile(emptyFile, '   \n', 'utf8');
+    expect(
+      await main(['daily-exception-report', '--input', emptyFile, '--require-input'], localDeps),
+    ).toBe(2);
   });
 });

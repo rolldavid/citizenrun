@@ -59,6 +59,9 @@ export const office = {
     district: 'The district sets its own election day',
     local: 'Election day is set locally',
     window: 'Yearly election, usually {{when}}',
+    statutoryDays: 'One of these legal election days: {{days}}',
+    statutoryDaysWithFiling: 'One of these legal election days: {{days}} (filing: {{windows}})',
+    statutoryDayDefault: 'Legal election day: {{day}}, unless changed locally',
     when: {
       month: 'in {{month}}',
       twoMonths: 'in {{from}} or {{to}}',
@@ -118,9 +121,6 @@ export const office = {
   },
   electorate: {
     members: 'Only members vote in this election.',
-    landowners: 'Only landowners in this district vote in this election.',
-    water_users: 'Only water users or water-rights holders in this district vote in this election.',
-    farmers: 'Only farmers or land occupiers in this district vote in this election.',
   },
   benefit: {
     health: 'Health insurance',

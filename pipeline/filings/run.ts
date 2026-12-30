@@ -108,15 +108,20 @@ import type {
 import {
   DAILY_HOUR_UTC,
   dueThisRun,
+  findUncoveredOpenFilingIssuers,
+  formatUncoveredOpenFilingSummary,
   openParallelTracksByState,
   resolveAuthorityZone,
+  summarizeUncoveredOpenFilingIssuers,
 } from './windows.ts';
 import type {
+  FilingDiscoveryTask,
   FilingWindow,
   OpenWindows,
   OpenWindowsDeps,
   ParallelTrackOverlap,
   ParallelTrackWindow,
+  UncoveredIssuerStateSummary,
   ZoneResolver,
 } from './windows.ts';
 import {
@@ -2098,4 +2103,65 @@ export async function planAndPersistFilings(
   });
   await writeRunPlan(bucket, plan);
   return { plan, dailyPlan };
+}
+
+/**
+ * Evaluates every open filing window against the registered adapters and active non-blocked
+ * snapshot sources to surface issuers whose open window has no covering reader.
+ */
+export async function evaluateUncoveredOpenFilingIssuers(input: {
+  readonly windows: readonly FilingWindow[];
+  readonly now: Date;
+  readonly adapters: readonly FilingAdapter[];
+  readonly jurisdictions: ReadonlyMap<string, string>;
+  readonly snapshots: readonly SnapshotSource[];
+  readonly zoneOf?: ZoneResolver;
+}): Promise<{
+  readonly tasks: FilingDiscoveryTask[];
+  readonly summary: UncoveredIssuerStateSummary[];
+  readonly lines: string[];
+}> {
+  let zoneOf = input.zoneOf;
+  if (zoneOf === undefined) {
+    const register = await loadTimezoneRegister();
+    zoneOf = (state, jurisdictionKey = null) =>
+      resolveAuthorityZone(register, state, jurisdictionKey);
+  }
+  const coveredStates = new Set<string>();
+  const coveredJurisdictions = new Set<string>();
+  for (const adapter of input.adapters) {
+    if (adapter.state === NATIONAL_STATE) {
+      continue;
+    }
+    const jurisdictionKey = input.jurisdictions.get(adapter.id) ?? null;
+    if (jurisdictionKey !== null) {
+      coveredJurisdictions.add(jurisdictionKey);
+    } else if (!adapter.id.endsWith('-notices')) {
+      coveredStates.add(adapter.state);
+    }
+  }
+  for (const snapshot of input.snapshots) {
+    if (snapshot.blocked === true || snapshot.state === NATIONAL_STATE) {
+      continue;
+    }
+    const jurisdictionKey = input.jurisdictions.get(snapshot.source) ?? null;
+    if (jurisdictionKey !== null) {
+      coveredJurisdictions.add(jurisdictionKey);
+    } else {
+      coveredStates.add(snapshot.state);
+    }
+  }
+  const tasks = findUncoveredOpenFilingIssuers({
+    windows: input.windows,
+    now: input.now,
+    zoneOf,
+    coveredStates,
+    coveredJurisdictions,
+  });
+  const summary = summarizeUncoveredOpenFilingIssuers(tasks);
+  return {
+    tasks,
+    summary,
+    lines: formatUncoveredOpenFilingSummary(summary),
+  };
 }

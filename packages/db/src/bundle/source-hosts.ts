@@ -462,6 +462,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'clearfieldcountydemocrats.org',
   'clearwatercountymn.gov',
   'clerk.house.gov',
+  'clerk.kanecountyil.gov',
   'clerkandrecorder.org',
   'clerkrecorder.venturacounty.gov',
   'clevelandcitycouncil.gov',

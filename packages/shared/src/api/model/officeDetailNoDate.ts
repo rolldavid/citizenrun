@@ -3,6 +3,14 @@
  */
 import type { OfficeDetailNoDateReason } from './officeDetailNoDateReason.ts';
 
+export type OfficeDetailNoDateFilingWindow = {
+  electionDate: string;
+  /** @nullable */
+  opensOn: string | null;
+  /** @nullable */
+  closesOn: string | null;
+};
+
 /**
  * @nullable
  */
@@ -12,4 +20,6 @@ export type OfficeDetailNoDate = {
   from: string | null;
   /** @nullable */
   to: string | null;
+  dates?: string[];
+  filingWindows?: OfficeDetailNoDateFilingWindow[];
 } | null;

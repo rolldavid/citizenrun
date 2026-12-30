@@ -1,21 +1,23 @@
-// Indiana Secretary of State Election Division candidate lists parser: reads owner-saved Excel
-// workbooks in both official formats published by the Election Division — the flat primary
-// workbook (`OFFICE`, `CANDIDATE NAME`, `POLITICAL PARTY`, `DISTRICT`, `DATE FILED`) and the
-// sectioned general election workbook (`OFFICE CATEGORY:` sections with `BALLOT NAME`, `PARTY`,
-// `OFFICE TITLE`, `FILED DATE`).
-//
-// Site terms restrict automated collection, so this adapter never requests the host and reads only
-// owner-saved copies. Only the allow-listed columns are read in memory.
+// Indiana Secretary of State Election Division candidate lists parser: reads Excel workbooks
+// published by the Election Division in both official formats — the flat primary workbook
+// (`OFFICE`, `CANDIDATE NAME`, `POLITICAL PARTY`, `DISTRICT`, `DATE FILED`) and the sectioned
+// general election workbook (`OFFICE CATEGORY:` sections with `BALLOT NAME`, `PARTY`,
+// `OFFICE TITLE`, `FILED DATE`). Only the allow-listed columns are read in memory.
+import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { looksPersonal } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import { XlsxFormatError } from '../../../lib/xlsx.ts';
 import { readFirstSheetSync } from '../../../lib/xlsx-sync.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { filingParty } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
   MultiPartSource,
   ParseResult,
@@ -27,7 +29,10 @@ import { electionOfLabel } from '../election-label.ts';
 
 export const IN_SOS_SOURCE_ID = 'in-sos';
 export const IN_STATE = 'IN';
+export const IN_SOS_ELECTIONS_URL = 'https://www.in.gov/sos/elections/';
 export const IN_SOS_PAGE_URL = 'https://www.in.gov/sos/elections/candidate-information/';
+const IN_XLSX_MAX_BYTES = 20_000_000;
+const IN_ALLOWED_HOSTS: ReadonlySet<string> = new Set(['www.in.gov', 'in.gov']);
 
 /** The primary workbook's allow-listed header columns. */
 export const IN_PRIMARY_COLUMNS: readonly string[] = [
@@ -459,11 +464,130 @@ export function parseInLists(raw: Uint8Array): ParseResult {
   };
 }
 
-/** Never makes live requests; site terms restrict automated collection. */
-export function fetchInLists(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the list is read only from owner-saved copies'),
-  );
+/** Extracts every unique `.xlsx` candidate-list link on `www.in.gov` whose text mentions "Candidate List". */
+export function extractInCandidateListLinks(
+  html: string,
+  pageUrl: string,
+): { readonly url: string; readonly label: string | null }[] {
+  const $ = load(html);
+  const byUrl = new Map<string, string | null>();
+  for (const el of $('a[href]').toArray()) {
+    const text = clean($(el).text());
+    if (!/candidate\s+list/iu.test(text)) {
+      continue;
+    }
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '') continue;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, pageUrl);
+    } catch {
+      continue;
+    }
+    if (!IN_ALLOWED_HOSTS.has(resolved.hostname.toLowerCase())) {
+      continue;
+    }
+    if (!/\.xlsx$/iu.test(resolved.pathname)) {
+      continue;
+    }
+    if (!byUrl.has(resolved.href)) {
+      byUrl.set(resolved.href, text === '' ? null : text);
+    }
+  }
+  return [...byUrl.entries()]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([url, label]) => ({ url, label }));
+}
+
+function mapInRefusal(
+  answer: Exclude<Awaited<ReturnType<typeof readInMemory>>, { readonly kind: 'read' }>,
+): FilingFetchError {
+  if (answer.kind === 'challenge') {
+    return new FilingFetchError('challenge');
+  }
+  if (answer.kind === 'disallowed') {
+    return new FilingFetchError('disallowed');
+  }
+  if (answer.kind === 'error' && answer.status === 403) {
+    return new FilingFetchError('disallowed');
+  }
+  return new FilingFetchError('fetch_failed');
+}
+
+/**
+ * Reads both Indiana Election Division landing pages, follows every unique "Candidate List"
+ * workbook link on `www.in.gov`, combines the workbooks, and writes one CSV snapshot to the bucket.
+ */
+export async function fetchInLists(ctx: AdapterContext): Promise<RawSnapshot> {
+  const pages = [IN_SOS_ELECTIONS_URL, IN_SOS_PAGE_URL];
+  const linksByUrl = new Map<string, string | null>();
+  for (const pageUrl of pages) {
+    const answer = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: pageUrl,
+        class: 'adapter',
+        method: 'GET',
+        state: IN_STATE,
+        purpose: `snapshot:${IN_SOS_SOURCE_ID}`,
+      },
+      PAGE_MAX_BYTES,
+    );
+    if (answer.kind !== 'read') {
+      throw mapInRefusal(answer);
+    }
+    const html = Buffer.from(answer.bytes).toString('utf8');
+    for (const link of extractInCandidateListLinks(html, pageUrl)) {
+      if (!linksByUrl.has(link.url)) {
+        linksByUrl.set(link.url, link.label);
+      }
+    }
+  }
+  const links = [...linksByUrl.entries()]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([url, label]) => ({ url, label }));
+  if (links.length === 0) {
+    throw new FilingFetchError('fetch_failed', 'no Indiana candidate list workbook links found');
+  }
+  const parts: RawPart[] = [];
+  for (const link of links) {
+    const file = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: link.url,
+        class: 'adapter',
+        method: 'GET',
+        state: IN_STATE,
+        purpose: `snapshot:${IN_SOS_SOURCE_ID}`,
+      },
+      IN_XLSX_MAX_BYTES,
+    );
+    if (file.kind !== 'read') {
+      throw mapInRefusal(file);
+    }
+    parts.push({
+      url: link.url,
+      label: link.label,
+      fetchedAt: ctx.run.now.toISOString(),
+      body: file.bytes,
+    });
+  }
+  let body: Uint8Array;
+  try {
+    body = combineInParts(parts);
+  } catch {
+    throw new FilingFetchError('fetch_failed', 'workbook does not match expected Indiana headers');
+  }
+  return putRawSnapshot(ctx.run.bucket, {
+    state: IN_STATE,
+    source: IN_SOS_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'csv',
+    body,
+    url: IN_SOS_ELECTIONS_URL,
+    status: 200,
+    parts: [...pages, ...links.map((l) => l.url)],
+  });
 }
 
 /** The Indiana Election Division candidate lists adapter. */
