@@ -97,6 +97,7 @@ export type ResultsSourceId =
   | 'ne-sos-results'
   | 'co-sos-results'
   | 'county-archive-official'
+  | 'county-local-vote-papers'
   | 'fl-dos-results'
   | 'wi-wec-results'
   | 'oh-county-canvass'

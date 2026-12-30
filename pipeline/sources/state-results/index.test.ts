@@ -559,6 +559,7 @@ describe('the registered sources', () => {
       'il-county-results',
       'il-platinum-results',
       'il-kane-results',
+      'county-local-vote-papers',
       'clarity-enr',
       'enhanced-voting',
     ]);
@@ -609,6 +610,7 @@ describe('the registered sources', () => {
       'ny-seneca-results',
       'ny-dutchess-results',
       'ny-westchester-canvass',
+      'county-local-vote-papers',
       'enhanced-voting',
       'county-archive-official',
     ]);
@@ -640,6 +642,7 @@ describe('the registered sources', () => {
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
+          s.id === 'county-local-vote-papers' ||
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||

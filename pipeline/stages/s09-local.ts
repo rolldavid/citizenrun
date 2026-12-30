@@ -13336,6 +13336,20 @@ async function runRosters(
         pushHeldCandidate(entry.unit_key, entry.url);
       }
     }
+    let singleBoardWatchSites = 0;
+    for (const entry of held.singleBoardWatches.entries) {
+      if (
+        entry.state === state &&
+        entry.free_recurring &&
+        entry.check_verdict !== 'refused' &&
+        entry.check_verdict !== 'gone_404' &&
+        entry.page_kind !== 'login_walled_news'
+      ) {
+        const beforeCount = heldCandidateSites;
+        pushHeldCandidate(entry.unit_key, entry.url);
+        if (heldCandidateSites > beforeCount) singleBoardWatchSites += 1;
+      }
+    }
     for (const entry of held.councilMinutes.entries) {
       if (entry.state === state) {
         pushHeldCandidate(entry.unit_key, entry.url);
@@ -13350,12 +13364,14 @@ async function runRosters(
     const stateRssFeeds = vacancyRssFeedsForState(state, held);
     if (
       heldCandidateSites > 0 ||
+      singleBoardWatchSites > 0 ||
       stateCountyPapers.countyPapers.length > 0 ||
       stateCountyPapers.multiBoardDirectories.length > 0 ||
       stateRssFeeds.length > 0
     ) {
       add('held_', {
         candidate_sites: heldCandidateSites,
+        single_board_watches: singleBoardWatchSites,
         county_papers: stateCountyPapers.countyPapers.length,
         multi_board_directories: stateCountyPapers.multiBoardDirectories.length,
         vacancy_rss_feeds: stateRssFeeds.length,

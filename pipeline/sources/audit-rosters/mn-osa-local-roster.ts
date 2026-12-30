@@ -95,6 +95,7 @@ export function classifyMnUnitKind(unitName: string, rawType?: string | null): D
   if (/\b(?:school\s+district|isd\s*#?\d+)\b/u.test(combined)) return 'school_district';
   if (/\bcity\b/u.test(combined)) return 'city';
   if (/\bcounty\b/u.test((rawType ?? '').toLowerCase())) return 'county';
+  if (/\bmunicipal(?:ity)?\b/u.test(combined)) return 'municipality';
   return 'special_district';
 }
 
@@ -135,10 +136,24 @@ export function classifyMnOsaTitle(
   if (/\b(?:town(?:ship)?\s+)?treasurer\b/iu.test(title) && unitKind === 'township') {
     return { officeTitle: 'Town Treasurer', bodyName: null, role: null };
   }
-  if (/\bmayor\b/iu.test(title) && unitKind === 'city') {
+  if (
+    /\b(?:mayor\s+pro\s*tem(?:pore)?|vice\s+mayor)\b/iu.test(title) &&
+    (unitKind === 'city' || unitKind === 'municipality')
+  ) {
+    return {
+      officeTitle: 'Council Member',
+      bodyName: 'City Council',
+      role: /\bvice\b/iu.test(title) ? 'Vice Mayor' : 'Mayor Pro Tem',
+    };
+  }
+  if (/\bmayor\b/iu.test(title) && (unitKind === 'city' || unitKind === 'municipality')) {
     return { officeTitle: 'Mayor', bodyName: 'City Council', role: 'Mayor' };
   }
-  if (/\b(?:city\s+)?council\s*(?:member|man|woman|person)?\b/iu.test(title)) {
+  if (
+    /\b(?:(?:city\s+)?council\s*(?:member|man|woman|person)?|councilmember|council(?:l)?or|alder(?:man|woman|person))\b/iu.test(
+      title,
+    )
+  ) {
     return { officeTitle: 'Council Member', bodyName: 'City Council', role: null };
   }
   if (/\bcounty\s+commissioner\b/iu.test(title)) {

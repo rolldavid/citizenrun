@@ -10,9 +10,11 @@ import {
   MO_AUDITOR_REPORT_FILES_URL,
   MO_AUDITOR_SEARCH_URL,
   MO_ELECTED_E911_COUNTIES,
+  MO_MUNICIPAL_POLY_TYPE_CODE,
   classifyMoDistrictType,
   classifyMoE911Governance,
   findMissingMoAuditorDistricts,
+  isMoMunicipalElectedTitle,
   moAuditorReportUrl,
   moE911LastElectionDate,
   parseMoAuditorReportFilesJson,
@@ -20,6 +22,11 @@ import {
   parseMoAuditorSearchJson,
   readMoAuditorAfrs,
 } from './mo-auditor-afr.ts';
+import { classifyIlAfrTitle, classifyIlUnitKind } from './il-comptroller-afr.ts';
+import { classifyOhHinkleTitle, classifyOhUnitKind } from './oh-auditor-hinkle.ts';
+import { classifyMiF65Title } from './mi-treasury-f65.ts';
+import { classifyMnOsaTitle, classifyMnUnitKind } from './mn-osa-local-roster.ts';
+import { classifyNyOscTitle, classifyNyUnitKind } from './ny-osc-local-officials.ts';
 import { extractOfficersFromPdfPages } from './officer-page-extract.ts';
 
 const TYPE19_FIXTURE = join(import.meta.dirname, '__fixtures__', 'mo-auditor-type19-sample.json');
@@ -508,5 +515,179 @@ describe('Missouri State Auditor LocalGov AFR adapter', () => {
       ['Pine Creek SRD Sample County', 3],
       ['Oak Ridge Ambulance District', 6],
     ]);
+  });
+
+  it('supports MO Type 09 municipal AFRs, prefers FINST over MADDM, extracts Mayor/Council/Aldermen, and strictly excludes municipal staff and PII', async () => {
+    expect(
+      classifyMoDistrictType('City of Park Hills', 'Municipalities', MO_MUNICIPAL_POLY_TYPE_CODE),
+    ).toEqual({
+      unitKind: 'municipality',
+      districtSubtype: null,
+    });
+    expect(classifyMoDistrictType('City of Water Valley', 'Municipalities', '09')).toEqual({
+      unitKind: 'municipality',
+      districtSubtype: null,
+    });
+
+    // Prefers primary FINST financial statement over 1-page MADDM addendum.
+    const filesPayload = JSON.stringify({
+      files: [
+        {
+          FileName: '03-31-2026_MADDM_City-of-Sampleton-(add).pdf',
+          FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/95001',
+          public_flag: true,
+        },
+        {
+          FileName: '03-31-2026_FINST_City-of-Sampleton-(fs).pdf',
+          FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/95002',
+          public_flag: true,
+        },
+      ],
+    });
+    expect(parseMoAuditorReportFilesJson(filesPayload)?.reportUrl).toBe(
+      'https://auditor.mo.gov/LocalGov/ViewReportFile/95002',
+    );
+
+    // MO municipal elected-title guard keeps Mayor/Alderperson/Council/Trustee and rejects staff.
+    expect(isMoMunicipalElectedTitle('Mayor')).toBe(true);
+    expect(isMoMunicipalElectedTitle('Mayor Pro Tem')).toBe(true);
+    expect(isMoMunicipalElectedTitle('Alderperson')).toBe(true);
+    expect(isMoMunicipalElectedTitle('Council Member')).toBe(true);
+    expect(isMoMunicipalElectedTitle('Village Trustee')).toBe(true);
+    expect(isMoMunicipalElectedTitle('City Clerk')).toBe(false);
+    expect(isMoMunicipalElectedTitle('Finance Director')).toBe(false);
+    expect(isMoMunicipalElectedTitle('City Administrator')).toBe(false);
+    expect(isMoMunicipalElectedTitle('City Treasurer')).toBe(false);
+    expect(isMoMunicipalElectedTitle('City Attorney')).toBe(false);
+
+    const indexJson = JSON.stringify({
+      data: [
+        {
+          Polysub: {
+            polysub_key: '09-068-0001',
+            polysub_name: 'City of Sampleton',
+            official: 'Staff Preparer',
+            address: '100 Main St',
+            phone: '573-555-0100',
+          },
+          PolysubType: { poly_type_cd: '09', poly_name_ds: 'Municipalities' },
+          Report: {
+            report_id: 77001,
+            filed_date: '2026-07-15T00:00:00',
+            report_date: '2026-03-31T00:00:00',
+          },
+        },
+      ],
+      numTotalRecords: 1,
+    });
+
+    const { ctx } = scriptedRun((url) => {
+      if (url === MO_AUDITOR_JSON_SEARCH_URL) {
+        return { kind: 'body', contentType: 'application/json', body: indexJson };
+      }
+      if (url === `${MO_AUDITOR_REPORT_FILES_URL}?reportId=77001`) {
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: JSON.stringify({
+            files: [
+              {
+                FileName: '03-31-2026_FINST_City-of-Sampleton-ACFR.pdf',
+                FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/96001',
+                public_flag: true,
+              },
+            ],
+          }),
+        };
+      }
+      if (url === 'https://auditor.mo.gov/LocalGov/ViewReportFile/96001') {
+        return { kind: 'body', contentType: 'application/pdf', body: 'CITYPDF' };
+      }
+      return undefined;
+    }, new Date('2026-12-30T12:00:00Z'));
+
+    const res = await readMoAuditorAfrs(ctx, {
+      districtSubtypes: ['e911'],
+      includeMunicipalities: true,
+      enforceElectedE911Guard: true,
+      extractPdf: (_bytes, opts) =>
+        Promise.resolve(
+          extractOfficersFromPdfPages(
+            [
+              [
+                'CITY OF SAMPLETON, MISSOURI',
+                'Principal Officers',
+                'MAYOR',
+                'Arthur Bennett',
+                'BOARD OF ALDERMEN',
+                'Claire Novak   Owen Caldwell',
+                'Tessa Graham   Lucas Pierce',
+                'City Clerk: Dana Keller (clerk@sampleton.example.gov, 573-555-0199)',
+                'Finance Director: Paul Grant',
+                'ATTORNEY',
+                'Alan Price',
+                'ADMINISTRATION',
+                'Brenda Sutton   City Clerk',
+                'Samuel Ortiz   Chief Financial Officer',
+                'INDEPENDENT AUDITORS',
+                'Sample CPA Firm LLC',
+              ].join('\n'),
+            ],
+            opts,
+          ),
+        ),
+    });
+
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.documents).toBe(1);
+    expect(
+      res.rows.every((r) => r.unit.kind === 'municipality' && r.unit.name === 'City of Sampleton'),
+    ).toBe(true);
+    expect(res.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Mayor', 'Arthur Bennett'],
+      ['Alderperson', 'Claire Novak'],
+      ['Alderperson', 'Owen Caldwell'],
+      ['Alderperson', 'Tessa Graham'],
+      ['Alderperson', 'Lucas Pierce'],
+    ]);
+    const serialized = JSON.stringify(res.rows);
+    expect(serialized).not.toContain('Dana Keller');
+    expect(serialized).not.toContain('Paul Grant');
+    expect(serialized).not.toContain('Alan Price');
+    expect(serialized).not.toContain('Brenda Sutton');
+    expect(serialized).not.toContain('Samuel Ortiz');
+    expect(serialized).not.toContain('clerk@sampleton');
+    expect(serialized).not.toContain('573-555');
+  });
+
+  it('preserves municipal elected officials across sibling IL, OH, MI, MN, and NY AFR classifiers', () => {
+    expect(classifyIlUnitKind('Oakridge', 'Municipality')).toBe('municipality');
+    expect(classifyIlAfrTitle('Mayor Pro Tem', 'city')?.role).toBe('Mayor Pro Tem');
+    expect(classifyIlAfrTitle('Town President', 'town')?.officeTitle).toBe('Town President');
+    expect(classifyIlAfrTitle('Councilor', 'municipality')?.officeTitle).toBe('Alderperson');
+
+    expect(classifyOhUnitKind('Mapleview', 'Municipality')).toBe('municipality');
+    expect(classifyOhHinkleTitle('Mayor', 'municipality')?.officeTitle).toBe('Mayor');
+    expect(classifyOhHinkleTitle('Vice Mayor', 'city')?.role).toBe('Vice Mayor');
+    expect(classifyOhHinkleTitle('President Pro Tem', 'village')?.role).toBe('President Pro Tem');
+
+    expect(classifyMiF65Title('President Pro Tem', 'village')?.role).toBe('President Pro Tem');
+    expect(classifyMiF65Title('City Commissioner', 'municipality')?.officeTitle).toBe(
+      'City Commissioner',
+    );
+    expect(classifyMiF65Title('Councilor', 'city')?.officeTitle).toBe('Council Member');
+
+    expect(classifyMnUnitKind('Pinehurst', 'Municipality')).toBe('municipality');
+    expect(classifyMnOsaTitle('Mayor', 'municipality')?.officeTitle).toBe('Mayor');
+    expect(classifyMnOsaTitle('Mayor Pro Tem', 'city')?.role).toBe('Mayor Pro Tem');
+    expect(classifyMnOsaTitle('Councilor', 'municipality')?.officeTitle).toBe('Council Member');
+
+    expect(classifyNyUnitKind('Riverdale', 'Municipality')).toBe('municipality');
+    expect(classifyNyOscTitle('Mayor', 'municipality')?.officeTitle).toBe('Mayor');
+    expect(classifyNyOscTitle('Deputy Mayor', 'village')?.role).toBe('Deputy Mayor');
+    expect(classifyNyOscTitle('Common Councilor', 'municipality')?.officeTitle).toBe(
+      'Council Member',
+    );
   });
 });

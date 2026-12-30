@@ -179,6 +179,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-cdaa-attorneys',
     'ca-caa-officers',
     'ca-cacttc-county-websites',
+    'ca-lafco-districts',
     'ca-los-angeles-democratic-central-committee',
     'ca-san-francisco-democratic-central-committee',
     'ca-santa-clara-democratic-central-committee',
@@ -914,6 +915,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-st-charles-democratic-committee',
     'mo-extension-councils',
     'rural-water-impact-boards',
+    'mo-nwmorcog-municipal-directory',
+    'mo-marktwaincog-municipal-directory',
+    'mo-ofrpc-municipal-directory',
   ],
   MS: [
     'ms-sos-county-officials',
