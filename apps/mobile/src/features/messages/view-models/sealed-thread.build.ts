@@ -234,12 +234,24 @@ export function personNote(input: {
   });
 }
 
+/** The code the newest own text was refused with; null where it was not. */
+function newestRefusal(lines: readonly LineView[]): string | null {
+  const newest = lines.findLast((line) => line.type === 'text' && line.isOwn);
+  return newest?.type === 'text' && newest.state === 'refused' ? newest.refusal : null;
+}
+
 /** Why one may not write on, as the newest refused text says it. */
 export function refusedFor(lines: readonly LineView[]): 'not_allowed' | 'awaiting_reply' | null {
-  const newest = lines.findLast((line) => line.type === 'text' && line.isOwn);
-  if (newest?.type !== 'text' || newest.state !== 'refused') return null;
-  if (newest.refusal === 'messages_not_allowed') return 'not_allowed';
-  return newest.refusal === 'awaiting_reply' ? 'awaiting_reply' : null;
+  const refusal = newestRefusal(lines);
+  if (refusal === 'messages_not_allowed') return 'not_allowed';
+  return refusal === 'awaiting_reply' ? 'awaiting_reply' : null;
+}
+
+/** What is in the way on this device alone, as the same text says it. */
+export function refusedHere(lines: readonly LineView[]): 'notLinked' | 'notInChat' | null {
+  const refusal = newestRefusal(lines);
+  if (refusal === 'device_not_active') return 'notLinked';
+  return refusal === 'device_not_in_chat' ? 'notInChat' : null;
 }
 
 /** "Seen": the newest own text that was read, unless something came back after it. */

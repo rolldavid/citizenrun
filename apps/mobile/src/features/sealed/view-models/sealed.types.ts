@@ -78,7 +78,10 @@ export type ChatSeal = {
   /** By message id. */
   standing: Readonly<Record<string, SendStanding>>;
   /** Why the bar gives way to a line; null where one may write. */
-  shut: { reason: 'notLinked'; onSync: () => void } | { reason: 'stopped' | 'outdated' } | null;
+  shut:
+    | { reason: 'notLinked'; onSync: () => void }
+    | { reason: 'notInChat' | 'stopped' | 'outdated' }
+    | null;
   onDetails: () => void;
   report: AccountReport;
   /** Asks about the other person; about the group in a group. */

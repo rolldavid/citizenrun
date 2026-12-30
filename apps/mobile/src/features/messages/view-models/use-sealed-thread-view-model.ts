@@ -46,6 +46,7 @@ import {
   placeToMark,
   refusalCode,
   refusedFor,
+  refusedHere,
   sealedLines,
   seenText,
 } from './sealed-thread.build';
@@ -255,13 +256,13 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const shut =
     device.data === undefined
       ? null
-      : shutOf({
+      : (shutOf({
           // The first round with the server makes it a device; nothing is in the way of writing.
           device:
             device.data.state === 'new' && !device.data.hasOthers ? 'active' : device.data.state,
           chat,
           isTooOld: place === 'nextVersion' || chat?.isTooOld === true,
-        });
+        }) ?? refusedHere(lines));
   const onSync = useCallback(() => {
     const path: string = CHATS_PATH;
     assertRouterPath(path);

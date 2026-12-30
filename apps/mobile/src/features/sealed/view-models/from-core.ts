@@ -66,13 +66,14 @@ export function shutOf({
   chat: { state: CoreChatState; waitsFor: readonly { reason: string }[] } | null;
   /** This app cannot read what others send. */
   isTooOld: boolean;
-}): 'notLinked' | 'stopped' | 'outdated' | null {
+}): 'notLinked' | 'notInChat' | 'stopped' | 'outdated' | null {
   if (isTooOld) return 'outdated';
   if (device === 'new' || device === 'linking' || device === 'removed' || device === 'replaced') {
     return 'notLinked';
   }
   if (chat === null) return null;
-  if (chat.state === 'out') return 'notLinked';
+  // A device of the person that this chat does not know yet, or no more: another one takes it in.
+  if (chat.state === 'out') return 'notInChat';
   return chat.state === 'held' && chat.waitsFor.some(({ reason }) => reason === 'fraud')
     ? 'stopped'
     : null;

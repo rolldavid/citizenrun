@@ -121,6 +121,9 @@ describe('a private chat of two', () => {
     expect(screen.getByTestId('messages.sync').textContent).toBe('Sync');
     await draw(<ThreadScreenView vm={threads.threadSealedStopped} />);
     expect(text()).toContain('This chat has stopped.');
+    await draw(<ThreadScreenView vm={threads.threadSealedNotInChat} />);
+    expect(text()).toContain('Open the chat on your other device once.');
+    expect(screen.queryByTestId('messages.sync')).toBeNull();
   });
 
   it('answers a first message with Accept, Block or Report', async () => {

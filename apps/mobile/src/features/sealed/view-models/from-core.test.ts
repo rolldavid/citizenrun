@@ -59,7 +59,11 @@ describe('shutOf', () => {
     for (const state of ['new', 'linking', 'removed', 'replaced'] as const) {
       expect(of(state)).toBe('notLinked');
     }
-    expect(of('active', { state: 'out', waitsFor: [] })).toBe('notLinked');
+  });
+
+  it('sends a device that is on the list, and not in the chat, to the other one', () => {
+    expect(of('active', { state: 'out', waitsFor: [] })).toBe('notInChat');
+    expect(of('removed', { state: 'out', waitsFor: [] })).toBe('notLinked');
   });
 
   it('lets a person write while something settles by itself', () => {

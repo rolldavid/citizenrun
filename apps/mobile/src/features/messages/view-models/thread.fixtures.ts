@@ -964,6 +964,10 @@ export const threadSealedStopped: ThreadViewModel = ready({
   ...SEALED_DATA,
   seal: sealedFixtures.sealIn({ shut: { reason: 'stopped' } }),
 });
+export const threadSealedNotInChat: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'notInChat' } }),
+});
 export const threadSealedOutdated: ThreadViewModel = ready({
   ...SEALED_DATA,
   seal: sealedFixtures.sealIn({ shut: { reason: 'outdated' } }),

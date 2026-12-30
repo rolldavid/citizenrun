@@ -380,6 +380,7 @@ describe('a private chat on this device', () => {
   it.each([
     ['removed', {}, 'notLinked'],
     ['active', { isTooOld: true }, 'outdated'],
+    ['active', { state: 'out' }, 'notInChat'],
     ['active', { state: 'held', waitsFor: [{ reason: 'fraud', account: null }] }, 'stopped'],
   ] as const)('closes the bar for a device that is %s with %o', async (state, chat, reason) => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, ...chat }] });
@@ -390,6 +391,17 @@ describe('a private chat on this device', () => {
       data().composer.onSend('Hello');
     });
     expect(open.chats.send).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['device_not_in_chat', 'notInChat'],
+    ['device_not_active', 'notLinked'],
+    ['device_waiting', undefined],
+  ])('a text refused as %s says what helps', async (refusal, reason) => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    open.now.lines = [own({ message: FIRST, body: 'Hello', state: 'refused', refusal })];
+    const { data } = await render(open);
+    expect(data().seal?.shut?.reason).toBe(reason);
   });
 
   it('writes from a device that the first round with the server is still making', async () => {
