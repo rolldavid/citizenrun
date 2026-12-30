@@ -764,10 +764,14 @@ function signInHeroRules(): string[] {
     `.os-sign-in__form{width:100%;max-width:${px(size.authButtonMax)};margin:0 auto;padding-bottom:${px(space.x4)}}`,
     `.os-sign-in__head{display:none;align-items:center;min-height:${px(size.target)};margin-bottom:${px(headUnder)}}`,
     `.os-sign-in__back{display:flex;align-items:center;gap:${px(space.x2)};min-height:${px(size.button)};margin-left:${px(-space.x2 - rule.hairline)};padding:0 ${px(space.x2 + rule.hairline)};border-radius:${px(radius.control)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
+    '.os-sign-in__back[hidden]{display:none}',
     '@media (hover:hover){#os-hero .os-sign-in__back:hover{background:var(--hover-bg)}}',
     '#os-hero .os-sign-in__back:active{background:var(--pressed-bg)}',
     // One who was sent here from a page of the app starts at the form on a phone.
     `.os-sign-in--asked .os-sign-in__hero{display:none}.os-sign-in--asked .os-sign-in__form{padding:${px(space.x3)} 0 ${px(space.x8)}}.os-sign-in--asked .os-sign-in__head{display:flex}`,
+    // The row of a press that waits for the account: a mark beside two lines, or three for an office's chat.
+    `.os-sign-in__kept{height:${px(2 * space.rowPadding + size.avatar.sm)};margin-bottom:${px(space.x6)};border-radius:${px(radius.row)};background:var(--surface);box-shadow:var(--elevation-raised)}`,
+    `.os-sign-in__kept--long{height:${px(2 * space.rowPadding + 2 * typeRoles.meta.lineHeight + typeRoles.label.lineHeight)}}`,
     `.os-sign-in__form h1{${cssRole('title')}}`,
     `.os-sign-in__body{margin-top:${px(space.x2)};color:var(--text-secondary)}`,
     `.os-sign-in__label{margin:${px(space.x4)} 0 ${px(space.x2)};${cssRole('label')}}`,

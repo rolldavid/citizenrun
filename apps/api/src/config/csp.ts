@@ -8,6 +8,7 @@ import {
 } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
+import { KEPT_PRESS_JS } from '../web/kept-press.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 
@@ -25,8 +26,8 @@ export function sha256Source(text: string): string {
 /**
  * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
  * public pages', Explore's, the landing's and sign-in's hero stylesheets, the document stylesheet, the
- * unsubscribe page's script, the script that starts the app after a hero's image and the one that notes
- * what is pressed before the app is there.
+ * unsubscribe page's script, the script that starts the app after a hero's image, the one that notes
+ * what is pressed before the app is there and the one that holds sign-in's room for a kept press.
  */
 export const pageHashes: {
   readonly styles: readonly string[];
@@ -43,6 +44,7 @@ export const pageHashes: {
     sha256Source(UNSUBSCRIBE_PAGE_JS),
     sha256Source(HERO_FIRST_JS),
     sha256Source(EARLY_PRESS_JS),
+    sha256Source(KEPT_PRESS_JS),
   ]),
 });
 
