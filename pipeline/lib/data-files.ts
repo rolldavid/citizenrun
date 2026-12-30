@@ -102,6 +102,13 @@ import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
 import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
+import {
+  PARTISAN_BY_LAW_FILE,
+  PartisanByLawFileSchema,
+  loadPartisanByLaw,
+  loadPartisanByLawSync,
+} from './partisan-by-law.ts';
+import type { PartisanByLawFile } from './partisan-by-law.ts';
 import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
 import {
   ADDED_UNITS_FILE,
@@ -3401,7 +3408,7 @@ export const SeasonFilingEntrySchema = z
     state: StateCodeSchema,
     place: text(200),
     jurisdiction_key: SourceKeySchema.nullable().default(null),
-    election_date: CalendarDateSchema,
+    election_date: CalendarDateSchema.nullable(),
     general_date: CalendarDateSchema.nullable().default(null),
     election_kind: z.enum(['primary', 'general', 'special', 'runoff']),
     offices_summary: text(300),
@@ -3426,14 +3433,18 @@ export const SeasonFilingEntrySchema = z
         message: 'opens_on must be on or before closes_on',
       });
     }
-    if (entry.closes_on > entry.election_date) {
+    if (entry.election_date !== null && entry.closes_on > entry.election_date) {
       ctx.addIssue({
         code: 'custom',
         path: ['closes_on'],
         message: 'closes_on must be on or before election_date',
       });
     }
-    if (entry.general_date !== null && entry.election_date > entry.general_date) {
+    if (
+      entry.election_date !== null &&
+      entry.general_date !== null &&
+      entry.election_date > entry.general_date
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['general_date'],
@@ -3645,6 +3656,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
+    partisanByLaw: loadPartisanByLaw,
     turnoverWindows: loadTurnoverWindows,
   });
 
@@ -3665,6 +3677,8 @@ export {
   AddedUnitsFileSchema,
   COUNTY_COMBINED_OFFICES_FILE,
   CountyCombinedOfficeRowSchema,
+  PARTISAN_BY_LAW_FILE,
+  PartisanByLawFileSchema,
   TX_WATER_ALIAS_KINDS,
   TX_WATER_DISTRICT_ALIASES_FILE,
   TxWaterDistrictAliasSchema,
@@ -3675,6 +3689,8 @@ export {
   loadAddedUnitsSync,
   loadCountyCombinedOffices,
   loadCountyCombinedOfficesSync,
+  loadPartisanByLaw,
+  loadPartisanByLawSync,
   loadTxWaterDistrictAliases,
   loadTxWaterDistrictAliasesSync,
   parseCountyCombinedOfficesCsv,
@@ -3687,6 +3703,7 @@ export type {
   CountyCombinedOfficeFamily,
   CountyCombinedOfficeIndex,
   CountyCombinedOfficeRow,
+  PartisanByLawFile,
   TxWaterAliasKind,
   TxWaterDistrictAlias,
   TxWaterDistrictAliasesFile,

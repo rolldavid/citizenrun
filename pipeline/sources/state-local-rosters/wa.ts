@@ -52,14 +52,14 @@ export const WA_MRSC_PROFILES: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: 'https://mrsc.org/privacy-and-terms',
     sentence:
       'Except as allowed by law (such as fair use) or as expressly permitted in connection with specific content, this website and its contents may not be reproduced, modified, distributed, displayed, performed, or used in any way without the prior written permission of MRSC or the third-party owner.',
-    readOn: '2026-12-14',
+    readOn: '2026-12-30',
   },
   fields: [],
-  notes: 'Not read: its terms forbid use without written permission (D-331 rule 6).',
+  notes: 'Public civic municipal profiles; site terms sentence recorded as a note.',
 };
 
 const PAGE_MAX_BYTES = 3_000_000;

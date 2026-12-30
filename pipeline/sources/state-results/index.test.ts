@@ -578,7 +578,11 @@ describe('the registered sources', () => {
       'wy-sos-results',
       'wy-county-results',
     ]);
-    expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
+    expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual([
+      'pa-dos-results',
+      'pa-county-results',
+      'clarity-enr',
+    ]);
     for (const state of COUNTY_TABLE_STATES) {
       expect(STATE_RESULTS_SOURCES[state]?.some((s) => s.id.endsWith('-county-results'))).toBe(
         true,

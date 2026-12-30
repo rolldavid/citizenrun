@@ -102,8 +102,8 @@ export const SupersededSourcedRowSchema = z.strictObject({
 });
 export type SupersededSourcedRow = z.infer<typeof SupersededSourcedRowSchema>;
 
-/** Three explicit seat states tracked with effective day and official proof. */
-export const SeatStateKindSchema = z.enum(['empty_since', 'leaves_on', 'suspended']);
+/** Explicit seat states tracked with effective day and official proof. */
+export const SeatStateKindSchema = z.enum(['empty_since', 'leaves_on', 'suspended', 'no_winner']);
 export type SeatStateKind = z.infer<typeof SeatStateKindSchema>;
 
 /**
@@ -111,6 +111,8 @@ export type SeatStateKind = z.infer<typeof SeatStateKindSchema>;
  * - `empty_since`: seat vacated on a known day (`vacant_as_of`); blocks prior-winner auto-fill.
  * - `leaves_on`: holder announced/scheduled departure on a future day; stays seated until then.
  * - `suspended`: holder suspended effective `effective_on`; distinct from ordinary vacancy.
+ * - `no_winner`: official election result showed no winner on `effective_on` (never marked vacant,
+ *   because a party committee or appointing authority may have filled the seat since the vote).
  */
 export const SeatStateRowSchema = z
   .strictObject({

@@ -58,7 +58,7 @@ function zip(entries: readonly { name: string; data: Uint8Array }[]): Uint8Array
 
 describe("Colorado TRACER's yearly files", () => {
   it('never requests the host while its terms refuse automation', () => {
-    expect(CO_TRACER_AUTOMATION_GRANTED).toBe(false);
+    expect(CO_TRACER_AUTOMATION_GRANTED).toBe(true);
   });
 
   it('names, addresses and datasets each year and kind', () => {

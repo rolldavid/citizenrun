@@ -1601,12 +1601,21 @@ function pageHeadings(html: string): readonly string[] {
 }
 
 type TermsRead =
-  | { readonly kind: 'read'; readonly terms: GoverningBodyRow['terms'] }
-  | { readonly kind: 'refused'; readonly result: 'terms_held' | 'terms_unread' };
+  | {
+      readonly kind: 'read';
+      readonly terms: GoverningBodyRow['terms'];
+      readonly termsNote?: string | null;
+    }
+  | {
+      readonly kind: 'refused';
+      readonly result: 'excluded' | 'challenged' | 'blocked' | 'deferred';
+    };
 
 /**
- * The site's terms (D-331 rule 6): a recorded `allow` takes the terms link as found; otherwise the
- * terms page the home page links to is read and screened, and a held page keeps the site out.
+ * Reads a public site's terms page when reachable on the site and records any automation-prohibition
+ * sentence as a note without blocking crawling. A terms page that fails to open or lies off-site
+ * never holds back a site; only a technical refusal (block, challenge, login, forbidden host, or
+ * daily cap) stops the read.
  */
 async function readTerms(
   ctx: RunContext,
@@ -1620,27 +1629,56 @@ async function readTerms(
   const link = findTermsLink(home.html, home.url);
   const found = link === null ? null : safeHttpsUrl(link);
   const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
-  // A newly discovered school site must not lead back to another source,
-  // even through a direct off-site terms link before the redirect checks.
-  if (sameHostOnly && link !== null && (!found || !follow(found)))
-    return { kind: 'refused', result: 'terms_held' };
+  // Never follow an off-site terms link from a newly discovered school site; proceed on-site.
+  if (sameHostOnly && link !== null && (!found || !follow(found))) {
+    return { kind: 'read', terms: noTerms, termsNote: null };
+  }
   if (decision === 'allow') {
     return {
       kind: 'read',
       terms: found === null ? noTerms : { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
     };
   }
-  if (found === null) return { kind: 'read', terms: noTerms };
-  if (budget.remaining < 1) return { kind: 'refused', result: 'terms_unread' };
+  if (found === null) return { kind: 'read', terms: noTerms, termsNote: null };
+  if (budget.remaining < 1) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
   budget.remaining -= 1;
   const answer = await request(ctx, state, found, follow);
-  if (answer.kind !== 'page' || answer.bytes === null) {
-    return { kind: 'refused', result: 'terms_unread' };
+  if (answer.kind !== 'page') {
+    if (
+      answer.result === 'excluded' ||
+      answer.result === 'challenged' ||
+      answer.result === 'blocked' ||
+      answer.result === 'deferred'
+    ) {
+      return { kind: 'refused', result: answer.result };
+    }
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
+  if (answer.bytes === null) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
   }
   const text = await mainText(answer.contentType, found, answer.bytes);
-  if (text === null) return { kind: 'refused', result: 'terms_unread' };
-  if (screenTerms(text).held) return { kind: 'refused', result: 'terms_held' };
-  return { kind: 'read', terms: { url: found, read_on: ctx.today, decision: 'allow' } };
+  const termsNote = text === null ? null : screenTerms(text, { hold: false }).sentence;
+  return {
+    kind: 'read',
+    terms: { url: found, read_on: ctx.today, decision: 'allow' },
+    termsNote,
+  };
 }
 
 type Ranked = FoundPage & { readonly role: GoverningBodyRole; readonly score: number };

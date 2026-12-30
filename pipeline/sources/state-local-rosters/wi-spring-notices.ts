@@ -152,12 +152,105 @@ function seatToDirectoryRow(
   });
 }
 
+export type VillageOptionalOffice = 'clerk' | 'treasurer' | 'constable';
+
+export type VillageOptionalOfficeAssessment = {
+  readonly censusKey: string;
+  readonly unitName: string;
+  readonly office: VillageOptionalOffice;
+  readonly status: 'confirmed_elected' | 'not_confirmed_elected';
+  /** False when omitted from a village's spring notice so no Jan 5 filing day is offered. */
+  readonly offerFilingDay: boolean;
+  readonly reason: 'listed_on_spring_notice' | 'omitted_from_village_spring_notice';
+  readonly citation: string;
+};
+
 export type ParsedWiSpringSiteNotice = {
   readonly site: WiSpringNoticeSite;
   readonly extraction: WisconsinSpringNoticeExtraction;
   readonly rows: readonly DirectoryRow[];
   readonly noncandidacyFilings: readonly WisconsinNoncandidacyFiling[];
+  readonly villageOptionalOffices: readonly VillageOptionalOfficeAssessment[];
 };
+
+const VILLAGE_PRESIDENT_RE = /\b(?:village\s+)?president\b/iu;
+const VILLAGE_TRUSTEE_RE = /\b(?:village\s+)?trustee\b/iu;
+const VILLAGE_CLERK_RE = /\bclerk\b/iu;
+const VILLAGE_TREASURER_RE = /\btreasurer\b/iu;
+const VILLAGE_CONSTABLE_RE = /\bconstable\b/iu;
+const NOTICE_ROSTER_START_RE =
+  /(?:present|current)\s+incum-?\s?bents?|the\s+following\s+(?:municipal\s+)?officers?\s+are\s+to\s+be\s+elected|positions\s+are\s+up\s+for\s+election/iu;
+const NOTICE_ROSTER_END_RE =
+  /\b(?:done\s+in\s+the\s+|dated\s+this|given\s+under|posted\s+on|published\s+on|acceptable\s+photo\s+id|further\s+information|additional\s+information|office\s+of\s+the\s+(?:village|municipal)\s+clerk|(?:village|municipal)\s+clerk'?s?\s+office|nomination\s+papers\s+may\s+be\s+obtained)\b/iu;
+
+function extractVillageNoticeOfficeRosterText(rawText: string): string {
+  const start = NOTICE_ROSTER_START_RE.exec(rawText);
+  if (start === null) return '';
+  const afterStart = rawText.slice(
+    start.index + start[0].length,
+    start.index + start[0].length + 2200,
+  );
+  const end = NOTICE_ROSTER_END_RE.exec(afterStart);
+  return end !== null ? afterStart.slice(0, end.index) : afterStart;
+}
+
+/**
+ * Compares a Wisconsin village's Type A spring election notice against the optional statutory
+ * village posts (clerk, treasurer, constable). Under Wis. Stat. §§ 61.195 and 61.197, villages
+ * may appoint the clerk and treasurer and may abolish the constable. When a village's spring
+ * notice lists its president or trustees without clerk, treasurer, or constable, each omitted post
+ * is marked `not_confirmed_elected` with `offerFilingDay: false` (rather than deleted, since a
+ * three- or four-year term can skip one cycle).
+ */
+export function assessVillageOptionalOffices(
+  site: Pick<WiSpringNoticeSite, 'censusKey' | 'unitKind' | 'unitName'>,
+  extraction: WisconsinSpringNoticeExtraction,
+  rawText = '',
+): readonly VillageOptionalOfficeAssessment[] {
+  if (site.unitKind !== 'village') return [];
+  const municipalNotices = extraction.typeANotices.filter((notice) => !notice.isSchoolNotice);
+  if (municipalNotices.length === 0) return [];
+
+  const seatOffices = municipalNotices.flatMap((notice) => notice.seats.map((seat) => seat.office));
+  if (seatOffices.length === 0) return [];
+
+  const listsPresident = seatOffices.some((office) => VILLAGE_PRESIDENT_RE.test(office));
+  const listsTrustees = seatOffices.some((office) => VILLAGE_TRUSTEE_RE.test(office));
+  if (!listsPresident && !listsTrustees) return [];
+
+  const rosterSectionText = rawText === '' ? '' : extractVillageNoticeOfficeRosterText(rawText);
+  const checks: readonly (readonly [VillageOptionalOffice, RegExp])[] = [
+    ['clerk', VILLAGE_CLERK_RE],
+    ['treasurer', VILLAGE_TREASURER_RE],
+    ['constable', VILLAGE_CONSTABLE_RE],
+  ];
+
+  return checks.map(([office, pattern]) => {
+    const listed =
+      seatOffices.some((title) => pattern.test(title)) ||
+      (rosterSectionText !== '' && pattern.test(rosterSectionText));
+    if (listed) {
+      return {
+        censusKey: site.censusKey,
+        unitName: site.unitName,
+        office,
+        status: 'confirmed_elected',
+        offerFilingDay: true,
+        reason: 'listed_on_spring_notice',
+        citation: 'Wis. Stat. 61.19',
+      };
+    }
+    return {
+      censusKey: site.censusKey,
+      unitName: site.unitName,
+      office,
+      status: 'not_confirmed_elected',
+      offerFilingDay: false,
+      reason: 'omitted_from_village_spring_notice',
+      citation: 'Wis. Stat. 61.195, 61.197',
+    };
+  });
+}
 
 /**
  * Parses extracted notice text for one verified Wisconsin unit into `DirectoryRow`s (Type A
@@ -193,6 +286,7 @@ export function parseWiSpringSiteNoticeText(
     extraction,
     rows: cleanRows(rows).rows,
     noncandidacyFilings,
+    villageOptionalOffices: assessVillageOptionalOffices(site, extraction, rawText),
   };
 }
 

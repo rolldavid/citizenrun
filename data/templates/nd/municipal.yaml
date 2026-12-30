@@ -784,6 +784,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+          quote: 'Terms of council members must be arranged so that one-half of the council members in any city, as nearly as practicable, are elected in any one election.'
+          citation: 'N.D.C.C. § 40-08-06'
         term_years:
           value: 4
           source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'

@@ -300,6 +300,7 @@ async function fetchIdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     fetchedOn: ctx.today,
     balances,
     summaries,
+    counts,
   };
 }
 
