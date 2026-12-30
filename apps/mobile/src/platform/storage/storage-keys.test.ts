@@ -34,6 +34,7 @@ describe('storage keys', () => {
       'privateChats.askedAt',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
+      'reload.personReloaded',
       'reload.upgradeReloaded',
       'session.ending',
       'session.epoch',
@@ -42,6 +43,7 @@ describe('storage keys', () => {
     expectTypeOf<StorageKey>().toEqualTypeOf<
       | 'theme'
       | 'reload.chunkReloaded'
+      | 'reload.personReloaded'
       | 'reload.upgradeReloaded'
       | 'draft:post'
       | 'emoji.recent'

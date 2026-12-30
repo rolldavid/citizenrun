@@ -294,10 +294,17 @@ describe('the session of a browser over its tabs', () => {
     it('somebody else who signs in lets those of the person before run out', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
-      const { noteOnlyHere } = await import('@/lib/private-chats-note');
-      noteOnlyHere(B);
       expect(until(tab, A)).toBeTypeOf('string');
       expect(databases).toEqual(new Set([nameOf(A)]));
+    });
+
+    it('a sign-out takes them away also where the server names somebody else', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      tab.person = { id: B, signedInAt: B_SIGNED_IN };
+      await tab.session.endLocal('logout');
+      await settled();
+      expect(databases.size).toBe(0);
+      expect(tab.storage.privateChatsNotes()).toEqual([]);
     });
   });
 });

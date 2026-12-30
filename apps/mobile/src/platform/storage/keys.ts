@@ -286,6 +286,13 @@ export const STORAGE_KEY_RULES = {
     isExpired: neverExpires,
     normalize: asIs,
   },
+  'reload.personReloaded': {
+    scope: 'visit',
+    userData: false,
+    isValid: isTrue,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
   'reload.upgradeReloaded': {
     scope: 'visit',
     userData: false,

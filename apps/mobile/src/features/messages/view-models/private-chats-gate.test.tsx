@@ -194,6 +194,23 @@ it('knows from this device that they had begun where the server says that there 
   expect(screen.queryByTestId('messages.composer')).toBeNull();
 });
 
+it('opens neither an ordinary field nor kept chats for somebody who did not sign in', async () => {
+  const stranger = '01890000-0000-7000-8000-0000000066b1';
+  storage.set(`privateChats:of:${fixtureMe().id}`, { until: null });
+  privateCoreFake.keep(stranger);
+  queryClient.get().clear();
+  readSessionPersonWith(() => ({ id: stranger, signedInAt: '2026-11-16T12:00:00.000Z' }));
+  writeMeToCache(queryClient.get(), { ...fixtureMe(), id: stranger });
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await waitFor(() => {
+    expect(text()).toContain(PAUSED);
+  });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
+  expect(privateCoreFake.opened).toEqual([]);
+  expect(storage.privateChatsNotes()).toEqual([{ person: fixtureMe().id, until: null }]);
+});
+
 it('opens nothing in a page that holds the scripts of a sign-in, which is loaded anew', async () => {
   privateCoreFake.keep(fixtureMe().id);
   authFake.putScripts();

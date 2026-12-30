@@ -12,13 +12,27 @@ export type SessionPerson = { id: string; signedInAt: string };
 
 let readPerson: () => SessionPerson | null = () => null;
 
+/** Whose this session is: who signed in, or else the first one the server named in it. */
+let named: string | null = null;
+
 export function sessionGeneration(): number {
   return generation;
 }
 
 /** Only the session platform module calls it, before a session is taken over. */
-export function advanceSession(): void {
+export function advanceSession(person: string | null = null): void {
   generation += 1;
+  named = person;
+}
+
+/** The server names who is here. The first one stands until somebody signs in. */
+export function nameSession(person: string): void {
+  named ??= person;
+}
+
+/** Whose this session is, whatever the server says later; null while nobody was named in it. */
+export function namedPerson(): string | null {
+  return named;
 }
 
 /** The same for a session that ends, called before anything of it is cleared. */

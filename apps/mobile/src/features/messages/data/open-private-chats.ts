@@ -21,7 +21,12 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
-import { isPrivateOnly, privateStandingOf, showPrivateChats } from '@/lib/protected-chats';
+import {
+  isPrivateOnly,
+  isStranger,
+  privateStandingOf,
+  showPrivateChats,
+} from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
 import { noteOpen } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
@@ -416,12 +421,13 @@ export function openPrivateChats(account: string, isPaused = false): void {
   }
   showPrivateChats({ status: 'opening' });
   const look = async (): Promise<void> => {
-    const kept = await privateCore.kept(account);
+    // What this browser keeps for somebody opens for nobody else, whoever the server names.
+    const kept = isStranger(account) ? null : await privateCore.kept(account);
     if (kept !== null) {
       if (isHere()) run(account, kept, false);
       return;
     }
-    if (isPaused) {
+    if (isPaused || isStranger(account)) {
       // Nothing can be asked now, and nothing begun: the chats stand without their words.
       if (isHere()) showNowhere(account);
       return;

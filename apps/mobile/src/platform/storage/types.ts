@@ -49,6 +49,7 @@ export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
+  'reload.personReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
   'explore.topicsUsed': true; // user data; a topic was chosen or liked, so the hint is not shown again

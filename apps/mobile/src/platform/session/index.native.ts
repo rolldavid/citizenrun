@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 import { noteGone } from '@/lib/private-chats-note';
 import { advanceSession, endSession, sessionGeneration } from '@/lib/session-generation';
+import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
 import { push } from '@/platform/push';
@@ -267,7 +268,11 @@ async function hydrate(): Promise<SessionPresence> {
   return 'present';
 }
 
-async function adopt(info: { token: string | null; expiresAt: string }): Promise<void> {
+async function adopt(info: {
+  token: string | null;
+  expiresAt: string;
+  person?: SessionPerson;
+}): Promise<void> {
   const next = info.token;
   if (next === null) {
     return; // E-AUTH-02 intent 'add_email': the session is unchanged
@@ -275,7 +280,7 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
   if (!TOKEN_PATTERN.test(next)) {
     throw new PlatformError('session', 'session.store_failed');
   }
-  advanceSession();
+  advanceSession(info.person?.id);
   const generation = sessionGeneration();
   // Both marks are about the session before this one.
   restoreKey.setRegistered(false);

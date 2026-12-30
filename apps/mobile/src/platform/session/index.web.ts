@@ -3,7 +3,13 @@ import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
-import { noteLeaving, noteRunOut, notedHere, notedToGo } from '@/lib/private-chats-note';
+import {
+  noteLeaving,
+  noteOnlyHere,
+  noteRunOut,
+  notedHere,
+  notedToGo,
+} from '@/lib/private-chats-note';
 import {
   advanceSession,
   endSession,
@@ -54,11 +60,16 @@ function takeAway(person: string, isAlone = true): void {
   });
 }
 
-/** The session of a person is over. Where nobody ended it, their private chats stay closed for a while. */
-function letGo(person: string | null, isEnded: boolean): void {
-  if (person === null) return;
-  if (isEnded) takeAway(person);
-  else noteRunOut(person);
+/**
+ * The session is over, of whom the server named and of whom this browser has noted: these are one, as
+ * long as the server says the truth. Where nobody ended it, their private chats stay closed for a while.
+ */
+function letGo(people: readonly (string | null)[], isEnded: boolean): void {
+  for (const person of new Set(people)) {
+    if (person === null) continue;
+    if (isEnded) takeAway(person);
+    else noteRunOut(person);
+  }
 }
 
 // CTL-11: the HttpOnly cookie is cleared by the server; the page clears drafts, the query cache and provider
@@ -90,7 +101,7 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   // The private chats of this browser stay until the person signs out, and no longer. After the other
   // tabs have been told: one that takes the chats over sees that the session is not its own any more.
   const isOver = reason === 'unauthorized' || reason === 'replaced';
-  letGo(person?.id ?? (isOurs ? notedHere() : null), !isOver);
+  letGo([person?.id ?? null, isOurs ? notedHere() : null], !isOver);
   try {
     queryClient.clear();
   } catch {
@@ -106,11 +117,13 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
 function adopt({ person }: { person?: SessionPerson }): Promise<void> {
   const isSamePerson =
     person !== undefined && person.id === sessionOwner() && !storage.isSessionElsewhere();
-  advanceSession();
+  advanceSession(person?.id);
   try {
     // The sign-in took the place of whatever session the cookie named before.
     if (isEnding()) storage.remove(ENDING_KEY);
     storage.announceSession(person?.signedInAt ?? null, isSamePerson);
+    // Those of anybody else have only run out: who is here now is known by the sign-in, not by a later Me.
+    noteOnlyHere(person?.id ?? null);
   } catch {
     // dropped: the cookie is set
   }
@@ -148,7 +161,7 @@ function refused(code: ErrorCode): void {
   }
   // Of a page that has just started nobody knows yet who was here, but the browser.
   const noted = notedHere();
-  const person = sessionOwner() ?? noted;
+  const person = sessionOwner();
   const isClosed = code === 'session_closed';
   callbacks?.onUnauthorized();
   try {
@@ -157,7 +170,7 @@ function refused(code: ErrorCode): void {
   } catch {
     // dropped
   }
-  letGo(person, isClosed);
+  letGo([person, noted], isClosed);
 }
 
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */

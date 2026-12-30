@@ -3,8 +3,9 @@ import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
-import { isNoted, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
-import { onSessionEnd } from '@/lib/session-generation';
+import { isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
+import { nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
+import { links } from '@/platform/links';
 
 // The private chats of this device, as the messaging package's client answers for them. Every page may
 // read here how they stand; the code that runs them loads with the pages of Chats, once they are open.
@@ -55,7 +56,17 @@ export type PrivateStanding = 'none' | 'open' | 'paused';
 /** The server refused ordinary words in this session, so they have begun, whatever Me said before. */
 let hasRefused = false;
 
+/**
+ * Whether the server names somebody who is not here. A person changes by a sign-in alone, so this is
+ * neither the one of this session nor the one whose private chats this device has in it.
+ */
+export function isStranger(person: string): boolean {
+  return [namedPerson(), notedHere()].some((here) => here !== null && here !== person);
+}
+
+/** The ordinary field stands only where everything speaks for it: what is unclear is paused. */
 export function privateStandingOf(me: Me): PrivateStanding {
+  if (isStranger(me.id)) return 'paused';
   // A server from before says neither.
   const flags: Partial<Me['flags']> = me.flags;
   if (flags.protectedChats?.enabled === true) return 'open';
@@ -64,8 +75,16 @@ export function privateStandingOf(me: Me): PrivateStanding {
   return hasBegun || hasRefused ? 'paused' : 'none';
 }
 
-/** Notes on this device that they have begun, as soon as the server says it once. */
+/**
+ * Notes on this device that they have begun, as soon as the server says it once. A stranger changes no
+ * note. Another tab may have signed in, so the page starts over once; what it then hears stays paused.
+ */
 export function followPrivateStanding(me: Me): void {
+  if (isStranger(me.id)) {
+    links.reloadOnce('person_changed');
+    return;
+  }
+  nameSession(me.id);
   if (privateStandingOf(me) === 'none') noteOnlyHere(me.id);
   else noteOpen(me.id);
 }
