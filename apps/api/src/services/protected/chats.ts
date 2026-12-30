@@ -14,6 +14,7 @@ import {
   removeText,
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, ChatOf, QueueOfDevice } from '@citizenrun/messaging/server/protected';
+import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -75,6 +76,24 @@ function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
   };
 }
 
+/**
+ * Of these chats those the API can say. One row that breaks the shape of the answer would otherwise take
+ * every other chat of the page with it, on each try. It is named in the log, and nobody with it.
+ */
+function sayable<T extends { chat: string }>(
+  deps: Deps,
+  schema: z.ZodType<T>,
+  chats: readonly T[],
+): T[] {
+  return chats.filter((one) => {
+    const isSayable = schema.safeParse(one).success;
+    if (!isSayable) {
+      deps.logger.error('protected.chat_left_out', { chat: one.chat });
+    }
+    return isSayable;
+  });
+}
+
 export async function listQueues(
   deps: Deps,
   viewer: Viewer,
@@ -91,7 +110,7 @@ export async function listQueues(
     sees: visibleTo,
   });
   return {
-    queues: queues.map(queueAnswer),
+    queues: sayable(deps, wire.ProtectedQueueSchema, queues.map(queueAnswer)),
     nextCursor: next === null ? null : encodeCursor(PageCursorSchema, { after: next }),
   };
 }
@@ -299,17 +318,16 @@ export async function readWaiting(
 ): Promise<ProtectedEnvelopes> {
   const deviceId = await deviceIdOf(deps.db, viewer);
   const waiting = await readEnvelopes(deps.db, { accountId: viewer.userId, deviceId, queues });
-  return {
-    queues: waiting.queues.map((queue) => ({
-      ...queue,
-      envelopes: queue.envelopes.map((one) => ({
-        ...one,
-        bytes: one.bytes === null ? null : textOf(one.bytes),
-        createdAt: one.createdAt.toISOString(),
-      })),
+  const chats = waiting.queues.map((queue) => ({
+    ...queue,
+    envelopes: queue.envelopes.map((one) => ({
+      ...one,
+      bytes: one.bytes === null ? null : textOf(one.bytes),
+      createdAt: one.createdAt.toISOString(),
     })),
-    more: waiting.more,
-  };
+  }));
+  const { element } = wire.ProtectedEnvelopesSchema.shape.queues;
+  return { queues: sayable(deps, element, chats), more: waiting.more };
 }
 
 /**

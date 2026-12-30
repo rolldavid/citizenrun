@@ -108,6 +108,7 @@ function threadOfDm(view: ConversationView, activityAt: string): ChatThread {
     unread: view.unread,
     muted: view.muted,
     subject: null,
+    personId: view.other.id,
   };
 }
 
@@ -174,6 +175,7 @@ async function threadsOfRooms(
       unread: room.unread,
       muted: room.muted,
       subject,
+      personId: null,
     });
   }
   return threads;

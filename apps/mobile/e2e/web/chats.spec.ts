@@ -87,6 +87,7 @@ function chat(n: number): Json {
     unread: n % 5 === 1,
     muted: false,
     subject: kind === 'discussion' ? SUBJECT : null,
+    personId: kind === 'dm' ? idOf(8003, n) : null,
   };
 }
 

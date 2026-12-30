@@ -1,0 +1,72 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fd6ea1e4-364c-447e-91fc-3927087a226e",
+  "prevIds": [
+    "8892d7c4-c846-4a43-a452-86b8e1804caa"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_envelopes"
+      ],
+      "writes": [
+        "s|ck|public.chat_envelopes.chat_envelopes_epoch_check",
+        "n|ck|public.chat_envelopes.chat_envelopes_epoch_check",
+        "e|ck|public.chat_envelopes.chat_envelopes_epoch_check",
+        "n|con|public.chat_envelopes.chat_envelopes_epoch_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_envelopes",
+        "n|sch|public",
+        "n|col|public.chat_envelopes.period",
+        "n|col|public.chat_envelopes.epoch"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_queues"
+      ],
+      "writes": [
+        "s|ck|public.chat_queues.chat_queues_epoch_check",
+        "n|ck|public.chat_queues.chat_queues_epoch_check",
+        "e|ck|public.chat_queues.chat_queues_epoch_check",
+        "n|con|public.chat_queues.chat_queues_epoch_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public",
+        "n|col|public.chat_queues.epoch"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_envelopes",
+        "name": "chat_envelopes_epoch_check",
+        "value": "\"period\" >= 1 and \"epoch\" between 0 and 2147483647",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "chat_queues_epoch_check",
+        "value": "\"epoch\" <= 2147483647",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
