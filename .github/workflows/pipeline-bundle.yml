@@ -213,9 +213,9 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: pnpm run pipeline deadlines --state "$GROUP"
-      # A state whose derivation fails keeps its last good derived output; the bundle goes on (D-945).
+      # A state whose derivation fails turns its stage job red; the bundle job still publishes
+      # healthy states via per-state fallback while keeping the failed state's last good output.
       - if: ${{ !cancelled() }}
-        continue-on-error: true
         timeout-minutes: 15
         env:
           GROUP: ${{ matrix.group }}

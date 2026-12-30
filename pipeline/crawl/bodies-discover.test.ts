@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { harness, html, htmlPage } from '../crawlers/discover.fixtures.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { publishDiscovery } from '../ops/collection/discovery.ts';
+import type { AllDiscoveredRegistries } from '../lib/exa-discovered.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -2406,6 +2407,280 @@ describe('page-table proof words', () => {
     const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
     expect(result.unit.outcome).toBe('body');
     expect(result.body?.pages.some((p) => p.url === boardUrl && p.role === 'members')).toBe(true);
+  });
+
+  it('wires all 7 discovered registries into bodiesDiscoverStage while excluding unofficial, blocked, and forbidden hosts', async () => {
+    const citySite = 'https://fixture-oakland.example.gov';
+    const districtSite = 'https://fixture-water.example.gov';
+    const blockedSite = 'https://fixture-blocked.example.gov';
+    const unofficialHost = 'www.offorandbythepeople.com';
+
+    const cityUnit = fixtureUnit({
+      source_key: 'census:000801',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Fixture Oakland city',
+      website: null,
+    });
+    const districtUnit = fixtureUnit({
+      source_key: 'census:000802',
+      state: 'ZZ',
+      kind: 'special_district',
+      name: 'Fixture Valley Water District',
+      website: null,
+    });
+    const blockedUnit = fixtureUnit({
+      source_key: 'census:000803',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Fixture Blocked Town',
+      website: null,
+    });
+
+    const discoveredRegistries: AllDiscoveredRegistries = {
+      countyDirectories: [
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_directory',
+          url: 'https://www.fixture-county.example.gov/officials',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_directory',
+          url: `https://${unofficialHost}/zz/fixture-county`,
+          host: unofficialHost,
+          isPdf: false,
+          official: false,
+        },
+      ],
+      electionNotices: [
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'canvass_filing',
+          url: 'https://www.fixture-county.example.gov/elections/canvass',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'off_ballot_cancel',
+          url: 'https://www.fixture-county.example.gov/elections/notices',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+      ],
+      municipalCouncils: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'muni_council',
+          url: `${citySite}/city-council`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000803',
+          unitKeyStatus: 'blocked',
+          unitKeyReason: 'state_mismatch',
+          name: 'Fixture Blocked Town',
+          bucket: 'muni_council',
+          url: `${blockedSite}/town-council`,
+          host: 'fixture-blocked.example.gov',
+          isPdf: false,
+        },
+      ],
+      schoolAndSpecialDistricts: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000802',
+          name: 'Fixture Valley Water District',
+          bucket: 'ca_special_district',
+          url: `${districtSite}/board-of-directors`,
+          host: 'fixture-water.example.gov',
+          isPdf: false,
+        },
+      ],
+      civicLanes: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_minutes_votes',
+          url: `${citySite}/council-minutes`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_elected_pay',
+          url: `${citySite}/council-compensation`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_ballot_measures',
+          url: 'https://www.fixture-county.example.gov/ballot-measures',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_campaign_money',
+          url: `${citySite}/campaign-finance`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_how_to_run',
+          url: `${citySite}/run-for-office`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+      ],
+      meetingPortals: [
+        {
+          state: 'ZZ',
+          platform: 'primegov',
+          bucket: 'portal_primegov',
+          slug: 'fixtureoakland',
+          url: 'https://fixtureoakland.primegov.com/public/portal',
+          host: 'fixtureoakland.primegov.com',
+          isPdf: false,
+          crawlable: true,
+        },
+        {
+          state: 'ZZ',
+          platform: 'civicclerk',
+          bucket: 'portal_civicclerk',
+          slug: 'fixturecounty',
+          url: 'https://fixturecounty.portal.civicclerk.com/',
+          host: 'fixturecounty.portal.civicclerk.com',
+          isPdf: false,
+          crawlable: false,
+        },
+      ],
+      arcgisBoundaries: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'arcgis_city_ward',
+          url: 'https://gis.fixture-oakland.example.gov/arcgis/rest/services/Wards/MapServer/0',
+          host: 'gis.fixture-oakland.example.gov',
+          layerName: 'Council Wards',
+          labelField: 'WARD',
+          geometryType: 'esriGeometryPolygon',
+        },
+      ],
+    };
+
+    const { ctx, bucket, urls } = harness(
+      {
+        [`${citySite}/`]: html(
+          htmlPage(
+            'City of Fixture Oakland, ZZ',
+            [['/city-council', 'City Council']],
+            '<p>Official site of the City of Fixture Oakland. Contact clerk@fixture-oakland.example.gov or 555-0199.</p>',
+          ),
+        ),
+        [`${citySite}/city-council`]: page(
+          'City Council | City of Fixture Oakland',
+          '<h1>City Council</h1><p>Councilmember Sample Person, 123 Main St</p>',
+        ),
+        [`${districtSite}/`]: html(
+          htmlPage(
+            'Fixture Valley Water District, ZZ',
+            [['/board-of-directors', 'Board of Directors']],
+            '<p>Official site of the Fixture Valley Water District. Board meetings, agendas, minutes, and budgets.</p>',
+          ),
+        ),
+        [`${districtSite}/board-of-directors`]: page(
+          'Board of Directors | Fixture Valley Water District',
+          '<h1>Board of Directors</h1>',
+        ),
+      },
+      NOW,
+    );
+    await writeStageOutput(bucket, 's01-base', 'ZZ', {
+      jurisdictions: [cityUnit, districtUnit, blockedUnit],
+    });
+    const stage = bodiesDiscoverStage({
+      registers: () =>
+        Promise.resolve({
+          ...REGISTERS,
+          discoveredPortals: discoveredRegistries.meetingPortals,
+          discoveredCountyDirectories: discoveredRegistries.countyDirectories,
+          discoveredRegistries,
+        }),
+      extraCandidates: () => Promise.resolve(new Map()),
+      officialSiteTables: () => new Map(),
+      clock: () => NOW.getTime(),
+    });
+    const run = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(run.exitCode).toBe(0);
+
+    const bodies =
+      (await loadStageRows(ctx, 's09-bodies', 'ZZ', 'bodies', GoverningBodyRowSchema)) ?? [];
+    const byUnit = new Map(bodies.map((b) => [b.unit_key, b]));
+
+    // Municipal council + civic-lane pages (minutes, compensation) discovered for city unit.
+    const oakland = byUnit.get('census:000801');
+    expect(oakland).toBeDefined();
+    expect(oakland?.found_via).toBe('exa_search');
+    expect(
+      oakland?.pages.some((p) => p.url === `${citySite}/city-council` && p.role === 'members'),
+    ).toBe(true);
+    expect(
+      oakland?.pages.some((p) => p.url === `${citySite}/council-minutes` && p.role === 'meetings'),
+    ).toBe(true);
+    expect(
+      oakland?.pages.some(
+        (p) => p.url === `${citySite}/council-compensation` && p.role === 'compensation',
+      ),
+    ).toBe(true);
+
+    // Special district discovered from schoolAndSpecialDistricts registry.
+    const water = byUnit.get('census:000802');
+    expect(water).toBeDefined();
+    expect(water?.found_via).toBe('exa_search');
+    expect(
+      water?.pages.some(
+        (p) => p.url === `${districtSite}/board-of-directors` && p.role === 'members',
+      ),
+    ).toBe(true);
+
+    // Blocked unit-key entry, unofficial host, and metadata-only CivicClerk portal were never fetched.
+    expect(byUnit.has('census:000803')).toBe(false);
+    expect(urls().some((u) => u.includes('fixture-blocked.example.gov'))).toBe(false);
+    expect(urls().some((u) => u.includes(unofficialHost))).toBe(false);
+    expect(urls().some((u) => u.includes('portal.civicclerk.com'))).toBe(false);
+
+    // Zero raw contact PII emitted in discovered body rows.
+    const serialized = JSON.stringify(bodies);
+    expect(EMAIL.test(serialized)).toBe(false);
+    expect(PHONE.test(serialized)).toBe(false);
   });
 
   it('retries www once when a bare domain serves a script-only shell, includes CA school-board Clerk only when names + clerk === boardSize (excluding Clerk of the Board), and parses vacant-line-with-title entries', async () => {

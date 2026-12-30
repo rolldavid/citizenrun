@@ -4,10 +4,15 @@
 // open from one day before a track opens to seven days after it closes, evaluated in the filing
 // authority's time zone. Tracks with unknown closing dates emit provisional daily search and
 // escalation tasks rather than disappearing silently. No line logs a key.
+import { join } from 'node:path';
 import { addDays } from '@citizenrun/rules';
 import {
   IsoDateSchema,
   OpeningBasisSchema,
+  SafeUrlSchema,
+  SlugSchema,
+  SourceKeySchema,
+  StateCodeSchema,
   effectiveOpeningDate,
   localDateTimeIn,
 } from '@citizenrun/shared';
@@ -16,9 +21,11 @@ import { z } from 'zod';
 import { BucketJsonError } from '../lib/bucket.ts';
 import { loadSeasonFilings } from '../lib/data-files.ts';
 import type { SeasonFilingEntry } from '../lib/data-files.ts';
+import { dataDir as defaultDataDir } from '../lib/paths.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { loadTimezoneRegister, zoneForCounty, zoneForState } from '../lib/timezones.ts';
 import type { TimezoneRegister } from '../lib/timezones.ts';
+import { readYamlFile } from '../lib/yaml.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 
 export type FilingWindow = {
@@ -1136,4 +1143,298 @@ export function dueThisRun(
       ? open.states.has(subject.state)
       : open.jurisdictions.has(jurisdictionKey);
   return windowOpen || daily;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Filing-office watch registry & alarms
+
+/** Known dead or unrelated filing-office entries that must stay excluded from the watch registry. */
+export const EXCLUDED_FILING_OFFICES: readonly {
+  readonly state: string;
+  readonly keyword: string;
+}[] = [
+  { state: 'TX', keyword: 'hale' },
+  { state: 'MT', keyword: 'carter' },
+  { state: 'AK', keyword: 'homer' },
+  { state: 'AK', keyword: 'soldotna' },
+  { state: 'AK', keyword: 'unalaska' },
+  { state: 'GA', keyword: 'donalsonville' },
+  { state: 'GA', keyword: 'young harris' },
+  { state: 'GA', keyword: 'ocilla' },
+];
+
+function isExcludedFilingOffice(
+  state: string,
+  name: string,
+  urls: readonly (string | null)[],
+): boolean {
+  const lowerName = name.toLowerCase();
+  const lowerUrls = urls.filter((u): u is string => u !== null).map((u) => u.toLowerCase());
+  return EXCLUDED_FILING_OFFICES.some(
+    (entry) =>
+      entry.state === state &&
+      (lowerName.includes(entry.keyword) ||
+        lowerUrls.some((u) => u.includes(entry.keyword.replaceAll(' ', '')))),
+  );
+}
+
+export const FilingOfficeLinkWatchModeSchema = z.enum([
+  'fixed_url',
+  'parent_page_dated',
+  'parent_page_opaque',
+  'parent_page_links',
+  'unknown',
+]);
+export type FilingOfficeLinkWatchMode = z.infer<typeof FilingOfficeLinkWatchModeSchema>;
+
+export const FilingOfficeEntrySchema = z
+  .strictObject({
+    id: SlugSchema,
+    state: StateCodeSchema,
+    name: z.string().min(1).max(200),
+    jurisdiction_key: SourceKeySchema.nullable(),
+    level: z.enum([
+      'state',
+      'county',
+      'city',
+      'town',
+      'school_district',
+      'special_district',
+      'other',
+    ]),
+    contests_covered: z.array(z.string().min(1).max(60)).min(1).max(20),
+    watch_url: SafeUrlSchema.nullable(),
+    first_signal_route: SafeUrlSchema.nullable(),
+    proof_route: SafeUrlSchema.nullable(),
+    backup_route: SafeUrlSchema.nullable(),
+    link_watch_mode: FilingOfficeLinkWatchModeSchema,
+    last_checked_on: IsoDateSchema.nullable(),
+    last_new_candidate_on: IsoDateSchema.nullable(),
+    seats_estimated: z.int().min(0).default(0),
+    proven: z.boolean().default(false),
+  })
+  .superRefine((entry, ctx) => {
+    if (
+      isExcludedFilingOffice(entry.state, entry.name, [
+        entry.watch_url,
+        entry.first_signal_route,
+        entry.proof_route,
+        entry.backup_route,
+      ])
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['watch_url'],
+        message: 'excluded dead or unrelated filing-office URL is not permitted in the registry',
+      });
+    }
+  });
+export type FilingOfficeEntry = z.infer<typeof FilingOfficeEntrySchema>;
+
+export const FilingOfficesFileSchema = z
+  .array(FilingOfficeEntrySchema)
+  .superRefine((entries, ctx) => {
+    const seen = new Set<string>();
+    entries.forEach((entry, index) => {
+      if (seen.has(entry.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'id'],
+          message: `duplicate filing office id ${entry.id}`,
+        });
+      }
+      seen.add(entry.id);
+    });
+  });
+
+/** Loads and validates `data/filings/filing-offices.yaml`. Returns `[]` if the file does not exist. */
+export async function loadFilingOffices(
+  dir: string = defaultDataDir(),
+): Promise<readonly FilingOfficeEntry[]> {
+  const path = join(dir, 'filings', 'filing-offices.yaml');
+  try {
+    return await readYamlFile(path, FilingOfficesFileSchema);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** Days after filing close before an empty candidate list raises an unverified-zero alarm. */
+export const ZERO_NAMES_AFTER_CLOSE_DAYS = 2;
+/** Days an active filing window may go without a new candidate before raising a stalled-list alarm. */
+export const STALLED_LIST_DAYS = 4;
+
+export type FilingOfficeAlarmKind =
+  'open_window_no_address' | 'zero_names_after_close' | 'list_stalled_during_window';
+
+export interface FilingOfficeAlarm {
+  readonly officeId: string;
+  readonly state: string;
+  readonly officeName: string;
+  readonly kind: FilingOfficeAlarmKind;
+  readonly electionDate: string;
+  readonly opensOn: string;
+  readonly closesOn: string;
+  readonly seatsEstimated: number;
+  /** Always false on `zero_names_after_close`: an empty list never implies uncontested unless explicitly stated. */
+  readonly claimNoCandidates: boolean;
+  readonly detail: string;
+}
+
+export interface FilingOfficeWatchCheck {
+  readonly office: FilingOfficeEntry;
+  readonly window: FilingWindow;
+  readonly candidateCount: number;
+  /** True only when the filing office itself explicitly writes "no candidates filed" / "no petitions filed". */
+  readonly explicitNoCandidates?: boolean;
+  /** Override for last date a new candidate appeared on the watched list (defaults to `office.last_new_candidate_on`). */
+  readonly lastNewCandidateOn?: string | null;
+}
+
+function diffIsoDays(earlier: string, later: string): number {
+  const a = Date.parse(`${earlier}T00:00:00.000Z`);
+  const b = Date.parse(`${later}T00:00:00.000Z`);
+  return Math.round((b - a) / 86_400_000);
+}
+
+/**
+ * Evaluates the three filing-office watch alarms on `today` (ISO `YYYY-MM-DD`):
+ * 1. `open_window_no_address`: window is open and the office has neither a watch URL nor proof route.
+ * 2. `zero_names_after_close`: two or more days past close with zero names and no explicit office
+ *    statement that nobody filed (never asserts uncontested/no candidates on its own).
+ * 3. `list_stalled_during_window`: list unchanged for four or more days while the window is open.
+ */
+export function evaluateFilingOfficeAlarms(
+  checks: readonly FilingOfficeWatchCheck[],
+  today: string,
+): {
+  readonly alarms: readonly FilingOfficeAlarm[];
+  readonly confirmedNoCandidateOfficeIds: readonly string[];
+} {
+  const alarms: FilingOfficeAlarm[] = [];
+  const confirmedNoCandidateOfficeIds: string[] = [];
+
+  for (const check of checks) {
+    const { office, window: win } = check;
+    const hasAddress = office.watch_url !== null || office.proof_route !== null;
+    const openNow = isOpen(win, today);
+
+    // Alarm 1: open filing window with no watch/proof address.
+    if (openNow && !hasAddress) {
+      alarms.push({
+        officeId: office.id,
+        state: office.state,
+        officeName: office.name,
+        kind: 'open_window_no_address',
+        electionDate: win.electionDate,
+        opensOn: win.opensOn,
+        closesOn: win.closesOn,
+        seatsEstimated: office.seats_estimated,
+        claimNoCandidates: false,
+        detail: 'filing window is open and no watch or proof address is on file',
+      });
+    }
+
+    // Alarm 2: zero names 2+ days after close (never assert uncontested unless office explicitly states so).
+    const twoDaysAfterClose = addDays(win.closesOn, ZERO_NAMES_AFTER_CLOSE_DAYS);
+    if (today >= twoDaysAfterClose && check.candidateCount === 0) {
+      if (check.explicitNoCandidates === true) {
+        confirmedNoCandidateOfficeIds.push(office.id);
+      } else {
+        alarms.push({
+          officeId: office.id,
+          state: office.state,
+          officeName: office.name,
+          kind: 'zero_names_after_close',
+          electionDate: win.electionDate,
+          opensOn: win.opensOn,
+          closesOn: win.closesOn,
+          seatsEstimated: office.seats_estimated,
+          claimNoCandidates: false,
+          detail:
+            'zero candidates seen at least two days after close without an explicit no-candidate statement from the office',
+        });
+      }
+    }
+
+    // Alarm 3: list unchanged for 4+ days while the filing window is open.
+    const activelyOpen = win.opensOn <= today && today <= win.closesOn;
+    if (activelyOpen && hasAddress) {
+      const lastNew =
+        check.lastNewCandidateOn !== undefined
+          ? check.lastNewCandidateOn
+          : office.last_new_candidate_on;
+      const anchor = lastNew !== null && lastNew >= win.opensOn ? lastNew : win.opensOn;
+      if (diffIsoDays(anchor, today) >= STALLED_LIST_DAYS) {
+        alarms.push({
+          officeId: office.id,
+          state: office.state,
+          officeName: office.name,
+          kind: 'list_stalled_during_window',
+          electionDate: win.electionDate,
+          opensOn: win.opensOn,
+          closesOn: win.closesOn,
+          seatsEstimated: office.seats_estimated,
+          claimNoCandidates: false,
+          detail: `candidate list unchanged for ${String(diffIsoDays(anchor, today))} days while filing window is open`,
+        });
+      }
+    }
+  }
+
+  alarms.sort(
+    (a, b) =>
+      b.seatsEstimated - a.seatsEstimated ||
+      byteOrder(a.closesOn, b.closesOn) ||
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.officeId, b.officeId) ||
+      byteOrder(a.kind, b.kind),
+  );
+  confirmedNoCandidateOfficeIds.sort(byteOrder);
+
+  return { alarms, confirmedNoCandidateOfficeIds };
+}
+
+export interface UnaddressedOfficeReportRow {
+  readonly officeId: string;
+  readonly state: string;
+  readonly officeName: string;
+  readonly seatsEstimated: number;
+  readonly closesOn: string | null;
+  readonly electionDate: string | null;
+  readonly status: 'nobody_looks';
+}
+
+/**
+ * Daily report of filing offices without a watch/proof address, ordered by seats descending and
+ * earliest closing date ascending.
+ */
+export function officesWithoutAddressReport(
+  offices: readonly FilingOfficeEntry[],
+  windowsByOfficeId: ReadonlyMap<string, FilingWindow>,
+): UnaddressedOfficeReportRow[] {
+  const rows: UnaddressedOfficeReportRow[] = [];
+  for (const office of offices) {
+    if (office.watch_url !== null || office.proof_route !== null) continue;
+    const win = windowsByOfficeId.get(office.id);
+    rows.push({
+      officeId: office.id,
+      state: office.state,
+      officeName: office.name,
+      seatsEstimated: office.seats_estimated,
+      closesOn: win?.closesOn ?? null,
+      electionDate: win?.electionDate ?? null,
+      status: 'nobody_looks',
+    });
+  }
+  return rows.sort(
+    (a, b) =>
+      b.seatsEstimated - a.seatsEstimated ||
+      byteOrder(a.closesOn ?? '9999-12-31', b.closesOn ?? '9999-12-31') ||
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.officeId, b.officeId),
+  );
 }

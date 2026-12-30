@@ -678,7 +678,209 @@ export async function intersectingPairs(
 // ---------------------------------------------------------------------------------------------
 // The state's registry districts
 
-/** A unit's district made exact from its registry feature. */
+/** The 20 states where conservation-district boards are elected by all voters and single-county districts inherit the county border. */
+export const VOTER_ELECTED_CONSERVATION_STATES: ReadonlySet<string> = new Set([
+  'AR',
+  'FL',
+  'IA',
+  'ID',
+  'KS',
+  'KY',
+  'ME',
+  'MI',
+  'MN',
+  'MT',
+  'NC',
+  'ND',
+  'NM',
+  'NV',
+  'OH',
+  'OK',
+  'OR',
+  'SC',
+  'SD',
+  'WY',
+]);
+
+/** Display label beside a conservation district that inherits its county boundary. */
+export const COUNTY_BORDER_LABEL = 'Border of the county' as const;
+/** Display label beside a North Dakota city park district that inherits its city boundary (N.D.C.C. 40-49-03). */
+export const CITY_BORDER_LABEL = 'Border of the city' as const;
+export type BorderInheritanceLabel = typeof COUNTY_BORDER_LABEL | typeof CITY_BORDER_LABEL;
+
+const EXCLUDED_BORDER_FALLBACK_RE =
+  /\b(?:fire(?:\s+protection)?|vfd|ambulance|ems|emergency\s+medical|hospital|health\s*care|medical\s+center)\b/iu;
+
+const CONSERVATION_DISTRICT_RE =
+  /\b(?:soil\s*(?:and|&)?\s*water\s*conservation|soil\s+conservation|natural\s+resources?\s+conservation|resource\s+conservation|conservation\s+district|swcd|scd)\b/iu;
+
+const COUNTY_PARK_RE = /\bcounty\s+park\b|\bpark\s+(?:board|district)\s+of\s+.*county\b/iu;
+const PARK_DISTRICT_RE =
+  /\b(?:board\s+of\s+park\s+commissioners?|park\s+(?:district|board|commission(?:ers?)?))\b/iu;
+
+/**
+ * True for fire, ambulance/EMS, and hospital districts: these must NEVER inherit a county or city
+ * boundary by name because their service territories frequently differ from county/city lines.
+ */
+export function isExcludedBorderFallbackDistrict(name: string): boolean {
+  return EXCLUDED_BORDER_FALLBACK_RE.test(name);
+}
+
+/** True when a special district's name identifies a soil/water/natural-resource conservation district. */
+export function isConservationDistrictName(name: string): boolean {
+  if (isExcludedBorderFallbackDistrict(name)) return false;
+  return CONSERVATION_DISTRICT_RE.test(name);
+}
+
+/**
+ * True when a North Dakota district name identifies a municipal park district governed by
+ * N.D.C.C. 40-49-03. Explicitly excludes county park boards and fire/ambulance/hospital districts.
+ */
+export function isNdCityParkDistrictName(name: string): boolean {
+  if (isExcludedBorderFallbackDistrict(name)) return false;
+  if (COUNTY_PARK_RE.test(name)) return false;
+  return PARK_DISTRICT_RE.test(name);
+}
+
+function normalizeGeoStem(
+  name: string,
+  kind: 'county' | 'place' | 'conservation' | 'park',
+): string {
+  let s = name.toLowerCase().replaceAll('&', ' and ').replace(/\s+/gu, ' ').trim();
+  if (kind === 'conservation') {
+    s = s
+      .replace(
+        /\b(?:soil\s+(?:and\s+)?water\s+conservation|soil\s+conservation|natural\s+resources?\s+conservation|resource\s+conservation|soil\s+or\s+conservation|conservation)\b/gu,
+        ' ',
+      )
+      .replace(/\b(?:swcd|scd|district|board|supervisors?|county|parish|of|the)\b/gu, ' ');
+  } else if (kind === 'park') {
+    s = s
+      .replace(
+        /\b(?:board\s+of\s+park\s+commissioners?|park\s+district|park\s+board|parks?\s+and\s+recreation)\b/gu,
+        ' ',
+      )
+      .replace(/\b(?:city\s+of|municipality\s+of|city|town|village|district|the|of)\b/gu, ' ');
+  } else if (kind === 'county') {
+    s = s.replace(/\b(?:county|parish|borough|municipality)\b/gu, ' ');
+  } else {
+    s = s.replace(/\b(?:city|town|village|cdp|municipality)\b/gu, ' ');
+  }
+  return s
+    .replace(/[^a-z0-9 ]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+export interface BorderFallbackMatch {
+  readonly unit: RegistryUnit;
+  readonly kind: 'county_border' | 'city_border';
+  readonly targetGeoid: string;
+  readonly borderLabel: BorderInheritanceLabel;
+  readonly statute: string | null;
+}
+
+/**
+ * Pure matcher for statutory county/city border fallbacks:
+ * - Conservation districts matching a single county name in the 20 voter-elected conservation
+ *   states (when no second conservation district lies in that county) inherit the county border
+ *   with label `"Border of the county"`.
+ * - North Dakota city park districts (`N.D.C.C. 40-49-03`, excluding county park boards) inherit
+ *   the city border with label `"Border of the city"`.
+ * - Fire, ambulance, and hospital districts are NEVER eligible.
+ */
+export function matchBorderFallbackUnits(input: {
+  readonly state: string;
+  readonly units: readonly RegistryUnit[];
+  readonly alreadyMatchedPid6?: ReadonlySet<string>;
+  readonly countyNames: ReadonlyMap<string, string>;
+  readonly placeNames?: ReadonlyMap<string, string>;
+}): {
+  readonly matched: readonly BorderFallbackMatch[];
+  readonly skippedMultiDistrictCounty: readonly string[];
+  readonly skippedExcludedKind: readonly string[];
+} {
+  const alreadyMatched = input.alreadyMatchedPid6 ?? new Set<string>();
+  const conservationCountByCounty = new Map<string, number>();
+  for (const unit of input.units) {
+    if (isConservationDistrictName(unit.name)) {
+      conservationCountByCounty.set(
+        unit.countyGeoid,
+        (conservationCountByCounty.get(unit.countyGeoid) ?? 0) + 1,
+      );
+    }
+  }
+
+  const placeByStem = new Map<string, string[]>();
+  if (input.placeNames !== undefined) {
+    for (const [geoid, placeName] of input.placeNames) {
+      const stem = normalizeGeoStem(placeName, 'place');
+      if (stem === '') continue;
+      const list = placeByStem.get(stem) ?? [];
+      list.push(geoid);
+      placeByStem.set(stem, list);
+    }
+  }
+
+  const matched: BorderFallbackMatch[] = [];
+  const skippedMultiDistrictCounty: string[] = [];
+  const skippedExcludedKind: string[] = [];
+
+  for (const unit of input.units) {
+    if (alreadyMatched.has(unit.pid6)) continue;
+    if (isExcludedBorderFallbackDistrict(unit.name)) {
+      skippedExcludedKind.push(unit.pid6);
+      continue;
+    }
+
+    if (
+      VOTER_ELECTED_CONSERVATION_STATES.has(input.state) &&
+      isConservationDistrictName(unit.name)
+    ) {
+      if ((conservationCountByCounty.get(unit.countyGeoid) ?? 0) > 1) {
+        skippedMultiDistrictCounty.push(unit.pid6);
+        continue;
+      }
+      const countyName = input.countyNames.get(unit.countyGeoid);
+      if (countyName === undefined) continue;
+      const districtStem = normalizeGeoStem(unit.name, 'conservation');
+      const countyStem = normalizeGeoStem(countyName, 'county');
+      if (districtStem !== '' && districtStem === countyStem) {
+        matched.push({
+          unit,
+          kind: 'county_border',
+          targetGeoid: unit.countyGeoid,
+          borderLabel: COUNTY_BORDER_LABEL,
+          statute: null,
+        });
+      }
+      continue;
+    }
+
+    if (
+      input.state === 'ND' &&
+      isNdCityParkDistrictName(unit.name) &&
+      input.placeNames !== undefined
+    ) {
+      const parkStem = normalizeGeoStem(unit.name, 'park');
+      const placeHits = parkStem === '' ? [] : (placeByStem.get(parkStem) ?? []);
+      const [onlyPlace] = placeHits;
+      if (placeHits.length === 1 && onlyPlace !== undefined) {
+        matched.push({
+          unit,
+          kind: 'city_border',
+          targetGeoid: onlyPlace,
+          borderLabel: CITY_BORDER_LABEL,
+          statute: 'N.D.C.C. 40-49-03',
+        });
+      }
+    }
+  }
+
+  return { matched, skippedMultiDistrictCounty, skippedExcludedKind };
+}
+
+/** A unit's district made exact from its registry feature or statutory border inheritance. */
 export type RegistryDistrict = {
   /** The unit's district key, unchanged, so its offices keep their district. */
   readonly key: string;
@@ -686,9 +888,11 @@ export type RegistryDistrict = {
   readonly jurisdictionKey: string;
   /** The unit's district name, unchanged. */
   readonly name: string;
-  /** The registry row the feature came from. */
+  /** The registry row the feature came from, or the inherited border label. */
   readonly layer: string;
   readonly publisher: string;
+  /** Optional display label when geometry is inherited from a county or city border. */
+  readonly borderLabel?: BorderInheritanceLabel;
   readonly geometry: GeometryRow;
   readonly lookupWkbHex: string;
   readonly display: MultiPolygonCoords;
@@ -749,6 +953,13 @@ export async function registryDistricts(
     readonly mask: MultiPolygonCoords;
     /** The lookup geometry of the state's counties, by GEOID. */
     readonly counties: ReadonlyMap<string, MultiPolygonCoords>;
+    /** Optional county names by GEOID for single-county conservation-district border inheritance. */
+    readonly countyNames?: ReadonlyMap<string, string>;
+    /** Optional city/place names and lookup geometries by GEOID for ND city park districts. */
+    readonly places?: ReadonlyMap<
+      string,
+      { readonly name: string; readonly coords: MultiPolygonCoords }
+    >;
   },
 ): Promise<{
   districts: RegistryDistrict[];
@@ -829,6 +1040,72 @@ export async function registryDistricts(
     };
     const display = clipped.get(item.unit.districtKey) ?? (await unclippedDisplay(asLayer(item)));
     districts.push(await districtOf(identity, item.feature.coords, display, geo.stateFips));
+  }
+
+  // Statutory county/city border inheritance for unmatched voter-elected conservation districts
+  // and North Dakota city park districts (N.D.C.C. 40-49-03).
+  if (geo.countyNames !== undefined) {
+    const placeNames =
+      geo.places === undefined
+        ? undefined
+        : new Map([...geo.places.entries()].map(([geoid, p]) => [geoid, p.name]));
+    const fallbackMatches = matchBorderFallbackUnits({
+      state,
+      units,
+      alreadyMatchedPid6: new Set(match.matched.keys()),
+      countyNames: geo.countyNames,
+      ...(placeNames === undefined ? {} : { placeNames }),
+    });
+    const fallbackItems: {
+      readonly match: BorderFallbackMatch;
+      readonly coords: MultiPolygonCoords;
+    }[] = [];
+    for (const item of fallbackMatches.matched) {
+      const coords =
+        item.kind === 'county_border'
+          ? geo.counties.get(item.targetGeoid)
+          : geo.places?.get(item.targetGeoid)?.coords;
+      if (coords !== undefined) {
+        fallbackItems.push({ match: item, coords });
+      }
+    }
+    if (fallbackItems.length > 0) {
+      const fallbackLayerFeatures: LayerFeature[] = fallbackItems.map((item) => ({
+        geoid: item.match.unit.districtKey,
+        namelsad: item.match.unit.name,
+        properties: {},
+        coords: item.coords,
+      }));
+      const fallbackClipped = await displayLayer(fallbackLayerFeatures, geo.mask);
+      for (const item of fallbackItems) {
+        const layerFeature: LayerFeature = {
+          geoid: item.match.unit.districtKey,
+          namelsad: item.match.unit.name,
+          properties: {},
+          coords: item.coords,
+        };
+        const display =
+          fallbackClipped.get(item.match.unit.districtKey) ??
+          (await unclippedDisplay(layerFeature));
+        const built = await districtOf(
+          {
+            key: item.match.unit.districtKey,
+            pid6: item.match.unit.pid6,
+            jurisdictionKey: item.match.unit.jurisdictionKey,
+            name: item.match.unit.name,
+            layer: item.match.borderLabel,
+            publisher:
+              item.match.statute !== null
+                ? `Statutory border inheritance (${item.match.statute})`
+                : 'County border inheritance',
+          },
+          item.coords,
+          display,
+          geo.stateFips,
+        );
+        districts.push({ ...built, borderLabel: item.match.borderLabel });
+      }
+    }
   }
   districts.sort((a, b) => byteOrder(a.key, b.key));
 
