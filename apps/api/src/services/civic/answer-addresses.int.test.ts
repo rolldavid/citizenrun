@@ -456,7 +456,8 @@ async function world(): Promise<World> {
         source_url: `${SITE}/minutes`,
         quote: 'The seat remains vacant.',
         confidence: 'high',
-        checked_at: CHECKED,
+        // No answer is proved by a paper newer than its check.
+        checked_at: testApp.deps.clock.now().toISOString(),
       },
     ],
   });

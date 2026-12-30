@@ -301,15 +301,28 @@ describe('fl-cdd-sites', () => {
     ]);
   });
 
-  it('splits real Brooks of Bonita Springs shared RRI fixture by district heading and holds expired 11/2026 seats', async () => {
+  it('splits real Brooks of Bonita Springs shared RRI fixture by district heading and enforces the 1-year term-end reader floor', async () => {
     const { bytes, meta } = await readSavedSample(join(FIXTURES, 'fl-cdd-brooks-bonita-rri.html'));
     const html = new TextDecoder('utf-8').decode(bytes);
 
-    const brooks1 = parseFlCddBoardHtml(html, {
+    // On 2026-12-27, 2026-11 terms are within the 1-year reader floor and pass through to stage 9.
+    const brooks1Recent = parseFlCddBoardHtml(html, {
       districtName: 'Brooks of Bonita Springs Community Development District',
       county: 'Lee County',
       sourceUrl: meta.url,
       readOn: '2026-12-27',
+      voterSeats: new Set([1, 2, 3, 4, 5]),
+    });
+    expect(brooks1Recent.supervisors).toHaveLength(5);
+    expect(brooks1Recent.heldExpiredCount).toBe(0);
+    expect(brooks1Recent.rows).toHaveLength(5);
+
+    // Once >1 year past 2026-11 (2028-01-01), the 11/2026 seats drop past the reader floor.
+    const brooks1 = parseFlCddBoardHtml(html, {
+      districtName: 'Brooks of Bonita Springs Community Development District',
+      county: 'Lee County',
+      sourceUrl: meta.url,
+      readOn: '2028-01-01',
       voterSeats: new Set([1, 2, 3, 4, 5]),
     });
     expect(brooks1.supervisors).toHaveLength(5);
@@ -324,7 +337,7 @@ describe('fl-cdd-sites', () => {
       districtName: 'Brooks of Bonita Springs II Community Development District',
       county: 'Lee County',
       sourceUrl: meta.url,
-      readOn: '2026-12-27',
+      readOn: '2028-01-01',
       voterSeats: new Set([1, 2, 3, 4, 5]),
     });
     expect(brooks2.supervisors).toHaveLength(5);
@@ -442,7 +455,7 @@ describe('fl-cdd-sites', () => {
       'https://www.hawkspointcdd.org/elections',
       'https://brookscdds.net/rri',
     ]);
-    expect(allRead.rows).toHaveLength(10); // 5 Hawks Point + 3 Brooks I + 2 Brooks II
+    expect(allRead.rows).toHaveLength(15); // 5 Hawks Point + 5 Brooks I + 5 Brooks II (within 1-year reader floor)
   });
 
   it('parses SchoolStatus /meetings pages, keeping budget workshops and dropping cancelled meetings', () => {

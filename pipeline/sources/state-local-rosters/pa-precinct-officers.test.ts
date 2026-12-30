@@ -421,7 +421,7 @@ describe('Five binding safety rules', () => {
         'MUNICIPAL ELECTION',
         'NOVEMBER 4, 2025',
         'JUDGE OF ELECTIONS 4 YEARS -- VOTE ONE',
-        'JANE SAMPLE - REP 113  999 SR 6 LACEYVILLE 18623',
+        'JANE SAMPLE - REP 113  123 SR 6 LACEYVILLE 18623',
         'scattered 1',
         'INSPECTOR OF ELECTIONS 4 YEARS -- VOTE ONE',
         'PATRICIA DECLINED 5 Not Interested',

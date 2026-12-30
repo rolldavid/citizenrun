@@ -233,8 +233,8 @@ describe('ct-town-committees', () => {
     expect(parseCtTownCommitteePage(staleHtml, westport, TODAY)).toBeNull();
 
     // Direct zero-PII and excluded-role cleaning checks.
-    expect(cleanCommitteeMemberName('Jane Doe, 42 Oak Street, Hartford, CT 06103')?.full).toBe(
-      'Jane Doe',
+    expect(cleanCommitteeMemberName('Jane Sample, 123 Oak Street, Hartford, CT 06103')?.full).toBe(
+      'Jane Sample',
     );
     expect(cleanCommitteeMemberName('John Smith john@example.test (860) 555-0199')?.full).toBe(
       'John Smith',

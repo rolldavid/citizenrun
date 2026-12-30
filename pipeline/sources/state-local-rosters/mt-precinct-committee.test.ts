@@ -46,14 +46,14 @@ describe('Montana five-county precinct committee readers', () => {
       { str: 'Kalispell', x: 633, y: 662 },
       { str: 'MT', x: 711, y: 662 },
       { str: '59901', x: 767, y: 662 },
-      { str: 'alex@private.example', x: 861, y: 662 },
+      { str: 'alex@example.invalid', x: 861, y: 662 },
       { str: '406-555-0100', x: 1023, y: 662 },
       { str: 'Republican Precinct 1 - Committeeman', x: 53, y: 649 },
       // Sole Democratic Committeewoman filer in Precinct 1
       { str: 'Jordan', x: 305, y: 606 },
       { str: 'Sample', x: 398, y: 606 },
-      { str: 'PO Box 999', x: 507, y: 606 },
-      { str: 'jordan@private.example', x: 877, y: 606 },
+      { str: 'PO Box 100 Sample', x: 507, y: 606 },
+      { str: 'jordan@example.invalid', x: 877, y: 606 },
       { str: '406-555-0199', x: 1023, y: 606 },
       { str: 'Democrat Precinct 1 - Committeewoman', x: 49, y: 592 },
       // Contested Republican Committeeman in Precinct 5 (2 filers -> held open!)
@@ -80,9 +80,9 @@ describe('Montana five-county precinct committee readers', () => {
     const serialized = JSON.stringify(read.rows);
     for (const pii of [
       '123 Private Rd',
-      'PO Box 999',
+      'PO Box 100 Sample',
       '59901',
-      'private.example',
+      'example.invalid',
       '406-555',
       'Rivalone',
       'Rivaltwo',

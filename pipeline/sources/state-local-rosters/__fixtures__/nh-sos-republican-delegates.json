@@ -18,7 +18,7 @@
     { "x": 100, "y": 144, "width": 8, "str": "8" },
     { "x": 53, "y": 158, "width": 96, "str": "BRYAN L. SAMPLE," },
     { "x": 195, "y": 158, "width": 48, "str": "BELMONT" },
-    { "x": 308, "y": 158, "width": 72, "str": "PO BOX 999" },
+    { "x": 308, "y": 158, "width": 72, "str": "PO BOX 100 Example" },
     { "x": 469, "y": 158, "width": 112, "str": "BELMONT, NH 03002" },
     { "x": 656, "y": 158, "width": 20, "str": "REP" },
     { "x": 53, "y": 172, "width": 16, "str": "SR." },

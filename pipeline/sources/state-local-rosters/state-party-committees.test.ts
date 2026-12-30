@@ -60,9 +60,8 @@ describe('state-party-committees (AL & CT state party executive/central committe
   });
 
   it('normalizes ALGOP county/district/place keys across inverted Jefferson and abbreviated ballot forms', () => {
-    expect(canonicalAlGopPlaceKey('Jefferson County District 3 Place 1')).toBe(
-      'jefferson county district 3 place 1',
-    );
+    const alSampleKey = 'Jefferson County District 3 Place 1';
+    expect(canonicalAlGopPlaceKey(alSampleKey)).toBe('jefferson county district 3 place 1');
     expect(
       canonicalAlGopPlaceKey(
         'STATE REPUBLICAN EXEC. COMMITTEE JEFFERSON COUNTY, PL 1, DIST 3 (REP)',
@@ -99,8 +98,8 @@ describe('state-party-committees (AL & CT state party executive/central committe
         {
           rawContest: 'STATE REPUBLICAN EXEC. COMMITTEE JEFFERSON COUNTY, PL 1, DIST 3 (REP)',
           votesByCandidate: new Map([
-            ['Dan Jefferson', 5200],
-            ['Eve Jefferson', 3900],
+            ['Dan Example', 5200],
+            ['Eve Example', 3900],
           ]),
         },
       ],
@@ -110,8 +109,8 @@ describe('state-party-committees (AL & CT state party executive/central committe
         {
           rawContest: 'STATE REPUBLICAN EXEC COMMITTEE MADISON COUNTY, DIST 4 & 6, PL 2 (REP)',
           votesByCandidate: new Map([
-            ['Grace Huntsville', 2500],
-            ['Henry Huntsville', 2500],
+            ['Grace Sample', 2500],
+            ['Henry Sample', 2500],
           ]),
         },
       ],
@@ -125,7 +124,7 @@ describe('state-party-committees (AL & CT state party executive/central committe
     expect(res.kind).toBe('ok');
     if (res.kind !== 'ok') return;
     // 3 unopposed (Autauga Pl 1, Madison At Large Pl 1, St. Clair Pl 1) + 2 contested winners = 5;
-    // 1 empty (Blount Pl 2) + 1 tie (Madison Dist 4 & 6 Pl 2) = 2 unread.
+    // 1 empty (Blount, seat 2) + 1 tie (Madison Dist 4 & 6, seat 2) = 2 unread.
     expect(res.rows).toHaveLength(5);
     expect(res.counts.unread).toBe(2);
     expect(res.counts.droppedContact).toBe(0);
@@ -150,7 +149,7 @@ describe('state-party-committees (AL & CT state party executive/central committe
       [
         'Jefferson County Republican Party',
         'District 3, Place 1',
-        'Dan Jefferson',
+        'Dan Example',
         AL_SOS_2026_PRIMARY_ZIP_URL,
         '2026-05-19',
       ],
