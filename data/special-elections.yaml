@@ -5621,6 +5621,70 @@
   verified_on: 2026-12-26
   notes: 'Signed city clerk special election notice posted November 12, 2026; mail ballot precinct administered with Crow Wing County Elections.'
 
+- id: tx-2027-san-angelo-chief-of-police
+  state: TX
+  kind: general
+  election_date: 2027-05-01
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-officer
+    template_key: san-angelo-chief-of-police
+    jurisdiction_name: 'San Angelo'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-13
+      closes_on: 2027-02-12
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of San Angelo City Clerk'
+      basis: both
+      rule_citation: 'Tex. Elec. Code § 143.007(c)'
+  source_url: https://www.sanangelo.gov/196/City-Elections
+  quote: 'The next general election will take place May 1, 2027, for the following offices: Chief of Police, SMD 1, SMD 3, and SMD 5. Candidates must file for a place on the ballot 78 days before election day, but no earlier than 108 days before the election.'
+  rule_citation: 'Tex. Elec. Code § 41.001(a)(1)'
+  verified_on: 2026-12-28
+  notes: 'Single dated general election for San Angelo Chief of Police; later cycle years are intentionally withheld until the city charter term rule is verified.'
+
+- id: tx-2027-waxahachie-mayor
+  state: TX
+  kind: general
+  election_date: 2027-05-01
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: mayor
+    template_key: municipal-mayor
+    jurisdiction_name: 'Waxahachie'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-13
+      closes_on: 2027-02-12
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Waxahachie City Secretary'
+      basis: both
+      rule_citation: 'Tex. Elec. Code § 143.007(c)'
+  source_url: https://www.waxahachietx.gov/239/City-Council
+  quote: 'Beginning May 2027, the Mayor will be elected at large by the Waxahachie constituents.'
+  rule_citation: 'Tex. Elec. Code § 41.001(a)(1)'
+  verified_on: 2026-12-28
+  notes: 'First direct at-large mayoral election for Waxahachie; previously the City Council selected the Mayor from its members.'
+
 - id: ma-2027-burlington-annual-town-select-board
   state: MA
   kind: general

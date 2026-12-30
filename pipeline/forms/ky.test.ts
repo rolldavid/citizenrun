@@ -138,8 +138,17 @@ describe('Kentucky 2027 statewide filing forms', () => {
       });
     }
 
-    // Keep the five held 2026 editions intact.
-    expect(entries.filter((entry) => entry.past_sha256 !== undefined)).toHaveLength(5);
+    // Keep the three remaining 2026-ballot editions held; State Senator independent and State
+    // Representative write-in now carry reviewed 2028 checksums.
+    expect(entries.filter((entry) => entry.past_sha256 !== undefined)).toHaveLength(3);
+    expect(entries.find((entry) => entry.id === 'ky-state-senator-independent')).toMatchObject({
+      reviewed_sha256: 'f633632915ed12fe00161bf90105cc0f422dff8ac3aaf87f00f8883d74f2e310',
+      field_map: null,
+    });
+    expect(entries.find((entry) => entry.id === 'ky-state-representative-write-in')).toMatchObject({
+      reviewed_sha256: '8863d048ba269f176c40a087c12b5f18d268f22003d151a3418e76de0c1138f9',
+      field_map: null,
+    });
   });
 
   it('resolves exact primary and independent packets for every 2027 statewide office type and route', async () => {

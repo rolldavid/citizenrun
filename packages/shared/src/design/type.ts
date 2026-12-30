@@ -22,9 +22,9 @@ export const FONT_STACKS = {
 /** Arial with metric overrides, so the swap on a server page does not move the layout. Percentages. */
 export const FONT_FALLBACK_METRICS = {
   regular: { sizeAdjust: 105.0, ascentOverride: 98.8, descentOverride: 21.1 },
-  semibold: { sizeAdjust: 99.0, ascentOverride: 104.8, descentOverride: 22.4 },
-  bold: { sizeAdjust: 100.0, ascentOverride: 103.8, descentOverride: 22.2 },
-  extrabold: { sizeAdjust: 100.9, ascentOverride: 102.9, descentOverride: 22.0 },
+  semibold: { sizeAdjust: 102.2, ascentOverride: 101.6, descentOverride: 21.7 },
+  bold: { sizeAdjust: 103.3, ascentOverride: 100.5, descentOverride: 21.5 },
+  extrabold: { sizeAdjust: 102.4, ascentOverride: 101.4, descentOverride: 21.7 },
 } as const;
 
 /** Part of the web font URL. Raise it whenever a font file changes. */

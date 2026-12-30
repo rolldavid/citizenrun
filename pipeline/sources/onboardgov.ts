@@ -464,6 +464,8 @@ function extractRowsFromTables(
       const isFirstSelectman =
         /^first\s+select(?:man|woman|person)$/iu.test(rawTitle) ||
         /^first\s+select(?:man|woman|person)$/iu.test(rawSeat);
+      const isTownMeeting =
+        boardName !== null && /\b(?:representative\s+)?town\s+meeting\b/iu.test(boardName);
       const individualOfficeMatch =
         /^(?:(?:town|city|borough)\s+clerk|tax\s+collector|collector\s+of\s+revenue|(?:town|city|borough)\s+treasurer|treasurer|registrar\s+of\s+voters|constable|town\s+moderator|moderator)$/iu.exec(
           rawTitle,
@@ -471,12 +473,20 @@ function extractRowsFromTables(
         /^(?:(?:town|city|borough)\s+clerk|tax\s+collector|collector\s+of\s+revenue|(?:town|city|borough)\s+treasurer|treasurer|registrar\s+of\s+voters|constable|town\s+moderator|moderator)$/iu.exec(
           rawSeat,
         );
-      const seat =
+      const rawSeatClean =
         rawSeat !== '' &&
         !/^mayor$/iu.test(rawSeat) &&
         !/^first\s+select(?:man|woman|person)$/iu.test(rawSeat)
           ? rawSeat
           : null;
+      const precinctMatch =
+        isTownMeeting && rawSeatClean !== null
+          ? /^(?:precinct|pct\.?)\s*([a-z0-9]+)\b/iu.exec(rawSeatClean)
+          : null;
+      const seat =
+        precinctMatch?.[1] !== undefined
+          ? `Precinct ${precinctMatch[1].toUpperCase()}`
+          : rawSeatClean;
       const role =
         rawTitle !== '' && LEADERSHIP_ROLE_RE.test(rawTitle) && !isMayorSeat ? rawTitle : null;
       const party = rawParty !== '' && !looksPersonal(rawParty) ? rawParty : null;
@@ -484,6 +494,8 @@ function extractRowsFromTables(
       let officeTitle: string | null;
       if (isMayorSeat) {
         officeTitle = 'Mayor';
+      } else if (isTownMeeting) {
+        officeTitle = 'Representative Town Meeting Member';
       } else if (isFirstSelectman) {
         officeTitle = 'First Selectman';
       } else if (individualOfficeMatch !== null) {

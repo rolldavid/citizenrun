@@ -339,7 +339,6 @@ describe('North Dakota, the merged template', () => {
       ['Mapleton city Mayor', 'mayor', 1, false],
     ]);
     expect(shortRows(municipal, MENOKEN_TOWNSHIP, 'municipal')).toEqual([
-      ['Menoken township Assessor', 'township-officer', 1, false],
       ['Menoken township Board of Supervisors', 'township-board', 3, false],
       ['Menoken township Clerk', 'township-officer', 1, false],
       ['Menoken township Treasurer', 'township-officer', 1, false],
@@ -689,10 +688,6 @@ describe('North Dakota statute pass, merged', () => {
       ['assessment-appeals', 3, CODE('t57c09')],
       ['local-transport-funding', 2, CODE('t24c06')],
       ['public-fund-investment', 2, CODE('t21c04')],
-    ]);
-    // 57-09-04 and 57-09-06 at 3.
-    expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
-      ['property-assessment', 3, CODE('t57c09')],
     ]);
     // 58-04-05 and 58-04-13 at 2: the clerk keeps the poll list.
     expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual([

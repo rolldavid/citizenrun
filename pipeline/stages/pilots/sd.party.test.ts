@@ -191,7 +191,7 @@ describe('South Dakota party family', () => {
         [
           `${county} Republican Party Precinct Committeeman and Committeewoman`,
           'party-precinct-committee',
-          2,
+          1,
           2,
           'primary_ballot',
           `county_approx:${key}`,

@@ -7,10 +7,8 @@ import {
   buildOfficeThumb,
   canvasColorsFrom,
   foldForCanvas,
-  MARK_BESIDE_NAME,
   newFilingAltText,
   runAgainstAltText,
-  WORDMARK,
 } from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
 import { issueShortLabel, renderIssueTile, renderTiles } from '@citizenrun/cards/server';
@@ -29,18 +27,17 @@ import {
   LEVEL_IDS,
   openSeatCertainty,
   radius,
-  signInPath,
   size,
   START_PATH,
 } from '@citizenrun/shared';
 import type { ColorToken, Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { landingScene } from '@citizenrun/shared/landing';
-import { brandMark } from '../brand-header.ts';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
 import { serverIcon } from './explore-icons.ts';
+import { frameBar, frameRail, PLACES } from './frame-view.ts';
 
 /** How many tiles are drawn: what the first window of the widest layout shows. */
 export const EXPLORE_VIEW_TILES = 12;
@@ -146,54 +143,13 @@ export function landingCard(office: OfficeSummary | null, { t }: PageContext, no
 
 const SMALL = size.icon.small;
 const MEDIUM = size.icon.medium;
-const STANDARD = size.icon.standard;
 
-/** The mark and the name as the app's lockup draws them in its bar and in its rail. */
-function lockup(appName: string, where: 'bar' | 'rail'): string {
-  const capHeight = where === 'bar' ? size.wordmarkCap.appBar : size.wordmarkCap.rail;
-  const mark = brandMark(Math.round(capHeight * MARK_BESIDE_NAME.side), `os-mark-${where}`);
-  const [width, height] = [String(WORDMARK.width), String(WORDMARK.height)];
-  return (
-    `<div class="os-explore__lockup" role="img" aria-label="${escapeHtml(appName)}">${mark}` +
-    `<svg class="os-explore__name" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${WORDMARK.d}"/></svg></div>`
-  );
-}
-
-/** Where both ways in lead: the sign-in page, and back here after it. */
-const SIGN_IN = signInPath(START_PATH);
-
-function ways(t: TFunction, order: readonly ('sign-in' | 'sign-up')[]): string {
-  const label = {
-    'sign-in': t('common:ui.visitor.logIn'),
-    'sign-up': t('common:ui.visitor.signUp'),
-  };
-  return order
-    .map(
-      (way) =>
-        `<a class="os-explore__${way}" href="${escapeHtml(SIGN_IN)}">${escapeHtml(label[way])}</a>`,
-    )
-    .join('');
-}
-
-const PLACES = [
-  { icon: 'exploreFilled', path: '/explore', label: 'common:ui.nav.explore' },
-  { icon: 'campaigns', path: '/campaigns', label: 'common:ui.nav.campaigns' },
-  { icon: 'chats', path: '/chats', label: 'common:ui.nav.chats' },
-  { icon: 'activity', path: '/activity', label: 'common:ui.nav.activity' },
-  { icon: 'profile', path: '/profile', label: 'common:ui.nav.profile' },
-] as const;
-/** What the rail of a visitor holds: the page that works without an account. */
-const VISITOR_PLACES = [PLACES[0]] as const;
-
-function place(
-  { icon, path, label }: (typeof PLACES)[number],
-  block: 'place' | 'tab',
-  t: TFunction,
-): string {
+/** One tab at the foot of a phone, for a person with an account. */
+function tab({ icon, path, label }: (typeof PLACES)[number], t: TFunction): string {
   const here = path === START_PATH;
   return (
-    `<a class="os-explore__${block}${here ? ` os-explore__${block}--here` : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
-    `<i>${serverIcon(icon, STANDARD)}</i><span class="os-explore__word">${escapeHtml(t(label))}</span></a>`
+    `<a class="os-explore__tab${here ? ' os-explore__tab--here' : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
+    `<i>${serverIcon(icon, size.icon.standard)}</i><span class="os-explore__word">${escapeHtml(t(label))}</span></a>`
   );
 }
 
@@ -297,11 +253,9 @@ export type ExploreViewInput = {
 /** The `#os-hero` block of `/explore`. */
 export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
   const { viewer, cells, topics } = input;
-  const { t, appName } = ctx;
-  const main = escapeHtml(t('common:ui.nav.main'));
+  const { t } = ctx;
   const visitor = viewer === 'visitor';
   const words = (key: string): string => escapeHtml(t(key));
-  const places = visitor ? VISITOR_PLACES : PLACES;
   // A control that only the app can answer notes its press, and the app carries it out (early-press.ts).
   const order = escapeHtml(t('explore:sort.button', { order: t('explore:sort.opportunity') }));
   const filters = words('explore:filters.button');
@@ -372,21 +326,13 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     button('go', 'zipGo', 'place', null, words('explore:filters.apply')) +
     '</div></div>';
   return (
-    `<div id="os-hero" class="os-explore">${EARLY_PRESS}` +
-    (visitor
-      ? `<nav class="os-explore__bar" aria-label="${main}">${lockup(appName, 'bar')}<div class="os-explore__ways">${ways(t, ['sign-in', 'sign-up'])}</div></nav>`
-      : '') +
-    `<div class="os-explore__page"><nav class="os-explore__rail" aria-label="${main}">${lockup(appName, 'rail')}` +
-    `<div class="os-explore__places">${places.map((one) => place(one, 'place', t)).join('')}</div>` +
-    (visitor
-      ? `<a class="os-explore__enter" href="${escapeHtml(SIGN_IN)}" aria-label="${words('common:ui.visitor.signUp')}">${serverIcon('profile', STANDARD)}</a>` +
-        `<div class="os-explore__card"><p>${words('common:ui.visitor.prompt')}</p>${ways(t, ['sign-up', 'sign-in'])}</div>`
-      : '') +
-    `</nav><div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
+    `<div id="os-hero" class="os-explore">${EARLY_PRESS}${frameBar(viewer, START_PATH, ctx)}` +
+    `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
+    `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
     `<div class="os-explore__results">${visitor ? line + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     (visitor
       ? ''
-      : `<nav class="os-explore__tabs" aria-label="${main}">${PLACES.map((one) => place(one, 'tab', t)).join('')}</nav>`) +
+      : `<nav class="os-explore__tabs" aria-label="${words('common:ui.nav.main')}">${PLACES.map((one) => tab(one, t)).join('')}</nav>`) +
     '</div>'
   );
 }

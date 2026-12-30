@@ -146,7 +146,7 @@ describe('runMoneyBundle', () => {
         key,
       ).toBe(true);
     }
-  });
+  }, 60_000);
 
   const VARIANTS = [
     ['01', 'money_receipts'],

@@ -7,6 +7,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { navigatorOptionsCalls, setNavigators, setScreenFocused } from '@/test/router';
 import * as motionModule from '@/ui/motion';
@@ -1744,6 +1745,21 @@ describe('the entrance of a screen (MO-entrance)', () => {
     expect(entering('probe.first').style.transform).toBe(RISE);
     nextFrame();
     expect(entering('probe.first').style.opacity).toBe('1');
+  });
+
+  it('stands where it is under the view the server drew of it, and enters on the next visit', () => {
+    linksFake.scriptPublicHero(true);
+    const view = renderWithProviders(<ScreenVisit>{page()}</ScreenVisit>);
+    expect(entering('probe.first').style.opacity).toBe('1');
+    expect(entering('probe.first').style.transform).toBe(ARRIVED);
+    // The server's view goes, and the screen that took its place is drawn again: nothing starts.
+    linksFake.scriptPublicHero(false);
+    view.rerender(<ScreenVisit>{page(<View testID="probe.late" />)}</ScreenVisit>);
+    expect(entering('probe.second').style.opacity).toBe('1');
+    expect(entering('probe.late').style.opacity).toBe('1');
+    view.unmount();
+    renderWithProviders(<ScreenVisit>{page()}</ScreenVisit>);
+    expect(entering('probe.first').style.opacity).toBe('0');
   });
 
   it('a screen drawn in place of another in one visit does not enter again', () => {

@@ -193,6 +193,8 @@ describe('the head and the data block', () => {
       noindexHeader: true,
     });
     expect(publicPageResult({ ...parts, preloadSrc: null })).toMatchObject({ heroImage: false });
+    // A page with a first screen of its own answers at once: the app never waits for its photo.
+    expect(publicPageResult({ ...parts, heroCss: 'page' })).toMatchObject({ heroImage: false });
     expect(publicPageResult(parts, true)).toEqual(shown);
     expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
     expect(withSummary).toContain('rel="preload"');
@@ -228,6 +230,8 @@ describe('the head and the data block', () => {
       route: 'person',
       slug: personDetailFixture.slug,
       data: personDetailFixture,
+      seat: null,
+      place: null,
     });
     expect(person.mode).toBe('placeholder');
     for (const key of PERSON_USER_CONTENT_KEYS) {

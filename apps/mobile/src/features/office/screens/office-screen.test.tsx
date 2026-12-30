@@ -2320,7 +2320,8 @@ describe('the office page of a visitor with no session on the web', () => {
     const onReady = vi.fn();
     const vm = loggedOutWith({ publicPage: { ...chromeOf(fixtures.officeLoggedOut), onReady } });
     const view = renderWithProviders(<OfficeScreenView vm={vm} />);
-    expect(onReady).toHaveBeenCalledTimes(1);
+    // The screen that carries on with what was pressed on the server's view is named.
+    expect(onReady).toHaveBeenCalledExactlyOnceWith('office.screen');
     view.rerender(<OfficeScreenView vm={vm} />);
     view.rerender(<OfficeScreenView vm={{ ...vm, refreshing: true }} />);
     view.rerender(<OfficeScreenView vm={{ ...vm, data: { ...vm.data } }} />);
