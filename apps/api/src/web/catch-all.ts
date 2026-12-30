@@ -26,13 +26,14 @@ import type { Viewer } from '../middleware/session.ts';
 import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { landingOpen } from '../services/explore/landing-open.ts';
+import { appBar } from './app-bar.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
 import {
   buildPublicPageData,
   renderDataBlock,
   renderHeadTags,
-  withAppBarPlace,
+  withAppBar,
   withViewer,
 } from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
@@ -105,14 +106,14 @@ function shellFor(viewer: Viewer | null, html: string): string {
   return withViewer(html, viewer === null ? 'visitor' : 'account');
 }
 
-/** A public page's body for this visitor: with the announcement bar's height where the app is offered. */
+/** A public page's body for this visitor: with the announcement bar where the app is offered. */
 function bodyFor(c: Context<RouterEnv>, env: Deps['env'], body: string): string {
   const offered = appOfferedTo(classifyUserAgent(c.req.header('user-agent')), {
     host: brandVariant(env.variant).host,
     appStoreUrl: env.APP_STORE_URL,
     playStoreUrl: env.PLAY_STORE_URL,
   });
-  return offered ? withAppBarPlace(body) : body;
+  return offered ? withAppBar(body, appBar(pageContextOf(env))) : body;
 }
 
 /** The `unknown` class's answer: the shell with status 404, the not-found title and `noindex`. */

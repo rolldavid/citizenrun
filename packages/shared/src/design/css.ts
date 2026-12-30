@@ -1,7 +1,7 @@
 // Plain CSS for the web shell, for the pages the server writes and for email (DS-css). Every color,
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
-import { frameRules } from './css-frame.ts';
+import { appBarRules, frameRules } from './css-frame.ts';
 import { officeHeroRules } from './css-office.ts';
 import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
@@ -372,7 +372,12 @@ export const DOCUMENT_PAGE_CSS: string =
   FONT_FACE_CSS + '\n' + tokensCss() + '\n' + documentPageRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on the four public pages (DS-css). */
-export const PUBLIC_HERO_CSS: string = tokensCss() + '\n' + publicHeroRules().join('\n');
+export const PUBLIC_HERO_CSS: string = [
+  tokensCss(),
+  ...appBarRules({ states: true }),
+  '#os-hero~#root{visibility:hidden}',
+  ...publicHeroRules(),
+].join('\n');
 
 /** What a tile of Explore is drawn in beside the colors every server page has. */
 const TILE_COLOR_TOKENS = [
@@ -462,6 +467,7 @@ function exploreHeroRules(): string[] {
     `#os-hero :is(a,button):focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
     ...frameRules(),
+    ...appBarRules(),
     // The page.
     '.os-explore__page{display:flex;flex:1;min-width:0;min-height:0;flex-direction:row}',
     '.os-explore__main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
@@ -741,6 +747,7 @@ function signInHeroRules(): string[] {
     `@media (prefers-color-scheme:dark){:root{${colors('dark')}}}`,
     `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--bar:0px;--side:${px(gutter.narrow)};--w:(100vw - ${px(2 * space.x3)})}`,
     `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
+    ...appBarRules(),
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     ':where(#os-hero :is(button,input)){appearance:none;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit}',

@@ -1,7 +1,14 @@
 import { usePathname } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
-import { appBarReserveSlot, isAppBarShowing, noteAppBarPath } from '../data/app-bar';
+import { firstView } from '@/platform/first-view';
+
+import {
+  appBarReserveSlot,
+  closeAppBarOnView,
+  isAppBarShowing,
+  noteAppBarPath,
+} from '../data/app-bar';
 
 import type { GetAppBarViewModel } from './get-app-bar.types';
 import { useVisitValue } from './use-visit-value';
@@ -17,5 +24,10 @@ export function useAppBarPlace(): Pick<GetAppBarViewModel, 'showing' | 'reserveS
   useEffect(() => {
     noteAppBarPath(pathname);
   }, [pathname]);
+  // Before the first paint with the bar, so one that was closed on the server's view is never seen again.
+  useLayoutEffect(
+    () => (showing ? firstView.onBarClosed(closeAppBarOnView) : undefined),
+    [showing],
+  );
   return { showing, reserveSlot };
 }

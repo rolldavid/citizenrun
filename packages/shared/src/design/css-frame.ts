@@ -1,7 +1,8 @@
 // The frame round a page the server writes: a visitor's bar on a phone and the side navigation of a
 // wider window, drawn in the places the app draws them in (DS-css).
-import { cssFont, px } from './css-values.ts';
-import { breakpoints, gutter, radius, rule, size, space } from './tokens.ts';
+import { cssFont, cssRole, px } from './css-values.ts';
+import { breakpoints, color, gutter, radius, rule, size, space } from './tokens.ts';
+import type { ThemeName } from './tokens.ts';
 
 /** The one label button of a visitor's bar: small, round, and blue where it leads to an account. */
 const primary = 'background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)';
@@ -48,5 +49,36 @@ export function frameRules(): string[] {
         `.os-frame__place{width:auto;justify-content:flex-start;gap:${px(space.x3)};padding:0 ${px(space.x3)}}.os-frame__place--here{font:${cssFont('bodyStrong')}}` +
         `.os-frame__card{display:grid;gap:${px(gap)};padding:${px(space.rowPadding)};border-radius:${px(radius.row)};${raised}}.os-frame__card a{${wide}}#os-hero .os-frame__card .os-frame__sign-up{border-radius:${px(radius.control)}}`,
     ),
+  ];
+}
+
+/**
+ * The rules of the announcement bar over a first view, one per line, as the app draws its own: the line
+ * and its button in the middle, the close button at the end, in the height `data-app-bar` keeps. A bar
+ * that is closed leaves that height empty. `states`: the sheet has no colors yet for a control under a
+ * pointer or a press.
+ */
+export function appBarRules({ states = false }: { states?: boolean } = {}): string[] {
+  const colors = (theme: ThemeName): string =>
+    `:root{--hover-bg:${color[theme].hoverBg};--pressed-bg:${color[theme].pressedBg}}`;
+  return [
+    ...(states ? [colors('light'), `@media (prefers-color-scheme:dark){${colors('dark')}}`] : []),
+    `.os-app-bar{position:fixed;top:0;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;gap:${px(space.x2)};height:${px(size.getAppBar)};padding:${px(space.x1)} ${px(gutter.narrow)};background:var(--well);color:var(--text)}`,
+    '.os-app-bar[hidden]{display:none}@media (scripting:none){.os-app-bar{display:none}}',
+    '#os-hero>.os-app-bar{max-width:none}',
+    // As wide as the close button at the other end, so the line and its button stand in the middle.
+    `.os-app-bar::before{content:"";flex:none;width:${px(size.buttonSmall)}}`,
+    `.os-app-bar__middle{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:${px(space.x3)}}`,
+    `.os-app-bar__line{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${cssRole('caption')}}`,
+    '.os-app-bar__line--long{display:none}',
+    `.os-app-bar button{appearance:none;box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;margin:0;min-height:${px(size.buttonSmall)};border-radius:${px(radius.full)};color:inherit;cursor:pointer}`,
+    `.os-app-bar .os-app-bar__get{padding:0 ${px(space.x3)};border:${px(rule.hairline)} solid var(--rule-soft);background:var(--surface);box-shadow:var(--elevation-raised);white-space:nowrap;${cssRole('label')}}`,
+    `.os-app-bar .os-app-bar__close{width:${px(size.buttonSmall)};padding:0;border:0;background:none}`,
+    '.os-app-bar svg{display:block;flex:none}',
+    '.os-app-bar button:is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
+    '@media (hover:hover){.os-app-bar button:hover:not(:active,[data-os-pressed]){background:var(--hover-bg)}}',
+    `.os-app-bar button:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
+    `@media (min-width:${px(gutter.narrowBelow)}){.os-app-bar{padding-left:${px(gutter.regular)};padding-right:${px(gutter.regular)}}}`,
+    `@media (min-width:${px(breakpoints.medium)}){.os-app-bar__line{display:none}.os-app-bar__line--long{display:block}}`,
   ];
 }
