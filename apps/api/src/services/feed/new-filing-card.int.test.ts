@@ -9,6 +9,7 @@ import {
   insertPerson,
   insertUser,
   setUserDistricts,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { FeedPageSchema, PersonDetailSchema, candidacyItemKey } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -16,6 +17,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // The card half of TEST-filings-match: a candidacy and its person written as the filing matcher
 // writes them reach a follower of the office as a new-filing card, and the person page.

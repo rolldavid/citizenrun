@@ -1,4 +1,4 @@
-// When reports hide a post or comment, and how soon admins hear of it (L-auto-hide, D-352, D-484).
+// When reports hide a post, a comment or a message of a room, and how soon admins hear of it (L-auto-hide, D-352, D-484).
 import type { ReportReason } from '../schemas/safety.ts';
 import { NEW_ACCOUNT_DAYS, isNewAccount } from './account-age.ts';
 
@@ -20,7 +20,9 @@ export type AutoHideTarget = {
     | 'person'
     | 'conversation'
     | 'declaration'
-    | 'candidacy';
+    | 'candidacy'
+    | 'room_message'
+    | 'room';
   hasMedia: boolean;
 };
 export type AutoHideResult = {
@@ -57,8 +59,8 @@ export function autoHide(
 ): AutoHideResult {
   const counting = openReports.filter((report) => report.countsTowardHide);
   let trigger: AutoHideResult['trigger'] = null;
-  if (target.type === 'post' || target.type === 'comment') {
-    const urgentPossible = target.type === 'post' && target.hasMedia;
+  if (target.type === 'post' || target.type === 'comment' || target.type === 'room_message') {
+    const urgentPossible = target.type !== 'comment' && target.hasMedia;
     const hasCounting = (reason: ReportReason): boolean =>
       counting.some((report) => report.reason === reason);
     const addresses = new Set<string>();

@@ -1,4 +1,12 @@
-import { adminActions, comments, createEnqueue, posts, sessions, users } from '@citizenrun/db';
+import {
+  adminActions,
+  comments,
+  createEnqueue,
+  isLateBan,
+  posts,
+  sessions,
+  users,
+} from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -24,7 +32,6 @@ import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
 import { writeReplayEntry } from '../lib/replay.ts';
-import { isLateBan } from '../lib/late-ban.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import { accountDelete } from '../jobs/account/delete.ts';
 import { peekQueue, runJob } from '../testing/job.ts';
@@ -160,13 +167,13 @@ async function writeModeration(entry: Omit<ModerationReplayEntry, 'v'>): Promise
 }
 
 function contentEntry(
-  kind: 'post_removed' | 'comment_removed',
+  kind: 'post_removed' | 'post_deleted' | 'comment_removed' | 'comment_deleted',
   targetId: string,
   at: string,
 ): Omit<ModerationReplayEntry, 'v'> {
   return {
     kind,
-    targetType: kind === 'post_removed' ? 'post' : 'comment',
+    targetType: kind === 'post_removed' || kind === 'post_deleted' ? 'post' : 'comment',
     targetId,
     userHash: null,
     reason: null,
@@ -423,6 +430,47 @@ describe('restore reconciliation', () => {
     ]);
   });
 
+  it('deletes again what its author asked to have deleted, with its counters', async () => {
+    const fixture = await buildFixture();
+    await writeModeration(contentEntry('comment_deleted', fixture.k, atAfter(fixture, 1)));
+    await writeModeration(contentEntry('post_deleted', fixture.r, atAfter(fixture, 2)));
+
+    // A run that does not apply counts and changes nothing.
+    const rehearsal = await reconcile(fixture, { apply: false });
+    expect(rehearsal.moderation).toMatchObject({ entries: 2, applied: 2 });
+    expect(await postRow(fixture.r)).toBeDefined();
+
+    const report = await reconcile(fixture);
+    expect(report.moderation).toEqual({ entries: 2, applied: 2, unchanged: 0, targetMissing: 0 });
+    expect(await postRow(fixture.r)).toBeUndefined();
+    expect(await getTestDb().select().from(comments).where(eq(comments.id, fixture.k))).toEqual([]);
+    expect(await postRow(fixture.p1)).toMatchObject({
+      status: 'live',
+      commentCount: 0,
+      rankedCommentCount: 0,
+      repostCount: 0,
+      rankedRepostCount: 0,
+    });
+    expect(await auditRows()).toEqual([
+      { adminId: NIL_ADMIN_ID, target: { type: 'comment', id: fixture.k } },
+      { adminId: NIL_ADMIN_ID, target: { type: 'post', id: fixture.r } },
+    ]);
+    // Neither had a file; a post that has one leaves it to the cleanup.
+    expect(await peekQueue('uploads.cleanup')).toEqual([]);
+    await writeModeration(contentEntry('post_deleted', fixture.p1, atAfter(fixture, 3)));
+    // A second run finds the first two gone already.
+    expect((await reconcile(fixture)).moderation).toEqual({
+      entries: 3,
+      applied: 1,
+      unchanged: 0,
+      targetMissing: 2,
+    });
+    expect(await postRow(fixture.p1)).toBeUndefined();
+    expect((await peekQueue('uploads.cleanup')).map((job) => job.data)).toEqual([
+      { scope: 'post', postId: fixture.p1, uploadIds: [] },
+    ]);
+  });
+
   it('keeps a deleting user deleting', async () => {
     const fixture = await buildFixture();
     await writeDeletion(fixture.a, atAfter(fixture, 1));
@@ -479,6 +527,79 @@ describe('restore reconciliation', () => {
     expect((await runJob(accountDelete, payload)).outcome).toBe('completed');
     expect(await userRow(fixture.c)).toBeUndefined();
     expect(await postRow(post.id)).toBeUndefined();
+  });
+
+  // The reason decides how long the identity stays banned, and only that of age ends.
+  it.each(['active', 'suspended', 'deleting'] as const)(
+    'an under-18 suspension keeps the reason of the one before it when the backup has the account as %s',
+    async (status) => {
+      const fixture = await buildFixture();
+      const inBackup = new Date(fixture.since.getTime() - MINUTE_MS);
+      const first = status === 'active' ? new Date(atAfter(fixture, 1)) : inBackup;
+      if (status === 'active') {
+        await writeModeration(suspension(fixture.c, 'spam', first.toISOString()));
+      } else {
+        await getTestDb()
+          .update(users)
+          .set({
+            status,
+            suspendedAt: first,
+            suspendedReason: 'spam',
+            ...(status === 'deleting' ? { deletionRequestedAt: first } : {}),
+          })
+          .where(eq(users.id, fixture.c));
+      }
+      await writeModeration({
+        ...suspension(fixture.c, 'under_18', atAfter(fixture, 2)),
+        under13: true,
+      });
+
+      const report = await reconcile(fixture);
+
+      expect(report.moderation).toMatchObject({ unchanged: 0, targetMissing: 0 });
+      expect(await userRow(fixture.c)).toMatchObject({
+        status: 'deleting',
+        deletionRequestedAt: status === 'deleting' ? first : new Date(atAfter(fixture, 2)),
+        suspendedAt: first,
+        suspendedReason: 'spam',
+        under13: true,
+      });
+      expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([
+        { userId: fixture.c, skipDeferral: true },
+      ]);
+      expect((await reconcile(fixture)).moderation.applied).toBe(0);
+      expect(await userRow(fixture.c)).toMatchObject({
+        suspendedAt: first,
+        suspendedReason: 'spam',
+      });
+    },
+  );
+
+  it('an under-18 suspension takes the place of a late ban, and a later reason that of it', async () => {
+    const fixture = await buildFixture();
+    const late = new Date(atAfter(fixture, 1));
+    await writeModeration({
+      ...suspension(fixture.c, 'spam', late.toISOString()),
+      lateBan: true,
+    });
+    const at = atAfter(fixture, 2);
+    await writeModeration(suspension(fixture.c, 'under_18', at));
+
+    await reconcile(fixture);
+
+    expect(await userRow(fixture.c)).toMatchObject({
+      status: 'deleting',
+      suspendedAt: new Date(at),
+      suspendedReason: 'under_18',
+    });
+    await writeModeration(suspension(fixture.c, 'spam', atAfter(fixture, 3)));
+    for (let run = 0; run < 2; run += 1) {
+      await reconcile(fixture);
+      expect(await userRow(fixture.c)).toMatchObject({
+        suspendedAt: new Date(atAfter(fixture, 3)),
+        suspendedReason: 'spam',
+      });
+    }
   });
 
   // The newer account can be another person's: it comes back suspended, never deleted.

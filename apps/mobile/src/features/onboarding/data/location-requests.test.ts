@@ -2,14 +2,13 @@
 import {
   getGetMeQueryKey,
   getGetMyDistrictsQueryKey,
+  getListExploreInfiniteQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
 } from '@citizenrun/shared/api';
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { feedQueryKey } from '@/lib/optimistic-feed';
-import { fixtureFeedPage } from '@/lib/optimistic-feed.fixtures';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -175,30 +174,24 @@ describe('location requests', () => {
       pages: [{ items: [], nextCursor: null }],
       pageParams: [undefined],
     });
+    hook.client.setQueryData(getListExploreInfiniteQueryKey({ limit: 24 }), {
+      pages: [{ items: [], nextCursor: null }],
+      pageParams: [undefined],
+    });
     const invalid = () =>
       [
         getGetMeQueryKey(),
         getListOfficesQueryKey(),
         getListOfficesQueryKey({ limit: 20 }),
         getListOfficesInfiniteQueryKey(),
+        getListExploreInfiniteQueryKey({ limit: 24 }),
       ].map((queryKey) => hook.client.getQueryState(queryKey)?.isInvalidated);
-    expect(invalid()).toEqual([false, false, false, false]);
+    expect(invalid()).toEqual([false, false, false, false, false]);
 
     await invalidateAfterLocationChange(hook.client);
 
-    expect(invalid()).toEqual([true, true, true, true]);
+    expect(invalid()).toEqual([true, true, true, true, true]);
     // Nothing else is touched
-    expect(stub.requests).toEqual([]);
-  });
-
-  it('a location change drops the pages of the feed', async () => {
-    const hook = mount();
-    hook.client.setQueryData(feedQueryKey(), { pages: [fixtureFeedPage([])], pageParams: [null] });
-
-    await invalidateAfterLocationChange(hook.client);
-
-    expect(hook.client.getQueryData(feedQueryKey())).toBeUndefined();
-    // Asked for by the next screen that shows it.
     expect(stub.requests).toEqual([]);
   });
 

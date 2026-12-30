@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { LEFT_OUT_NAMES } from './eslint/left-out-names.ts';
+import { LEFT_OUT_NAMES, WEB_MOTION } from './eslint/left-out-names.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // apps/mobile/metro.config.cjs resolves the `locales` re-export of zod's entry modules to a module
@@ -413,8 +413,6 @@ describe('what the web build leaves out', () => {
 
   it('leaves every other module of a package as Metro finds it', () => {
     for (const filePath of [
-      join(REANIMATED, 'lib/module/index.js'),
-      join(REANIMATED, 'lib/module/common/style/processors/colors.js'),
       join(ZOD, 'v4/core/schemas.js'),
       join(ROUTER_BUILD, 'layouts/Stack.js'),
     ]) {
@@ -426,7 +424,6 @@ describe('what the web build leaves out', () => {
     const gone = new Set([...LEFT_OUT, ...Object.keys(REPLACED)].map(installed));
     const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
     const entries: [keyof typeof LEFT_OUT_NAMES, string][] = [
-      ['react-native-reanimated', join(REANIMATED, 'lib/module/index.js')],
       [
         'react-native-svg',
         join(packageFolder('react-native-svg'), 'lib/module/ReactNativeSVG.web.js'),
@@ -446,6 +443,29 @@ describe('what the web build leaves out', () => {
     const members =
       /\bAnimated\.(?:FlatList|SectionList)\b|\b(?:from|to)JSONSchema\b|~standard|\bz\.(?:compile|memoizer|core)\b|\bStack\.Toolbar\b|\bLink\.(?:Preview|Menu)\b/;
     expect(sources.filter((source) => members.test(source))).toEqual([]);
+  });
+
+  it('has in its own motion every value the app imports of the packages it stands for', () => {
+    const text = readFileSync(join(WEB_BUILD, 'motion.tsx'), 'utf8');
+    const held = [
+      ...[...text.matchAll(/^export (?:function|const|enum) (\w+)/gm)].map(([, name]) => name),
+      ...(/^export default /m.test(text) ? ['default'] : []),
+    ];
+    const sources = [...appSources(), ...[CARDS, SHARED, RULES].flatMap(sourcesIn)];
+    for (const [entry, { values }] of Object.entries(WEB_MOTION)) {
+      expect(
+        values.filter((name) => !held.includes(name)),
+        entry,
+      ).toEqual([]);
+      const imported = importedNames(sources, entry).map((name) =>
+        name === 'Animated' ? 'default' : name,
+      );
+      expect(imported.length, entry).toBeGreaterThan(2);
+      expect(
+        imported.filter((name) => !values.some((value) => value === name)),
+        entry,
+      ).toEqual([]);
+    }
   });
 
   it('holds no header a navigator of the app draws', () => {

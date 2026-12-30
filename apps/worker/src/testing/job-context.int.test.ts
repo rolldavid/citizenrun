@@ -1,9 +1,14 @@
-import { getTestObject, resetStorage } from '@citizenrun/db/testing';
+import { createPool } from '@citizenrun/db';
+import { getTestDatabaseUrl, getTestObject, resetStorage } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
+import type { JobName, JobPayload } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { JobContext } from '../context.ts';
 import type { JobDefinition } from '../jobs/types.ts';
 import { putObject } from '../lib/bucket-ops.ts';
+import { createWorkerDb, dbForPushes } from '../lib/db.ts';
 import { QUEUE_OPTIONS } from '../queue-options.ts';
 import { UnexpectedOutboundCall, createFakeOutbound } from './fakes/outbound.ts';
 import { runJob } from './job.ts';
@@ -43,6 +48,49 @@ beforeEach(async () => {
 });
 
 describe('the job context', () => {
+  it('compiles no statement of a job of notices, and leaves every other job its setting', async () => {
+    // One connection, so each job gets the one the job before it had.
+    const pool = createPool(getTestDatabaseUrl(), { max: 1 });
+    const db = createWorkerDb(pool);
+    const jitOf = async (on: Pick<JobContext['db'], 'execute'>) =>
+      (await on.execute<{ jit: string }>(sql`show jit`, 'objects'))[0]?.jit;
+    const settings = async <N extends JobName>(name: N, payload: JobPayload<N>) => {
+      const seen: (string | undefined)[] = [];
+      const definition: JobDefinition<N> = {
+        name,
+        ...QUEUE_OPTIONS[name],
+        handle: async (_payload, ctx) => {
+          seen.push(await jitOf(ctx.db), await ctx.db.transaction((tx) => jitOf(tx)));
+          if (name === 'notify.push') {
+            seen.push(await jitOf(dbForPushes(ctx.db)));
+          }
+          // What fails gives its connection back as well.
+          await expect(ctx.db.execute(sql`select 1 / 0`)).rejects.toThrow();
+        },
+      };
+      expect((await runJob(definition, payload, { db })).outcome).toBe('completed');
+      return seen;
+    };
+    const about = newId();
+    try {
+      expect(
+        await settings('notify.push', {
+          kind: 'notification',
+          notificationId: about,
+          sessionIds: null,
+        }),
+      ).toEqual(['off', 'off', 'off']);
+      expect(await settings('score.offices', { scope: 'all', reason: 'nightly' })).toEqual([
+        'on',
+        'on',
+      ]);
+      expect(await settings('activity.read', {})).toEqual(['off', 'off']);
+      expect(await settings('bundle.load', { bundleId: about, mode: 'new' })).toEqual(['on', 'on']);
+    } finally {
+      await pool.end();
+    }
+  });
+
   it('gives a job the media bucket, the key ring and a closed outbound', async () => {
     const { definition, seen } = probe();
     const result = await runJob(definition, {});

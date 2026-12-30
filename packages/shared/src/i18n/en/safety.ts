@@ -42,7 +42,7 @@ export const safety = {
   },
   block: {
     title: 'Block @{{handle}}?',
-    body: "You will not see each other's posts, comments, profiles or messages. They are not told.",
+    body: "You will not see each other's profiles or messages. They are not told.",
     confirm: 'Block',
     done: 'Blocked. Neither of you will see the other.',
   },

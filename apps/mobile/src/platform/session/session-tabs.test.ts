@@ -185,16 +185,14 @@ describe('the session of a browser over its tabs', () => {
   it('a press that waits for an account goes on in a tab where nobody was', async () => {
     const visitor = await openTab();
     const waiting = {
-      type: 'office',
-      key: 'one',
-      path: '/office/fixture',
-      note: 'Worth a look.',
+      action: { kind: 'discuss_office', officeId: A, slug: 'fixture' },
+      from: 'page',
       savedAt: new Date().toISOString(),
     } as const;
-    visitor.storage.set('share.waiting', waiting);
+    visitor.storage.set('action.pending', waiting);
     const other = await openTab();
     await signIn(other, { id: A, signedInAt: A_SIGNED_IN });
     page.dispatchEvent(new Event('focus'));
-    expect(visitor.storage.get('share.waiting')).toEqual(waiting);
+    expect(visitor.storage.get('action.pending')).toEqual(waiting);
   });
 });

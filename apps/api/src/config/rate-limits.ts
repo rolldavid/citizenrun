@@ -13,7 +13,8 @@ export type RateLimitRule = {
   action: string; // the action segment of the key, lower snake_case
   limit: number; // requests allowed per window
   window: '1m' | '1h' | '1d';
-  store: 'db' | 'memory'; // 'memory' only for anonymous read paths (D-240)
+  // 'memory' only for anonymous read paths (D-240) and for `rooms.read` (D-1181)
+  store: 'db' | 'memory';
   when?: 'logged_out'; // the rule applies only when the request has no viewer
   // A request answered 503 is taken off the count again; only 'user' rules in the 'db' store.
   freeWhenUnavailable?: true;
@@ -103,6 +104,7 @@ export const RATE_LIMIT_POLICIES = {
   ],
   'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }], // E-ME-01, E-ME-05, E-ME-18
   'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }], // E-ME-02, E-ME-09, E-ME-10, E-ME-11, E-ME-12, E-ME-16
+  campaigns_read: [{ subject: 'user', action: 'campaigns', limit: 120, window: '1m', store: 'db' }], // queryCampaigns: a search asks once per pause in typing
   // A person who goes through every issue and changes their mind writes one heart after another.
   'me.issues': [{ subject: 'user', action: 'me_issues', limit: 90, window: '1m', store: 'db' }],
   'me.delete': [{ subject: 'user', action: 'me_delete', limit: 5, window: '1h', store: 'db' }], // E-ME-03
@@ -314,6 +316,27 @@ export const RATE_LIMIT_POLICIES = {
   'messages.unread': [{ subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' }], // E-MSG-12
   'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }], // E-MSG-02, E-MSG-05
   'messages.write': [{ subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' }], // E-MSG-06, E-MSG-07, E-MSG-08, E-MSG-09, E-MSG-10, E-MSG-11
+  // A room id cannot be guessed and shows a visitor a name only, so it is in no budget of the civic data.
+  'rooms.read': [
+    // Every open app reads at each new message, so this one is counted in memory (D-1181): a server
+    // allows half of it, 240 a minute.
+    { subject: 'user', action: 'roomr', limit: 480, window: '1m', store: 'memory' },
+    {
+      subject: 'ip',
+      action: 'room_door',
+      limit: 60,
+      window: '1m',
+      store: 'memory',
+      when: 'logged_out',
+    },
+  ],
+  'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
+  'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
+  'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+  'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
+  'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
+  // As many as the list: the app reads the two together at each message.
+  'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],
   'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }], // E-WS-01, after authentication
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [

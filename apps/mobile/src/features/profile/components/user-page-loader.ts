@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type * as UserPageModule from './user-page';
 
-/** What the screen draws a loaded account with: the header, the public runs and the posts. */
+/** What the screen draws a loaded account with: the header and the public runs. */
 export type UserPageParts = typeof UserPageModule;
 
 /** The parts when they have loaded, whether the last try failed, and a way to try again. */

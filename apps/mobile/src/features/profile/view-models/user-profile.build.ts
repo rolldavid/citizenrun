@@ -1,18 +1,9 @@
-import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
+import type { UserProfile, UserSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type { FeedOriginEvent } from '@/lib/navigation';
-import { sharedOf } from '@/lib/shared-of';
-import type {
-  BlockFlow,
-  Href,
-  ItemMenu,
-  Paged,
-  ReportFlow,
-  ShareMenuViewModel,
-} from '@/lib/view-models/common.types';
+import type { BlockFlow, Href, ItemMenu, ShareMenuViewModel } from '@/lib/view-models/common.types';
 
-import type { FollowListViewModel, PostCell, UserProfileViewModel } from './user-profile.types';
+import type { FollowListViewModel, UserProfileViewModel } from './user-profile.types';
 
 type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 
@@ -23,7 +14,6 @@ export type UserProfileHandlers = {
   onUnblock: () => void;
   share: () => void;
   shareMenu: ShareMenuViewModel;
-  report: ReportFlow;
   block: BlockFlow;
   followList: FollowListViewModel | null;
   onOpenFollowers: (() => void) | null;
@@ -31,32 +21,14 @@ export type UserProfileHandlers = {
   onRefresh: () => void;
 };
 
-/** The feed event a follow on this profile reports when the page was opened from a feed item; null when none. */
-export function userFollowEvent(profile: UserProfile): FeedOriginEvent | null {
-  // One's own profile cannot be followed, and an unfollow reports nothing.
-  return !profile.isSelf && !profile.viewer.following ? 'follow' : null;
-}
-
 /** The path to replace the route with before drawing: the claimed person's page, or null. */
 export function redirectFor(profile: UserProfile): Href | null {
   return profile.claimedPerson === null ? null : `/c/${profile.claimedPerson.slug}`;
 }
 
-/**
- * The cells of a post grid: posts with a finished first media item (the author's processing posts
- * have none), and shares, which draw the card of the thing.
- */
-export function postCells(posts: readonly PostView[]): PostCell[] {
-  return posts
-    .filter((post) => post.media.length > 0 || sharedOf(post) !== null)
-    .map((post) => ({ post, href: `/p/${post.id}` }));
-}
-
 /** SCR-u-handle's ready data. Running is what the API sends: public open declarations only (INV-18). */
 export function buildUserProfile(input: {
   profile: UserProfile;
-  posts: readonly PostView[];
-  postsPaging: Pick<Paged<never>, 'status' | 'onEndReached' | 'onRetryMore'>;
   viewerId: string | null;
   blockedByViewer: boolean;
   messageHref: Href | null;
@@ -70,11 +42,6 @@ export function buildUserProfile(input: {
     onShare: handlers.share,
     onWhy: null,
     onHide: null,
-    onReport: other
-      ? () => {
-          handlers.report.onOpen({ type: 'user', id: profile.id });
-        }
-      : null,
     onBlock: other
       ? () => {
           handlers.block.onOpen({ userId: profile.id, handle: profile.handle });
@@ -99,7 +66,6 @@ export function buildUserProfile(input: {
       entry,
       officeHref: `/office/${entry.office.slug}`,
     })),
-    posts: { items: postCells(input.posts), ...input.postsPaging },
     blockedByViewer: input.blockedByViewer,
     onUnblock: handlers.onUnblock,
     followList: handlers.followList,
@@ -109,7 +75,6 @@ export function buildUserProfile(input: {
     share: handlers.share,
     shareMenu: handlers.shareMenu,
     menu,
-    report: handlers.report,
     block: handlers.block,
     publicPage: input.publicPage,
     onRefresh: handlers.onRefresh,

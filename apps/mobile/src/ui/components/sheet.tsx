@@ -12,6 +12,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useKeyboardCover } from '@/ui/keyboard';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
+import { useWindowBottomInset } from '@/ui/shells/bottom-inset';
 import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -157,6 +158,7 @@ function CompactSheet({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowBottom = useWindowBottomInset();
   const windowTop = useWindowTopInset();
   const { t } = useTranslation('common');
   const titleId = useId();
@@ -231,7 +233,7 @@ function CompactSheet({
                 paddingLeft: layout.gutter + insets.left,
                 paddingRight: layout.gutter + insets.right,
                 // The keyboard stands where the bottom inset was.
-                paddingBottom: space.x6 + (covered === 0 ? insets.bottom : 0),
+                paddingBottom: space.x6 + (covered === 0 ? windowBottom : 0),
               },
               rise,
               pull?.follows,

@@ -13,6 +13,7 @@ const HOLD_TABLES = {
   post_media: 'post_media',
   comment: 'comments',
   message: 'messages',
+  room_message: 'room_messages',
   user: 'users',
 } as const;
 
@@ -72,6 +73,8 @@ describe('removedItems', () => {
       'post_media.post_id',
       'posts.author_id',
       'posts.repost_of',
+      // Deleting a user deletes no room, so these are no way from a user to an item.
+      'room_messages.room_id',
     ]);
   });
 });

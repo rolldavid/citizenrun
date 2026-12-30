@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { showSharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, showSharesOpen } from '@/lib/shares-open';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
 import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
@@ -13,7 +13,6 @@ import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 
 import { ShareButton } from '../components/share-button';
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { keepWords, resetShareStore, waitForAccount } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 
@@ -26,7 +25,7 @@ vi.mock('@/lib/on-demand', async (importOriginal) =>
 );
 vi.mock('@/features/system', () => ({
   useMe: () => ({
-    me: { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } },
+    me: { onboardingStep: 'done' },
   }),
 }));
 
@@ -54,7 +53,9 @@ beforeEach(() => {
   words.load.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
-  act(resetShareStore);
+  act(() => {
+    hideShareWindow({ forget: true });
+  });
   showSharesOpen(null);
 });
 
@@ -94,25 +95,14 @@ it('a quiet page with a share icon asks ahead of the press, and says nothing of 
   expect(screen.queryByTestId('share.failed')).toBeNull();
 });
 
-it('a waiting share whose code fails says nothing, and the next press asks again', async () => {
-  waitForAccount(TARGET);
+it('a press whose code fails says so, and the next press asks again', async () => {
   words.load.mockRejectedValueOnce(new Error('the code did not arrive'));
   draw(true);
+  fireEvent.click(screen.getByTestId('icon'));
   await settle();
   expect(words.load).toHaveBeenCalledTimes(1);
-  expect(screen.queryByTestId('share.failed')).toBeNull();
+  expect(await screen.findByTestId('share.failed')).toBeTruthy();
   fireEvent.click(screen.getByTestId('icon'));
   await settle();
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
-  expect(screen.queryByTestId('share.failed')).toBeNull();
-});
-
-it('a share that waits as the page is loaded opens again with its words', async () => {
-  keepWords(TARGET, 'Worth a look.');
-  waitForAccount(TARGET);
-  draw(false);
-  await settle();
-  expect(words.load).toHaveBeenCalledTimes(1);
-  expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
-  expect(await screen.findByDisplayValue('Worth a look.')).toBeTruthy();
 });

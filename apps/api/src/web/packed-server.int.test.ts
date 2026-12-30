@@ -68,7 +68,13 @@ describe('the server with the copies of its image', () => {
     const own = await createTestApp();
     expect((await webAssetsFor(packed.deps, pack))?.packProblem).toBeNull();
     expect((await webAssetsFor(own.deps))?.packProblem).toBe('pack_missing');
-    for (const path of ['/', CHUNK, '/manifest.json', '/favicon.ico', '/vendor-0a1b2c3d.mjs']) {
+    for (const path of [
+      '/explore',
+      CHUNK,
+      '/manifest.json',
+      '/favicon.ico',
+      '/vendor-0a1b2c3d.mjs',
+    ]) {
       for (const method of ['GET', 'HEAD']) {
         for (const encoding of ['br, gzip', 'gzip', null]) {
           const got = await answer(packed, method, path, encoding);

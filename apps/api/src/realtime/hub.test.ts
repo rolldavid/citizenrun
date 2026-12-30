@@ -14,6 +14,12 @@ import { selectLiveSessionIds } from './hub-queries.ts';
 vi.mock('../services/messages/unread.ts', () => ({ countUnreadMessages: vi.fn() }));
 vi.mock('../services/notifications/unread.ts', () => ({ countUnreadNotifications: vi.fn() }));
 vi.mock('./hub-queries.ts', () => ({ selectLiveSessionIds: vi.fn() }));
+vi.mock('../services/rooms/watch.ts', () => ({
+  groupMemberIds: () => Promise.resolve([]),
+  stillWatching: (_db: Db, { userIds }: { userIds: readonly string[] }) =>
+    Promise.resolve(new Set(userIds)),
+  watchableRevision: () => Promise.resolve(4),
+}));
 
 const countMessages = vi.mocked(countUnreadMessages);
 const countNotifications = vi.mocked(countUnreadNotifications);
@@ -554,6 +560,49 @@ describe('createHub', () => {
         socket.frame(`{"type":"ping","id":${String(id)}}`);
       }
       socket.emit('message', Buffer.from('garbage', 'utf8'), false);
+      expect(socket.closedWith).toBe(4429);
+    });
+  });
+
+  describe('rooms', () => {
+    const watch = (seq: number) =>
+      `{"type":"watch","roomId":"${CONVERSATION}","seq":${String(seq)}}`;
+
+    it('a room is watched, told about, left and shut', async () => {
+      const hub = makeHub();
+      const reader = open(hub, USER_A);
+      const older = open(hub, USER_B);
+      reader.frame(watch(1));
+      await settle();
+      hub.handle({ t: 'room', r: CONVERSATION, v: 5 });
+      await vi.advanceTimersByTimeAsync(250);
+      hub.handle({ u: USER_A, t: 'rooms_reset' });
+      hub.handle({ u: USER_A, t: 'room_out', r: CONVERSATION });
+      expect(reader.sent).toEqual([
+        `{"type":"watching","roomId":"${CONVERSATION}","seq":1,"revision":4,"spreadMs":250}`,
+        `{"type":"room","roomId":"${CONVERSATION}","revision":5,"spreadMs":250}`,
+        '{"type":"rooms_reset"}',
+        `{"type":"room_out","roomId":"${CONVERSATION}"}`,
+      ]);
+      // An app that never opened a room knows none of these frames.
+      hub.handle({ u: USER_B, t: 'rooms_reset' });
+      hub.handle({ u: USER_B, t: 'room_out', r: CONVERSATION });
+      hub.handle({ t: 'room_shut', r: CONVERSATION });
+      expect(older.sent).toEqual([]);
+    });
+
+    it('opening rooms has a number of its own beside the pings', async () => {
+      const hub = makeHub();
+      const socket = open(hub, USER_A);
+      for (let seq = 0; seq < 30; seq += 1) {
+        socket.frame(watch(seq));
+      }
+      for (let id = 0; id < 20; id += 1) {
+        socket.frame(`{"type":"ping","id":${String(id)}}`);
+      }
+      await settle();
+      expect(socket.isOpen).toBe(true);
+      socket.frame(watch(31));
       expect(socket.closedWith).toBe(4429);
     });
   });

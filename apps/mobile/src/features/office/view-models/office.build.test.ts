@@ -10,7 +10,6 @@ import { officeDepthOf } from '@/lib/view-models/depth';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { buildCandidates, buildOffice, declaredRunnerEntry } from './office.build';
-import { officeActionEvent } from './office-answer';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
 import {
@@ -418,34 +417,6 @@ describe('buildCandidates', () => {
     holder?.entry.onToggleFollow?.();
     expect(followed).toHaveLength(2);
     expect(followed[1]).toBe(holder?.holder.person);
-  });
-});
-
-describe('officeActionEvent', () => {
-  const idle = { following: false, bookmarked: false, runState: 'idle' } as const;
-
-  it('follow reports only when it follows', () => {
-    expect(officeActionEvent('follow', idle)).toBe('follow');
-    expect(officeActionEvent('follow', { ...idle, following: true })).toBeNull();
-  });
-
-  it('bookmark reports only when it bookmarks', () => {
-    expect(officeActionEvent('bookmark', idle)).toBe('bookmark');
-    expect(officeActionEvent('bookmark', { ...idle, bookmarked: true })).toBeNull();
-  });
-
-  it('run reports only from an idle Run', () => {
-    expect(officeActionEvent('run', idle)).toBe('run');
-    expect(officeActionEvent('run', { ...idle, runState: 'running' })).toBeNull();
-    expect(officeActionEvent('run', { ...idle, runState: 'unavailable' })).toBeNull();
-  });
-
-  it('each action reads only its own state', () => {
-    const allOn = { following: true, bookmarked: true, runState: 'idle' } as const;
-    expect(officeActionEvent('run', allOn)).toBe('run');
-    expect(officeActionEvent('follow', { ...idle, bookmarked: true, runState: 'running' })).toBe(
-      'follow',
-    );
   });
 });
 

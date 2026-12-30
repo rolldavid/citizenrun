@@ -1,4 +1,10 @@
-import { loadNicknamePairs, officeTodaySql, personTakenDown, seatsKnownSql } from '@citizenrun/db';
+import {
+  loadNicknamePairs,
+  namedInResultSql,
+  officeTodaySql,
+  personTakenDown,
+  seatsKnownSql,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE, localDateTimeIn } from '@citizenrun/shared';
 import type { NicknamePairs } from '@citizenrun/shared';
@@ -26,15 +32,67 @@ import type { Baseline, Contest, HolderRow, PersonRow } from './new-holders.ts';
 const HOLDER_OFFICES_PER_READ = 2000;
 
 /** One office's certified results of one election day. */
-export type CertifiedResult = { officeId: string; electionDate: string };
+export type CertifiedResult = {
+  officeId: string;
+  electionDate: string;
+  /** Whom the result names, of the people somebody follows; empty while only offices are told of. */
+  people: readonly string[];
+};
 
-/** The newest holder of one office, their first day, and how many more took a seat with them. */
-export type NewHolder = { officeId: string; personId: string; since: string; moreCount: number };
+/** The newest holder of one office, their first day, and who more took a seat with them. */
+export type NewHolder = {
+  officeId: string;
+  personId: string;
+  since: string;
+  others: readonly { personId: string; since: string }[];
+};
 
 /** The office has a follower whose account is active. */
 function followed(officeId: SQL): SQL {
   return sql`exists (select 1 from follows f join users u on u.id = f.follower_id and u.status = 'active'
                      where f.target_type = 'office' and f.target_id = ${officeId})`;
+}
+
+/**
+ * Everybody somebody follows and whom they were merged into, as the statement's `followed_people`: nobody
+ * while the followers of people are not told.
+ */
+function followedPeopleSql(tellPeople: boolean): SQL {
+  // index: follows_target, people_pkey
+  return sql`followed_people as materialized (
+          with recursive chain(id, hops) as (
+            select f.target_id, 0 from follows f where f.target_type = 'person' and ${tellPeople}::boolean
+            union
+            select p.merged_into, c.hops + 1 from chain c join people p on p.id = c.id
+            where p.merged_into is not null and c.hops < ${MAX_MERGE_HOPS}::int)
+          select distinct id from chain)`;
+}
+
+/** Whom the certified results of these days name, of the people somebody follows. */
+async function namedPeople(
+  db: Db | Tx,
+  days: readonly { officeId: string; electionDate: string }[],
+): Promise<ReadonlyMap<string, string[]>> {
+  if (days.length === 0) {
+    return new Map();
+  }
+  // index: elections_contest_key, candidacies_election, results_election
+  const rows = await db.execute<{ office_id: string; election_date: string; person_id: string }>(
+    sql`with ${followedPeopleSql(true)}
+        select distinct e.office_id, e.election_date::text as election_date, c.person_id
+        from unnest(${sql.param(days.map((day) => day.officeId))}::uuid[],
+                    ${sql.param(days.map((day) => day.electionDate))}::date[]) as d(office_id, held_on)
+        join elections e on e.office_id = d.office_id and e.election_date = d.held_on
+        join candidacies c on c.election_id = e.id and ${namedInResultSql('c')}
+        join followed_people fp on fp.id = c.person_id`,
+    'objects',
+  );
+  return new Map(
+    [...groupBy(rows, (row) => `${row.office_id}:${row.election_date}`)].map(([key, some]) => [
+      key,
+      some.map((row) => row.person_id),
+    ]),
+  );
 }
 
 /** The first change of a result the bundle recorded: what stood before the load is before this one. */
@@ -72,20 +130,28 @@ export async function editionBefore(db: Db | Tx, bundleId: string): Promise<Date
 /**
  * The offices and election days whose certified results the bundle brought, newest day first: a
  * result that is new and certified, or was there and is certified now. Left out: a day more than
- * NEWS_MAX_AGE_DAYS ago or still to come, a result with no source, an office nobody follows, one
- * that is retired or new, a state whose offices of that level had no certified result before (a
- * first load), a day of which the office already had certified results, and a contest certified
- * under another day nearby (a corrected date).
+ * NEWS_MAX_AGE_DAYS ago or still to come, a result with no source, an office nobody follows whose
+ * result names nobody who is followed (`tellPeople`), one that is retired or new, a state whose
+ * offices of that level had no certified result before (a first load), a day of which the office
+ * already had certified results, and a contest certified under another day nearby (a corrected
+ * date).
  */
 export async function readCertifiedResults(
   db: Db | Tx,
-  input: { bundleId: string; now: Date },
+  input: HolderNews,
 ): Promise<CertifiedResult[]> {
   const today = officeTodaySql(sql`j.timezone`, input.now);
   // index: bundle_changes_bundle, bundle_changes_pkey, results_pkey, results_contest_key,
   // offices_pkey, office_types_pkey, jurisdictions_pkey, follows_target, users_pkey
   const rows = await db.execute<{ office_id: string; election_date: string }>(
-    sql`with recent as materialized (   -- certified by this load or a later one
+    sql`with ${followedPeopleSql(input.tellPeople)},
+        named_days as materialized (
+          select distinct e.office_id, e.election_date
+          from followed_people fp
+          join candidacies c on c.person_id = fp.id and ${namedInResultSql('c')}
+          join elections e on e.id = c.election_id
+        ),
+        recent as materialized (   -- certified by this load or a later one
           select distinct (c.row_key ->> 'id')::uuid as id,
                  bool_or(c.bundle_id = ${input.bundleId}::uuid) as mine
           from bundle_changes c
@@ -103,7 +169,8 @@ export async function readCertifiedResults(
           where recent.mine
             and r.election_date <= ${today}
             and r.election_date >= ${today} - ${NEWS_MAX_AGE_DAYS}::int
-            and ${followed(sql`o.id`)}
+            and (${followed(sql`o.id`)}
+                 or (o.id, r.election_date) in (select office_id, election_date from named_days))
             and not ${officeIsNew(input.bundleId, sql`o.id`)}
         ),
         standing as materialized (   -- certified before this load; joined once, never per office
@@ -143,11 +210,19 @@ export async function readCertifiedResults(
         order by election_date desc, f.office_id`,
     'objects',
   );
-  return rows.map((row) => ({ officeId: row.office_id, electionDate: row.election_date }));
+  const results = rows.map((row) => ({
+    officeId: row.office_id,
+    electionDate: row.election_date,
+  }));
+  const named = input.tellPeople ? await namedPeople(db, results) : new Map<string, string[]>();
+  return results.map((result) => ({
+    ...result,
+    people: named.get(`${result.officeId}:${result.electionDate}`) ?? [],
+  }));
 }
 
-/** The news of one load: what its holders are read with. */
-type HolderNews = { bundleId: string; now: Date };
+/** The news of one load; `tellPeople` adds the news of people somebody follows. */
+type HolderNews = { bundleId: string; now: Date; tellPeople: boolean };
 
 type HolderOffice = {
   id: string;
@@ -204,7 +279,8 @@ async function readHolderOffices(db: Db | Tx, input: HolderNews): Promise<Holder
   // index: officeholders_office, offices_pkey, jurisdictions_pkey, bundle_changes_bundle,
   // follows_target, users_pkey
   const rows = await db.execute<Omit<HolderOffice, 'timezone'> & { timezone: string | null }>(
-    sql`select o.id, j.timezone, case when ${seatsKnownSql('o')} then o.seats end as seats,
+    sql`with ${followedPeopleSql(input.tellPeople)}
+        select o.id, j.timezone, case when ${seatsKnownSql('o')} then o.seats end as seats,
                o.vacant_seats_up_next as vacant
         from offices o
         join jurisdictions j on j.id = o.jurisdiction_id and j.retired_at is null
@@ -212,7 +288,10 @@ async function readHolderOffices(db: Db | Tx, input: HolderNews): Promise<Holder
           and o.id in (select h.office_id from officeholders h
                        where h.until is null and h.since <= ${today}
                          and h.since >= ${today} - ${NEWS_MAX_AGE_DAYS}::int)
-          and ${followed(sql`o.id`)}
+          and (${followed(sql`o.id`)}
+               or exists (select 1 from officeholders ph
+                          where ph.office_id = o.id and ph.until is null
+                            and ph.person_id in (select id from followed_people)))
           and not ${officeIsNew(input.bundleId, sql`o.id`)}
         order by o.id`,
     'objects',
@@ -451,7 +530,7 @@ async function newHoldersIn(
       people,
       pairs,
     });
-    return first === undefined ? [] : [{ officeId: office.id, ...first, moreCount: others.length }];
+    return first === undefined ? [] : [{ officeId: office.id, ...first, others }];
   });
 }
 

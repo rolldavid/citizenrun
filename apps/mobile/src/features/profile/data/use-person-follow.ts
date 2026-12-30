@@ -1,12 +1,20 @@
 import { followPerson, unfollowPerson } from '@citizenrun/shared/api';
 import { useCallback } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
-import { feedCachePlaces } from '@/lib/optimistic-feed';
+import { holdSession } from '@/lib/session-generation';
 
 import { isPersonDetail, personDetailQuery } from './person-cache';
 
-type FollowVars = { personId: string; slug: string; following: boolean };
+type FollowVars = {
+  personId: string;
+  slug: string;
+  following: boolean;
+  /** Whether the session of the press is still the one the app is in. */
+  isStillHere: () => boolean;
+};
 
 /** The person's detail with the viewer's follow set and the count moved by one, never below 0. */
 export function patchPersonFollowing(data: unknown, personId: string, following: boolean): unknown {
@@ -28,14 +36,24 @@ export function useTogglePersonFollow(
     mutationFn: ({ personId, following }) =>
       following ? followPerson(personId) : unfollowPerson(personId),
     action: ({ following }) => (following ? 'follow' : 'unfollow'),
+    field: ({ personId }) => `person:${personId}:follow`,
     places: ({ personId, slug, following }) => [
       {
         filters: personDetailQuery(slug),
         patch: (data) => patchPersonFollowing(data, personId, following),
       },
-      ...feedCachePlaces({ entity: 'person', id: personId, following }),
     ],
-    invalidate: ({ slug }) => [personDetailQuery(slug)],
+    invalidate: ({ slug }) => [personDetailQuery(slug), { queryKey: CAMPAIGNS_KEY }],
+    onSuccess: (response, vars) => {
+      reportFollow({
+        following: vars.following,
+        response,
+        isStillHere: vars.isStillHere,
+        onUndo: () => {
+          toggle({ ...vars, following: true, isStillHere: holdSession() });
+        },
+      });
+    },
   });
   const { toggle } = follow;
   const id = person?.id ?? null;
@@ -43,6 +61,6 @@ export function useTogglePersonFollow(
   const following = person?.following ?? false;
   return useCallback(() => {
     if (id === null || slug === null) return;
-    toggle({ personId: id, slug, following: !following });
+    toggle({ personId: id, slug, following: !following, isStillHere: holdSession() });
   }, [id, slug, following, toggle]);
 }

@@ -16,7 +16,7 @@ const SECOND_MS = 1000;
 export async function checkUploadQuota(
   db: Db | Tx,
   viewer: { userId: string; createdAt: Date },
-  upload: { kind: 'photo' | 'video'; size: number },
+  upload: { kind: 'photo' | 'video' | 'file'; size: number },
   now: Date,
 ): Promise<{ ok: true } | { ok: false; retryAfterSeconds: number }> {
   const quota = isNewAccount(viewer.createdAt, now)
@@ -27,6 +27,7 @@ export async function checkUploadQuota(
     .select({
       photos: sql<number>`count(*) filter (where ${uploads.kind} = 'photo')::int`,
       videos: sql<number>`count(*) filter (where ${uploads.kind} = 'video')::int`,
+      files: sql<number>`count(*) filter (where ${uploads.kind} = 'file')::int`,
       sparedPhotos: sql<number>`count(*) filter (where ${uploads.kind} = 'photo' and ${uploads.discardedAt} is not null)::int`,
       sparedVideos: sql<number>`count(*) filter (where ${uploads.kind} = 'video' and ${uploads.discardedAt} is not null)::int`,
       bytes: sql<number>`coalesce(sum(${uploads.declaredBytes}), 0)::bigint`.mapWith(Number),
@@ -46,6 +47,7 @@ export async function checkUploadQuota(
   const refused =
     (upload.kind === 'photo' && photos >= quota.photos) ||
     (upload.kind === 'video' && videos >= quota.videos) ||
+    (upload.kind === 'file' && (counted?.files ?? 0) >= quota.files) ||
     bytes + upload.size > quota.bytes;
   if (!refused) {
     return { ok: true };

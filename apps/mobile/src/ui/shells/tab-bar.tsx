@@ -1,40 +1,37 @@
-import { assertNever } from '@citizenrun/shared';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, View } from 'react-native';
+import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { badgeOf, NAV_ITEMS } from '@/lib/nav-items';
+import type { NavBadges, NavItemId } from '@/lib/nav-items';
 import { CountBadge } from '@/ui/components/count-badge';
 import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
-import { Text } from '@/ui/components/text';
+import { Text, TextScaleLimit } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
-import type { IconName } from '@/ui/icons';
-import { elevationStyle } from '@/ui/elevation';
+import { useKeyboardOpen } from '@/ui/keyboard';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
-import type { NavItemId } from './app-shell';
 import { useReportBottomChrome } from './bottom-chrome';
+import { CHATS_BADGE, navIcon, useNavWords } from './nav-look';
 import { emitReselect } from './reselect';
+import { useBreakpoint } from './use-breakpoint';
 
 export type TabBarProps = {
-  active: NavItemId;
+  /** The destination the person is in; null on a page that belongs to none. */
+  active: NavItemId | null;
   onNavigate: (item: NavItemId) => void;
   /** The active tab was chosen again. */
   onReselect: (item: NavItemId) => void;
-  unreadActivity: number;
+  unread: NavBadges;
 };
-
-/** The five tabs, in the order the bar draws them. Messages is not among them. */
-const TAB_ITEMS = ['home', 'explore', 'post', 'activity', 'profile'] as const;
 
 /** The base of each tab's test id: `shell.tab-<item>`. */
 const TAB_TEST_ID = 'shell.tab';
-
-type TabItem = (typeof TAB_ITEMS)[number];
 
 const BAR: ViewStyle = {
   flexDirection: 'row',
@@ -47,13 +44,6 @@ const CELL: ViewStyle = { flex: 1 };
 // What the bar leaves a cell under its rule and the space above the icons.
 const CELL_CONTENT: ViewStyle = {
   minHeight: size.tabBar - space.x1 - rule.hairline,
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-const POST_BLOCK: ViewStyle = {
-  width: size.postTabBlock.width,
-  height: size.postTabBlock.height,
-  borderRadius: radius.tile,
   alignItems: 'center',
   justifyContent: 'center',
 };
@@ -73,50 +63,34 @@ const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.stand
 const LABEL_ROOM: ViewStyle = { alignSelf: 'stretch', overflow: 'hidden' };
 const OUT_OF_ROOM: ViewStyle = { transform: [{ translateY: size.tabBar }] };
 
-function iconOf(item: Exclude<TabItem, 'post'>, active: boolean): IconName {
-  switch (item) {
-    case 'home':
-      return active ? 'homeFilled' : 'home';
-    case 'explore':
-      return active ? 'exploreFilled' : 'explore';
-    case 'activity':
-      return active ? 'activityFilled' : 'activity';
-    case 'profile':
-      return active ? 'profileFilled' : 'profile';
-    default:
-      return assertNever(item);
-  }
-}
+/**
+ * On a narrow phone and with larger text the five equal cells are too narrow for the longest word,
+ * while the short ones leave room beside theirs: each cell then starts from what its own word takes.
+ */
+const CELL_BY_WORD: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' };
+/** What the longest word takes, on the tab where the person is, at the size of its role. */
+const LONGEST_WORD = size.target + space.x6 + space.x1;
+/** What the five words take side by side at the size of their role, with a little air between them. */
+const WORDS_WIDTH = 5 * size.target + space.x6;
 
 /**
- * C-TabBar: the bottom navigation of the compact shell. Five links, the active one a filled icon in
- * a soft blue pill, Post as a brand block with no label. Changing tabs is a cut. It leaves while the software
- * keyboard is open, and reports the height it covers at the bottom edge.
+ * C-TabBar: the bottom navigation of the compact shell: the five destinations, the active one a
+ * filled icon in a soft blue pill, a count on Chats and one on Activity. Changing tabs is a cut. It
+ * leaves while the software keyboard is open, and reports the height it covers at the bottom edge.
  */
 export function TabBar({
   active,
   onNavigate,
   onReselect,
-  unreadActivity,
+  unread,
 }: TabBarProps): JSX.Element | null {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('common');
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const { width, fontScale } = useBreakpoint();
+  const words = useNavWords();
+  const keyboardOpen = useKeyboardOpen();
   const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => {
-      setKeyboardOpen(true);
-    });
-    const hidden = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardOpen(false);
-    });
-    return () => {
-      shown.remove();
-      hidden.remove();
-    };
-  }, []);
 
   useReportBottomChrome(keyboardOpen ? 0 : height);
 
@@ -124,24 +98,12 @@ export function TabBar({
     return null;
   }
 
-  const labelOf = (item: TabItem): string => {
-    switch (item) {
-      case 'home':
-        return t('ui.nav.home');
-      case 'explore':
-        return t('ui.nav.explore');
-      case 'post':
-        return t('ui.nav.post');
-      case 'activity':
-        return t('ui.nav.activity');
-      case 'profile':
-        return t('ui.nav.profile');
-      default:
-        return assertNever(item);
-    }
-  };
+  // Past this the words no longer stand side by side, and a cut word says less than a smaller one.
+  const room = width - 2 * space.x2;
+  const largest = room / WORDS_WIDTH;
+  const isTight = room / NAV_ITEMS.length < LONGEST_WORD * theme.textScale * fontScale;
 
-  const choose = (item: TabItem): void => {
+  const choose = (item: NavItemId): void => {
     if (item === active) {
       // The bar stands outside the shell's handler, so it sends the signal itself.
       emitReselect(item);
@@ -169,88 +131,87 @@ export function TabBar({
         setHeight(event.nativeEvent.layout.height);
       }}
     >
-      {TAB_ITEMS.map((item) => {
-        const isActive = item === active;
-        const label = labelOf(item);
-        const unread = item === 'activity' ? unreadActivity : 0;
-        return (
-          <View key={item} style={CELL}>
-            <Pressable
-              role="link"
-              current={isActive}
-              label={unread > 0 ? t('ui.nav.itemUnread', { item: label, count: unread }) : label}
-              testID={`${TAB_TEST_ID}-${item}`}
-              feedback="move"
-              hover="fill"
-              onPress={() => {
-                choose(item);
-              }}
-            >
-              {({ swapsFill }) => (
-                <View
-                  style={[
-                    CELL_CONTENT,
-                    // Under reduced motion the press shows as a fill (PC6A-21).
-                    swapsFill
-                      ? { backgroundColor: theme.color.pressedBg, borderRadius: radius.control }
-                      : null,
-                  ]}
-                >
-                  {item === 'post' ? (
+      <TextScaleLimit max={largest}>
+        {NAV_ITEMS.map((entry) => {
+          const item = entry.id;
+          const isActive = item === active;
+          const label = words.label(item);
+          const count = badgeOf(entry, unread);
+          return (
+            <View key={item} style={isTight ? CELL_BY_WORD : CELL}>
+              <Pressable
+                role="link"
+                current={isActive}
+                label={words.name(item, count)}
+                testID={`${TAB_TEST_ID}-${item}`}
+                feedback="move"
+                hover="fill"
+                onPress={() => {
+                  choose(item);
+                }}
+              >
+                {({ swapsFill }) => (
+                  <View
+                    style={[
+                      CELL_CONTENT,
+                      // Under reduced motion the press shows as a fill (PC6A-21).
+                      swapsFill
+                        ? { backgroundColor: theme.color.pressedBg, borderRadius: radius.control }
+                        : null,
+                    ]}
+                  >
                     <View
                       style={[
-                        POST_BLOCK,
-                        elevationStyle(theme.name, 'brand'),
-                        { backgroundColor: theme.color.brand },
+                        ICON_PILL,
+                        isActive ? { backgroundColor: theme.color.tintBlue } : null,
                       ]}
                     >
-                      <Icon name="plus" tone="onBrand" />
-                    </View>
-                  ) : (
-                    <>
-                      <View
-                        style={[
-                          ICON_PILL,
-                          isActive ? { backgroundColor: theme.color.tintBlue } : null,
-                        ]}
-                      >
-                        <Icon
-                          name={iconOf(item, isActive)}
-                          tone={isActive ? 'brand' : 'secondary'}
-                        />
-                      </View>
-                      <Text
-                        role={isActive ? 'captionStrong' : 'caption'}
+                      <Icon
+                        name={navIcon(item, isActive)}
                         tone={isActive ? 'brand' : 'secondary'}
-                        align="center"
-                      >
-                        {label}
-                      </Text>
-                    </>
-                  )}
-                </View>
-              )}
-            </Pressable>
-            {unread > 0 ? (
-              <View style={CELL_BADGE} pointerEvents="none">
-                <View style={ICON_PILL}>
-                  <View style={ICON_BOX} />
-                  <View style={CORNER}>
-                    <CountBadge count={unread} size="corner" />
-                  </View>
-                </View>
-                <View style={LABEL_ROOM}>
-                  <View style={OUT_OF_ROOM}>
-                    <Text role={isActive ? 'captionStrong' : 'caption'} align="center" hidden>
+                      />
+                    </View>
+                    <Text
+                      role={isActive ? 'captionStrong' : 'caption'}
+                      tone={isActive ? 'brand' : 'secondary'}
+                      align="center"
+                      numberOfLines={1}
+                    >
                       {label}
                     </Text>
                   </View>
+                )}
+              </Pressable>
+              {count > 0 ? (
+                <View style={CELL_BADGE} pointerEvents="none">
+                  <View style={ICON_PILL}>
+                    <View style={ICON_BOX} />
+                    <View style={CORNER}>
+                      <CountBadge
+                        count={count}
+                        size="corner"
+                        {...(item === 'chats' ? { testID: CHATS_BADGE } : {})}
+                      />
+                    </View>
+                  </View>
+                  <View style={LABEL_ROOM}>
+                    <View style={OUT_OF_ROOM}>
+                      <Text
+                        role={isActive ? 'captionStrong' : 'caption'}
+                        align="center"
+                        numberOfLines={1}
+                        hidden
+                      >
+                        {label}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
+              ) : null}
+            </View>
+          );
+        })}
+      </TextScaleLimit>
     </View>
   );
 }

@@ -8,20 +8,20 @@ import { expect, test } from '@playwright/test';
 import type { Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
-import { nextFeedPage } from './helpers/feed.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
+import { waitForMapReady } from './helpers/map.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { shot, steadyText } from './helpers/shot.ts';
 
-// TEST-e2e-signup: a first-time sign-up from the landing page to Home, in all four projects, with
-// BUD-signup-time's guard on the machine time from the first press on the sign-in screen to Home.
+// TEST-e2e-signup: a first-time sign-up from the start to Explore, in all four projects, with
+// BUD-signup-time's guard on the machine time from the first press on the sign-in screen to Explore.
 
-const { appbar, auth, onboarding, feed, landing } = SELECTORS;
+const { auth, explore, landing, onboarding } = SELECTORS;
 
 /** BUD-signup-time's regression guard: the machine time of steps 2 to 9. */
 const SIGNUP_BUDGET_MS = 15_000;
@@ -78,7 +78,7 @@ async function signedInMe(page: Page): Promise<Me> {
 /** What a capture draws in place of the run id: as many characters as the id has, the same every run. */
 const STEADY_RUN_ID = 'mx0run0000000000';
 
-test('a new person signs up and reaches Home', async ({ context, page, baseURL }, testInfo) => {
+test('a new person signs up and reaches Explore', async ({ context, page, baseURL }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const runId = newRunId();
   const email = `e2e_${testInfo.project.name}_${runId}@example.test`;
@@ -97,18 +97,15 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session stays on / and sees the landing page: "Log in", the
-  // featured office's card (the seeded sample decides which), the page's own footer and the
-  // announcement bar. "Log in" opens the sign-in screen, which offers both ways in.
+  // Step 1: a visitor with no session starts on the landing. "Sign in" opens the sign-in screen,
+  // which offers both ways in.
   await page.goto('/');
   await expect(page).toHaveURL(new URL('/', baseURL).href);
-  await expect(page.getByTestId(landing.logIn)).toBeVisible();
-  await expect(page.getByTestId(landing.card)).toBeVisible();
-  await expect(page.getByTestId(landing.footer)).toBeVisible();
-  await expect(page.getByTestId(appbar.close)).toBeVisible();
+  const logIn = page.getByTestId(landing.signIn);
+  await expect(logIn).toBeVisible();
   await expectNoA11yViolations(page);
   await shot(page, 'signup-welcome');
-  await page.getByTestId(landing.logIn).click();
+  await logIn.click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   // Step 2: email, the address, continue. The machine time starts at the first press.
@@ -244,10 +241,10 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await untimed(() => expectNoA11yViolations(page));
 
   // Step 9: the device's position finds the districts, the reveal shows them with the counts of the
-  // answer it renders, and sign-up ends on Home with their offices. The machine time stops when the
+  // answer it renders, and sign-up ends in Explore with their offices. The machine time stops when the
   // first office card is visible.
   let elapsedMs = 0;
-  await test.step("ends sign-up on Home with the offices of the person's districts", async () => {
+  await test.step("ends sign-up in Explore with the offices of the person's districts", async () => {
     const requested: string[] = [];
     const onRequest = (request: { url(): string }): void => {
       requested.push(request.url());
@@ -279,20 +276,20 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     if (outlined) {
       await expect(page.getByTestId(onboarding.revealMap)).toBeVisible();
     }
-    const proceedHome = page.getByTestId(onboarding.revealContinue);
-    await expect(proceedHome).toBeEnabled();
+    const proceed = page.getByTestId(onboarding.revealContinue);
+    await expect(proceed).toBeEnabled();
     await untimed(() => expectNoA11yViolations(page));
     await untimed(() => shot(page, 'signup-reveal'));
 
-    const first = nextFeedPage(page, { cursor: false });
-    await proceedHome.click();
-    await expect(page).toHaveURL(new URL('/', baseURL).href);
-    const listed = await first;
-    expect(listed.items.length, 'Home shows a feed item').toBeGreaterThan(0);
-    await expect(page.getByTestId(feed.list)).toBeVisible();
-    await expect(page.getByTestId(feed.item).first()).toBeVisible();
+    await proceed.click();
+    await expect(page).toHaveURL(new URL('/explore', baseURL).href);
+    await expect(page.locator(`[data-testid^="${explore.gridList}-"]`).first()).toBeVisible();
     elapsedMs = Date.now() - startedAt - toolingMs;
-    await untimed(() => shot(page, 'signup-feed'));
+    await untimed(async () => {
+      // A wide window has the map beside the list.
+      if (testInfo.project.name.startsWith('desktop')) await waitForMapReady(page);
+      await shot(page, 'signup-explore');
+    });
 
     const done = await signedInMe(page);
     expect(done.onboardingStep).toBe('done');

@@ -46,6 +46,7 @@ export const likePostRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'not_found',
+    'posting_paused',
     'daily_limit_reached',
     'rate_limited',
   ],

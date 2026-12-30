@@ -4,8 +4,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   BRAND,
+  CONVERSATION_REPORT_CONTEXT,
   DOCUMENT_PAGE_CSS,
   LEGAL_VERSIONS,
+  REMOVED_CONTENT_KEEP_DAYS,
+  REPORTED_OBJECT_KEEP_DAYS,
+  REPORT_CONTEXT_AFTER,
+  REPORT_CONTEXT_BEFORE,
+  ROOM_ENDED_KEEP_DAYS,
   SOURCE_CREDITS,
   brandVariant,
   createI18n,
@@ -54,10 +60,14 @@ const FIXTURE_CONTACTS: BrandContacts = {
   childSafetyContact: { name: 'Fixture Safety Lead', email: 'safety@example.test' },
 };
 // The placeholders that render the pending sentence while their contact is null.
-// The two required sentences that hold the support address inside a sentence (L-legal-docs).
+// The sentences that hold the support address inside them, and go while there is none (L-legal-docs).
 const INLINE_CONTACT_SENTENCES: readonly string[] = [
   'You can also email {{supportEmail}}.',
   'If you cannot sign in, email {{supportEmail}} from the address on the account.',
+  'To have a post, a repost or a comment of yours deleted, write to {{supportEmail}} from the email address on your account.',
+  'A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.',
+  'To have one deleted sooner, email {{supportEmail}} from the address on your account.',
+  'You can appeal a decision by email to {{supportEmail}}.',
 ];
 const CONTACT_PLACEHOLDERS = [
   'supportEmail',
@@ -72,7 +82,7 @@ const CONTACT_PLACEHOLDERS = [
 const BACKUPS = 'Database backups last up to 27 days';
 const REPLAY_LOG = "A keyed hash of a deleted account's id stays in our restore log for 35 days";
 const MEDIA_TRASH =
-  'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.';
+  'Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.';
 const MEDIA_TRASH_ON_DELETION =
   'When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.';
 const REQUEST_LOGS = 'Railway keeps its platform request logs for 30 days.';
@@ -95,7 +105,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Keyed hashes of a suspended identity:', '1 year'],
   ["Keyed hash of a deleted account's handle:", '90 days'],
   ['Issue picks:', 'until deletion'],
-  ['Feed weights, which rank your feed:', '2% a day'],
+  ['Feed weights, which ranked your feed:', '2% a day'],
   ['Districts and how precisely you set your location:', 'until deletion'],
   ['Exact location and typed addresses:', 'not stored'],
   ['The map area you view:', 'not stored'],
@@ -104,6 +114,11 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Public runs:', '14 days after the filing deadline'],
   ['Follows of accounts and candidates:', 'until deletion'],
   ['Follows of offices:', 'until deletion'],
+  ['Discussions you are in:', 'Leave chat'],
+  ['A discussion you are still to be added to after a follow:', '7 days'],
+  ['Private groups you are in:', '1 year'],
+  ['Group invitations:', '30 days'],
+  ['Limits placed on you in a chat:', '1 year'],
   ['Accounts you block:', 'until either account is deleted'],
   ['Likes:', 'until deletion'],
   ['Posts and reposts:', '30 days'],
@@ -111,7 +126,9 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Original uploads:', '24 hours'],
   ['Image checks (scores and content hashes):', 'as long as the photo or video'],
   ['Comments:', '30 days'],
-  ['Direct messages and their photos:', '14 days'],
+  ['A post, a repost or a comment that you ask us at', 'until we have deleted it'],
+  ['Direct messages, with their photos, videos and files:', '14 days'],
+  ['Messages you write in discussions and groups:', '14 days'],
   ['Copies of messages taken for a report:', '90 days after the decision'],
   ['Reports you file:', '1 year after the decision'],
   ['Moderation flags and automatic verdicts:', '1 year'],
@@ -126,7 +143,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['The list of items already shown to you:', '30 days'],
   ['Items you hide:', 'until deletion'],
   ['The numbers used to rank items:', '180 days after the end of the month'],
-  ['Suggestions of accounts and offices to follow:', 'every night'],
+  ['Suggestions of accounts and offices to follow:', 'until deletion'],
   ['Search queries:', '90 days'],
   ['The product event log:', '180 days after the end of the month'],
   ['Error reports:', '14 days'],
@@ -542,16 +559,16 @@ describe('contacts', () => {
     expect(privacy).not.toContain('<b>x</b>');
   });
 
-  it('each contact placeholder stands alone on a list line, after its label', () => {
+  it('each contact placeholder stands alone on a list line, after its label, or in a named sentence', () => {
     const contactNames = PLACEHOLDER_NAMES.filter(
       (name) => name !== 'appName' && name !== 'publicUrl',
     );
     for (const page of LEGAL_PAGES) {
-      for (const line of draft(page.file).split('\n')) {
-        // The two sentences the child-safety and deletion pages must state as written.
-        if (INLINE_CONTACT_SENTENCES.includes(line)) {
-          continue;
-        }
+      for (const written of draft(page.file).split('\n')) {
+        const line = INLINE_CONTACT_SENTENCES.reduce(
+          (rest, said) => rest.replace(said, ''),
+          written,
+        );
         if (contactNames.some((name) => line.includes(`{{${name}}}`))) {
           expect(line, page.file).toMatch(/^- (?:[A-Z][a-z]+(?: [a-z]+)*: )?\{\{[A-Za-z]+\}\}$/);
         }
@@ -656,6 +673,37 @@ describe('required content', () => {
       'the two newest copies of each file',
     );
     expect(kept).toContain('cleaned up once a week');
+  });
+
+  it('the privacy policy says who reads a message in a chat, and what stays of it', () => {
+    const privacy = draft('privacy.md');
+    const reading = section(privacy, 'Messages in discussions and groups');
+    for (const text of [
+      `up to ${String(REPORT_CONTEXT_BEFORE)} messages before it and ${String(REPORT_CONTEXT_AFTER)} after it`,
+      `its latest ${String(CONVERSATION_REPORT_CONTEXT)} messages`,
+      `kept for ${String(REMOVED_CONTENT_KEEP_DAYS)} days`,
+      `until ${String(REPORTED_OBJECT_KEEP_DAYS)} days after the report is decided`,
+      'never sent to the AI service',
+      'each time is logged',
+    ]) {
+      expect(reading, text).toContain(text);
+    }
+    const kept = section(privacy, 'How long we keep data');
+    expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
+      `deleted after ${String(ROOM_ENDED_KEEP_DAYS)} days`,
+    );
+    for (const start of [
+      'Direct messages, with their photos, videos and files:',
+      'Messages you write in discussions and groups:',
+    ]) {
+      expect(itemOf(kept, start), start).toContain('deleted after 24 hours');
+    }
+    expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
+      'with no copy in the holding area',
+    );
+    expect(
+      itemOf(section(privacy, 'Deleting your account'), 'An empty place where each message was'),
+    ).toContain('without your name');
   });
 
   it('the privacy policy says who holds what when a report is open at deletion', () => {
@@ -874,6 +922,64 @@ describe('required content', () => {
   });
 });
 
+describe('what the documents say without the feed', () => {
+  const EXCEPTION =
+    'except that the author of a post can still see its comments in an older version of the app';
+
+  it('each says who still sees earlier posts, with the one exception', () => {
+    for (const file of ['privacy.md', 'content-policy.md', 'terms.md']) {
+      const said = draft(file)
+        .split('\n')
+        .filter((line) => /shown to no one/.test(line));
+      expect(said, file).toHaveLength(1);
+      expect(said[0], file).toContain(EXCEPTION);
+    }
+  });
+
+  it('the issue picks order offices and campaigns, and no feed', () => {
+    const picks = draft('privacy.md')
+      .split('\n')
+      .filter((line) => line.startsWith('- **Issue picks.**'));
+    expect(picks).toHaveLength(1);
+    expect(picks[0]).toContain('which offices and campaigns come first in Explore');
+    expect(picks[0]).toContain('which votes you are told about');
+    expect(picks[0]).not.toContain('feed');
+  });
+
+  it('promises a deletion on request only where the address to ask at is given', () => {
+    const asked = {
+      privacy: [
+        'To have a post, a repost or a comment of yours deleted, write to support@example.test',
+        'A post, a repost or a comment that you ask us at support@example.test to delete',
+        'its id or its link, or its date and its words',
+      ],
+      terms: ['To have one deleted sooner, email support@example.test'],
+      'content-policy': ['You can appeal a decision by email to support@example.test.'],
+    } as const;
+    const given = loadWith(FIXTURE_CONTACTS).html;
+    const without = loadWith(NULL_CONTACTS).html;
+    for (const id of ['privacy', 'terms', 'content-policy'] as const) {
+      for (const text of asked[id]) {
+        expect(given[id], id).toContain(text);
+      }
+      // No address, no promise, and nobody is sent to one that is not there.
+      expect(without[id], id).not.toMatch(
+        /deleted sooner|at your request|ask us at|appeal a decision|its id or its link/,
+      );
+      expect(given[id], id).not.toMatch(/support address (?:below|at the top)/);
+      expect(without[id], id).not.toMatch(/support address (?:below|at the top)/);
+      // What stays true without it.
+      expect(without[id].replaceAll(/<[^>]*>/g, ''), id).toMatch(/shown to no one/);
+    }
+    expect(without.privacy).toContain('deleted with your account');
+    expect(draft('privacy.md')).not.toContain('deleted at your request');
+    // deleteForAuthor keeps what is reported, asked to be removed or held by law, and the text says so.
+    expect(draft('privacy.md')).toContain(
+      'We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.',
+    );
+  });
+});
+
 describe('start-up', () => {
   function capture(): { logger: ReturnType<typeof createLogger>; lines: string[] } {
     const lines: string[] = [];
@@ -1011,7 +1117,7 @@ describe('the page', () => {
     ],
     previewImage: {
       url: 'https://app.example.test/og/default/site.png?v=0123456789abcdef',
-      alt: 'See the offices you could run for.',
+      alt: 'See who represents you.',
     },
   };
 
@@ -1107,12 +1213,8 @@ describe('the default preview image', () => {
       ).toEqual(positions);
       expect(metaContent(html, 'property="og:image"')).toBe(url);
       expect(metaContent(html, 'name="twitter:image"')).toBe(url);
-      expect(metaContent(html, 'property="og:image:alt"')).toBe(
-        'See the offices you could run for.',
-      );
-      expect(metaContent(html, 'name="twitter:image:alt"')).toBe(
-        'See the offices you could run for.',
-      );
+      expect(metaContent(html, 'property="og:image:alt"')).toBe('See who represents you.');
+      expect(metaContent(html, 'name="twitter:image:alt"')).toBe('See who represents you.');
       expect(metaContent(html, 'property="og:image:width"')).toBe('1200');
       expect(metaContent(html, 'property="og:image:height"')).toBe('630');
       expect(metaContent(html, 'property="og:image:type"')).toBe('image/png');
@@ -1289,7 +1391,7 @@ describe('the information pages', () => {
     const page = loadWith(PAGE_CONTACTS).html['child-safety'];
     expect(page).toContain(APP_NAME);
     expect(page).toContain(
-      'To report, use Report on any post, profile, comment or message and choose the child safety reason.',
+      'To report, use Report on any profile or message and choose the child safety reason.',
     );
     expect(page).toContain('You can also email support@example.test.');
     expect(page).toContain('<li>Fixture Safety Lead</li>');

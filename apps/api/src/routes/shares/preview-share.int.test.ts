@@ -1,5 +1,5 @@
 import { posts } from '@citizenrun/db';
-import { idAt, insertOffice, insertPost, insertUser } from '@citizenrun/db/testing';
+import { idAt, insertOffice, insertPost, insertUser, itWithFeedOpen } from '@citizenrun/db/testing';
 import { SharePreviewSchema, moneyShareKey } from '@citizenrun/shared';
 import type { SharePreview } from '@citizenrun/shared';
 import { findForbiddenKeys } from '@citizenrun/shared/record';
@@ -41,7 +41,7 @@ async function previewOf(key: string, auth: TestAuth | null = null): Promise<Sha
 }
 
 describe('GET /v1/shares/preview', () => {
-  it('draws the card for a visitor and writes nothing', async () => {
+  itWithFeedOpen('draws the card for a visitor and writes nothing', async () => {
     const { db } = testApp.deps;
     const office = await insertOffice(db);
     expect(await previewOf(office.id)).toMatchObject({
@@ -53,7 +53,7 @@ describe('GET /v1/shares/preview', () => {
     expect(await db.select().from(posts)).toEqual([]);
   });
 
-  it('names the earlier share to the one who made it alone', async () => {
+  itWithFeedOpen('names the earlier share to the one who made it alone', async () => {
     const { db, clock } = testApp.deps;
     const office = await insertOffice(db);
     const author = await insertUser(db);
@@ -76,7 +76,7 @@ describe('GET /v1/shares/preview', () => {
     expect((await previewOf(office.id)).earlier).toBeNull();
   });
 
-  it('says that sharing is closed while either switch is off', async () => {
+  itWithFeedOpen('says that sharing is closed while either switch is off', async () => {
     const { db, clock } = testApp.deps;
     const office = await insertOffice(db);
     for (const key of ['shares_open', 'posting_open']) {

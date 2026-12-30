@@ -22,8 +22,7 @@ import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models
 
 import { ThreadScreenView } from './thread-screen';
 import { MessagesSplitPreview, ThreadScreenPreview } from './thread-screen-preview';
-import { loadThreadReady } from '../components/thread-ready-loader';
-import { loadInboxReady } from '../components/inbox-ready-loader';
+import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
 /** The three methods of the library's list that the screen's list calls. */
 type Handle = {
@@ -67,6 +66,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
         scrollToOffset: () => undefined,
         scrollToEnd: flash.scrollToEnd,
         getScrollableNode: () => null,
+        recomputeViewableItems: () => undefined,
       }),
       [],
     );
@@ -263,7 +263,7 @@ async function field(): Promise<HTMLTextAreaElement> {
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await Promise.all([loadThreadReady(), loadInboxReady()]);
+  await Promise.all([loadChatParts(), loadInboxParts()]);
 }, 60_000);
 
 beforeAll(() => {
@@ -320,6 +320,9 @@ describe('ThreadScreenView', () => {
         'threadAttachment',
         'threadAttachmentUploading',
         'threadAttachmentFailed',
+        'threadAttachmentWords',
+        'threadDraft',
+        'threadLongDraft',
         'threadLinks',
         'threadMuted',
         'threadOlderLoading',
@@ -350,10 +353,12 @@ describe('ThreadScreenView', () => {
           viewport === COMPACT ? 1 : 0,
         );
         if (vm.status === 'ready') {
-          // One bubble for each message, in the thread's list, and the other member as the heading.
+          // One bubble for each message, in the thread's list, and the other member as the heading. The
+          // oldest one waits for what came before it.
+          const { items, status } = vm.data.messages;
           const list = screen.getByTestId('messages.thread');
           expect(within(list).queryAllByTestId('messages.bubble'), said).toHaveLength(
-            vm.data.messages.items.length,
+            status !== 'end' && items.length > 1 ? items.length - 1 : items.length,
           );
           const { user } = vm.data.other;
           expect(
@@ -365,7 +370,7 @@ describe('ThreadScreenView', () => {
           expect(screen.queryByTestId('messages.thread'), said).toBeNull();
         }
         // The browser's history never holds the other member's name.
-        expect(headFake.title(), said).toMatch(/^Messages · .+$/);
+        expect(headFake.title(), said).toMatch(/^Chats · .+$/);
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -414,9 +419,10 @@ describe('ThreadScreenView', () => {
     const card = within(list).getByTestId('messages.shared');
     expect(card.getAttribute('href')).toBe('/office/zz-city-of-alder-city-council-ward-3');
     expect(within(card).getByText('City Council, Ward 3')).toBeTruthy();
-    // The composer, with its photo button.
+    // The bar, with its photo and emoji buttons, and no arrow while there is nothing to send.
     expect((await field()).getAttribute('placeholder')).toBe('Message');
-    expect(await screen.findByTestId('messages.send')).toBeTruthy();
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.getByTestId('messages.emoji')).toBeTruthy();
     expect(await screen.findByTestId('messages.attach')).toBeTruthy();
     expect(screen.queryByTestId('messages.request-accept')).toBeNull();
     expect(screen.queryByTestId('messages.waiting')).toBeNull();
@@ -436,7 +442,7 @@ describe('ThreadScreenView', () => {
   it('back leaves for where the thread was opened from, or for the inbox', async () => {
     await draw('threadActive');
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     routerCalls.length = 0;
     setCanGoBack(true);
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));
@@ -637,7 +643,7 @@ describe('ThreadScreenView', () => {
 
     // Once the candidate has answered, the composer is back.
     await draw('threadHelpReplied');
-    expect(await field()).toBeTruthy();
+    fireEvent.change(await field(), { target: { value: 'Fixture ping.' } });
     expect(screen.getByTestId('messages.send')).toBeTruthy();
     expect(screen.queryByTestId('messages.wait-error')).toBeNull();
     expect(screen.queryByText(WAIT)).toBeNull();
@@ -713,13 +719,11 @@ describe('ThreadScreenView', () => {
       <ThreadScreenView vm={withComposer('threadActive', { onSend, onDraftChange })} />,
     );
     const input = await field();
-    const send = await screen.findByTestId('messages.send');
-    // Nothing to send yet.
-    expect(send.getAttribute('aria-disabled')).toBe('true');
+    // Nothing to send yet: no arrow, and nothing that stands in for one.
+    expect(screen.queryByTestId('messages.send')).toBeNull();
     fireEvent.change(input, { target: { value: 'Fixture ping.' } });
     expect(onDraftChange).toHaveBeenLastCalledWith('Fixture ping.');
-    expect(send.getAttribute('aria-disabled')).not.toBe('true');
-    fireEvent.click(send);
+    fireEvent.click(screen.getByTestId('messages.send'));
     expect(onSend.mock.calls).toEqual([['Fixture ping.']]);
     // The field is cleared, the draft with it, and the newest message is brought into view.
     expect(input.value).toBe('');
@@ -727,41 +731,42 @@ describe('ThreadScreenView', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
     // Spaces alone are nothing to send.
     fireEvent.change(input, { target: { value: '   ' } });
-    expect(send.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(send);
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSend).toHaveBeenCalledTimes(1);
   });
 
   it('the draft is read once, when the thread opens', async () => {
     const view = await drawView(
-      <ThreadScreenView vm={withComposer('threadActive', { draft: 'A kept line.' })} />,
+      <ThreadScreenView vm={withComposer('threadActive', { readDraft: () => 'A kept line.' })} />,
     );
     const input = await field();
     expect(input.value).toBe('A kept line.');
     fireEvent.change(input, { target: { value: 'A kept line. And more.' } });
     // A later draft from the view-model does not replace what is being typed.
-    view.rerender(at(withComposer('threadActive', { draft: 'Something else.' })));
+    view.rerender(at(withComposer('threadActive', { readDraft: () => 'Something else.' })));
     expect(input.value).toBe('A kept line. And more.');
   });
 
   it('send waits for a photo that is uploading, and a ready photo or a shared item sends alone', async () => {
     const onSend = vi.fn();
     await drawView(<ThreadScreenView vm={withComposer('threadAttachmentUploading', { onSend })} />);
-    const uploading = await screen.findByTestId('messages.send');
-    expect(uploading.getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading');
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.getByTestId('messages.attachment-status').textContent).toBe('Uploading, 40%');
     // Text does not make up for a photo that is not there yet.
     fireEvent.change(await field(), { target: { value: 'With words.' } });
-    expect(uploading.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(uploading);
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    fireEvent.keyDown(await field(), { key: 'Enter' });
     expect(onSend).not.toHaveBeenCalled();
 
     const onRemoveAttachment = vi.fn();
     await drawView(
       <ThreadScreenView vm={withComposer('threadAttachment', { onSend, onRemoveAttachment })} />,
     );
+    // It goes by the arrow, as words do, and no button says so in words.
     const ready = await screen.findByTestId('messages.send');
-    expect(ready.getAttribute('aria-disabled')).not.toBe('true');
+    expect(ready.getAttribute('aria-label')).toBe('Send');
+    expect(screen.queryByText(/^Send/)).toBeNull();
     expect(screen.queryByTestId('messages.attachment-status')).toBeNull();
     const remove = screen.getByTestId('messages.attachment-remove');
     expect(remove.getAttribute('aria-label')).toBe('Remove photo');
@@ -773,7 +778,7 @@ describe('ThreadScreenView', () => {
     onSend.mockClear();
     await drawView(<ThreadScreenView vm={withComposer('threadSharing', { onSend })} />);
     const sharing = await screen.findByTestId('messages.send');
-    expect(sharing.getAttribute('aria-disabled')).not.toBe('true');
+    expect(screen.queryByText(/^Send/)).toBeNull();
     // The item that is sent is shown as its card, which opens nothing from here.
     const attached = screen.getByTestId('messages.attachment');
     expect(within(attached).getByText('City Council, Ward 3')).toBeTruthy();
@@ -785,23 +790,28 @@ describe('ThreadScreenView', () => {
     expect(onSend.mock.calls).toEqual([['']]);
   });
 
-  it('a failed upload says so beside the photo, and send waits', async () => {
-    await draw('threadAttachmentFailed');
-    expect((await screen.findByTestId('messages.attachment-status')).textContent).toBe(
-      'Not uploaded. Remove it and choose again.',
+  it('a failed upload says so beside the photo, offers a second try, and send waits', async () => {
+    const onRetryAttachment = vi.fn();
+    await drawView(
+      <ThreadScreenView vm={withComposer('threadAttachmentFailed', { onRetryAttachment })} />,
     );
-    expect(screen.getByTestId('messages.send').getAttribute('aria-disabled')).toBe('true');
+    expect((await screen.findByTestId('messages.attachment-status')).textContent).toBe(
+      'Not uploaded.',
+    );
+    fireEvent.change(await field(), { target: { value: 'With words.' } });
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.attachment-retry'));
+    expect(onRetryAttachment).toHaveBeenCalledTimes(1);
   });
 
-  it('the photo button picks a photo, where photos can be sent', async () => {
-    const onPickPhoto = vi.fn();
-    await drawView(<ThreadScreenView vm={withComposer('threadActive', { onPickPhoto })} />);
+  it('"+" asks for what is chosen, where something can be sent', async () => {
+    const onAttach = vi.fn();
+    await drawView(<ThreadScreenView vm={withComposer('threadActive', { onAttach })} />);
     fireEvent.click(await screen.findByTestId('messages.attach'));
-    expect(onPickPhoto).toHaveBeenCalledTimes(1);
+    fireEvent.click(await screen.findByTestId('messages.attach-menu-file'));
+    expect(onAttach.mock.calls).toEqual([['file']]);
     await drawView(
-      <ThreadScreenView
-        vm={withComposer('threadActive', { onPickPhoto, canAttachPhoto: false })}
-      />,
+      <ThreadScreenView vm={withComposer('threadActive', { onAttach, canAttach: false })} />,
     );
     expect(await field()).toBeTruthy();
     expect(screen.queryByTestId('messages.attach')).toBeNull();
@@ -853,7 +863,9 @@ describe('ThreadScreenView', () => {
     await draw('threadPhotoProcessing');
     expect(screen.getByText('Processing')).toBeTruthy();
     await draw('threadPhotoBlocked');
-    expect(screen.getByText('This photo could not be sent.')).toBeTruthy();
+    expect(
+      screen.getByText('This photo did not pass our check, so your message was not sent.'),
+    ).toBeTruthy();
     await draw('threadRemoved');
     expect(screen.getAllByText('Message removed')).toHaveLength(2);
     await draw('threadSharedUnavailable');
@@ -1088,17 +1100,17 @@ describe('ThreadScreenView', () => {
   it('toasts once per seq', async () => {
     const view = await drawView(<ThreadScreenView vm={fixture('threadAttachmentFailed')} />);
     expect(toasts.show.mock.calls).toEqual([
-      [{ kind: 'error', text: "The upload didn't finish." }],
+      [{ kind: 'warning', text: 'A message holds one photo, video or file.' }],
     ]);
     // The same message drawn again is not said again.
     view.rerender(at(withData('threadAttachmentFailed', {})));
     expect(toasts.show).toHaveBeenCalledTimes(1);
     // A new one is.
-    view.rerender(at(withData('threadAttachmentFailed', { toast: { seq: 2, kind: 'photoOnly' } })));
+    view.rerender(at(withData('threadAttachmentFailed', { toast: { seq: 2, kind: 'notSaved' } })));
     expect(toasts.show).toHaveBeenCalledTimes(2);
     expect(toasts.show).toHaveBeenLastCalledWith({
-      kind: 'warning',
-      text: 'Messages can hold a photo, not a video.',
+      kind: 'error',
+      text: 'The file could not be saved. Try again.',
     });
     view.rerender(
       at(
@@ -1114,12 +1126,12 @@ describe('ThreadScreenView', () => {
     view.rerender(
       at(
         withData('threadAttachmentFailed', {
-          toast: { seq: 4, kind: 'upload', copy: 'photosBlocked' },
+          toast: { seq: 4, kind: 'attachment', notice: 'photosBlocked' },
         }),
       ),
     );
     expect(toasts.show).toHaveBeenLastCalledWith({
-      kind: 'error',
+      kind: 'warning',
       text: 'Photo access is off for this app. Allow it in Settings to choose photos.',
     });
     expect(toasts.show).toHaveBeenCalledTimes(4);
@@ -1272,12 +1284,12 @@ describe('ThreadScreenView', () => {
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByTestId('messages.menu')).toBeTruthy();
-    // Beside the list of conversations no state draws the chair.
+    // No state of a chat draws the chair, which has red in it.
     await draw('threadNotFound', EXPANDED);
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
     expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).toBeNull();
     await draw('threadNotFound', COMPACT);
-    expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).not.toBeNull();
+    expect(screen.getByTestId('messages.thread-not-found').querySelector('svg')).toBeNull();
   });
 });
 

@@ -44,6 +44,7 @@ export function createCostCheckJob(
               value: result.value,
               projected: result.projected,
               threshold: result.threshold,
+              ...result.more,
             },
           },
           {

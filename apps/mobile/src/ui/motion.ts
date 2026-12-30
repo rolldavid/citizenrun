@@ -1109,11 +1109,6 @@ export function useDoubleTapHeart(playKey: number | null): {
   return { style, visible: shownKey !== null };
 }
 
-/** MO-carousel: whether a pager button's jump scrolls with the platform's animation (false under reduced motion). */
-export function useCarouselJumpAnimated(): boolean {
-  return !useReducedMotion();
-}
-
 /** Whether a video may start by itself: never when the system asks for reduced motion (D-177). */
 export function useVideoAutoplayAllowed(): boolean {
   return !useReducedMotion();

@@ -10,6 +10,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { unfollowOffice } from '../../services/offices/office-toggles.ts';
+import { chatAfterUnfollow } from '../../services/rooms/states.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -57,6 +58,11 @@ export function unfollowOfficeHandler(deps: Deps): Handler<RouterEnv, string, Of
       throw new Error('The middleware chain set no viewer.');
     }
     const state = await unfollowOffice(deps, { userId: viewer.userId, officeId: id });
-    return respond(c, OfficeFollowStateSchema, state);
+    const chat = await chatAfterUnfollow(deps, {
+      userId: viewer.userId,
+      subject: { kind: 'office', id },
+      now: deps.clock.now(),
+    });
+    return respond(c, OfficeFollowStateSchema, chat === null ? state : { ...state, chat });
   };
 }

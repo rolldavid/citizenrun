@@ -1,12 +1,16 @@
+import { randomUUID } from 'node:crypto';
 import { ReportContextSchema, newId } from '@citizenrun/shared';
 import type { MessageMediaJson } from '@citizenrun/shared';
+import { chatAttachmentKeys } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Db, Tx } from './client.ts';
 import {
+  ReportTargetGoneError,
   attachReportContext,
   clearBlockedMessageMedia,
+  clearRefusedAttachments,
   clearRemovedMessageContent,
   clearReportContexts,
   clearSharedUserMessages,
@@ -23,16 +27,21 @@ import {
   selectPurgeableRemovedMessages,
   selectPushPreview,
   selectReportedMessages,
+  selectStillPurgeableRemoved,
   selectThreadPage,
   trimHeldConversations,
 } from './message-body.ts';
+import type { ExportMessage } from './message-body.ts';
+import { insertAttachment } from './room-body.ts';
+import { lockItem } from './posts/lock-item.ts';
 import { users } from './schema/accounts.ts';
-import { reports } from './schema/moderation.ts';
+import { adminActions, reports } from './schema/moderation.ts';
 import {
   getTestDb,
   idAt,
   insertConversation,
   insertConversationMember,
+  insertLegalHold,
   insertMessage,
   insertReport,
   insertUpload,
@@ -58,6 +67,26 @@ function db(): Db {
 
 function tx<T>(fn: (t: Tx) => Promise<T>): Promise<T> {
   return db().transaction(fn);
+}
+
+/** Clears these removed messages, however short ago they were removed. */
+function clearNow(t: Tx, ids: readonly string[]): Promise<number> {
+  return clearRemovedMessageContent(t, { removedBefore: ago(-DAY_MS), ids });
+}
+
+/** Until a statement of another connection waits for a row. */
+async function untilSomebodyWaits(): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const [row] = await db().execute<{ waiting: boolean }>(
+        sql`select exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid
+              where not l.granted and a.datname = current_database()) as waiting`,
+        'objects',
+      );
+      expect(row?.waiting).toBe(true);
+    },
+    { timeout: 15_000, interval: 25 },
+  );
 }
 
 type StoredMessage = {
@@ -163,6 +192,45 @@ async function messagesIn(c: ConversationFixture, count: number): Promise<string
     ids.push(m.id);
   }
   return ids;
+}
+
+/** A message of `userA` that carries a file, as it stands once shown. */
+async function withFile(
+  c: { id: string; userA: string },
+  name: string,
+  deletedAt: Date | null = null,
+): Promise<{ id: string; key: string }> {
+  const message = await insertMessage(db(), {
+    conversationId: c.id,
+    senderId: c.userA,
+    body: null,
+    deletedAt,
+    createdAt: ago(30 * DAY_MS),
+  });
+  const upload = await insertUpload(db(), {
+    userId: c.userA,
+    purpose: 'chat',
+    kind: 'file',
+    contentType: 'application/pdf',
+  });
+  const keys = chatAttachmentKeys(randomUUID(), 'file');
+  await db().execute(
+    sql`update messages set media_key = ${keys.object} where id = ${message.id}::uuid`,
+  );
+  await tx((t) =>
+    insertAttachment(t, {
+      id: newId(),
+      message: { messageId: message.id },
+      uploadId: upload.id,
+      kind: 'file',
+      keys,
+      name,
+      contentType: 'application/pdf',
+      sizeBytes: 10,
+      now: clock.now(),
+    }),
+  );
+  return { id: message.id, key: keys.object };
 }
 
 describe('L-message-body: inserts and the last_* move', () => {
@@ -374,7 +442,7 @@ describe('L-message-body: remove and restore', () => {
     const input = textInput(c);
     await insertRow(input);
     await tx((t) => removeMessage(t, input.id));
-    expect(await tx((t) => clearRemovedMessageContent(t, [input.id]))).toBe(1);
+    expect(await tx((t) => clearNow(t, [input.id]))).toBe(1);
     expect(await tx((t) => restoreMessage(t, input.id))).toEqual({ changed: false });
     expect((await stored(input.id))?.deleted_at).not.toBeNull();
     expect((await conversationRow(c.id))?.last_preview).toBeNull();
@@ -867,7 +935,8 @@ describe('L-message-body: report context', () => {
 
 // The pages of an export's messages, as the conversations they are of.
 async function exportedConversations(userId: string) {
-  const out: { conversationId: string; otherHandle: string | null; messages: object[] }[] = [];
+  type Message = Omit<ExportMessage, 'conversationId' | 'otherHandle'>;
+  const out: { conversationId: string; otherHandle: string | null; messages: Message[] }[] = [];
   await selectExportMessages(db(), userId, (page) => {
     for (const { conversationId, otherHandle, ...message } of page) {
       const last = out.at(-1);
@@ -941,6 +1010,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: false,
             body: text.body,
             hasPhoto: false,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: text.createdAt.toISOString(),
@@ -950,6 +1020,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: true,
             body: null,
             hasPhoto: true,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: photo.createdAt.toISOString(),
@@ -959,6 +1030,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: true,
             body: null,
             hasPhoto: true,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: ownBlocked.createdAt.toISOString(),
@@ -971,6 +1043,21 @@ describe('L-message-body: export and retention', () => {
     // A conversation goes for both when either account is being deleted, whatever a report keeps.
     await db().update(users).set({ status: 'deleting' }).where(eq(users.id, friend.id));
     expect(await exportedConversations(owner.id)).toEqual([]);
+  });
+
+  it('selectExportMessages names a file only to the person who sent it', async () => {
+    const c = await conversation();
+    await withFile(c, 'Fixture list.pdf');
+    const files = async (userId: string) =>
+      (await exportedConversations(userId)).flatMap((one) =>
+        one.messages.map(({ hasPhoto, attachment }) => ({ hasPhoto, attachment })),
+      );
+    expect(await files(c.userA)).toEqual([
+      { hasPhoto: false, attachment: { kind: 'file', name: 'Fixture list.pdf' } },
+    ]);
+    expect(await files(c.userB)).toEqual([
+      { hasPhoto: false, attachment: { kind: 'file', name: null } },
+    ]);
   });
 
   it('selectReportedMessages names the reported message and the captured photos', async () => {
@@ -1085,11 +1172,28 @@ describe('L-message-body: export and retention', () => {
       deletedAt: ago(MINUTE_MS),
     });
     const kept = await insertMessage(db(), { conversationId: c.id, senderId: c.userA });
-    expect(await tx((t) => clearRemovedMessageContent(t, [removed.id, kept.id]))).toBe(1);
+    expect(await tx((t) => clearNow(t, [removed.id, kept.id]))).toBe(1);
     const row = await stored(removed.id);
     expect([row?.body, row?.media_key, row?.media]).toEqual([null, null, null]);
     expect((await stored(kept.id))?.body).toBe(kept.body);
-    expect(await tx((t) => clearRemovedMessageContent(t, []))).toBe(0);
+    expect(await tx((t) => clearNow(t, []))).toBe(0);
+  });
+
+  it('a removed message with a file gives up its object, and then its name', async () => {
+    const c = await conversation();
+    const kept = await withFile(c, 'Fixture kept.pdf');
+    const removed = await withFile(c, 'Fixture gone.pdf', ago(20 * DAY_MS));
+    const due = await selectPurgeableRemovedMessages(db(), {
+      removedBefore: ago(14 * DAY_MS),
+      limit: 100,
+    });
+    expect(due).toEqual([{ id: removed.id, objectKeys: [removed.key] }]);
+    await tx((t) => clearNow(t, [removed.id, kept.id]));
+    const left = await db().execute<{ message_id: string; name: string }>(
+      sql`select message_id, name from chat_attachments`,
+      'objects',
+    );
+    expect([...left]).toEqual([{ message_id: kept.id, name: 'Fixture kept.pdf' }]);
   });
 
   it('clearBlockedMessageMedia touches blocked rows only', async () => {
@@ -1182,5 +1286,203 @@ describe('L-message-body: export and retention', () => {
     expect(byId.get(young)?.context).not.toBeNull();
     expect(byId.get(open)?.context).not.toBeNull();
     expect(await tx((t) => clearReportContexts(t, { decidedBefore }))).toBe(0);
+  });
+});
+
+describe('what comes between reading a removed message and clearing it', () => {
+  const removedBefore = ago(14 * DAY_MS);
+
+  /** A conversation with a message removed long ago and one that stands. */
+  async function due() {
+    const c = await conversation();
+    const removed = await insertMessage(db(), {
+      conversationId: c.id,
+      senderId: c.userA,
+      createdAt: ago(16 * DAY_MS),
+      deletedAt: ago(15 * DAY_MS),
+    });
+    const standing = await insertMessage(db(), { conversationId: c.id, senderId: c.userA });
+    const read = await selectPurgeableRemovedMessages(db(), { removedBefore, limit: 100 });
+    expect(read.map(({ id }) => id)).toContain(removed.id);
+    return { c, removed, standing };
+  }
+
+  type Due = Awaited<ReturnType<typeof due>>;
+
+  const still = async ({ removed }: Due) =>
+    (await selectStillPurgeableRemoved(db(), { removedBefore, ids: [removed.id] })).size;
+  const clear = ({ removed }: Due) =>
+    tx((t) => clearRemovedMessageContent(t, { removedBefore, ids: [removed.id] }));
+
+  /** A report as it is stored: the row, and the copy in the same transaction. */
+  async function report(t: Tx, { c }: Due, targetId: string): Promise<string> {
+    const { id } = await insertReport(t, {
+      reporterId: c.userB,
+      targetType: 'message',
+      targetId,
+    });
+    await attachReportContext(t, {
+      reportId: id,
+      reporterId: c.userB,
+      conversationId: c.id,
+      anchorMessageId: targetId,
+      kind: 'message',
+    });
+    return id;
+  }
+
+  /** An admin asks for a legal hold; no copy is made yet. */
+  const askForHold = (t: Db | Tx, id: string) =>
+    t.insert(adminActions).values({
+      id: newId(),
+      adminId: newId(),
+      action: 'legal_hold.request',
+      target: { type: 'message', id, reason: 'ncmec_report', hold_id: newId() },
+    });
+
+  it('a report on another message of the chat keeps its text', async () => {
+    const found = await due();
+    await tx((t) => report(t, found, found.standing.id));
+    expect(await still(found)).toBe(0);
+    expect(await clear(found)).toBe(0);
+    expect((await stored(found.removed.id))?.body).toBe(found.removed.body);
+  });
+
+  it('the clearing waits for a report that is being stored, and then keeps the text', async () => {
+    const found = await due();
+    const running: Promise<number>[] = [];
+    await tx(async (t) => {
+      await report(t, found, found.removed.id);
+      running.push(clear(found));
+      await untilSomebodyWaits();
+    });
+    expect(await Promise.all(running)).toEqual([0]);
+    expect((await stored(found.removed.id))?.body).toBe(found.removed.body);
+  });
+
+  it('a report waits for a clearing that is under way, and copies what it left', async () => {
+    const found = await due();
+    const running: Promise<string>[] = [];
+    await tx(async (t) => {
+      expect(await clearRemovedMessageContent(t, { removedBefore, ids: [found.removed.id] })).toBe(
+        1,
+      );
+      running.push(tx((other) => report(other, found, found.removed.id)));
+      await untilSomebodyWaits();
+    });
+    const [reportId = ''] = await Promise.all(running);
+    const context = await readReportContext(db(), reportId);
+    expect(context?.messages.find(({ id }) => id === found.removed.id)?.body).toBeNull();
+  });
+
+  it('a report on a chat that went meanwhile says so', async () => {
+    const found = await due();
+    const running: Promise<unknown>[] = [];
+    await tx(async (t) => {
+      await t.execute(sql`delete from conversations where id = ${found.c.id}::uuid`);
+      running.push(
+        tx((other) => report(other, found, found.standing.id)).catch((error: unknown) => error),
+      );
+      await untilSomebodyWaits();
+    });
+    expect((await Promise.all(running))[0]).toBeInstanceOf(ReportTargetGoneError);
+  });
+
+  it('a legal hold keeps it, from the time it is asked for', async () => {
+    const asked = await due();
+    await askForHold(db(), asked.removed.id);
+    const standing = await due();
+    await insertLegalHold(db(), { targetType: 'message', targetId: standing.removed.id });
+    for (const found of [asked, standing]) {
+      expect(await still(found)).toBe(0);
+      expect(await clear(found)).toBe(0);
+      expect((await stored(found.removed.id))?.body).toBe(found.removed.body);
+    }
+    expect(await selectPurgeableRemovedMessages(db(), { removedBefore, limit: 100 })).toEqual([]);
+  });
+
+  it('the clearing waits for a legal hold that is being asked for', async () => {
+    const found = await due();
+    const running: Promise<number>[] = [];
+    await tx(async (t) => {
+      expect(await lockItem(t, { type: 'message', id: found.removed.id })).toBe(true);
+      await askForHold(t, found.removed.id);
+      running.push(clear(found));
+      await untilSomebodyWaits();
+    });
+    expect(await Promise.all(running)).toEqual([0]);
+    expect((await stored(found.removed.id))?.body).toBe(found.removed.body);
+    expect(await tx((t) => lockItem(t, { type: 'message', id: newId() }))).toBe(false);
+  });
+
+  it('one put back and removed again waits its time anew', async () => {
+    const found = await due();
+    await tx((t) => restoreMessage(t, found.removed.id));
+    await tx((t) => removeMessage(t, found.removed.id));
+    expect(await still(found)).toBe(0);
+    expect(await clear(found)).toBe(0);
+    expect((await stored(found.removed.id))?.body).toBe(found.removed.body);
+  });
+
+  it('what is kept keeps its file, and what is cleared loses it', async () => {
+    const kept = await due();
+    const gone = await conversation();
+    const files = [
+      await withFile(kept.c, 'Fixture kept.pdf', ago(20 * DAY_MS)),
+      await withFile(gone, 'Fixture gone.pdf', ago(20 * DAY_MS)),
+    ];
+    await tx((t) => report(t, kept, kept.standing.id));
+    const ids = files.map(({ id }) => id);
+    expect(await tx((t) => clearRemovedMessageContent(t, { removedBefore, ids }))).toBe(1);
+    const left = await db().execute<{ name: string }>(
+      sql`select name from chat_attachments`,
+      'objects',
+    );
+    expect([...left]).toEqual([{ name: 'Fixture kept.pdf' }]);
+  });
+
+  it('a legal hold keeps a blocked photo and the name of a refused file', async () => {
+    const c = await conversation();
+    const photo = await insertMessage(db(), {
+      conversationId: c.id,
+      senderId: c.userA,
+      photo: true,
+      status: 'blocked',
+    });
+    const file = await withFile(c, 'Fixture refused.pdf', ago(20 * DAY_MS));
+    await db().execute(
+      sql`update chat_attachments set state = 'blocked', object_deleted_at = now()`,
+    );
+    await db().execute(
+      sql`update messages set body = null, media_key = null where id = ${file.id}::uuid`,
+    );
+    await askForHold(db(), photo.id);
+    await askForHold(db(), file.id);
+    expect(await tx((t) => clearBlockedMessageMedia(t, [photo.id]))).toBe(0);
+    expect((await stored(photo.id))?.media_key).toBe(photo.mediaKey);
+    const refused = () => tx((t) => clearRefusedAttachments(t, { removedBefore, limit: 100 }));
+    expect(await refused()).toBe(0);
+    await db().delete(adminActions);
+    expect(await refused()).toBe(1);
+  });
+
+  it('a decided report that is opened again keeps its copy', async () => {
+    const found = await due();
+    const reportId = await tx((t) => report(t, found, found.standing.id));
+    await db()
+      .update(reports)
+      .set({ status: 'actioned', decidedAt: ago(91 * DAY_MS) })
+      .where(eq(reports.id, reportId));
+    const running: Promise<number>[] = [];
+    await tx(async (t) => {
+      await t
+        .update(reports)
+        .set({ status: 'open', decidedAt: null })
+        .where(eq(reports.id, reportId));
+      running.push(tx((other) => clearReportContexts(other, { decidedBefore: ago(90 * DAY_MS) })));
+      await untilSomebodyWaits();
+    });
+    expect(await Promise.all(running)).toEqual([0]);
+    expect(await readReportContext(db(), reportId)).not.toBeNull();
   });
 });

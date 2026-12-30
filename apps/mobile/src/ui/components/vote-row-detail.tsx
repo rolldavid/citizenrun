@@ -1,5 +1,5 @@
-import type { JSX } from 'react';
-import { ScrollView, View } from 'react-native';
+import type { JSX, ReactNode } from 'react';
+import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useSharePress } from '@/lib/shares-open';
@@ -9,10 +9,10 @@ import { Button, QUIET_INSET } from './button';
 import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { ListRow } from './list-row';
-import { ROW_ROOM } from './row-room';
 import { Rule } from './rule';
 import { Sheet } from './sheet';
 import { useSheetOpen } from './sheet-open';
+import { DetailScroll } from './detail-scroll';
 
 export type VoteRowDetailProps = {
   open: boolean;
@@ -31,6 +31,8 @@ export type VoteRowDetailProps = {
    * `onStands` is called once the share window stands, for one that opens it.
    */
   share: { label: string; onPress: () => void; onStands?: () => void; main?: boolean } | null;
+  /** The vote itself, over the links: for a list whose rows do not say all of it. */
+  children?: ReactNode;
   testID: string;
 };
 
@@ -38,8 +40,6 @@ export type VoteRowDetailProps = {
 type DrawnLink =
   { id: string; label: string; url: string } | { id: string; label: string; href: string };
 
-// A sheet no taller than its window: what it holds gives way and scrolls.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 // Each outside link keeps a target's height to itself.
 const ITEM: ViewStyle = {
   minHeight: size.target,
@@ -90,6 +90,7 @@ export function VoteRowDetail({
   title,
   links,
   share,
+  children = null,
   testID,
 }: VoteRowDetailProps): JSX.Element {
   const linkTarget = useLineTarget('body', 'text');
@@ -116,11 +117,8 @@ export function VoteRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView
-        style={SCROLLER}
-        contentContainerStyle={ROW_ROOM.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <DetailScroll>
+        {children}
         {drawn.length === 0 ? null : (
           <View role="list">
             {drawn.map((link, index) => (
@@ -151,7 +149,7 @@ export function VoteRowDetail({
             ))}
           </View>
         )}
-      </ScrollView>
+      </DetailScroll>
     </Sheet>
   );
 }

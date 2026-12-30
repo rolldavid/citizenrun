@@ -994,8 +994,9 @@ describe('the worker smoke', () => {
       ...fields,
     });
 
-  // These are stately but hold no schedule: score.offices sends the first, which sends the second.
-  const UNSCHEDULED_STATELY = new Set(['tiles.prewarm', 'places.overlaps']);
+  // These are stately but hold no schedule: score.offices sends the first, which sends the second, and
+  // an admin starts the last.
+  const UNSCHEDULED_STATELY = new Set(['tiles.prewarm', 'places.overlaps', 'rooms.fill']);
   const registryRows = (): QueueRow[] =>
     Object.entries(JOB_POLICIES).map(([name, policy]) => ({
       name,
@@ -1085,6 +1086,9 @@ describe('the worker smoke', () => {
       'record-reports.sla',
       'data-ops.ingest',
       'data-ops.digest',
+      'rooms.sweep-joins',
+      'rooms.reconcile',
+      'activity.read',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };

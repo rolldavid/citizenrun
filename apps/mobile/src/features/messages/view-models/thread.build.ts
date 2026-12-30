@@ -9,6 +9,8 @@ import type {
 
 import type { Href } from '@/lib/view-models/common.types';
 
+import type { ChatAttachment, LocalAttachment } from '../data/chat-types';
+import { localFileOf } from '../data/local-files';
 import type { LocalSend, LocalSendState } from '../data/use-send-message';
 import type { MessagePage } from '../data/use-thread';
 
@@ -41,7 +43,7 @@ export function messageIdTime(id: string): string {
 
 export type ComposerState = Pick<
   ThreadReady['composer'],
-  'mode' | 'closedReason' | 'canAttachPhoto' | 'linksAllowed' | 'pausedMessage'
+  'mode' | 'closedReason' | 'canAttach' | 'linksAllowed' | 'pausedMessage'
 >;
 
 type StartMode = ConversationLookup['startMode'];
@@ -97,7 +99,7 @@ export function composerState(input: {
   return {
     mode,
     closedReason,
-    canAttachPhoto: mode === 'open' && input.uploadsOpen && !isRequest(conversation, startMode),
+    canAttach: mode === 'open' && input.uploadsOpen && !isRequest(conversation, startMode),
     linksAllowed: conversation ? conversation.linksClickable : startMode === 'active',
     pausedMessage: input.dmsOpen.message,
   };
@@ -152,6 +154,37 @@ export function seenMessageIdFor(
   return answeredAfter ? null : seen.id;
 }
 
+/** What the device sends, as the server will say it; `id` is the message's, and reaches no server. */
+export function sentAttachment(id: string, local: LocalAttachment): ChatAttachment {
+  return {
+    id,
+    kind: local.kind,
+    // The server has not seen it yet: nobody can ask it for this one.
+    state: 'processing',
+    name: local.name,
+    contentType: local.contentType,
+    sizeBytes: local.size,
+    width: local.width,
+    height: local.height,
+    durationMs: local.durationMs,
+    blurhash: null,
+  };
+}
+
+function localPhoto(id: string, photo: LocalAttachment): Media {
+  return {
+    kind: 'image',
+    key: `local:${id}`,
+    url: photo.uri,
+    width: photo.width,
+    height: photo.height,
+    blurhash: null,
+    thumb: null,
+    poster: null,
+    durationMs: null,
+  };
+}
+
 /** A pending or failed send drawn as a message; its photo's `local:` key never reaches a server. */
 export function localMessageView(
   send: LocalSend,
@@ -159,21 +192,8 @@ export function localMessageView(
   conversationId: string,
 ): MessageView {
   const { input, local } = send;
-  const photo = local.photo;
-  const media: Media | null =
-    photo === null
-      ? null
-      : {
-          kind: 'image',
-          key: `local:${input.id}`,
-          url: photo.uri,
-          width: photo.width,
-          height: photo.height,
-          blurhash: null,
-          thumb: null,
-          poster: null,
-          durationMs: null,
-        };
+  const { attachment } = local;
+  const media = attachment?.kind === 'photo' ? localPhoto(input.id, attachment) : null;
   return {
     id: input.id,
     conversationId,
@@ -184,6 +204,10 @@ export function localMessageView(
     removed: false,
     body: input.body ?? null,
     photo: media === null ? null : { thumb: media, full: media },
+    attachment:
+      attachment === null || attachment.kind === 'photo'
+        ? null
+        : sentAttachment(input.id, attachment),
     shared: local.sharing,
     createdAt: messageIdTime(input.id),
   };
@@ -212,6 +236,16 @@ export function sharedHrefFor(shared: SharedItem | null): Href | null {
   }
 }
 
+/**
+ * An own message with the photo as the device that sent it still holds it: the server has none until
+ * its check is over, and nothing is loaded again after it.
+ */
+function withHeldPhoto(message: MessageView, held: LocalAttachment | null): MessageView {
+  if (held?.kind !== 'photo' || message.removed || message.status === 'blocked') return message;
+  const media = localPhoto(message.id, held);
+  return { ...message, photo: { thumb: media, full: media } };
+}
+
 function confirmedEntry(
   message: MessageView,
   input: { initialNewestId: string; revealed: ReadonlySet<string>; bind: ThreadBinders },
@@ -220,8 +254,10 @@ function confirmedEntry(
   const id = message.id;
   const isRevealed = revealed.has(id);
   const arrivedNow = id > initialNewestId;
+  const held = message.isOwn ? localFileOf(id) : null;
   return {
-    message,
+    message: withHeldPhoto(message, held),
+    localAttachment: held,
     local: null,
     failureCode: null,
     revealed: isRevealed,
@@ -265,6 +301,7 @@ function localEntry(
   const failed = send.status === 'error';
   return {
     message,
+    localAttachment: send.variables.local.attachment,
     local: failed ? 'failed' : 'pending',
     failureCode: send.errorCode,
     revealed: revealed.has(id),

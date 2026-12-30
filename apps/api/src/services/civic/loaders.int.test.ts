@@ -1417,7 +1417,7 @@ describe('person summaries', () => {
     expect(kept.get(director.id)).toMatchObject({ id: director.id, rosterOnly: true });
   });
 
-  it('a person follow and a follow of the claimed user both count', async () => {
+  it('a person is followed by a follow of the person, not by one of the account that owns it', async () => {
     const db = testApp.deps.db;
     const viewer = await insertUser(db);
     const owner = await insertUser(db);
@@ -1433,7 +1433,7 @@ describe('person summaries', () => {
       ctx: ctx(),
     });
     expect(persons.get(followed.id)?.viewer.following).toBe(true);
-    expect(persons.get(claimed.id)).toMatchObject({ claimed: true, viewer: { following: true } });
+    expect(persons.get(claimed.id)).toMatchObject({ claimed: true, viewer: { following: false } });
     expect(persons.get(other.id)?.viewer.following).toBe(false);
     const loggedOut = await loadPersonSummaries(db, {
       ids: [followed.id, claimed.id],

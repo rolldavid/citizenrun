@@ -1,17 +1,13 @@
-import { useMapStyle } from '../data/use-map-style';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
   openExploreOnOffice,
   publicPageUrl,
-  rememberFeedOrigin,
   replaceWith,
   takeClaimDialogRequest,
-  useFeedOriginReporter,
 } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
@@ -25,17 +21,14 @@ import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
-import { helpPressEvent } from '../data/help-offer';
-import { personPlaceholderFromPage } from '../data/person-page-data';
+import { useMapStyle } from '../data/use-map-style';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
-import { usePerson } from '../data/use-person';
-import { usePersonPageAnswer } from '../data/use-person-page-answer';
 import { useTogglePersonFollow } from '../data/use-person-follow';
 import { useSavePersonLinks } from '../data/use-person-links';
 import { usePersonPhoto } from '../data/use-person-photo';
 import { useSeatOffice } from '../data/use-seat-office';
-import { useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import {
   buildPerson,
@@ -46,8 +39,6 @@ import {
   helpTargetFor,
   mapOfficeSlug,
   messageHrefFor,
-  personFollowEvent,
-  personMenu,
   signInHrefFor,
 } from './person.build';
 import type {
@@ -58,6 +49,7 @@ import type {
   PersonViewModel,
 } from './person.types';
 import { personSubject } from './sign-up-subject';
+import type { PersonFirst } from './use-person-first';
 
 /** The claim dialog: 'asked' was pressed before it was known who is here. */
 type ClaimStep = 'closed' | 'asked' | 'open';
@@ -71,23 +63,13 @@ const NO_ISSUES: readonly ViewerIssue[] = [];
  */
 const OWNER_WAIT_MS = 800;
 
-/** SCR-c-slug. */
-export function usePersonViewModel(slug: string): PersonViewModel {
-  // The page's own data and the public footer, asked for on every render and every platform; only
-  // their results are gated.
-  const answer = usePersonPageAnswer(slug);
+/** SCR-c-slug, from what the screen asked for first. */
+export function usePersonViewModel(slug: string, { answer, person }: PersonFirst): PersonViewModel {
+  // The public footer is asked for on every render and every platform; only its result is gated.
   const chrome = usePublicPageChrome(`/c/${slug}`);
   const presence = useViewerPresence();
   // While the session is not known yet the visitor counts as having none.
   const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
-  const placeholder = useMemo(
-    () => (answer === null ? null : personPlaceholderFromPage(answer)),
-    [answer],
-  );
-  // The feed item this page was opened from, if any: the share menu, Follow and "I'll help" report to it.
-  const feed = useFeedOriginReporter(`/c/${slug}`);
-  const feedOrigin = feed.origin;
-  const person = usePerson(slug, placeholder);
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
   const seatSlug = currentSeat?.office.slug ?? null;
@@ -103,9 +85,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const me = useMe().me;
   const signedIn = me !== null;
   const shareMenu = useShareMenu();
-  const report = useReportFlow();
-  // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
-  const block = useBlockFlow();
 
   // The owner's bio, link and message setting: E-USR-01 for the owner's handle. The first drawing
   // waits a moment for it; after that it never changes the page's status, and it reads as nothing
@@ -195,7 +174,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         key: personKey,
         path: `/c/${shareSlug}`,
         message: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-        feedOrigin,
       })
     ) {
       return;
@@ -207,27 +185,20 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         title: shareName ?? shareSlug,
       },
       {
-        feedOrigin,
         extras: {
-          onRepost: null,
-          onShareToFollowers: null,
           sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
         },
       },
     );
-  }, [feedOrigin, openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
+  }, [openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
   useEffect(() => {
     if (answeredSlug !== null && answeredSlug !== slug) {
-      // The replacing page claims the feed item this one was opened from.
-      if (feedOrigin !== null) {
-        rememberFeedOrigin(feedOrigin, `/c/${answeredSlug}`);
-      }
       replaceWith(`/c/${answeredSlug}`);
     }
-  }, [answeredSlug, feedOrigin, slug]);
+  }, [answeredSlug, slug]);
 
   // "Message" to the owner: a new pair's thread reads the owner from memory.
   const messageHref = detail === undefined ? null : messageHrefFor(detail, ownerProfile);
@@ -292,17 +263,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
           sending: offer.sending,
           errorCode: offer.errorCode,
           // With no session useHelpOffer asks for an account and sends nothing.
-          onToggle: () => {
-            // Reported at the press that makes the offer, before it is sent; it stands when the
-            // server refuses it.
-            const event = helpPressEvent({
-              offered: offer.offered,
-              sending: offer.sending,
-              signedIn,
-            });
-            if (event !== null) feed.report(event);
-            offer.toggle();
-          },
+          onToggle: offer.toggle,
         };
 
   const owner: PersonOwner | null =
@@ -322,12 +283,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     detail === undefined || isOwner
       ? null
       : signedIn
-        ? () => {
-            // Reported at the press that follows, from the person as it stood at the press.
-            const event = personFollowEvent(detail);
-            if (event !== null) feed.report(event);
-            toggleFollow();
-          }
+        ? toggleFollow
         : () => {
             askForAccount(
               { kind: 'follow_person', personId: detail.id, slug: detail.slug },
@@ -381,9 +337,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             owner,
             share,
             shareMenu: shareMenu.vm,
-            menu: personMenu({ personId: detail.id, signedIn, share, report }),
-            report,
-            block,
             messageHref,
             onAskToMessage: askToMessage,
             publicPage,

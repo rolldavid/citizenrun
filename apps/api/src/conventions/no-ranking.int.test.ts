@@ -2,9 +2,6 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  M16_LOAD_NOW,
-  M16_MARKER,
-  RECORD_MARKER,
   captureStatements,
   clearMoneyTables,
   clearRecordTables,
@@ -16,7 +13,11 @@ import {
   insertSuggestion,
   insertUser,
   isRecordsLiveStatement,
+  itWithFeedOpen,
   loadM16Bundles,
+  M16_LOAD_NOW,
+  M16_MARKER,
+  RECORD_MARKER,
   resetDb,
   setOfficeIssues,
   setRecordScopeRule,
@@ -420,28 +421,31 @@ describe('the API ranking paths read money only through the win line', () => {
     }
   });
 
-  it('the feed and the suggestions read no table of the feature and carry no money item', async () => {
-    await insertSuggestion(app.deps.db, {
-      userId,
-      targetType: 'office',
-      targetId: fixture.officeId,
-      score: 1,
-      reason: 'similar_office',
-    });
-    const reads = await readEach([
-      { name: 'feed', path: '/v1/feed', query: {} },
-      { name: 'suggestions', path: '/v1/suggestions', query: {} },
-    ]);
-    for (const [name, { body, statements }] of reads) {
-      expect(statementsNamingFeatureTables(statements), name).toEqual([]);
-      for (const { winLine } of winLinesOf(body)) {
-        expect(winLine.money, name).toBeNull();
-        expect(winLine.notKnown, name).not.toContain('money');
+  itWithFeedOpen(
+    'the feed and the suggestions read no table of the feature and carry no money item',
+    async () => {
+      await insertSuggestion(app.deps.db, {
+        userId,
+        targetType: 'office',
+        targetId: fixture.officeId,
+        score: 1,
+        reason: 'similar_office',
+      });
+      const reads = await readEach([
+        { name: 'feed', path: '/v1/feed', query: {} },
+        { name: 'suggestions', path: '/v1/suggestions', query: {} },
+      ]);
+      for (const [name, { body, statements }] of reads) {
+        expect(statementsNamingFeatureTables(statements), name).toEqual([]);
+        for (const { winLine } of winLinesOf(body)) {
+          expect(winLine.money, name).toBeNull();
+          expect(winLine.notKnown, name).not.toContain('money');
+        }
       }
-    }
-    // The suggestion is the fixture office: its summary was built on this path.
-    expect(winLineOf(reads.get('suggestions')?.body, fixture.officeId)).toBeDefined();
-  });
+      // The suggestion is the fixture office: its summary was built on this path.
+      expect(winLineOf(reads.get('suggestions')?.body, fixture.officeId)).toBeDefined();
+    },
+  );
 });
 
 // TEST-records-no-ranking (12c 13.2 items 1 to 4, CTL-109, INV-73, INV-85 as D-948 reads them).
@@ -976,39 +980,42 @@ describe('the ranking paths with the state, Form 3L, earlier-office and local ro
     }
   });
 
-  it('the same output with these rows emptied, outside the win line and the featured officeholder', async () => {
-    const filled = await readEach(M16_PATHS);
-    await emptyFeature();
-    const emptied = await readEach(M16_PATHS);
-    for (const { name } of M16_PATHS) {
-      expect(withoutWinLineItems(maskFeatured(emptied.get(name)?.body)), name).toEqual(
-        withoutWinLineItems(maskFeatured(filled.get(name)?.body)),
+  itWithFeedOpen(
+    'the same output with these rows emptied, outside the win line and the featured officeholder',
+    async () => {
+      const filled = await readEach(M16_PATHS);
+      await emptyFeature();
+      const emptied = await readEach(M16_PATHS);
+      for (const { name } of M16_PATHS) {
+        expect(withoutWinLineItems(maskFeatured(emptied.get(name)?.body)), name).toEqual(
+          withoutWinLineItems(maskFeatured(filled.get(name)?.body)),
+        );
+      }
+      // A run-against card names nobody while the body is live, and the holder once it is not. That is
+      // the only way the two reads of a card may differ.
+      const live = runAgainstPersonsOf(filled.get('feed')?.body);
+      const after = runAgainstPersonsOf(emptied.get('feed')?.body);
+      const changed = [...after].filter(([officeId, person]) => live.get(officeId) !== person);
+      expect(changed.length).toBeGreaterThan(0);
+      for (const [officeId, person] of changed) {
+        expect(live.get(officeId)).toBeNull();
+        expect(person).not.toBeNull();
+      }
+      // Before masking, the council office's card showed no featured officeholder; emptied, it does.
+      const differing: string[] = [];
+      for (const { name } of M16_PATHS) {
+        differing.push(
+          ...diffPaths(filled.get(name)?.body, emptied.get(name)?.body).map(
+            (path) => `${name}${path}`,
+          ),
+        );
+      }
+      expect(differing.some((path) => path.endsWith('.featuredOfficeholder'))).toBe(true);
+      expect(differing.filter((path) => !isFeaturedPath(path) && !isWinLineItemPath(path))).toEqual(
+        [],
       );
-    }
-    // A run-against card names nobody while the body is live, and the holder once it is not. That is
-    // the only way the two reads of a card may differ.
-    const live = runAgainstPersonsOf(filled.get('feed')?.body);
-    const after = runAgainstPersonsOf(emptied.get('feed')?.body);
-    const changed = [...after].filter(([officeId, person]) => live.get(officeId) !== person);
-    expect(changed.length).toBeGreaterThan(0);
-    for (const [officeId, person] of changed) {
-      expect(live.get(officeId)).toBeNull();
-      expect(person).not.toBeNull();
-    }
-    // Before masking, the council office's card showed no featured officeholder; emptied, it does.
-    const differing: string[] = [];
-    for (const { name } of M16_PATHS) {
-      differing.push(
-        ...diffPaths(filled.get(name)?.body, emptied.get(name)?.body).map(
-          (path) => `${name}${path}`,
-        ),
-      );
-    }
-    expect(differing.some((path) => path.endsWith('.featuredOfficeholder'))).toBe(true);
-    expect(differing.filter((path) => !isFeaturedPath(path) && !isWinLineItemPath(path))).toEqual(
-      [],
-    );
-  });
+    },
+  );
 
   it('search order ignores these rows', async () => {
     const ids = async (): Promise<string[]> => {

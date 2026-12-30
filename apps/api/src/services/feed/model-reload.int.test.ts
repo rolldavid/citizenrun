@@ -1,5 +1,5 @@
 import type { Db } from '@citizenrun/db';
-import { getTestDb, insertModelVersion, insertUser } from '@citizenrun/db/testing';
+import { getTestDb, insertModelVersion, insertUser, withFeedOpen } from '@citizenrun/db/testing';
 import { FeedPageSchema, expectedModel, isHoldout, validateModel } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -9,6 +9,9 @@ import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
 import { MODEL_CACHE_POLL_MS } from './model-cache.ts';
 import { feedModelFixture, feedParityFixture, metricsFixture } from './models.fixtures.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-model-registry, the API's cases: model_versions is changed with the statements an admin
 // activation and deactivation run (D-425), one transaction each, and the API's model cache picks

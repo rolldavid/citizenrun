@@ -14,6 +14,7 @@ import type { HostInstance, LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { NavBadges, NavItemId } from '@/lib/nav-items';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { useMoveUp } from '@/ui/motion';
@@ -32,7 +33,7 @@ import type { Breakpoint } from './use-breakpoint';
 import type { ShellViewer } from './viewer';
 import { VisitorBar } from './visitor-bar';
 
-export type NavItemId = 'home' | 'explore' | 'post' | 'activity' | 'messages' | 'profile';
+export type { NavItemId } from '@/lib/nav-items';
 
 export type AppShellProps = {
   /** 'app': full chrome. 'bare': no navigation chrome (welcome, sign-in, onboarding, system screens). */
@@ -42,7 +43,7 @@ export type AppShellProps = {
   onNavigate: (item: NavItemId) => void;
   /** The active item was chosen again; passed to C-TabBar and C-Rail. */
   onReselect: (item: NavItemId) => void;
-  unread: { messages: number; activity: number };
+  unread: NavBadges;
   /** Whose shell it is: it decides the destinations, the rail's foot and a visitor's bar. */
   viewer: ShellViewer;
   /** Web only: the announcement bar element, or null. */

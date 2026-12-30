@@ -17,6 +17,8 @@ export type MoneySourcesProps = MoneySourcesView &
     choice?: ReactNode;
     /** True where the block is a section of its page, not a part of the Funding section. */
     section?: boolean;
+    /** False where the block stands under a heading that names it. */
+    headed?: boolean;
   };
 
 const BLOCK: ViewStyle = { gap: space.x3 };
@@ -41,11 +43,12 @@ export function MoneySources({
   committees = null,
   choice = null,
   section = false,
+  headed = true,
   testID,
 }: MoneySourcesProps): JSX.Element {
   return (
     <View style={BLOCK} testID={testID}>
-      {section ? (
+      {!headed ? null : section ? (
         <SectionHeader label={title} />
       ) : (
         <MoneyGroupHeading text={title} sentence={false} level={3} />

@@ -16,7 +16,6 @@ import type { Query, QueryClient } from '@tanstack/react-query';
 import { requestNudge } from '@/features/nudges';
 import { patchOfficeViewerEverywhere } from '@/features/office';
 import { navigateTo } from '@/lib/navigation';
-import { applyFeedPatch } from '@/lib/optimistic-feed';
 import { reportActionFailure } from '@/lib/optimistic-failures';
 import { askWithRuns, endRun, runMoment, stepRun } from '@/lib/run-request';
 import type { RunAsk, RunStep } from '@/lib/run-request';
@@ -180,7 +179,6 @@ async function isNewRun(run: DeclarationView, client: QueryClient): Promise<bool
 function markRunning(ask: RunAsk, declarationId: string, client: QueryClient): void {
   const { id } = ask.office;
   patchOfficeViewerEverywhere(client, id, { running: true, declarationId });
-  applyFeedPatch(client, { entity: 'office', id, running: true });
   outdateRuns(client);
 }
 

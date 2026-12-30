@@ -31,7 +31,7 @@ const FIXTURES: Readonly<Record<string, SuspendedViewModel>> = fixtures;
 
 const TITLE = 'Your account is suspended.';
 const CAN_DO =
-  'You can still read, export your data or delete your account. You cannot post, comment, follow or message.';
+  'You can still read, export your data or delete your account. You cannot follow or write messages.';
 
 /** The one sentence each reason reads; the under-18 one names the app, so it is matched by shape. */
 const REASONS: Readonly<Record<string, RegExp>> = {

@@ -14,12 +14,10 @@ export {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
   officePageMeta,
-  officePlace,
   personFundingLine,
   personPageMeta,
   personRecordLine,
@@ -28,6 +26,7 @@ export {
   topicRecordLine,
   userPageMeta,
 } from './page-meta.ts';
+export { explorePageMeta, landingPageMeta } from './start-pages-meta.ts';
 export type {
   FundingFigure,
   MetaOfficeRef,
@@ -49,8 +48,10 @@ export {
 export type { AppleLinkComponent } from './app-links.ts';
 export { appOfferedTo } from './app-offer.ts';
 export type { AppOfferPlaces } from './app-offer.ts';
+export { officePlace } from './office-place.ts';
 export { safeInternalPath, signInPath } from './sign-in-path.ts';
+export { landingSteps } from './landing-steps.ts';
+export type { LandingStepId } from './landing-steps.ts';
+export { LANDING_PATH, movedPath, RETIRED_CREATE_PATH, START_PATH } from './moved-paths.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';
 export type { ContactPlace } from './contact-place.ts';
-export { featuredFirst, landingPromise, sentenceRuns } from './landing-promise.ts';
-export type { IssueNamer, LandingPromise, SentenceRun } from './landing-promise.ts';

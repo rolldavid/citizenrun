@@ -4,6 +4,7 @@ export { createS3Client } from './client.ts';
 export type { S3BucketConfig } from './client.ts';
 export { ensureBucket } from './ensure-bucket.ts';
 export { MEDIA_URL_EXPIRES_S, MEDIA_URL_WINDOW_MS, mediaUrl } from './media-url.ts';
+export { CHAT_OBJECTS_PREFIX, chatAttachmentKeys } from './chat-keys.ts';
 export { messageMediaKeys } from './message-keys.ts';
 export {
   avatarKeys,
@@ -15,6 +16,7 @@ export {
   exportIdOfKey,
   exportKey,
   exportUserPrefix,
+  INCOMING_PREFIX,
   incomingUploadKey,
   incomingUserPrefix,
   postMediaKeys,

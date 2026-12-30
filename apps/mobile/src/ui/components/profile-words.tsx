@@ -22,7 +22,7 @@ const LINK: ViewStyle = { alignSelf: 'flex-start', maxWidth: '100%' };
 /**
  * What a person wrote at the top of their page: the bio as it is, with its https links made links,
  * then their own link by its domain. The web's anchors say that a person wrote them (L-links).
- * C-ProfileHeader and C-CandidateHeader draw it. Internal to the design system.
+ * C-ProfileHeader draws it. Internal to the design system.
  */
 export function ProfileWords({
   bio,

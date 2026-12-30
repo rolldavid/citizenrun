@@ -8,7 +8,6 @@ import type {
   SessionEpoch,
   StorageKey,
   ThemeChoice,
-  WaitingShare,
 } from './types';
 
 export type StorageScope = 'persistent' | 'visit';
@@ -157,11 +156,13 @@ function pendingActionOf(value: unknown): PendingAction | null {
   switch (kind) {
     case 'run':
     case 'follow_office':
-    case 'bookmark_office': {
+    case 'bookmark_office':
+    case 'discuss_office': {
       const officeId = text('officeId');
       return isMatch(officeId, UUID) && isMatch(slug, SLUG) ? { kind, officeId, slug } : null;
     }
-    case 'follow_person': {
+    case 'follow_person':
+    case 'discuss_person': {
       const personId = text('personId');
       return isMatch(personId, UUID) && isMatch(slug, SLUG) ? { kind, personId, slug } : null;
     }
@@ -171,11 +172,6 @@ function pendingActionOf(value: unknown): PendingAction | null {
       const userId = text('userId');
       const handle = text('handle');
       return isMatch(userId, UUID) && isMatch(handle, HANDLE) ? { kind, userId, handle } : null;
-    }
-    case 'like_post':
-    case 'comment': {
-      const postId = text('postId');
-      return isMatch(postId, UUID) ? { kind, postId } : null;
     }
     case 'like_issue': {
       const issueId = text('issueId');
@@ -216,28 +212,6 @@ function pendingExpired(value: unknown, now: Date): boolean {
   return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
 }
 
-const SHARE_TYPES: readonly unknown[] = [
-  'office',
-  'person',
-  'vote',
-  'money',
-  'result',
-] satisfies WaitingShare['type'][];
-
-function isWaitingShare(value: unknown): value is WaitingShare {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const { type, key, path, note, savedAt }: Partial<Record<keyof WaitingShare, unknown>> = value;
-  return (
-    SHARE_TYPES.includes(type) &&
-    typeof key === 'string' &&
-    (path === null || (typeof path === 'string' && path.startsWith('/'))) &&
-    typeof note === 'string' &&
-    isIsoInstant(savedAt)
-  );
-}
-
 const SESSION_MARK = /^\d+(-\d+){3}$/;
 
 export function isSessionEpoch(value: unknown): value is SessionEpoch {
@@ -257,12 +231,6 @@ function isEndingSession(value: unknown): value is EndingSession {
     'signedInAt' in value &&
     (value.signedInAt === null || isIsoInstant(value.signedInAt))
   );
-}
-
-/** Past the hour a press waits for its account, or saved after `now`. */
-function waitingExpired(value: unknown, now: Date): boolean {
-  const age = isWaitingShare(value) ? now.getTime() - Date.parse(value.savedAt) : -1;
-  return age < 0 || age > PENDING_ACTION_MAX_AGE_MS;
 }
 
 /** The key of a message draft; the suffix is a conversation id. */
@@ -325,15 +293,12 @@ export const STORAGE_KEY_RULES = {
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
   },
-  'share.waiting': {
-    scope: 'visit',
+  'chats.addedSeen': {
+    scope: 'persistent',
     userData: true,
-    isValid: isWaitingShare,
-    isExpired: waitingExpired,
-    normalize: (value) =>
-      isWaitingShare(value)
-        ? { ...value, note: cutText(value.note, LIMITS.repostNoteChars) }
-        : value,
+    isValid: isIsoInstant,
+    isExpired: neverExpires,
+    normalize: asIs,
   },
   'appBar.closedAt': {
     scope: 'persistent',

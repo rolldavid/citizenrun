@@ -9,8 +9,6 @@ import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { FactTile } from './fact-tile';
 import { FactTiles } from './fact-tiles';
 import * as factTileFixtures from './fact-tile.fixtures';
-import { FeaturedCard } from './featured-card';
-import * as featuredCardFixtures from './featured-card.fixtures';
 import { GroupCard } from './group-card';
 import * as groupCardFixtures from './group-card.fixtures';
 import { Hero } from './hero';
@@ -55,7 +53,7 @@ function above(element: Element, root: Element): HTMLElement[] {
 }
 
 describe('gradient surfaces in the fixtures', () => {
-  it('a hero and a featured card never stand inside a card, or inside each other', () => {
+  it('a hero never stands inside a card, or inside another', () => {
     for (const theme of ['light', 'dark'] as const) {
       const cardShadows = [drawnShadow(theme, 'card'), drawnShadow(theme, 'raised')];
       const trees: [string, ReactElement][] = [
@@ -63,12 +61,6 @@ describe('gradient surfaces in the fixtures', () => {
           `hero ${state}`,
           <Hero key={state} {...props} />,
         ]),
-        ...Object.entries(featuredCardFixtures.STATES).map(
-          ([state, props]): [string, ReactElement] => [
-            `featured ${state}`,
-            <FeaturedCard key={state} {...props} />,
-          ],
-        ),
       ];
       for (const [name, tree] of trees) {
         const page = draw(tree, theme);

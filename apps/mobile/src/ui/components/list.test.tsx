@@ -55,11 +55,19 @@ const flash = vi.hoisted(() => ({
   props: [] as unknown[],
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
+  recomputeViewableItems: vi.fn(),
   scrollToIndex: vi.fn(),
   /** Where the list stands. */
   offset: 0,
   /** Where each item lies under the first one, and how high it is. */
   layouts: [] as { y: number; height: number }[],
+  /** How high the library takes each item for, by its number, and what stands over the first. */
+  heights: [] as number[],
+  /** The number of the item in the middle of what is in view. */
+  middle: 0,
+  over: 0,
+  /** The library tells of its layout after a later drawing than the one that brought the items. */
+  late: false,
   /** The library's own layout call, as it hands it to what is drawn inside its list. */
   layout: vi.fn(),
 }));
@@ -81,7 +89,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these seven methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these nine methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
@@ -89,17 +97,26 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           scrollToOffset: flash.scrollToOffset,
           scrollToEnd: flash.scrollToEnd,
           scrollToIndex: flash.scrollToIndex,
+          recomputeViewableItems: flash.recomputeViewableItems,
           getAbsoluteLastScrollOffset: () => flash.offset,
           getScrollableNode: () => null,
-          getFirstItemOffset: () => 100,
-          getLayout: (index: number) => flash.layouts[index],
-        }) as unknown as Handle, // seven methods stand in
+          getFirstItemOffset: () => flash.over,
+          getLayout: (index: number) =>
+            flash.layouts[index] ??
+            (index < flash.heights.length
+              ? { y: flash.heights.slice(0, index).reduce((sum, height) => sum + height, 0) }
+              : undefined),
+          computeVisibleIndices: () => ({
+            startIndex: flash.middle - 1,
+            endIndex: flash.middle + 1,
+          }),
+        }) as unknown as Handle, // nine methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
     useLayoutEffect(() => {
       flash.props.push(props);
-      onCommitLayoutEffect?.();
+      if (!flash.late) onCommitLayoutEffect?.();
     });
     const items = data ?? [];
     return createElement(
@@ -224,6 +241,10 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   flash.scrollToEnd.mockClear();
   flash.scrollToIndex.mockClear();
   flash.layout.mockClear();
+  flash.heights = [];
+  flash.over = 0;
+  flash.late = false;
+  flash.middle = 0;
   return renderWithProviders(element, options).container;
 }
 
@@ -1201,12 +1222,12 @@ describe('List', () => {
     flash.standIn = true;
     cleanup();
     renderWithProviders(
-      <ShellLayout {...SHELL_STATES.signedIn} active="home" breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active="explore" breakpoint="compact">
         <List<Row> {...STATES.anchoredBottom} />
       </ShellLayout>,
     );
     flash.scrollToOffset.mockClear();
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 
@@ -1403,6 +1424,73 @@ describe('List', () => {
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
   });
 
+  it('a thread puts the item in the middle of the view back where it was, however the library moved it', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const held = { 0: rows.slice(0, 20), 5: rows.slice(5, 20) };
+    const thread = (from: 0 | 5): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} items={held[from]} />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(5));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+    // The sixth of fifteen, which starts 40 under the top of the list.
+    flash.heights = Array.from({ length: 15 }, () => 50);
+    flash.offset = 210;
+    flash.middle = 5;
+    scrollThread(600, 200, 1_000);
+    scrollThread(210, 200, 1_000);
+    now.mockReturnValue(2_000);
+
+    // Five older ones arrive. The library has gone down by what it took them for, 66 too little.
+    flash.heights = [116, ...Array.from({ length: 19 }, () => 50)];
+    flash.offset = 460;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 526, animated: false });
+    // Once it stands there, nothing moves it again.
+    flash.offset = 526;
+    flash.scrollToOffset.mockClear();
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+
+    // Older ones go again, and only the next layout measures what is left: it is held until then.
+    flash.middle = 10;
+    scrollThread(526, 200, 1_300);
+    now.mockReturnValue(2_500);
+    flash.heights = Array.from({ length: 15 }, () => 50);
+    flash.offset = 210;
+    flash.late = true;
+    view.rerender(thread(5));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    flash.late = false;
+    flash.heights = [116, ...Array.from({ length: 14 }, () => 50)];
+    view.rerender(thread(5));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 276, animated: false });
+
+    // What stands over the first item goes away: the library does not reckon with it.
+    flash.heights = [116, ...Array.from({ length: 19 }, () => 50)];
+    flash.offset = 526;
+    view.rerender(thread(0));
+    scrollThread(526, 200, 1_300);
+    now.mockReturnValue(3_000);
+    flash.over = 40;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 566, animated: false });
+
+    // A phone's list that still moves is left to its own way.
+    flash.offset = 566;
+    scrollThread(566, 200, 1_300);
+    flash.scrollToOffset.mockClear();
+    flash.over = 0;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    now.mockRestore();
+  });
+
   it('a reader far up who asks for the last item is at the end again', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
@@ -1424,6 +1512,109 @@ describe('List', () => {
     flash.scrollToEnd.mockClear();
     contentGrows(1060);
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('a list read in both directions takes nobody along to what is not its newest item', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const onReached = vi.fn();
+    const onAtEndChange = vi.fn();
+    const thread = (
+      endsEarly: boolean,
+      count: number,
+      show: { seq: number; key: string | null } = { seq: 0, key: null },
+      openAt: string | null = null,
+    ): JSX.Element => (
+      <List<Row>
+        {...STATES.anchoredBottom}
+        items={rows.slice(0, count)}
+        scrollToEndRequest={0}
+        later={{
+          endsEarly,
+          onReached,
+          edge: <Text role="caption">Later</Text>,
+          openAt,
+          show,
+          onAtEndChange,
+        }}
+      />
+    );
+    const drawn = (): void => {
+      act(() => {
+        handed().onLoad?.({ elapsedTimeInMs: 1 });
+      });
+    };
+    cleanup();
+    const view = renderWithProviders(thread(true, 20));
+    drawn();
+    flash.scrollToEnd.mockClear();
+    // Near its last item it asks for what comes after, and says that this is not the end.
+    act(() => {
+      handed().onEndReached?.();
+    });
+    expect(onReached).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Later')).toBeTruthy();
+    scrollThread(400, 500, 900);
+    expect(onAtEndChange.mock.calls).toEqual([[false]]);
+    view.rerender(thread(true, 24));
+    contentGrows(1100);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    // The last page came: now its end is the end, and what arrives is followed.
+    view.rerender(thread(false, 24));
+    expect(handed().onEndReached).toBeUndefined();
+    scrollThread(600, 500, 1100);
+    expect(onAtEndChange.mock.calls).toEqual([[false], [true]]);
+    view.rerender(thread(false, 25));
+    contentGrows(1200);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // The library alone never takes the reader along here.
+    expect(handed().maintainVisibleContentPosition).toEqual({ startRenderingFromBottom: true });
+
+    // An item that is asked for is shown once, as soon as the list holds it.
+    flash.scrollToIndex.mockClear();
+    const key = rows[25]?.id ?? '';
+    view.rerender(thread(false, 25, { seq: 1, key }));
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
+    view.rerender(thread(false, 26, { seq: 1, key }));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 25 }));
+    view.rerender(thread(false, 27, { seq: 1, key }));
+    expect(flash.scrollToIndex).toHaveBeenCalledTimes(1);
+
+    // It opens at an item, a little under its top, and follows nothing from there.
+    cleanup();
+    renderWithProviders(thread(false, 30, { seq: 0, key: null }, rows[4]?.id ?? null));
+    expect(handed().initialScrollIndex).toBe(4);
+    drawn();
+    flash.scrollToEnd.mockClear();
+    contentGrows(2_000);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('a wish for the end that no item followed is over once the reader goes up', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const thread = (request: number, count: number): JSX.Element => (
+      <List<Row>
+        {...STATES.anchoredBottom}
+        items={rows.slice(0, count)}
+        scrollToEndRequest={request}
+      />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(0, 20));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    view.rerender(thread(1, 20));
+    scrollThread(400, 500, 900);
+    scrollThread(100, 500, 900);
+    flash.scrollToEnd.mockClear();
+    view.rerender(thread(1, 21));
+    contentGrows(1_000);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
   });
 
   it('remembers and recalls an offset by key', () => {
@@ -1649,33 +1840,33 @@ describe('List', () => {
   it('scrolls to the top on a reselect of its tab', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
-    const inShell = (active: 'home' | 'explore'): JSX.Element => (
+    const inShell = (active: 'explore' | 'campaigns'): JSX.Element => (
       <ShellLayout {...SHELL_STATES.signedIn} active={active} breakpoint="compact">
         <List<Row> {...STATES.ready} />
       </ShellLayout>
     );
     cleanup();
-    const view = renderWithProviders(inShell('home'));
+    const view = renderWithProviders(inShell('explore'));
     flash.scrollToOffset.mockClear();
-    emitReselect('explore');
+    emitReselect('campaigns');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true });
     // It keeps the tab it first drew under while another is the active one.
-    view.rerender(inShell('explore'));
-    emitReselect('explore');
+    view.rerender(inShell('campaigns'));
+    emitReselect('campaigns');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
 
     // Under reduced motion it jumps.
-    draw(inShell('home'), { reducedMotion: true });
-    emitReselect('home');
+    draw(inShell('explore'), { reducedMotion: true });
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
     // Outside any shell there is no tab to choose again.
     drawState('ready');
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 
@@ -1717,7 +1908,7 @@ describe('List', () => {
       scrollThread(offset, 500, 1100);
     };
     // Five rows of 200, the first of them 100 down the list.
-    flash.layouts = STATES.ready.items.map((_, index) => ({ y: index * 200, height: 200 }));
+    flash.layouts = STATES.ready.items.map((_, index) => ({ y: 100 + index * 200, height: 200 }));
     try {
       const list = (away = 0) => (
         <ListUnderContext.Provider value={{ room: 60, away, onScroll: () => undefined }}>
@@ -1793,6 +1984,134 @@ describe('List', () => {
       refreshed,
     );
     expect(onVisibleChange).toHaveBeenLastCalledWith(['office-4', 'office-5']);
+  });
+
+  it('a thread calls nothing seen that took the place of another row, and has the library look again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    const onVisibleChange = vi.fn();
+    const [row] = STATES.ready.items;
+    if (row === undefined) throw new Error('missing row');
+    const rows = (from: number, to: number): Row[] =>
+      Array.from({ length: to - from }, (_, at) => ({ ...row, id: `row-${String(from + at)}` }));
+    const list = (items: readonly Row[]) => (
+      <List<Row>
+        {...STATES.ready}
+        anchor="bottom"
+        items={items}
+        onVisibleChange={onVisibleChange}
+      />
+    );
+    cleanup();
+    flash.props = [];
+    const held = rows(0, 10);
+    const view = renderWithProviders(list(held));
+    see(held.slice(7, 9), held);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['row-7', 'row-8']);
+    onVisibleChange.mockClear();
+    flash.recomputeViewableItems.mockClear();
+    // The oldest five go as five newer ones come: the same numbers are other rows now.
+    view.rerender(list(rows(5, 15)));
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    // One of the two goes: the other is still on screen, and what stands there now is not known.
+    const newer = rows(8, 18);
+    view.rerender(list(newer));
+    expect(onVisibleChange.mock.calls).toEqual([[['row-8']]]);
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(flash.recomputeViewableItems).toHaveBeenCalledTimes(1);
+    // What the library then finds stands.
+    see(newer.slice(0, 2), newer);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['row-8', 'row-9']);
+    view.unmount();
+    vi.useRealTimers();
+  });
+
+  it('sees all of a thread that is shorter than its list, of which the library sees nothing', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    const later = (): void => {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    };
+    const rows = STATES.ready.items;
+    const keys = rows.map(({ id }) => id);
+    const onVisibleChange = vi.fn();
+    const list = (items: readonly Row[], anchor: 'top' | 'bottom' = 'bottom') => (
+      <List<Row>
+        {...STATES.ready}
+        anchor={anchor}
+        items={items}
+        onVisibleChange={onVisibleChange}
+      />
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    flash.recomputeViewableItems.mockClear();
+    const view = renderWithProviders(list(rows.slice(0, 2)));
+    layOut(STATES.ready.testID, 500);
+    contentGrows(200);
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    later();
+    expect(onVisibleChange).toHaveBeenLastCalledWith(keys.slice(0, 2));
+    // One arrives, and nothing scrolls.
+    view.rerender(list(rows.slice(0, 3)));
+    later();
+    expect(onVisibleChange).toHaveBeenLastCalledWith(keys.slice(0, 3));
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    // Longer than the list it scrolls, and the library is asked.
+    contentGrows(501);
+    later();
+    expect(flash.recomputeViewableItems).toHaveBeenCalledTimes(1);
+    view.unmount();
+    flash.recomputeViewableItems.mockClear();
+    onVisibleChange.mockClear();
+    renderWithProviders(list(rows, 'top'));
+    contentGrows(200);
+    later();
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('a message of a thread that is longer than the list is seen once it fills half of the list', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onVisibleChange = vi.fn();
+    const rows = STATES.ready.items;
+    draw(<List<Row> {...STATES.ready} anchor="bottom" onVisibleChange={onVisibleChange} />);
+    const [pair] = handed<Row>().viewabilityConfigCallbackPairs ?? [];
+    expect(pair?.viewabilityConfig).toEqual({
+      viewAreaCoveragePercentThreshold: 50,
+      minimumViewTime: 0,
+    });
+    const fills = (at: readonly number[]): void => {
+      act(() => {
+        pair?.onViewableItemsChanged?.({
+          viewableItems: at.flatMap((index) => {
+            const row = rows[index];
+            return row === undefined ? [] : [token(row, index)];
+          }),
+          changed: [],
+        });
+      });
+    };
+    // Neither measure takes back what the other sees.
+    fills([2]);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-3']);
+    see(
+      [rows[1]].filter((row) => row !== undefined),
+      rows,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2', 'office-3']);
+    fills([]);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2']);
   });
 
   it('video viewability is 60%', () => {

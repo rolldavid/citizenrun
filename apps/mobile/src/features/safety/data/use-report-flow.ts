@@ -46,12 +46,7 @@ export function useReportFlow(): ReportFlow {
       if (trimmed.length > LIMITS.reportNoteChars) return;
       const ticket = opening.current;
       update({ target, status: 'sending', errorCode: null });
-      void sendReport({
-        targetType: target.type,
-        targetId: target.id,
-        reason,
-        note: trimmed === '' ? null : trimmed,
-      }).then((outcome) => {
+      void sendReport(target, { reason, note: trimmed === '' ? null : trimmed }).then((outcome) => {
         if (opening.current !== ticket) return;
         update(
           outcome.ok

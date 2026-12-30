@@ -130,7 +130,6 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   ),
   'C-NotificationRow': keysAre<NotificationRowProps>()(
     'leading',
-    'thumb',
     'text',
     'accessibleText',
     'note',
@@ -190,11 +189,11 @@ function drawnIds(): string[] {
 }
 
 /** The tabs of a person's page that hold the Funding and Record sections. */
-const SECTION_TABS = ['person.tab-funding', 'person.tab-record'] as const;
+const SECTION_TABS = ['person.part-votes', 'person.part-record', 'person.part-money'] as const;
 
 /**
  * The ids one fixture draws, in the whole document: a sheet stands outside the screen's own view.
- * The sections behind a person's tabs are opened in turn, and what each draws counts as well.
+ * The sections behind a person's rows are opened in turn, and what each draws counts as well.
  * A fixture that cannot be drawn shows nothing here; the registry's own test is where that fails.
  */
 function idsOf(screen: string, fixture: string): string[] {
@@ -256,7 +255,14 @@ describe('nothing leaks to other surfaces', () => {
   });
 
   it('the registry lists the screens this is about', () => {
-    for (const screen of [...OWN_SCREENS, 'c-slug', 'office-slug', 'home', 'explore', 'activity']) {
+    for (const screen of [
+      ...OWN_SCREENS,
+      'c-slug',
+      'office-slug',
+      'explore',
+      'campaigns',
+      'activity',
+    ]) {
       expect(Object.keys(SCREEN_FIXTURES), screen).toContain(screen);
     }
     expect(OTHER_SCREENS.length).toBeGreaterThan(20);
@@ -301,6 +307,7 @@ describe('nothing leaks to other surfaces', () => {
               'personTrackRecord',
               'personTrackRecordState',
               'personTrackRecordNotKnown',
+              'personFilled',
             ]
           : [],
       );

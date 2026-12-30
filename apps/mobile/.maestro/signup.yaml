@@ -1,4 +1,4 @@
-# TEST-maestro-signup: a first-time sign-up from the welcome screen to Home. Targets are found by
+# TEST-maestro-signup: a first-time sign-up from the welcome screen to Explore. Targets are found by
 # id; text is asserted, and finds only the system's own prompt, which has no id.
 appId: ${APP_ID}
 tags:
@@ -115,27 +115,15 @@ onFlowComplete:
     id: 'onboarding.reveal-continue'
 - tapOn:
     id: 'onboarding.reveal-continue'
-# Sign-up ends on Home, with the viewer's feed.
+# Sign-up ends in Explore, with the offices of the viewer's districts.
 - extendedWaitUntil:
     visible:
-      id: 'feed.list'
+      id: 'explore.grid'
     timeout: 20000
-- extendedWaitUntil:
-    visible:
-      id: 'feed.item'
-    timeout: 20000
-# The prompts to get the app, the landing page and the public footer are the web's alone.
+# The prompts to get the app are the web's alone.
 - assertVisible:
-    id: 'feed.list'
+    id: 'explore.grid'
 - assertNotVisible:
     id: 'appbar.close'
 - assertNotVisible:
     id: 'appbar.get-app'
-- assertNotVisible:
-    id: 'nudge.after_post'
-- assertNotVisible:
-    id: 'nudge.right_rail'
-- assertNotVisible:
-    id: 'landing.log-in'
-- assertNotVisible:
-    id: 'public.footer'

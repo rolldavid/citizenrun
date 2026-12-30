@@ -494,12 +494,12 @@ describe('preview frame model', () => {
   it('default preview', () => {
     const model = build(FIXTURES.default);
     expect(model.kind).toBe('default');
-    expect(titleOf(model)).toBe('See the offices you could run for.');
+    expect(titleOf(model)).toBe('See who represents you.');
     expect(model.second).toBeNull();
     expect(model.third).toEqual([]);
     // The brand's own ground, not the chair of an empty state.
     expect(model.left).toEqual({ kind: 'hero' });
-    expect(model.alt).toBe('See the offices you could run for.');
+    expect(model.alt).toBe('See who represents you.');
     expect(model.link.text).toBe(`${brand.displayName}.test/`);
   });
 

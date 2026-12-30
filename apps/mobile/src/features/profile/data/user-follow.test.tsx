@@ -4,6 +4,8 @@ import type { InfiniteData } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+import { listenToFollows } from '@/lib/follow-notices';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { fixtureUser, fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
@@ -85,6 +87,13 @@ function followRequests() {
 }
 
 describe('useUserFollowToggle', () => {
+  it('is the same at every drawing', () => {
+    const hook = renderHookWithClient(() => useUserFollowToggle());
+    const first = hook.result.current.toggle;
+    hook.rerender();
+    expect(hook.result.current.toggle).toBe(first);
+  });
+
   it('follows at once everywhere', async () => {
     stub.use([
       {
@@ -170,5 +179,37 @@ describe('useUserFollowToggle', () => {
 
     expect(stub.requests).toEqual([]);
     expect(cached()).toEqual({ profile: false, followers: 48, inList: false });
+  });
+
+  it('makes Campaigns read again: an unfollow ends the follow of the person it owns too', async () => {
+    stub.use([{ method: 'DELETE', path: FOLLOW_PATH, reply: json(200, { following: false }) }]);
+    const key = [...CAMPAIGNS_KEY, 'as read'];
+    const { result, client } = renderHookWithClient(() => useUserFollowToggle());
+    client.setQueryData(key, 'rows');
+    act(() => {
+      result.current.toggle(fixtureUser({ viewer: { following: true } }));
+    });
+    await waitFor(() => {
+      expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    });
+  });
+
+  it('tells the shell nothing, whatever the server answers beside the follow', async () => {
+    const chat = { state: 'joined', roomId: null };
+    stub.use([
+      { method: 'DELETE', path: FOLLOW_PATH, reply: json(200, { following: false, chat }) },
+    ]);
+    const heard = vi.fn();
+    const stop = listenToFollows(heard);
+    const { result, client } = renderHookWithClient(() => useUserFollowToggle());
+    act(() => {
+      result.current.toggle(fixtureUser({ viewer: { following: true } }));
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+      expect(client.isMutating()).toBe(0);
+    });
+    expect(heard).not.toHaveBeenCalled();
+    stop();
   });
 });

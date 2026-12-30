@@ -256,6 +256,13 @@ describe('the queue registry', () => {
       'records.poll': ['singleton', 60, 900, 300, null],
       'records.load': ['singleton', 300, 3600, 14400, 60],
       'record-notices.send': ['singleton', 300, 3600, 3600, 60],
+      'rooms.sweep-joins': ['stately', 60, 600, 120, null],
+      'rooms.reconcile': ['stately', 300, 3600, 900, null],
+      'activity.read': ['stately', 60, 600, 600, 60],
+      'notify.walk': ['standard', 10, 600, 600, 60],
+      'rooms.refresh-author': ['standard', 30, 600, 900, null],
+      'rooms.fill': ['stately', 30, 600, 300, null],
+      'media.process.file': ['standard', 2, 60, 120, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -718,6 +725,51 @@ describe('the queue registry', () => {
     });
   });
 
+  it('the jobs of a batch run side by side and each has its own outcome', async () => {
+    const boss = await startBoss();
+    const seen: string[] = [];
+    let together = 0;
+    let most = 0;
+    const push = definitionOf('notify.push', async (payload) => {
+      if (payload.kind !== 'notification') {
+        return;
+      }
+      together += 1;
+      most = Math.max(most, together);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      together -= 1;
+      seen.push(payload.notificationId);
+      if (payload.notificationId === failing) {
+        throw new FixtureFailure('private text');
+      }
+    });
+    const failing = newId();
+    const others = Array.from({ length: 59 }, () => newId());
+    await registerQueues(boss, await runtimeFor(boss), [push], FAST);
+    const enqueue = createEnqueue(boss);
+    const started = performance.now();
+    const ids = await Promise.all(
+      [failing, ...others].map((notificationId) =>
+        enqueue('notify.push', { kind: 'notification', notificationId, sessionIds: null }),
+      ),
+    );
+    await expect.poll(() => new Set(seen).size, WAIT).toBe(60);
+    expect(performance.now() - started).toBeLessThan(5_000);
+    expect(most).toBeGreaterThan(10);
+    const [failed = '', passed = ''] = ids.map((id) => id ?? '');
+    await expect
+      .poll(async () => (await jobRow('notify.push', failed))?.state, WAIT)
+      .toBe('failed');
+    expect(seen.filter((id) => id === failing)).toHaveLength(3);
+    for (const id of others) {
+      expect(seen.filter((one) => one === id)).toHaveLength(1);
+    }
+    expect((await jobRow('notify.push', passed))?.state).toBe('completed');
+    const output = JSON.stringify((await jobRow('notify.push', failed))?.output);
+    expect(output).toContain('FixtureFailure');
+    expect(output).not.toContain('private text');
+  });
+
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
       [...JOB_NAMES].sort(),
@@ -760,6 +812,7 @@ describe('the queue registry', () => {
         ['S-cost.check', '50 9 * * *', 'once'],
         ['S-cleanup.retention.hourly', '5 * * * *', 'skip'],
         ['S-cleanup.retention.nightly', '15 7 * * *', 'once'],
+        ['S-cleanup.retention.weekly', '45 8 * * 0', 'once'],
         ['S-bundle.poll', '*/5 * * * *', 'skip'],
         ['S-db.size-check', '25 * * * *', 'skip'],
         ['S-field-reports.export', '30 5 * * *', 'once'],
@@ -772,6 +825,9 @@ describe('the queue registry', () => {
         ['S-ai.ledger-sync', '20 * * * *', 'skip'],
         ['S-suggestions.build', '20 9 * * *', 'once'],
         ['S-affinity.decay', '25 10 * * *', 'once'],
+        ['S-rooms.sweep-joins', '* * * * *', 'skip'],
+        ['S-rooms.reconcile', '55 7 * * *', 'skip'],
+        ['S-activity.read', '*/10 * * * *', 'skip'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-ml.export', '30 10 * * 0', 'once'],
@@ -1042,6 +1098,14 @@ describe('the account job queues and schedules', () => {
           missed: 'once',
           singletonKey: 'nightly',
         },
+        {
+          cron: '45 8 * * 0',
+          data: { scope: 'weekly' },
+          key: 'weekly',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: 'weekly',
+        },
       ]);
       // The two moderation-clock schedules share a queue, so each has its key as its singleton.
       const sla = schedules
@@ -1074,6 +1138,7 @@ describe('the account job queues and schedules', () => {
         (schedule) => schedule.name !== 'cleanup.retention' && schedule.name !== 'reports.sla',
       );
       expect(others.map((schedule) => schedule.name).sort()).toEqual([
+        'activity.read',
         'affinity.decay',
         'ai.ledger-sync',
         'backup.check',
@@ -1096,6 +1161,8 @@ describe('the account job queues and schedules', () => {
         'record-reports.export',
         'record-reports.sla',
         'records.poll',
+        'rooms.reconcile',
+        'rooms.sweep-joins',
         'score.issues',
         'score.offices',
         'sitemap.build',
@@ -1692,7 +1759,9 @@ describe('the notification queues and schedule', () => {
         deadLetter: 'ops.dead',
       });
       expect(workOptions.get(name)).toEqual({
-        batchSize: 1,
+        ...(name === 'notify.push'
+          ? { batchSize: 25, perJobResults: true, burstWhenBatchFull: true }
+          : { batchSize: 1 }),
         includeMetadata: true,
         localConcurrency: options.work.localConcurrency,
         pollingIntervalSeconds: options.work.pollingIntervalSeconds,
@@ -1785,6 +1854,8 @@ describe('the video queue', () => {
     });
     // Photos run on their own queue, two at a time, never behind a video.
     expect(QUEUE_OPTIONS['media.process.image'].work.localConcurrency).toBe(2);
+    // The same for the files of the chats: one takes seconds when it was made to.
+    expect(QUEUE_OPTIONS['media.process.file'].work.localConcurrency).toBe(1);
   });
 });
 

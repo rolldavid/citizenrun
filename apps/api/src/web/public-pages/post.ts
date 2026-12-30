@@ -1,4 +1,5 @@
 // E-WEB-18 GET /p/:id: the post page for the request's viewer, noindex, with its initial data.
+import { feedOpen } from '@citizenrun/db';
 import { sharedSentence } from '@citizenrun/cards/shared';
 import { cutAtWord, postPageMeta } from '@citizenrun/shared';
 import type { PostView, TFunction } from '@citizenrun/shared';
@@ -66,7 +67,8 @@ function heroMedia(post: PostView, t: TFunction): { html: string; src: string } 
 /**
  * E-WEB-18: the post is E-POST-02's for this viewer; a repost answers 301 to its original. A share
  * says what it shares and leads to it (D-1160). A post that is not live reaches only its author, with
- * no image, the generic description and the author line alone (INV-54).
+ * no image, the generic description and the author line alone (INV-54). Without the feed every address
+ * is gone, for the author too.
  */
 export async function postPage(
   deps: Deps,
@@ -75,6 +77,10 @@ export async function postPage(
   viewer: Viewer | null,
   now: Date,
 ): Promise<PublicPageResult> {
+  // One answer for every address, before the id is looked at: it says nothing of whether a post was there.
+  if (!feedOpen()) {
+    return { kind: 'gone' };
+  }
   if (!UUID.test(idParam)) {
     return { kind: 'not_found' };
   }

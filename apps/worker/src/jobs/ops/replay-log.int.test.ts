@@ -45,7 +45,7 @@ async function readEntry(key: string): Promise<{ text: string; entry: unknown }>
 }
 
 describe('J-replay.log', () => {
-  it('each of the six kinds writes one object of the moderation entry shape', async () => {
+  it('each of the eight kinds writes one object of the moderation entry shape', async () => {
     const actionAt = new Date('2027-03-04T21:15:00.000Z');
     const actionId = await adminActionAt(actionAt);
     const user = await insertUser(getTestDb());
@@ -63,12 +63,24 @@ describe('J-replay.log', () => {
         expected: { targetType: 'post', targetId, userHash: null, reason: null },
       },
       {
+        payload: { kind: 'post_deleted', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'post', targetId, userHash: null, reason: null },
+      },
+      {
         payload: { kind: 'comment_removed', targetId, adminActionId: actionId, reason: null },
         expected: { targetType: 'comment', targetId, userHash: null, reason: null },
       },
       {
         payload: { kind: 'comment_restored', targetId, adminActionId: actionId, reason: null },
         expected: { targetType: 'comment', targetId, userHash: null, reason: null },
+      },
+      {
+        payload: { kind: 'comment_deleted', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'comment', targetId, userHash: null, reason: null },
+      },
+      {
+        payload: { kind: 'message_removed', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'message', targetId, userHash: null, reason: null },
       },
       {
         payload: {
@@ -123,7 +135,50 @@ describe('J-replay.log', () => {
       });
       expect(text).not.toContain(user.id);
     }
-    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(6);
+    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(9);
+  });
+
+  it('a decision about a room says which, for whom by hash alone, and until when', async () => {
+    const user = await insertUser(getTestDb());
+    const [roomId, messageId] = [newId(), newId()];
+    const until = '2027-04-01T00:00:00.000Z';
+    const facts = { room_id: roomId, sanction: 'read_only', until, reason: 'harassment' };
+    const sanction = { roomId, kind: 'read_only', until, reason: 'harassment' };
+    const cases = [
+      ['room_sanctioned', user.id, { type: 'user', id: user.id, ...facts }, { sanction }],
+      ['room_sanction_lifted', user.id, { type: 'user', id: user.id, ...facts }, { sanction }],
+      [
+        'room_state_set',
+        roomId,
+        { type: 'room', id: roomId, state: 'hidden' },
+        { roomState: 'hidden' },
+      ],
+      ['room_message_removed', messageId, { type: 'room_message', id: messageId }, {}],
+      ['room_message_restored', messageId, { type: 'room_message', id: messageId }, {}],
+    ] as const;
+    for (const [kind, targetId, target, expected] of cases) {
+      const action = await insertAdminAction(getTestDb(), { createdAt: NOW, target });
+      const jobId = newId();
+      const result = await runJob(
+        replayLogJob,
+        { kind, targetId, adminActionId: action.id, reason: null },
+        { clock: new FakeClock(NOW), job: { id: jobId } },
+      );
+      expect(result.outcome, kind).toBe('completed');
+      const { text, entry } = await readEntry(`replay/moderation/2027-03-05/${jobId}.json`);
+      const person = targetId === user.id;
+      expect(entry, kind).toEqual({
+        v: 1,
+        kind,
+        targetType: person ? 'user' : kind === 'room_state_set' ? 'room' : 'room_message',
+        targetId: person ? null : targetId,
+        userHash: person ? keyedHash(result.ctx.keys, { kind: 'user', userId: user.id }) : null,
+        reason: null,
+        at: NOW.toISOString(),
+        ...expected,
+      });
+      expect(text).not.toContain(user.id);
+    }
   });
 
   it('no user id appears in clear in any object or log line', async () => {

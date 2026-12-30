@@ -1,5 +1,6 @@
 import {
   conversations,
+  feedOpen,
   posts,
   selectLastPreviews,
   selectThreadPage,
@@ -34,6 +35,7 @@ import { toMessageMedia } from '../../lib/media.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
 import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
+import { attachmentViews } from '../rooms/attachments.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { helpGateOf, helpThreadFacts, inboxPage, requestCounts, requestsPage } from './queries.ts';
 
@@ -232,6 +234,8 @@ type LastMessageFact = {
   senderId: string;
   status: 'processing' | 'sent' | 'hidden' | 'blocked';
   hasMedia: boolean;
+  /** A video or a file; a photo is not in it. */
+  attachment: 'video' | 'file' | null;
   sharedType: 'post' | 'office' | 'person' | 'user' | null;
   removed: boolean;
 };
@@ -244,11 +248,13 @@ async function loadLastMessageFacts(
   if (ids.length === 0) {
     return new Map();
   }
-  // index: messages_pkey
+  // index: messages_pkey, chat_attachments_message_id_key
   const rows = await db.execute<LastMessageFact>(
-    sql`select id, sender_id as "senderId", status, (media_key is not null) as "hasMedia",
-               shared_type as "sharedType", (deleted_at is not null) as removed
-        from messages where id = any(${sql.param([...ids])}::uuid[])`,
+    sql`select m.id, sender_id as "senderId", status, (media_key is not null) as "hasMedia",
+               shared_type as "sharedType", (deleted_at is not null) as removed,
+               a.kind as attachment
+        from messages m left join chat_attachments a on a.message_id = m.id
+        where m.id = any(${sql.param([...ids])}::uuid[])`,
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
@@ -271,13 +277,20 @@ function lastMessageOf(
   if (fact === undefined) {
     return null;
   }
-  const kind = fact.hasMedia ? 'photo' : fact.sharedType !== null ? 'shared' : 'text';
+  const carries = fact.removed ? null : fact.attachment;
+  const kind =
+    fact.hasMedia && fact.attachment === null
+      ? 'photo'
+      : fact.sharedType !== null
+        ? 'shared'
+        : 'text';
   return {
     id: row.lastMessageId,
     isOwn: row.lastSenderId === viewerId,
     kind,
     sharedType: kind === 'shared' ? fact.sharedType : null,
     preview: previews.get(row.id) ?? null,
+    ...(carries === null ? {} : { attachment: carries }),
     hidden: fact.status === 'hidden' && fact.senderId !== viewerId,
     removed: fact.removed,
     createdAt: row.lastMessageAt.toISOString(),
@@ -380,7 +393,8 @@ async function loadSharedPosts(
   ids: readonly string[],
   now: Date,
 ): Promise<Map<string, PostView>> {
-  if (ids.length === 0) {
+  // Without the feed the message stays and says that what it shared is gone.
+  if (ids.length === 0 || !feedOpen()) {
     return new Map();
   }
   // index: posts_pkey; users_pkey
@@ -486,8 +500,14 @@ export async function buildMessageViews(
       now,
     }),
   };
+  const attachments = await attachmentViews(
+    deps,
+    'direct',
+    rows.flatMap((row) => (row.deletedAt === null && row.mediaKey !== null ? [row.id] : [])),
+  );
   return Promise.all(
     rows.map(async (row): Promise<MessageView> => {
+      const attachment = attachments.get(row.id);
       const removed = row.deletedAt !== null;
       // A processing or blocked photo is never served.
       const photo =
@@ -504,6 +524,7 @@ export async function buildMessageViews(
         removed,
         body: removed ? null : row.body,
         photo,
+        ...(attachment === undefined ? {} : { attachment }),
         shared: sharedItemOf(row, maps),
         createdAt: row.createdAt.toISOString(),
       };

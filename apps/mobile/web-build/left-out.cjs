@@ -6,34 +6,11 @@
 // To use something listed here on the web, take its module off the list: until then its names are
 // undefined there. scripts/metro-config.test.ts fails when the app imports one of them.
 
-const REANIMATED = 'react-native-reanimated/lib/module';
 const ROUTER = 'expo-router/build';
 const WEB_ANIMATED = 'react-native-web/dist/vendor/react-native/Animated';
 
 /** Modules that become an empty module. */
 const LEFT_OUT = [
-  // Entering, exiting and layout animations: the app moves things with the presets of ui/motion.
-  `${REANIMATED}/layoutReanimation/index.js`,
-  `${REANIMATED}/layoutReanimation/SharedTransition.js`,
-  `${REANIMATED}/layoutReanimation/web/domUtils.js`,
-  // The gestures of a native stack, and colors between two values.
-  `${REANIMATED}/screenTransition/index.js`,
-  `${REANIMATED}/interpolateColor.js`,
-  `${REANIMATED}/component/FlatList.js`,
-  // Motions and readings no screen of ours has: a throw that slows down, a clamped motion, the
-  // keyboard's height frame by frame, the phone's sensors and a clock.
-  `${REANIMATED}/animation/decay/index.js`,
-  `${REANIMATED}/animation/clamp.js`,
-  `${REANIMATED}/hook/useAnimatedKeyboard.js`,
-  `${REANIMATED}/hook/useAnimatedSensor.js`,
-  `${REANIMATED}/hook/useTimestamp.js`,
-  `${REANIMATED}/component/PerformanceMonitor.js`,
-  // What the native side needs a style's value turned into. The web has its own under common/web.
-  `${REANIMATED}/common/style/processors/backgroundImage.js`,
-  `${REANIMATED}/common/style/processors/filter.js`,
-  `${REANIMATED}/common/style/processors/shadows.js`,
-  `${REANIMATED}/common/style/processors/transform.js`,
-  `${REANIMATED}/common/style/processors/transformOrigin.js`,
   // The app's lists are FlashList's. These two bring React Native's whole list with them.
   `${WEB_ANIMATED}/components/AnimatedFlatList.js`,
   `${WEB_ANIMATED}/components/AnimatedSectionList.js`,
@@ -55,10 +32,13 @@ const LEFT_OUT = [
   `${ROUTER}/react-navigation/elements/Header/HeaderBackButton.js`,
 ];
 
-/** Modules of which something is called as the app starts, each with the small module in its place. */
+/** Modules of which the app reads a part or calls something as it starts, each with the small module in its place. */
 const REPLACED = {
-  [`${REANIMATED}/layoutReanimation/web/index.js`]: 'reanimated-layout.js',
-  'react-native-reanimated/scripts/validate-worklets-version.js': 'reanimated-versions.cjs',
+  // Moving things: the browser does most of it, and what is left is small (motion.tsx).
+  'react-native-reanimated/lib/module/index.js': 'motion.tsx',
+  'react-native-worklets/lib/module/index.js': 'motion.tsx',
+  'react-native-gesture-handler/lib/module/handlers/gestures/reanimatedWrapper.js':
+    'gesture-threads.js',
   'react-native-svg/lib/module/lib/extract/extractTransform.js': 'svg-transform.js',
   [`${ROUTER}/native-tabs/NativeTabTrigger.js`]: 'router-native-tabs.js',
   [`${ROUTER}/react-navigation/elements/Header/Header.js`]: 'router-header.js',
