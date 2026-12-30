@@ -87,6 +87,7 @@ export function withSealedRows(
           unread: false,
           muted: false,
           subject: null,
+          personId: person.id,
         };
         return [{ thread: withLast(thread, chat), href: dmPath(`to-${person.id}`) }];
       });

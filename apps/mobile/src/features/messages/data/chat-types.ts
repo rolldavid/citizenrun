@@ -3,15 +3,12 @@ import type {
   AttachmentLinksResponse,
   ChatAttachment,
   ChatKind,
-  ChatThread as SharedThread,
 } from '@citizenrun/shared';
-
-/** `personId`: the other one of a direct message. A server from before does not say it. */
-export type ChatThread = SharedThread & { personId?: string | null };
 
 export type {
   ChatAttachment,
   ChatKind,
+  ChatThread,
   ChatsPage,
   ChatsUnread,
   RoomChanges,
