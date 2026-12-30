@@ -104,6 +104,7 @@ describe('North Dakota nonpartisan mayoral elections', () => {
       party: null,
       electionKey: null,
       kind: 'special',
+      seatKey: 'short-term',
     });
     expect(
       resolve(ballot, {

@@ -1397,15 +1397,13 @@ export function resolveResultContests(
   source?: ResultContestSource,
   inventory: InventoryResolveContext | null = null,
 ): readonly ResolvedResultContest[] {
-  if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
-    return [];
-  }
   if (
     state === 'CA' &&
     source !== undefined &&
     CA_COUNTY_SOURCE_IDS.has(source.id) &&
     source.severalPerDate === true &&
-    inventory !== null
+    inventory !== null &&
+    tally.candidates.some((candidate) => !candidate.writeIn)
   ) {
     if (isCaCountyRejected(tally, electionDate, inventory)) {
       return [];

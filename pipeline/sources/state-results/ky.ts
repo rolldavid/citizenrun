@@ -576,7 +576,7 @@ function isRecapCityContest(title: string): boolean {
 }
 
 const RECAP_PRECINCT_CODE_LINE =
-  /^(?:pct\.?\s+[A-Za-z0-9-]+(?:\s+.*)?|[A-Z]\d{2,4}(?:\s*[-–—]\s*\S.*|\s+[A-Za-z].*)?)$/u;
+  /^(?:pct\.?\s+[A-Za-z0-9-]+(?:\s+.*)?|[A-Z]\d{2,4}\s*[-–—]\s*\S.*)$/u;
 
 function recapAccumulatorKey(cleanedTitle: string): string {
   return cleanedTitle
@@ -1077,6 +1077,7 @@ function createKyRecapParser(
     !RECAP_GENERAL_MARKER.test(sampleText) && RECAP_SUMMARY_LAYOUT_MARKER.test(sampleText);
 
   const accumulators = new Map<string, ContestAccumulator>();
+  const canonicalByNormalizedKey = new Map<string, string>();
   const state: {
     currentContest: string | null;
     currentMagnitude: number | null;
@@ -1149,7 +1150,9 @@ function createKyRecapParser(
   };
 
   const ensureContest = (rawTitle: string, magnitude: number | null): void => {
-    const cleaned = withoutPrecinct(cleanRecapContestTitle(rawTitle), accumulators);
+    const rawCleaned = withoutPrecinct(cleanRecapContestTitle(rawTitle), accumulators);
+    const normKey = recapAccumulatorKey(rawCleaned);
+    const cleaned = canonicalByNormalizedKey.get(normKey) ?? rawCleaned;
     // A race that goes on over the page break prints its heading again, and one sum for both parts.
     const goesOn =
       cleaned === state.currentContest &&
@@ -1168,12 +1171,12 @@ function createKyRecapParser(
       state.currentMagnitude = null;
       return;
     }
-    const accKey = recapAccumulatorKey(cleaned);
-    state.currentContest = accKey;
+    state.currentContest = cleaned;
     state.currentMagnitude = magnitude;
-    if (!accumulators.has(accKey)) {
+    if (!accumulators.has(cleaned)) {
+      canonicalByNormalizedKey.set(normKey, cleaned);
       accumulators.set(
-        accKey,
+        cleaned,
         new ContestAccumulator(cleaned, {
           districtText: null,
           partyText: null,
