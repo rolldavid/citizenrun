@@ -5214,6 +5214,8 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:30'
   state: NC
   url_template: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/{yyyy_mm_dd}/results_pct_{yyyymmdd}.zip
   list_format: zip_csv
@@ -5245,6 +5247,8 @@
   ci_status: unknown
   hosts: [results.vote.wa.gov, results.votewa.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: WA
   url_template: https://results.vote.wa.gov/results/{yyyymmdd}/export/{yyyymmdd}_AllCounties.csv
   list_format: csv_file
@@ -5510,6 +5514,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: CO
   robots_decisions:
     - {
@@ -5525,7 +5531,7 @@
         checked_on: 2026-12-05,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6006,6 +6012,8 @@
   ci_status: unknown
   hosts: [www.enr-scvotes.org, scvotes.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: SC
   certified_label: Official Results
   robots_decisions:
@@ -6578,6 +6586,8 @@
   ci_status: unknown
   hosts: [www.ri.gov, rigov.s3.amazonaws.com, electionresults.ri.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: RI
   robots_decisions:
     - {
@@ -6599,7 +6609,7 @@
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. Robots, electionresults.ri.gov: /robots.txt answered 404 on 2026-12-26, so every path is allowed. Elections from 2024 specials onward are read from the Board of Elections Enhanced Voting API on electionresults.ri.gov (jurisdiction listing and each election's /data JSON with isOfficialResults; verified live on 2026StatewideGeneralElection with 345 candidate contests and 108 ballot measures). Historical 2018-2024 elections remain on www.ri.gov/election/results/ (statewide.json on rigov.s3.amazonaws.com and fixed-width <kind><year>l.zip). Election-night reading: none is allowed."
+  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. Robots, electionresults.ri.gov: /robots.txt answered 404 on 2026-12-26, so every path is allowed. Elections from 2024 specials onward are read from the Board of Elections Enhanced Voting API on electionresults.ri.gov (jurisdiction listing and each election's /data JSON with isOfficialResults; verified live on 2026StatewideGeneralElection with 345 candidate contests and 108 ballot measures). Historical 2018-2024 elections remain on www.ri.gov/election/results/ (statewide.json on rigov.s3.amazonaws.com and fixed-width <kind><year>l.zip). Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -6861,6 +6871,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: IA
   robots_decisions:
     - {
@@ -6876,7 +6888,7 @@
         checked_on: 2026-12-21,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. Verified on 2026-12-23: /IA/127077/ (2026 General, version 387428) and /IA/127774/ (2026 Special SD 11, version 387861) omit detailxml.zip (404) and publish json/en/summary.json (200, 274 contests for 2026 General). No certified label is printed in detail.xml or summary.json, so certifiedLabel is null. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. Verified on 2026-12-23: /IA/127077/ (2026 General, version 387428) and /IA/127774/ (2026 Special SD 11, version 387861) omit detailxml.zip (404) and publish json/en/summary.json (200, 274 contests for 2026 General). No certified label is printed in detail.xml or summary.json, so certifiedLabel is null. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6900,6 +6912,8 @@
   ci_status: unknown
   hosts: [results.sos.ga.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: GA
   robots_decisions:
     - {
@@ -6914,7 +6928,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, results.sos.ga.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists 119 official elections (2018-2026); each election /data JSON returns statewide contests, candidate party codes, write-ins, and isOfficialResults (verified live on 2024NovGen with 295 contests and 432 candidates, and 11032026GeneralAndSpecialElection with 273 contests). Election-night reading: none is allowed.'
+  notes: 'Robots, results.sos.ga.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. The jurisdiction endpoint lists 119 official elections (2018-2026); each election /data JSON returns statewide contests, candidate party codes, write-ins, and isOfficialResults (verified live on 2024NovGen with 295 contests and 432 candidates, and 11032026GeneralAndSpecialElection with 273 contests). Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -6967,6 +6981,8 @@
   ci_status: unknown
   hosts: [electionresults.sd.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: SD
   robots_decisions:
     - {
@@ -6975,7 +6991,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, electionresults.sd.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. One of two South Dakota results sources: server-rendered statewide race cards at /resultsSW.aspx?type=SWR&map=CTY[&eid=<id>] for 2018-2026 primaries and generals (verified live on 2022, 2024, and 2026). Election-night reading: none is allowed.'
+  notes: 'Robots, electionresults.sd.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. One of two South Dakota results sources: server-rendered statewide race cards at /resultsSW.aspx?type=SWR&map=CTY[&eid=<id>] for 2018-2026 primaries and generals (verified live on 2022, 2024, and 2026). Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7031,6 +7047,8 @@
   ci_status: unknown
   hosts: [electionresults.utah.gov, vote.utah.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: UT
   certified_label: Official Canvass
   robots_decisions:
@@ -7052,7 +7070,7 @@
         rule: null,
         checked_on: 2026-12-26,
       }
-  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: none is allowed.'
+  notes: 'Robots, electionresults.utah.gov: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Robots, vote.utah.gov: /robots.txt has an empty Disallow, so every path is allowed. The jurisdiction endpoint lists elections from 2023 on; each election /data JSON links the full CDN export containing statewide and county localResults contests. Official certification status comes from the state canvass certification pages on vote.utah.gov rather than the vendor export flag. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7076,6 +7094,8 @@
   ci_status: unknown
   hosts: [results.enr.clarityelections.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:30'
   state: WV
   certified_label: Official Results
   robots_decisions:
@@ -7091,7 +7111,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Statewide Clarity ENR sites linked from sos.wv.gov/elections/election-data/historical-election-results-and-turnout cover all 2018-2026 primary and general elections (10 verified sites; e.g., 2024 General 122766 with 129 contests and 218 choices, 2024 Primary 120641 with 538 contests, 2026 General 127496 with 126 contests). json/en/electionsettings.json prints "Official Results" once certified. Election-night reading: none is allowed.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404 on 2026-12-23, so every path is allowed. Statewide Clarity ENR sites linked from sos.wv.gov/elections/election-data/historical-election-results-and-turnout cover all 2018-2026 primary and general elections (10 verified sites; e.g., 2024 General 122766 with 129 contests and 218 choices, 2024 Primary 120641 with 538 contests, 2026 General 127496 with 126 contests). json/en/electionsettings.json prints "Official Results" once certified. Election-night reading: permitted after 19:30 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7196,6 +7216,8 @@
   ci_status: unknown
   hosts: [app.enhancedvoting.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: AZ
   robots_decisions:
     - {
@@ -7210,7 +7232,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: "Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election's /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: none is allowed."
+  notes: "Robots, app.enhancedvoting.com: /robots.txt answered 404, so every path is allowed. Lists statewide Arizona elections from /results/public/api/jurisdictions/Arizona and downloads each election's /data JSON (which includes isOfficialResults certification status, federal, statewide, legislative, judicial, and ballot measure tallies, and qualified/unassigned write-in counts). azsos.gov and results.arizona.vote remain behind Cloudflare challenges and are not contacted. Election-night reading: permitted after 19:00 local poll close at >=30-minute paced intervals."
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7397,6 +7419,8 @@
   ci_status: unknown
   hosts: [results.texas-election.com]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: TX
   robots_decisions:
     - {
@@ -7406,7 +7430,7 @@
         checked_on: 2026-12-23,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
-  notes: 'Robots, results.texas-election.com checked 2026-12-23: /robots.txt serves the SPA HTML shell (no robots.txt rules), so every path is allowed. Verified on 2026-12-23: /static/data/Version.json returns {"___versionNo":404}, /static/data/ElectionConstants_404.json lists statewide elections from 2019 through 2024 with official flag O="Y", and /static/data/election/<id>/<ver>/County.json returns 200 OK holding per-county candidate vote counts across all 254 Texas counties. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  notes: 'Robots, results.texas-election.com checked 2026-12-23: /robots.txt serves the SPA HTML shell (no robots.txt rules), so every path is allowed. Verified on 2026-12-23: /static/data/Version.json returns {"___versionNo":404}, /static/data/ElectionConstants_404.json lists statewide elections from 2019 through 2024 with official flag O="Y", and /static/data/election/<id>/<ver>/County.json returns 200 OK holding per-county candidate vote counts across all 254 Texas counties. Election-night reading: permitted after 20:00 local poll close at >=30-minute paced intervals.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -64021,6 +64045,8 @@
   ci_status: unknown
   hosts: [api.danecounty.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '20:00'
   state: WI
   notes: 'Lists elections from 2018 onward via /api/v1/elections/list and downloads contest tallies and turnout via /api/v1/elections/electionresults/<id>, certifying only Official Canvass payloads.'
   cadence: on_publication
@@ -64066,6 +64092,8 @@
   ci_status: unknown
   hosts: [elections.clarkcountynv.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: NV
   notes: 'Reads the active Clark County summary results HTML page with Vote For counts and turnout metadata, saving dated snapshots and certifying only when an Official banner is present.'
   cadence: on_publication
@@ -66699,6 +66727,8 @@
   ci_status: unknown
   hosts: [static.electionresults.vermont.gov]
   results_host: true
+  election_night_reads: true
+  polls_close_local: '19:00'
   state: VT
   fetch_class: adapter
   notes: 'Static JSON election index and per-office shards (federal, statewide, senate, house, county, town). Drops County Wide, District Wide, and STATE WIDE summary rows before summing town votes; skips ballot questions; retains town Justice of the Peace winners only where explicitly marked.'

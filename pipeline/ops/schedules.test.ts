@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { RunRecordSchema, nextCronFire } from '@citizenrun/shared';
 import type { RunRecord } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +12,13 @@ import {
   DAILY_SUBMIT_MAX_AGE_HOURS,
   checkDailyAiSubmitFromRuns,
   checkDailyAiSubmitHealth,
+  checkRosterSnapshotOverlaps,
+  compareEffectiveCronSlots,
   cronsOf,
+  evaluateKeepaliveTargets,
+  findRosterSnapshotOverlapIssues,
+  loadWorkflowPauses,
+  parseWorkflowPauses,
   readSchedules,
   schedulesOf,
 } from './schedules.ts';
@@ -47,7 +56,7 @@ describe('readSchedules', () => {
       crons: ['43 10 * * *'],
       gate: 'staging',
       timeout_minutes: 60,
-      commands: ['owner-saves load', 'ops-snapshot'],
+      commands: ['owner-saves load', 'ops-snapshot', 'ops-reconcile', 'daily-exception-report'],
       works_every: null,
     });
     // A job that asks for a dispatch runs on no cron; a job that needs others runs on theirs.
@@ -253,5 +262,190 @@ describe('daily ai-submit 26-hour staleness alarm', () => {
       reason: 'ok',
       ageHours: 2,
     });
+  });
+});
+
+describe('effective slot comparison across split crons', () => {
+  it('recognizes Congress odd-hour split (01:23 + 03:23-23:23/2) as equivalent over leap year, DST transitions, and year-end', () => {
+    const cmp = compareEffectiveCronSlots(['23 1-23/2 * * *'], ['23 1 * * *', '23 3-23/2 * * *']);
+    expect(cmp.equivalent).toBe(true);
+    expect(cmp.missingSlots).toEqual([]);
+    expect(cmp.extraSlots).toEqual([]);
+    expect(cmp.duplicateActualSlots).toEqual([]);
+    // 731 days (2024 leap year + 2025 non-leap year) * 12 odd hours/day = 8,772 slots.
+    expect(cmp.expectedCount).toBe(731 * 12);
+    expect(cmp.actualCount).toBe(731 * 12);
+
+    // Explicit leap-day, spring/fall DST, and year-end windows.
+    for (const [label, start, end, expected] of [
+      ['leap day', '2024-02-28T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 24],
+      ['spring DST', '2024-03-09T00:00:00.000Z', '2024-03-11T00:00:00.000Z', 24],
+      ['fall DST', '2024-11-02T00:00:00.000Z', '2024-11-04T00:00:00.000Z', 24],
+      ['year-end', '2024-12-30T00:00:00.000Z', '2025-01-02T00:00:00.000Z', 36],
+    ] as const) {
+      const sub = compareEffectiveCronSlots(
+        ['23 1-23/2 * * *'],
+        ['23 1 * * *', '23 3-23/2 * * *'],
+        { start: new Date(start), end: new Date(end) },
+      );
+      expect(sub.equivalent, label).toBe(true);
+      expect(sub.actualCount, label).toBe(expected);
+    }
+
+    // Flags a missing hour and a duplicate hour collision.
+    const missingHour = compareEffectiveCronSlots(['23 1-23/2 * * *'], ['23 3-23/2 * * *'], {
+      start: new Date('2024-02-29T00:00:00.000Z'),
+      end: new Date('2024-03-01T00:00:00.000Z'),
+    });
+    expect(missingHour.equivalent).toBe(false);
+    expect(missingHour.missingSlots).toEqual(['2024-02-29T01:23:00.000Z']);
+
+    const duplicateHour = compareEffectiveCronSlots(
+      ['23 1-23/2 * * *'],
+      ['23 1 * * *', '23 1-23/2 * * *'],
+      { start: new Date('2024-12-31T00:00:00.000Z'), end: new Date('2025-01-01T00:00:00.000Z') },
+    );
+    expect(duplicateHour.equivalent).toBe(false);
+    expect(duplicateHour.duplicateActualSlots).toEqual(['2024-12-31T01:23:00.000Z']);
+  });
+});
+
+describe('direct TypeScript workflow discovery, health workflows, and roster snapshot overlap guard', () => {
+  it('registers pipeline-ghost-audit.yml direct TypeScript command and non-pipeline health workflows', async () => {
+    const ghost = entry('pipeline-ghost-audit.yml', 'ghost-audit');
+    expect(ghost?.crons).toEqual(['17 6 1 * *']);
+    expect(ghost?.commands).toEqual(['tsx ghost-offices']);
+    expect(entry('uptime.yml', 'probe')?.crons).toEqual(['3-59/10 * * * *']);
+
+    // Also discovers site-health.yml when present in a checkout.
+    const dir = mkdtempSync(join(tmpdir(), 'sched-health-'));
+    try {
+      mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
+      writeFileSync(
+        join(dir, '.github', 'workflows', 'site-health.yml'),
+        [
+          'name: site-health',
+          'on:',
+          '  schedule:',
+          "    - cron: '11 */4 * * *'",
+          'jobs:',
+          '  check:',
+          '    runs-on: ubuntu-24.04',
+          '    timeout-minutes: 15',
+          '    steps:',
+          '      - run: pnpm exec tsx pipeline/ops/site-health.ts',
+          '',
+        ].join('\n'),
+      );
+      const found = await readSchedules(dir);
+      expect(found).toEqual([
+        {
+          workflow: 'site-health.yml',
+          job: 'check',
+          title: 'check',
+          crons: ['11 */4 * * *'],
+          gate: null,
+          timeout_minutes: 15,
+          commands: ['tsx site-health'],
+          works_every: null,
+        },
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('guards against silent overlap between year-end and regular roster snapshots', async () => {
+    expect(await checkRosterSnapshotOverlaps(repoRoot())).toEqual([]);
+
+    // Synthetic conflict: a second year-end snapshot workflow sharing Dec 31 and uncoordinated concurrency.
+    const issues = findRosterSnapshotOverlapIssues([
+      {
+        workflow: 'pipeline-local.yml',
+        concurrencyGroup: 'pipeline-local',
+        jobs: [
+          {
+            workflow: 'pipeline-local.yml',
+            job: 'local-bodies',
+            title: 'local-bodies',
+            crons: ['17 3 * * *'],
+            gate: 'staging',
+            timeout_minutes: 240,
+            commands: ['local-bodies'],
+            works_every: null,
+          },
+          {
+            workflow: 'pipeline-local.yml',
+            job: 'snapshot-rosters',
+            title: 'snapshot-rosters',
+            crons: ['17 23 31 12 *'],
+            gate: 'staging',
+            timeout_minutes: 30,
+            commands: ['snapshot-rosters'],
+            works_every: null,
+          },
+        ],
+      },
+      {
+        workflow: 'pipeline-year-end.yml',
+        concurrencyGroup: 'pipeline-year-end',
+        jobs: [
+          {
+            workflow: 'pipeline-year-end.yml',
+            job: 'year-end',
+            title: 'year-end',
+            crons: ['45 23 31 12 *'],
+            gate: 'staging',
+            timeout_minutes: 30,
+            commands: ['snapshot-rosters'],
+            works_every: null,
+          },
+        ],
+      },
+    ]);
+    expect(issues.some((i) => i.kind === 'duplicate_snapshot_period')).toBe(true);
+    expect(issues.some((i) => i.kind === 'uncoordinated_concurrency')).toBe(true);
+  });
+});
+
+describe('workflow pause registry and keepalive policy', () => {
+  it('loads data/workflow-pauses.yaml and skips paused or manually disabled workflows', async () => {
+    const repoPauses = await loadWorkflowPauses(repoRoot());
+    expect(repoPauses.version).toBe(1);
+    expect(Array.isArray(repoPauses.paused)).toBe(true);
+
+    const pauses = parseWorkflowPauses(
+      [
+        'version: 1',
+        'paused:',
+        '  - workflow: pipeline-crawl.yml',
+        '    reason: Paused during upstream host maintenance.',
+        '    paused_by: rolldavid',
+        "    paused_on: '2026-12-30'",
+        '',
+      ].join('\n'),
+    );
+
+    const decisions = evaluateKeepaliveTargets({
+      scheduledWorkflows: [
+        'pipeline-crawl.yml',
+        'pipeline-results.yml',
+        'pipeline-ops.yml',
+        'pipeline-base.yml',
+      ],
+      workflowStates: {
+        'pipeline-crawl.yml': 'disabled_inactivity',
+        'pipeline-results.yml': 'disabled_manually',
+        'pipeline-ops.yml': 'disabled_inactivity',
+        'pipeline-base.yml': 'active',
+      },
+      pauses,
+    });
+    expect(decisions).toEqual([
+      expect.objectContaining({ workflow: 'pipeline-base.yml', action: 'noop_active' }),
+      expect.objectContaining({ workflow: 'pipeline-crawl.yml', action: 'skip_paused' }),
+      expect.objectContaining({ workflow: 'pipeline-ops.yml', action: 'enable' }),
+      expect.objectContaining({ workflow: 'pipeline-results.yml', action: 'skip_manual_disable' }),
+    ]);
   });
 });
