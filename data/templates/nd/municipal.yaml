@@ -1287,7 +1287,12 @@ government_types:
           citation: 'N.D.C.C. § 58-05-03.1'
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+          quote: null
+          citation: 'N.D.C.C. §§ 58-04-10, 58-04-11, 58-05-02'
+          note: 'Township officers are elected at the annual township meeting on a nonpartisan ballot without party designation.'
         powers:
           - power: property-assessment
             relevance: 3

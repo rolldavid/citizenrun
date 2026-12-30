@@ -162,6 +162,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Wisconsin Ethics Commission', url: 'https://campaignfinance.wi.gov/' },
   { name: 'Wyoming Secretary of State', url: 'https://www.wycampaignfinance.gov/' },
   { name: 'Alabama Secretary of State', url: 'https://fcpa.alabamavotes.gov/' },
+  { name: 'Maine Commission on Governmental Ethics and Election Practices', url: 'https://maplight.atlassian.net/' },
   { name: 'New Jersey Election Law Enforcement Commission', url: 'https://www.njelecefilesearch.com/' },
   { name: 'New Mexico Secretary of State', url: 'https://login.cfis.sos.state.nm.us/' },
   { name: 'Oklahoma Ethics Commission', url: 'https://guardian.ok.gov/' },

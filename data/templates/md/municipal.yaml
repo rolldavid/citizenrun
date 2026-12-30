@@ -687,7 +687,12 @@ government_types:
         term_limit_terms: null
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf'
+          quote: null
+          citation: 'Charter of the City of Rockville, Art. III, § 4'
+          note: 'All municipal elections in the City of Rockville are conducted on a nonpartisan basis without party designation.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -744,7 +749,12 @@ government_types:
         term_limit_terms: null
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf'
+          quote: null
+          citation: 'Charter of the City of Rockville, Art. III, § 4'
+          note: 'All municipal elections in the City of Rockville are conducted on a nonpartisan basis without party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3

@@ -38,20 +38,29 @@ const listIds = ids.filter((id) => !NOTICES.has(id));
 /** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, Kentucky, Oklahoma, North Dakota, Florida, Kansas and Alaska, and Vermont, Wyoming and Delaware; and the class (c) states' notice adapters. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'AK',
+  'AL',
+  'AR',
   'AZ',
   'CA',
   'CO',
+  'CT',
   'DC',
   'DE',
   'FL',
   'GA',
+  'HI',
+  'IA',
   'ID',
   'IL',
+  'IN',
   'KS',
   'KY',
   'LA',
+  'MA',
   'MD',
+  'ME',
   'MI',
+  'MN',
   'MO',
   'MS',
   'MT',
@@ -61,10 +70,13 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'NH',
   'NJ',
   'NM',
+  'NY',
   'OH',
   'OK',
   'PA',
+  'RI',
   'SC',
+  'SD',
   'TN',
   'TX',
   'UT',
@@ -92,10 +104,13 @@ describe('the filing adapter registry', () => {
     const expected = new Set([
       'ak-apoc-registrations',
       'ak-elections',
+      'al-fcpa-finance',
+      'ar-sos-finance',
       'ca-sos',
       'co-denver-candidates',
       'co-sos',
       'co-tracer-candidates',
+      'ct-seec-finance',
       'dc-boe-anc',
       'dc-boe-general',
       'de-elections-general',
@@ -104,16 +119,23 @@ describe('the filing adapter registry', () => {
       'fec',
       'fec-f2',
       'fl-elections',
+      'ga-fulton-qualifying',
+      'hi-csc-finance',
+      'ia-ecdb-finance',
       'id-sos',
       'il-county-2027',
       'il-sbe-finance',
+      'in-sos',
       'ks-sos',
       'ky-sos',
       'ky-sos-statewide',
       'la-parish',
       ...(built('la-sos') ? ['la-sos'] : []),
+      'ma-ocpf-finance',
       'md-sbe-local',
       'md-sbe-statewide',
+      'me-ethics-finance',
+      'mn-cfb-finance',
       'mo-sos',
       'mo-st-louis-2027',
       'mt-school-2027',
@@ -124,9 +146,13 @@ describe('the filing adapter registry', () => {
       'nh-sos',
       'nj-sos',
       'nm-sos',
+      'ny-boe-finance',
+      'nyc-cfb-candidates',
       'ok-filings',
       'ok-sbe',
+      'ri-cf-finance',
       'sc-ec',
+      'sd-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
@@ -172,6 +198,7 @@ describe('the filing adapter registry', () => {
     expect(NOTICE_IDS).toEqual([
       'az-notices',
       'ca-notices',
+      'ct-notices',
       'fl-notices',
       'ga-notices',
       'il-notices',
@@ -186,11 +213,13 @@ describe('the filing adapter registry', () => {
     expect(registered).toEqual([...NOTICE_IDS]);
     expect(registered).toEqual([...registered].sort());
     expect(CRAWL_NOTICE_ADAPTERS.map((adapter) => adapter.id)).toEqual([...NOTICE_IDS]);
-    // Each sits at its sorted place among the others: Arizona after Alaska's lists, Florida's after
-    // its list, Wisconsin before West Virginia.
+    // Each sits at its sorted place among the others: Arizona after Alaska's, Alabama's, and
+    // Arkansas's lists, Florida's after its list, Wisconsin before West Virginia.
     expect(ids[0]).toBe('ak-apoc-registrations');
     expect(ids[1]).toBe('ak-elections');
-    expect(ids[2]).toBe('az-notices');
+    expect(ids[2]).toBe('al-fcpa-finance');
+    expect(ids[3]).toBe('ar-sos-finance');
+    expect(ids[4]).toBe('az-notices');
     expect(ids.indexOf('fl-notices')).toBe(ids.indexOf('fl-elections') + 1);
     expect(ids.indexOf('ca-notices')).toBe(ids.indexOf('ca-sos') - 1);
     expect(ids.indexOf('nj-notices')).toBe(ids.indexOf('nj-sos') - 1);
@@ -272,7 +301,11 @@ describe('the filing adapter registry', () => {
     }
     // The notice adapters of these states read stage 6's candidates, never the refused lists.
     expect(listIds.some((id) => id.startsWith('oh-'))).toBe(false);
-    expect(listIds.some((id) => id.startsWith('ma-') || id.startsWith('ny-'))).toBe(false);
+    // MA, NY, AL, HI, ME, and RI now read open campaign-finance registrations, never the refused SOS lists.
+    expect(listIds).not.toContain('ma-sos');
+    expect(listIds).not.toContain('ny-sbe');
+    expect(listIds).not.toContain('hi-elections');
+    expect(listIds).not.toContain('ri-sos');
     // Georgia's, Iowa's, Nevada's and Arizona's lists answered a challenge.
     for (const id of ['ga-sos', 'ia-sos', 'nv-sos', 'az-sos']) {
       expect(none.find((entry) => entry.id === id)?.reason, id).toBe('blocked');
@@ -290,7 +323,7 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'mi-', 'ct-', 'ri-']) {
+    for (const prefix of ['nv-', 'az-', 'or-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -310,6 +343,13 @@ describe('the filing adapter registry', () => {
       'wi-local-2027': 'single_file',
       'il-county-2027': 'single_file',
       'il-sbe-finance': 'single_file',
+      'al-fcpa-finance': 'single_file',
+      'hi-csc-finance': 'single_file',
+      'ma-ocpf-finance': 'single_file',
+      'me-ethics-finance': 'single_file',
+      'ny-boe-finance': 'single_file',
+      'nyc-cfb-candidates': 'single_file',
+      'ri-cf-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-parish': 'form_driven',
       'la-sos': 'form_driven',
@@ -339,9 +379,16 @@ describe('the filing adapter registry', () => {
       'ok-sbe': 'fragmented',
       'nd-sos': 'fragmented',
       'fl-elections': 'fragmented',
+      'ga-fulton-qualifying': 'single_file',
       'ks-sos': 'fragmented',
       'ak-apoc-registrations': 'single_file',
       'ak-elections': 'fragmented',
+      'ar-sos-finance': 'single_file',
+      'ct-seec-finance': 'single_file',
+      'ia-ecdb-finance': 'single_file',
+      'in-sos': 'single_file',
+      'mn-cfb-finance': 'single_file',
+      'sd-sos': 'form_driven',
       'vt-sos': 'fragmented',
       'vt-sos-primary-election': 'fragmented',
       'wy-sos': 'fragmented',
@@ -397,6 +444,7 @@ describe('the filing adapter registry', () => {
     // and school board candidate committees statewide.
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
     expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
+    expect(adapterById('ga-fulton-qualifying')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',
@@ -445,8 +493,19 @@ describe('the finance registration sources', () => {
   it('are registered adapters of their states', () => {
     expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual([
       'ak-apoc-registrations',
+      'al-fcpa-finance',
+      'ar-sos-finance',
       'co-tracer-candidates',
+      'ct-seec-finance',
+      'hi-csc-finance',
+      'ia-ecdb-finance',
       'il-sbe-finance',
+      'ma-ocpf-finance',
+      'me-ethics-finance',
+      'mn-cfb-finance',
+      'ny-boe-finance',
+      'nyc-cfb-candidates',
+      'ri-cf-finance',
       'tx-finance',
       'wa-finance',
     ]);

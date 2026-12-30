@@ -1240,9 +1240,10 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
-          quote: Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation).
-          citation: Tex. Elec. Code 143.002, 144.002
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
+          quote: "A candidate's name may appear on the ballot only as an independent."
+          citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null
@@ -1335,9 +1336,10 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
-          quote: Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation).
-          citation: Tex. Elec. Code 143.002, 144.002
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
+          quote: "A candidate's name may appear on the ballot only as an independent."
+          citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null
@@ -1397,9 +1399,10 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
-          quote: Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation).
-          citation: Tex. Elec. Code 143.002, 144.002
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
+          quote: "A candidate's name may appear on the ballot only as an independent."
+          citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null

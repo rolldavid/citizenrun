@@ -44,16 +44,24 @@ import {
 } from '../../sources/state-results/aggregate.ts';
 import {
   compatibleGivenName,
-  joinOfficialPartyTable,
   matchUniquePartyPerson,
   samePersonByKnownNickname,
   suffixesConflict,
 } from '../../sources/state-local-rosters/party-table.ts';
 import type {
   OfficialPartyRow,
-  PartyJoinTarget,
   UniquePersonCandidate,
 } from '../../sources/state-local-rosters/party-table.ts';
+import {
+  buildOfficialPartyTable,
+  resolvePartiesForTargets,
+  verifiedPeopleFromSourced,
+} from './party-table.ts';
+import type {
+  OfficialPartyFilingInput,
+  OfficialPartyRow as DerivedOfficialPartyRow,
+  PartyResolutionTarget,
+} from './party-table.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { evaluateTermStart, termEndFor } from '../../templates/term-start.ts';
 import { nextRegularContestAfter } from '../shared/contests.ts';
@@ -270,6 +278,10 @@ export type HoldersInput = {
   readonly fallbackHolders?: readonly FallbackHolderCandidate[];
   /** Optional shared official party affiliation rows to fill remaining empty holder parties. */
   readonly officialPartyRows?: readonly OfficialPartyRow[];
+  /** Optional Stage 8 candidate filings (Tier 2 / Tier 5 FEC) for authoritative party resolution. */
+  readonly candidateFilings?: readonly OfficialPartyFilingInput[];
+  /** Optional pre-built 5-tier official party rows for direct resolution. */
+  readonly derivedPartyRows?: readonly DerivedOfficialPartyRow[];
   /** Optional jurisdiction metadata (county, place) by jurisdiction_key for official party table joins. */
   readonly jurisdictionInfo?: ReadonlyMap<
     string,
@@ -5061,12 +5073,15 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
                   : {}),
           derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
         };
+        // Hard Nonpartisan Guard: never attach a party label to a statutorily nonpartisan office.
+        const effectiveWinner =
+          office.partisan === false && winner.party !== null ? { ...winner, party: null } : winner;
         const person = winnerPerson(
           office.slug,
           key,
-          winner,
+          effectiveWinner,
           unopposedMeta?.dataset ?? input.datasetOf(sourceResult),
-          winner.party !== null ? proof : undefined,
+          effectiveWinner.party !== null ? proof : undefined,
         );
         const personAliases = aliasesOf(person);
         if (personAliases.some((alias) => looksPersonal(alias.alias))) {
@@ -5432,47 +5447,134 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     conflicts.push(parsed.data);
   }
 
-  if (input.officialPartyRows !== undefined && input.officialPartyRows.length > 0) {
-    const targets: PartyJoinTarget[] = [];
-    for (const office of offices) {
-      const sourced = current.get(office.slug) ?? [];
-      if (sourced.length === 0) continue;
-      const officeState = (input.state ?? office.slug.slice(0, 2)).toUpperCase();
-      const jInfo = input.jurisdictionInfo?.get(office.jurisdiction_key);
-      for (const holder of sourced) {
-        const person = input.people.get(holder.person_key);
-        if (person === undefined) continue;
-        const alreadyFilled = partyFactsByPerson.get(person.source_key);
-        const currentParty =
-          person.party ?? (alreadyFilled != null ? String(alreadyFilled.value) : null);
+  const hasPartyTableInputs =
+    (input.officialPartyRows !== undefined && input.officialPartyRows.length > 0) ||
+    (input.candidateFilings !== undefined && input.candidateFilings.length > 0) ||
+    (input.derivedPartyRows !== undefined && input.derivedPartyRows.length > 0) ||
+    input.results.length > 0 ||
+    input.people.size > 0;
+  if (hasPartyTableInputs) {
+    const inferredState = (
+      input.state ??
+      offices[0]?.slug.slice(0, 2) ??
+      input.officialPartyRows?.[0]?.state ??
+      'US'
+    ).toUpperCase();
+    const allCurrentSourced = [...current.values()].flat();
+    const verifiedPeople = verifiedPeopleFromSourced({
+      offices,
+      holders: allCurrentSourced,
+      people: input.people,
+    });
+    const builtTable = buildOfficialPartyTable({
+      state: inferredState,
+      today: input.today,
+      offices,
+      results: input.results,
+      resultsCheckedAt: input.resultsCheckedAt,
+      ...(input.candidateFilings !== undefined ? { filings: input.candidateFilings } : {}),
+      ...(input.officialPartyRows !== undefined
+        ? { officialPartyRows: input.officialPartyRows }
+        : {}),
+      verifiedPeople,
+      ...(input.jurisdictionInfo !== undefined ? { jurisdictionInfo: input.jurisdictionInfo } : {}),
+    });
+    const partyTable =
+      input.derivedPartyRows !== undefined && input.derivedPartyRows.length > 0
+        ? [...builtTable, ...input.derivedPartyRows]
+        : builtTable;
+
+    if (partyTable.length > 0) {
+      const officeBySlugMap = new Map(offices.map((o) => [o.slug, o]));
+      const targets: PartyResolutionTarget[] = [];
+      for (const office of offices) {
+        const sourced = current.get(office.slug) ?? [];
+        if (sourced.length === 0) continue;
+        const officeState = (input.state ?? office.slug.slice(0, 2)).toUpperCase();
+        const jInfo = input.jurisdictionInfo?.get(office.jurisdiction_key);
+        for (const holder of sourced) {
+          const person = input.people.get(holder.person_key);
+          if (person === undefined) continue;
+          const alreadyFilled = partyFactsByPerson.get(person.source_key);
+          // Respect prior same-person conflict hold.
+          if (alreadyFilled === null) continue;
+          const currentParty =
+            person.party ?? (alreadyFilled !== undefined ? String(alreadyFilled.value) : null);
+          targets.push({
+            personKey: person.source_key,
+            officeKey: office.slug,
+            state: officeState,
+            county: jInfo?.county ?? null,
+            place: jInfo?.place ?? null,
+            office: office.title,
+            officeTypeId: office.office_type_id,
+            seat: holder.seat_label,
+            fullName: person.name,
+            firstName: person.first_name,
+            middleName: person.middle_name,
+            lastName: person.last_name,
+            suffix: normalizeSuffix(person.suffix),
+            currentParty,
+            officePartisan: office.partisan,
+          });
+        }
+      }
+      // Also resolve missing party for newly derived winners (e.g. primary-to-general carry or
+      // candidate filing party when an unopposed/unlabeled general omits the party column).
+      for (const derivedHolder of officeholders.values()) {
+        const derivedPerson = people.get(derivedHolder.person_key);
+        if (derivedPerson === undefined || derivedPerson.party !== null) continue;
+        const office = officeBySlugMap.get(derivedHolder.office_key);
+        if (office === undefined || office.partisan === false) continue;
+        const officeState = (input.state ?? office.slug.slice(0, 2)).toUpperCase();
+        const jInfo = input.jurisdictionInfo?.get(office.jurisdiction_key);
         targets.push({
-          personKey: person.source_key,
+          personKey: derivedPerson.source_key,
           officeKey: office.slug,
           state: officeState,
           county: jInfo?.county ?? null,
           place: jInfo?.place ?? null,
           office: office.title,
-          officeType: office.office_type_id,
-          seat: holder.seat_label,
-          fullName: person.name,
-          firstName: person.first_name,
-          middleName: person.middle_name,
-          lastName: person.last_name,
-          suffix: normalizeSuffix(person.suffix),
-          currentParty,
+          officeTypeId: office.office_type_id,
+          seat: derivedHolder.seat_label,
+          fullName: derivedPerson.name,
+          firstName: derivedPerson.first_name,
+          middleName: derivedPerson.middle_name,
+          lastName: derivedPerson.last_name,
+          suffix: normalizeSuffix(derivedPerson.suffix),
+          currentParty: null,
           officePartisan: office.partisan,
         });
       }
-    }
-    const joined = joinOfficialPartyTable(targets, input.officialPartyRows);
-    for (const fill of joined.fills) {
-      recordPartyFact(
-        fill.personKey,
-        fill.partyKey,
-        fill.proof,
-        null,
-        'official_party_table_filled',
-      );
+
+      const resolved = resolvePartiesForTargets(targets, partyTable);
+      for (const fill of resolved.fills) {
+        const derivedPerson = people.get(fill.personKey);
+        if (derivedPerson !== undefined && derivedPerson.party === null) {
+          people.set(fill.personKey, {
+            ...derivedPerson,
+            party: fill.party,
+            field_meta: { ...derivedPerson.field_meta, party: fill.proof },
+          });
+          bump(counts, 'official_party_table_filled');
+          bump(counts, `party_filled_${fill.provenance.tier}`);
+        } else {
+          recordPartyFact(
+            fill.personKey,
+            fill.party,
+            fill.proof,
+            null,
+            'official_party_table_filled',
+          );
+          bump(counts, `party_filled_${fill.provenance.tier}`);
+        }
+        if (fill.crossSeatPropagated) {
+          bump(counts, 'party_cross_seat_propagated');
+        }
+      }
+      if (resolved.counts.conflict_held > 0) {
+        bump(counts, 'party_conflict_held', resolved.counts.conflict_held);
+      }
     }
   }
 

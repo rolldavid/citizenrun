@@ -27,7 +27,13 @@ government_types:
         term_limit_terms: null
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528 (statutory nonpartisan municipal ballot default)'
+          default: true
+          note: 'Municipal elections under the secret ballot statute are nonpartisan and contain no political party designation.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -134,10 +140,11 @@ government_types:
         track_set: me_muni_local_filing
         partisan:
           value: false
-          default: true
-          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html
-          quote: The provisions of this section relating to the nomination of town officials by political caucus apply only when a town separately accepts those provisions
-          citation: 30-A M.R.S. 2528(1)(A) (statutory nonpartisan default unless a town separately accepts nomination by political caucus)
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
+
         powers:
           - power: property-assessment
             relevance: 2
@@ -208,6 +215,62 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: town-meeting-moderator
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Moderator'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
+            quote: Calling for the election of a moderator by written ballot;
+            citation: 30-A M.R.S. 2524(2)(A)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: me_muni_local_date
+        track_set: me_muni_local_filing
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
+            quote: As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.
+            citation: 30-A M.R.S. 2524(3), supervision of town meeting voting, including plantation meetings under 7006(1)(A) where applicable
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
+          - kind: residency
+            value: resident of the State
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
+          - kind: other
+            value: citizen of the United States
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+            quote: In order to hold a municipal office, a person must be a resident of the State, at least 18 years of age and a citizen of the United States.
+            citation: 30-A M.R.S. 2526(3)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+
       - key: plantation-assessors
         office_type: township-board
         applies_to:
@@ -250,7 +313,12 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
         powers:
           - power: property-assessment
             relevance: 3
@@ -359,7 +427,12 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
         powers:
           - power: election-administration
             relevance: 2
@@ -428,7 +501,12 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -497,7 +575,12 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html'
+          quote: null
+          citation: '30-A M.R.S. § 2528; 30-A M.R.S. § 2524'
+          note: 'Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation.'
         powers:
           - power: public-fund-investment
             relevance: 1

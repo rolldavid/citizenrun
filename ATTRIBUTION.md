@@ -168,6 +168,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
 - Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- Maine Commission on Governmental Ethics and Election Practices: https://maplight.atlassian.net/
 - New Jersey Election Law Enforcement Commission: https://www.njelecefilesearch.com/
 - New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
 - Oklahoma Ethics Commission: https://guardian.ok.gov/

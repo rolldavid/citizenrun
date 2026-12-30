@@ -53,6 +53,10 @@ import {
   readWyWashakiePrecinctCommittee,
   readWyWestonPrecinctCommittee,
 } from '../../../sources/state-local-rosters/wy-scanned-primary-party.ts';
+import {
+  WY_WSBA_TRUSTEES,
+  readWyWsbaTrustees,
+} from '../../../sources/state-local-rosters/wy-wsba-trustees.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
@@ -85,6 +89,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WY_WASHAKIE_PRECINCT_COMMITTEE.key, (ctx) => readWyWashakiePrecinctCommittee(ctx)],
   [WY_HOT_SPRINGS_PRECINCT_COMMITTEE.key, (ctx) => readWyHotSpringsPrecinctCommittee(ctx)],
   [WY_WESTON_PRECINCT_COMMITTEE.key, (ctx) => readWyWestonPrecinctCommittee(ctx)],
+  [WY_WSBA_TRUSTEES.key, (ctx) => readWyWsbaTrustees(ctx)],
   ...countyLocalDirectoryReaders('WY'),
 ];
 

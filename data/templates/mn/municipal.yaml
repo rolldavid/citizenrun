@@ -241,9 +241,10 @@ government_types:
         track_set: mn_muni_no_primary
         partisan:
           value: false
-          source_url: https://vote.minneapolismn.gov/candidates/filing-for-office/candidate-filing-common-questions
-          quote: All City and School Board offices are nonpartisan. Your name will be on the ballot without partisan designation.
-          citation: City of Minneapolis Elections & Voter Services, Candidate Filing Common Questions (candidates may print up to three words for a party or principle without making the race partisan)
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
+
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -309,9 +310,10 @@ government_types:
         track_set: mn_muni_no_primary
         partisan:
           value: false
-          source_url: https://vote.minneapolismn.gov/candidates/filing-for-office/candidate-filing-common-questions
-          quote: All City and School Board offices are nonpartisan. Your name will be on the ballot without partisan designation.
-          citation: City of Minneapolis Elections & Voter Services, Candidate Filing Common Questions (candidates may print up to three words for a party or principle without making the race partisan)
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
+          quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
+          citation: 'Minn. Stat. § 200.02 subd. 28'
+
         powers:
           - power: zoning-land-use
             relevance: 3

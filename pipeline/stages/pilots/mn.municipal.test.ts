@@ -276,8 +276,7 @@ describe('Minnesota municipal family', () => {
     ] as const) {
       expect(office(key, title).partisan, title).toBe(false);
     }
-    // Minneapolis municipal offices are nonpartisan (candidates may print up to three words for a
-    // party or principle without making the race partisan).
+    // Minneapolis municipal offices are nonpartisan under Minn. Stat. § 200.02 subd. 28.
     expect(office(MINNEAPOLIS, 'Minneapolis city Mayor').partisan).toBe(false);
     expect(office(MINNEAPOLIS, 'Minneapolis city Council Member, Ward 7').partisan).toBe(false);
   });

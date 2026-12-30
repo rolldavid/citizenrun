@@ -196,12 +196,14 @@ special_districts:
         # known yet.
         partisan:
           value: false
-          source_url: https://docs.legis.wisconsin.gov/document/statutes/33.30
-          quote: Elect by secret ballot one or more commissioners to fill vacancies occurring in the elected membership of the district board.
-          citation: Wis. Stat. 33.30(3)(a) (elected by secret ballot at the annual district meeting without party labels)
-        # D-942: the board adopts the district's lake protection plans (33.29(1)(d)); it levies
-        # special assessments for projects the annual or a special meeting approved (33.32(1)), while
-        # the general tax is voted by the annual meeting itself (33.30(4)(a)).
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+          quote: null
+          citation: 'Wis. Stat. § 33.28(2)(c); Wis. Stat. § 5.02'
+          # D-942: the board adopts the district's lake protection plans (33.29(1)(d)); it levies
+          # special assessments for projects the annual or a special meeting approved (33.32(1)), while
+          # the general tax is voted by the annual meeting itself (33.30(4)(a)).
+          note: 'Public inland lake protection and rehabilitation district commissioners are elected at the annual district meeting without political party designation.'
+
         powers:
           - power: 'soil-water-conservation'
             relevance: 3

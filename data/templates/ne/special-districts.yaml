@@ -45,9 +45,11 @@ special_districts:
         track_set: 'ne_district_no_papers'
         partisan:
           value: false
-          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=35-506
-          quote: Election of directors of existing districts shall be held by the registered voters present at the regular annual meeting provided for in section 35-507 which is held in the calendar year during which the terms of directors are scheduled to expire.
-          citation: Neb. Rev. Stat. 35-506(2) (elected at the annual district meeting without a party ballot)
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+          quote: null
+          citation: 'Neb. Rev. Stat. 35-506(2)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
+
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -497,10 +499,11 @@ special_districts:
         track_set: 'ne_district_no_papers'
         partisan:
           value: false
-          default: true
-          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-547
-          quote: shall be nominated and elected in the manner provided by law for the election of officers of the city concerned
-          citation: Neb. Rev. Stat. 32-547 and 32-557 (statutory nonpartisan default unless a city elects officers on a partisan ballot by ordinance)
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+          quote: null
+          citation: 'Neb. Rev. Stat. 32-547'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
+
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -599,7 +602,12 @@ special_districts:
           citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
         schedule: 'ne_district_road_improvement'
         track_set: 'ne_district_road_trustee'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+          quote: null
+          citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers:
           - power: 'local-transport-funding'
             relevance: 3
@@ -759,7 +767,12 @@ special_districts:
         term_limit_terms: null
         schedule: ne_district_annual_meeting
         track_set: ne_district_no_papers
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=12-913'
+          quote: null
+          citation: 'Neb. Rev. Stat. 12-913 (elected at a public meeting)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers: []
         pay: null
         pay_range: null

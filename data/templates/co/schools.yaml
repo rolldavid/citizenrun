@@ -289,7 +289,12 @@ government_types:
         term_limit_terms: null
         schedule: 'co_school_board'
         track_set: 'co_school_director'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+          quote: null
+          citation: 'C.R.S. 23-71-110(1); C.R.S. 1-4-803(4)'
+          note: 'Local college district board of trustees elections are conducted on a nonpartisan basis under the same election procedures as school directors.'
         powers:
           - power: 'school-governance'
             relevance: 3

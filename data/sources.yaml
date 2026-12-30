@@ -5049,20 +5049,28 @@
 
 - id: mn-cfb-finance
   kind: adapter
-  name: Minnesota Campaign Finance Board data downloads, read for ending balances
+  name: Minnesota Campaign Finance Board candidate committee registrations
   publisher: Minnesota Campaign Finance and Public Disclosure Board
   url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/
-  adapter: none
-  reason: no_list
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public records; the Board publishes no web site terms of use.'
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure
+  terms_read_on: '2026-12-20'
+  basis: 'Public data of the Minnesota Campaign Finance and Public Disclosure Board offered for public download on cfb.mn.gov; its data access policy places no limit on non-commercial civic reuse. Streams in memory and discards all contributor details, retaining only principal campaign committee registrations.'
   licence_spdx: null
   attribution: Minnesota Campaign Finance and Public Disclosure Board
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2026-12-20'
   ci_status: unknown
   state: MN
-  notes: "finance: none, reason: no_ending_balance. Read through the fetcher on 2026-12-20 (200): the page's 23 downloads are itemized contributions received over $200, itemized general expenditures and contributions made over $200, and itemized independent expenditures over $200, each by filer group, 2015 to present; none states a report's ending cash balance. The Board's per-candidate viewers are pages, not a bulk file. robots.txt disallows every path; recorded only (D-982). The Board's host row is mn-cfb."
+  hosts: [cfb.mn.gov]
+  fetch_class: adapter
+  fields:
+    - Recipient reg num
+    - Recipient
+    - Recipient type
+    - Receipt date
+    - Year
+  notes: 'Adapter class single_file: discovers the current Candidates CSV link on cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/, streams strictly in memory (transientStream), discards all contributor columns (Contributor, Contrib zip, Contrib Employer name, Amount), deduplicates active principal campaign committees (PCC) into a contact-free JSON snapshot, and labels every candidate committee_registered. robots.txt disallows every path; recorded only.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: va-elect
   kind: adapter
@@ -11873,21 +11881,23 @@
   mode_checked_on: 2026-12-09
 
 - id: in-sos
-  kind: crawl_host
+  kind: adapter
   name: Primary and General Election Candidate Lists
   publisher: Indiana Election Division
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: '2026-11-29'
-  basis: terms forbid automated collection or reuse
+  basis: 'Public official Indiana Election Division candidate lists read strictly from owner-saved Excel workbooks because in.gov terms restrict automated collection; contact columns are dropped in memory by combineInParts.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line.'
+  state: IN
+  hosts: [www.in.gov]
+  notes: 'Adapter class single_file over owner-saved Excel workbooks in both primary (OFFICE, CANDIDATE NAME, POLITICAL PARTY, DISTRICT, DATE FILED) and sectioned general (BALLOT NAME, PARTY, OFFICE TITLE, FILED DATE) formats. Personal contact columns are never copied into snapshots. Never requests the host automatically; lists arrive only through filings seed.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    by_hand: 'Site terms restrict automated collection, so primary and general Excel candidate lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed.'
 
 - id: ks-sos
   kind: adapter
@@ -12602,16 +12612,23 @@
   name: Candidate List
   publisher: South Dakota Secretary of State
   url: https://vip.sdsos.gov/who-filed?eid=774
-  adapter: none
-  reason: no_list
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: public records, no terms published
+  terms_url: https://sdsos.gov/general-information/privacy-policy.aspx
+  terms_read_on: '2026-12-25'
+  basis: 'Public election candidate filings published by the South Dakota Secretary of State on vip.sdsos.gov/who-filed; zero contact PII columns are retained.'
   licence_spdx: null
   attribution: South Dakota Secretary of State
   robots_checked_on: '2026-12-06'
   ci_status: unknown
+  state: SD
   hosts: [vip.sdsos.gov, sd-prd-publicportalapi.totalvote.com]
+  fetch_class: adapter
+  fields:
+    - Name
+    - Contest
+    - Political Party Preference
+    - District
+    - Election Date
+    - Ballot Order
   robots_decisions:
     - {
         url: 'https://vip.sdsos.gov/who-filed?eid=774',
@@ -12619,10 +12636,9 @@
         rule: null,
         checked_on: 2026-12-06,
       }
-  notes: "The Secretary of State's candidate list moved to a script-rendered portal after 2026-11-29: the old address https://vip.sdsos.gov/candidatelist.aspx?eid=774, which sdsos.gov still links as Candidate List, now opens the portal's error page, and the list is https://vip.sdsos.gov/who-filed?eid=<election id>, whose data the page reads from sd-prd-publicportalapi.totalvote.com. Its Export to CSV control writes Name, Contest, Political Party Preference, District, Election Date and Ballot Order (no address, phone or email column). Read 2026-12-06 through the fetch layer's browser session: the 2026 primary (773) and the 2026 general (774) list no candidate, and no later statewide election is listed, so no list with rows exists to build an adapter on. vip.sdsos.gov/robots.txt answers 200 with the portal's page, which holds no rule. Class (b), and (c) for local offices."
+  notes: 'Adapter class form_driven: reads the public candidate rows from vip.sdsos.gov/who-filed (TotalVote public portal API on sd-prd-publicportalapi.totalvote.com, Export to CSV, or HTML candidate table) using only the six allow-listed public columns (Name, Contest, Political Party Preference, District, Election Date, Ballot Order) with zero contact PII. Also paired with the sd-sos-who-filed collect recipe.'
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   mode: browser
   mode_reason: json_app
   mode_checked_on: 2026-12-09
@@ -39368,22 +39384,23 @@
   hosts: [cfrs.elections.delaware.gov]
   notes: 'refused on 2026-12-20: the honest browser was stopped by a challenge on https://cfrs.elections.delaware.gov/ (net::ERR_BLOCKED_BY_CLIENT after the challenge page), as the plain client was on 2026-12-09 (de-cfrs-elections-delaware-gov). Not requested again (D-087). Recorded as adapter none rather than link_only because the register row de-cfrs-elections-delaware-gov reads the same host for other pages and a link_only host is refused for every row. Delaware waits for an owner save (OI-local-fetches).'
 - id: me-ethics-cf
-  kind: adapter
-  name: 'Maine campaign finance data download'
+  kind: dataset
+  name: 'Maine campaign finance weekly summary exports'
   publisher: 'Maine Commission on Governmental Ethics and Election Practices'
-  url: https://www.mainecampaignfinance.com/PublicSite/DataDownload.aspx
-  adapter: none
-  reason: blocked
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  url: https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version
+  terms_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance summary CSV attachments published weekly by the Maine Commission on Governmental Ethics and Election Practices via its public Confluence portal; contact columns are dropped in memory and publisher-computed cash is withheld.'
   licence_spdx: null
   attribution: 'Maine Commission on Governmental Ethics and Election Practices'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2026-12-30'
   ci_status: unknown
   state: ME
-  hosts: [www.mainecampaignfinance.com]
-  notes: 'refused on 2026-12-20: robots.txt of www.mainecampaignfinance.com answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). Recorded as adapter none rather than link_only because the register row me-mainecampaignfinance-com reads the same host and a link_only host is refused for every row. Maine waits for an owner save (OI-local-fetches).'
+  hosts: [maplight.atlassian.net]
+  fetch_class: dataset
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Reads the weekly Primary Cash-on-Hand and All Filers CSV attachments (rejecting 1-byte placeholder files below 64 bytes) for raised/spent summaries; publisher-computed cash_on_hand carries no report date and is always withheld as null.'
 - id: mo-mec-cf
   kind: adapter
   name: 'Missouri Ethics Commission campaign finance'
@@ -83416,6 +83433,596 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-ecdb-finance
+  kind: adapter
+  name: Iowa Ethics and Campaign Disclosure Board candidate committee registrations
+  publisher: Iowa Ethics and Campaign Disclosure Board
+  url: https://data.iowa.gov/catalog/dataset/704
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: '2026-12-20'
+  basis: 'CC BY-NC 4.0 (Iowa Data Hub dataset 704) and Iowa Code 68B.32A(7): non-commercial civic use of public campaign committee registrations; all 21 personal contact columns are stripped in memory before snapshot persistence.'
+  licence_spdx: CC-BY-NC-4.0
+  attribution: Iowa Ethics and Campaign Disclosure Board
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: IA
+  hosts: [data.iowa.gov]
+  fetch_class: adapter
+  fields:
+    - committee_number
+    - committee_type
+    - committee_name
+    - candidate_name
+    - office_sought
+    - district
+    - party
+    - county
+    - election_year
+    - election_date
+  notes: 'Adapter class single_file over Iowa Data Hub dataset 704: strips all 21 candidate, chair, treasurer, parent, and contact address/phone/email columns in memory before writing the 10-column CSV snapshot, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ct-seec-finance
+  kind: adapter
+  name: Connecticut SEEC eCRIS candidate committee registrations
+  publisher: Connecticut State Elections Enforcement Commission
+  url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: '2026-12-20'
+  basis: 'Public eCRIS bulk downloads published by the Connecticut State Elections Enforcement Commission; streams yearly CSV/XLSX exports in memory, discards all contributor/donor fields, and retains only public candidate committee registrations.'
+  licence_spdx: null
+  attribution: Connecticut State Elections Enforcement Commission
+  robots_checked_on: '2026-12-23'
+  ci_status: unknown
+  state: CT
+  hosts: [seec.ct.gov]
+  fetch_class: adapter
+  fields:
+    - Committee ID
+    - Committee Type
+    - Candidate First Name
+    - Candidate Last Name
+    - Office Sought
+    - District
+  notes: 'Adapter class single_file: reads upcoming election-year eCRIS bulk downloads from seec.ct.gov/Portal/eCRIS/CurPreYears strictly in memory (transientStream), drops all contributor/employer/occupation/zip/amount columns, writes a deduplicated contact-free JSON snapshot of Candidate Committees, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ct-notices
+  kind: crawl_host
+  name: Connecticut local candidates from notices of election and sample ballots
+  publisher: Each town clerk and municipal election office of Connecticut
+  url: https://portal.ct.gov/sots/election-services/town-clerks
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: '2026-12-30'
+  basis: 'Public notices of election and sample ballots that Connecticut town clerks and registrars publish; portal.ct.gov disclaimer read on 2026-12-30.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  notes: "The Secretary of the State's town clerks directory; listed, never fetched by this source. Each municipal host is checked against its robots.txt at each request. Pages found by the daily crawl of town sites are extracted on change and turned into filing rows by the notice adapter in pipeline-filings.yml."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ar-sos-finance
+  kind: adapter
+  name: Arkansas Secretary of State campaign disclosure candidate committee registrations
+  publisher: Arkansas Secretary of State
+  url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_read_on: '2026-12-20'
+  basis: 'Public disclosure downloads published by the Arkansas Secretary of State; reads candidate committee headers strictly in memory and discards all contributor names, addresses, employers, occupations, guarantors, and transaction amounts before snapshot persistence.'
+  licence_spdx: null
+  attribution: Arkansas Secretary of State
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: AR
+  hosts: [ethics-disclosures.sos.arkansas.gov]
+  fetch_class: adapter
+  fields:
+    - Filing Entity ID
+    - Entity Name
+    - FilerType
+    - Election Type
+    - Election Year
+  notes: 'Adapter class single_file: reads upcoming-cycle CSV exports from ethics-disclosures.sos.arkansas.gov/public/cf/downloads in memory, drops all contributor/address/guarantor/amount columns, writes a contact-free deduplicated JSON snapshot of Candidate committees, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: hi-csc-finance
+  kind: adapter
+  name: 'Hawaii Campaign Spending Commission affidavit filers and candidate organizational reports'
+  publisher: 'Hawaii Campaign Spending Commission'
+  url: https://hicscdata.hawaii.gov/resource/jhx5-mkrc.json
+  terms_url: https://hicscdata.hawaii.gov/dataset/2026-Election-Affidavit-Filers/jhx5-mkrc
+  terms_read_on: '2026-12-30'
+  basis: 'Public Domain Socrata open data published by the Hawaii Campaign Spending Commission on hicscdata.hawaii.gov; streams in memory and discards all address, phone, email, officer, and bank fields before writing a contact-free JSON snapshot.'
+  licence_spdx: null
+  attribution: 'Hawaii Campaign Spending Commission'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: HI
+  hosts: [hicscdata.hawaii.gov]
+  fetch_class: api
+  fields:
+    - reg_no
+    - candidate_name
+    - office
+    - district
+    - county
+    - party
+    - election_period
+    - election_year
+    - affidavit_filing_date
+    - statement_of_intent_filing_date
+    - filing_date
+    - status
+  notes: 'Adapter class single_file over Hawaii CSC Socrata datasets jhx5-mkrc (Election Affidavit Filers) and hc7x-8745 (Candidate Organizational Reports); strips all non-public contact fields in memory, normalizes statewide, legislative, county, and OHA offices, and emits filed / committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: al-fcpa-finance
+  kind: adapter
+  name: 'Alabama FCPA public candidate committee registrations'
+  publisher: 'Alabama Secretary of State'
+  url: https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx
+  terms_url: https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate committee downloads published by the Alabama Secretary of State under the Fair Campaign Practices Act; streams in memory and strips all donor, address, phone, email, and treasurer columns before snapshot persistence.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: AL
+  hosts: [fcpa.alabamavotes.gov]
+  fetch_class: adapter
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: '2026-12-20'
+  owner_item: al-fcpa-finance
+  fields:
+    - OrgID
+    - CommitteeType
+    - Status
+    - CandidateFirstName
+    - CandidateLastName
+    - Office
+    - District
+    - County
+    - Party
+    - ElectionYear
+    - RegisteredDate
+  notes: 'Adapter class single_file over FCPA candidate committee CSV downloads; drops all donor and private contact columns strictly in memory and emits committee_registered for active principal campaign committees. Host fcpa.alabamavotes.gov answered 302 to login.request.do (a sign-in gate) on 2026-12-20; not followed and not requested again, read only from an owner-saved file.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ny-boe-finance
+  kind: adapter
+  name: 'New York State Board of Elections active candidate registrations'
+  publisher: 'New York State Board of Elections'
+  url: https://data.ny.gov/resource/epr8-9fny.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: '2026-12-30'
+  basis: 'OPEN-NY Terms of Use: free lawful civic reuse via the official SODA API on data.ny.gov; requests only allow-listed non-PII candidate registration columns via $select and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'New York State Board of Elections'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  fetch_class: api
+  fields:
+    - filer_id
+    - filer_name
+    - compliance_type_desc
+    - filer_type_desc
+    - committee_type_desc
+    - filer_status
+    - office_desc
+    - district
+    - county_desc
+    - municipality_subdivision_desc
+    - registration_date
+    - election_year
+  notes: 'Adapter class single_file over Open NY NYSBOE active candidate filers; streams strictly in memory using an allow-listed $select projection with zero private contact fields and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nyc-cfb-candidates
+  kind: adapter
+  name: 'New York City Campaign Finance Board public candidate registrations'
+  publisher: 'New York City Campaign Finance Board'
+  url: https://www.nyccfb.info/follow-the-money/candidates/
+  terms_url: https://www.nyccfb.info/follow-the-money/data-library/
+  terms_read_on: '2026-12-30'
+  basis: 'Public open data published by the New York City Campaign Finance Board for research and civic analysis; streams candidate analysis CSVs in memory, strips all address, contact, donor, and intermediary columns, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'New York City Campaign Finance Board'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NY
+  hosts: [www.nyccfb.info]
+  fetch_class: adapter
+  fields:
+    - el_cycle
+    - office
+    - cand_name
+    - cand_id
+    - boro_dist
+  notes: 'Adapter class single_file over NYC CFB public data library candidate analysis CSVs; drops all private contact, donor, and intermediary columns strictly in memory and emits committee_registered for Mayor, Public Advocate, Comptroller, Borough President, and City Council.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nv-clark-county-2028
+  kind: adapter
+  name: 'Clark County 2028 candidate filings table'
+  publisher: 'Clark County Election Department'
+  url: https://www.clarkcountynv.gov/government/departments/elections/services/candidate-filing
+  terms_url: https://www.clarkcountynv.gov/government/departments/elections/
+  terms_read_on: '2026-12-30'
+  basis: 'Official public candidate filing lists published by the Clark County Election Department under NRS 293.177; configured table adapter reads only Office, Candidate, Party, Filing Date, and Status columns.'
+  licence_spdx: null
+  attribution: 'Clark County Election Department'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NV
+  county_geoid: '32003'
+  hosts: [www.clarkcountynv.gov]
+  fetch_class: adapter
+  fields:
+    - Office
+    - Candidate
+    - Party
+    - Filing Date
+    - Status
+  notes: 'Configured HTML table adapter under data/filings/table-adapters/counties/nv/nv-clark-county-2028.yaml covering Clark County (~73% of Nevada population) with zero contact columns mapped.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nv-washoe-county-2028
+  kind: adapter
+  name: 'Washoe County 2028 candidate filings table'
+  publisher: 'Washoe County Registrar of Voters'
+  url: https://www.washoecounty.gov/voters/elections/candidates.php
+  terms_url: https://www.washoecounty.gov/voters/
+  terms_read_on: '2026-12-30'
+  basis: 'Official public candidate filing lists published by the Washoe County Registrar of Voters under NRS 293.177; configured table adapter reads only Office, Candidate, Party, Date Filed, and Status columns.'
+  licence_spdx: null
+  attribution: 'Washoe County Registrar of Voters'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NV
+  county_geoid: '32031'
+  hosts: [www.washoecounty.gov]
+  fetch_class: adapter
+  fields:
+    - Office
+    - Candidate
+    - Party
+    - Date Filed
+    - Status
+  notes: 'Configured HTML table adapter under data/filings/table-adapters/counties/nv/nv-washoe-county-2028.yaml covering Washoe County (together with Clark County ~88% of Nevada population) with zero contact columns mapped.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ri-cf-finance
+  kind: adapter
+  name: 'Rhode Island Board of Elections campaign finance candidate registrations'
+  publisher: 'Rhode Island Board of Elections'
+  url: https://ricampaignfinance.com/RIPublic/Filings.aspx
+  terms_url: https://elections.ri.gov/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate committee registration records published by the Rhode Island Board of Elections; streams strictly in memory and strips all private address, phone, email, and treasurer columns before snapshot persistence.'
+  licence_spdx: null
+  attribution: 'Rhode Island Board of Elections'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: RI
+  hosts: [ricampaignfinance.com]
+  fetch_class: adapter
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: '2026-12-20'
+  owner_item: ri-cf-finance
+  fields:
+    - OrgId
+    - CommitteeType
+    - Status
+    - FirstName
+    - LastName
+    - Office
+    - District
+    - Municipality
+    - Party
+    - ElectionYear
+    - DateFiled
+  notes: 'Adapter class single_file over RI campaign finance public candidate exports (CSV or HTML table); strips all private contact columns strictly in memory and emits committee_registered. Host ricampaignfinance.com answered a Cloudflare CAPTCHA page (403) on 2026-12-20; not bypassed and not requested again, read only from an owner-saved file.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: me-ethics-finance
+  kind: adapter
+  name: 'Maine Ethics Commission candidate committee registrations'
+  publisher: 'Maine Commission on Governmental Ethics and Election Practices'
+  url: https://mainecampaignfinance.com/index.html#/dataDownload
+  terms_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate registration exports published by the Maine Commission on Governmental Ethics and Election Practices; streams weekly CSV attachments in memory, strips all private contact columns, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'Maine Commission on Governmental Ethics and Election Practices'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: ME
+  hosts: [mainecampaignfinance.com, maplight.atlassian.net]
+  fetch_class: adapter
+  fields:
+    - FilerID
+    - FilerType
+    - Status
+    - FirstName
+    - LastName
+    - Office
+    - District
+    - County
+    - Party
+    - ElectionYear
+    - RegistrationDate
+  notes: 'Adapter class single_file reading Maine Ethics Commission weekly candidate-registration attachments strictly in memory; discards all address, phone, email, and treasurer columns and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ma-ocpf-finance
+  kind: adapter
+  name: 'Massachusetts OCPF public candidate registrations'
+  publisher: 'Massachusetts Office of Campaign and Political Finance'
+  url: https://api.ocpf.us/filers/recentlyOrganized/C?category=C
+  terms_url: https://www.ocpf.us/Data/Downloads
+  terms_read_on: '2026-12-30'
+  basis: 'Public candidate registration records published by the Massachusetts Office of Campaign and Political Finance on api.ocpf.us and ocpf.us; streams strictly in memory, strips all private contact, bank, vendor, and officer fields, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of Campaign and Political Finance'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: MA
+  hosts: [api.ocpf.us, www.ocpf.us]
+  fetch_class: api
+  fields:
+    - cpfId
+    - firstName
+    - lastName
+    - officeSoughtDescription
+    - districtName
+    - municipality
+    - partyAffiliation
+    - electionYear
+    - organizationDate
+  notes: 'Adapter class single_file over Massachusetts OCPF recentlyOrganized public candidate API (JSON, plus CSV/TSV fallback); strips all private contact, depository bank, reimbursee, and vendor columns strictly in memory and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ar-arml-municipal
+  kind: crawl_host
+  name: 'Arkansas Municipal League Public City Directory'
+  publisher: 'Arkansas Municipal League'
+  url: https://local.arml.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Arkansas municipal directory pages published by the Arkansas Municipal League (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor, City Council / Aldermen, City Clerk/Treasurer, and Recorder/Treasurer with polite pacing and zero contact PII.'
+  licence_spdx: null
+  attribution: 'Arkansas Municipal League'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AR
+  hosts: [local.arml.org, www.arml.org]
+  fetch_class: adapter
+  notes: 'Reads public Arkansas city directory pages with polite pacing, excludes appointed city attorneys, police chiefs, and staff, and strips all email, phone, and address fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-mma-municipal
+  kind: crawl_host
+  name: 'Massachusetts Municipal Association Community Directory'
+  publisher: 'Massachusetts Municipal Association'
+  url: https://www.mma.org/community/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public community profile directory published by the Massachusetts Municipal Association across 351 Massachusetts cities and towns (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor, City/Town Council, Select Board / Board of Selectmen, and official municipal websites.'
+  licence_spdx: null
+  attribution: 'Massachusetts Municipal Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mma.org]
+  fetch_class: adapter
+  notes: 'Reads public MMA community profiles with polite pacing, excludes appointed Town Managers and Administrators, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mml-websites
+  kind: crawl_host
+  name: 'Michigan Municipal League Municipal Directory'
+  publisher: 'Michigan Municipal League'
+  url: https://www.mml.org/resources/information/mi-municipalities/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Michigan municipal directory published by the Michigan Municipal League covering Michigan cities and villages (no terms-of-use restriction found on 2026-12-30); extracts official municipal websites, charter board sizes, and elected Mayor / Village President and Council / Trustee rosters.'
+  licence_spdx: null
+  attribution: 'Michigan Municipal League'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MI
+  hosts: [www.mml.org]
+  fetch_class: adapter
+  notes: 'Reads public MML directory and municipality profile pages with polite pacing, excludes appointed managers and clerks, and strips all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-njsba
+  kind: crawl_host
+  name: 'New Jersey School Boards Association Public Board Directory'
+  publisher: 'New Jersey School Boards Association'
+  url: https://www.njsba.org/about/membership/school-board-directory/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public New Jersey board-of-education directory published by the New Jersey School Boards Association (no terms-of-use restriction found on 2026-12-30); extracts elected Board of Education members, district names, and term-expiration years.'
+  licence_spdx: null
+  attribution: 'New Jersey School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njsba.org]
+  fetch_class: adapter
+  notes: 'Reads public NJSBA directory pages with polite pacing, excludes appointed superintendents, school business administrators, and board secretaries, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-udel-municipal
+  kind: crawl_host
+  name: 'University of Delaware IPA Municipal Directory'
+  publisher: 'University of Delaware Institute for Public Administration'
+  url: https://www.ipa.udel.edu/local-government/municipal-directory/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Delaware local-government municipal directory published by the University of Delaware Institute for Public Administration across Delaware municipalities (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor and Council/Commissioner rosters.'
+  licence_spdx: null
+  attribution: 'University of Delaware Institute for Public Administration'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: DE
+  hosts: [www.ipa.udel.edu]
+  fetch_class: adapter
+  notes: 'Reads public IPA Delaware municipal directory pages with polite pacing, excludes appointed managers, clerks, solicitors, and police chiefs, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-wsba-trustees
+  kind: crawl_host
+  name: 'Wyoming School Boards Association Trustee Directory'
+  publisher: 'Wyoming School Boards Association'
+  url: https://www.wsba-wy.org/school-districts/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Wyoming school district trustee directory published by the Wyoming School Boards Association (no terms-of-use restriction found on 2026-12-30); extracts elected school board trustees, board officers, and term-end years.'
+  licence_spdx: null
+  attribution: 'Wyoming School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WY
+  hosts: [www.wsba-wy.org]
+  fetch_class: adapter
+  notes: 'Reads public WSBA school district trustee pages with polite pacing, excludes appointed superintendents and business managers, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-uac-counties
+  kind: crawl_host
+  name: 'Utah Association of Counties Directory'
+  publisher: 'Utah Association of Counties'
+  url: https://www.uacnet.org/county-directory/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Utah county officials directory published by the Utah Association of Counties (no terms-of-use restriction found on 2026-12-30); extracts elected county commissioners, council members, and statutory county officers.'
+  licence_spdx: null
+  attribution: 'Utah Association of Counties'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: UT
+  hosts: [www.uacnet.org]
+  fetch_class: adapter
+  notes: 'Reads public UAC county directory pages with polite pacing, excludes appointed county managers, deputies, and department staff, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-awc-municipal
+  kind: crawl_host
+  name: 'Association of Washington Cities City and Town Profiles'
+  publisher: 'Association of Washington Cities'
+  url: https://wacities.org/data-resources/city-town-profiles
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Washington city and town profiles published by the Association of Washington Cities (no terms-of-use restriction found on 2026-12-30); extracts elected Mayors, Councilmembers, form of government, and official municipal websites.'
+  licence_spdx: null
+  attribution: 'Association of Washington Cities'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WA
+  hosts: [wacities.org]
+  fetch_class: adapter
+  notes: 'Reads public AWC city and town profiles with polite pacing, excludes appointed managers, clerks, attorneys, and chiefs, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicclerk-rosters
+  kind: crawl_host
+  name: 'CivicClerk Multi-Tenant Sitting Governing Body Rosters'
+  publisher: 'Local governments publishing public meeting minutes on CivicClerk'
+  url: https://stjosephmo.api.civicclerk.com/v1/Events
+  terms_url: https://stjosephmo.portal.civicclerk.com/
+  terms_read_on: 2026-12-30
+  basis: 'Public CivicClerk OData API (/v1/Events and /v1/Meetings/<agendaId>) across 482 Census-PID-mapped municipalities, counties, and townships in 46 states listed in data/civicclerk-tenants.json; extracts sitting governing-body members from recorded votes and roll-call attendance with polite pacing (1 req/2s/host), stop-on-challenge/403/429, and zero PII.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public meeting records through CivicClerk'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  fetch_class: api
+  notes: 'Multi-tenant CivicClerk OData API extractor covering 482 verified PID-mapped tenants from data/civicclerk-tenants.json (sitting rosters, live vacancy/resignation/appointment/oath/cancelled-election watch, and upcoming meeting schedules). Existing civicclerk-votes entry remains intact.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-atlanta-council
+  kind: crawl_host
+  name: 'Atlanta City Council and Mayor Official Roster'
+  publisher: 'City of Atlanta, Georgia'
+  url: https://citycouncil.atlantaga.gov/
+  terms_url: https://www.atlantaga.gov/government/mayor-s-office
+  terms_read_on: 2026-12-30
+  basis: 'Official City of Atlanta City Council and Mayor pages; extracts all 17 elected charter offices (Mayor, Council President, Posts 1-3 At Large, and Districts 1-12) with zero personal contact data.'
+  licence_spdx: null
+  attribution: 'City of Atlanta, Georgia'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: GA
+  hosts: [citycouncil.atlantaga.gov, www.atlantaga.gov]
+  fetch_class: adapter
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-30
+  notes: 'Browser-compatible official roster reader covering all 17 Atlanta charter seats (citycouncil.atlantaga.gov and www.atlantaga.gov/government/mayor-s-office) with immediate stop-on-challenge/403/429 and zero PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-fulton-qualifying
+  kind: adapter
+  name: 'Fulton County Municipal and Special Election Candidate Qualifying'
+  publisher: 'Fulton County Registration and Elections'
+  url: https://fultoncountyga.gov/inside-fulton-county/fulton-county-departments/registration-and-elections/candidate-information
+  terms_url: https://www.fultoncountyga.gov/Privacy-Statement
+  terms_read_on: 2026-12-30
+  basis: 'Official Fulton County Registration and Elections candidate information and municipal qualifying tables; public candidate names, offices, municipalities, qualifying dates, and ballot statuses only (no contact columns).'
+  licence_spdx: null
+  attribution: 'Fulton County Registration and Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: GA
+  hosts: [fultoncountyga.gov]
+  fields:
+    [
+      'Candidate Name',
+      'Office Sought',
+      'Municipality',
+      'District',
+      'Party',
+      'Qualifying Date',
+      'Status',
+    ]
+  notes: 'HTML filing adapter for Fulton County Registration and Elections municipal and special-election qualifying tables (Atlanta and Fulton County municipalities). Handles empty pre-qualifying pages cleanly and drops any row containing personal contact data.'
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: mt-dawson-local-directory
   kind: crawl_host
   name: 'Dawson County 2026 Board Listing'
@@ -83721,6 +84328,7 @@
   notes: 'Verified 2026-12-29: robots.txt on stoughton.org allows /DocumentCenter/View/. Streams strictly in memory; returns format when no embedded text layer or OCR text is provided.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ma-wellesley-town-meeting
   kind: crawl_host
   name: 'Town of Wellesley Town Meeting Members'

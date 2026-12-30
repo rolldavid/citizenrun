@@ -269,7 +269,7 @@ describe('SD statewide family', () => {
     }
     expect(officesOf(run, STATE)).toHaveLength(OFFICES.length);
     expect(office('Governor of South Dakota').partisan).toBe(true);
-    expect(office('Lieutenant Governor of South Dakota').partisan).toBeNull();
+    expect(office('Lieutenant Governor of South Dakota').partisan).toBe(true);
   });
 
   it('elections follow the schedules', () => {

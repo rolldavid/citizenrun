@@ -1324,7 +1324,11 @@ const SITE_PLATFORM_MARKERS: readonly (readonly [BodyPlatform, RegExp])[] = [
   ['apptegy', /apptegy|thrillshare/i],
   ['blackboard', /schoolwires|blackboard\.com/i],
   ['schoolmessenger', /schoolmessenger|sharpschool/i],
-  ['parentsquare', /parentsquare/i],
+  ['parentsquare', /parentsquare|smartsiteshost|\bdata-ps-|\bps-staff-card\b/i],
+  [
+    'ruralwaterimpact',
+    /ruralwaterimpact|(?:powered|website)\s+by\s+rural\s+water\s+impact|\brwi-(?:board|director|member|content|container|table)\b/i,
+  ],
   ['townweb', /townweb/i],
   ['municode', /municodeweb\.com/i],
   ['wordpress', /\/wp-content\/|\/wp-includes\//i],

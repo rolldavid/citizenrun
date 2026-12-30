@@ -218,11 +218,11 @@ describe('AK school and education boards', () => {
     expect([lk.body_size, lk.term_years, lk.partisan, lk.seats_up_next]).toEqual([
       9,
       3,
-      null,
+      false,
       null,
     ]);
     const haines = officeTitled(HAINES_BOARD);
-    expect([haines.body_size, haines.term_years, haines.partisan]).toEqual([7, 3, null]);
+    expect([haines.body_size, haines.term_years, haines.partisan]).toEqual([7, 3, false]);
   });
 
   it('the eight seven- and eleven-member borough and city boards match uniquely with official citations', () => {

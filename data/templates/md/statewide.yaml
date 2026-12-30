@@ -358,7 +358,12 @@ statewide:
     term_limit_terms: null
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: null
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -411,7 +416,12 @@ statewide:
     term_limit_terms: null
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: null
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -464,7 +474,12 @@ statewide:
     term_limit_terms: null
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+      quote: null
+      citation: 'Md. Code, State Personnel and Pensions § 21-104(d)(1)(i)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

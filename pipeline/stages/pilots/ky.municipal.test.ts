@@ -98,11 +98,19 @@ function officeTitled(key: string, title: string) {
 /**
  * The elections in the window (today less 400 days to today plus 1,095 days), worked by hand:
  * regular elections on November 3, 2026 and November 7, 2028 (the Tuesdays after the first Mondays
- * of November). Because city partisan status is set per city by ordinance (KRS 83A.050(1)), the
- * generic city entry carries `partisan: null` and emits general elections without party primaries.
+ * of November). Under KRS 83A.045(1), cities default to partisan elections (May primary + November
+ * general) unless a city adopts nonpartisan elections by ordinance (as Kingsley does).
  */
 const GENERAL_ONLY: [string, string, string | null][] = [
   ['2026-11-03', 'general', null],
+  ['2028-11-07', 'general', null],
+];
+const PARTISAN_CITY: [string, string, string | null][] = [
+  ['2026-05-19', 'primary', 'democratic'],
+  ['2026-05-19', 'primary', 'republican'],
+  ['2026-11-03', 'general', null],
+  ['2028-05-16', 'primary', 'democratic'],
+  ['2028-05-16', 'primary', 'republican'],
   ['2028-11-07', 'general', null],
 ];
 
@@ -188,12 +196,14 @@ describe('Kentucky municipal family', () => {
   });
 
   it('two-year legislative bodies are elected at every regular election', () => {
-    for (const [key, title] of [
-      [JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'],
-      [KINGSLEY, 'Kingsley city City Legislative Body'],
-    ] as const) {
-      expect(datesOf(officeTitled(key, title)?.slug ?? ''), title).toEqual(GENERAL_ONLY);
-    }
+    expect(
+      datesOf(officeTitled(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body')?.slug ?? ''),
+      'Jeffersontown city City Legislative Body',
+    ).toEqual(PARTISAN_CITY);
+    expect(
+      datesOf(officeTitled(KINGSLEY, 'Kingsley city City Legislative Body')?.slug ?? ''),
+      'Kingsley city City Legislative Body',
+    ).toEqual(GENERAL_ONLY);
   });
 
   it('four-year offices and the two governments wait for a derived cycle', () => {

@@ -1188,4 +1188,27 @@ describe('validateTemplateText', () => {
       'government_types.1.offices.0.unquoted_powers.0.power',
     ]);
   });
+
+  it('allows quote: null on partisan only when note is present', () => {
+    const ok = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        value: false,
+        source_url: 'https://example.gov/statutes/100',
+        quote: null,
+        citation: 'ZZ Stat. § 100',
+        note: 'Nonpartisan statutory default summarized from chapter 100.',
+      };
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const missingNote = brokenZz((t) => {
+      at(t, 'government_types', 1, 'offices', 0)['partisan'] = {
+        value: false,
+        source_url: 'https://example.gov/statutes/100',
+        quote: null,
+        citation: 'ZZ Stat. § 100',
+      };
+    });
+    expect(paths(missingNote, zzContext())).toEqual(['government_types.1.offices.0.partisan.note']);
+  });
 });

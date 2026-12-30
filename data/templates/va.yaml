@@ -1056,7 +1056,13 @@ government_types:
           citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B) (party labels omitted from local town ballots unless party-nominated)'
+          default: true
+          note: 'No party identification shall appear on the ballot for town offices unless nominated by a political party.'
         powers: []
         pay:
           local: true
@@ -1103,7 +1109,13 @@ government_types:
           citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B) (party labels omitted from local town ballots unless party-nominated)'
+          default: true
+          note: 'No party identification shall appear on the ballot for town offices unless nominated by a political party.'
         powers: []
         pay:
           local: true
@@ -1159,7 +1171,13 @@ government_types:
           citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B) (party labels omitted from local town ballots unless party-nominated)'
+          default: true
+          note: 'No party identification shall appear on the ballot for town offices unless nominated by a political party.'
         powers: []
         pay:
           local: true
@@ -1223,7 +1241,13 @@ government_types:
           citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B) (party labels omitted from local town ballots unless party-nominated)'
+          default: true
+          note: 'No party identification shall appear on the ballot for town offices unless nominated by a political party.'
         powers: []
         pay:
           local: true
@@ -5466,9 +5490,11 @@ special_districts:
         track_set: va_nonpartisan
         partisan:
           value: false
-          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
-          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
-          citation: Va. Code 24.2-613(B)
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B); Va. Code § 10.1-523'
+          note: 'No party identification shall appear on the ballot for soil and water conservation district directors.'
+
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5536,9 +5562,11 @@ special_districts:
         track_set: va_nonpartisan
         partisan:
           value: false
-          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
-          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
-          citation: Va. Code 24.2-613(B)
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B); Va. Code § 10.1-523'
+          note: 'No party identification shall appear on the ballot for soil and water conservation district directors.'
+
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5606,9 +5634,11 @@ special_districts:
         track_set: va_nonpartisan
         partisan:
           value: false
-          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
-          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
-          citation: Va. Code 24.2-613(B)
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B); Va. Code § 10.1-523'
+          note: 'No party identification shall appear on the ballot for soil and water conservation district directors.'
+
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5676,9 +5706,11 @@ special_districts:
         track_set: va_nonpartisan
         partisan:
           value: false
-          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
-          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
-          citation: Va. Code 24.2-613(B)
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B); Va. Code § 10.1-523'
+          note: 'No party identification shall appear on the ballot for soil and water conservation district directors.'
+
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5733,9 +5765,11 @@ special_districts:
         track_set: va_nonpartisan
         partisan:
           value: false
-          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
-          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
-          citation: Va. Code 24.2-613(B)
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/'
+          quote: null
+          citation: 'Va. Code § 24.2-613(B); Va. Code § 10.1-523'
+          note: 'No party identification shall appear on the ballot for soil and water conservation district directors.'
+
         powers: []
         pay: null
         pay_range: null
@@ -5971,7 +6005,12 @@ party_committee:
       term_limit_terms: null
       schedule: va_no_public_election
       track_set: va_partisan
-      partisan: null
+      partisan:
+        value: true
+        source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-509/'
+        quote: null
+        citation: 'Va. Code § 24.2-509(A)'
+        note: 'The duly constituted authorities of the political party for the district, county, city, or town.'
       powers:
         - power: party-nominations
           relevance: 3

@@ -977,9 +977,9 @@ describe('Census employment part-time mark (rules A, B, C and exclusions)', () =
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 131, 'd8474b0fea7eaf53ff247d07a4beefe3fcffc080008387833aa5dc1112e8ceae'],
-  va: [vaRules, 44, 'c6a87684734024ffc2695c9185f0760a38e836b806f5d632886f0f1df076fbc8'],
+  va: [vaRules, 44, 'a310ac55b0787f4b0ce9e325f3871b8880c3b112ec2831f2c8e04904d8157d35'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
-  tx: [txRules, 337, '5b3af6c354aa30603d9d8b28786cc6a2da052a58d3779dd65d5827253f1f6ee4'],
+  tx: [txRules, 337, '355095b796432583a1da4eb0c0d6b142001efdd11b28a9b6f01023f015b3049e'],
   wa: [waRules, 140, '60c9b0fb79f5517a4b10d2e395b217a8e80f4b0fd6b7b6d824cc31cddbb25604'],
 };
 

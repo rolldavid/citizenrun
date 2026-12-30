@@ -115,6 +115,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ar-ade-school-boards',
     'ar-democratic-executive-committee',
     'ar-county-unopposed-notices',
+    'ar-arml-municipal',
+    ...countyLocalDirectoryReaders('AR').map(([key]) => key),
   ],
   AZ: [
     'az-maricopa-supervisors',
@@ -296,6 +298,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'de-doe-school-websites',
     'de-sussex-council',
     'de-democratic-state-executive-committee',
+    'de-udel-municipal',
   ],
   FL: [
     'fl-dos-officials',
@@ -346,6 +349,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-superior-clerks',
     'ga-dor-tax-commissioners',
     'ga-fulton-commission',
+    'ga-atlanta-council',
     'ga-appellate-judges',
     'ga-swcc-supervisors',
     'ga-dekalb-commission',
@@ -725,6 +729,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-housing-plans',
     'ma-town-boards',
     'ma-rtm-rosters',
+    'ma-mma-municipal',
     'ma-billerica-town-meeting',
     'ma-winchester-town-meeting',
     'ma-burlington-town-meeting',
@@ -833,6 +838,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mi-clinton-officials',
     'mi-calhoun-precinct-delegates',
     'mi-treasury-f65',
+    'mi-mml-websites',
     ...countyLocalDirectoryReaders('MI')
       .map(([key]) => key)
       .filter((key) => !MI_TOWNSHIP_REBUILD_READERS.some(([existing]) => existing === key)),
@@ -1015,6 +1021,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-bergen-republican-committee',
     'nj-doe-school-ethics',
     'nj-fire-district-results',
+    'nj-njsba',
     ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
     'civicpatch-verified-nj',
   ],
@@ -1492,6 +1499,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ut-usa-sheriffs',
     'ut-pmn-minutes',
     'ut-usbe-school-councils',
+    'ut-uac-counties',
     'ut-uac-county-directory',
   ],
   VA: [
@@ -1552,6 +1560,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wa-king-council',
     'wa-wapa-prosecutors',
     'wa-ev-pcos',
+    'wa-awc-municipal',
     'us-county-office-pages',
     'wa-king-elected-pcos',
     'wa-snohomish-elected-pcos',
@@ -1660,6 +1669,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wy-washakie-precinct-committee',
     'wy-hot-springs-precinct-committee',
     'wy-weston-precinct-committee',
+    'wy-wsba-trustees',
     ...countyLocalDirectoryReaders('WY').map(([key]) => key),
   ],
 };

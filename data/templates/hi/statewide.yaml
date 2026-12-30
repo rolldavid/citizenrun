@@ -771,7 +771,12 @@ statewide:
     term_start: null
     schedule: 'hi_pension_board'
     track_set: 'hi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm'
+      quote: null
+      citation: 'HRS § 88-24(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

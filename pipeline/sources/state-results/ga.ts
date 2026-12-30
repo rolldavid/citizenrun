@@ -41,6 +41,8 @@ export const GA_OPENELECTIONS_MAY_2024_URL =
   'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024MayGenPri.json';
 export const GA_OPENELECTIONS_JUN_2024_RUNOFF_URL =
   'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024JunPriRunoff.json';
+export const GA_OPENELECTIONS_NOV_2025_URL =
+  'https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2025/export-MunicipalGeneralSpecialElectionPSC11042025.json';
 export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
 
 /** Cities that span multiple Georgia counties whose localResults tallies must be summed together. */
@@ -382,10 +384,25 @@ function parseExportItem(
   return normalizeTally(accumulator.tally(SOURCE_ID, jurisdictionText), isPrimary);
 }
 
+function normalizedSplitContestKey(contestName: string, splitCity: string): string {
+  const escaped = splitCity.toLowerCase().replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return contestName
+    .toLowerCase()
+    .replace(/\b(?:city|town)\s+of\s+/gu, '')
+    .replace(new RegExp(`\\b${escaped}\\b`, 'gu'), ' ')
+    .replace(/\bcity\s+council\b/gu, 'council')
+    .replace(/\bcouncil\s+member\b/gu, 'council')
+    .replace(/\bdist\b/gu, 'district')
+    .replace(/[-–—,()]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 /**
  * Sums multi-county split-city local tallies (for example Atlanta across Fulton and DeKalb,
- * Austell across Cobb and Douglas, Baldwin across Banks and Habersham, Villa Rica across Carroll
- * and Douglas) into one combined tally before winners are derived.
+ * College Park across Fulton and Clayton, Palmetto across Fulton and Coweta, Austell across Cobb
+ * and Douglas, Baldwin across Banks and Habersham, Villa Rica across Carroll and Douglas) into
+ * one combined tally before winners are derived.
  */
 export function mergeGaMultiCountyTallies(tallies: readonly ContestTally[]): ContestTally[] {
   const splitBuckets = new Map<
@@ -407,7 +424,7 @@ export function mergeGaMultiCountyTallies(tallies: readonly ContestTally[]): Con
     }
     const key = [
       splitCity.toLowerCase(),
-      tally.contestName.toLowerCase(),
+      normalizedSplitContestKey(tally.contestName, splitCity),
       (tally.partyText ?? '').toLowerCase(),
     ].join('|');
     const existing = splitBuckets.get(key);
