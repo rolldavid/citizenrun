@@ -2,12 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-import {
-  ChatsPageSchema,
-  ConversationViewSchema,
-  MeSchema,
-  UserProfileSchema,
-} from '@citizenrun/shared';
+import { ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
@@ -506,28 +501,24 @@ async function mixedUp(browser: Browser): Promise<void> {
   });
 
   await test.step('another account under a known name is told of before the first word', async () => {
-    const theirs = `**${pathOf('getUser', c.handle)}`;
-    await page.route(theirs, async (route) => {
-      const answer = await route.fetch();
-      const said = UserProfileSchema.parse(await answer.json());
-      await route.fulfill({
-        response: answer,
-        json: { ...said, handle: b.handle, name: b.handle },
-      });
-    });
-    // The page comes with the profile written into it, so it says the same.
-    const written = `**/u/${c.handle}`;
-    await page.route(written, async (route) => {
+    const search = `**${operationPath('search')}?*`;
+    await page.route(search, async (route) => {
       const answer = await route.fetch();
       const body = (await answer.text()).replaceAll(c.handle, b.handle);
       await route.fulfill({ response: answer, body });
     });
-    await writeTo(page, c);
+    await page.goto('/chats');
+    await seen(page, messages.newMessage).first().click();
+    // Groups are not open here, so the sheet begins with the people.
+    await seen(page, messages.pickerSearch).fill(c.handle);
+    const row = seen(page, messages.pickerRow).filter({ hasText: b.handle });
+    await expect(row).toHaveCount(1);
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`/chats/dm/to-${c.id}$`, 'u'));
     await expect(seen(page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
     await expect(page.getByText(t('sealed:line.alsoNamed', { handle: b.handle }))).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/chats/dm/to-${c.id}$`, 'u'));
     await expect(seen(page, messages.bubble)).toHaveCount(0);
-    for (const lie of [theirs, written]) await page.unroute(lie);
+    await page.unroute(search);
   });
 
   await test.step('a Me that names somebody who did not sign in opens no field', async () => {
