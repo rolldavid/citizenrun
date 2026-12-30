@@ -216,7 +216,7 @@ export async function startConversation(
         response: await responseFor(deps, viewerId, repeat.id, message.id),
       };
     }
-    await refuseReadable(deps);
+    await refuseReadable(deps.db);
     // S-14, S-01.
     await requireDmsOpen(deps);
     if (recipientId === viewerId) {

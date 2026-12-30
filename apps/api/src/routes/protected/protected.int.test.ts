@@ -137,6 +137,30 @@ describe('the switch', () => {
     await refused(await ann.post(`/conversations/${id}/messages`, message), 'chat_protected');
     expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
   });
+
+  it('says for itself whether readable messages are over', async () => {
+    const only = async (phone: TestPhone) => {
+      const me = await phone.took<{ flags: { protectedOnly: unknown } }>(await phone.get('/me'));
+      return me.flags.protectedOnly;
+    };
+    await open(false);
+    const cid = await TestPhone.signedIn(testApp);
+    expect(await only(cid)).toEqual({ enabled: false, message: null });
+    await open(true);
+    expect(await only(cid)).toEqual({ enabled: true, message: null });
+    testApp = await createTestApp();
+    await chatting();
+    await open(false);
+    expect(await only(await TestPhone.signedIn(testApp))).toEqual({ enabled: true, message: null });
+  });
+
+  it('is held by the database too, whoever writes the message', async () => {
+    const { ann, conversationId } = await chatting();
+    const { db } = testApp.deps;
+    await expect(
+      insertMessage(db, { conversationId, senderId: ann.account, body: 'Hello there' }),
+    ).rejects.toMatchObject({ cause: { constraint: 'messages_not_protected' } });
+  });
 });
 
 describe('devices', () => {

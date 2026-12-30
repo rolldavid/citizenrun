@@ -59,6 +59,7 @@ export const startConversationRoute = defineRoute({
       description: 'The daily new-conversation limit is reached, or too many messages.',
       content: ERROR_RESPONSE,
     },
+    503: { description: 'Encrypted private messages are paused.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'onboarded', rateLimit: 'messages.send' },
   errors: [
@@ -70,6 +71,7 @@ export const startConversationRoute = defineRoute({
     'account_suspended',
     'dms_paused',
     'chat_protected',
+    'protected_paused',
     'messages_not_allowed',
     'not_found',
     'id_conflict',

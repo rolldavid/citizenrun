@@ -353,6 +353,7 @@ const ME_KEYS = [
   'dmsOpen',
   'postingOpen',
   'protectedChats',
+  'protectedOnly',
   'sharesOpen',
   'signupsOpen',
   'uploadsOpen',
@@ -383,6 +384,9 @@ describe('the kill switches', () => {
         const state = me.flags[key as keyof KillSwitches]; // one of the keys checked above
         if (key === entry.meKey) {
           expect(state, entry.key).toEqual({ enabled: false, message });
+        } else if (key === 'protectedOnly' && entry.key === 'protected_chats') {
+          // Nobody has a protected chat here, so readable messages are taken again.
+          expect(state, entry.key).toEqual({ enabled: false, message: null });
         } else {
           expect(state, `${entry.key}: ${key}`).toEqual({ enabled: true, message: null });
         }

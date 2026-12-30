@@ -77,6 +77,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       dmsOpen: { enabled: true, message: null },
       sharesOpen: { enabled: true, message: null },
       protectedChats: { enabled: false, message: null },
+      protectedOnly: { enabled: false, message: null },
     },
     personalize: true,
     dmPolicy: 'everyone',

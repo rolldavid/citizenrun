@@ -1413,6 +1413,7 @@ const EXPECTED_OBJECTS = {
     'os_ensure_month_partitions',
     'os_unaccent',
     'os_name_key',
+    'refuse_readable_message',
   ],
 } as const;
 

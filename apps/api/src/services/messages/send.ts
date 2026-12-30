@@ -345,8 +345,9 @@ export async function runSendCore(
   const viewerId = viewer.userId;
   const c = sql`${conversationId}::uuid`;
 
-  // 0. A repeat under the lock.
+  // 0. A repeat under the lock; then whether readable messages are still taken.
   await assertNotWrittenMeanwhile(tx, id);
+  await refuseReadable(tx);
 
   // 1. Content (L-message-content). The keyword filter runs on request messages only.
   const bodyHasLink = body !== null && containsLink(body);
@@ -503,7 +504,7 @@ export async function sendMessage(
     if ((await findRepeat(deps, viewer, message.id, conversationId)) !== null) {
       return { httpStatus: 200, message: await messageViewFor(deps, viewerId, message.id) };
     }
-    await refuseReadable(deps);
+    await refuseReadable(deps.db);
     await requireDmsOpen(deps);
     requireShareable(message.shared);
     const kinds = await directKinds(deps, message);
