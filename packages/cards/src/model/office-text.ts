@@ -15,6 +15,7 @@ import { measureText } from '../layout-text.ts';
 import { HOLDER_COLUMN } from '../regions/holder-column.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
+import { pictureVote } from './office-facts.ts';
 import type { KickerModel, OfficeTopModel } from './region-models.ts';
 import type { RunAgainstData } from './run-against.ts';
 
@@ -91,8 +92,8 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
 }
 
 /**
- * The election line: the next election by its kind with its date. With no election it says only that
- * filing has closed, where it has. Every other office with no election gets '', and the canvas draws
+ * The election line: the vote the picture names, by its kind with its date. With no vote it says only that
+ * filing has closed, where it has. Every other office with no vote gets '', and the canvas draws
  * no line. An office whose government ended has the day it ended in this line's place (D-1111), and a
  * party seat that no election fills says where it is filled.
  */
@@ -101,8 +102,8 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   if (endedOn !== null) {
     return t('cards:election.ended', { date: formatDate(endedOn, ctx.locale, 'medium') });
   }
-  const election = office.nextElection;
-  if (election === null) {
+  const vote = pictureVote(office, ctx);
+  if (vote === null) {
     if (office.filingStatus === 'no_election' && office.retiredAt !== null) {
       // Of an office that is no longer listed no next election is looked for.
       return '';
@@ -124,7 +125,11 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
         return assertNever(office.filingStatus);
     }
   }
+  const { election, expected } = vote;
   const date = formatDate(election.electionDate, ctx.locale, 'medium');
+  if (expected) {
+    return t('cards:thumb.votesExpected', { date });
+  }
   switch (election.kind) {
     case 'general':
       return t('cards:election.general', { date });
