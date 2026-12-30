@@ -307,6 +307,7 @@ describe('turning the engine off and on', () => {
       ...parts,
       readWorkflows: () => Promise.resolve({ workflows: [daily], problems: [] }),
     });
+    engine.github.minutes = () => 60;
     engine.github.add(other.file, 'workflow_dispatch', '', {});
     engine.github.advance(at('2026-12-01T06:00'));
     await engine.set(false);
@@ -352,7 +353,7 @@ describe('what runs or waits when the engine is turned off', () => {
 
   it('leaves a waiting run that a person started', async () => {
     const engine = new Engine([busy], '2026-12-01T05:00');
-    engine.github.minutes = () => 60;
+    engine.github.minutes = () => 90;
     engine.github.advance(at('2026-12-01T06:05'));
     engine.github.add('pipeline-busy.yml', 'workflow_dispatch', '', { states: 'WA' });
     engine.github.advance(at('2026-12-01T07:05'));
@@ -710,6 +711,27 @@ describe('a second pause during the catch-up', () => {
     await engine.until('2027-01-08T08:00');
     expect((await engine.report()).catch_up.failed).toEqual([]);
     expect(engine.caughtUp().map((run) => run.file)).toContain(monthly.file);
+  });
+
+  it('keeps what waits while the valve has not turned its workflow on yet', async () => {
+    const first = workflow('a-first.yml', [timer('0 3 * * 5', { step: 'sources' })]);
+    const monthly = workflow('b-monthly.yml', [timer('13 4 1 * *', { step: 'sources' })], {
+      group: 'a-first.yml',
+    });
+    const engine = new Engine([first, monthly], '2026-12-31T22:00');
+    engine.github.minutes = () => 240;
+    await engine.set(false);
+    await engine.until('2027-01-02T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-02T21:00');
+    await engine.set(false);
+    await engine.until('2027-01-03T06:00');
+    await engine.set(true);
+    engine.github.refuse = (what, file) => what === 'enable' && file === monthly.file;
+    await engine.until('2027-01-03T07:00');
+    engine.github.refuse = () => false;
+    await engine.until('2027-01-04T00:00');
+    expect(engine.caughtUp().map((run) => run.file)).toEqual([first.file, monthly.file]);
   });
 
   it('counts the time without a place from the moment its step had its turn', async () => {

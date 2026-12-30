@@ -156,10 +156,18 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
     flips.push(at, at + dice.int(...off) * MINUTE);
     at = (flips.at(-1) ?? at) + dice.int(...on) * MINUTE;
   }
+  const days = Math.ceil(((flips.at(-1) ?? start) - start) / DAY);
+  const workflows = real.length > 0 ? real : workflowsOf(dice, start, days);
+  // Half of the time the engine goes off just after something was due.
+  const timer = dice.pick(workflows.flatMap(({ timers }) => timers) as [Timer, ...Timer[]]);
+  const [first = start] = flips;
+  const [due] = dueTimes(timer, first, first + 2 * DAY);
+  if (due !== undefined && dice.chance(0.5)) {
+    const later = due - first + dice.int(1, 50) * MINUTE;
+    flips.splice(0, flips.length, ...flips.map((flip) => flip + later));
+  }
   const on = flips.at(-1) ?? start;
   const end = on + TAIL;
-  const workflows =
-    real.length > 0 ? real : workflowsOf(dice, start, Math.ceil((on - start) / DAY));
   const github = new FakeGitHub(workflows, new Date(start));
   const slow = dice.pick([20, 90, 240] as const);
   // One that runs often is through before the next: otherwise its group would never be free.
@@ -219,8 +227,8 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
     if (!(await work())) {
       continue;
     }
-    const lost = losses > 0 && dice.chance(0.15);
-    until = lost ? dice.int(1, 40) : 0;
+    const lost = losses > 0 && dice.chance(0.3);
+    until = lost ? dice.int(1, dice.pick([4, 12, 40])) : 0;
     try {
       await runValve({
         ...changing,
@@ -270,6 +278,34 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
   const settled = (at: number): boolean =>
     ran(at) || (regular.get(at)?.replacedBy ?? null) !== null;
   const caughtUp = mine.filter((run) => run.event === 'workflow_dispatch' && did(run));
+  // What a missed job has to wait for: the runs of its own group, and what is caught up of the same
+  // step or an earlier one.
+  const goesFirst = (run: FakeRun): boolean => {
+    const other = scenario.workflows.find(({ file }) => file === run.file);
+    const step = other?.timers.find(({ cron }) => cron === run.cron)?.step;
+    return (
+      other?.group === workflow.group ||
+      (run.event === 'workflow_dispatch' &&
+        step !== undefined &&
+        STEPS.indexOf(step) <= STEPS.indexOf(timer.step))
+    );
+  };
+  // Whether such runs followed each other from the moment the engine came on until then, so that it
+  // could not have been started earlier.
+  const busyUntil = (at: number): boolean => {
+    let free = on;
+    for (const run of github.runs.filter((one) => goesFirst(one) && did(one))) {
+      const from = run.createdAt.getTime();
+      if (from > at) {
+        break;
+      }
+      if (from > free + 3 * HOUR) {
+        return false;
+      }
+      free = Math.max(free, run.endedAt?.getTime() ?? end);
+    }
+    return at <= free + 3 * HOUR;
+  };
   const due = dueTimes(timer, start, end - 2 * DAY);
   const found: string[] = [];
   const say = (what: string, at: number): void => {
@@ -293,7 +329,10 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
       continue;
     }
     const newer = due.some(
-      (other) => other > at && settled(other) && (other <= on + 2 * DAY || other - at <= 2 * DAY),
+      (other) =>
+        other > at &&
+        settled(other) &&
+        (other <= on + 2 * DAY || other - at <= 2 * DAY || busyUntil(other)),
     );
     const later = caughtUp.some((run) => run.createdAt.getTime() >= at);
     if (!settled(at) && !later && (timer.looksBack || !newer)) {
@@ -307,7 +346,16 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
       // A time that came while the look was about to start the run is not held against it.
       const before = dueTimes(timer, from, at - 5 * MINUTE);
       const times = timer.looksBack ? before : before.slice(-1);
-      if (times.every((time) => time > start && ran(time))) {
+      // When GitHub replaced one of two runs made close together, nobody can tell which one: then the
+      // time is caught up, for a run too many is better than one that is missing.
+      const unclear = (time: number): boolean =>
+        github.runs.some(
+          (one) =>
+            one.file === workflow.file &&
+            one.replacedBy !== null &&
+            Math.abs(one.createdAt.getTime() - time) < HOUR,
+        );
+      if (times.every((time) => time > start && ran(time) && !unclear(time))) {
         say('ran twice', at);
       }
     });

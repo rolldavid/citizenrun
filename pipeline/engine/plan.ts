@@ -795,6 +795,7 @@ export function planStarts(state: ValveState, world: World): StartPlan {
       busy.add(workflow.group);
     }
   }
+  const held = new Set(heldOff(state, world));
   let room = MAX_AT_ONCE - open.filter(isRunning).length;
   const start: Item[] = [];
   const queue = [...state.queue];
@@ -818,6 +819,9 @@ export function planStarts(state: ValveState, world: World): StartPlan {
         queue[queue.indexOf(item)] = { ...item, state: 'failed', changed_at: now };
       }
       continue;
+    }
+    if (world.states.get(item.file) === 'disabled_manually' && held.has(item.file)) {
+      continue; // The valve itself has still to turn it on.
     }
     if (world.states.get(item.file) !== 'active' || world.paused.has(item.file)) {
       // Somebody turned it off or paused it since: it stays off, and so does what it missed.
