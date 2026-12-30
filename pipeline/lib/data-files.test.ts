@@ -4225,11 +4225,11 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(541);
+    expect(entries).toHaveLength(540);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(29);
+    expect(mi).toHaveLength(28);
     expect(il).toHaveLength(63);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
@@ -4260,7 +4260,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(19);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(541);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(540);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4310,7 +4310,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-menominee-directory');
-    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(38);
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(37);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');
