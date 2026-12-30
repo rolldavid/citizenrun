@@ -10,6 +10,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
 import {
   CHANGES_PER_DAY,
+  CLAIMED_PEOPLE_PER_DAY,
   CLAIMS_PER_DAY,
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
@@ -473,11 +474,12 @@ describe('the devices of others', () => {
     await eve.took(await eve.post('/chat-packages', { chat: null, devices }));
   });
 
-  it('lose no more than ten keys a day to one person', async () => {
+  it('lose no more than three keys a day to one person', async () => {
     const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
     const eve = await TestPhone.ready(testApp);
     const devices = [{ account: ada.account, device: ada.device }];
     const take = (one: TestPhone) => one.post('/chat-packages', { chat: null, devices });
+    expect(CLAIMS_PER_DAY).toBe(3);
     for (let n = 0; n < CLAIMS_PER_DAY; n += 1) {
       await eve.took(await take(eve));
     }
@@ -492,6 +494,29 @@ describe('the devices of others', () => {
     for (const { account } of [ada, ben, eve]) {
       expect(keys.join()).not.toContain(account);
     }
+  });
+
+  it('lose keys to somebody who asks for those of fifty others a day, and to no longer list', async () => {
+    const { ann: eve, ben } = await chattingOf(testApp);
+    const { db, clock } = testApp.deps;
+    const [ada, cid] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const take = (from: TestPhone) =>
+      eve.post('/chat-packages', {
+        chat: null,
+        devices: [{ account: from.account, device: from.device }],
+      });
+    expect(CLAIMED_PEOPLE_PER_DAY).toBe(50);
+    const key = userKey(eve.account, 'claimed_people', '1d');
+    await countWindow(db, key, '1d', clock.now(), CLAIMED_PEOPLE_PER_DAY - 1);
+    // Somebody they are in an accepted chat with is none of the fifty.
+    await eve.took(await take(ben));
+    await eve.took(await take(ada));
+    await refused(await take(cid), 'daily_limit_reached');
+    // Who was counted today is not counted again, and who they talk to is still open to them.
+    await eve.took(await take(ada));
+    await eve.took(await take(ben));
+    clock.advance(24 * 60 * 60 * 1000);
+    await eve.took(await take(cid));
   });
 
   it('are checked for one account twenty times a day, however wrong what it sends is', async () => {

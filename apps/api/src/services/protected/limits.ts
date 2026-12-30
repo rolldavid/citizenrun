@@ -30,22 +30,40 @@ export async function countWritten(
   }
 }
 
-/** How often a day one person may take keys of one other person's devices. */
-export const CLAIMS_PER_DAY = 10;
+/**
+ * How often a day one person may take keys of one other person's devices: for a chat, and twice more when
+ * something went wrong. A device keeps ten that are good once, so nobody uses them up alone.
+ */
+export const CLAIMS_PER_DAY = 3;
+/**
+ * Of how many people a day one person may take keys, beside those they are in an accepted chat with. This
+ * is for chats of two. Bringing a group together needs a number of its own once groups open.
+ */
+export const CLAIMED_PEOPLE_PER_DAY = 50;
 
 /**
  * Counts that somebody takes keys of another person's devices: each taking uses some up. The two stand in
- * the counter as one keyed hash, so that it tells nobody who asked for whom.
+ * the counter as one keyed hash, so that it tells nobody who asked for whom. How many different people it
+ * were stands under the one who asks. `isTalking`: the two are in an accepted chat.
  */
 export async function countClaim(
   tx: Tx,
   keyRing: KeyRing,
-  between: { from: string; to: string },
+  between: { from: string; to: string; isTalking: boolean },
   now: Date,
 ): Promise<void> {
-  const key = `pc:${keyedHash(keyRing, { kind: 'pair', ...between })}:1d`;
-  if ((await countWindow(tx, key, '1d', now)) > CLAIMS_PER_DAY) {
+  const { from, to, isTalking } = between;
+  const key = `pc:${keyedHash(keyRing, { kind: 'pair', from, to })}:1d`;
+  const times = await countWindow(tx, key, '1d', now);
+  if (times > CLAIMS_PER_DAY) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  }
+  if (times > 1 || isTalking) {
+    return;
+  }
+  const people = await countWindow(tx, userKey(from, 'claimed_people', '1d'), '1d', now);
+  if (people > CLAIMED_PEOPLE_PER_DAY) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }
 

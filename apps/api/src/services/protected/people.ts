@@ -138,6 +138,24 @@ async function whoMayBeAdded(
   return whoMayBeWrittenTo(tx, viewerId, people);
 }
 
+/** Of these people those the viewer is in an accepted chat with. */
+async function whoTalksTo(
+  tx: Tx,
+  viewerId: string,
+  people: readonly string[],
+): Promise<Set<string>> {
+  const v = sql`${viewerId}::uuid`;
+  // index: conversations_pair_key
+  const rows = await tx.execute<{ id: string }>(
+    sql`select p.id from unnest(${sql.param([...people])}::uuid[]) p (id)
+        where exists (select 1 from conversations c
+                      where c.user_a = least(p.id, ${v}) and c.user_b = greatest(p.id, ${v})
+                        and c.status = 'active')`,
+    'objects',
+  );
+  return new Set(rows.map(({ id }) => id));
+}
+
 /** One package of each device, of people the viewer may write to; 404 for anybody else. */
 export async function claim(
   deps: Deps,
@@ -152,8 +170,10 @@ export async function claim(
       throw new ApiError('not_found');
     }
     // In one order for all, so that two who ask for the same people never wait for each other.
-    for (const to of people.filter((person) => person !== viewer.userId).sort()) {
-      await countClaim(tx, deps.keyRing, { from: viewer.userId, to }, now);
+    const from = viewer.userId;
+    const talking = await whoTalksTo(tx, from, people);
+    for (const to of people.filter((person) => person !== from).sort()) {
+      await countClaim(tx, deps.keyRing, { from, to, isTalking: talking.has(to) }, now);
     }
     return claimPackages(tx, { devices: body.devices, now });
   });
