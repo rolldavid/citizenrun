@@ -250,6 +250,14 @@ describe('a private chat on this device', () => {
     });
     expect(open.chats.chatWith).toHaveBeenCalledWith({ person: OTHER_ID });
     expect(open.chats.send.mock.calls[0]?.[0]).toMatchObject({ chat: 'a-new-chat' });
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/conversations/with/${OTHER_ID}`,
+        reply: json(200, { conversation: conversation(), startMode: null }),
+      },
+      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+    ]);
     await run(() => {
       open.now.chats = [known];
       open.tell();
@@ -287,6 +295,30 @@ describe('a private chat on this device', () => {
     unmount();
     const there = await render(open);
     expect(there.data().composer.readDraft()).toBe('and one mo');
+  });
+
+  it('stays where it is while the server has nothing at the address the device remembers', async () => {
+    rememberRecipient(OTHER);
+    // They wrote once, and that was deleted here: the device still knows where it stood.
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [privateChat({ chat: CHAT, conversation: ID, other: OTHER_ID })],
+    });
+    const { data } = await render(open, `to-${OTHER_ID}`);
+    expect(routerCalls).toEqual([]);
+    expect(data().composer.mode).toBe('open');
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/conversations/with/${OTHER_ID}`,
+        reply: json(200, { conversation: conversation(), startMode: null }),
+      },
+      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+    ]);
+    await run(() => {
+      open.now.lines = [own({ message: FIRST, body: 'Hello', place: 2 })];
+      open.tell();
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
   });
 
   it('says that another account has this name before the first text, and asks the server nothing for it', async () => {

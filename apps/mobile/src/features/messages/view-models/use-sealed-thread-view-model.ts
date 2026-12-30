@@ -200,9 +200,11 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const thread = useSealedThread(open, threadId);
   const otherName = other?.name ?? other?.handle ?? '';
 
-  // Once the server knows the pair, its conversation is the address.
-  const foundId =
-    newPairUserId === null || isUnsure ? null : (chat?.conversation ?? known?.id ?? null);
+  // Once the server has a conversation of the pair, it is the address. The one the device knows of may
+  // have been deleted here, so it is taken only where the server has not said yet.
+  const conversationOf =
+    lookup.data === undefined ? (chat?.conversation ?? null) : (known?.id ?? null);
+  const foundId = newPairUserId === null || isUnsure ? null : conversationOf;
   useEffect(() => {
     if (foundId === null || newPairUserId === null) return;
     // The new address names nobody.
@@ -272,13 +274,14 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   // With the first message the server has a conversation of the two: it can be muted and deleted, and has
   // an address. The device itself would hear of it at some later time, in the middle of the next words.
   const { refetch: refetchLookup } = lookup;
-  const hasBegun =
-    newPairUserId !== null &&
-    known === null &&
-    lines.some((line) => line.type === 'text' && line.isOwn && line.place !== null);
+  const isWithout = newPairUserId !== null && lookup.data !== undefined && known === null;
+  const heardOf = isWithout ? (chat?.conversation ?? null) : null;
+  const arrived = isWithout
+    ? lines.filter((line) => line.type === 'text' && line.isOwn && line.place !== null).length
+    : 0;
   useEffect(() => {
-    if (hasBegun) void refetchLookup();
-  }, [hasBegun, refetchLookup]);
+    if (heardOf !== null || arrived > 0) void refetchLookup();
+  }, [heardOf, arrived, refetchLookup]);
   const person = useMemo(
     () => pages?.[0]?.people.find(({ account }) => account === otherId) ?? null,
     [pages, otherId],
