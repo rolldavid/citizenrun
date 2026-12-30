@@ -88,6 +88,7 @@ function thread(n: number, kind: ChatKind, minute: number): ChatThread {
     unread: false,
     muted: false,
     subject: null,
+    personId: null,
   };
 }
 

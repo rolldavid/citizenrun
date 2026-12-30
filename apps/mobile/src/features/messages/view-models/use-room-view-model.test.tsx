@@ -122,6 +122,7 @@ function listOf(row: Pick<ChatThread, 'id' | 'unread'>): ChatsList {
     preview: null,
     muted: false,
     subject: null,
+    personId: null,
     ...row,
   };
   return firstPage({

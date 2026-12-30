@@ -30,6 +30,7 @@ function thread(id: string, minute: number, kind: ChatKind = 'discussion'): Chat
     unread: true,
     muted: false,
     subject: null,
+    personId: null,
   };
 }
 

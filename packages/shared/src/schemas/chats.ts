@@ -39,6 +39,8 @@ export const ChatThreadSchema = z
     muted: z.boolean(),
     /** Of a discussion only. */
     subject: RoomSubjectSchema.nullable(),
+    /** Of a direct message only: the account of the other one. */
+    personId: z.uuid().nullable(),
   })
   .meta({ id: 'ChatThread' });
 

@@ -1489,6 +1489,13 @@
                 ]
               }
             ]
+          },
+          "personId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
@@ -1501,7 +1508,8 @@
           "preview",
           "unread",
           "muted",
-          "subject"
+          "subject",
+          "personId"
         ]
       },
       "ChatsPage": {
