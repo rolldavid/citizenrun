@@ -13,15 +13,18 @@ const { card, page, room, row, object: WIDEST, side: SIDE } = landingScene;
 const SMALL_WINDOW = 600;
 const LOW_WINDOW = 700;
 
-/** Where each place stands in the scroll, and past where the next one begins, in windows. */
+/**
+ * Where each place stands in the scroll, and past where the next one begins, in windows. The object
+ * takes the same time into every place, so each has about the same length (story.test.ts).
+ */
 const SEGMENTS: readonly { place: PlaceId; at: number; until: number }[] = [
   { place: 0, at: 0, until: 0.8 },
   { place: 1, at: 0.98, until: 1.38 },
-  { place: 2, at: 1.78, until: 2.17 },
-  { place: 3, at: 2.56, until: 2.96 },
-  { place: 4, at: 3.35, until: 3.76 },
-  { place: 5, at: 4.17, until: 4.56 },
-  { place: 6, at: 4.95, until: 5.56 },
+  { place: 2, at: 1.68, until: 1.96 },
+  { place: 3, at: 2.26, until: 2.54 },
+  { place: 4, at: 2.85, until: 3.13 },
+  { place: 5, at: 3.45, until: 3.73 },
+  { place: 6, at: 4.05, until: 4.43 },
 ];
 const END_AFTER = 0.44;
 
