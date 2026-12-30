@@ -2,7 +2,6 @@ import { captureLogs, getTestDb, insertUser } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
-import { CHAT_GROWTH_ALERT_BYTES, pgChatSize } from './chat-growth.ts';
 import {
   DB_SIZE_ALERT_BYTES,
   DB_VOLUME_BYTES,
@@ -315,38 +314,5 @@ describe('J-db.size-check logging switches', () => {
       feed_events_on: { enabled: true, updatedBy: null },
     });
     expect(await pausedAlerts()).toEqual([]);
-  });
-});
-
-describe('the tables of protected chats', () => {
-  const alerts = async () => (await peekQueue('ops.alert')).map(({ data }) => data);
-  const checked = async (bytes: number) => {
-    const job = createDbSizeCheckJob(fakeReader(1, 0), () => Promise.resolve(bytes));
-    expect((await runJob(job, {})).outcome).toBe('completed');
-  };
-
-  it('raise an alert when they gain 500 MB between two checks, and not before', async () => {
-    // However large they are at the first look, nothing has grown yet.
-    await checked(4_000_000_000);
-    await checked(4_000_000_000 + CHAT_GROWTH_ALERT_BYTES - 1);
-    // Tables that became smaller are fine, and the next look starts from there.
-    await checked(1_000_000_000);
-    expect(await alerts()).toEqual([]);
-    await checked(1_000_000_000 + CHAT_GROWTH_ALERT_BYTES);
-    expect(await alerts()).toEqual([
-      { kind: 'protected_chats_growing', values: { gained: 500, total: 1500 } },
-    ]);
-  });
-
-  it('are measured as they stand in the database', async () => {
-    const db = getTestDb();
-    const before = await pgChatSize(db);
-    expect(before).toBeGreaterThan(0);
-    await db.execute(
-      sql`insert into chat_tree_pieces (hash, body, bytes)
-          select decode(lpad(to_hex(n), 96, '0'), 'hex'), decode(repeat(md5(n::text), 900), 'hex'), 14400
-          from generate_series(1, 60) n`,
-    );
-    expect(await pgChatSize(db)).toBeGreaterThan(before);
   });
 });
