@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { queryClient } from '@/platform/query-client';
 
 import { CAMPAIGNS_KEY } from './campaigns-key';
+import { joinsOpenNow } from './joins-open';
 import { keepForSignIn } from './pending-action';
 import { refreshChatsNow } from './realtime/refresh';
 import { assertRouterPath } from './router-path';
@@ -125,12 +126,17 @@ export async function openDiscussion(
 ): Promise<DiscussOutcome> {
   const { kind, id, slug } = subject;
   if (getSessionPresence() === 'absent') {
-    keepForSignIn(
-      kind === 'office'
-        ? { kind: 'discuss_office', officeId: id, slug }
-        : { kind: 'discuss_person', personId: id, slug },
-    );
-    return { status: 'signIn' };
+    // Nobody is sent to sign in for a chat that lets nobody in.
+    const areOpen = await joinsOpenNow();
+    if (options.isWanted?.() === false || areOpen === false) return { status: 'unavailable' };
+    if (getSessionPresence() === 'absent') {
+      keepForSignIn(
+        kind === 'office'
+          ? { kind: 'discuss_office', officeId: id, slug }
+          : { kind: 'discuss_person', personId: id, slug },
+      );
+      return { status: 'signIn' };
+    }
   }
   const isSameSession = holdSession();
   const isStillHere = (): boolean => isSameSession() && options.isWanted?.() !== false;

@@ -288,7 +288,7 @@ function scopeLabel(scope: ExploreScope, t: TFunction): string {
 }
 
 /**
- * What the grid shows: offices, candidates and posts, each on or off, one at least on. A filter and
+ * What the grid shows: offices and candidates, each on or off, one at least on. A filter and
  * an order are on offices alone, so while one is set the offices are the only choice.
  */
 function ShowChoices({

@@ -128,7 +128,6 @@ export const explore = {
     show: 'Show',
     showOffices: 'Offices',
     showCandidates: 'Candidates',
-    showPosts: 'Posts',
     dayJobHelp: 'Part-time, with evening or weekend meetings',
     days_one: '{{count}} day',
     days_other: '{{count}} days',
@@ -137,7 +136,7 @@ export const explore = {
     applyCount_other: 'Show {{count}} offices',
     apply: 'Show offices',
     clear: 'Clear',
-    showNote: 'Filters and sort are for offices. Clear them to see candidates and posts.',
+    showNote: 'Filters and sort are for offices. Clear them to see candidates.',
   },
   filterOption: {
     whereMine: 'My districts',
