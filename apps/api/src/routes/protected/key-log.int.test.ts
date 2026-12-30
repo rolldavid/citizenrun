@@ -14,7 +14,7 @@ import {
   runLog,
   StateSigner,
 } from '@citizenrun/key-log';
-import type { LogName, LogValue, LogWriter } from '@citizenrun/key-log';
+import type { LogName, LogState, LogValue, LogWriter } from '@citizenrun/key-log';
 import { ERROR_CODES } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -42,6 +42,7 @@ async function world(): Promise<World> {
   const testApp = await createTestApp({ keyLog: new KeyLog({ pool, names }) });
   const pages = new Map<string, Uint8Array>();
   let waiting: LogName[] = [];
+  let shown: LogState | null = null;
   const writer: LogWriter = {
     ...{ pool, names, signer: new StateSigner(secrets.signer) },
     now: () => Math.floor(testApp.deps.clock.now().getTime() / 1000),
@@ -57,6 +58,8 @@ async function world(): Promise<World> {
           waiting.map(async (name, at) => ({ mark: String(at), name, value: await truth(name) })),
         ),
       done: () => Promise.resolve(void (waiting = [])),
+      seen: () => Promise.resolve(shown),
+      saw: (state) => Promise.resolve(void (shown = state)),
     },
   };
   await migrateLog(pool);

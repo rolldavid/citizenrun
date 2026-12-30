@@ -11,6 +11,7 @@ import {
   integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -562,5 +563,23 @@ export const chatLogNames = pgTable(
     index('chat_log_names_refused')
       .on(table.refusedAt)
       .where(sql`${table.refused} is not null`),
+  ],
+);
+
+/**
+ * The newest state of the key log that anybody may have been shown (T-chat_log_seen), one row or none. It
+ * stands here and not in the log's own database, so that a log which went back, or was lost, is noticed.
+ */
+export const chatLogSeen = pgTable(
+  'chat_log_seen',
+  {
+    id: smallint('id').primaryKey().default(1),
+    epoch: bigint('epoch', { mode: 'number' }).notNull(),
+    root: bytea('root').notNull(),
+    seenAt: timestamp('seen_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('chat_log_seen_id_check', sql`${table.id} = 1`),
+    check('chat_log_seen_root_check', sql`octet_length(${table.root}) = 32`),
   ],
 );

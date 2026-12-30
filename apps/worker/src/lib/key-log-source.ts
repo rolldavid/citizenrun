@@ -1,6 +1,7 @@
+import { chatLogSeen } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import type { LogName, LogSource, LogValue, Pending } from '@citizenrun/key-log';
-import { sql } from 'drizzle-orm';
+import { lt, sql } from 'drizzle-orm';
 
 // What the key log is told of (T-chat_log_names). The triggers note that a name changed; what is true of it
 // is read here, when it is logged.
@@ -97,6 +98,29 @@ export function createLogSource(db: Db): LogSource {
           );
         }
       }),
+
+    seen: async () => {
+      // index: chat_log_seen_pkey
+      const [row] = await db
+        .select({ epoch: chatLogSeen.epoch, root: chatLogSeen.root })
+        .from(chatLogSeen);
+      return row === undefined
+        ? null
+        : { epoch: row.epoch, root: Buffer.from(row.root).toString('hex') };
+    },
+
+    saw: async ({ epoch, root }) => {
+      const state = { epoch, root: Buffer.from(root, 'hex'), seenAt: sql`now()` };
+      // index: chat_log_seen_pkey
+      await db
+        .insert(chatLogSeen)
+        .values(state)
+        .onConflictDoUpdate({
+          target: chatLogSeen.id,
+          set: state,
+          setWhere: lt(chatLogSeen.epoch, epoch),
+        });
+    },
   };
 }
 

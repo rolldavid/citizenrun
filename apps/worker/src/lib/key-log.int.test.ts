@@ -108,6 +108,36 @@ function gate(): { opened: Promise<void>; open: () => void } {
   return { opened, open };
 }
 
+describe('the newest state that was shown', () => {
+  it('is kept beside the lists, and never goes back', async () => {
+    const { source } = writer;
+    const state = (epoch: number, byte: string) => ({ epoch, root: byte.repeat(32) });
+    expect(await source.seen()).toBeNull();
+    await source.saw(state(3, 'ab'));
+    await source.saw(state(2, 'cd'));
+    await source.saw(state(3, 'ef'));
+    expect(await source.seen()).toEqual(state(3, 'ab'));
+    await source.saw(state(4, 'cd'));
+    expect(await source.seen()).toEqual(state(4, 'cd'));
+  });
+
+  it('is that of each run', async () => {
+    await person('ann');
+    await run();
+    expect(await writer.source.seen()).toEqual((await new KeyLog(writer).state())?.state);
+  });
+
+  it('keeps a lost log from being begun again under its old secrets', async () => {
+    await person('ann');
+    await run();
+    await resetStorage();
+    const { pool } = await databases.make();
+    await migrateLog(pool);
+    const store = createLogStore(await getTestBucket('backups'));
+    await expect(beginLog({ ...writer, pool, store })).rejects.toMatchObject({ code: 'no_log' });
+  });
+});
+
 describe('names go to the key log', () => {
   it('of whoever has a list, and of nobody else', async () => {
     await insertUser(db(), { handle: 'no_chats' });
