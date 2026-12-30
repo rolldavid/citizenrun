@@ -44,6 +44,8 @@ const OTHER_WORKSPACE = '^@citizenrun/(?!shared(?:/|$))';
  * package's name, so the entry's conditions choose the file (D-270). No other entry passes.
  */
 const OTHER_WORKSPACE_FROM_CARDS = '^@citizenrun/(?!shared(?:/|$)|cards/primitives$)';
+// `@citizenrun/messaging` is no workspace: it comes packed, from `vendor/`.
+const OTHER_WORKSPACE_FROM_DB = '^@citizenrun/(?!shared(?:/|$)|messaging(?:/|$))';
 const PLATFORM_BOUND = [
   'expo-secure-store',
   'expo-notifications',
@@ -185,7 +187,10 @@ export const ROWS: readonly RestrictedRow[] = [
     id: 'shared',
     files: ['packages/shared/**'],
     patterns: [
-      { regex: '^@citizenrun/', message: '@citizenrun/shared imports no other workspace package.' },
+      {
+        regex: '^@citizenrun/(?!messaging(?:/|$))',
+        message: '@citizenrun/shared imports no other workspace package.',
+      },
       {
         regex: mod('react-native', 'hono', 'drizzle-orm', 'pg', 'pg-boss'),
         message: '@citizenrun/shared runs everywhere: no React Native, Hono or database client.',
@@ -347,8 +352,9 @@ export const ROWS: readonly RestrictedRow[] = [
     files: ['packages/db/**'],
     patterns: [
       {
-        regex: OTHER_WORKSPACE,
-        message: '@citizenrun/db imports only @citizenrun/shared from the workspace.',
+        regex: OTHER_WORKSPACE_FROM_DB,
+        message:
+          '@citizenrun/db imports only @citizenrun/shared from the workspace, and the messaging package.',
       },
     ],
   },

@@ -10,4 +10,5 @@ export interface KillSwitches {
   webVideoOpen: FlagState;
   dmsOpen: FlagState;
   sharesOpen: FlagState;
+  protectedChats: FlagState;
 }

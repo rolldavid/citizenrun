@@ -45,7 +45,8 @@ export const startConversationRoute = defineRoute({
     },
     404: { description: 'No user the viewer may message has that id.', content: ERROR_RESPONSE },
     409: {
-      description: 'The id belongs to another message, or the request must be accepted first.',
+      description:
+        'The id belongs to another message, the request must be accepted first, or private messages are taken encrypted only.',
       content: ERROR_RESPONSE,
     },
     422: {
@@ -68,6 +69,7 @@ export const startConversationRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'dms_paused',
+    'chat_protected',
     'messages_not_allowed',
     'not_found',
     'id_conflict',

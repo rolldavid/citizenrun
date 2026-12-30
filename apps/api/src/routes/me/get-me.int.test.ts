@@ -553,7 +553,7 @@ describe('GET /v1/me notifications', () => {
   itWithFeedOpen('a flag turned off shows enabled false with its message', async () => {
     const { auth } = await newUser();
     const on = { enabled: true, message: null };
-    // Sharing starts switched off.
+    // Sharing and protected chats start switched off.
     const sharesOpen = { enabled: false, message: null };
     expect((await readMe(auth)).flags).toEqual({
       signupsOpen: on,
@@ -562,6 +562,7 @@ describe('GET /v1/me notifications', () => {
       webVideoOpen: on,
       dmsOpen: on,
       sharesOpen,
+      protectedChats: sharesOpen,
     });
     await testApp.deps.db.execute(
       sql`update app_flags set enabled = false, message = 'Fixture pause message.'
@@ -576,10 +577,11 @@ describe('GET /v1/me notifications', () => {
       webVideoOpen: off,
       dmsOpen: on,
       sharesOpen,
+      protectedChats: sharesOpen,
     });
   });
 
-  it('the six user-facing flags are present and ai_screening_on is not', async () => {
+  it('the seven user-facing flags are present and ai_screening_on is not', async () => {
     const { auth } = await newUser();
     const hidden = 'Fixture message of a switch never sent';
     await testApp.deps.db.execute(
@@ -600,6 +602,7 @@ describe('GET /v1/me notifications', () => {
       'webVideoOpen',
       'dmsOpen',
       'sharesOpen',
+      'protectedChats',
     ]);
     expect(text).not.toContain(hidden);
     expect(text).not.toMatch(/ai_?screening/i);

@@ -37,6 +37,7 @@ const BACKUP_WATCH = [
   '/package.json',
   '/pnpm-lock.yaml',
   '/pnpm-workspace.yaml',
+  '/vendor/**',
 ]; // PC9-07
 // D-574: true for an environment only once D-100 spike 13 has passed there.
 const APPLE_WEB_SIGN_IN: Readonly<Record<EnvName, boolean>> = { staging: false, production: false };

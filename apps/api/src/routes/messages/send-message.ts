@@ -49,7 +49,8 @@ export const sendMessageRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     409: {
-      description: 'The id belongs to another message, or the request must be accepted first.',
+      description:
+        'The id belongs to another message, the request must be accepted first, or private messages are taken encrypted only.',
       content: ERROR_RESPONSE,
     },
     422: {
@@ -69,6 +70,7 @@ export const sendMessageRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'dms_paused',
+    'chat_protected',
     'messages_not_allowed',
     'not_found',
     'id_conflict',

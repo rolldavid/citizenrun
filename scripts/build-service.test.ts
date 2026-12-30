@@ -86,6 +86,7 @@ describe('checkExternals', () => {
     );
     expect(problems).toHaveLength(2);
     expect(NATIVE_EXTERNALS).toContain('onnxruntime-node');
+    expect(NATIVE_EXTERNALS).toContain('@citizenrun/messaging-checks');
   });
 });
 

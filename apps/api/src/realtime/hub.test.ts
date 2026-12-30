@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import type { Db } from '@citizenrun/db';
-import { createLogger } from '@citizenrun/shared';
+import { WsAnyServerFrameSchema, createLogger } from '@citizenrun/shared';
 import type { OsEvent } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { countUnreadMessages } from '../services/messages/unread.ts';
@@ -605,6 +605,26 @@ describe('createHub', () => {
       socket.frame(watch(31));
       expect(socket.closedWith).toBe(4429);
     });
+  });
+
+  it('says of protected chats which one and where, to the people named alone', () => {
+    const hub = makeHub();
+    const [one, other] = [open(hub, USER_A), open(hub, USER_B)];
+    const chat = CONVERSATION;
+    hub.handle({ u: [USER_A], t: 'chat_queue', q: chat, h: 7 });
+    hub.handle({ u: USER_A, t: 'chat_devices' });
+    hub.handle({ u: USER_A, t: 'chat_out', q: chat });
+    hub.handle({ u: USER_A, t: 'chat_read', q: chat, m: MESSAGE, o: true });
+    hub.handle({ u: USER_A, t: 'chat_cleared', q: chat, h: 7 });
+    const frames = one.sent.map((frame) => WsAnyServerFrameSchema.parse(JSON.parse(frame)));
+    expect(frames).toEqual([
+      { type: 'chat_queue', chat, head: 7 },
+      { type: 'chat_devices' },
+      { type: 'chat_out', chat },
+      { type: 'chat_read', chat, message: MESSAGE, isOwn: true },
+      { type: 'chat_cleared', chat, place: 7 },
+    ]);
+    expect(other.sent).toEqual([]);
   });
 
   describe('listener state', () => {

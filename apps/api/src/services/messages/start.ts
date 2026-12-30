@@ -8,7 +8,11 @@ import {
   isNewAccount,
   newId,
 } from '@citizenrun/shared';
-import type { StartConversationBody, StartConversationResponse } from '@citizenrun/shared';
+import type {
+  DmPolicy,
+  StartConversationBody,
+  StartConversationResponse,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -18,6 +22,7 @@ import { canStartConversation } from './lookup.ts';
 import { requestCounts, startCounts } from './queries.ts';
 import type { StartCounts } from './queries.ts';
 import { buildConversationViews, loadConversationForViewer } from './read.ts';
+import { refuseReadable } from './readable.ts';
 import {
   ConcurrentRepeatError,
   assertNotWrittenMeanwhile,
@@ -153,6 +158,43 @@ async function requireFirstContact(
   }
 }
 
+/**
+ * L-01 to L-06, when the two have no conversation yet: whether the viewer may start one, and whether it
+ * begins as a request. Everybody's starts go one after another (`countInTurn`) before this.
+ */
+export async function decideNewPair(
+  tx: Tx,
+  input: {
+    viewer: Viewer;
+    facts: { policy: DmPolicy; recipientFollowsSender: boolean };
+    now: Date;
+  },
+): Promise<'active' | 'request'> {
+  const { viewer, facts, now } = input;
+  const viewerId = viewer.userId;
+  const senderIsNew = isNewAccount(viewer.createdAt, now);
+  const counts = await startCounts(tx, { viewerId, now });
+  const decided = decideStart({
+    dmsOpen: true,
+    recipient: 'visible',
+    policy: facts.policy,
+    recipientFollowsSender: facts.recipientFollowsSender,
+    senderIsNew,
+    conversationsStartedLast24h: counts.conversationsStartedLast24h,
+    hiddenOrBlockedLast24h: counts.hiddenOrBlockedLast24h,
+  });
+  if (!decided.ok) {
+    if (decided.code === 'daily_limit_reached') {
+      throw new ApiError('daily_limit_reached', {
+        retryAfterSeconds: startLimitRetryAfter(counts, senderIsNew, now),
+      });
+    }
+    throw new ApiError(decided.code);
+  }
+  await requireFirstContact(tx, { viewerId, senderIsNew, counts, now });
+  return decided.status;
+}
+
 /** E-MSG-02: 201 when a pair row was created, 200 for a send into the pair's conversation or a repeat. */
 export async function startConversation(
   deps: Deps,
@@ -174,6 +216,7 @@ export async function startConversation(
         response: await responseFor(deps, viewerId, repeat.id, message.id),
       };
     }
+    await refuseReadable(deps);
     // S-14, S-01.
     await requireDmsOpen(deps);
     if (recipientId === viewerId) {
@@ -186,7 +229,8 @@ export async function startConversation(
       outcome = await deps.db.transaction(async (tx) => {
         // S-02 to S-07.
         const facts = await canStartConversation(tx, { viewerId, recipientId });
-        if (facts.recipient !== 'visible' || facts.policy === null || facts.mode === null) {
+        const { policy } = facts;
+        if (facts.recipient !== 'visible' || policy === null || facts.mode === null) {
           throw new ApiError('not_found');
         }
         let pair = await lockPair(tx, viewerId, recipientId);
@@ -198,37 +242,17 @@ export async function startConversation(
         let created = false;
         let plan: SendPlan;
         if (pair === null) {
-          // L-01 to L-06 apply only when a pair row is created.
-          const senderIsNew = isNewAccount(viewer.createdAt, now);
-          const counts = await startCounts(tx, { viewerId, now });
-          const decided = decideStart({
-            dmsOpen: true,
-            recipient: 'visible',
-            policy: facts.policy,
-            recipientFollowsSender: facts.recipientFollowsSender,
-            senderIsNew,
-            conversationsStartedLast24h: counts.conversationsStartedLast24h,
-            hiddenOrBlockedLast24h: counts.hiddenOrBlockedLast24h,
-          });
-          if (!decided.ok) {
-            if (decided.code === 'daily_limit_reached') {
-              throw new ApiError('daily_limit_reached', {
-                retryAfterSeconds: startLimitRetryAfter(counts, senderIsNew, now),
-              });
-            }
-            throw new ApiError(decided.code);
-          }
-          await requireFirstContact(tx, { viewerId, senderIsNew, counts, now });
+          const status = await decideNewPair(tx, { viewer, facts: { ...facts, policy }, now });
           const insertedId = await insertPair(tx, {
             viewerId,
             userId: recipientId,
-            status: decided.status,
+            status,
           });
           if (insertedId !== null) {
             created = true;
             pair = {
               id: insertedId,
-              status: decided.status,
+              status,
               requestedBy: viewerId,
               declinedAt: null,
             };

@@ -75,6 +75,20 @@ export function roomReplyText(rows: readonly RoomReplyRow[], t: NotificationsT):
   };
 }
 
+/** That something waits in a protected chat: neither where, nor from whom, nor what. */
+export function renderWaitingPush(t: NotificationsT): Omit<PushMessage, 'to'> {
+  return {
+    title: null,
+    body: t('notifications:waiting'),
+    data: { url: '/messages', nid: null, t: 'message' },
+    ttl: 3_600,
+    priority: 'high',
+    collapseId: 'waiting',
+    channelId: 'messages',
+    sound: 'default',
+  };
+}
+
 /** That something is new in a group: neither what nor by whom. */
 export function renderGroupActivePush(
   group: { roomId: string; name: string | null },

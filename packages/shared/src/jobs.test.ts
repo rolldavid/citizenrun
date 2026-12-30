@@ -1380,6 +1380,12 @@ describe('the notification vocabularies', () => {
     expect(NotifyPushSchema.safeParse({ ...active, sessionIds: [SAMPLE_ID] }).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...active, roomId: undefined }).success).toBe(false);
     expect(NotifyPushSchema.safeParse({ ...active, body: 'hello' }).success).toBe(false);
+    const waiting = { kind: 'waiting', userId: SAMPLE_ID, sessionIds: null };
+    expect(NotifyPushSchema.parse(waiting)).toEqual(waiting);
+    // It says neither in which chat nor from whom.
+    for (const extra of [{ chat: SAMPLE_ID }, { from: SAMPLE_ID }, { body: 'hello' }]) {
+      expect(NotifyPushSchema.safeParse({ ...waiting, ...extra }).success).toBe(false);
+    }
   });
 
   it('the notification queues are job names', () => {

@@ -115,7 +115,8 @@ export async function openHelpThread(
 ): Promise<{ conversationId: string | null }> {
   const { offererId, candidateId, now } = input;
   // 1. The kill switch.
-  if (!(await ctx.flags.isOn('dms_open'))) {
+  // An offer writes a readable message, and there is none once private messages are encrypted ones.
+  if (!(await ctx.flags.isOn('dms_open')) || (await ctx.flags.isOn('protected_chats'))) {
     return { conversationId: null };
   }
   // 2. The pair row, locked, and the offer's last notice, read before the caller changes it.
