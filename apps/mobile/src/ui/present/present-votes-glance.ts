@@ -10,7 +10,9 @@ import type { RecordSectionT, RecordTopicBind } from './present-record';
 // A person's votes in rows to scan: a topic is one row and a vote is one row. Each says only what the
 // record itself says; every sentence, count and rule stands on the sheet behind its row.
 
-export type GlanceRow = Pick<BarRowProps, 'title' | 'figure' | 'lines' | 'share'>;
+export type GlanceRow = Pick<BarRowProps, 'title' | 'figure' | 'share'> & {
+  lines: NonNullable<BarRowProps['lines']>;
+};
 
 const SUMMARY_LEAD = 'record.summary_lead';
 
@@ -99,7 +101,7 @@ export function presentVoteGlance(
   const title = row.measure.title.trim();
   return {
     title: title === '' ? row.measure.identifier : title,
-    figure: t(`record:ui.glance.option.${option}`),
+    figure: t(`record:ui.glanceOption.${option}`),
     lines: [
       { text: formatDate(row.date, locale, 'medium'), quiet: true },
       // A vote the record does not name never reads as one it names (D-1138).

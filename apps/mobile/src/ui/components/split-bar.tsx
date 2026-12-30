@@ -2,9 +2,9 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import type { ColorToken } from '@/ui/theme';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
+import type { ColorToken } from '@/ui/tokens';
 
 import { Text } from './text';
 import { WordSpace } from './word-space';

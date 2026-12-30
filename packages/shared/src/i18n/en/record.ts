@@ -349,7 +349,7 @@ export const record = {
       service: 'Committees and attendance',
       mostlyFor: 'Mostly for {{outcome}}',
       mostlyAgainst: 'Mostly against {{outcome}}',
-      votes_one: '{{count, number}} vote',
+      votes_one: '1 vote',
       votes_other: '{{count, number}} votes',
       statement: 'A statement',
       sorted:
@@ -358,15 +358,16 @@ export const record = {
         '{{body}}: {{count, number}} of {{recorded, number}} votes since {{sinceYear}} are sorted by topic',
       workedOut: 'Worked out from the result',
       fromAttendance: 'Taken from the attendance',
-      option: {
-        yes: 'Yes',
-        no: 'No',
-        present: 'Present',
-        abstain: 'Abstained',
-        absent: 'Absent',
-        excused: 'Excused',
-        not_voting: 'Did not vote',
-      },
+    },
+    // A vote in one word, at the end of its row.
+    glanceOption: {
+      yes: 'Yes',
+      no: 'No',
+      present: 'Present',
+      abstain: 'Abstained',
+      absent: 'Absent',
+      excused: 'Excused',
+      not_voting: 'Did not vote',
     },
   },
 } as const;

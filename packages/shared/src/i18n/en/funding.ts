@@ -470,7 +470,6 @@ export const funding = {
     level: { federal: 'Federal', state: 'State', local: 'Local' },
     // The money on a person's page: each amount once, and every sentence behind its row.
     calm: {
-      through: 'Reports through {{date}}',
       small: 'Small donors, {{limit}} or less',
       larger: 'Larger gifts from people',
       named: 'Gifts given with a name',

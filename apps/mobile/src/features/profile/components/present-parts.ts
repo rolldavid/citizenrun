@@ -1,6 +1,5 @@
 import { candidacyTimeline, formatCompact, formatDate, sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cycleLabel } from '@citizenrun/shared/funding';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { joinDots } from '@/ui/present/present-over-time';
@@ -39,7 +38,7 @@ export function moneyLine(
   const amount = formatCompact(Math.round(period.raisedCents / 100), locale, t);
   // Two-year periods are the federal ones; a state's or a place's is named by its election year.
   return period.level === 'federal'
-    ? t('profile:person.raised', { amount, period: cycleLabel(period.cycle) })
+    ? t('profile:person.raised', { amount, period: period.cycle })
     : t('profile:person.contributions', { amount, year: period.cycle });
 }
 

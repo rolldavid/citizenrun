@@ -15,9 +15,9 @@ import {
   WORKED_OUT_VOTES,
 } from '@/features/record/view-models/__fixtures__/vote-rows';
 
-import { recordBodyNames } from './present-record';
-import type { RecordSectionT } from './present-record';
-import { presentTopicRow, presentVoteGlance, sortedLines } from './present-votes-glance';
+import { recordBodyNames } from '@/ui/present/present-record';
+import type { RecordSectionT } from '@/ui/present/present-record';
+import { presentTopicRow, presentVoteGlance, sortedLines } from '@/ui/present/present-votes-glance';
 
 const t = createI18n().getFixedT(null, ['record', 'common']) as unknown as RecordSectionT;
 const ONE_BODY = recordBodyNames([{ bodyKey: SENATE.key, name: SENATE.name }]);
