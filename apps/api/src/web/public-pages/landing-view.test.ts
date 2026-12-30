@@ -1,5 +1,5 @@
 import { MARK_BESIDE_NAME } from '@citizenrun/cards';
-import { LANDING_CONTROLS, LANDING_HERO_CSS, tokensCss } from '@citizenrun/shared';
+import { BRAND, LANDING_CONTROLS, LANDING_HERO_CSS, tokensCss } from '@citizenrun/shared';
 import { landingWide } from '@citizenrun/shared/landing';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
@@ -40,7 +40,7 @@ describe('the landing the server writes', () => {
       '2 Find your offices.',
     ]);
     expect(html).toContain(
-      'Fixture &amp; App is the most comprehensive source for public offices.',
+      `${BRAND.displayName} is the most comprehensive source for public offices.`,
     );
   });
 
