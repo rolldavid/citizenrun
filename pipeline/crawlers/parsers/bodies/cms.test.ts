@@ -88,6 +88,22 @@ describe('CMS family detection and root-cause failure counters', () => {
       'Finalsite',
     ],
     [
+      'ParentSquare SmartSites card',
+      {
+        url: 'https://www.fixtureschools.example.org/board',
+        html: '<div class="ps-staff-card" data-ps-staff-id="1"></div>',
+      },
+      'ParentSquare',
+    ],
+    [
+      'RuralWaterImpact footer credit',
+      {
+        url: 'https://www.fixturewater.example.org/board-of-directors',
+        html: '<footer>Powered by Rural Water Impact</footer>',
+      },
+      'RuralWaterImpact',
+    ],
+    [
       'Explicit platform override',
       { url: 'https://www.fixturetown.example.gov/board', platform: 'legistar' },
       'Granicus',
