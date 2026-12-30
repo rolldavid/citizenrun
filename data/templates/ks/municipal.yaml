@@ -920,10 +920,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+  # Civil townships (K.S.A. 25-1601): includes both Census of Governments townships and active
+  # voting townships supplemented from TIGER COUSUB (`tiger:cousub:20*`) when omitted from Census.
   - key: township
     kind: township
-    unit_type_codes:
-      - 3
+    unit_type_codes: null
     school_levels: null
     elected:
       value: true

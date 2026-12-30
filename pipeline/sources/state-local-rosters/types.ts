@@ -521,6 +521,44 @@ export function isIsoDate(value: string): boolean {
   return validCalendarDate(Number(m[1]), Number(m[2]) - 1, Number(m[3])) === value;
 }
 
+/**
+ * Computes the 1-year reader term-end floor (`readOn` minus one calendar year, clamping leap day
+ * to Feb 28). Returns `true` ONLY when `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended
+ * strictly more than one year before `readOn` — readers must use this floor instead of comparing
+ * `termEnd` directly against `readOn` so downstream turnover/hold logic handles recent term ends.
+ */
+export function isTermEndBeyondReaderFloor(
+  termEnd: string | null | undefined,
+  readOn: string,
+): boolean {
+  if (termEnd === null || termEnd === undefined || !isIsoDate(readOn)) return false;
+  const trimmed = termEnd.trim();
+  if (trimmed === '') return false;
+
+  const readYear = Number(readOn.slice(0, 4));
+  const readMonth = Number(readOn.slice(5, 7));
+  const readDay = Number(readOn.slice(8, 10));
+  const floorYear = readYear - 1;
+  const maxFloorDay = new Date(Date.UTC(floorYear, readMonth, 0)).getUTCDate();
+  const floorIso = `${String(floorYear).padStart(4, '0')}-${String(readMonth).padStart(2, '0')}-${String(Math.min(readDay, maxFloorDay)).padStart(2, '0')}`;
+
+  if (isIsoDate(trimmed)) {
+    return trimmed < floorIso;
+  }
+  const ym = /^(\d{4})-(0[1-9]|1[0-2])$/u.exec(trimmed);
+  if (ym?.[1] !== undefined && ym[2] !== undefined) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const endIso = `${ym[1]}-${ym[2]}-${String(lastDay).padStart(2, '0')}`;
+    return endIso < floorIso;
+  }
+  if (/^\d{4}$/u.test(trimmed)) {
+    return `${trimmed}-12-31` < floorIso;
+  }
+  return false;
+}
+
 /** Parses `Month D, YYYY` (e.g. `June 12, 2026`) into ISO `YYYY-MM-DD`. */
 export function parseMonthDayYear(raw: string): string | null {
   const m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(20\d{2})$/u.exec(words(raw));
