@@ -1,4 +1,9 @@
-import { EXPLORE_CONTROLS, EXPLORE_HERO_CSS, ISSUE_IDS } from '@citizenrun/shared';
+import {
+  CandidacyStatusSchema,
+  EXPLORE_CONTROLS,
+  EXPLORE_HERO_CSS,
+  ISSUE_IDS,
+} from '@citizenrun/shared';
 import type { CandidacyView, Issue, OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
@@ -71,6 +76,15 @@ describe('exploreCells', () => {
     const person = { ...personSummaryFixture, slug: 'fixture-person' };
     const html = exploreCells([candidate(candidateFixture(person, 'filed'))], CTX, NOW);
     expect(linksOf(html)).toEqual(['/c/fixture-person']);
+  });
+
+  it('names a candidate by a filing only where there is one, over every status', () => {
+    const person = { ...personSummaryFixture, slug: 'fixture-person' };
+    for (const status of CandidacyStatusSchema.options) {
+      const html = exploreCells([candidate(candidateFixture(person, status))], CTX, NOW);
+      const noFiling = ['committee_registered', 'withdrawn', 'disqualified'].includes(status);
+      expect(/\bfiled\b/iu.test(html), status).toBe(!noFiling);
+    }
   });
 
   it('draws no more than one window shows, and blank cells for a list that is not there', () => {

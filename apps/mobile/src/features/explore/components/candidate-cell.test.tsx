@@ -1,7 +1,7 @@
 import { CandidateThumbnailCanvas, canvasColorsFrom } from '@citizenrun/cards';
 import type { CandidateThumbnailCanvasProps } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { CandidacyStatus, TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -97,6 +97,42 @@ describe('candidateCellParts', () => {
     expect(unknown.startsWith(`Fixture Candidate Lee filed for ${cell.office.title}`)).toBe(true);
     expect(unknown).not.toContain('March 2');
     expect(unknown).not.toContain('{{');
+  });
+
+  it('says a filing of a filing alone, in the spoken label and on the row', () => {
+    const cell = first(exploreGrid);
+    const wordsOf = (status: CandidacyStatus): string => {
+      const { altText, row } = candidateCellParts(
+        {
+          ...cell,
+          candidacy: {
+            ...cell.candidacy,
+            status,
+            statusHistory: [{ status, on: '2027-03-02', dayKnown: true, sourceUrl: null }],
+            filedOn: '2027-03-02',
+          },
+        },
+        t,
+        ctx,
+      );
+      // The sentence of the person ends where the one of the office's own closing day begins.
+      return [altText.slice(0, altText.indexOf('. ')), row.lines[1] ?? ''].join(' | ');
+    };
+    const isFiling: Record<CandidacyStatus, boolean> = {
+      committee_registered: false,
+      filed: true,
+      qualified: true,
+      on_ballot: true,
+      advanced: true,
+      withdrawn: false,
+      disqualified: false,
+      won: true,
+      lost: true,
+    };
+    for (const [status, filing] of Object.entries(isFiling) as [CandidacyStatus, boolean][]) {
+      expect(/\bfiled\b/iu.test(wordsOf(status)), `${status}: ${wordsOf(status)}`).toBe(filing);
+    }
+    expect(wordsOf('committee_registered')).toContain('registered a campaign committee for');
   });
 
   it('carries the row card', () => {
