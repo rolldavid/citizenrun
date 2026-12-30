@@ -15,15 +15,41 @@
 //   (e.g. two 2030 terms + one 2028 term sharing Ward 3) so deduplication never drops or
 //   collapses distinct directors in the same ward.
 import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
+  fetchBody,
   holderName,
+  readFailure,
   rowCarriesContact,
   words,
+  type DirectoryRead,
   type DirectoryRow,
+  type DirectorySource,
   type DirectoryUnitKind,
 } from './types.ts';
+
+export const CA_ALAMEDA_YOLO_ROSTERS: DirectorySource = {
+  key: 'ca-alameda-yolo-rosters',
+  state: 'CA',
+  name: 'California Alameda & Yolo County Registrar Elected Officials Rosters',
+  publisher: 'Alameda County Registrar of Voters & Yolo County Elections',
+  url: 'https://alamedacountyca.gov/rov_app/electedofficials?formLanguage=ENG',
+  hosts: ['alamedacountyca.gov', 'www.yoloelections.org'],
+  form: 'html',
+  cadence: 'monthly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-26',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termStart', 'termEnd', 'selection'],
+  notes:
+    'Reads Alameda County and Yolo County Registrar of Voters HTML elected-officials tables with zero-width cleanup, non-Tuesday date holds, and pooled ward preservation.',
+};
 
 export const CA_ALAMEDA_REGISTRAR_URL =
   'https://alamedacountyca.gov/rov_app/electedofficials?formLanguage=ENG';
@@ -422,4 +448,60 @@ export function resolveCaSplitCanvassReturn(input: {
     return { resolvedWinner: top.name, status: 'confirmed_paired_total' };
   }
   return { resolvedWinner: null, status: 'held_partial_county_only' };
+}
+
+/** Fetches and parses both Alameda and Yolo County Registrar of Voters HTML directories. */
+export async function readCaAlamedaYoloRosters(ctx: RunContext): Promise<DirectoryRead> {
+  const rows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+
+  const targets: readonly {
+    readonly url: string;
+    readonly parse: (html: string, finalUrl: string) => readonly DirectoryRow[];
+  }[] = [
+    {
+      url: CA_ALAMEDA_REGISTRAR_URL,
+      parse: (html, finalUrl) =>
+        parseCaAlamedaRegistrarHtml(html, { sourceUrl: finalUrl, readOn: ctx.today }).rows,
+    },
+    {
+      url: CA_YOLO_REGISTRAR_URL,
+      parse: (html, finalUrl) =>
+        parseCaYoloRegistrarHtml(html, { sourceUrl: finalUrl, readOn: ctx.today }).rows,
+    },
+  ];
+
+  let lastFailure: Exclude<Awaited<ReturnType<typeof fetchBody>>, { kind: 'ok' }> | null = null;
+  for (const target of targets) {
+    const fetched = await fetchBody(ctx, target.url, {
+      class: 'adapter',
+      maxBytes: 8_000_000,
+      state: 'CA',
+    });
+    if (fetched.kind !== 'ok') {
+      lastFailure = fetched;
+      if (fetched.kind === 'refused') refused.push(target.url);
+      else failed.push(target.url);
+      continue;
+    }
+    documents += 1;
+    const html = new TextDecoder('utf-8').decode(fetched.bytes);
+    rows.push(...target.parse(html, fetched.finalUrl));
+  }
+
+  if (documents === 0 && lastFailure !== null) {
+    return readFailure(CA_ALAMEDA_YOLO_ROSTERS.key, lastFailure);
+  }
+  const cleaned = cleanRows(rows);
+  return {
+    kind: 'ok',
+    directory: CA_ALAMEDA_YOLO_ROSTERS.key,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused,
+    failed,
+    unreadLines: [],
+  };
 }

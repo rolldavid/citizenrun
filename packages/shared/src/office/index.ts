@@ -9,3 +9,4 @@ export * from './result-people.ts';
 export * from './result-seat.ts';
 export * from './section-address.ts';
 export * from './term-count.ts';
+export * from './what-comes-next.ts';

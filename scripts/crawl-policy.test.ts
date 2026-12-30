@@ -6,6 +6,7 @@ import { repoRoot } from './lib/repo-root.ts';
 
 // The crawler's public policy (D-331, D-799): the page its user agent links to.
 const POLICY = readFileSync(join(repoRoot(), 'docs/crawl-policy.md'), 'utf8');
+const PUBLIC_POLICY = readFileSync(join(repoRoot(), 'apps/mobile/public/crawl-policy.txt'), 'utf8');
 
 // The forms of the name D-016 forbids, built from the brand: the first letter alone in capitals,
 // every letter in capitals, and two words.
@@ -61,11 +62,15 @@ describe('docs/crawl-policy.md', () => {
       'Retry-After',
       '429',
       '503',
-      'No requests to election results servers on election nights.',
       '400 days',
+      'On election nights we read results servers only where their terms allow it, and only after polls close.',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }
+    expect(PUBLIC_POLICY).toContain(
+      'On election nights we read results servers only where their terms allow it, and only after polls close.',
+    );
+    expect(POLICY).not.toContain('No requests to election results servers on election nights.');
   });
 
   it('the crawl policy says robots.txt is read and recorded but does not limit requests', () => {
@@ -85,15 +90,18 @@ describe('docs/crawl-policy.md', () => {
       'back off and retry less often when a host answers 429 or 503',
       'we stop',
       'never sign in',
+      'solve or get around a CAPTCHA',
       'get past a paywall',
+      'We do not copy the databases of private election-data companies.',
       'never follow links to sign-in, account or password pages',
-      'official government websites and through the hosting vendors that serve those official sites',
-      'Compiled databases published by private organisations whose terms forbid automated collection or reuse of their data.',
-      'Any source gated behind a CAPTCHA, bot-detection challenge, sign-in wall, paywall or access block.',
-      'home addresses, personal phone numbers and private email addresses are stripped',
+      'home addresses, personal phone numbers and private email addresses',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }
+    expect(PUBLIC_POLICY).toContain(
+      'We do not copy the databases of private election-data companies.',
+    );
+    expect(POLICY).not.toContain('## Sources we do not use');
   });
 
   it('the crawl policy sets no business-hours limit', () => {

@@ -1,0 +1,85 @@
+# Verified statutory local election cycles for NH (RSA 669:1, I; RSA 40:13, VII; RSA 653:7; Concord City Charter § 3).
+- state: NH
+  unit_key: census:108959
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: RSA 669:1, I
+  source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-1.htm
+  quote: All towns shall hold an election annually for the election of town officers on the second Tuesday in March, except those towns which have adopted an alternative date under RSA 40:14 or those towns which have adopted the provisions of RSA 31:94-a and have, by majority vote at a previous town meeting, decided to elect officers on the second Tuesday in May.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:208736
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: RSA 669:1, I
+  source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-1.htm
+  quote: All towns shall hold an election annually for the election of town officers on the second Tuesday in March, except those towns which have adopted an alternative date under RSA 40:14 or those towns which have adopted the provisions of RSA 31:94-a and have, by majority vote at a previous town meeting, decided to elect officers on the second Tuesday in May.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:170063
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: RSA 669:1, I
+  source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-1.htm
+  quote: All towns shall hold an election annually for the election of town officers on the second Tuesday in March, except those towns which have adopted an alternative date under RSA 40:14 or those towns which have adopted the provisions of RSA 31:94-a and have, by majority vote at a previous town meeting, decided to elect officers on the second Tuesday in May.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:204917
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Concord City Charter § 3
+  source_url: https://www.concordnh.gov/DocumentCenter/View/103
+  quote: The election officers in each ward whose duty it is to conduct regular biennial elections shall conduct a municipal election at the expense of the City in the same manner as a regular biennial election, on the Tuesday following the first Monday in November of the odd numbered years.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:204917
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Concord City Charter § 3
+  source_url: https://www.concordnh.gov/DocumentCenter/View/103
+  quote: The election officers in each ward whose duty it is to conduct regular biennial elections shall conduct a municipal election at the expense of the City in the same manner as a regular biennial election, on the Tuesday following the first Monday in November of the odd numbered years.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:109020
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: RSA 40:13, VII
+  source_url: https://gc.nh.gov/rsa/html/III/40/40-13.htm
+  quote: The second session of the annual meeting, which is the official ballot voting day as defined in RSA 652:16-g, to elect officers of the local political subdivision by official ballot, to vote on questions required by law to be inserted on said official ballot, and to vote on all warrant articles from the first session on official ballot, shall be held on the second Tuesday in March, the second Tuesday in April, or the second Tuesday in May, as applicable unless it is postponed in accordance with RSA 40:4, II(b) and RSA 669:1.
+  read_on: 2026-12-30
+- state: NH
+  unit_key: census:204916
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: RSA 653:7
+  source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-mrg.htm
+  quote: The state general election shall be held on the first Tuesday following the first Monday in November of every even-numbered year.
+  read_on: 2026-12-30

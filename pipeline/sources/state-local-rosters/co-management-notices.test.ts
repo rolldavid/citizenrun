@@ -5,8 +5,11 @@ import {
   CO_MANAGEMENT_REQUIRED_NEXT_ELECTION,
   classifyCoManagementEmptyLine,
   coManagementNoticeToRows,
+  coNoticePayloadSha256,
   extractCoManagementNoticePdfText,
   filterCoManagementNoticeMedia,
+  filterCrossDistrictSha256Collisions,
+  isMislabeledCoManagementNoticeUrl,
   parseCoManagementNoticeText,
 } from './co-management-notices.ts';
 
@@ -165,5 +168,89 @@ describe('co-management-notices', () => {
     if (!short.ok) {
       expect(short.reason).toBe('invalid_seat_count');
     }
+  });
+
+  it('stops the 5-member board block at Regular meeting schedule, Contact, and Office headings', () => {
+    for (const stopHeading of [
+      'Regular meeting schedule',
+      'Contact',
+      'Contact Information',
+      'Office',
+      'Office Address',
+    ]) {
+      const parsed = parseCoManagementNoticeText(
+        [
+          'ANNUAL TRANSPARENCY NOTICE - C.R.S. 32-1-809',
+          'Cedar Ridge Metropolitan District No. 3',
+          'Date of the next regular special district election: May 4, 2027',
+          'Board members and re-election status',
+          'Morgan Ellis, President, May 2027*',
+          'Jordan Rivera, Vice President, May 2029',
+          'Casey Brooks, Secretary, May 2027*',
+          'Devon Park, Treasurer, May 2029',
+          'Robin Chen, Director, May 2027*',
+          stopHeading,
+          'First Tuesday of each month at 6:00 PM',
+          '123 Sample Way, Suite 100',
+          'Phone: 555-0199',
+          'District Counsel: Example Law Firm',
+        ].join('\n'),
+        {
+          sourceUrl: 'https://cedarridgemd.example.org/2026-disclosure-notice.pdf',
+          filedOn: '2026-01-15',
+        },
+      );
+      expect(parsed.ok, stopHeading).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.members).toHaveLength(5);
+      }
+    }
+  });
+
+  it('rejects mislabeled cross-district PDFs and identical-SHA-256 cross-district attachments', () => {
+    expect(
+      isMislabeledCoManagementNoticeUrl(
+        'https://gunnisonmetrodistrict.com/wp-content/uploads/2026/01/Disclosure-Notice.pdf',
+        'Mead Place Metropolitan District No. 4',
+      ),
+    ).toBe(true);
+    expect(
+      isMislabeledCoManagementNoticeUrl(
+        'https://easternhillsmetrodist.org/wp-content/uploads/2026/01/Eastern-Hills-Metro-District-No-5-Disclosure.pdf',
+        'Eastern Hills Metropolitan District No. 4',
+      ),
+    ).toBe(true);
+    expect(
+      isMislabeledCoManagementNoticeUrl(
+        'https://easternhillsmetrodist.org/wp-content/uploads/2026/01/Eastern-Hills-Metro-District-No-4-Disclosure.pdf',
+        'Eastern Hills Metropolitan District No. 4',
+      ),
+    ).toBe(false);
+
+    const sharedHash = coNoticePayloadSha256(new Uint8Array([1, 2, 3, 4]));
+    const uniqueHash = coNoticePayloadSha256(new Uint8Array([5, 6, 7, 8]));
+    const checked = filterCrossDistrictSha256Collisions([
+      {
+        sha256: sharedHash,
+        districtKey: 'easternhillsmetrodist.org|eastern hills metropolitan district 4',
+        sourceKey: 'https://easternhillsmetrodist.org/no4.pdf',
+      },
+      {
+        sha256: sharedHash,
+        districtKey: 'easternhillsmetrodist.org|eastern hills metropolitan district 5',
+        sourceKey: 'https://easternhillsmetrodist.org/no5.pdf',
+      },
+      {
+        sha256: uniqueHash,
+        districtKey: 'cedarridgemd.example.org|cedar ridge metropolitan district 3',
+        sourceKey: 'https://cedarridgemd.example.org/no3.pdf',
+      },
+    ]);
+    expect(checked.collidingHashes.has(sharedHash)).toBe(true);
+    expect(checked.rejected).toHaveLength(2);
+    expect(checked.accepted).toHaveLength(1);
+    expect(checked.accepted[0]?.districtKey).toBe(
+      'cedarridgemd.example.org|cedar ridge metropolitan district 3',
+    );
   });
 });

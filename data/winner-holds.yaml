@@ -430,3 +430,73 @@
   verified_on: 2026-12-28
   next_look: 2027-12-01
   notes: 'Union Township Resolution 2026-11 (January 15, 2026) appointed the Berks County Treasurer as municipal tax collector.'
+
+- id: ar-2026-sharp-county-coroner
+  state: AR
+  office_slug: ar-sharp-county-coroner
+  office_type_id: county-row-other
+  district_key: 'tiger:county:05135'
+  winner_name: 'Seth Hunter Wortham'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.kait8.com/2026/12/09/sharp-county-coroner-elect-pleads-guilty-theft-property-agrees-resign/
+  quote: 'As part of his plea agreement, the coroner-elect for Sharp County has resigned prior to taking office in January 2027.'
+  verified_on: 2026-12-26
+  next_look: 2027-01-15
+  notes: 'Winner signed a resignation before taking office under a December 9, 2026 plea agreement; county website had no working address, so hold stays pending official quorum court appointment or court order.'
+
+- id: ga-2026-house-161
+  state: GA
+  office_slug: ga-georgia-state-representative-district-161
+  office_type_id: state-house
+  district_key: 'tiger:sldl:13161'
+  winner_name: 'David Dillie'
+  election_date: 2026-11-03
+  reason: voided
+  source_url: https://thecurrentga.org/2026/12/22/effingham-judge-quashes-dillies-state-house-election-victory-reinstates-hitchens/
+  quote: "An Effingham County Superior Court judge annulled Democrat David Dillie's state House election victory and ordered Republican incumbent Bill Hitchens to be sworn in, following allegations that Dillie illegally voted in a Nevada primary."
+  verified_on: 2026-12-26
+  next_look: 2027-01-12
+  notes: 'Effingham County Superior Court voided the November win on December 22, 2026 without ordering a new election; appeal to the Georgia Supreme Court is pending. Person-level hold prevents seating David Dillie without marking the seat vacant.'
+
+- id: ia-2026-house-20
+  state: IA
+  office_slug: ia-iowa-state-representative-district-20
+  office_type_id: state-house
+  district_key: 'tiger:sldl:19020'
+  winner_name: 'Eric Armstrong'
+  election_date: 2026-11-03
+  reason: resigned
+  source_url: https://www.wowt.com/2026/11/30/iowa-democrat-who-won-house-district-20-seat-resigns/
+  quote: 'Iowa Democrat who won House District 20 seat resigns; Armstrong won the District 20 seat earlier this month.'
+  verified_on: 2026-12-26
+  next_look: 2027-01-12
+  notes: 'Winner declined to assume office before the legislative session due to health reasons; check for official gubernatorial proclamation calling a special election once the session convenes.'
+
+- id: la-2026-elizabeth-chief-of-police
+  state: LA
+  office_slug: la-elizabeth-chief-of-police
+  office_type_id: city-officer
+  district_key: 'tiger:place:2223235'
+  winner_name: 'Christopher "Chris" Paul'
+  election_date: 2026-11-03
+  reason: declined
+  source_url: https://dailycaller.com/2026/12/15/accused-child-rapist-sheriff-elect-wont-take-office-elizabeth-lousiana/
+  quote: "An accused child rapist who was elected chief of police in Elizabeth, Louisiana, after his opponent dropped out of the race said he won't take office."
+  verified_on: 2026-12-26
+  next_look: 2027-01-15
+  notes: 'Unopposed winner announced on December 15, 2026 that he will not take office; person-level hold keeps him out of derived holder and elect rows pending Louisiana Secretary of State elected officials roster update.'
+
+- id: mn-2026-nisswa-mayor
+  state: MN
+  office_slug: mn-nisswa-mayor
+  office_type_id: mayor
+  district_key: 'tiger:place:2746348'
+  winner_name: 'Andrew "Andy" Schaefer'
+  election_date: 2026-11-03
+  reason: declined
+  source_url: https://www.mprnews.org/story/2026/12/01/nisswa-mayorelect-wont-take-office-after-all-andrew-schaefer-had-defeated-jennifer-carnahan
+  quote: "Andrew Schaefer won the Nisswa mayor's post in November but his residency came under challenge and now he has agreed to step away from the job."
+  verified_on: 2026-12-26
+  next_look: 2027-01-15
+  notes: 'Winner appeared on the official Minnesota Secretary of State ballot as Andy Schaefer and declined to take office after a Crow Wing County residency challenge; check January city council minutes for official vacancy and appointment action.'

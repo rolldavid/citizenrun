@@ -80,9 +80,69 @@ export type NyLocalityWebsite = {
   readonly name: string;
   readonly county: string | null;
   readonly gnisId: string | null;
+  /** Resolved effective county FIPS (repaired only when county, typed name, SWIS, and geography agree). */
   readonly countyFips: string | null;
+  /** Raw county FIPS as supplied by Open NY `55k6-h6qq`, always retained for provenance. */
+  readonly suppliedCountyFips: string | null;
+  /** True when another locality of a different type/SWIS shares the same GNIS ID (e.g. Tonawanda city vs town). */
+  readonly gnisCollision: boolean;
   readonly website: string;
 };
+
+const ST_LAWRENCE_SWIS_PREFIX = '40';
+const ST_LAWRENCE_FIPS = '36089';
+const SENECA_SUPPLIED_FIPS = '36099';
+
+function isStLawrenceCountyName(raw: string): boolean {
+  return /^(?:st\.?|saint)\s+lawrence$/iu.test(words(raw));
+}
+
+/**
+ * Resolves a New York locality's effective county FIPS while retaining the supplied value.
+ * Open NY `55k6-h6qq` assigns Seneca County's FIPS (`36099`) to St. Lawrence County, its 32 towns,
+ * and its 12 villages. Safely repairs `36099` -> `36089` ONLY when all four checks agree:
+ * 1. County identity is St. Lawrence (not Seneca);
+ * 2. Typed locality name is non-empty with valid kind;
+ * 3. SWIS county prefix is `40` (St. Lawrence County, vs `45` for Seneca County);
+ * 4. Independent geography check confirms supplied FIPS is `36099` on a St. Lawrence SWIS code.
+ */
+export function resolveNyCountyFips(input: {
+  readonly swisCode: string;
+  readonly kind: Extract<DirectoryUnitKind, 'county' | 'city' | 'town' | 'village'>;
+  readonly name: string;
+  readonly countyName: string;
+  readonly suppliedCountyFips: string | null;
+}): { readonly countyFips: string | null; readonly suppliedCountyFips: string | null } {
+  const { swisCode, kind, name, countyName, suppliedCountyFips } = input;
+  if (
+    suppliedCountyFips === SENECA_SUPPLIED_FIPS &&
+    swisCode.startsWith(ST_LAWRENCE_SWIS_PREFIX) &&
+    name !== '' &&
+    isStLawrenceCountyName(kind === 'county' ? name : countyName)
+  ) {
+    return { countyFips: ST_LAWRENCE_FIPS, suppliedCountyFips };
+  }
+  return { countyFips: suppliedCountyFips, suppliedCountyFips };
+}
+
+/**
+ * Guards against unsafe GNIS-only merges across distinct New York municipalities (for example,
+ * Tonawanda City SWIS `141600` vs Tonawanda Town SWIS `146400`, which share name, county, and
+ * GNIS ID). Requires matching SWIS when both carry SWIS, and never allows merging different
+ * municipal kinds (`city` vs `town`) or different counties on GNIS alone.
+ */
+export function canMergeNyLocalitiesByGnis(
+  a: Pick<NyLocalityWebsite, 'swisCode' | 'kind' | 'gnisId' | 'countyFips'>,
+  b: Pick<NyLocalityWebsite, 'swisCode' | 'kind' | 'gnisId' | 'countyFips'>,
+): boolean {
+  if (a.gnisId === null || b.gnisId === null || a.gnisId !== b.gnisId) return false;
+  if (a.swisCode !== b.swisCode) return false;
+  if (a.kind !== b.kind) return false;
+  if (a.countyFips !== null && b.countyFips !== null && a.countyFips !== b.countyFips) {
+    return false;
+  }
+  return true;
+}
 
 /** Third-party social, wiki, directory, association and link-shortener hosts never accepted as a locality site. */
 const BLOCKED_HOSTS: ReadonlySet<string> = new Set([
@@ -297,10 +357,41 @@ export function parseNyLocalityWebsites(
     const gnisRaw = row.gnis_id === undefined ? '' : words(String(row.gnis_id));
     const gnisId = /^\d{1,12}$/u.test(gnisRaw) ? gnisRaw : null;
     const fipsRaw = words(row.county_fips ?? '');
-    const countyFips = /^36\d{3}$/u.test(fipsRaw) ? fipsRaw : null;
-    bySwis.set(swisCode, { swisCode, kind, name, county, gnisId, countyFips, website });
+    const suppliedCountyFips = /^36\d{3}$/u.test(fipsRaw) ? fipsRaw : null;
+    const resolvedFips = resolveNyCountyFips({
+      swisCode,
+      kind,
+      name,
+      countyName,
+      suppliedCountyFips,
+    });
+    bySwis.set(swisCode, {
+      swisCode,
+      kind,
+      name,
+      county,
+      gnisId,
+      countyFips: resolvedFips.countyFips,
+      suppliedCountyFips: resolvedFips.suppliedCountyFips,
+      gnisCollision: false,
+      website,
+    });
   }
-  const localities = [...bySwis.values()].sort((a, b) => byteOrder(a.swisCode, b.swisCode));
+  // Detect GNIS collisions across distinct SWIS / municipal kinds (e.g. Tonawanda city 141600 vs
+  // Tonawanda town 146400) while keeping SWIS primary so neither record overwrites the other.
+  const gnisCounts = new Map<string, number>();
+  for (const loc of bySwis.values()) {
+    if (loc.gnisId !== null) {
+      gnisCounts.set(loc.gnisId, (gnisCounts.get(loc.gnisId) ?? 0) + 1);
+    }
+  }
+  const localities = [...bySwis.values()]
+    .map((loc) =>
+      loc.gnisId !== null && (gnisCounts.get(loc.gnisId) ?? 0) > 1
+        ? { ...loc, gnisCollision: true }
+        : loc,
+    )
+    .sort((a, b) => byteOrder(a.swisCode, b.swisCode));
   const rows: DirectoryRow[] = localities.map((loc) => {
     const place = loc.county === null ? loc.name : `${loc.name} (${loc.county} County)`;
     return directoryRow({

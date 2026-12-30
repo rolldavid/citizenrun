@@ -337,7 +337,24 @@ function extractRowsFromTables(
   readonly skippedVacant: number;
   readonly unread: readonly string[];
 } {
-  const rawRows: DirectoryRow[] = [];
+  const tenant = (() => {
+    try {
+      return new URL(opts.sourceUrl).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  })();
+
+  type CandidateRow = {
+    readonly row: DirectoryRow;
+    readonly boardKey: string;
+    readonly seatSlot: string;
+    readonly hasExplicitSeat: boolean;
+    readonly holderKey: string;
+    readonly termStart: string | null;
+    readonly termEnd: string | null;
+  };
+  const candidates: CandidateRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
 
@@ -491,11 +508,20 @@ function extractRowsFromTables(
         officeTitle = null;
       }
 
+      const boardKey = (boardName ?? '').toLowerCase();
+      const seatSlot = isMayorSeat
+        ? 'mayor'
+        : isFirstSelectman
+          ? 'first-selectman'
+          : (seat ?? '').toLowerCase();
       const dedupKey = [
-        (boardName ?? '').toLowerCase(),
-        isMayorSeat ? 'mayor' : isFirstSelectman ? 'first-selectman' : '',
-        (seat ?? '').toLowerCase(),
+        tenant,
+        boardKey,
+        seatSlot,
+        (role ?? '').toLowerCase(),
         holder.full.toLowerCase(),
+        termStart ?? '',
+        termEnd ?? '',
       ].join('|');
       if (seen.has(dedupKey)) continue;
       seen.add(dedupKey);
@@ -521,8 +547,8 @@ function extractRowsFromTables(
           }
         : opts.unit;
 
-      rawRows.push(
-        directoryRow({
+      candidates.push({
+        row: directoryRow({
           directory: ONBOARDGOV_KEY,
           unit: rowUnit,
           officeTitle,
@@ -538,8 +564,48 @@ function extractRowsFromTables(
           quote: quoteParts.join(' | '),
           readOn: opts.readOn,
         }),
-      );
+        boardKey,
+        seatSlot,
+        hasExplicitSeat: seat !== null || isMayorSeat || isFirstSelectman,
+        holderKey: holder.full.toLowerCase(),
+        termStart,
+        termEnd,
+      });
     }
+  }
+
+  // Deterministic same-day renewal/handover resolution independent of HTML row order:
+  // when an outgoing term ends ON `readOn` (`termEnd === readOn`) and an incoming term begins ON
+  // `readOn` (`termStart === readOn`, extending past `readOn`) for the same member on the same
+  // board/seat — or for the same explicit seat slot — keep the incoming term active and mark the
+  // outgoing term ended regardless of which row came first in the HTML table.
+  const incomingSamePersonKeys = new Set<string>();
+  const incomingExplicitSeatKeys = new Set<string>();
+  for (const item of candidates) {
+    if (item.termStart === opts.readOn && (item.termEnd === null || item.termEnd > opts.readOn)) {
+      incomingSamePersonKeys.add(`${tenant}|${item.boardKey}|${item.seatSlot}|${item.holderKey}`);
+      if (item.hasExplicitSeat) {
+        incomingExplicitSeatKeys.add(`${tenant}|${item.boardKey}|${item.seatSlot}`);
+      }
+    }
+  }
+
+  const rawRows: DirectoryRow[] = [];
+  for (const item of candidates) {
+    const isOutgoingOnReadOn =
+      item.termEnd === opts.readOn && (item.termStart === null || item.termStart < opts.readOn);
+    if (isOutgoingOnReadOn) {
+      const personKey = `${tenant}|${item.boardKey}|${item.seatSlot}|${item.holderKey}`;
+      const seatKey = `${tenant}|${item.boardKey}|${item.seatSlot}`;
+      if (
+        incomingSamePersonKeys.has(personKey) ||
+        (item.hasExplicitSeat && incomingExplicitSeatKeys.has(seatKey))
+      ) {
+        skippedExpired += 1;
+        continue;
+      }
+    }
+    rawRows.push(item.row);
   }
 
   const cleaned = cleanRows(rawRows);

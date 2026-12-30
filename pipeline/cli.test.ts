@@ -305,6 +305,7 @@ describe('the command line', () => {
         'daily-plan',
         'adapter-health',
         'daily-exception-report',
+        'office-watch-check',
         'results-rekey',
         'home-copy',
         'law-watch',
@@ -1701,7 +1702,7 @@ describe('freshness', () => {
     expect(await main(['freshness', '--source', 'unknown'], deps)).toBe(2);
     expect(errors).toEqual(['freshness: not a read source of data/sources.yaml: unknown']);
     // A forbidden source is in the register but is never read.
-    expect(await main(['freshness', '--source', 'ballotpedia'], deps)).toBe(2);
+    expect(await main(['freshness', '--source', 'boarddocs'], deps)).toBe(2);
     expect(await main(['freshness', '--source', 'Census-GUS'], deps)).toBe(2);
     expect(await main(['freshness', '--out', ''], deps)).toBe(2);
     expect(await main(['freshness', '--check=yes'], deps)).toBe(2);

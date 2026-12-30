@@ -184,6 +184,34 @@ export function formatOpaSearchDate(isoDate: string): string {
   return `${match[2]}-${match[3]}-${match[1]}`;
 }
 
+/** Extracts the inner search-form frame URL when `opa.eclipping.org/opa/legals/` returns an HTML frameset or iframe wrapper. */
+export function extractOpaInnerFrameUrl(
+  html: string,
+  baseUrl: string = OK_OPA_LEGALS_URL,
+): string | null {
+  const $ = load(html);
+  let found: string | null = null;
+  $('frame[src], iframe[src]').each((_idx, el) => {
+    if (found !== null) return;
+    const rawSrc = $(el).attr('src')?.trim() ?? '';
+    if (rawSrc === '' || /^(?:about:|javascript:|data:)/iu.test(rawSrc)) return;
+    try {
+      const resolved = new URL(rawSrc, baseUrl);
+      const baseHost = new URL(baseUrl).hostname.toLowerCase();
+      if (
+        (resolved.protocol === 'http:' || resolved.protocol === 'https:') &&
+        (resolved.hostname.toLowerCase() === baseHost ||
+          resolved.hostname.toLowerCase().endsWith('.eclipping.org'))
+      ) {
+        found = resolved.href;
+      }
+    } catch {
+      return;
+    }
+  });
+  return found;
+}
+
 /** Extracts all numeric newspaper IDs from the `opa.eclipping.org/opa/legals/` search form HTML. */
 export function extractOpaPaperIds(formHtml: string): readonly string[] {
   const $ = load(formHtml);
@@ -560,11 +588,115 @@ function pagesToPlainText(pages: readonly (readonly PdfLine[])[]): string {
     .join('\n');
 }
 
+/** Optional OCR callback for image-only scanned Oklahoma PDFs; returns 2 independent readings for consensus. */
+export type OkPdfOcrHook = (
+  bytes: Buffer,
+  meta: { readonly url: string; readonly townName: string },
+) => Promise<readonly string[] | string | null>;
+
+/**
+ * Extracts parsed board members from an Oklahoma municipal budget PDF byte buffer.
+ * Uses the PDF text layer first; when the PDF is a scan lacking an embedded text layer, invokes
+ * `ocrPdf` and enforces two-reading consensus (`corroborateOkScanBoardNames`) before emitting
+ * any scanned member names.
+ */
+export async function parseOkBudgetPdfBytesWithOcrFallback(
+  bytes: Buffer,
+  meta: {
+    readonly url: string;
+    readonly townName: string;
+    readonly county?: string | null;
+  },
+  ocrPdf?: OkPdfOcrHook,
+): Promise<OkBudgetParseResult> {
+  let text = '';
+  try {
+    const pages = await pdfPageLines(bytes);
+    text = pagesToPlainText(pages);
+  } catch {
+    text = '';
+  }
+
+  if (text.replace(/\s+/gu, '').length >= 20) {
+    return parseOkBudgetFilingText(text, {
+      townName: meta.townName,
+      county: meta.county ?? null,
+    });
+  }
+
+  if (ocrPdf === undefined) {
+    return {
+      townName: meta.townName,
+      county: meta.county ?? null,
+      members: [],
+      vacantSeats: 0,
+      rejectedHandwrittenOnly: false,
+      excludedNonMunicipal: false,
+    };
+  }
+
+  const rawOcr = await ocrPdf(bytes, { url: meta.url, townName: meta.townName });
+  if (rawOcr === null) {
+    return {
+      townName: meta.townName,
+      county: meta.county ?? null,
+      members: [],
+      vacantSeats: 0,
+      rejectedHandwrittenOnly: false,
+      excludedNonMunicipal: false,
+    };
+  }
+
+  const readings = typeof rawOcr === 'string' ? [rawOcr] : rawOcr;
+  if (readings.length < 2) {
+    // Two independent OCR readings are required so single-letter OCR typos never land uncorroborated.
+    return {
+      townName: meta.townName,
+      county: meta.county ?? null,
+      members: [],
+      vacantSeats: 0,
+      rejectedHandwrittenOnly: false,
+      excludedNonMunicipal: false,
+    };
+  }
+
+  const parsedReadings = readings.map((reading) =>
+    parseOkBudgetFilingText(reading, {
+      townName: meta.townName,
+      county: meta.county ?? null,
+    }),
+  );
+  if (parsedReadings.some((r) => r.excludedNonMunicipal)) {
+    return {
+      townName: meta.townName,
+      county: meta.county ?? null,
+      members: [],
+      vacantSeats: 0,
+      rejectedHandwrittenOnly: false,
+      excludedNonMunicipal: true,
+    };
+  }
+  const corroborated = corroborateOkScanBoardNames(
+    parsedReadings.map((r) => r.members),
+    2,
+  );
+  return {
+    townName: meta.townName,
+    county: meta.county ?? null,
+    members: corroborated,
+    vacantSeats: Math.min(...parsedReadings.map((r) => r.vacantSeats)),
+    rejectedHandwrittenOnly: parsedReadings.every((r) => r.rejectedHandwrittenOnly),
+    excludedNonMunicipal: false,
+  };
+}
+
 export type ReadOkSaiTownBudgetsOptions = {
   /** Maximum paginated index pages (`pg=1..N`) to walk; defaults to 3. */
   readonly maxIndexPages?: number;
   /** Optional allowlist of lowercase town names to read (e.g. towns lacking any other roster). */
   readonly targetTowns?: ReadonlySet<string>;
+  /** Optional two-reading OCR fallback for scanned budget PDFs lacking a text layer. */
+  readonly ocrPdf?: OkPdfOcrHook;
 };
 
 /** Networked reader for `ok-sai-town-budgets` (Oklahoma State Auditor FY 2027 budget filings). */
@@ -609,18 +741,15 @@ export async function readOkSaiTownBudgets(
     documents += 1;
     if (!isPdfBytes(pdfRes.bytes)) continue;
 
-    let text: string;
-    try {
-      const pages = await pdfPageLines(pdfRes.bytes);
-      text = pagesToPlainText(pages);
-    } catch {
-      continue;
-    }
-
-    const parsed = parseOkBudgetFilingText(text, {
-      townName: entry.townName,
-      county: entry.county,
-    });
+    const parsed = await parseOkBudgetPdfBytesWithOcrFallback(
+      pdfRes.bytes,
+      {
+        url: entry.pdfUrl,
+        townName: entry.townName,
+        county: entry.county,
+      },
+      options.ocrPdf,
+    );
     if (parsed.members.length === 0) continue;
 
     rows.push(
@@ -752,12 +881,18 @@ export function inferOkTownFromBudgetSheetText(
 
 /**
  * Networked reader for `ok-opa-budget-notices` (Oklahoma Press Association public legal notices).
- * Loads the search form to extract all 259 newspaper IDs, queries `"governing officers"` for the
- * August–December municipal budget publication window, and parses typed budget certificate sheets.
+ * Follows any inner `<frame>` / `<iframe>` inside `opa.eclipping.org/opa/legals/`, loads the
+ * search form to extract all 259 newspaper IDs, queries `"governing officers"` for the
+ * August–December municipal budget publication window, and parses typed budget certificate sheets
+ * (with optional two-reading OCR fallback for image-only scans).
  */
 export async function readOkOpaBudgetNotices(
   ctx: RunContext,
-  options: { readonly fromIso?: string; readonly toIso?: string } = {},
+  options: {
+    readonly fromIso?: string;
+    readonly toIso?: string;
+    readonly ocrPdf?: OkPdfOcrHook;
+  } = {},
 ): Promise<DirectoryRead> {
   const readOn = ctx.now.toISOString().slice(0, 10);
   const year = readOn.slice(0, 4);
@@ -768,19 +903,38 @@ export async function readOkOpaBudgetNotices(
   if (formRes.kind !== 'ok') return readFailure(OK_OPA_BUDGET_NOTICES.key, formRes);
 
   let documents = 1;
-  const paperIds = extractOpaPaperIds(formRes.bytes.toString('utf8'));
+  let formBaseUrl = formRes.finalUrl || OK_OPA_LEGALS_URL;
+  let formHtml = formRes.bytes.toString('utf8');
+  let paperIds = extractOpaPaperIds(formHtml);
+
+  // `opa.eclipping.org/opa/legals/` serves an outer frameset wrapper whose real search form lives
+  // inside the inner frame; follow that frame URL when the outer page holds no newspaper inputs.
+  if (paperIds.length === 0) {
+    const innerUrl = extractOpaInnerFrameUrl(formHtml, formBaseUrl);
+    if (innerUrl !== null) {
+      const innerRes = await streamTransient(ctx, innerUrl, 'OK', DEFAULT_MAX_BYTES);
+      if (innerRes.kind === 'ok') {
+        documents += 1;
+        formBaseUrl = innerRes.finalUrl || innerUrl;
+        formHtml = innerRes.bytes.toString('utf8');
+        paperIds = extractOpaPaperIds(formHtml);
+      }
+    }
+  }
+
   const params = buildOpaLegalsSearchParams({
     query: '"governing officers"',
     fromIso,
     toIso,
     paperIds,
   });
-  const searchUrl = `${OK_OPA_LEGALS_URL}?${params.toString()}`;
+  const searchBase = formBaseUrl.split('?')[0] ?? formBaseUrl;
+  const searchUrl = `${searchBase}?${params.toString()}`;
   const searchRes = await streamTransient(ctx, searchUrl, 'OK', DEFAULT_MAX_BYTES);
   if (searchRes.kind !== 'ok') return readFailure(OK_OPA_BUDGET_NOTICES.key, searchRes);
   documents += 1;
 
-  const hits = parseOpaLegalsSearchResultsHtml(searchRes.bytes.toString('utf8'), OK_OPA_LEGALS_URL);
+  const hits = parseOpaLegalsSearchResultsHtml(searchRes.bytes.toString('utf8'), searchBase);
   const rows: DirectoryRow[] = [];
 
   for (const hit of hits) {
@@ -789,29 +943,58 @@ export async function readOkOpaBudgetNotices(
     documents += 1;
     if (!isPdfBytes(pdfRes.bytes)) continue;
 
-    let text: string;
+    let text = '';
     try {
       const pages = await pdfPageLines(pdfRes.bytes);
       text = pagesToPlainText(pages);
     } catch {
+      text = '';
+    }
+
+    if (text.replace(/\s+/gu, '').length >= 20) {
+      const inferred = inferOkTownFromBudgetSheetText(text);
+      if (inferred === null) continue;
+
+      rows.push(
+        ...parseOkOpaBudgetSheet(
+          {
+            townName: inferred.townName,
+            unitKind: inferred.unitKind,
+            publishedDate: hit.dateIso ?? toIso,
+            sourceUrl: hit.url,
+            text,
+          },
+          readOn,
+        ),
+      );
       continue;
     }
 
-    const inferred = inferOkTownFromBudgetSheetText(text);
-    if (inferred === null) continue;
-
-    rows.push(
-      ...parseOkOpaBudgetSheet(
-        {
-          townName: inferred.townName,
-          unitKind: inferred.unitKind,
-          publishedDate: hit.dateIso ?? toIso,
-          sourceUrl: hit.url,
-          text,
-        },
-        readOn,
-      ),
-    );
+    if (options.ocrPdf !== undefined) {
+      const rawOcr = await options.ocrPdf(pdfRes.bytes, { url: hit.url, townName: hit.title });
+      const readings = rawOcr === null ? [] : typeof rawOcr === 'string' ? [rawOcr] : [...rawOcr];
+      if (readings.length >= 2) {
+        const inferred = inferOkTownFromBudgetSheetText(readings[0] ?? '');
+        if (inferred === null) continue;
+        const parsed = await parseOkBudgetPdfBytesWithOcrFallback(
+          pdfRes.bytes,
+          { url: hit.url, townName: inferred.townName, county: null },
+          () => Promise.resolve(readings),
+        );
+        if (parsed.members.length > 0) {
+          rows.push(
+            ...okBudgetMembersToDirectoryRows({
+              directory: OK_OPA_BUDGET_NOTICES.key,
+              parsed,
+              unitKind: inferred.unitKind,
+              sourceUrl: hit.url,
+              readOn,
+              asOf: hit.dateIso ?? toIso,
+            }),
+          );
+        }
+      }
+    }
   }
 
   const cleaned = cleanRows(rows);

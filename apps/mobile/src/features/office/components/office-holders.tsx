@@ -1,4 +1,5 @@
 import { formatNumber, holdersNotKnownText, sentOrNull } from '@citizenrun/shared';
+import { standsAlone } from '@citizenrun/shared/pages/office-top';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -16,7 +17,6 @@ import { ROWS } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHolders } from './present-office';
 import { presentIncoming } from './present-office-incoming';
-import { standsAlone } from './present-office-now';
 import { presentUnnamedSeats } from './present-unnamed-seats';
 
 const NOTE: ViewStyle = { marginTop: space.x3 };

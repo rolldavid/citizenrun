@@ -1,0 +1,73 @@
+# Verified statutory local election cycles for AK (AS 29.26.040; AS 14.08.071(b)).
+- state: AK
+  unit_key: census:160746
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 29.26.040
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350
+  quote: The date of a regular election is the first Tuesday of October annually, unless a different date or interval of years is provided by ordinance.
+  read_on: 2026-12-30
+- state: AK
+  unit_key: census:122719
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 29.26.040
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350
+  quote: The date of a regular election is the first Tuesday of October annually, unless a different date or interval of years is provided by ordinance.
+  read_on: 2026-12-30
+- state: AK
+  unit_key: census:100208
+  office_type_id: county-commission
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 29.26.040
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350
+  quote: The date of a regular election is the first Tuesday of October annually, unless a different date or interval of years is provided by ordinance.
+  read_on: 2026-12-30
+- state: AK
+  unit_key: census:160740
+  office_type_id: county-commission
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 29.26.040
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350
+  quote: The date of a regular election is the first Tuesday of October annually, unless a different date or interval of years is provided by ordinance.
+  read_on: 2026-12-30
+- state: AK
+  unit_key: census:226865
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 14.08.071(b); 6 AAC 27.010
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171
+  quote: Except for the first election of regional school board members under (a) of this section, elections shall be held annually on the first Tuesday in October.
+  read_on: 2026-12-30
+- state: AK
+  unit_key: census:227454
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-10-05
+  status: held
+  citation: AS 14.08.071(b); 6 AAC 27.010
+  source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171
+  quote: Except for the first election of regional school board members under (a) of this section, elections shall be held annually on the first Tuesday in October.
+  read_on: 2026-12-30

@@ -1,16 +1,19 @@
-import { ThumbnailCanvas, buildOfficeThumb, canvasColorsFrom } from '@citizenrun/cards';
+import {
+  ThumbnailCanvas,
+  buildOfficeThumb,
+  canvasColorsFrom,
+  useStatePaths,
+} from '@citizenrun/cards';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import { useOfficeNow } from '@/lib/filing-clock';
 import { elevationStyle } from '@/ui/elevation';
 import { useFontsReady } from '@/ui/fonts';
-import { useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { color, issue, radius, space } from '@/ui/tokens';
 
@@ -24,16 +27,25 @@ export type HeroOfficeProps = {
   /** Null until one is there, and where there is none: the map stands alone. */
   office: OfficeSummary | null;
   box: Box | null;
+  /** Told, before it is painted, whether the card is drawn. */
+  onDrawn?: (isDrawn: boolean) => void;
 };
 
-/** One real office of today's list as Explore draws it, on the map of the first screen. */
-export function HeroOffice({ office, box }: HeroOfficeProps): JSX.Element | null {
+/**
+ * One real office of today's list as Explore draws it, on the map of the first screen. Another card
+ * stands in its place until it comes, so it does not fade in.
+ */
+export function HeroOffice({ office, box, onDrawn }: HeroOfficeProps): JSX.Element | null {
   const theme = useTheme();
   const { t, i18n } = useTranslation('cards');
   const shown = useMemo(() => (office === null ? [] : [office]), [office]);
   const now = useOfficeNow(shown);
-  const isReady = useFontsReady() && office !== null && box !== null;
-  const fade = useFade(isReady);
+  // It comes whole: in the app's faces, and with the shape of its state where it shows one.
+  const hasShapes = useStatePaths(office !== null) !== null;
+  const isReady = useFontsReady() && hasShapes && office !== null && box !== null;
+  useLayoutEffect(() => {
+    onDrawn?.(isReady);
+  }, [isReady, onDrawn]);
   const colors = useMemo(
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
     [theme],
@@ -51,7 +63,7 @@ export function HeroOffice({ office, box }: HeroOfficeProps): JSX.Element | null
   );
   if (!isReady || model === null) return null;
   return (
-    <Animated.View
+    <View
       style={[
         elevationStyle(theme.name, 'overlay'),
         {
@@ -63,11 +75,10 @@ export function HeroOffice({ office, box }: HeroOfficeProps): JSX.Element | null
           borderRadius: radius.card,
           overflow: 'hidden',
         },
-        fade,
       ]}
     >
       <ThumbnailCanvas model={model} colors={colors} width={box.w} />
-    </Animated.View>
+    </View>
   );
 }
 

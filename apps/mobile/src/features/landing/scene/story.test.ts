@@ -106,6 +106,27 @@ describe.each(WINDOWS)('the story in $name', (window) => {
   });
 
   it.each([
+    { by: 'the turns of a wheel', step: 120, ticks: 20 },
+    { by: 'one long push', step: 6, ticks: 1 },
+  ])('leaves each place after about the same small rest, with $by', ({ step, ticks }) => {
+    const { height } = window;
+    const seconds = ((end * height) / step) * (ticks / FPS);
+    const seen = play(
+      plan,
+      seconds,
+      (time) => (Math.floor((time * FPS) / ticks + 1e-6) * step) / height,
+    );
+    route.places.slice(1, -1).forEach((place) => {
+      const stood = seen.filter(
+        ({ story }) => story.place === place && story.contents[place] === 1,
+      );
+      const still = (stood.at(-1)?.at ?? 0) - (stood[0]?.at ?? 0);
+      expect(still, `place ${String(place)}`).toBeGreaterThan(0.2);
+      expect(still, `place ${String(place)}`).toBeLessThanOrEqual(0.61 + step / height);
+    });
+  });
+
+  it.each([
     ['down', 0, end],
     ['up', end, 0],
   ])('never shows the contents of two places over each other on the way %s', (_, from, to) => {
@@ -198,7 +219,7 @@ describe('the route', () => {
   it('closes without a gap over what is not open', () => {
     const whole = routeOf(ALL);
     expect(whole.places).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(whole.length).toBeCloseTo(6);
+    expect(whole.length).toBeCloseTo(4.87);
     const quiet = routeOf({ ...ALL, activity: false });
     expect(quiet.places).toEqual([0, 1, 2, 3, 4, 5, 7]);
     const bare = routeOf({ dms: false, rooms: false, activity: false });

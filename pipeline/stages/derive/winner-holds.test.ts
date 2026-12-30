@@ -492,4 +492,114 @@ describe('winner holds before holder derivation', () => {
     });
     expect(heldPa.heldCount).toBe(21);
   });
+
+  it('keeps all five additional November 2026 held winners (AR, GA, IA, LA, MN) including quoted nicknames out of derived holder and elect rows', async () => {
+    const holds = await loadWinnerHolds();
+    const cases: readonly {
+      readonly state: string;
+      readonly seat: ReturnType<typeof office>;
+      readonly winnerName: string;
+      readonly termStart: TermStartRule;
+      readonly handoverDate: string;
+    }[] = [
+      {
+        state: 'AR',
+        seat: office('ar-sharp-county-coroner', {
+          office_type_id: 'county-row-other',
+          jurisdiction_key: 'census:122901',
+          district_key: 'tiger:county:05135',
+          title: 'Sharp County Coroner',
+          seats: 1,
+          term_years: 4,
+        }),
+        winnerName: 'Seth H. Wortham',
+        termStart: JAN_1,
+        handoverDate: '2027-01-05',
+      },
+      {
+        state: 'MN',
+        seat: office('mn-nisswa-mayor', {
+          office_type_id: 'mayor',
+          jurisdiction_key: 'census:167450',
+          district_key: 'tiger:place:2746348',
+          title: 'Nisswa Mayor',
+          seats: 1,
+          term_years: 2,
+        }),
+        winnerName: 'Andy Schaefer',
+        termStart: JAN_1,
+        handoverDate: '2027-01-05',
+      },
+      {
+        state: 'GA',
+        seat: office('ga-georgia-state-representative-district-161', {
+          office_type_id: 'state-house',
+          jurisdiction_key: 'state:GA',
+          district_key: 'tiger:sldl:13161',
+          title: 'State Representative, District 161',
+          seats: 1,
+          term_years: 2,
+        }),
+        winnerName: 'David Dillie',
+        termStart: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+        handoverDate: '2027-01-12',
+      },
+      {
+        state: 'IA',
+        seat: office('ia-iowa-state-representative-district-20', {
+          office_type_id: 'state-house',
+          jurisdiction_key: 'state:IA',
+          district_key: 'tiger:sldl:19020',
+          title: 'Iowa State Representative, District 20',
+          seats: 1,
+          term_years: 2,
+        }),
+        winnerName: 'Eric Armstrong',
+        termStart: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+        handoverDate: '2027-01-12',
+      },
+      {
+        state: 'LA',
+        seat: office('la-elizabeth-chief-of-police', {
+          office_type_id: 'city-officer',
+          jurisdiction_key: 'census:128410',
+          district_key: 'tiger:place:2223235',
+          title: 'Elizabeth Chief of Police',
+          seats: 1,
+          term_years: 4,
+        }),
+        winnerName: 'Chris Paul',
+        termStart: JAN_1,
+        handoverDate: '2027-01-05',
+      },
+    ];
+
+    for (const c of cases) {
+      const novResult = makeResult(c.seat.slug, '2026-11-03', [
+        { name: c.winnerName, party: null, votes: 1200, winner: true },
+      ]);
+      const held = applyWinnerHolds({
+        state: c.state,
+        offices: [c.seat],
+        results: [novResult],
+        holds,
+      });
+      expect(held.heldCount, c.seat.slug).toBe(1);
+      expect(novResult.candidates?.[0]?.winner, c.seat.slug).toBe(true);
+
+      const afterStart = deriveHolders({
+        today: c.handoverDate,
+        state: c.state,
+        offices: [c.seat],
+        termStarts: new Map([[c.seat.slug, c.termStart]]),
+        results: held.results,
+        resultsCheckedAt: '2026-12-26T00:00:00.000Z',
+        datasetOf: () => `${c.state.toLowerCase()}-results`,
+        holders: [],
+        people: new Map(),
+      });
+      expect(afterStart.elects, c.seat.slug).toEqual([]);
+      expect(afterStart.officeholders, c.seat.slug).toEqual([]);
+    }
+  });
 });

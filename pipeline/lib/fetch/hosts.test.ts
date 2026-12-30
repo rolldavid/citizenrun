@@ -787,7 +787,8 @@ describe('the lobbying, local-vote and state finance datasets', () => {
   it("no forbidden entry's host is, or is a parent of, the URL host of an entry that is not forbidden", async () => {
     const sources = await loadSources();
     const forbidden = sources.filter((entry) => entry.forbidden).flatMap(sourceHosts);
-    expect(forbidden).toContain('lda.gov');
+    expect(forbidden).toContain('efdsearch.senate.gov');
+    expect(forbidden).toContain('go.boarddocs.com');
     const twelve = sources.filter(
       (candidate) => candidate.id in LOBBY_LOCAL_STATE_DATASETS && !candidate.forbidden,
     );
@@ -805,13 +806,19 @@ describe('the lobbying, local-vote and state finance datasets', () => {
     }
   });
 
-  it('lda.gov and lda.senate.gov are still forbidden', async () => {
+  it('lda.gov and lda.senate.gov are unblocked while senate-efd and boarddocs stay forbidden', async () => {
     const sources = await loadSources();
     for (const id of ['lda-gov', 'lda-senate']) {
+      expect(sources.find((entry) => entry.id === id)?.forbidden, id).toBe(false);
+    }
+    for (const id of ['senate-efd', 'boarddocs']) {
       expect(sources.find((entry) => entry.id === id)?.forbidden, id).toBe(true);
     }
     const rules = sourceHostRules(sources);
     for (const host of ['lda.gov', 'www.lda.gov', 'lda.senate.gov']) {
+      expect(isForbiddenHost(host, rules), host).toBe(false);
+    }
+    for (const host of ['efdsearch.senate.gov', 'go.boarddocs.com']) {
       expect(isForbiddenHost(host, rules), host).toBe(true);
     }
   });
@@ -826,9 +833,6 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
     ['https://go.boarddocs.com/zz/fixture/Board.nsf/Public', 'boarddocs'],
     ['https://www.boarddocs.com/', 'boarddocs'],
     ['https://GO.BoardDocs.com/zz/fixture/Board.nsf/files/x.pdf', 'boarddocs'],
-    ['https://www.civicclerk.com/', 'civicclerk-portal'],
-    ['https://fixture.portal.civicclerk.com/event/1/files', 'civicclerk-portal'],
-    ['https://fixture.civicclerk.com/Web/Home.aspx', 'civicclerk-portal'],
   ];
 
   it('refuses a forbidden meeting platform URL before any request', async () => {
@@ -923,6 +927,8 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
       'notboarddocs.com',
       'fixture.civicweb.net',
       'civicweb.net.example.test',
+      'www.civicclerk.com',
+      'fixture.portal.civicclerk.com',
       'civicclerk.example.gov',
       'fixture.municodemeetings.com',
       'meetings.municode.com',

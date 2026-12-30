@@ -16,6 +16,7 @@ import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
 import { openShare, sharesOpen } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
+import { seatFactsOf } from '@/lib/view-models/depth';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
@@ -80,9 +81,12 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   const seatOffice = useSeatOffice(seatSlug);
   // The page itself says what its top needs of that office, so nothing at the top waits for it.
   const pageSeat = seatSlug !== null && answer?.seat?.slug === seatSlug ? answer.seat : null;
-  const seatFacts = seatOffice.data ?? pageSeat ?? null;
-  // The map stands on the office the header names, which may be another than the seat held.
   const now = useNow();
+  const seatFacts =
+    seatOffice.data === undefined || detail === undefined
+      ? pageSeat
+      : seatFactsOf(seatOffice.data, detail.id, now);
+  // The map stands on the office the header names, which may be another than the seat held.
   const mapSlug = detail === undefined ? null : mapOfficeSlug(detail, now);
   const mapOffice = useSeatOffice(mapSlug);
   const online = useIsOnline();

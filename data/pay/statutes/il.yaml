@@ -1,0 +1,435 @@
+# Statute pay and service rules for Illinois. Executive branch salaries reflect P.A. 104-464
+# (FY 2027); judicial salaries and full-time service follow AOIC and Ill. Const. art. VI, § 13(b).
+schema_version: 1
+state: IL
+entries:
+  - key: il-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24560000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19210000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21880000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21880000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-comptroller
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^comptroller$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19210000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800 For the Comptroller.................................192,100'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-treasurer
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^treasurer$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19210000
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800 For the Comptroller.................................192,100 For the State Treasurer.............................192,100'
+      citation: P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-supreme-court-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-district-[1-5](?:-retention)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 29891000
+      period: year
+      source_url: https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://ilga.gov/commission/lrb/con6.htm
+      quote: (b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.
+      citation: Ill. Const. art. VI, sec. 13(b)
+    hours_per_week: null
+    note: null
+  - key: il-appellate-court-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^appellate-court-district-[1-5](?:-retention)?$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 28133100
+      period: year
+      source_url: https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://ilga.gov/commission/lrb/con6.htm
+      quote: (b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.
+      citation: Ill. Const. art. VI, sec. 13(b)
+    hours_per_week: null
+    note: null
+  - key: il-circuit-court-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^(?:cook-circuit-judge|circuit-[0-9a-z-]+)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 25815800
+      period: year
+      source_url: https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: Administrative Office of the Illinois Courts, Circuit Court judge annual salary effective July 1, 2025
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://ilga.gov/commission/lrb/con6.htm
+      quote: (b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.
+      citation: Ill. Const. art. VI, sec. 13(b)
+    hours_per_week: null
+    note: null
+  - key: il-regional-school-trustees-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^regional-board-of-school-trustees-roe-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm
+      quote: Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.
+      citation: 105 ILCS 5/6-20
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-school-board-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: ^board-of-education$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+      quote: shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.
+      citation: 105 ILCS 5/10-10
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-community-college-trustees-unpaid
+    office_types:
+      - community-college-board
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: ^community-college-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm
+      quote: (e) Members of the board shall serve without compensation but shall be reimbursed for their reasonable expenses incurred in connection with their service as members.
+      citation: 110 ILCS 805/3-7(e)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-trs-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^trs-(?:teacher|annuitant)-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-167.htm
+      quote: The trustees shall serve without compensation, but shall be reimbursed for all necessary expenses.
+      citation: 40 ILCS 5/16-167
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-surs-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^surs-(?:participant|annuitant)-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm
+      quote: Each trustee shall serve without compensation but shall be reimbursed for expenses necessarily incurred in attending board meetings
+      citation: 40 ILCS 5/15-159(h)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-sers-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^sers-(?:participant|annuitant)-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.htm
+      quote: The trustees shall serve without compensation, but shall be reimbursed from the funds of the system for all necessary expenses incurred through service on the board.
+      citation: 40 ILCS 5/14-134
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-imrf-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^imrf-(?:employee-trustees|annuitant-trustee)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm
+      quote: Trustees shall serve without compensation, but shall be reimbursed for any reasonable expenses incurred in attending meetings of the board
+      citation: 40 ILCS 5/7-174(g)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-gars-trustee-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^gars-annuitant-trustee$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-151.htm
+      quote: Trustees shall serve without compensation, but shall be reimbursed for reasonable traveling expenses incurred in attending meetings of the board.
+      citation: 40 ILCS 5/2-151
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-ipopif-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^ipopif-(?:participant|beneficiary)-trustees$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm
+      quote: Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board
+      citation: 40 ILCS 5/22B-115(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: il-ifpif-trustees-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^ifpif-(?:participant-trustees|beneficiary-trustee)$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm
+      quote: Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board.
+      citation: 40 ILCS 5/22C-115(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
