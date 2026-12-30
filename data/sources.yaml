@@ -82690,3 +82690,41 @@
   notes: 'Reads sitting Superior Court Judges from Glenn County Superior Court headings while excluding commissioners and former judges.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-njsba-unopposed
+  kind: crawl_host
+  name: 'New Jersey School Boards Association November 2026 Candidate Statistics Workbook'
+  publisher: 'New Jersey School Boards Association'
+  url: https://www.njsba.org/wp-content/uploads/2026/10/Nov.-2026-Candidate-Stats-county.xlsx
+  terms_url: https://www.njsba.org/about/contact-us/
+  terms_read_on: 2026-12-30
+  basis: 'Public New Jersey School Boards Association November 2026 candidate statistics workbook covering all 21 counties without login; email and contact columns are dropped on read and only unopposed school board contests are retained as unofficial association records.'
+  licence_spdx: null
+  attribution: 'New Jersey School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njsba.org]
+  fetch_class: dataset
+  notes: 'Groups contests by county, district, town, and term; marks candidates as elected without an opponent (association, unofficial) when candidates do not exceed open seats, records empty chairs as nobody_filed, and discards all email/contact columns strictly in memory.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-town-highways
+  kind: crawl_host
+  name: 'New York State Association of Town Superintendents of Highways Individual Directory'
+  publisher: 'New York State Association of Town Superintendents of Highways'
+  url: https://www.nystownhwys.org/membership-directory/individual
+  terms_url: https://www.nystownhwys.org/membership-directory/individual
+  terms_read_on: 2026-12-30
+  basis: 'Public individual membership directory of New York town highway superintendents accessible without sign-in; retains only Town of X affiliations as association listings while dropping vendors, counties, cities, villages, and all contact details on read.'
+  licence_spdx: null
+  attribution: 'New York State Association of Town Superintendents of Highways'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [www.nystownhwys.org]
+  fetch_class: crawl
+  notes: 'Walks A-Z letter index pages and individual member pages, keeping Town of X entries as listed by the association with date, disambiguating duplicate NY town names by county, and yielding to official November 2025 and 2026 election results.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -25,6 +25,7 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
+import { isRefusalRedirectUrl } from '../crawlers/parsers/bodies/held-block.ts';
 import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
@@ -794,6 +795,14 @@ function schoolAliases(unitName: string, agencyName: string): ReadonlySet<string
 
 const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
 
+function foldUnitPlurals(value: string): string {
+  return value
+    .replace(/\bservices\b/gu, 'service')
+    .replace(/\butilities\b/gu, 'utility')
+    .replace(/\bschools\b/gu, 'school')
+    .replace(/\bdistricts\b/gu, 'district');
+}
+
 /** True when the page's title, site name, headings, logo, header or footer name the unit. */
 export function namesUnit(
   html: string,
@@ -806,6 +815,7 @@ export function namesUnit(
     unit.kind === 'school_district' && schoolName ? normalise(schoolName).trim() : null;
   if (rule.core.length < 3 && !agency) return false;
   const core = ` ${rule.core} `;
+  const foldedCore = ` ${foldUnitPlurals(rule.core)} `;
   const { texts, ownerCount } = namingTexts(html);
   const aliases = requireSchoolName && agency ? schoolAliases(unit.name, agency) : null;
   if (aliases?.size) {
@@ -826,7 +836,13 @@ export function namesUnit(
       .replace(/ home$/, '');
     if (index < ownerCount && aliases?.has(title)) return true;
     if (rule.needs !== null && !rule.needs.test(value)) return false;
-    if (!requireSchoolName && rule.core.length >= 3 && value.includes(core)) return true;
+    if (
+      !requireSchoolName &&
+      rule.core.length >= 3 &&
+      (value.includes(core) || foldUnitPlurals(value).includes(foldedCore))
+    ) {
+      return true;
+    }
     // Match the full agency name, including every district number. An
     // incidental mention, a different district or a single school isn't enough.
     if (!agency || index >= ownerCount) return false;
@@ -889,7 +905,7 @@ const BODY_DIRECTORY =
 const TITLE_PLURALS =
   /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
-  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
+  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+(?:officials|office)|officials\s+directory|officials\s+(?:and|&)\s+staff)\b/iu;
 const NOT_CURRENT_OFFICIALS =
   /\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu;
 const MEETINGS_STRONG =
@@ -927,7 +943,7 @@ const DEFAULT_UNIT_BODY_NAME: Readonly<Record<BodyUnitKind, string>> = Object.fr
 });
 /** Pages worth opening to reach the body's pages one level further. */
 const HUB =
-  /\b(?:government|elected\s+officials|officials|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+hall|city\s+hall|village\s+hall|borough\s+hall|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
+  /\b(?:government|elected\s+officials|officials|directory|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+(?:hall|office)|city\s+(?:hall|office)|village\s+(?:hall|office|contacts?)|borough\s+(?:hall|office)|township\s+(?:hall|office)|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
 const NOT_HUB =
   /\b(?:staff\s+directory|jobs?|careers?|employment|parks?|recreation|library|police\s+department|fire\s+department|public\s+works|utilities|billing|pay\s+(?:online|bill|your\s+bill)|permits?|forms?|calendar|news|events?)\b/i;
 
@@ -1924,6 +1940,10 @@ export async function discoverUnit(
       continue;
     }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? candidate.url;
+    if (isRefusalRedirectUrl(candidate.url, finalUrl)) {
+      note(candidate, 'blocked');
+      continue;
+    }
     const finalHost = hostOf(finalUrl);
     if (registers.excludedHosts.has(finalHost)) {
       note(candidate, 'excluded');
