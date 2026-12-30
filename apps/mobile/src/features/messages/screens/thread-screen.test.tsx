@@ -66,6 +66,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
         scrollToOffset: () => undefined,
         scrollToEnd: flash.scrollToEnd,
         getScrollableNode: () => null,
+        recomputeViewableItems: () => undefined,
       }),
       [],
     );
