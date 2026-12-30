@@ -51,8 +51,8 @@ const STATEMENT =
   'I have a good-faith belief that this image of me was published without my consent, and the information in this request is accurate.';
 // Each page with the date its wording last changed.
 const NEW_PAGES = [
-  ['/child-safety', 'December 21, 2026'],
-  ['/delete-account', 'December 23, 2026'],
+  ['/child-safety', 'December 30, 2026'],
+  ['/delete-account', 'December 30, 2026'],
   ['/dmca', 'December 21, 2026'],
   ['/credits', 'December 21, 2026'],
 ] as const;

@@ -51,7 +51,6 @@ import {
   updateRoomMember,
 } from '@citizenrun/db/testing';
 import {
-  CHATS_CLIENT_MIN,
   MarkNotificationsReadResponseSchema,
   MeSchema,
   NotificationsPageSchema,
@@ -343,7 +342,8 @@ describe('news of a known candidacy in the list and the count', () => {
       body: { ids: [newId()] },
     });
     expect(MarkNotificationsReadResponseSchema.parse(await answer.json()).unread).toBe(1);
-    testApp.deps.chatsClientMin = CHATS_CLIENT_MIN;
+    // A platform with no release that has the words.
+    testApp.deps.chatsClientMin = { ios: null, android: null, web: null };
     expect(await shown(me)).toEqual(older);
   });
 
