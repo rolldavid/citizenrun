@@ -53,14 +53,12 @@ import * as exploreFixtures from './explore.fixtures';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type { ExploreCell, ExploreFilters, ExploreViewModel } from './explore.types';
 
-/** The office id of an office cell, the post id of a post cell, the candidacy id of a candidate cell. */
+/** The office id of an office cell, the candidacy id of a candidate cell. */
 function idOf(cell: ExploreCell | undefined): string | undefined {
   if (cell === undefined) return undefined;
   switch (cell.kind) {
     case 'office':
       return cell.office.office.id;
-    case 'post':
-      return cell.post.id;
     case 'candidate':
       return cell.candidacy.id;
   }
@@ -185,7 +183,7 @@ describe('activeFilterCount', () => {
     ).toBe(4);
     expect(activeFilterCount({ ...D, level: 'county' })).toBe(1);
     // The kinds left out are one filter, however many they are.
-    const show = { office: true, candidate: false, post: false };
+    const show = { office: true, candidate: false };
     expect(activeFilterCount({ ...D, show })).toBe(1);
   });
 });
@@ -197,12 +195,8 @@ describe('gridSourceOf', () => {
     expect(gridSourceOf({ ...D, scope: 'nation' })).toBe('offices');
     expect(gridSourceOf({ ...D, level: 'state' })).toBe('offices');
     // Offices alone are the office list's; any other mix of kinds is the mixed grid's.
-    expect(gridSourceOf({ ...D, show: { office: true, candidate: false, post: false } })).toBe(
-      'offices',
-    );
-    expect(gridSourceOf({ ...D, show: { office: false, candidate: true, post: false } })).toBe(
-      'mix',
-    );
+    expect(gridSourceOf({ ...D, show: { office: true, candidate: false } })).toBe('offices');
+    expect(gridSourceOf({ ...D, show: { office: false, candidate: true } })).toBe('mix');
   });
 });
 
@@ -408,44 +402,15 @@ describe('cellsOf', () => {
     ]);
   });
 
-  it('posts join the mixed grid as photo cells', () => {
-    const photo = fixturePost({ id: '01890000-0000-7000-8000-000000000981' });
-    const clip = fixturePost({
-      id: '01890000-0000-7000-8000-000000000982',
-      media: [fixtureVideoMedia()],
-    });
+  it('a post never joins the grid, as the app has no page for one', () => {
     const items: ExploreItem[] = [
+      { kind: 'post', post: fixturePost({ id: '01890000-0000-7000-8000-000000000981' }) },
       { kind: 'office', office: office(1) },
-      { kind: 'post', post: photo },
-      { kind: 'office', office: office(2) },
-      { kind: 'post', post: clip },
-      { kind: 'post', post: photo },
+      { kind: 'post', post: fixturePost({ id: '01890000-0000-7000-8000-000000000982' }) },
     ];
-    const cells = cellsOf(items, entryOf);
-    expect(cells.map((cell) => [cell.kind, idOf(cell)])).toEqual([
+    expect(cellsOf(items, entryOf).map((cell) => [cell.kind, idOf(cell)])).toEqual([
       ['office', office(1).id],
-      ['post', photo.id],
-      ['office', office(2).id],
-      ['post', clip.id],
     ]);
-    expect(cells[1]).toEqual({ kind: 'post', post: photo, href: `/p/${photo.id}` });
-    expect(cells[3]).toEqual({ kind: 'post', post: clip, href: `/p/${clip.id}` });
-  });
-
-  it('a post with no finished media is left out', () => {
-    const bare = fixturePost({ id: '01890000-0000-7000-8000-000000000983', media: [] });
-    const shown = fixturePost({
-      id: '01890000-0000-7000-8000-000000000984',
-      media: [fixturePhotoMedia(2)],
-    });
-    const cells = cellsOf(
-      [
-        { kind: 'post', post: bare },
-        { kind: 'post', post: shown },
-      ],
-      entryOf,
-    );
-    expect(cells.map(idOf)).toEqual([shown.id]);
   });
 
   it('keeps the order of the offices and drops a repeated one', () => {
@@ -786,7 +751,7 @@ describe('the orders', () => {
 });
 
 describe('the kinds shown', () => {
-  const show = { office: false, candidate: false, post: true };
+  const show = { office: false, candidate: true };
   const [office] = FIXTURE_EXPLORE_OFFICES;
   if (office === undefined) throw new Error('no fixture office');
   const cells = exploreFixtures.exploreGrid.data.grid.items;
@@ -795,8 +760,8 @@ describe('the kinds shown', () => {
     expect(settledFilters({ ...D, show })).toEqual({ ...D, show });
     expect(settledFilters({ ...D, show, level: 'county' })).toEqual({ ...D, level: 'county' });
     expect(settledFilters({ ...D, show, sort: 'pay' })).toEqual({ ...D, sort: 'pay' });
-    const candidates = { office: true, candidate: true, post: false };
-    expect(settledFilters({ ...D, show: candidates, sort: 'pay' }).show).toEqual(candidates);
+    const offices = { office: true, candidate: false };
+    expect(settledFilters({ ...D, show: offices, sort: 'pay' }).show).toEqual(offices);
   });
 
   it('every kind shown leaves the grid as it was read', () => {
@@ -809,22 +774,27 @@ describe('the kinds shown', () => {
 
   it('reads on while too few of the chosen kind were found, and stops when pages hold none', () => {
     const filters = { ...D, show };
-    const found = mixOfKinds({ cells, pages: [['office', 'post']], filters, hasNextPage: true });
+    const found = mixOfKinds({
+      cells,
+      pages: [['office', 'candidate']],
+      filters,
+      hasNextPage: true,
+    });
     expect(found.cells.length).toBeGreaterThan(0);
-    expect(found.cells.every((cell) => cell.kind === 'post')).toBe(true);
+    expect(found.cells.every((cell) => cell.kind === 'candidate')).toBe(true);
     expect(found).toMatchObject({ ended: false, needsMore: true });
     // The API has no more pages: there is nothing to read on for.
-    expect(mixOfKinds({ cells, pages: [['post']], filters, hasNextPage: false }).needsMore).toBe(
-      false,
-    );
+    expect(
+      mixOfKinds({ cells, pages: [['candidate']], filters, hasNextPage: false }).needsMore,
+    ).toBe(false);
     // Two pages with none may still be followed by one with some; three are the end.
-    const none = ['office', 'candidate'];
+    const none = ['office', 'post'];
     expect(mixOfKinds({ cells, pages: [none, none], filters, hasNextPage: true })).toMatchObject({
       ended: false,
       needsMore: true,
     });
     expect(
-      mixOfKinds({ cells, pages: [['post'], none, none, none], filters, hasNextPage: true }),
+      mixOfKinds({ cells, pages: [['candidate'], none, none, none], filters, hasNextPage: true }),
     ).toMatchObject({ ended: true, needsMore: false });
   });
 
