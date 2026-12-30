@@ -201,6 +201,33 @@ export const SourceFreshnessRowSchema = z.strictObject({
 });
 export type SourceFreshnessRow = z.infer<typeof SourceFreshnessRowSchema>;
 
+/** Classification of a non-cron or filtered source register row (never counted as a failed fetch). */
+export const SOURCE_DISPOSITION_CATEGORIES = [
+  'missing_route',
+  'restricted',
+  'manual',
+  'delegated_to_parent',
+  'applicable_unassigned',
+  'filtered',
+] as const;
+export type SourceDispositionCategory = (typeof SOURCE_DISPOSITION_CATEGORIES)[number];
+
+export const SourceDispositionRowSchema = z.strictObject({
+  id: z.string().min(1).max(100),
+  cadence: z.string().min(1).max(40).nullable(),
+  category: z.enum(SOURCE_DISPOSITION_CATEGORIES),
+  reason: z.string().min(1).max(300),
+  filter_reason: z
+    .enum(['forbidden', 'link_only', 'adapter_none', 'missing_cadence', 'missing_schedule'])
+    .nullable(),
+  restricted: z.boolean(),
+  automated_fetch_allowed: z.boolean(),
+  parent_source_id: z.string().min(1).max(100).nullable(),
+  owner_item: z.string().min(1).max(100).nullable(),
+  last_fetch: IsoInstantSchema.nullable(),
+});
+export type SourceDispositionRow = z.infer<typeof SourceDispositionRowSchema>;
+
 const sidecarShape = {
   version: z.literal(1),
   save_id: z.string().regex(/^(u-[0-9a-f-]{36}|f-[0-9a-f]{24})$/),
@@ -250,6 +277,7 @@ export const OpsSnapshotSchema = z.strictObject({
   git_sha: z.string().regex(GIT_SHA).nullable(),
   schedules: z.array(ScheduleEntrySchema),
   sources: z.array(SourceFreshnessRowSchema).nullable(),
+  source_dispositions: z.array(SourceDispositionRowSchema).optional(),
   blockers: z
     .array(BlockerSchema)
     .max(OPS_SNAPSHOT_MAX_BLOCKERS)

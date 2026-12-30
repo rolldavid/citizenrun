@@ -2458,4 +2458,79 @@ describe('daily due-source plan, individual receipts, overdue carryover, and ale
     expect(plan.states).toEqual(['IN']);
     expect(plan.sources).toEqual({ IN: ['in-maple-clerk'] });
   });
+
+  it('wires independent slot seeding, scope-bound 304 revision reparsing, and season-watch checks through planAndPersistFilings, runFilings, and publishRun', async () => {
+    const bucket = memoryBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    const day = '2027-01-11';
+    // Missed 09 UTC run: first tick arrives at 10:29 UTC with zero prior daily plan.
+    const ten29 = new Date(`${day}T10:29:00.000Z`);
+    const zzAdapter = adapter('zz-missed-09', [body(['Candidate Alpha'])]);
+
+    const planned = await planAndPersistFilings(bucket, {
+      runId: 'missed-09-recover',
+      now: ten29,
+      today: day,
+      adapters: [zzAdapter],
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: NO_WINDOW,
+      states: null,
+      due: true,
+    });
+    // Slot seeder materialized the missed 09 UTC daily slot and carried it into the 10:29 plan.
+    expect(planned.plan.sources).toEqual({ ZZ: ['zz-missed-09'] });
+
+    // A follow-up tick at 11:29 UTC sees the slot already delivered once (no duplicate delivery),
+    // while the daily due plan still holds it overdue until completed.
+    const runResult = await runFilings(
+      filingsRunContext({ bucket, now: ten29, runId: 'missed-09-recover' }),
+      {
+        ...RUN,
+        sources: ['zz-missed-09'],
+        publish: false,
+        adapters: [zzAdapter],
+        readerRevision: 'reader-v1',
+      },
+    );
+    expect(runResult.outcomes[0]?.outcome).toBe('full');
+
+    const pub = await publishRun(
+      filingsRunContext({ bucket, now: `${day}T10:45:00.000Z`, runId: 'pub-recover' }),
+      'missed-09-recover',
+      { writerRevision: 3, readerRevision: 'reader-v1', calendarContests: [] },
+    );
+    expect(pub.publication.status).toBe('published');
+    expect(pub.scopeReconciliation?.closed.map((c) => c.source)).toEqual(['zz-missed-09']);
+    expect(
+      pub.seasonWatch?.dispatches.some((d) => d.entry_id === 'ky-2027-05-18-statewide-party'),
+    ).toBe(true);
+    expect((pub.calendarGaps?.length ?? 0) > 0).toBe(true);
+
+    // On a subsequent 304 not_modified with a bumped reader revision, runFilings reparses the stored body.
+    let parseCalls = 0;
+    const revAdapter: FilingAdapter = {
+      ...zzAdapter,
+      fetch: () => Promise.resolve(null),
+      parse: (raw, ctx) => {
+        parseCalls += 1;
+        return zzAdapter.parse(raw, ctx);
+      },
+    };
+    await runFilings(
+      filingsRunContext({ bucket, now: `${day}T11:29:00.000Z`, runId: 'rev-bump-304' }),
+      {
+        ...RUN,
+        sources: ['zz-missed-09'],
+        publish: false,
+        adapters: [revAdapter],
+        readerRevision: 'reader-v2',
+      },
+    );
+    expect(parseCalls).toBe(1);
+  });
 });

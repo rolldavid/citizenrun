@@ -608,7 +608,7 @@ export function isReadSource(
 }
 
 /** The hosts an entry spans: its `hosts`, else the host of its `url`. */
-export function sourceHosts(entry: SourceEntry): readonly string[] {
+export function sourceHosts(entry: Pick<SourceEntry, 'url' | 'hosts'>): readonly string[] {
   return entry.hosts ?? [new URL(entry.url).hostname.toLowerCase()];
 }
 
