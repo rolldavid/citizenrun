@@ -783,9 +783,9 @@ describe('PersonScreenView', () => {
       const block = [...waiting.querySelectorAll<HTMLElement>('*')].find(
         (part) => part.style.height !== '',
       );
-      // As tall as the card, with the credit's place under it.
+      // As tall as the card, with nothing under it.
       expect(block?.style.height).toBe(`${String(height + size.target)}px`);
-      expect(within(waiting).getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+      expect(waiting.children).toHaveLength(1);
       const onOpen = vi.fn<() => void>();
       draw(
         withData(fixtures.personSeatMap, { where: { ...ready, map: { ...ready.map, onOpen } } }),

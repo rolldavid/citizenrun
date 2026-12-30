@@ -24,10 +24,8 @@ export const MAP_SPRITE_UNIT = 24; // MAP-sprite
 export const NO_DAY = 99_999_999; // MAP-issue-metric
 export const BUBBLE_THREE_DIGITS = 100; // PC7B-02
 export const BUBBLE_FOUR_DIGITS = 1_000; // PC7B-02; also the "K" divisor
-export const ATTRIBUTION_FULL_FROM = 600; // MAP-attribution: the full credit line from this map width
-/** MAP-attribution (D-936): where each credit of the base map leads. */
+/** MAP-attribution (D-1198): where each credit of the base map leads. */
 export const ATTRIBUTION_LINKS = {
-  openFreeMap: 'https://openfreemap.org/',
   openMapTiles: 'https://openmaptiles.org/',
   openStreetMap: 'https://www.openstreetmap.org/copyright',
 } as const;
