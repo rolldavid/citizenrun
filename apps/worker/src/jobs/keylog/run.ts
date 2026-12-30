@@ -34,14 +34,22 @@ const alert = (ctx: JobContext, kind: Kind, values: Record<string, string | numb
 /** How many names wait and since when, and how many the log did not take. */
 async function readNames(
   db: Db,
-): Promise<{ waiting: number; waitedSeconds: number; refused: number }> {
+): Promise<{ waiting: number; waitedSeconds: number; refused: number; isNew: boolean }> {
+  // A name may stay refused for good, when nobody comes back with its list: it is told of once.
   // index: chat_log_names_wanted, chat_log_names_refused
-  const [row] = await db.execute<{ waiting: number; waitedSeconds: number; refused: number }>(
-    sql`select w.waiting, w.seconds as "waitedSeconds", r.refused
+  const [row] = await db.execute<{
+    waiting: number;
+    waitedSeconds: number;
+    refused: number;
+    isNew: boolean;
+  }>(
+    sql`select w.waiting, w.seconds as "waitedSeconds", r.refused, r.is_new as "isNew"
         from (select count(*)::int as waiting,
                      coalesce(extract(epoch from now() - min(wanted_at)), 0)::float8 as seconds
               from chat_log_names where wanted is not null) w,
-             (select count(*)::int as refused from chat_log_names where refused is not null) r`,
+             (select count(*)::int as refused,
+                     coalesce(max(refused_at) > now() - interval '1 day', false) as is_new
+              from chat_log_names where refused is not null) r`,
     'objects',
   );
   if (row === undefined) {
@@ -54,8 +62,8 @@ async function readNames(
 async function tellIfLate(
   ctx: JobContext,
   { pool, names }: WorkerKeyLog,
-): Promise<{ waiting: number; refused: number }> {
-  const { waiting, waitedSeconds, refused } = await readNames(ctx.db);
+): Promise<{ waiting: number; refused: number; isNew: boolean }> {
+  const { waiting, waitedSeconds, refused, isNew } = await readNames(ctx.db);
   const log = new KeyLog({ pool, names });
   const [newest, first] = [await log.state(), await log.state(0)];
   const now = Math.floor(ctx.now().getTime() / 1000);
@@ -68,7 +76,7 @@ async function tellIfLate(
       signedMinutes: Math.floor(age / MINUTE),
     });
   }
-  return { waiting, refused };
+  return { waiting, refused, isNew };
 }
 
 /**
@@ -111,8 +119,8 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
       return;
     }
 
-    const { waiting, refused } = await tellIfLate(ctx, ctx.keyLog);
-    if (refused > 0) {
+    const { waiting, refused, isNew } = await tellIfLate(ctx, ctx.keyLog);
+    if (isNew) {
       await alert(ctx, 'key_log_refused', { count: refused });
     }
     const { end, epochs, entries, caughtUp } = run;

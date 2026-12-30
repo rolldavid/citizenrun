@@ -199,6 +199,12 @@ describe('J-keylog.run', () => {
     const result = await run();
     expect(lines(result, 'keylog.done')).toMatchObject([{ waiting: 0, refused: 1 }]);
     expect(await alerts()).toEqual([{ kind: 'key_log_refused', values: { count: 1 } }]);
+    // The same name a day later, when nobody came back with its list: told once is enough.
+    await db().execute(
+      sql`update chat_log_names set refused_at = now() - interval '25 hours' where refused is not null`,
+    );
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ refused: 1 }]);
+    expect(await alerts()).toEqual([]);
     await db().update(chatIdentities).set({ listNumber: 6 });
     await run();
     expect(await alerts()).toEqual([]);
