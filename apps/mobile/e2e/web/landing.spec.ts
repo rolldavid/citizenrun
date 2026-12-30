@@ -18,6 +18,12 @@ const JOURNEY_TIMEOUT_MS = 90_000;
 /** Explore stands this soon after a press on a machine that runs other work. */
 const OPENS_MS = 2_000;
 const ZIP = '27514';
+/** A script on a slow line comes this much later. */
+const LATE_MS = 600;
+/** The card may move this far between two frames, in points: its own slow lean, and no jump. */
+const CARD_STEP = 6;
+/** How long the card is watched: past the last thing that takes its place. */
+const CARD_WATCH_MS = 4_000;
 const titleOf = (step: LandingStepId): string => t(`landing:steps.${step}.title`);
 const TITLES = landingSteps({ dms: true, rooms: true, activity: true }).map((step) =>
   t(`landing:steps.${step}.title`),
@@ -62,6 +68,75 @@ async function scrollTo(page: Page, windows: number): Promise<void> {
   await page.getByTestId(landing.screen).evaluate((view, at) => {
     view.scrollTop = at * view.clientHeight;
   }, windows);
+}
+
+type CardFrame = {
+  at: number;
+  opacity: number;
+  box: [number, number, number] | null;
+  /** How many shapes the drawing has: another number is another picture. */
+  shapes: number;
+};
+
+/**
+ * Notes in every frame whether the hero's card is on the screen, and where: the server's, the copy of
+ * it that the app keeps, or the app's own.
+ */
+async function watchCard(page: Page): Promise<() => Promise<CardFrame[]>> {
+  await page.addInitScript(() => {
+    const frames: CardFrame[] = [];
+    Reflect.set(globalThis, 'cardFrames', frames);
+    const seen = (element: Element): number => {
+      if (getComputedStyle(element).visibility === 'hidden') return 0;
+      let share = 1;
+      for (let at: Element | null = element; at !== null; at = at.parentElement) {
+        share *= Number(getComputedStyle(at).opacity);
+      }
+      return share;
+    };
+    const note = (): void => {
+      let opacity = 0;
+      let box: CardFrame['box'] = null;
+      let shapes = 0;
+      for (const card of document.querySelectorAll(
+        '.os-landing__card svg[viewBox="0 0 1080 1350"], #root svg[viewBox="0 0 1080 1350"]',
+      )) {
+        const { x, y, width, bottom } = card.getBoundingClientRect();
+        const share = width > 0 && bottom > 0 && y < window.innerHeight ? seen(card) : 0;
+        if (share > opacity) {
+          opacity = share;
+          box = [x, y, width];
+          shapes = card.querySelectorAll('path, rect, circle').length;
+        }
+      }
+      frames.push({ at: performance.now(), opacity, box, shapes });
+      requestAnimationFrame(note);
+    };
+    requestAnimationFrame(note);
+  });
+  return () => page.evaluate(() => Reflect.get(globalThis, 'cardFrames') as CardFrame[]);
+}
+
+/** Holds back every script that the page itself does not name: the pictures of the scene are such. */
+async function holdLateScripts(page: Page): Promise<void> {
+  const named = new Set<string>();
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (request.resourceType() === 'document') {
+      const answer = await route.fetch();
+      const html = await answer.text();
+      for (const [, src] of html.matchAll(/<script[^>]* src="([^"]+)"/gu)) {
+        named.add(new URL(src ?? '', request.url()).pathname);
+      }
+      await route.fulfill({ response: answer });
+      return;
+    }
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith('.js') && !named.has(pathname)) {
+      await new Promise((resolve) => setTimeout(resolve, LATE_MS));
+    }
+    await route.continue();
+  });
 }
 
 /** Counts the questions for the visitor's place, and never answers one. */
@@ -163,8 +238,46 @@ test('a ZIP code opens Explore and stays out of every address', async ({ page })
   expect(await questions()).toBe(0);
 });
 
+/** The card of the first screen stands from its first frame on, whole and in its place. */
+async function expectOneCard(page: Page, slower: number): Promise<void> {
+  const frames = await watchCard(page);
+  await holdLateScripts(page);
+  if (slower > 1) {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: slower });
+  }
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  await page.waitForTimeout(CARD_WATCH_MS);
+  const all = await frames();
+  const stood = all.slice(all.findIndex(({ opacity }) => opacity > 0));
+  expect(stood.length).toBeGreaterThan(10);
+  const without = stood.filter(({ opacity }) => opacity < 0.99).map(({ at }) => Math.round(at));
+  expect(without).toEqual([]);
+  expect([...new Set(stood.map(({ shapes }) => shapes))]).toHaveLength(1);
+  const jumps = stood.flatMap(({ at, box }, index) => {
+    const before = stood[index - 1]?.box ?? box;
+    if (box === null || before === null) return [];
+    const far = Math.max(...box.map((value, side) => Math.abs(value - (before[side] ?? value))));
+    return far > CARD_STEP ? [{ at, before, box }] : [];
+  });
+  expect(jumps).toEqual([]);
+}
+
+test('the card of the first screen stands from the first frame on', async ({ page }) => {
+  await expectOneCard(page, 1);
+});
+
 test.describe('with its moving scene', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' }, reducedMotion: 'no-preference' });
+
+  for (const slower of [1, 4]) {
+    test(`the card stands from the first frame on, ${String(slower)} times slower`, async ({
+      page,
+    }) => {
+      await expectOneCard(page, slower);
+    });
+  }
 
   test('keeps the step when a window is pulled or a phone is turned', async ({ page }) => {
     await page.goto('/');
