@@ -6,6 +6,11 @@
 import type { ContestJurisdiction, ContestOffice } from '../filings/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
+  azSosFinance,
+  ensureAzFinanceEdition,
+  resolveAzFinanceOffice,
+} from './finance/az-summary.ts';
+import {
   caCalaccessFinance,
   ensureCaCalaccessEdition,
   resolveCaCalaccessOffice,
@@ -21,6 +26,16 @@ import {
   idSosFinance,
   resolveIdFinanceOffice,
 } from './finance/id-summary.ts';
+import {
+  ensureMdFinanceEdition,
+  mdSbeFinance,
+  resolveMdFinanceOffice,
+} from './finance/md-summary.ts';
+import {
+  ensureMeFinanceEdition,
+  meEthicsFinance,
+  resolveMeFinanceOffice,
+} from './finance/me-summary.ts';
 import {
   ensureVtFinanceEdition,
   resolveVtFinanceOffice,
@@ -49,6 +64,11 @@ export type RegisteredFinanceAdapter = {
 
 export const FINANCE_ADAPTERS: readonly RegisteredFinanceAdapter[] = [
   {
+    adapter: azSosFinance,
+    resolveOffice: resolveAzFinanceOffice,
+    ensureEdition: ensureAzFinanceEdition,
+  },
+  {
     adapter: caCalaccessFinance,
     resolveOffice: resolveCaCalaccessOffice,
     ensureEdition: ensureCaCalaccessEdition,
@@ -67,6 +87,16 @@ export const FINANCE_ADAPTERS: readonly RegisteredFinanceAdapter[] = [
     adapter: maOcpfFinance,
     resolveOffice: resolveMaOcpfOffice,
     ensureEdition: ensureMaOcpfEdition,
+  },
+  {
+    adapter: mdSbeFinance,
+    resolveOffice: resolveMdFinanceOffice,
+    ensureEdition: ensureMdFinanceEdition,
+  },
+  {
+    adapter: meEthicsFinance,
+    resolveOffice: resolveMeFinanceOffice,
+    ensureEdition: ensureMeFinanceEdition,
   },
   { adapter: txTecFinance, resolveOffice: resolveTxTecOffice, ensureEdition: ensureTxTecEdition },
   {

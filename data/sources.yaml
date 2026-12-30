@@ -39316,22 +39316,23 @@
   hosts: [cfrs.elections.delaware.gov]
   notes: 'refused on 2026-12-20: the honest browser was stopped by a challenge on https://cfrs.elections.delaware.gov/ (net::ERR_BLOCKED_BY_CLIENT after the challenge page), as the plain client was on 2026-12-09 (de-cfrs-elections-delaware-gov). Not requested again (D-087). Recorded as adapter none rather than link_only because the register row de-cfrs-elections-delaware-gov reads the same host for other pages and a link_only host is refused for every row. Delaware waits for an owner save (OI-local-fetches).'
 - id: me-ethics-cf
-  kind: adapter
-  name: 'Maine campaign finance data download'
+  kind: dataset
+  name: 'Maine campaign finance weekly summary exports'
   publisher: 'Maine Commission on Governmental Ethics and Election Practices'
-  url: https://www.mainecampaignfinance.com/PublicSite/DataDownload.aspx
-  adapter: none
-  reason: blocked
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  url: https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version
+  terms_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance summary CSV attachments published weekly by the Maine Commission on Governmental Ethics and Election Practices via its public Confluence portal; contact columns are dropped in memory and publisher-computed cash is withheld.'
   licence_spdx: null
   attribution: 'Maine Commission on Governmental Ethics and Election Practices'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2026-12-30'
   ci_status: unknown
   state: ME
-  hosts: [www.mainecampaignfinance.com]
-  notes: 'refused on 2026-12-20: robots.txt of www.mainecampaignfinance.com answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). Recorded as adapter none rather than link_only because the register row me-mainecampaignfinance-com reads the same host and a link_only host is refused for every row. Maine waits for an owner save (OI-local-fetches).'
+  hosts: [maplight.atlassian.net]
+  fetch_class: dataset
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  notes: 'Reads the weekly Primary Cash-on-Hand and All Filers CSV attachments (rejecting 1-byte placeholder files below 64 bytes) for raised/spent summaries; publisher-computed cash_on_hand carries no report date and is always withheld as null.'
 - id: mo-mec-cf
   kind: adapter
   name: 'Missouri Ethics Commission campaign finance'
@@ -80915,5 +80916,266 @@
     - Election Type
     - Election Year
   notes: 'Adapter class single_file: reads upcoming-cycle CSV exports from ethics-disclosures.sos.arkansas.gov/public/cf/downloads in memory, drops all contributor/address/guarantor/amount columns, writes a contact-free deduplicated JSON snapshot of Candidate committees, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: hi-csc-finance
+  kind: adapter
+  name: 'Hawaii Campaign Spending Commission affidavit filers and candidate organizational reports'
+  publisher: 'Hawaii Campaign Spending Commission'
+  url: https://hicscdata.hawaii.gov/resource/jhx5-mkrc.json
+  terms_url: https://hicscdata.hawaii.gov/dataset/2026-Election-Affidavit-Filers/jhx5-mkrc
+  terms_read_on: '2026-12-30'
+  basis: 'Public Domain Socrata open data published by the Hawaii Campaign Spending Commission on hicscdata.hawaii.gov; streams in memory and discards all address, phone, email, officer, and bank fields before writing a contact-free JSON snapshot.'
+  licence_spdx: null
+  attribution: 'Hawaii Campaign Spending Commission'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: HI
+  hosts: [hicscdata.hawaii.gov]
+  fetch_class: api
+  fields:
+    - reg_no
+    - candidate_name
+    - office
+    - district
+    - county
+    - party
+    - election_period
+    - election_year
+    - filing_date
+    - status
+  notes: 'Adapter class single_file over Hawaii CSC Socrata datasets jhx5-mkrc (Election Affidavit Filers) and hc7x-8745 (Candidate Organizational Reports); strips all non-public contact fields in memory, normalizes statewide, legislative, county, and OHA offices, and emits filed / committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: al-fcpa-finance
+  kind: adapter
+  name: 'Alabama FCPA public candidate committee registrations'
+  publisher: 'Alabama Secretary of State'
+  url: https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx
+  terms_url: https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate committee downloads published by the Alabama Secretary of State under the Fair Campaign Practices Act; streams in memory and strips all donor, address, phone, email, and treasurer columns before snapshot persistence.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: AL
+  hosts: [fcpa.alabamavotes.gov]
+  fetch_class: adapter
+  fields:
+    - OrgID
+    - CommitteeType
+    - Status
+    - CandidateFirstName
+    - CandidateLastName
+    - Office
+    - District
+    - County
+    - Party
+    - ElectionYear
+    - RegisteredDate
+  notes: 'Adapter class single_file over FCPA candidate committee CSV downloads; drops all donor and private contact columns strictly in memory and emits committee_registered for active principal campaign committees.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ny-boe-finance
+  kind: adapter
+  name: 'New York State Board of Elections active candidate registrations'
+  publisher: 'New York State Board of Elections'
+  url: https://data.ny.gov/resource/epr8-9fny.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: '2026-12-30'
+  basis: 'OPEN-NY Terms of Use: free lawful civic reuse via the official SODA API on data.ny.gov; requests only allow-listed non-PII candidate registration columns via $select and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'New York State Board of Elections'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  fetch_class: api
+  fields:
+    - filer_id
+    - filer_name
+    - compliance_type_desc
+    - filer_type_desc
+    - committee_type_desc
+    - filer_status
+    - office_desc
+    - district
+    - county_desc
+    - municipality_subdivision_desc
+    - registration_date
+    - election_year
+  notes: 'Adapter class single_file over Open NY NYSBOE active candidate filers; streams strictly in memory using an allow-listed $select projection with zero private contact fields and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nyc-cfb-candidates
+  kind: adapter
+  name: 'New York City Campaign Finance Board public candidate registrations'
+  publisher: 'New York City Campaign Finance Board'
+  url: https://www.nyccfb.info/follow-the-money/candidates/
+  terms_url: https://www.nyccfb.info/follow-the-money/data-library/
+  terms_read_on: '2026-12-30'
+  basis: 'Public open data published by the New York City Campaign Finance Board for research and civic analysis; streams candidate analysis CSVs in memory, strips all address, contact, donor, and intermediary columns, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'New York City Campaign Finance Board'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NY
+  hosts: [www.nyccfb.info]
+  fetch_class: adapter
+  fields:
+    - el_cycle
+    - office
+    - cand_name
+    - cand_id
+    - boro_dist
+  notes: 'Adapter class single_file over NYC CFB public data library candidate analysis CSVs; drops all private contact, donor, and intermediary columns strictly in memory and emits committee_registered for Mayor, Public Advocate, Comptroller, Borough President, and City Council.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nv-clark-county-2028
+  kind: adapter
+  name: 'Clark County 2028 candidate filings table'
+  publisher: 'Clark County Election Department'
+  url: https://www.clarkcountynv.gov/government/departments/elections/services/candidate-filing
+  terms_url: https://www.clarkcountynv.gov/government/departments/elections/
+  terms_read_on: '2026-12-30'
+  basis: 'Official public candidate filing lists published by the Clark County Election Department under NRS 293.177; configured table adapter reads only Office, Candidate, Party, Filing Date, and Status columns.'
+  licence_spdx: null
+  attribution: 'Clark County Election Department'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NV
+  county_geoid: '32003'
+  hosts: [www.clarkcountynv.gov]
+  fetch_class: adapter
+  fields:
+    - Office
+    - Candidate
+    - Party
+    - Filing Date
+    - Status
+  notes: 'Configured HTML table adapter under data/filings/table-adapters/counties/nv/nv-clark-county-2028.yaml covering Clark County (~73% of Nevada population) with zero contact columns mapped.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nv-washoe-county-2028
+  kind: adapter
+  name: 'Washoe County 2028 candidate filings table'
+  publisher: 'Washoe County Registrar of Voters'
+  url: https://www.washoecounty.gov/voters/elections/candidates.php
+  terms_url: https://www.washoecounty.gov/voters/
+  terms_read_on: '2026-12-30'
+  basis: 'Official public candidate filing lists published by the Washoe County Registrar of Voters under NRS 293.177; configured table adapter reads only Office, Candidate, Party, Date Filed, and Status columns.'
+  licence_spdx: null
+  attribution: 'Washoe County Registrar of Voters'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: NV
+  county_geoid: '32031'
+  hosts: [www.washoecounty.gov]
+  fetch_class: adapter
+  fields:
+    - Office
+    - Candidate
+    - Party
+    - Date Filed
+    - Status
+  notes: 'Configured HTML table adapter under data/filings/table-adapters/counties/nv/nv-washoe-county-2028.yaml covering Washoe County (together with Clark County ~88% of Nevada population) with zero contact columns mapped.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ri-cf-finance
+  kind: adapter
+  name: 'Rhode Island Board of Elections campaign finance candidate registrations'
+  publisher: 'Rhode Island Board of Elections'
+  url: https://ricampaignfinance.com/RIPublic/Filings.aspx
+  terms_url: https://elections.ri.gov/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate committee registration records published by the Rhode Island Board of Elections; streams strictly in memory and strips all private address, phone, email, and treasurer columns before snapshot persistence.'
+  licence_spdx: null
+  attribution: 'Rhode Island Board of Elections'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: RI
+  hosts: [ricampaignfinance.com]
+  fetch_class: adapter
+  fields:
+    - OrgId
+    - CommitteeType
+    - Status
+    - FirstName
+    - LastName
+    - Office
+    - District
+    - Municipality
+    - Party
+    - ElectionYear
+    - DateFiled
+  notes: 'Adapter class single_file over RI campaign finance public candidate exports (CSV or HTML table); strips all private contact columns strictly in memory and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: me-ethics-finance
+  kind: adapter
+  name: 'Maine Ethics Commission candidate committee registrations'
+  publisher: 'Maine Commission on Governmental Ethics and Election Practices'
+  url: https://mainecampaignfinance.com/index.html#/dataDownload
+  terms_url: https://www.maine.gov/ethics/political-activity/campaign-finance
+  terms_read_on: '2026-12-30'
+  basis: 'Public campaign-finance candidate registration exports published by the Maine Commission on Governmental Ethics and Election Practices; streams weekly CSV attachments in memory, strips all private contact columns, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'Maine Commission on Governmental Ethics and Election Practices'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: ME
+  hosts: [mainecampaignfinance.com, maplight.atlassian.net]
+  fetch_class: adapter
+  fields:
+    - FilerID
+    - FilerType
+    - Status
+    - FirstName
+    - LastName
+    - Office
+    - District
+    - County
+    - Party
+    - ElectionYear
+    - RegistrationDate
+  notes: 'Adapter class single_file reading Maine Ethics Commission weekly candidate-registration attachments strictly in memory; discards all address, phone, email, and treasurer columns and emits committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ma-ocpf-finance
+  kind: adapter
+  name: 'Massachusetts OCPF public candidate registrations'
+  publisher: 'Massachusetts Office of Campaign and Political Finance'
+  url: https://www.ocpf.us/Home/Index
+  terms_url: https://www.ocpf.us/Data/Downloads
+  terms_read_on: '2026-12-30'
+  basis: 'Public candidate registration records published by the Massachusetts Office of Campaign and Political Finance on ocpf.us; streams strictly in memory, strips all private contact, bank, vendor, and officer fields, and emits committee_registered.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of Campaign and Political Finance'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: MA
+  hosts: [www.ocpf.us]
+  fetch_class: adapter
+  fields:
+    - CPF_ID
+    - OCPF_Candidate_First_Name
+    - OCPF_Candidate_Last_Name
+    - OCPF_Office
+    - OCPF_District
+    - Municipality
+    - Party
+    - Election_Year
+    - Organization_Date
+  notes: 'Adapter class single_file over Massachusetts OCPF public candidate registrations (JSON, CSV, or TSV); strips all private contact, depository bank, reimbursee, and vendor columns strictly in memory and emits committee_registered.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

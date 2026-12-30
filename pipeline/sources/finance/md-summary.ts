@@ -8,24 +8,34 @@
 // withheld (never clamped to 0), transfers are dropped, and personal contact fields are never read.
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import type { FinanceAdapter, FinanceBalance, FinanceEdition } from '../finance.ts';
 import {
+  datedCashBalance,
+  ensureSummaryEdition,
   formatCandidateName,
   isTransferText,
   normaliseDistrictToken,
   oneSpace,
   parseIsoDate,
   parseMoneyCents,
+  readStoredSummaryBalances,
   resolveSummaryOffice,
   stringField,
   validElectionCycleYear,
   withholdNegative,
 } from './common.ts';
-import type { FinanceSummaryCounts, FinanceSummaryRow, FinanceSummaryScope } from './types.ts';
+import type {
+  FinanceSummaryCounts,
+  FinanceSummaryRow,
+  FinanceSummaryScope,
+  StoredSummaryPayload,
+} from './types.ts';
 import { emptySummaryCounts } from './types.ts';
 import { fetchAllVendorPages, sortSummaryRows } from './vendor-portal.ts';
 
 export const SOURCE_IDS = ['md-sbe-cf'] as const;
 export const MD_SUMMARY_SOURCE_ID = 'md-sbe-cf';
+export const MD_SUMMARY_DATASET = 'md-sbe-cf-summary';
 export const MD_HOME_PAGE = 'https://campaignfinance.maryland.gov/';
 
 const MD_API = 'https://api-campaignfinance.maryland.gov/api';
@@ -227,3 +237,48 @@ export async function fetchMdSummaries(
   ctx.log.info('md_finance.summary', { ...counts });
   return sortSummaryRows(allRows);
 }
+
+async function fetchMdSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayload | null> {
+  const summaries = await fetchMdSummaries(ctx, { includeLocal: true });
+  if (summaries === null) {
+    return null;
+  }
+  const balances: FinanceBalance[] = [];
+  for (const row of summaries) {
+    const balance = datedCashBalance(row, ctx.today);
+    if (balance !== null) {
+      balances.push(balance);
+    }
+  }
+  return {
+    sourceId: MD_SUMMARY_SOURCE_ID,
+    state: 'MD',
+    fetchedOn: ctx.today,
+    balances,
+    summaries,
+  };
+}
+
+export function ensureMdFinanceEdition(ctx: RunContext): Promise<FinanceEdition | null> {
+  return ensureSummaryEdition({
+    ctx,
+    dataset: MD_SUMMARY_DATASET,
+    sourceUrl: MD_HOME_PAGE,
+    freshDays: 1,
+    fetchPayload: () => fetchMdSummaryPayload(ctx),
+  });
+}
+
+export function createMdSbeFinance(): FinanceAdapter {
+  return {
+    id: MD_SUMMARY_SOURCE_ID,
+    state: 'MD',
+    async *balances(ctx) {
+      const edition = await ensureMdFinanceEdition(ctx);
+      yield* readStoredSummaryBalances(ctx, edition);
+    },
+    async *registrations() {},
+  };
+}
+
+export const mdSbeFinance: FinanceAdapter = createMdSbeFinance();
