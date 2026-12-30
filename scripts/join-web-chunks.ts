@@ -32,6 +32,10 @@ export type FirstPage = {
   route: string;
   /** Modules the screen imports on demand whatever the page holds. */
   ahead: readonly string[];
+  /** Only for an address with one of these names in its query; such a page stands before the plain one. */
+  query?: readonly string[];
+  /** The end of the path of a library too big to wait for: the page asks for its chunks beside its own. */
+  library?: string;
 };
 
 const FEATURES = 'apps/mobile/src/features/';
@@ -41,6 +45,19 @@ const INBOX = [`${FEATURES}messages/screens/inbox-parts.ts`, MESSAGE_WORDS];
 const CHAT = [`${FEATURES}messages/screens/chat-parts.ts`, MESSAGE_WORDS];
 
 export const FIRST_PAGES: readonly FirstPage[] = [
+  {
+    // Explore opened on its map.
+    name: 'explore-map',
+    paths: ['/explore'],
+    query: ['view', 'office'],
+    route: '(tabs)/explore',
+    ahead: [
+      `${FEATURES}explore/components/explore-ready.tsx`,
+      `${FEATURES}explore/components/explore-map-parts.ts`,
+      'apps/mobile/src/ui/components/gesture-parts.tsx',
+    ],
+    library: '/node_modules/maplibre-gl/dist/maplibre-gl.mjs',
+  },
   {
     name: 'explore',
     paths: ['/explore'],
@@ -94,8 +111,13 @@ export const FIRST_PAGES: readonly FirstPage[] = [
   { name: 'welcome', paths: ['/welcome'], route: '(auth)/welcome', ahead: [] },
 ];
 
-/** One row of the list: the addresses, and the joined file of their page. */
-export type JoinedPage = { paths: readonly string[]; script: string };
+/** One row of the list: the addresses, the joined file of their page and the chunks to ask for early. */
+export type JoinedPage = {
+  paths: readonly string[];
+  query?: readonly string[];
+  script: string;
+  preload?: readonly string[];
+};
 
 /** The export is not cut as this script expects, so a joined file could leave the app without code. */
 export class JoinError extends Error {}
@@ -154,6 +176,21 @@ export function chunksOfPage(
   return [...names].sort();
 }
 
+/** The chunks of the page's library that are neither in the entry nor in its joined file. */
+function libraryChunks(
+  page: FirstPage,
+  library: string,
+  chunks: readonly Chunk[],
+  known: readonly string[],
+): string[] {
+  const module = chunks.flatMap(({ modules }) => modules).find((each) => each.endsWith(library));
+  const loads = module === undefined ? null : chunksLoadedFor(module, chunks, known);
+  if (loads?.isResolved !== true) {
+    throw new JoinError(`${page.name}: the export does not load ${library}`);
+  }
+  return loads.names.filter((name) => !known.includes(name)).sort();
+}
+
 /** Writes the joined files of the export at `distDir`, and the list that names them. */
 export function joinWebChunks(
   distDir: string,
@@ -165,13 +202,26 @@ export function joinWebChunks(
   rmSync(join(distDir, JOINED_DIR), { recursive: true, force: true });
   mkdirSync(join(distDir, JOINED_DIR), { recursive: true });
   const joined = pages.map((page) => {
-    const text = chunksOfPage(page, chunks, entryNames)
+    const names = chunksOfPage(page, chunks, entryNames);
+    const text = names
       .map((name) => joinedPart(name, readFileSync(join(distDir, CHUNK_DIR, name), 'utf8')))
       .join('');
     const hash = createHash('sha256').update(text).digest('hex').slice(0, 32);
     const file = `${JOINED_DIR}${page.name}-${hash}.js`;
     writeFileSync(join(distDir, file), text);
-    return { paths: page.paths, script: `/${file}` };
+    const { paths, query, library } = page;
+    return {
+      paths,
+      ...(query === undefined ? {} : { query }),
+      script: `/${file}`,
+      ...(library === undefined
+        ? {}
+        : {
+            preload: libraryChunks(page, library, chunks, [...entryNames, ...names]).map(
+              (name) => `/${CHUNK_DIR}${name}`,
+            ),
+          }),
+    };
   });
   writeFileSync(
     join(distDir, JOINED_LIST),

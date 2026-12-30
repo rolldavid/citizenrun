@@ -94,6 +94,12 @@ describe('webExportProblems', () => {
     expect(problems()).toEqual([`dist${script} is missing`]);
     writeFileSync(join(distDir, script), '');
     expect(problems()).toEqual([]);
+    const library = '/_expo/static/js/web/library-0123.js';
+    writeFileSync(
+      join(distDir, LIST),
+      JSON.stringify({ pages: [{ paths: ['/explore'], script, preload: [library] }] }),
+    );
+    expect(problems()).toEqual([`dist${library} is missing`]);
     rmSync(join(distDir, LIST));
     expect(problems()).toEqual([`dist/${LIST} does not exist`]);
   });

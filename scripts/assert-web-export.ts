@@ -136,8 +136,9 @@ function joinedProblems(distDir: string): string[] {
   }
   const { pages } = JSON.parse(readFileSync(listPath, 'utf8')) as { pages: JoinedPage[] };
   return pages
-    .filter(({ script }) => !existsSync(join(distDir, script)))
-    .map(({ script }) => `dist${script} is missing`);
+    .flatMap(({ script, preload = [] }) => [script, ...preload])
+    .filter((file) => !existsSync(join(distDir, file)))
+    .map((file) => `dist${file} is missing`);
 }
 
 /**

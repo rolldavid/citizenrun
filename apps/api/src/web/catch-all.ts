@@ -332,7 +332,7 @@ async function exploreShell(
   return shellResponse(
     c,
     assets,
-    shellFor(viewer, fillShellParts(assets.shellAt(c.req.path), head, body)),
+    shellFor(viewer, fillShellParts(assets.shellAt(c.req.path, query), head, body)),
     200,
   );
 }

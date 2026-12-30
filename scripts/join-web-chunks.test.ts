@@ -107,6 +107,25 @@ describe('joinWebChunks', () => {
     });
   });
 
+  it('names the chunks of a big library beside the joined file, and does not hold them', () => {
+    const library = '/node_modules/big-map/dist/big-map.mjs';
+    writeChunk('later-ddd.js', [
+      {
+        source: '/apps/mobile/src/features/explore/later.tsx',
+        id: 30,
+        loads: { 50: ['big-eee.js', '__shared-both.js'] },
+      },
+    ]);
+    writeChunk('big-eee.js', [{ source: `/node_modules/.pnpm/big-map@1${library}`, id: 50 }]);
+    const opened: FirstPage = { ...EXPLORE, name: 'explore-map', query: ['view'], library };
+    const [page] = joinWebChunks(distDir, root, [opened, EXPLORE]);
+    expect(page).toMatchObject({ query: ['view'], preload: [`/${CHUNK_DIR}/big-eee.js`] });
+    expect(run(page?.script ?? '').modules).toEqual([10, 20, 40]);
+    expect(() =>
+      joinWebChunks(distDir, root, [{ ...opened, library: '/node_modules/gone.mjs' }]),
+    ).toThrow(JoinError);
+  });
+
   it('leaves the chunks as they are and the files of an earlier build out', () => {
     const before = readdirSync(join(distDir, CHUNK_DIR));
     joinWebChunks(distDir, root, [EXPLORE]);
@@ -135,6 +154,16 @@ describe('joinWebChunks', () => {
       '',
     );
     expect(() => joinWebChunks(distDir, root, [EXPLORE])).toThrow(/does not say/);
+  });
+});
+
+it('puts a page that asks for a query before the plain page of its address', () => {
+  FIRST_PAGES.forEach(({ paths, query }, at) => {
+    if (query === undefined) return;
+    const plain = FIRST_PAGES.findIndex(
+      (page) => page.query === undefined && page.paths[0] === paths[0],
+    );
+    expect(plain).toBeGreaterThan(at);
   });
 });
 
