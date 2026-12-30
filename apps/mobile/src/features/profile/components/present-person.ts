@@ -2,11 +2,11 @@ import {
   SOURCE_URL_MAX,
   candidacyTimeline,
   formatDate,
-  licenseInCredit,
   parseSafeUrl,
   sentOrNull,
 } from '@citizenrun/shared';
 import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import { photoCreditOf } from '@citizenrun/shared/pages/person-facts';
 import { presentTerm } from '@citizenrun/shared/pages/person-top';
 import type { PersonLine } from '@citizenrun/shared/pages/person-top';
 
@@ -51,22 +51,6 @@ export type PresentedCandidacy = {
   results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
 };
-
-/** The credit under a photo: its author and licence, as far as each is known (D-333). */
-function photoCreditText(person: PersonDetail, t: TFunction): string | null {
-  if (person.photoCredit === null) {
-    return null;
-  }
-  const credit = person.photoCredit;
-  const license = licenseInCredit(credit, person.photoLicense);
-  if (license.kind === 'none') {
-    return t('profile:photo.creditNoLicense', { credit });
-  }
-  return t('profile:photo.credit', {
-    credit,
-    license: license.kind === 'id' ? license.id : t('profile:photo.publicDomain'),
-  });
-}
 
 /**
  * The whole photo under the header, for a licence that keeps it there (D-1111): with its credit,
@@ -170,7 +154,7 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
     link: headerLink(data),
     // A photo from public records carries its credit; the owner's own photo has none to state.
     photoCredit:
-      person.photo === null || person.photoSource === 'owner' ? null : photoCreditText(person, t),
+      person.photo === null || person.photoSource === 'owner' ? null : photoCreditOf(person, t),
   };
 }
 

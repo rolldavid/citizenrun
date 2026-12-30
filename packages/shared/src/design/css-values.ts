@@ -1,6 +1,7 @@
 // How the plain CSS of a page the server writes says a token's value (DS-css).
 import { FONT_CSS, typeRoles } from './type.ts';
 import type { TypeRole } from './type.ts';
+import { glow, gradient } from './tokens.ts';
 import type { LinearGradientToken } from './tokens.ts';
 
 /** A camelCase token name as a kebab-case custom property name, without the two dashes. */
@@ -37,3 +38,22 @@ export function cssRole(role: TypeRole): string {
 
 /** How far a link's underline sits under the baseline: the one size here that no token holds. */
 export const LINK_UNDERLINE_OFFSET = '0.18em';
+
+/** A share of a hero's own width, `--w`. */
+const share = (part: number): string => `${String(part)}*var(--w)`;
+
+/** One of the two lights of a hero, in its upper right or its lower left corner. */
+function heroLight(which: 'coral' | 'sky'): string {
+  const { color: ink, peak, fadeAt, centre, radius: far } = glow[which];
+  const [across, down] = centre;
+  const at =
+    which === 'coral'
+      ? `calc(100% - ${share(across)}) calc(${share(down)})`
+      : `calc(${share(across)}) calc(100% - ${share(down)})`;
+  return `radial-gradient(circle calc(${share(far)}) at ${at},${rgba(ink, peak)} 0%,${rgba(ink, 0)} ${percent(fadeAt)})`;
+}
+
+const HERO_PAINTED = `${String(100 * gradient.light.hero.size)}%`;
+
+/** The `background` of a hero: the gradient under its two lights. Its element says how wide it is in `--w`. */
+export const HERO_GROUND = `${heroLight('coral')},${heroLight('sky')},var(--gradient-hero) 0 50%/${HERO_PAINTED} ${HERO_PAINTED}`;

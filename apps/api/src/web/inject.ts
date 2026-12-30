@@ -4,6 +4,7 @@ import {
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
+  PAGE_HERO_CSS,
   PERSON_USER_CONTENT_KEYS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
@@ -22,10 +23,21 @@ import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
 import type { ExploreFirstPage } from './public-pages/explore-first.ts';
 import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
 
+type PublicPersonData = Extract<PublicPageData, { route: 'person' }>;
+/** What a person's page says of the office of their seat, and of its place. */
+export type PublicSeat = NonNullable<PublicPersonData['seat']>;
+type PublicPlace = NonNullable<PublicPersonData['place']>;
+
 /** What a public page's data block is built from (L-public-page-data). */
 export type PublicPageSource =
   | { route: 'office'; slug: string; data: OfficeDetail }
-  | { route: 'person'; slug: string; data: PersonDetail }
+  | {
+      route: 'person';
+      slug: string;
+      data: PersonDetail;
+      seat: PublicSeat | null;
+      place: PublicPlace | null;
+    }
   | { route: 'user'; handle: string; data: UserProfile }
   | { route: 'post'; id: string; data: PostView }
   | { route: 'landing'; data: Pick<LandingHighlights, 'offices' | 'open'> }
@@ -74,6 +86,8 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
         params: { slug: source.slug },
         mode: 'placeholder',
         data: without(source.data, PERSON_USER_CONTENT_KEYS),
+        seat: source.seat,
+        place: source.place,
       });
     case 'user':
       return PublicPageDataSchema.parse({
@@ -149,9 +163,13 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
   return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
 }
 
-/** The stylesheet of a page's first view: the four public pages share one. */
-function heroCssOf(page: true | 'explore' | 'landing'): string {
+/** Whose stylesheet a page's first view has: `true` is the plain summary's. */
+export type HeroCss = true | 'explore' | 'landing' | 'page';
+
+function heroCssOf(page: HeroCss): string {
   switch (page) {
+    case 'page':
+      return PAGE_HERO_CSS;
     case 'landing':
       return LANDING_HERO_CSS;
     case 'explore':
@@ -173,7 +191,7 @@ export function renderHeadTags(
     preloadSrc: string | null;
     /** The picture of the dark scheme, where the hero has one: each browser then loads its own. */
     preloadDarkSrc?: string | null;
-    heroCss: boolean | 'explore' | 'landing';
+    heroCss: HeroCss | false;
   },
 ): string {
   const lines = [
@@ -260,6 +278,8 @@ export type PublicPageParts = {
   data: PublicPageData;
   /** What the page says in schema.org's words, last in its head; null or left out for none. */
   structuredData?: object | null;
+  /** The stylesheet of the hero; the plain summary's unless given. */
+  heroCss?: HeroCss;
   noindexHeader: boolean;
 };
 
@@ -275,7 +295,7 @@ export function publicPageResult(
   const tags = renderHeadTags(parts.meta, parts.appName, {
     preloadSrc: summaryOn ? parts.preloadSrc : null,
     preloadDarkSrc: summaryOn ? (parts.preloadDarkSrc ?? null) : null,
-    heroCss: summaryOn,
+    heroCss: summaryOn ? (parts.heroCss ?? true) : false,
   });
   const structured = parts.structuredData ?? null;
   const head = structured === null ? tags : `${tags}\n${renderStructuredData(structured)}`;

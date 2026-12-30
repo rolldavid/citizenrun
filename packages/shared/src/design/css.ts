@@ -2,12 +2,14 @@
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { frameRules } from './css-frame.ts';
+import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
 import {
   cssFont,
   cssRole,
   kebabCase,
   LINK_UNDERLINE_OFFSET,
+  HERO_GROUND,
   linearGradientCss,
   percent,
   px,
@@ -717,18 +719,6 @@ function signInHeroRules(): string[] {
     (['hoverBg', 'pressedBg'] as const)
       .map((token) => `--${kebabCase(token)}:${color[theme][token]}`)
       .join(';');
-  /** A share of the panel's own width, `--w`. */
-  const share = (part: number): string => `${String(part)}*var(--w)`;
-  const light = (which: 'coral' | 'sky'): string => {
-    const { color: ink, peak, fadeAt, centre, radius: far } = glow[which];
-    const [across, down] = centre;
-    const at =
-      which === 'coral'
-        ? `calc(100% - ${share(across)}) calc(${share(down)})`
-        : `calc(${share(across)}) calc(100% - ${share(down)})`;
-    return `radial-gradient(circle calc(${share(far)}) at ${at},${rgba(ink, peak)} 0%,${rgba(ink, 0)} ${percent(fadeAt)})`;
-  };
-  const painted = `${String(100 * gradient.light.hero.size)}%`;
   /** Where a heading starts under the top of a wide window, less what stands over it. */
   const top = (over: number): string => {
     const middle = `(100vh - var(--bar) - ${px(centered)})/2`;
@@ -752,7 +742,7 @@ function signInHeroRules(): string[] {
     ':where(#os-hero button){cursor:pointer}',
     `#os-hero :is(a,button):focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
-    `.os-sign-in__hero{display:flex;flex:1 0 auto;margin:${px(space.x3)} ${px(space.x3)} ${px(space.x6)};padding:${px(space.x4)} ${px(space.x6)} ${px(space.x6)};border-radius:${px(radius.hero)};color:var(--on-hero);background:${light('coral')},${light('sky')},var(--gradient-hero) 0 50%/${painted} ${painted}}`,
+    `.os-sign-in__hero{display:flex;flex:1 0 auto;margin:${px(space.x3)} ${px(space.x3)} ${px(space.x6)};padding:${px(space.x4)} ${px(space.x6)} ${px(space.x6)};border-radius:${px(radius.hero)};color:var(--on-hero);background:${HERO_GROUND}}`,
     '.os-sign-in__column{display:flex;flex:1;min-width:0;flex-direction:column}',
     `.os-sign-in__name{display:flex;align-items:center;gap:${px(space.x2)}}`,
     `.os-sign-in__name svg{height:${px(Math.round(size.wordmarkCap.appBar * 1.5))};width:auto}.os-sign-in__name svg+svg{height:${px(size.wordmarkCap.appBar)}}`,
@@ -816,6 +806,9 @@ function signInHeroRules(): string[] {
 
 /** The stylesheet of the server-written #os-hero on sign-in (DS-css). */
 export const SIGN_IN_HERO_CSS: string = tokensCss() + '\n' + signInHeroRules().join('\n');
+
+/** The stylesheet of the server-written #os-hero of a person's page (DS-css). */
+export const PAGE_HERO_CSS: string = tokensCss() + '\n' + pageHeroRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on the landing (DS-css). */
 export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');

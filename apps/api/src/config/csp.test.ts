@@ -3,6 +3,7 @@ import {
   DOCUMENT_PAGE_CSS,
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  PAGE_HERO_CSS,
   PUBLIC_HERO_CSS,
   SIGN_IN_HERO_CSS,
 } from '@citizenrun/shared';
@@ -73,6 +74,7 @@ describe('content security policy', () => {
         HERO_STYLE_HASH,
         EXPLORE_STYLE_HASH,
         sha256Source(LANDING_HERO_CSS),
+        sha256Source(PAGE_HERO_CSS),
         sha256Source(SIGN_IN_HERO_CSS),
         DOCUMENT_STYLE_HASH,
       ],
@@ -95,6 +97,7 @@ describe('content security policy', () => {
       sha256Source(PUBLIC_HERO_CSS),
       sha256Source(EXPLORE_HERO_CSS),
       sha256Source(LANDING_HERO_CSS),
+      sha256Source(PAGE_HERO_CSS),
       sha256Source(SIGN_IN_HERO_CSS),
       sha256Source(DOCUMENT_PAGE_CSS),
     ]);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { linesIn } from './text-lines';
+import { linesIn } from './text-lines.ts';
 
 describe('linesIn', () => {
   it('counts the lines a name takes, and more of them in a narrower column', () => {

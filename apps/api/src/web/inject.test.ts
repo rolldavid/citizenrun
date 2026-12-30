@@ -228,6 +228,8 @@ describe('the head and the data block', () => {
       route: 'person',
       slug: personDetailFixture.slug,
       data: personDetailFixture,
+      seat: null,
+      place: null,
     });
     expect(person.mode).toBe('placeholder');
     for (const key of PERSON_USER_CONTENT_KEYS) {
