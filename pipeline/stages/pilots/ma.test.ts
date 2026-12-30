@@ -44,11 +44,7 @@ const HYANNIS_FIRE = 'census:185847';
 const WOBURN_GOLF = 'census:204642'; // no block classifies it
 
 /** Entries kept out of the template until a shape places them (08 section 5.6 rule 5). */
-const HELD_KEYS = [
-  'berkshire-register-of-deeds-northern',
-  'berkshire-register-of-deeds-southern',
-  'state-committee-member',
-];
+const HELD_KEYS = ['state-committee-member'];
 
 type Row = [string, string, number, boolean, string];
 type ElectionRow = [string, string, string | null];
@@ -161,8 +157,8 @@ describe('Massachusetts, the merged template', () => {
     ]);
     // The statewide family's 11 entries (the six constitutional officers, the Governor's Council
     // and the four member-elected retirement and investment board seats) and the counties
-    // family's 70 county and district offices on their county sets.
-    expect(template.statewide).toHaveLength(81);
+    // family's 72 county and district offices on their county sets (21 registries of deeds total).
+    expect(template.statewide).toHaveLength(83);
     expect(template.statewide.slice(0, 7).map((e) => e.key)).toEqual([
       'governor',
       'lieutenant-governor',
@@ -172,12 +168,12 @@ describe('Massachusetts, the merged template', () => {
       'state-auditor',
       'governors-council',
     ]);
-    // 14 single-county sets, 10 registry districts, 11 district attorney districts and Barnstable
-    // County's 15 assembly delegate sets of towns.
-    expect(template.county_sets).toHaveLength(50);
+    // 14 single-county sets, 12 registry districts (including Berkshire Northern, Middle, and
+    // Southern), 11 district attorney districts and Barnstable County's 15 assembly delegate sets.
+    expect(template.county_sets).toHaveLength(52);
     // Every statewide entry on a county union names no Wikidata position (validator rule 6).
     const onUnions = template.statewide.filter((e) => e.district !== null);
-    expect(onUnions).toHaveLength(70);
+    expect(onUnions).toHaveLength(72);
     for (const entry of onUnions) {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
