@@ -1,8 +1,8 @@
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
+import { formatList } from '@citizenrun/shared/pages/words';
 
 import type { SourcesSheetProps } from '@/ui/components/sources-sheet';
 
-import { formatList } from './list';
 import { dayOfCheck, proofDate, proofDayWords } from './proof-day';
 import type { ProofCtx } from './proof-day';
 

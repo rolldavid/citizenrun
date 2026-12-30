@@ -12,6 +12,7 @@ import {
   voteKindText,
 } from '@citizenrun/shared';
 import type { OfficeDetail, ResultSeat, ResultView, TFunction } from '@citizenrun/shared';
+import { formatList } from '@citizenrun/shared/pages/words';
 import { createElement } from 'react';
 
 import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
@@ -19,7 +20,6 @@ import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { LeanBarProps } from '@/ui/components/lean-bar';
 import type { TableProps } from '@/ui/components/table';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';

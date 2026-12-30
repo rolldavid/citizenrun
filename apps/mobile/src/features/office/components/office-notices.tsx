@@ -1,4 +1,5 @@
 import { sentOrNull } from '@citizenrun/shared';
+import { presentEndedNotice, presentNotices } from '@citizenrun/shared/pages/office-top';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -10,7 +11,6 @@ import { size, space } from '@/ui/tokens';
 
 import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentEndedNotice, presentNotices } from './present-office';
 
 const STACK: ViewStyle = { gap: space.x3, paddingTop: space.x4 };
 const SUCCESSOR: ViewStyle = { paddingTop: space.x1 };
