@@ -108,8 +108,7 @@ export const sealed = {
     arriving: 'Getting your chats from your other device',
     added: '{{device}} can read your private chats now.',
     see: 'Devices',
-    replaced:
-      "Your private chats were started fresh on another device. If that wasn't you, check how you sign in.",
+    replaced: "Your private chats were started fresh. If that wasn't you, check how you sign in.",
     account: 'Open Account',
     recovery: 'Keep your private chats when you change phones.',
     protect: 'Protect',
