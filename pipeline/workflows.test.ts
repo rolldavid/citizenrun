@@ -962,7 +962,7 @@ describe('pipeline-bundle.yml', () => {
     const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
     expect(deriveStep?.if).toContain('!cancelled()');
     expect(deriveStep?.['continue-on-error']).toBeUndefined();
-    expect(deriveStep?.['timeout-minutes']).toBe(15);
+    expect(deriveStep?.['timeout-minutes']).toBe(45);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
@@ -3929,6 +3929,7 @@ describe('pipeline-ops.yml', () => {
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
       'pnpm run pipeline ops-reconcile',
+      'pnpm run pipeline adapter-health --from-bucket --summary',
       'pnpm run pipeline daily-exception-report --summary',
     ]);
     expect(steps[3]?.env).toEqual({
@@ -3972,6 +3973,7 @@ describe('pipeline-ops.yml', () => {
         options: [
           'ops-snapshot',
           'ops-reconcile',
+          'adapter-health',
           'job-alarms',
           'daily-exception-report',
           'coverage-diff',
@@ -5716,6 +5718,15 @@ describe('pipeline-crawl-daily.yml', () => {
       'fail-fast': false,
     });
     expect(job(daily, 'crawl')['timeout-minutes']).toBe(150);
+  });
+
+  it('reground runs daily law watch plus Missouri and Minnesota filing notice collectors', () => {
+    expect(runs(daily, 'reground')).toEqual([
+      'pnpm run pipeline templates-reground --state all --since "$(pnpm -s run engine:look-back since 1)"',
+      'pnpm run pipeline law-watch',
+      'pnpm run pipeline mo-filing-notices',
+      'pnpm run pipeline mn-filing-notices',
+    ]);
   });
 });
 

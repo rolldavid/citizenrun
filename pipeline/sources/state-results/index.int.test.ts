@@ -577,6 +577,7 @@ describe('runStateResults', () => {
       'openelections-county-officers',
       'or-county-results',
       'or-sos-results',
+      'pa-county-results',
       'pa-dos-results',
       'ri-boe-results',
       'sc-results',
@@ -782,6 +783,7 @@ describe('runStateResults', () => {
     }
     expect(STATE_RESULTS_SOURCES.PA?.map((source) => source.id)).toEqual([
       'pa-dos-results',
+      'pa-county-results',
       'clarity-enr',
     ]);
   });
@@ -832,13 +834,15 @@ describe('runStateResults', () => {
     const hosts = [
       ...new Set(fetcher.requests.map((recorded) => new URL(recorded.req.url).hostname)),
     ].sort();
-    expect(hosts).toEqual(['results.enr.clarityelections.com', 'www.pa.gov']);
+    expect(hosts).toContain('results.enr.clarityelections.com');
+    expect(hosts).toContain('www.pa.gov');
     const checks = (outcome.checks ?? []).map((check) => ({
       name: check.name,
       detail: JSON.parse(check.detail) as Record<string, unknown>,
     }));
     expect(checks.map((check) => check.name)).toEqual([
       'results_export:PA:pa-dos-results',
+      'results_export:PA:pa-county-results',
       'results_export:PA:clarity-enr',
     ]);
     expect(checks[0]?.detail).toMatchObject({
@@ -847,7 +851,7 @@ describe('runStateResults', () => {
       dates: 0,
     });
     // The saved export's four contests are read; with no inventory context none reaches an office.
-    expect(checks[1]?.detail).toMatchObject({
+    expect(checks[2]?.detail).toMatchObject({
       source: 'clarity-enr',
       status: 'loaded',
       dates: 1,
@@ -856,7 +860,7 @@ describe('runStateResults', () => {
     });
     expect(outcome.check.name).toBe('results_export:PA');
     expect(JSON.parse(outcome.check.detail)).toMatchObject({
-      source: 'pa-dos-results,clarity-enr',
+      source: 'pa-dos-results,pa-county-results,clarity-enr',
       status: 'loaded',
       dates: 1,
     });

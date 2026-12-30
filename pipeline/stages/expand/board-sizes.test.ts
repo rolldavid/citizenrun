@@ -3697,11 +3697,11 @@ describe('verified board sizes', () => {
     const file = await loadVerifiedBoardSizes();
     const paData = verifiedBoardSizesForState(file, 'PA');
 
-    // 233 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 300 township-board entries.
+    // 189 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 256 township-board entries.
     const paTownshipBoards = file.sizes.filter(
       (r) => r.state === 'PA' && r.office_type_id === 'township-board',
     );
-    expect(paTownshipBoards).toHaveLength(300);
+    expect(paTownshipBoards).toHaveLength(256);
 
     // Cranberry Twp (Butler County, Second Class, 5 supervisors) and Bristol Twp (First Class, 7 commissioners).
     expect(paData.sizes.get('census:174291|township-board')?.seats).toBe(5);
@@ -4898,10 +4898,14 @@ describe('arrangement district bridge and four-way district-line coverage breakd
     expect(countyRef?.needs_boundary_search).toBe(true);
     expect(countyRef?.district_line_note).toBe(BY_DISTRICT_NO_LINE_NOTE);
 
-    // seat_count_known cleared on graduated board, untouched on unrelated unknown board.
+    // seat_count_known cleared on graduated BOffice, preserved on officeRef when no stagger groups
+    // are provided (protecting next-vote derivation), and untouched on unrelated unknown board.
+    expect(
+      applied.offices.find((o) => o.slug === 'zz-sample-school-board')?.seat_count_known,
+    ).toBeUndefined();
     expect(
       applied.officeRefs.find((r) => r.slug === 'zz-sample-school-board')?.seat_count_known,
-    ).toBeUndefined();
+    ).toBe(false);
     expect(
       applied.officeRefs.find((r) => r.slug === 'zz-unknown-town-board')?.seat_count_known,
     ).toBe(false);

@@ -126,3 +126,5 @@ jobs:
         run: pnpm run pipeline law-watch
       - name: Daily Missouri filing notices
         run: pnpm run pipeline mo-filing-notices
+      - name: Daily Minnesota township filing notices
+        run: pnpm run pipeline mn-filing-notices

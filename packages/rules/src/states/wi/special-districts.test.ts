@@ -31,6 +31,8 @@ import {
   MEETING_WINDOW,
   WI_DISTRICT_ANNUAL_MEETING,
   WI_DISTRICT_NO_PAPERS,
+  WI_DISTRICT_SANITARY_PAPERS,
+  WI_DISTRICT_SANITARY_SPRING,
   wiSpecialDistrictsPart,
 } from './special-districts.ts';
 
@@ -114,13 +116,38 @@ describe('Wisconsin special-district part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/wi/special-districts.yaml names each id.
     expect(wiSpecialDistrictsPart.family).toBe('special-districts');
-    expect(wiSpecialDistrictsPart.schedules).toEqual([WI_DISTRICT_ANNUAL_MEETING]);
-    expect(wiSpecialDistrictsPart.trackSets).toEqual([WI_DISTRICT_NO_PAPERS]);
+    expect(wiSpecialDistrictsPart.schedules).toEqual([
+      WI_DISTRICT_ANNUAL_MEETING,
+      WI_DISTRICT_SANITARY_SPRING,
+    ]);
+    expect(wiSpecialDistrictsPart.trackSets).toEqual([
+      WI_DISTRICT_NO_PAPERS,
+      WI_DISTRICT_SANITARY_PAPERS,
+    ]);
     for (const id of [...wiSpecialDistrictsPart.schedules, ...wiSpecialDistrictsPart.trackSets]) {
       expect(id).toMatch(/^wi_district_[a-z0-9_]+$/);
     }
     expect(rules.schedules).toEqual(wiSpecialDistrictsPart.schedules);
     expect(rules.trackSets).toEqual(wiSpecialDistrictsPart.trackSets);
+  });
+
+  it('elected town sanitary districts elect at the April spring election with Jan 5 papers deadline', () => {
+    const sanitary: OfficeRef = {
+      ...commissioners,
+      schedule: WI_DISTRICT_SANITARY_SPRING,
+      trackSet: WI_DISTRICT_SANITARY_PAPERS,
+    };
+    const [spring2027] = rules.contests({ office: sanitary, year: 2027 });
+    expect(spring2027?.date).toBe('2027-04-06');
+    expect(spring2027?.kind).toBe('general');
+    const [track] = rules.filingTracks({
+      office: sanitary,
+      contest: { date: '2027-04-06', kind: 'general', party: null },
+    });
+    expect(track?.track).toBe('nonpartisan');
+    expect(track?.closesOn.value).toBe('2027-01-05');
+    expect(track?.closesTime?.value).toBe('17:00');
+    expect(track?.petitionOpens?.value).toBe('2026-12-01');
   });
 
   it('one track of each kind', async () => {
@@ -147,11 +174,11 @@ describe('Wisconsin special-district part', () => {
         answered += 1;
         assertRunPlanTemplate(plan, 'WI');
         expect(officeTypeId).toBe(LAKE_COMMISSIONERS_TYPE);
-        expect(track).toBeNull();
+        expect([null, 'nonpartisan']).toContain(track);
       }
     }
-    // The commissioners file no paper: one plan, with no track.
-    expect(answered).toBe(1);
+    // Lake districts take no track; elected town sanitary districts take the nonpartisan track.
+    expect(answered).toBe(2);
     expect(rules.runPlan(LAKE_COMMISSIONERS_TYPE, null, '2021-12-31')).toBeNull();
   });
 

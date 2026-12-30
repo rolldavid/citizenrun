@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { PartyLabelSchema, toPartyLabel } from './label.ts';
+import {
+  NO_WINNER_SEAT_TEXT,
+  PartyLabelSchema,
+  STATED_NO_PARTY_TEXT,
+  formatAppointedNoVoteLine,
+  formatNoWinnerSeatLine,
+  formatRanAsLine,
+  toPartyLabel,
+} from './label.ts';
 import type { PartyLabelInput, PartyProof } from './label.ts';
 
 // Fixture values only: made-up sources on example.test.
@@ -171,5 +179,41 @@ describe('toPartyLabel', () => {
     const party = toPartyLabel(input({}));
     expect(PartyLabelSchema.safeParse({ ...party, key: null }).success).toBe(false);
     expect(PartyLabelSchema.safeParse({ ...party, kind: 'unknown' }).success).toBe(false);
+  });
+
+  it('enforces partisan-by-law when requested, preserving explicit official appointment parties', () => {
+    const unmarked = toPartyLabel(
+      input({ officePartisan: null, requirePartisanByLaw: true, partyKey: 'democratic' }),
+    );
+    expect(unmarked.kind).toBe('unknown');
+
+    const appointedNoParty = toPartyLabel(
+      input({ officePartisan: true, appointedWithoutParty: true, partyKey: 'democratic' }),
+    );
+    expect(appointedNoParty.kind).toBe('unknown');
+
+    const officialAppt = toPartyLabel(
+      input({
+        officePartisan: null,
+        requirePartisanByLaw: true,
+        officialAppointmentParty: true,
+        partyKey: 'democratic',
+      }),
+    );
+    expect(officialAppt.kind).toBe('party');
+    expect(officialAppt.key).toBe('democratic');
+  });
+
+  it('formats appointed, ran-as, stated-no-party, and no-winner lines cleanly', () => {
+    expect(formatAppointedNoVoteLine('2026-06-15')).toBe(
+      'Appointed on 2026-06-15. No vote for this seat yet.',
+    );
+    expect(formatRanAsLine(['Republican'], 2024)).toBe('ran as Republican, 2024');
+    expect(formatRanAsLine(['Democratic', 'Working Families'], 2024)).toBe(
+      'ran on the lines of Democratic and Working Families, 2024',
+    );
+    expect(STATED_NO_PARTY_TEXT).toBe('stated no party');
+    expect(NO_WINNER_SEAT_TEXT).toBe('No one won this seat');
+    expect(formatNoWinnerSeatLine('2026-05-19')).toBe('No one won this seat (2026-05-19)');
   });
 });

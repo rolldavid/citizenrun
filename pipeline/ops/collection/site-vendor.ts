@@ -40,7 +40,8 @@ const VENDOR_CNAME_RULES: readonly (readonly [string, RegExp])[] = [
   ['Finalsite', /finalsite(?:cdn)?\.com$/i],
   ['ParentSquare Smart Sites', /(?:smartsiteshost|parentsquare)\.com$/i],
   ['Edlio', /edlio(?:cloud)?\.com$|educationalnetworks\.net$/i],
-  ['Streamline', /getstreamline\.(?:net|com)$/i],
+  ['Streamline', /getstreamline\.(?:net|com)$|specialdistrict\.(?:org|net)$/i],
+  ['Rural Water Impact', /(?:myruralwater|municipalimpact)\.com$/i],
   ['Revize', /revize(?:sites)?\.com$/i],
   ['CivicPlus Web Central', /civicplus\.(?:io|com|net)$/i],
   ['Granicus govAccess', /granicusgovaccess\.net$|visioninternet/i],
@@ -212,6 +213,25 @@ function makeResult(vendor: string, category: VendorDnsCategory): VendorDnsClass
     refusesPlainFetch: REFUSING_PLAIN_FETCH_VENDORS.has(vendor),
     untrustedSitemapDates: SITEMAP_UNTRUSTED_DATE_VENDORS.has(vendor),
   };
+}
+
+/**
+ * Direct canonical board-roster path(s) to probe before link-crawling for hosting vendors that
+ * consistently publish governing boards at one fixed path (`/board-members`).
+ */
+export function vendorDirectBoardPaths(vendor: string, host?: string): readonly string[] {
+  const lowerHost = (host ?? '').trim().toLowerCase();
+  if (
+    vendor === 'Streamline' ||
+    vendor === 'Rural Water Impact' ||
+    lowerHost.endsWith('.specialdistrict.org') ||
+    lowerHost.endsWith('.specialdistrict.net') ||
+    lowerHost.endsWith('.myruralwater.com') ||
+    lowerHost.endsWith('.municipalimpact.com')
+  ) {
+    return ['/board-members'];
+  }
+  return [];
 }
 
 /**

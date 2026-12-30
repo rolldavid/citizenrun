@@ -198,4 +198,92 @@ describe('wi-spring-notices registry and parser', () => {
       ]);
     }
   });
+
+  it('marks omitted village clerk, treasurer, and constable posts as not confirmed elected without a Jan 5 filing day', () => {
+    const villageSite: WiSpringNoticeSite = {
+      censusKey: 'census:177203',
+      state: 'WI',
+      county: 'Sauk',
+      unitKind: 'village',
+      unitName: 'Fixture Creek',
+      format: 'html',
+      noticeUrl: 'https://fixturecreek.example.gov/notice-spring-2027',
+      mentionsNoncandidacy: false,
+    };
+    const presidentAndTrusteesHtml = `
+      <main>
+        <h1>NOTICE OF SPRING ELECTION — VILLAGE OF FIXTURE CREEK</h1>
+        <p>An election is to be held in the Village of Fixture Creek on Tuesday, April 6, 2027.
+        The following offices are to be elected to succeed the present incumbents listed.
+        The term for all offices is two years, beginning Tuesday, April 20, 2027.</p>
+        <table>
+          <tr><th>Office</th><th>Incumbent</th></tr>
+          <tr><td>Village President</td><td>Jordan Vance</td></tr>
+          <tr><td>Village Trustee</td><td>Avery Quill</td></tr>
+          <tr><td>Village Trustee</td><td>Morgan Blake</td></tr>
+        </table>
+      </main>
+    `;
+    const omitted = parseWiSpringSiteNoticeText(
+      villageSite,
+      extractHtmlNoticeText(presidentAndTrusteesHtml),
+      '2026-12-30',
+    );
+    expect(omitted.villageOptionalOffices).toEqual([
+      {
+        censusKey: 'census:177203',
+        unitName: 'Fixture Creek',
+        office: 'clerk',
+        status: 'not_confirmed_elected',
+        offerFilingDay: false,
+        reason: 'omitted_from_village_spring_notice',
+        citation: 'Wis. Stat. 61.195, 61.197',
+      },
+      {
+        censusKey: 'census:177203',
+        unitName: 'Fixture Creek',
+        office: 'treasurer',
+        status: 'not_confirmed_elected',
+        offerFilingDay: false,
+        reason: 'omitted_from_village_spring_notice',
+        citation: 'Wis. Stat. 61.195, 61.197',
+      },
+      {
+        censusKey: 'census:177203',
+        unitName: 'Fixture Creek',
+        office: 'constable',
+        status: 'not_confirmed_elected',
+        offerFilingDay: false,
+        reason: 'omitted_from_village_spring_notice',
+        citation: 'Wis. Stat. 61.195, 61.197',
+      },
+    ]);
+
+    // When a village notice explicitly lists an elected clerk-treasurer, clerk and treasurer stay confirmed
+    // while an omitted constable stays not_confirmed_elected.
+    const withClerkTreasurerHtml = `
+      <main>
+        <h1>NOTICE OF SPRING ELECTION — VILLAGE OF FIXTURE CREEK</h1>
+        <p>An election is to be held in the Village of Fixture Creek on Tuesday, April 6, 2027.
+        The following offices are to be elected to succeed the present incumbents listed.</p>
+        <table>
+          <tr><th>Office</th><th>Incumbent</th></tr>
+          <tr><td>Village President</td><td>Jordan Vance</td></tr>
+          <tr><td>Village Clerk-Treasurer</td><td>Taylor Reed</td></tr>
+        </table>
+      </main>
+    `;
+    const partial = parseWiSpringSiteNoticeText(
+      villageSite,
+      extractHtmlNoticeText(withClerkTreasurerHtml),
+      '2026-12-30',
+    );
+    expect(
+      partial.villageOptionalOffices.map((a) => [a.office, a.status, a.offerFilingDay]),
+    ).toEqual([
+      ['clerk', 'confirmed_elected', true],
+      ['treasurer', 'confirmed_elected', true],
+      ['constable', 'not_confirmed_elected', false],
+    ]);
+  });
 });

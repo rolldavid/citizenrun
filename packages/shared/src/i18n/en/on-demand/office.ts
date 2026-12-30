@@ -59,6 +59,9 @@ export const office = {
     district: 'The district sets its own election day',
     local: 'Election day is set locally',
     window: 'Yearly election, usually {{when}}',
+    statutoryDays: 'One of these legal election days: {{days}}',
+    statutoryDaysWithFiling: 'One of these legal election days: {{days}} (filing: {{windows}})',
+    statutoryDayDefault: 'Legal election day: {{day}}, unless changed locally',
     when: {
       month: 'in {{month}}',
       twoMonths: 'in {{from}} or {{to}}',

@@ -1,15 +1,20 @@
+import { Readable } from 'node:stream';
 import { AllowedFilingRowSchema, looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { writeXlsx } from '../../../lib/xlsx.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { ParseContext, RawPart } from '../../types.ts';
+import type { AdapterContext, ParseContext, RawPart } from '../../types.ts';
 import {
   IN_GENERAL_COLUMNS,
   IN_PRIMARY_COLUMNS,
+  IN_SOS_ELECTIONS_URL,
   IN_SOS_PAGE_URL,
   IN_SOS_PERSONAL_COLUMNS,
   combineInParts,
+  extractInCandidateListLinks,
   inElectionOfLabel,
   inFiledOn,
   inParty,
@@ -269,10 +274,82 @@ describe('the Indiana Election Division candidate lists adapter', () => {
     );
   });
 
-  it('never requests the host', async () => {
-    await expect(inSos.fetch({} as never)).rejects.toMatchObject({
-      name: FilingFetchError.name,
-      reason: 'disallowed',
-    });
+  it('discovers Candidate List workbooks across both Indiana pages and stores a combined snapshot', async () => {
+    const xlsxUrl = 'https://www.in.gov/sos/elections/files/2026-Primary-Candidate-List.xlsx';
+    const electionsHtml = `<html><body><a href="${xlsxUrl}">2026 Primary Candidate List</a></body></html>`;
+    const candidateInfoHtml = `<html><body><a href="${xlsxUrl}">2026 Primary Candidate List</a></body></html>`;
+    expect(extractInCandidateListLinks(electionsHtml, IN_SOS_ELECTIONS_URL)).toEqual([
+      { url: xlsxUrl, label: '2026 Primary Candidate List' },
+    ]);
+    const wb = await writeXlsx([
+      {
+        name: 'Candidates',
+        rows: [
+          ['2026 PRIMARY ELECTION - 5/5/2026'],
+          [...IN_PRIMARY_COLUMNS],
+          ['Secretary of State', 'Riley Park', 'Republican', 'Statewide', '1/15/2026'],
+        ],
+      },
+    ]);
+    const requested: string[] = [];
+    const fetcher = {
+      userAgent: 'test-agent',
+      async stream(
+        req: FetchRequest,
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> {
+        requested.push(req.url);
+        const bytes =
+          req.url === IN_SOS_ELECTIONS_URL
+            ? Buffer.from(electionsHtml, 'utf8')
+            : req.url === IN_SOS_PAGE_URL
+              ? Buffer.from(candidateInfoHtml, 'utf8')
+              : Buffer.from(wb);
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'application/octet-stream',
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: req.url,
+          bytes: bytes.byteLength,
+          aborted: false,
+        };
+      },
+    } as unknown as Fetcher;
+    const bucket = createMemoryBucket();
+    const ctx: AdapterContext = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-30T09:29:00.000Z'),
+        today: '2026-12-30',
+        runId: 'test-in-sos',
+        dryRun: false,
+        log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      } as unknown as AdapterContext['run'],
+      parse: EMPTY,
+      previous: null,
+    };
+    const snap = await inSos.fetch(ctx);
+    if (snap === null) {
+      throw new Error('expected snapshot');
+    }
+    expect(requested).toEqual([IN_SOS_ELECTIONS_URL, IN_SOS_PAGE_URL, xlsxUrl]);
+    const saved = await bucket.getBytes(snap.bodyKey);
+    if (saved === null) {
+      throw new Error('expected saved snapshot body');
+    }
+    const parsed = parseInLists(saved);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.name).toBe('Riley Park');
+    expect(parsed.rows[0]?.row.election_date).toBe('2026-05-05');
+    expect(FilingFetchError.name).toBe('FilingFetchError');
   });
 });

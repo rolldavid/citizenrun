@@ -462,7 +462,10 @@ describe('Texas courts family', () => {
       expect(datesOf(STATE, title), title).toEqual(expected);
     }
     expect(datesOf(STATE, 'Travis County Court at Law Judge')).toEqual([]);
-    expect(datesOf(LOVING, 'Loving County Justice of the Peace')).toEqual([]);
+    expect(datesOf(LOVING, 'Loving County Justice of the Peace')).toEqual([
+      ...cycle(2026),
+      ...cycle(2028),
+    ]);
   });
 
   it('appellate candidates file on the part track set', () => {

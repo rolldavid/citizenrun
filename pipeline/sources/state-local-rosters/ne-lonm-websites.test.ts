@@ -57,6 +57,7 @@ describe('Nebraska LONM municipal websites adapter', () => {
   });
 
   it('reads via fetcher and reports refused on 403', async () => {
+    expect(NE_LONM_WEBSITES.terms.decision).toBe('allow');
     const refused = await readNeLonmWebsites(
       mockContext({ [NE_LONM_WEBSITES_URL]: { status: 403, body: '' } }),
     );

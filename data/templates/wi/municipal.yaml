@@ -323,6 +323,10 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Villages may appoint clerk and treasurer and may abolish constable (Wis. Stat. 61.195,
+      # 61.197). Where a village's November Type A spring election notice lists president/trustees
+      # without clerk, treasurer, or constable, those posts are treated as not confirmed elected
+      # without offering a Jan 5 filing day rather than deleted (longer terms can skip a cycle).
       - key: wi-muni-village-clerk
         office_type: city-officer
         applies_to:

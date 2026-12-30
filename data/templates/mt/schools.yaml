@@ -40,6 +40,11 @@ government_types:
           quote: 'There must be seven trustee positions in a first-class elementary district.'
           citation: 'MCA 20-3-341(1)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0020/0200-0030-0030-0020.html'
+          quote: 'It is the intention of the legislature that the terms of a majority of the trustee positions of any district with elected trustees may not regularly expire and be subject to election on the same regular school election day.'
+          citation: 'MCA 20-3-302(1)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
@@ -120,6 +125,11 @@ government_types:
           quote: 'There must be five trustee positions in a second-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to seven trustee positions at the next trustee election'
           citation: 'MCA 20-3-341(2)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0020/0200-0030-0030-0020.html'
+          quote: 'It is the intention of the legislature that the terms of a majority of the trustee positions of any district with elected trustees may not regularly expire and be subject to election on the same regular school election day.'
+          citation: 'MCA 20-3-302(1)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
@@ -200,6 +210,11 @@ government_types:
           quote: 'There must be three trustee positions in a third-class elementary district; however, on a majority vote of the board of trustees, the number may be increased to five trustee positions at the next trustee election'
           citation: 'MCA 20-3-341(3)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0020/0200-0030-0030-0020.html'
+          quote: 'It is the intention of the legislature that the terms of a majority of the trustee positions of any district with elected trustees may not regularly expire and be subject to election on the same regular school election day.'
+          citation: 'MCA 20-3-302(1)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
@@ -269,6 +284,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0020/0200-0030-0030-0020.html'
+          quote: 'It is the intention of the legislature that the terms of a majority of the trustee positions of any district with elected trustees may not regularly expire and be subject to election on the same regular school election day.'
+          citation: 'MCA 20-3-302(1)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
@@ -400,6 +420,11 @@ government_types:
           quote: '(3) Seven trustees must be elected at large, except that if there is in the proposed community college district one or more high school districts or part of a high school district within the community college district with more than 43% and not more than 50% of the total population of the proposed district, as determined by the last census, then each such district or part of district shall elect three trustees and the remaining trustees must be elected at large from the remainder of the proposed community college district.'
           citation: 'MCA 20-15-204(3)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0210/0200-0150-0020-0210.html'
+          quote: '(1) After organization, the registered electors of the community college district qualified to vote under the provisions of 20-20-301 shall annually vote for trustees on the regular school election day provided for in 20-20-105 (1).'
+          citation: 'MCA 20-15-221(1)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0040/0200-0150-0020-0040.html'

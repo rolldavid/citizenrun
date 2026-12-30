@@ -325,7 +325,13 @@ describe('the office facts', () => {
   });
 
   it('says why the next vote has no date, as the app does, and nothing where there is no reason', () => {
-    const window = { reason: 'window' as const, from: '05-22', to: '09-08' };
+    const window = {
+      reason: 'window' as const,
+      from: '05-22',
+      to: '09-08',
+      dates: null,
+      filingWindows: null,
+    };
     expect(
       fact('Next vote', {
         filingStatus: 'no_election',

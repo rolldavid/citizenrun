@@ -17,6 +17,8 @@ import {
   evaluateFilingWindows,
   findSeasonCalendarGaps,
   findUncoveredOpenFilingIssuers,
+  formatUncoveredOpenFilingSummary,
+  summarizeUncoveredOpenFilingIssuers,
   inspectWindowsFromTracks,
   isOpen,
   isSeasonWatchDue,
@@ -478,6 +480,27 @@ describe('2027 season table windows and calendar check', () => {
 
     expect(windowsFromSeasonFilings(entries)).toEqual([
       {
+        state: 'ME',
+        jurisdictionKey: 'census:166223',
+        opensOn: '2026-12-10',
+        closesOn: '2027-01-02',
+        electionDate: '2027-01-02',
+      },
+      {
+        state: 'ME',
+        jurisdictionKey: 'census:105928',
+        opensOn: '2026-12-24',
+        closesOn: '2027-01-04',
+        electionDate: '2027-01-04',
+      },
+      {
+        state: 'MA',
+        jurisdictionKey: 'census:166526',
+        opensOn: '2026-11-30',
+        closesOn: '2027-01-05',
+        electionDate: '2027-03-30',
+      },
+      {
         state: 'DC',
         jurisdictionKey: null,
         opensOn: '2026-11-16',
@@ -540,6 +563,12 @@ describe('2027 season table windows and calendar check', () => {
           : [{ state: entry.state, electionDate: entry.election_date }],
       ),
       ...kyContests.map((contest) => ({ state: 'KY', electionDate: contest.date })),
+      {
+        state: 'MA',
+        authority: 'census:166526',
+        electionDate: '2027-03-30',
+        electionKind: 'general',
+      },
     ];
 
     expect(findSeasonCalendarGaps(season, calendar)).toEqual([]);
@@ -957,6 +986,19 @@ describe('Indiana January 6 filing window regression', () => {
         electionDate: '2027-05-04',
         reason: 'uncovered_open_filing_window',
       },
+    ]);
+    const summary = summarizeUncoveredOpenFilingIssuers(discoveryQueue);
+    expect(summary).toEqual([
+      {
+        state: 'IN',
+        count: 2,
+        earliestClose: '2027-02-05',
+        latestClose: '2027-02-05',
+        issuers: ['census:991002', 'census:991003'],
+      },
+    ]);
+    expect(formatUncoveredOpenFilingSummary(summary)).toEqual([
+      'uncovered_open_issuers state=IN windows=2 issuers=2 earliest_close=2027-02-05 latest_close=2027-02-05',
     ]);
   });
 });

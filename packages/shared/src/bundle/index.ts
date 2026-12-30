@@ -1,5 +1,6 @@
 export * from './civic-id.ts';
 export * from './common.ts';
+export * from './electorate.ts';
 export * from './keys.ts';
 export * from './schemas.ts';
 export * from './manifest.ts';

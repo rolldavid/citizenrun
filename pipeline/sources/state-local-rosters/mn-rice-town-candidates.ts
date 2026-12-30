@@ -125,6 +125,25 @@ export type MnRiceCandidateReadResult =
       readonly contests: readonly [];
     }
   | {
+      readonly kind: 'empty_slate';
+      readonly source: (typeof SOURCE_IDS)[number];
+      readonly today: string;
+      readonly electionDate: string;
+      readonly storyUrl: string;
+      readonly publishedDate: string;
+      readonly contests: readonly [];
+    }
+  | {
+      readonly kind: 'future_dated';
+      readonly source: (typeof SOURCE_IDS)[number];
+      readonly today: string;
+      readonly electionDate: string;
+      readonly storyUrl: string;
+      readonly publishedDate: string;
+      readonly requiresBodyVerification: true;
+      readonly contests: readonly MnRiceCandidateContest[];
+    }
+  | {
       readonly kind: 'fetch_error';
       readonly source: (typeof SOURCE_IDS)[number];
       readonly url: string;
@@ -137,7 +156,78 @@ export type MnRiceCandidateReadResult =
       readonly storyUrl: string;
       readonly publishedDate: string;
       readonly contests: readonly MnRiceCandidateContest[];
+      readonly flaggedFutureHits?: readonly {
+        readonly url: string;
+        readonly publishedDate: string;
+      }[];
     };
+
+export const MnRiceCandidateContestReceiptSchema = z.strictObject({
+  race_key: z.string().min(1).max(200),
+  state: z.literal('MN'),
+  county: z.literal('Rice'),
+  town: z.string().min(1).max(80),
+  census_key: z.string().min(1).max(40),
+  office: z.enum(['Supervisor', 'Clerk', 'Treasurer']),
+  seat: z.string().max(40).nullable(),
+  election_date: z.iso.date(),
+  candidates: z.array(z.string().min(1).max(120)),
+  nobody_filed: z.boolean(),
+  source_url: z.string().min(1).max(1000),
+  published_date: z.iso.date(),
+});
+
+export const MnRiceCandidateReceiptSchema = z.strictObject({
+  version: z.literal(1),
+  source: z.literal('mn-rice-town-candidates'),
+  recorded_on: z.iso.date(),
+  target_election_year: z.int().min(2024).max(2100),
+  election_date: z.iso.date(),
+  status: z.enum(['inactive', 'not_found', 'empty_slate', 'future_dated', 'fetch_error', 'ok']),
+  requires_body_verification: z.boolean(),
+  story_url: z.string().max(1000).nullable(),
+  published_date: z.iso.date().nullable(),
+  contests: z.array(MnRiceCandidateContestReceiptSchema),
+  flagged_future_hits: z
+    .array(
+      z.strictObject({
+        url: z.string().min(1).max(1000),
+        published_date: z.iso.date(),
+      }),
+    )
+    .default([]),
+});
+export type MnRiceCandidateReceipt = z.infer<typeof MnRiceCandidateReceiptSchema>;
+
+/** Bucket key for the durable Rice County candidate filing receipt for `year`. */
+export function mnRiceCandidateReceiptKey(year: number): string {
+  return `pipeline-state/filings/mn-rice-town-candidates-${String(year)}.json`;
+}
+
+function riceContestRaceKey(contest: MnRiceCandidateContest): string {
+  const seatSlug =
+    contest.seat !== null ? contest.seat.toLowerCase().replace(/[^a-z0-9]+/gu, '-') : 'at-large';
+  return `${contest.censusKey}:${contest.office.toLowerCase()}:${seatSlug}:${contest.electionDate}`;
+}
+
+function contestToReceiptRow(
+  contest: MnRiceCandidateContest,
+): z.infer<typeof MnRiceCandidateContestReceiptSchema> {
+  return {
+    race_key: riceContestRaceKey(contest),
+    state: contest.state,
+    county: contest.county,
+    town: contest.town,
+    census_key: contest.censusKey,
+    office: contest.office,
+    seat: contest.seat,
+    election_date: contest.electionDate,
+    candidates: [...contest.candidates],
+    nobody_filed: contest.nobodyFiled,
+    source_url: contest.sourceUrl,
+    published_date: contest.publishedDate,
+  };
+}
 
 /** Active strictly January 13 through January 31 inclusive (`MM-DD` in `01-13..01-31`). */
 export function isRiceCandidateStoryWindow(today: string): boolean {
@@ -381,8 +471,7 @@ export async function readMnRiceTownCandidates(
   }
 
   const hits = parseSouthernMinnCandidateSearchJson(decoder.decode(searchRes.bytes), year);
-  const newest = hits[0];
-  if (newest === undefined) {
+  if (hits.length === 0) {
     return {
       kind: 'not_found',
       source: SOURCE_IDS[0],
@@ -392,55 +481,268 @@ export async function readMnRiceTownCandidates(
     };
   }
 
-  const storyRes = await fetchBody(ctx, newest.url, {
+  // Separate future-dated hits (`publishedDate > ctx.today`) from genuine hits dated on or before
+  // `ctx.today`. Never ignore a genuine earlier notice just because a future-dated hit also appears.
+  const futureHits = hits.filter((h) => h.publishedDate > ctx.today);
+  const currentHits = hits.filter((h) => h.publishedDate <= ctx.today);
+  const selected = currentHits[0] ?? futureHits[0];
+  if (selected === undefined) {
+    return {
+      kind: 'not_found',
+      source: SOURCE_IDS[0],
+      today: ctx.today,
+      electionDate,
+      contests: [],
+    };
+  }
+
+  const storyRes = await fetchBody(ctx, selected.url, {
     class: 'adapter',
     maxBytes: 4_000_000,
     state: 'MN',
   });
   if (storyRes.kind !== 'ok') {
-    return { kind: 'fetch_error', source: SOURCE_IDS[0], url: newest.url, contests: [] };
+    return { kind: 'fetch_error', source: SOURCE_IDS[0], url: selected.url, contests: [] };
   }
 
   const contests = parseRiceCandidateStory(
     decoder.decode(storyRes.bytes),
-    newest.url,
-    newest.publishedDate,
+    selected.url,
+    selected.publishedDate,
   );
+  if (currentHits.length === 0 && selected.publishedDate > ctx.today) {
+    return {
+      kind: 'future_dated',
+      source: SOURCE_IDS[0],
+      today: ctx.today,
+      electionDate,
+      storyUrl: selected.url,
+      publishedDate: selected.publishedDate,
+      requiresBodyVerification: true,
+      contests,
+    };
+  }
+  if (contests.length === 0) {
+    return {
+      kind: 'empty_slate',
+      source: SOURCE_IDS[0],
+      today: ctx.today,
+      electionDate,
+      storyUrl: selected.url,
+      publishedDate: selected.publishedDate,
+      contests: [],
+    };
+  }
   return {
     kind: 'ok',
     source: SOURCE_IDS[0],
     electionDate,
-    storyUrl: newest.url,
-    publishedDate: newest.publishedDate,
+    storyUrl: selected.url,
+    publishedDate: selected.publishedDate,
     contests,
+    ...(futureHits.length > 0
+      ? {
+          flaggedFutureHits: futureHits.map((h) => ({
+            url: h.url,
+            publishedDate: h.publishedDate,
+          })),
+        }
+      : {}),
   };
 }
 
 /**
- * Directory-registry wrapper for `readMnRiceTownCandidates`. Active only Jan 13–31 and NEVER
- * emits candidate filings as seated officeholders (`rows: []`).
+ * Directory-registry wrapper for `readMnRiceTownCandidates`. Active only Jan 13–31, persists a
+ * durable structured candidate filing receipt (`mnRiceCandidateReceiptKey`) at the source boundary
+ * preserving all contests and explicit no-filer statuses, distinguishes `inactive` / `not_found` /
+ * `empty_slate` / `future_dated` / `fetch_error`, and NEVER emits candidate filings as seated
+ * officeholders (`rows: []`).
  */
 export async function readMnRiceTownCandidatesDirectory(ctx: RunContext): Promise<DirectoryRead> {
   const result = await readMnRiceTownCandidates(ctx);
-  if (result.kind === 'inactive' || result.kind === 'not_found') {
+  const year = Number(ctx.today.slice(0, 4));
+  const validYear = Number.isInteger(year) && year >= 2024 && year <= 2100 ? year : 2027;
+  const fallbackElectionDate = marchTownElectionDate(validYear);
+  const receiptKey = mnRiceCandidateReceiptKey(validYear);
+
+  const persistReceipt = async (receipt: MnRiceCandidateReceipt): Promise<void> => {
+    const bucket = ctx.bucket as unknown as
+      | {
+          readonly dryRun?: boolean;
+          getJson?: RunContext['bucket']['getJson'];
+          putJson?: RunContext['bucket']['putJson'];
+        }
+      | null
+      | undefined;
+    if (bucket === null || bucket === undefined || bucket.dryRun === true) return;
+    if (typeof bucket.putJson !== 'function') return;
+    // Never wipe previously verified candidate contests when a subsequent run is inactive,
+    // not_found, fetch_error, or empty_slate.
+    let contestsToStore = receipt.contests;
+    let storyUrl = receipt.story_url;
+    let publishedDate = receipt.published_date;
+    if (
+      receipt.status !== 'ok' &&
+      receipt.status !== 'future_dated' &&
+      typeof bucket.getJson === 'function'
+    ) {
+      const prior = await bucket.getJson(receiptKey, MnRiceCandidateReceiptSchema);
+      if (prior !== null && prior.contests.length > 0) {
+        contestsToStore = prior.contests;
+        storyUrl = storyUrl ?? prior.story_url;
+        publishedDate = publishedDate ?? prior.published_date;
+      }
+    }
+    await bucket.putJson(
+      receiptKey,
+      {
+        ...receipt,
+        story_url: storyUrl,
+        published_date: publishedDate,
+        contests: contestsToStore,
+      },
+      MnRiceCandidateReceiptSchema,
+    );
+  };
+
+  if (result.kind === 'inactive') {
+    await persistReceipt({
+      version: 1,
+      source: MN_RICE_TOWN_CANDIDATES_KEY,
+      recorded_on: ctx.today,
+      target_election_year: validYear,
+      election_date: fallbackElectionDate,
+      status: 'inactive',
+      requires_body_verification: false,
+      story_url: null,
+      published_date: null,
+      contests: [],
+      flagged_future_hits: [],
+    });
     return {
       kind: 'ok',
       directory: MN_RICE_TOWN_CANDIDATES_KEY,
       rows: [],
-      counts: countsOf([], 0, 0, 0),
+      counts: countsOf([], 0, 0, 1),
       refused: [],
       failed: [],
-      unreadLines: [],
+      unreadLines: [`status:inactive today=${result.today}`],
     };
   }
+
+  if (result.kind === 'not_found') {
+    await persistReceipt({
+      version: 1,
+      source: MN_RICE_TOWN_CANDIDATES_KEY,
+      recorded_on: ctx.today,
+      target_election_year: validYear,
+      election_date: result.electionDate,
+      status: 'not_found',
+      requires_body_verification: false,
+      story_url: null,
+      published_date: null,
+      contests: [],
+      flagged_future_hits: [],
+    });
+    return {
+      kind: 'ok',
+      directory: MN_RICE_TOWN_CANDIDATES_KEY,
+      rows: [],
+      counts: countsOf([], 1, 0, 1),
+      refused: [],
+      failed: [],
+      unreadLines: [`status:not_found election=${result.electionDate}`],
+    };
+  }
+
   if (result.kind === 'fetch_error') {
+    await persistReceipt({
+      version: 1,
+      source: MN_RICE_TOWN_CANDIDATES_KEY,
+      recorded_on: ctx.today,
+      target_election_year: validYear,
+      election_date: fallbackElectionDate,
+      status: 'fetch_error',
+      requires_body_verification: false,
+      story_url: null,
+      published_date: null,
+      contests: [],
+      flagged_future_hits: [],
+    });
     return readFailure(MN_RICE_TOWN_CANDIDATES_KEY, {
       kind: 'fetch_error',
       url: result.url,
     });
   }
+
+  if (result.kind === 'empty_slate') {
+    await persistReceipt({
+      version: 1,
+      source: MN_RICE_TOWN_CANDIDATES_KEY,
+      recorded_on: ctx.today,
+      target_election_year: validYear,
+      election_date: result.electionDate,
+      status: 'empty_slate',
+      requires_body_verification: true,
+      story_url: result.storyUrl,
+      published_date: result.publishedDate,
+      contests: [],
+      flagged_future_hits: [],
+    });
+    return {
+      kind: 'format',
+      directory: MN_RICE_TOWN_CANDIDATES_KEY,
+      url: result.storyUrl,
+    };
+  }
+
+  if (result.kind === 'future_dated') {
+    await persistReceipt({
+      version: 1,
+      source: MN_RICE_TOWN_CANDIDATES_KEY,
+      recorded_on: ctx.today,
+      target_election_year: validYear,
+      election_date: result.electionDate,
+      status: 'future_dated',
+      requires_body_verification: true,
+      story_url: result.storyUrl,
+      published_date: result.publishedDate,
+      contests: result.contests.map(contestToReceiptRow),
+      flagged_future_hits: [{ url: result.storyUrl, published_date: result.publishedDate }],
+    });
+    const note = withoutContact([
+      `status:future_dated published=${result.publishedDate} today=${result.today} contests=${String(result.contests.length)} requires_body_verification=true`,
+    ]);
+    return {
+      kind: 'ok',
+      directory: MN_RICE_TOWN_CANDIDATES_KEY,
+      rows: [],
+      counts: countsOf([], 1, 0, note.length),
+      refused: [],
+      failed: [],
+      unreadLines: note,
+    };
+  }
+
+  await persistReceipt({
+    version: 1,
+    source: MN_RICE_TOWN_CANDIDATES_KEY,
+    recorded_on: ctx.today,
+    target_election_year: validYear,
+    election_date: result.electionDate,
+    status: 'ok',
+    requires_body_verification: false,
+    story_url: result.storyUrl,
+    published_date: result.publishedDate,
+    contests: result.contests.map(contestToReceiptRow),
+    flagged_future_hits: (result.flaggedFutureHits ?? []).map((h) => ({
+      url: h.url,
+      published_date: h.publishedDate,
+    })),
+  });
+
   const summary = withoutContact([
-    `Rice County candidate story ${result.publishedDate} for ${result.electionDate}: ${String(result.contests.length)} contests`,
+    `status:ok Rice County candidate story ${result.publishedDate} for ${result.electionDate}: ${String(result.contests.length)} contests`,
   ]);
   return {
     kind: 'ok',

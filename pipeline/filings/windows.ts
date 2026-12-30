@@ -789,7 +789,7 @@ export function windowsFromSeasonFilings(entries: readonly SeasonFilingEntry[]):
     jurisdictionKey: entry.jurisdiction_key,
     opensOn: entry.opens_on ?? addDays(entry.closes_on, -UNKNOWN_OPEN_LOOKBACK_DAYS),
     closesOn: entry.closes_on,
-    electionDate: entry.election_date,
+    electionDate: entry.election_date ?? entry.closes_on,
   }));
 }
 
@@ -866,7 +866,10 @@ export function findSeasonCalendarGaps(
 
   const gaps: SeasonCalendarGap[] = [];
   for (const entry of entries) {
-    if (!matchesContest(entry, entry.election_date, 'election_date')) {
+    if (
+      entry.election_date !== null &&
+      !matchesContest(entry, entry.election_date, 'election_date')
+    ) {
       gaps.push({
         id: entry.id,
         state: entry.state,
@@ -1111,6 +1114,66 @@ export function findUncoveredOpenFilingIssuers(input: {
       byteOrder(a.issuer, b.issuer) ||
       byteOrder(a.opensOn, b.opensOn) ||
       byteOrder(a.closesOn, b.closesOn),
+  );
+}
+
+export type UncoveredIssuerStateSummary = {
+  readonly state: string;
+  readonly count: number;
+  readonly earliestClose: string;
+  readonly latestClose: string;
+  readonly issuers: readonly string[];
+};
+
+/**
+ * Aggregates uncovered open-filing-window issuers by state, ordered by earliest closing date then
+ * state code, so hourly filing plans can emit a concise per-state visibility alarm.
+ */
+export function summarizeUncoveredOpenFilingIssuers(
+  tasks: readonly FilingDiscoveryTask[],
+): UncoveredIssuerStateSummary[] {
+  const byState = new Map<
+    string,
+    { earliestClose: string; latestClose: string; issuers: Set<string>; count: number }
+  >();
+  for (const task of tasks) {
+    const existing = byState.get(task.state);
+    if (existing === undefined) {
+      byState.set(task.state, {
+        earliestClose: task.closesOn,
+        latestClose: task.closesOn,
+        issuers: new Set([task.issuer]),
+        count: 1,
+      });
+      continue;
+    }
+    if (task.closesOn < existing.earliestClose) {
+      existing.earliestClose = task.closesOn;
+    }
+    if (task.closesOn > existing.latestClose) {
+      existing.latestClose = task.closesOn;
+    }
+    existing.issuers.add(task.issuer);
+    existing.count += 1;
+  }
+  return [...byState.entries()]
+    .map(([state, data]) => ({
+      state,
+      count: data.count,
+      earliestClose: data.earliestClose,
+      latestClose: data.latestClose,
+      issuers: [...data.issuers].sort(byteOrder),
+    }))
+    .sort((a, b) => byteOrder(a.earliestClose, b.earliestClose) || byteOrder(a.state, b.state));
+}
+
+/** Formats uncovered open-filing issuer state summaries as concise one-line operator logs. */
+export function formatUncoveredOpenFilingSummary(
+  summaries: readonly UncoveredIssuerStateSummary[],
+): string[] {
+  return summaries.map(
+    (row) =>
+      `uncovered_open_issuers state=${row.state} windows=${String(row.count)} issuers=${String(row.issuers.length)} earliest_close=${row.earliestClose} latest_close=${row.latestClose}`,
   );
 }
 

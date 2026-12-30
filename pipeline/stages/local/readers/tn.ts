@@ -56,6 +56,10 @@ import {
   TN_DEMOCRATIC_EXECUTIVE_COMMITTEE,
   readTnDemocraticExecutiveCommittee,
 } from '../../../sources/state-local-rosters/tn-party-batch1.ts';
+import {
+  TN_FIREFLY_SCHOOL_BOARDS,
+  readTnFireflySchoolBoards,
+} from '../../../sources/state-local-rosters/tn-firefly-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TN_COMPTROLLER.key, readTennesseeComptroller],
@@ -74,6 +78,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TN_DEMOCRATIC_COUNTY_CHAIRS.key, readTnDemocraticCountyChairs],
   [TN_DEMOCRATIC_EXECUTIVE_COMMITTEE.key, readTnDemocraticExecutiveCommittee],
   [TN_LOCAL_BOARDS.key, (ctx) => readTnLocalBoards(ctx)],
+  [TN_FIREFLY_SCHOOL_BOARDS.key, (ctx) => readTnFireflySchoolBoards(ctx)],
   civicPatchVerifiedReader('TN'),
 ];
 

@@ -35,6 +35,10 @@ import {
   readMtDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/mt-party-batch1.ts';
 import {
+  MT_COUNTY_SCHOOL_FILINGS_KEY,
+  readMtCountySchoolFilingsDirectory,
+} from '../../../sources/mt-school-filings.ts';
+import {
   MT_SILVER_BOW_PRECINCT_COMMITTEE,
   readMtSilverBowPrecinctCommittee,
 } from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
@@ -50,6 +54,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
   [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
   [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
+  [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
   ...countyLocalDirectoryReaders('MT'),
 ];
 

@@ -66,4 +66,6 @@ export type StoredSummaryPayload = {
   readonly fetchedOn: string;
   readonly balances: readonly FinanceBalance[];
   readonly summaries: readonly FinanceSummaryRow[];
+  /** Optional parser counters to detect all-skipped finance files. */
+  readonly counts?: FinanceSummaryCounts;
 };
