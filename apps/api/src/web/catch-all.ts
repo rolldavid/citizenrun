@@ -371,7 +371,7 @@ async function landingShell(
   });
   const body = landingView({ open, card: landingCard(first, ctx, readAt) }, ctx);
   const html = fillShellParts(
-    assets.shell,
+    assets.shellAt(LANDING_PATH),
     head,
     bodyFor(c, deps.env, body + renderDataBlock(data)),
   );

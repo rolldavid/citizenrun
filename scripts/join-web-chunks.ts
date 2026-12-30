@@ -43,6 +43,13 @@ const CHAT = [`${FEATURES}messages/screens/chat-parts.ts`, MESSAGE_WORDS];
 
 export const FIRST_PAGES: readonly FirstPage[] = [
   {
+    // Its pictures and its scene come once the words stand.
+    name: 'landing',
+    paths: ['/'],
+    route: 'index',
+    ahead: [`${FEATURES}landing/screens/landing-route.tsx`],
+  },
+  {
     // Explore opened on its map.
     name: 'explore-map',
     paths: ['/explore'],
