@@ -1,6 +1,7 @@
-import { EXPLORE_HERO_CSS } from '@citizenrun/shared';
+import { EXPLORE_CONTROLS, EXPLORE_HERO_CSS } from '@citizenrun/shared';
 import type { CandidacyView, OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { EARLY_PRESS } from '../early-press.ts';
 import {
   candidateFixture,
   officeDetailFixture,
@@ -34,9 +35,9 @@ function linksOf(html: string): string[] {
   return [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
 }
 
-/** A document's own words, without the drawings in it. */
+/** A document's own words, without the drawings and the script in it. */
 function wordsOf(html: string): string {
-  return html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
+  return html.replace(/<(svg|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
 }
 
 describe('exploreCells', () => {
@@ -139,11 +140,29 @@ describe('exploreView', () => {
     expect(wordsOf(html)).not.toMatch(/\d/);
   });
 
-  it('says nothing of a control that does not answer yet, and needs no script or style of its own', () => {
+  it("gives each control the test id of the app's own and a name, and notes a press from the start", () => {
+    const { search, sort, filters, topics } = EXPLORE_CONTROLS;
     for (const viewer of ['visitor', 'account'] as const) {
       const html = exploreView({ viewer, cells }, CTX);
-      expect(html).toContain('<div class="os-explore__controls" aria-hidden="true">');
-      expect(html).not.toMatch(/<button|<input|<script|<img|\sstyle=|tabindex/);
+      const controls = [...html.matchAll(/<(?:button|input) [^>]*data-os-control="([^"]+)"/g)];
+      // An account's frame has no line over the list yet: its view and its place are the app's to say.
+      expect(controls.map((match) => match[1]).sort()).toEqual(
+        (viewer === 'visitor'
+          ? Object.values(EXPLORE_CONTROLS)
+          : [search, sort, filters, topics]
+        ).sort(),
+      );
+      expect(html.match(/<(?:button|input) /g)).toHaveLength(controls.length);
+      for (const [, words = ''] of html.matchAll(/<button [^>]*>(.*?)<\/button>/g)) {
+        expect(wordsOf(words).trim()).not.toBe('');
+      }
+      expect(html.match(/<input [^>]*aria-label="[^"]+"/g)).toHaveLength(
+        viewer === 'visitor' ? 2 : 1,
+      );
+      // The script stands before the first control, and there is no other and no style of its own.
+      expect(html.match(/<script/g)).toHaveLength(1);
+      expect(html.startsWith(`<div id="os-hero" class="os-explore">${EARLY_PRESS}`)).toBe(true);
+      expect(html).not.toMatch(/<form|<img|\sstyle=|tabindex|\son\w+=|\sname=/);
     }
   });
 
@@ -152,9 +171,7 @@ describe('exploreView', () => {
     for (const viewer of ['visitor', 'account'] as const) {
       const html = exploreView({ viewer, cells }, CTX);
       const [, issues = ''] =
-        /<div class="os-explore__issues" aria-hidden="true">(.*?)<div class="os-explore__panes">/.exec(
-          html,
-        ) ?? [];
+        /<div class="os-explore__issues">(.*?)<div class="os-explore__panes">/.exec(html) ?? [];
       const order = [CTX.t('explore:topics.label'), 'os-explore__topics', 'All topics'];
       const places = order.map((part) => issues.indexOf(part));
       expect(places).toEqual([...places].sort((a, b) => a - b));

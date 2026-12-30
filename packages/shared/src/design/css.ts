@@ -477,6 +477,9 @@ function cssRole(role: TypeRole): string {
 /** What a tile of Explore is drawn in beside the colors every server page has. */
 const TILE_COLOR_TOKENS = [
   'tabBarBg',
+  'hoverBg',
+  'pressedBg',
+  'selectedBg',
   'tintViolet',
   'artStart',
   'artEnd',
@@ -524,8 +527,7 @@ function exploreHeroRules(): string[] {
   const gap = space.x2;
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   const raised = `background:var(--surface);box-shadow:var(--elevation-raised)`;
-  // What only the app answers stands in the look of a control that is not ready until it is there.
-  const waits = 'background:var(--well);color:var(--text-secondary);cursor:default';
+  const edged = `border:${hairline};${raised}`;
   const small = `display:inline-flex;align-items:center;justify-content:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x2 + rule.hairline)};border-radius:${px(radius.full)};font:${cssFont('label')}`;
   const primary = 'background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)';
   const wide = `display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}`;
@@ -542,7 +544,9 @@ function exploreHeroRules(): string[] {
     // The ground every rule below may change: `:where` weighs nothing.
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(#os-hero a){color:inherit;text-decoration:none}',
-    `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
+    ':where(#os-hero :is(button,input)){appearance:none;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit}',
+    ':where(#os-hero button){cursor:pointer}',
+    `#os-hero :is(a,button):focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
     '#os-hero :is(h1,h2),.os-landing__claim,.os-landing__line{text-wrap:balance}',
     // The bar of a visitor on a phone.
@@ -567,14 +571,21 @@ function exploreHeroRules(): string[] {
     '.os-explore__page{display:flex;flex:1;min-width:0;min-height:0;flex-direction:row}',
     '.os-explore__main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
     `.os-explore__controls{display:flex;flex:none;align-items:center;gap:${px(gap)};padding:${px(space.x2)} var(--side)}`,
-    `.os-explore__field{display:flex;flex:1;min-width:0;align-items:center;gap:${px(gap)};height:${px(size.input)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};${waits}}`,
-    '.os-explore__field span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
+    `.os-explore__field{display:flex;flex:1;min-width:0;align-items:center;gap:${px(gap)};height:${px(size.input)};padding:0 ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:${px(radius.control)};background:var(--surface);cursor:text}`,
+    `#os-hero :is(.os-explore__field,.os-explore__zip):has(input:focus){outline:${px(rule.fieldState)} solid var(--brand-text);outline-offset:${px(-rule.fieldState)}}`,
+    // What a field reads while it is empty lies in the place of its text.
+    '.os-explore__entry{display:grid;flex:1;min-width:0;align-items:center}',
+    '.os-explore__entry>*{grid-area:1/1;min-width:0;width:100%}',
+    '.os-explore__entry input{outline:0}',
+    '.os-explore__empty{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-secondary);pointer-events:none}',
+    '.os-explore__entry input:not(:placeholder-shown)+.os-explore__empty{visibility:hidden}',
+    '#os-hero :is(.os-explore__field,.os-explore__code)>svg{color:var(--text-secondary)}',
     '.os-explore__long{display:none}',
-    `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};border:${hairline};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')};${waits}}`,
+    `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};${edged};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}`,
     // The topics under their heading, in a line that runs out at the edge of a phone.
     `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:${px(space.x3)};padding:0 var(--side)}`,
     `.os-explore__issues-name{${cssRole('label')}}`,
-    `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--text-secondary);font:${cssFont('bodyStrong')}}`,
+    `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
     `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip)};margin-right:calc(-1*var(--side));overflow:hidden}`,
     `.os-explore__hint{grid-column:1/-1;padding-top:${px(space.x2)};color:var(--text-secondary);${cssRole('caption')}}`,
     `.os-explore__topics i{flex:none;width:${px(2 * size.target)};height:${px(size.chip)};border-radius:${px(radius.small)};background:var(--well)}`,
@@ -584,18 +595,22 @@ function exploreHeroRules(): string[] {
     '.os-explore__results{flex:1;min-height:0}',
     `.os-explore__line{display:flex;align-items:center;gap:${px(space.x3)};min-height:${px(size.target)};padding:${px(space.x3)} var(--side) ${px(space.x2)}}`,
     `.os-explore__title{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};${waits}}`,
-    `.os-explore__views span{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
-    '.os-explore__views .os-explore__view--on{background:var(--surface);color:var(--text-secondary)}',
+    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
+    `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
+    '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
     // The field for a ZIP code, which only the app reads.
     `.os-explore__ask{display:grid;gap:${px(gap)};padding:0 var(--side) ${px(space.x3)}}`,
     `.os-explore__where{display:flex;align-items:center;gap:${px(space.x3)}}`,
     `.os-explore__prompt{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${waits}}`,
+    `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${edged}}`,
     `.os-explore__near svg{margin:${px((typeRoles.label.lineHeight - size.icon.medium) / 2)} 0}`,
-    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${waits}}`,
-    '.os-explore__zip span{flex:1}',
-    `.os-explore__zip b{${wide};padding:0 ${px(space.x4 + rule.hairline)};background:var(--surface);color:var(--text-secondary)}`,
+    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${raised}}`,
+    `.os-explore__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;gap:${px(gap)};cursor:text}`,
+    `.os-explore__go{${wide};padding:0 ${px(space.x4 + rule.hairline)};${primary}}`,
+    // A press is seen at once, and until the app has carried it out.
+    '#os-hero :is(.os-explore__button,.os-explore__near,.os-explore__view[aria-pressed=false],.os-explore__issues-all):is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
+    '#os-hero .os-explore__go:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
+    `@media (hover:hover){#os-hero :is(.os-explore__button,.os-explore__near):hover:not(:active,[data-os-pressed]){background:var(--hover-bg)}}`,
     // The tiles, edge to edge on a narrow phone.
     `.os-explore__grid{display:grid;grid-template-columns:1fr 1fr;gap:${px(space.pip)};padding:0;list-style:none}`,
     '.os-explore__cell{aspect-ratio:4/5;overflow:hidden;background:var(--well)}',

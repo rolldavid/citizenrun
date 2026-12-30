@@ -110,7 +110,7 @@ export default function RootLayout() {
     [router],
   );
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
-  const agreements = useAgreementsGate(vm.system === 'agreements');
+  const agreements = useAgreementsGate(vm.system === 'agreements', vm.onLogOut);
   const systemScreen =
     vm.system === 'update' ? (
       <SystemUpdateScreen />

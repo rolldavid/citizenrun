@@ -458,19 +458,26 @@ describe('server CSS from tokens', () => {
     expect(publicHeroRules()).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/);
   });
 
-  it('EXPLORE_HERO_CSS hides the app beneath the view, and draws what only the app answers as not ready', () => {
+  it('EXPLORE_HERO_CSS hides the app beneath the view, and draws its controls as ones that answer', () => {
     const ruleOf = (selector: string): string => {
       const line = EXPLORE_HERO_CSS.split('\n').find((one) => one.startsWith(`${selector}{`));
       return line ?? '';
     };
     expect(EXPLORE_HERO_CSS).toContain('#os-hero~#root{visibility:hidden}');
     for (const selector of ['.os-explore__field', '.os-explore__button', '.os-explore__zip']) {
-      expect(ruleOf(selector), selector).toContain('background:var(--well)');
-      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
+      expect(ruleOf(selector), selector).toContain('background:var(--surface)');
+      expect(ruleOf(selector), selector).not.toContain('cursor:default');
     }
-    for (const selector of ['.os-explore__views .os-explore__view--on', '.os-explore__zip b']) {
-      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
-      expect(ruleOf(selector), selector).not.toContain('--brand');
+    expect(ruleOf('.os-explore__go')).toContain('background:var(--brand)');
+    // Each has the look of a press while it waits for the app.
+    const pressed = EXPLORE_HERO_CSS.split('\n').filter((one) =>
+      one.includes('[data-os-pressed]){'),
+    );
+    for (const block of ['button', 'near', 'view', 'issues-all', 'go']) {
+      expect(
+        pressed.some((line) => line.includes(`.os-explore__${block}`)),
+        block,
+      ).toBe(true);
     }
   });
 
