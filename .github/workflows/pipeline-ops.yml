@@ -79,7 +79,7 @@ jobs:
       contents: read
       actions: read
     environment: staging
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

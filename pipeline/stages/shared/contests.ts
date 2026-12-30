@@ -479,6 +479,36 @@ export function nextScheduledContest(
   );
 }
 
+/**
+ * The first regular electing contest (general, retention, or outright-electing primary) strictly
+ * after `afterDate` from the state's rules module, probing forward up to `PROBE_YEARS` years.
+ */
+export function nextRegularContestAfter(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  afterDate: string,
+): WindowContest | null {
+  const resolution = resolveSchedule(ref, state, rules, afterDate);
+  if (resolution.kind !== 'ready') {
+    return null;
+  }
+  const { resolved } = resolution;
+  const startYear = yearOf(afterDate);
+  for (let year = startYear; year <= startYear + PROBE_YEARS; year += 1) {
+    const yearContests = dedupeSortedContests(
+      windowContestsForYear(ref, resolved, year, (date) => date > afterDate),
+    );
+    const electing = yearContests.find(
+      (c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright,
+    );
+    if (electing !== undefined) {
+      return electing;
+    }
+  }
+  return null;
+}
+
 /** The office's contests in the window of `today` (officeContests without the reason). */
 export function contestsInWindow(
   ref: OfficeRefRow,

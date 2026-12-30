@@ -27,6 +27,12 @@ export const OR_ABSTRACT_URIS: Readonly<Record<string, string>> = {
   '2024-11-05': '13735458',
 };
 
+/** Certified Oregon Official Results PDF URLs published directly on sos.oregon.gov by election date. */
+export const OR_ABSTRACT_URLS: Readonly<Record<string, string>> = {
+  '2026-11-03':
+    'https://sos.oregon.gov/elections/Documents/statistics/2026-November-General-Election-Official-Results.pdf',
+};
+
 /** Official list of all 36 Oregon counties. */
 const OREGON_COUNTIES: ReadonlySet<string> = new Set([
   'Baker',
@@ -726,6 +732,8 @@ async function extractPdfPages(raw: Uint8Array): Promise<readonly (readonly PdfT
 }
 
 export function orAbstractUrl(date: string): string | null {
+  const direct = OR_ABSTRACT_URLS[date];
+  if (direct !== undefined) return direct;
   const uri = OR_ABSTRACT_URIS[date];
   return uri === undefined ? null : `${OR_DOCUMENT_BASE}${uri}`;
 }
@@ -740,7 +748,9 @@ export const SOURCE: StateResultsSource = {
   parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve(Object.keys(OR_ABSTRACT_URIS).sort());
+    return Promise.resolve(
+      [...new Set([...Object.keys(OR_ABSTRACT_URIS), ...Object.keys(OR_ABSTRACT_URLS)])].sort(),
+    );
   },
 
   fetchDate(

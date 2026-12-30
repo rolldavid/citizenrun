@@ -90,6 +90,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { StageFileInvalid, loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
 import {
   DerivedFactSchema,
+  ResultStartRowSchema,
   S10_DERIVE_FILES,
   SeatStateRowSchema,
   SupersededSourcedRowSchema,
@@ -97,6 +98,7 @@ import {
 } from '../stages/derive/output.ts';
 import type {
   DerivedFact,
+  ResultStartRow,
   SeatStateRow,
   SupersededSourcedRow,
   TurnoverEvidenceRow,
@@ -242,6 +244,7 @@ export type StateInputs = {
     readonly people: readonly BPerson[];
     readonly person_aliases: readonly BPersonAlias[];
     readonly officeholders: readonly BOfficeholder[];
+    readonly result_starts?: readonly ResultStartRow[];
     readonly facts: readonly DerivedFact[];
     readonly superseded_sourced?: readonly SupersededSourcedRow[];
     readonly seat_states?: readonly SeatStateRow[];
@@ -617,6 +620,7 @@ async function readState(
         people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
         person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
         officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
+        result_starts: await derive.rows(S10_DERIVE_FILES.resultStarts, ResultStartRowSchema),
         facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
         superseded_sourced: await derive.rows(
           S10_DERIVE_FILES.supersededSourced,
