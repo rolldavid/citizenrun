@@ -4,8 +4,12 @@ import type { S3Client } from '@aws-sdk/client-s3';
 export const DUMP_KEY_PATTERN = /^pg\/\d{4}\/\d{2}\/(\d{8}T\d{6}Z)\.(dump\.enc|json)$/;
 export const REPLAY_KEY_PATTERN = /^replay\/([a-z]+)\/(\d{4}-\d{2}-\d{2})\/[^/]+\.json$/;
 
-/** The prefixes whose entries are kept as long as the oldest backup and no longer (D-1200), in days. */
-const SHORTER: Readonly<Record<string, number>> = { sessions: 28, devices: 28 };
+/** Of ended sessions and of lists of devices: as long as the oldest backup, and no longer (D-1200). */
+export const REPLAY_SHORT_KEEP_DAYS = 28;
+const SHORTER: Readonly<Record<string, number>> = {
+  sessions: REPLAY_SHORT_KEEP_DAYS,
+  devices: REPLAY_SHORT_KEEP_DAYS,
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

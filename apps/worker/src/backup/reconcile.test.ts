@@ -2,7 +2,11 @@ import { createLogger } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+import type {
+  DeletionReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from '../lib/replay.ts';
 import {
   REPLAY_KEEP_DAYS,
   parseReconcileArgs,
@@ -130,6 +134,10 @@ function harness(world: World, ring: KeyRing = RING) {
     },
     applyModeration(entry, userId, apply): Promise<ModerationOutcome> {
       record('applyModeration', entry, userId, apply);
+      return Promise.resolve('applied');
+    },
+    endSession(entry, apply) {
+      record('endSession', entry, apply);
       return Promise.resolve('applied');
     },
     scanLiveMedia(after, limit) {
@@ -286,7 +294,45 @@ describe('runReconcile', () => {
     expect(first('scanLiveMedia')).toBeGreaterThan(first('listTrashDates'));
     expect(
       calls.filter((call) => call.fn === 'listReplayKeys').map((call) => call.args[0]),
-    ).toEqual(['replay/deletions/', 'replay/moderation/']);
+    ).toEqual(['replay/deletions/', 'replay/moderation/', 'replay/sessions/']);
+  });
+
+  it('ends sessions again, a while from before the restore point too', async () => {
+    const world = emptyWorld();
+    const ended = (sign: string, when: string): SessionReplayEntry => ({
+      v: 1,
+      kind: 'session_ended',
+      tokenHash: sign.repeat(64),
+      isClosed: true,
+      at: when,
+    });
+    const [early, late] = [ended('a', at(-9 * MINUTE_MS)), ended('b', at(HOUR_MS))];
+    world.replay.set('replay/sessions/2027-03-10/late.json', late);
+    world.replay.set('replay/sessions/2027-03-09/early.json', early);
+    world.replay.set('replay/sessions/2027-03-09/before.json', ended('c', at(-11 * MINUTE_MS)));
+    world.replay.set('replay/sessions/2027-03-08/old.json', ended('d', at(-DAY_MS)));
+    world.replay.set('replay/sessions/2027-03-10/wrong.json', { v: 1, kind: 'session_ended' });
+    const { lines, named, run } = harness(world);
+
+    const report = await run();
+
+    expect(named('endSession').map((call) => call.args)).toEqual([
+      [early, true],
+      [late, true],
+    ]);
+    expect(report.sessions).toEqual({ entries: 2, applied: 2, unchanged: 0 });
+    expect(report.invalidEntries).toBe(1);
+    // A folder from before the restore point is not even read.
+    expect(named('readReplayObject').map((call) => call.args[0])).not.toContain(
+      'replay/sessions/2027-03-08/old.json',
+    );
+    expect(lines.some((line) => line.includes('a'.repeat(64)))).toBe(false);
+  });
+
+  it('says when the restore point is older than what is kept of sessions', async () => {
+    const old = { since: new Date(NOW.getTime() - 29 * DAY_MS) };
+    expect((await harness(emptyWorld()).run(old)).sessionsComplete).toBe(false);
+    expect((await harness(emptyWorld()).run()).sessionsComplete).toBe(true);
   });
 
   it('cancels queued push and email notices from before since', async () => {
@@ -585,6 +631,7 @@ describe('runReconcile', () => {
       ['reconcile.step', 2],
       ['reconcile.step', 3],
       ['reconcile.step', 4],
+      ['reconcile.step', 5],
       ['reconcile.done', null],
     ]);
   });

@@ -1,5 +1,6 @@
 import {
   adminActions,
+  closedSessions,
   comments,
   createEnqueue,
   isLateBan,
@@ -750,6 +751,67 @@ describe('restore reconciliation', () => {
     expect(
       queued.filter((job) => (job.data as { userId: string }).userId === fixture.a),
     ).toHaveLength(1);
+  });
+
+  it('ends the sessions again that had ended, and says of each what was said', async () => {
+    const fixture = await buildFixture();
+    const db = getTestDb();
+    const person = await insertUser(db);
+    const [closed, left, going] = [
+      await insertSessionRow(db, { userId: person.id }),
+      await insertSessionRow(db, { userId: person.id }),
+      await insertSessionRow(db, { userId: person.id }),
+    ];
+    const backups = await getTestBucket('backups');
+    const write = (tokenHash: string, isClosed: boolean, minutes: number) =>
+      writeReplayEntry(backups, 'replay/sessions', newId(), {
+        v: 1,
+        kind: 'session_ended',
+        tokenHash,
+        isClosed,
+        at: atAfter(fixture, minutes),
+      });
+    const unknown = { closed: 'e'.repeat(64), left: 'f'.repeat(64) };
+    await write(closed.tokenHash, true, 1);
+    await write(left.tokenHash, false, 2);
+    // Of sessions that began after the backup nothing is here but this.
+    await write(unknown.closed, true, 3);
+    await write(unknown.left, false, 4);
+
+    const dry = await reconcile(fixture, { apply: false });
+    expect(await sessionCount(person.id)).toBe(3);
+    expect(await db.$count(closedSessions)).toBe(0);
+    const wet = await reconcile(fixture);
+    expect(wet.sessions).toEqual({ entries: 4, applied: 3, unchanged: 1 });
+    expect(dry.sessions).toEqual(wet.sessions);
+    const rows = await db.select().from(sessions).where(eq(sessions.userId, person.id));
+    expect(rows.map(({ id }) => id)).toEqual([going.id]);
+    const remembered = await db
+      .select()
+      .from(closedSessions)
+      .orderBy(asc(closedSessions.tokenHash));
+    // Only what the person closed is told to a device, for it erases what it has then.
+    expect(remembered.map(({ tokenHash }) => tokenHash).sort()).toEqual(
+      [closed.tokenHash, unknown.closed].sort(),
+    );
+    expect(remembered.find(({ tokenHash }) => tokenHash === closed.tokenHash)?.expiresAt).toEqual(
+      closed.expiresAt,
+    );
+
+    const again = await reconcile(fixture);
+    expect(again.sessions).toEqual({ entries: 4, applied: 0, unchanged: 4 });
+    expect(await db.select().from(closedSessions).orderBy(asc(closedSessions.tokenHash))).toEqual(
+      remembered,
+    );
+  });
+
+  it('closes no session of its own accord: a deletion that is replayed tells no device', async () => {
+    const fixture = await buildFixture();
+    await writeAllEntries(fixture);
+    await reconcile(fixture);
+    expect(await sessionCount(fixture.a)).toBe(0);
+    expect(await sessionCount(fixture.c)).toBe(0);
+    expect(await getTestDb().$count(closedSessions)).toBe(0);
   });
 
   it('a scratch target copies nothing into the bucket', async () => {

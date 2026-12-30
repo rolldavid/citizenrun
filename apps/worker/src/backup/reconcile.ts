@@ -20,7 +20,8 @@ import { createReconcileObjects, createReconcileStore } from './reconcile-store.
 // OPS-restore-reconcile's command, bundled to dist/reconcile.js and run inside the worker's
 // container: node apps/worker/dist/reconcile.js --since <ISO> [--target live|scratch] [--apply].
 // The only file of the reconciliation that ends the process: 0 when the run finished with every
-// replay entry readable, 1 on a failure or an unreadable entry, 2 on a usage or setup refusal.
+// replay entry readable, 1 on a failure, an unreadable entry or a restore point older than what is kept
+// of ended sessions, 2 on a usage or setup refusal.
 // A scratch database's URL is read from standard input and never logged or printed.
 
 const STDIN_WAIT_MS = 30_000;
@@ -139,7 +140,7 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
       },
       options,
     );
-    return report.invalidEntries > 0 ? 1 : 0;
+    return report.invalidEntries > 0 || !report.sessionsComplete ? 1 : 0;
   } catch (error) {
     // A pg error can name the host and the user: the class only.
     if (error instanceof ReconcileStepError) {

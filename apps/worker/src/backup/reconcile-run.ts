@@ -2,10 +2,19 @@ import type { Logger } from '@citizenrun/shared';
 import { keyedHashCandidates } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { mediaTrashDatePrefix } from '../lib/media-delete.ts';
-import { DeletionReplayEntrySchema, ModerationReplayEntrySchema } from '../lib/replay.ts';
-import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+import {
+  DeletionReplayEntrySchema,
+  ModerationReplayEntrySchema,
+  SessionReplayEntrySchema,
+} from '../lib/replay.ts';
+import type {
+  DeletionReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from '../lib/replay.ts';
+import { REPLAY_SHORT_KEEP_DAYS } from './prune.ts';
 
-// OPS-restore-reconcile: the five steps that bring a restored database level with the buckets and
+// OPS-restore-reconcile: the steps that bring a restored database level with the buckets and
 // the replay log. Every write is behind `apply`; without it each step reads and decides the same
 // way and changes nothing. Nothing logged or reported names a user, a post, a comment or a key.
 
@@ -22,6 +31,14 @@ export const USER_SCAN_PAGE = 1000;
 export const MEDIA_SCAN_PAGE = 500;
 /** Object checks in flight at once. */
 export const MEDIA_CHECK_CONCURRENCY = 16;
+
+/** Replay objects read at once, where there may be many. */
+const REPLAY_READ_CONCURRENCY = 16;
+/**
+ * What was under way when the backup was taken has a time from before it and is not in it. Entries that
+ * may be replayed any number of times are taken from this much earlier.
+ */
+const UNDER_WAY_MS = 10 * 60 * 1000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SINCE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -114,6 +131,7 @@ export function parseScratchUrl(text: string): string | null {
 export type NotifyJob = { name: 'notify.push' | 'notify.email'; id: string };
 export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
 export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
+export type SessionOutcome = 'applied' | 'unchanged';
 
 export interface ReconcileStore {
   findNotifyJobs(before: Date): Promise<NotifyJob[]>;
@@ -126,6 +144,11 @@ export interface ReconcileStore {
     userId: string | null,
     apply: boolean,
   ): Promise<ModerationOutcome>;
+  /**
+   * Ends a session as it had ended. Only one the person closed is remembered as closed (D-1200): a device
+   * that is told so erases what it has, so no other session may ever answer that.
+   */
+  endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome>;
   /** post_media rows of posts with status live or held, in id order after `after`. */
   scanLiveMedia(
     after: string | null,
@@ -139,7 +162,7 @@ export interface ReconcileStore {
   leaveEarlyMedia(apply: boolean): Promise<number>;
 }
 
-export type ReplayListPrefix = 'replay/deletions/' | 'replay/moderation/';
+export type ReplayListPrefix = 'replay/deletions/' | 'replay/moderation/' | 'replay/sessions/';
 
 export interface ReconcileObjects {
   listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
@@ -172,6 +195,9 @@ export type ReconcileReport = {
     copyBackSkipped: number;
     postsRemoved: number;
   };
+  sessions: { entries: number; applied: number; unchanged: number };
+  /** False: the restore point is older than what is kept of ended sessions, so some may run again. */
+  sessionsComplete: boolean;
   invalidEntries: number;
 };
 
@@ -256,27 +282,35 @@ function byTimeThenKey<E>(a: Kept<E>, b: Kept<E>): number {
   return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 }
 
-// Reads every object under the prefix, whatever its folder; keeps the entries at or after since,
-// sorted by time, then key. An object that fails its shape is counted and skipped.
+// Reads every object under the prefix, whatever its folder unless `fromFolder` names the first date;
+// keeps the entries at or after since, sorted by time, then key. An object that fails its shape is
+// counted and skipped.
 async function readEntries<E extends { at: string }>(
   objects: ReconcileObjects,
   prefix: ReplayListPrefix,
   parse: (value: unknown) => E | null,
   since: Date,
+  fromFolder = '',
 ): Promise<{ kept: Kept<E>[]; invalid: number }> {
+  const keys: string[] = [];
+  for await (const key of objects.listReplayKeys(prefix)) {
+    if (key.slice(prefix.length) >= fromFolder) {
+      keys.push(key);
+    }
+  }
   const kept: Kept<E>[] = [];
   let invalid = 0;
-  for await (const key of objects.listReplayKeys(prefix)) {
+  await eachLimited(keys, REPLAY_READ_CONCURRENCY, async (key) => {
     const entry = parse(await objects.readReplayObject(key));
     if (entry === null) {
       invalid += 1;
-      continue;
+      return;
     }
     const at = Date.parse(entry.at);
     if (at >= since.getTime()) {
       kept.push({ key, at, entry });
     }
-  }
+  });
   kept.sort(byTimeThenKey);
   return { kept, invalid };
 }
@@ -289,6 +323,11 @@ function parseDeletion(value: unknown): DeletionReplayEntry | null {
 function parseModeration(value: unknown): ModerationReplayEntry | null {
   const parsed = ModerationReplayEntrySchema.safeParse(value);
   return parsed.success && fitsKind(parsed.data) ? parsed.data : null;
+}
+
+function parseSession(value: unknown): SessionReplayEntry | null {
+  const parsed = SessionReplayEntrySchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 // The users whose keyed id hash (current key, then previous) is one of `wanted`: one walk of the
@@ -362,6 +401,8 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       copyBackSkipped: 0,
       postsRemoved: 0,
     },
+    sessions: { entries: 0, applied: 0, unchanged: 0 },
+    sessionsComplete: true,
     invalidEntries: 0,
   };
 }
@@ -519,6 +560,33 @@ async function checkMedia(
   deps.log.info('reconcile.step', { step: 4, ...counts, earlyLeft });
 }
 
+// Step 5 (D-1200): the sessions that ended since the backup end again. Nobody else is signed out.
+async function endSessionsAgain(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const from = new Date(options.since.getTime() - UNDER_WAY_MS);
+  const { kept, invalid } = await readEntries(
+    deps.objects,
+    'replay/sessions/',
+    parseSession,
+    from,
+    from.toISOString().slice(0, 10),
+  );
+  const counts = report.sessions;
+  counts.entries = kept.length;
+  report.invalidEntries += invalid;
+  const keptFrom = deps.now().getTime() - REPLAY_SHORT_KEEP_DAYS * DAY_MS;
+  report.sessionsComplete = options.since.getTime() >= keptFrom;
+  for (const { entry } of kept) {
+    const outcome = await deps.store.endSession(entry, options.apply);
+    counts[outcome] += 1;
+  }
+  const { sessionsComplete } = report;
+  deps.log.info('reconcile.step', { step: 5, ...counts, invalid, sessionsComplete });
+}
+
 /**
  * Runs the steps of OPS-restore-reconcile in order and returns the counts, which name nobody. A
  * step that throws ends the run with ReconcileStepError (its step and error class).
@@ -538,6 +606,8 @@ export async function runReconcile(
     await replayLog(deps, options, report, setStep);
     setStep(4);
     await checkMedia(deps, options, report);
+    setStep(5);
+    await endSessionsAgain(deps, options, report);
   } catch (error) {
     throw new ReconcileStepError(step, errorClassOf(error));
   }

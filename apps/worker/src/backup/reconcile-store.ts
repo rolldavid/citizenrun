@@ -14,6 +14,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
@@ -21,7 +22,7 @@ import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
-import type { ModerationReplayEntry } from '../lib/replay.ts';
+import type { ModerationReplayEntry, SessionReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
 import { applyRoomEntry } from './reconcile-rooms.ts';
@@ -33,6 +34,7 @@ import type {
   ReconcileObjects,
   ReconcileStore,
   ReplayListPrefix,
+  SessionOutcome,
 } from './reconcile-run.ts';
 
 // The Postgres side of OPS-restore-reconcile. One transaction per entry, its row locked first;
@@ -565,6 +567,30 @@ export function createReconcileStore(deps: {
             return outcome;
           }
         }
+      });
+    },
+
+    endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome> {
+      const { tokenHash, isClosed, at } = entry;
+      // What a session has left to run is unknown when it began after the backup: this much at most.
+      const latest = new Date(Date.parse(at) + SESSION_TTL_MS).toISOString();
+      return inTransaction(apply, async (tx) => {
+        // index: sessions_token_hash_key, closed_sessions_pkey
+        const [done] = await tx.execute<{ n: number }>(
+          sql`with ended as (
+                delete from sessions where token_hash = ${tokenHash} returning expires_at
+              ), closed as (
+                insert into closed_sessions (token_hash, expires_at)
+                select ${tokenHash}, until.at
+                from (select coalesce((select expires_at from ended),
+                                      ${latest}::timestamptz) as at) until
+                where ${isClosed}::boolean and until.at > ${now().toISOString()}::timestamptz
+                on conflict (token_hash) do nothing returning 1
+              )
+              select ((select count(*) from ended) + (select count(*) from closed))::int as n`,
+          'objects',
+        );
+        return (done?.n ?? 0) > 0 ? 'applied' : 'unchanged';
       });
     },
 
