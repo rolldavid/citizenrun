@@ -135,7 +135,9 @@ function contest(list: readonly ContestTally[], name: string): ContestTally {
 describe('co-sos-results history', () => {
   it('parses the certified file', async () => {
     const list = await SOURCE.parse(new Uint8Array(readFileSync(ZIP_2022)), '2022-11-08');
-    expect(list).toHaveLength(9);
+    // 9 contests in the fixture plus the split Lieutenant Governor tally from the joint ticket.
+    expect(list).toHaveLength(10);
+    expect(contest(list, 'Lieutenant Governor').candidates.length).toBeGreaterThan(0);
     // Hand-summed over each choice's votes by county and voting method; each equals its totalVotes.
     const senate = contest(list, 'United States Senator');
     expect(senate.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([

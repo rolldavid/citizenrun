@@ -46,7 +46,7 @@ describe('readSchedules', () => {
       title: 'ops',
       crons: ['43 10 * * *'],
       gate: 'staging',
-      timeout_minutes: 30,
+      timeout_minutes: 60,
       commands: ['owner-saves load', 'ops-snapshot'],
       works_every: null,
     });
