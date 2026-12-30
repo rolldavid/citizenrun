@@ -14,14 +14,17 @@ import {
 } from './fl-special-district-notices.ts';
 import type { FlNoticeLink } from './fl-special-district-notices.ts';
 import {
+  FILING_YEAR_ROLLOVER_MIN_SHARE,
   cleanRows,
   countsOf,
   directoryRow,
   fetchBody,
   holderName,
   readFailure,
+  shouldKeepPriorFilingYear,
   words,
 } from './types.ts';
+export { FILING_YEAR_ROLLOVER_MIN_SHARE, shouldKeepPriorFilingYear };
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['fl-ethics-special-districts', 'fl-dos-election-notices'] as const;
@@ -458,19 +461,126 @@ export type ReadFlEthicsOptions = {
   readonly previousSha256?: string | null;
 };
 
+type FlEthicsYearFetch = {
+  readonly formYear: number;
+  readonly firstUrl: string;
+  readonly filers: readonly FlEthicsRawFiler[];
+  readonly documents: number;
+  readonly digest: string;
+  readonly refused: readonly string[];
+  readonly failed: readonly string[];
+  readonly fatalFailure: DirectoryRead | null;
+};
+
+async function fetchFlEthicsYear(
+  ctx: RunContext,
+  directory: string,
+  formYear: number,
+  pageSize: number,
+  maxPages: number,
+): Promise<FlEthicsYearFetch> {
+  const filers: FlEthicsRawFiler[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+  const hasher = createHash('sha256');
+  const firstUrl = flEthicsFilersUrl(formYear, 1, pageSize);
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const pageUrl = flEthicsFilersUrl(formYear, page, pageSize);
+    const res = await fetchBody(ctx, pageUrl, {
+      class: 'api',
+      maxBytes: MAX_JSON_BYTES,
+      state: 'FL',
+    });
+    if (res.kind !== 'ok') {
+      if (page === 1) {
+        return {
+          formYear,
+          firstUrl,
+          filers,
+          documents,
+          digest: hasher.digest('hex'),
+          refused,
+          failed,
+          fatalFailure: readFailure(directory, res),
+        };
+      }
+      if (res.kind === 'refused') refused.push(res.url);
+      else if (res.kind !== 'deferred') failed.push(res.url);
+      break;
+    }
+    documents += 1;
+    hasher.update(res.bytes);
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(Buffer.from(res.bytes).toString('utf8'));
+    } catch {
+      if (page === 1) {
+        return {
+          formYear,
+          firstUrl,
+          filers,
+          documents,
+          digest: hasher.digest('hex'),
+          refused,
+          failed,
+          fatalFailure: { kind: 'format', directory, url: res.finalUrl },
+        };
+      }
+      failed.push(res.finalUrl);
+      break;
+    }
+
+    const items = extractRawItems(parsedJson);
+    if (items.length === 0) break;
+    // Copy only non-PII allowlisted fields immediately on read.
+    for (const item of items) {
+      filers.push({
+        firstName: item.firstName ?? null,
+        middleName: item.middleName ?? null,
+        lastName: item.lastName ?? null,
+        fullName: item.fullName ?? null,
+        filerName: item.filerName ?? null,
+        organizationName: item.organizationName ?? null,
+        agencyName: item.agencyName ?? null,
+        positionName: item.positionName ?? null,
+        title: item.title ?? null,
+        countyName: item.countyName ?? null,
+        county: item.county ?? null,
+        formYear: item.formYear ?? null,
+      });
+    }
+    if (items.length < pageSize) break;
+  }
+
+  return {
+    formYear,
+    firstUrl,
+    filers,
+    documents,
+    digest: hasher.digest('hex'),
+    refused,
+    failed,
+    fatalFailure: null,
+  };
+}
+
 /**
  * Live orchestrator for Florida Commission on Ethics special-district board members.
  * Uses `ctx.fetcher` (with ETag/Last-Modified caching), verifies all-voter 5-seat districts via
  * Division of Elections county notices, paginates organization type 5 public filers, strips all
- * personal contact properties on read, and returns failure kinds cleanly so stage 9 retains last
- * good rows on outage.
+ * personal contact properties on read, keeps the prior filing year until the new year reaches at
+ * least 80% of the prior year's filer count, and returns failure kinds cleanly so stage 9 retains
+ * last good rows on outage.
  */
 export async function readFlEthicsSpecialDistricts(
   ctx: RunContext,
   opts: ReadFlEthicsOptions = {},
 ): Promise<DirectoryRead> {
   const directory = FL_ETHICS_DISTRICTS.key;
-  const formYear = opts.formYear ?? Number.parseInt(ctx.today.slice(0, 4), 10) - 1;
+  const primaryFormYear = opts.formYear ?? Number.parseInt(ctx.today.slice(0, 4), 10) - 1;
   const pageSize = opts.pageSize ?? DEFAULT_PAGE_SIZE;
   const maxPages = opts.maxPages ?? DEFAULT_MAX_PAGES;
 
@@ -529,76 +639,57 @@ export async function readFlEthicsSpecialDistricts(
     }
   }
 
-  const allFilers: FlEthicsRawFiler[] = [];
-  const hasher = createHash('sha256');
-  const firstUrl = flEthicsFilersUrl(formYear, 1, pageSize);
+  const primary = await fetchFlEthicsYear(ctx, directory, primaryFormYear, pageSize, maxPages);
+  documents += primary.documents;
 
-  for (let page = 1; page <= maxPages; page += 1) {
-    const pageUrl = flEthicsFilersUrl(formYear, page, pageSize);
-    const res = await fetchBody(ctx, pageUrl, {
-      class: 'api',
-      maxBytes: MAX_JSON_BYTES,
-      state: 'FL',
-    });
-    if (res.kind !== 'ok') {
-      if (page === 1) return readFailure(directory, res);
-      if (res.kind === 'refused') refused.push(res.url);
-      else if (res.kind !== 'deferred') failed.push(res.url);
-      break;
-    }
-    documents += 1;
-    hasher.update(res.bytes);
-
-    let parsedJson: unknown;
-    try {
-      parsedJson = JSON.parse(Buffer.from(res.bytes).toString('utf8'));
-    } catch {
-      if (page === 1) return { kind: 'format', directory, url: res.finalUrl };
-      failed.push(res.finalUrl);
-      break;
-    }
-
-    const items = extractRawItems(parsedJson);
-    if (items.length === 0) break;
-    // Copy only non-PII allowlisted fields immediately on read.
-    for (const item of items) {
-      allFilers.push({
-        firstName: item.firstName ?? null,
-        middleName: item.middleName ?? null,
-        lastName: item.lastName ?? null,
-        fullName: item.fullName ?? null,
-        filerName: item.filerName ?? null,
-        organizationName: item.organizationName ?? null,
-        agencyName: item.agencyName ?? null,
-        positionName: item.positionName ?? null,
-        title: item.title ?? null,
-        countyName: item.countyName ?? null,
-        county: item.county ?? null,
-        formYear: item.formYear ?? null,
-      });
-    }
-    if (items.length < pageSize) break;
+  if (
+    primary.fatalFailure !== null &&
+    (opts.formYear !== undefined ||
+      primary.fatalFailure.kind === 'refused' ||
+      primary.fatalFailure.kind === 'deferred')
+  ) {
+    return primary.fatalFailure;
   }
 
-  const digest = hasher.digest('hex');
-  const parsed = parseFlEthicsSpecialDistrictFilers(allFilers, verifiedDistricts, {
-    formYear,
-    sourceUrl: firstUrl,
+  let chosen = primary;
+  if (opts.formYear === undefined && primary.refused.length === 0) {
+    const prior = await fetchFlEthicsYear(ctx, directory, primaryFormYear - 1, pageSize, maxPages);
+    documents += prior.documents;
+    if (
+      prior.fatalFailure === null &&
+      shouldKeepPriorFilingYear(primary.filers.length, prior.filers.length)
+    ) {
+      chosen = prior;
+    } else if (primary.fatalFailure !== null) {
+      return prior.fatalFailure ?? primary.fatalFailure;
+    }
+  } else if (primary.fatalFailure !== null) {
+    return primary.fatalFailure;
+  }
+
+  refused.push(...chosen.refused);
+  failed.push(...chosen.failed);
+
+  const parsed = parseFlEthicsSpecialDistrictFilers(chosen.filers, verifiedDistricts, {
+    formYear: chosen.formYear,
+    sourceUrl: chosen.firstUrl,
     readOn: ctx.today,
   });
 
   ctx.log.info('fl_ethics_districts.read', {
-    form_year: formYear,
+    form_year: chosen.formYear,
+    primary_form_year: primaryFormYear,
+    used_prior_year: chosen.formYear !== primaryFormYear,
     documents,
     rows: parsed.rows.length,
     held_mixed: parsed.heldMixedBoards,
     held_over_cap: parsed.heldOverSeatCap,
     skipped_non_board: parsed.skippedNonBoard,
-    unchanged: opts.previousSha256 === digest,
+    unchanged: opts.previousSha256 === chosen.digest,
   });
 
   if (parsed.rows.length === 0) {
-    return { kind: 'format', directory, url: firstUrl };
+    return { kind: 'format', directory, url: chosen.firstUrl };
   }
 
   return {

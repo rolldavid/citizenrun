@@ -1,0 +1,6363 @@
+# Pennsylvania borough auditor/controller verification and municipal office-existence table.
+# Built from 2023 and 2025 county election results and the Pennsylvania DCED municipal
+# officials roster. Summarizes:
+#   - 952 boroughs: 159 elect three auditors, 10 elect one controller, 765 elect none,
+#     8 ended after 2023, 8 stay on hold (sitting auditors printed on the 2026 state list),
+#     and 2 boroughs merged into neighboring townships on 2026-01-01.
+#   - 42 ballot-verified municipal offices protected from removal (38 borough auditors,
+#     East Deer and O'Hara township auditors, and Duquesne and Aliquippa city controllers).
+#   - 97 reviewed municipal and county offices (52 elected, 29 not elected, 16 open).
+schema_version: 1
+state: PA
+boroughs:
+  - unit_key: census:111863
+    borough: 'Blawnox borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111869
+    borough: 'East McKeesport borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111871
+    borough: 'Forest Hills borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111873
+    borough: 'Glassport borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111880
+    borough: 'North Braddock borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111881
+    borough: 'Pitcairn borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111885
+    borough: 'Sewickley Heights borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111886
+    borough: 'Tarentum borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111887
+    borough: 'West View borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111889
+    borough: 'Sewickley Hills borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111890
+    borough: 'Ford City borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111892
+    borough: 'Manorville borough'
+    county: 'Armstrong County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111894
+    borough: 'Baden borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111895
+    borough: 'Conway borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111896
+    borough: 'Georgetown borough'
+    county: 'Beaver County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111897
+    borough: 'New Brighton borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111898
+    borough: 'West Mayfield borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111899
+    borough: 'St. Clairsville borough'
+    county: 'Bedford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111900
+    borough: 'Birdsboro borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111902
+    borough: 'Hamburg borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111904
+    borough: 'Robesonia borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111906
+    borough: 'West Reading borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111908
+    borough: 'Tyrone borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111910
+    borough: 'Towanda borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111911
+    borough: 'Ivyland borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111913
+    borough: 'New Britain borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111915
+    borough: 'Riegelsville borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111916
+    borough: 'Yardley borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111918
+    borough: 'East Butler borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111919
+    borough: 'Mars borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111921
+    borough: 'Brownstown borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:111922
+    borough: 'Cresson borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:111924
+    borough: 'Gallitzin borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:111927
+    borough: 'Lilly borough'
+    county: 'Cambria County'
+    status: hold
+    seats: 0
+    proof: 'open'
+  - unit_key: census:111928
+    borough: 'Nanty-Glo borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:111930
+    borough: 'Tunnelhill borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:111931
+    borough: 'Ehrenfeld borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:111932
+    borough: 'Lansford borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111934
+    borough: 'Milesburg borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111935
+    borough: 'Snow Shoe borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111937
+    borough: 'Modena borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111939
+    borough: 'Knox borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111941
+    borough: 'Avis borough'
+    county: 'Clinton County'
+    status: none
+    seats: 0
+    proof: 'state list'
+  - unit_key: census:111943
+    borough: 'Cambridge Springs borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111945
+    borough: 'Woodcock borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111946
+    borough: 'Elizabethville borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111947
+    borough: 'Middletown borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111949
+    borough: 'Royalton borough'
+    county: 'Dauphin County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111950
+    borough: 'Williamstown borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111954
+    borough: 'Collingdale borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111955
+    borough: 'Folcroft borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111961
+    borough: 'Johnsonburg borough'
+    county: 'Elk County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111962
+    borough: 'Elgin borough'
+    county: 'Erie County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:111964
+    borough: 'North East borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:111967
+    borough: 'Fayette City borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111969
+    borough: 'Ohiopyle borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111971
+    borough: 'Carmichaels borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111972
+    borough: 'Rices Landing borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111973
+    borough: 'Dudley borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111974
+    borough: 'Shirleysburg borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111976
+    borough: 'Shelocta borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111977
+    borough: 'Ernest borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111978
+    borough: 'Brockway borough'
+    county: 'Jefferson County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111979
+    borough: 'Mifflintown borough'
+    county: 'Juniata County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:111981
+    borough: 'Dickson City borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:111982
+    borough: 'Olyphant borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:111984
+    borough: 'East Petersburg borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111989
+    borough: 'Terre Hill borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:111999
+    borough: 'Macungie borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112000
+    borough: 'Conyngham borough'
+    county: 'Luzerne County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:112001
+    borough: 'Forty Fort borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112002
+    borough: 'Larksville borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112006
+    borough: 'Harveys Lake borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112007
+    borough: 'Hughesville borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112009
+    borough: 'Muncy borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112016
+    borough: 'Juniata Terrace borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112017
+    borough: 'Bridgeport borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112018
+    borough: 'Green Lane borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112020
+    borough: 'North Wales borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112022
+    borough: 'Schwenksville borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112025
+    borough: 'Chapman borough'
+    county: 'Northampton County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112026
+    borough: 'Hellertown borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112028
+    borough: 'Wilson borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112031
+    borough: 'Turbotville borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112039
+    borough: 'Auburn borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112040
+    borough: 'Girardville borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112041
+    borough: 'Mechanicsville borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112042
+    borough: 'Palo Alto borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112044
+    borough: 'Tremont borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112045
+    borough: 'Selinsgrove borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112046
+    borough: 'Casselman borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112047
+    borough: 'Salisbury borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112048
+    borough: 'Wellersburg borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112049
+    borough: 'Eagles Mere borough'
+    county: 'Sullivan County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112050
+    borough: 'Little Meadows borough'
+    county: 'Susquehanna County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112051
+    borough: 'Thompson borough'
+    county: 'Susquehanna County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:112052
+    borough: 'Mansfield borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112053
+    borough: 'Lewisburg borough'
+    county: 'Union County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112057
+    borough: 'Allenport borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112058
+    borough: 'Charleroi borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112059
+    borough: 'East Washington borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112060
+    borough: 'Houston borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112061
+    borough: 'North Charleroi borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112063
+    borough: 'Honesdale borough'
+    county: 'Wayne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:112066
+    borough: 'Derry borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112069
+    borough: 'Manor borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112072
+    borough: 'Delmont borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112075
+    borough: 'West Newton borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112076
+    borough: 'Youngwood borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:112081
+    borough: 'Lewisberry borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:112082
+    borough: 'Spring Grove borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:112084
+    borough: 'Windsor borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:112085
+    borough: 'Yoe borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133459
+    borough: 'Bendersville borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133460
+    borough: 'McSherrystown borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133461
+    borough: 'Aspinwall borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133462
+    borough: 'Ben Avon borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133463
+    borough: 'Brackenridge borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133464
+    borough: 'Bradford Woods borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133466
+    borough: 'Etna borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133467
+    borough: 'Homestead borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133468
+    borough: 'Mount Oliver borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133469
+    borough: 'Oakdale borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133471
+    borough: 'Rankin borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133472
+    borough: 'Sharpsburg borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133473
+    borough: 'Versailles borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133474
+    borough: 'West Mifflin borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133475
+    borough: 'Plum borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133476
+    borough: 'Haysville borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133477
+    borough: 'Atwood borough'
+    county: 'Armstrong County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133478
+    borough: 'Ford Cliff borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133479
+    borough: 'North Apollo borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133480
+    borough: 'West Kittanning borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133481
+    borough: 'Beaver borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133482
+    borough: 'Fallston borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133483
+    borough: 'Glasgow borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133484
+    borough: 'Hookstown borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133485
+    borough: 'Monaca borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133486
+    borough: 'New Galilee borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133487
+    borough: 'South Heights borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133488
+    borough: 'Coaldale borough'
+    county: 'Bedford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133489
+    borough: 'Hopewell borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133490
+    borough: 'Rainsburg borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133491
+    borough: 'Woodbury borough'
+    county: 'Bedford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133492
+    borough: 'Fleetwood borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133493
+    borough: 'Sinking Spring borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133494
+    borough: 'New Morgan borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133495
+    borough: 'Hollidaysburg borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133496
+    borough: 'Rome borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133497
+    borough: 'Sayre borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133498
+    borough: 'Sylvania borough'
+    county: 'Bradford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133499
+    borough: 'Morrisville borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133500
+    borough: 'Richlandtown borough'
+    county: 'Bucks County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133501
+    borough: 'Tullytown borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133502
+    borough: 'Connoquenessing borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133503
+    borough: 'Harmony borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133504
+    borough: 'Karns City borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133505
+    borough: 'Prospect borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133506
+    borough: 'Carrolltown borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133507
+    borough: 'Daisytown borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:133508
+    borough: 'Franklin borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133510
+    borough: 'Patton borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133511
+    borough: 'Sankertown borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133512
+    borough: 'Summerhill borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133513
+    borough: 'Wilmore borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:133514
+    borough: 'Beaver Meadows borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133515
+    borough: 'Lehighton borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133516
+    borough: 'Weatherly borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133517
+    borough: 'Howard borough'
+    county: 'Centre County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133518
+    borough: 'Port Matilda borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133519
+    borough: 'State College borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133520
+    borough: 'Oxford borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133521
+    borough: 'West Grove borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133522
+    borough: 'New Bethlehem borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133523
+    borough: 'Strattanville borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133525
+    borough: 'Irvona borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133526
+    borough: 'Osceola Mills borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133527
+    borough: 'Beech Creek borough'
+    county: 'Clinton County'
+    status: none
+    seats: 0
+    proof: 'state list'
+  - unit_key: census:133528
+    borough: 'Benton borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133529
+    borough: 'Townville borough'
+    county: 'Crawford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133530
+    borough: 'Camp Hill borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133531
+    borough: 'Mount Holly Springs borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133532
+    borough: 'Newville borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133533
+    borough: 'Shiremanstown borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133534
+    borough: 'Dauphin borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133535
+    borough: 'Penbrook borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133536
+    borough: 'Pillow borough'
+    county: 'Dauphin County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133537
+    borough: 'Clifton Heights borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133538
+    borough: 'Darby borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133539
+    borough: 'Glenolden borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133540
+    borough: 'Millbourne borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133541
+    borough: 'Swarthmore borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133542
+    borough: 'Yeadon borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133543
+    borough: 'Albion borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133545
+    borough: 'Mill Village borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133546
+    borough: 'Brownsville borough'
+    county: 'Fayette County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133547
+    borough: 'Everson borough'
+    county: 'Fayette County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133548
+    borough: 'Markleysburg borough'
+    county: 'Fayette County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133549
+    borough: 'Perryopolis borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133550
+    borough: 'Vanderbilt borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133551
+    borough: 'Mercersburg borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133552
+    borough: 'Waynesboro borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133553
+    borough: 'Jefferson borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133554
+    borough: 'Waynesburg borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133555
+    borough: 'Coalmont borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133556
+    borough: 'Mill Creek borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133557
+    borough: 'Orbisonia borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133558
+    borough: 'Shade Gap borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133559
+    borough: 'Armagh borough'
+    county: 'Indiana County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133560
+    borough: 'Creekside borough'
+    county: 'Indiana County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133562
+    borough: 'Saltsburg borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133563
+    borough: 'Summerville borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133564
+    borough: 'Thompsontown borough'
+    county: 'Juniata County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133565
+    borough: 'Dalton borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133566
+    borough: 'Jermyn borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133568
+    borough: 'Adamstown borough'
+    county: 'Lancaster County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133569
+    borough: 'Denver borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133570
+    borough: 'Elizabethtown borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133571
+    borough: 'Mount Joy borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133572
+    borough: 'Bessemer borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133573
+    borough: 'Enon Valley borough'
+    county: 'Lawrence County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133574
+    borough: 'S.N.P.J. borough'
+    county: 'Lawrence County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133575
+    borough: 'Cornwall borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133576
+    borough: 'Richland borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133577
+    borough: 'Fountain Hill borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133578
+    borough: 'Avoca borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133579
+    borough: 'Dallas borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133580
+    borough: 'Freeland borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133581
+    borough: 'Jeddo borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133583
+    borough: 'Swoyersville borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133584
+    borough: 'Bear Creek Village borough'
+    county: 'Luzerne County'
+    status: one_controller
+    seats: 1
+    proof: 'copy'
+  - unit_key: census:133585
+    borough: 'Montoursville borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133586
+    borough: 'Sharpsville borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133588
+    borough: 'Kistler borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133589
+    borough: 'Mount Pocono borough'
+    county: 'Monroe County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133590
+    borough: 'Hatboro borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133591
+    borough: 'Pennsburg borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133592
+    borough: 'Royersford borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133594
+    borough: 'Nazareth borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133595
+    borough: 'Portland borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133596
+    borough: 'West Easton borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133597
+    borough: 'Kulpmont borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133598
+    borough: 'McEwensville borough'
+    county: 'Northumberland County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133599
+    borough: 'Northumberland borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133601
+    borough: 'Blain borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133603
+    borough: 'Coudersport borough'
+    county: 'Potter County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133604
+    borough: 'Coaldale borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133605
+    borough: 'Deer Lake borough'
+    county: 'Schuylkill County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133606
+    borough: 'Gordon borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133607
+    borough: 'Middleport borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133608
+    borough: 'Pine Grove borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133609
+    borough: 'Tower City borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133610
+    borough: 'Middleburg borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133611
+    borough: 'McClure borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133612
+    borough: 'Meyersdale borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133613
+    borough: 'Ursina borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133614
+    borough: 'Friendsville borough'
+    county: 'Susquehanna County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133615
+    borough: 'Union Dale borough'
+    county: 'Susquehanna County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133616
+    borough: 'Lawrenceville borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133617
+    borough: 'Liberty borough'
+    county: 'Tioga County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133618
+    borough: 'Roseville borough'
+    county: 'Tioga County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133619
+    borough: 'Hartleton borough'
+    county: 'Union County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:133620
+    borough: 'Clarendon borough'
+    county: 'Warren County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133621
+    borough: 'Bentleyville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133622
+    borough: 'Centerville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133623
+    borough: 'Claysville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133624
+    borough: 'Finleyville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133625
+    borough: 'McDonald borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133626
+    borough: 'Roscoe borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133627
+    borough: 'Twilight borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133628
+    borough: 'Green Hills borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133629
+    borough: 'Prompton borough'
+    county: 'Wayne County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:133630
+    borough: 'Adamsburg borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133631
+    borough: 'Arona borough'
+    county: 'Westmoreland County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:133632
+    borough: 'Bolivar borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133635
+    borough: 'Ligonier borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133636
+    borough: 'New Alexandria borough'
+    county: 'Westmoreland County'
+    status: hold
+    seats: 0
+    proof: 'open'
+  - unit_key: census:133637
+    borough: 'Oklahoma borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133638
+    borough: 'Penn borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133639
+    borough: 'Vandergrift borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133640
+    borough: 'Youngstown borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:133641
+    borough: 'Laceyville borough'
+    county: 'Wyoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:133642
+    borough: 'Delta borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133643
+    borough: 'Dover borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133644
+    borough: 'Hallam borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:133645
+    borough: 'Jefferson borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133646
+    borough: 'Mount Wolf borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133647
+    borough: 'Railroad borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:133648
+    borough: 'West York borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:139768
+    borough: 'Biglerville borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139769
+    borough: 'East Berlin borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139770
+    borough: 'Jefferson Hills borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139771
+    borough: 'Leetsdale borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139772
+    borough: 'Verona borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139773
+    borough: 'Pennsbury Village borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139774
+    borough: 'Bedford borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139775
+    borough: 'Schellsburg borough'
+    county: 'Bedford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:139776
+    borough: 'Centerport borough'
+    county: 'Berks County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139777
+    borough: 'Lenhartsville borough'
+    county: 'Berks County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:139778
+    borough: 'Alba borough'
+    county: 'Bradford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:139779
+    borough: 'Langhorne borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139780
+    borough: 'Bruin borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139781
+    borough: 'Evans City borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139782
+    borough: 'Slippery Rock borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139783
+    borough: 'Ashville borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:139785
+    borough: 'Portage borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:139786
+    borough: 'Rimersburg borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139787
+    borough: 'Conneaut Lake borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139789
+    borough: 'Gratz borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139790
+    borough: 'Millersburg borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139791
+    borough: 'Mont Alto borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139792
+    borough: 'Blairsville borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139793
+    borough: 'Marion Center borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139794
+    borough: 'Mifflin borough'
+    county: 'Juniata County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:139795
+    borough: 'Port Royal borough'
+    county: 'Juniata County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:139796
+    borough: 'Quarryville borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139797
+    borough: 'Wampum borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139798
+    borough: 'Mount Gretna borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139799
+    borough: 'Nescopeck borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139800
+    borough: 'West Wyoming borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139801
+    borough: 'Kane borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139802
+    borough: 'Herndon borough'
+    county: 'Northumberland County'
+    status: hold
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139803
+    borough: 'Shinglehouse borough'
+    county: 'Potter County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:139804
+    borough: 'Laporte borough'
+    county: 'Sullivan County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139805
+    borough: 'New Berlin borough'
+    county: 'Union County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:139806
+    borough: 'Sugar Grove borough'
+    county: 'Warren County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:139808
+    borough: 'Seward borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:139809
+    borough: 'Smithton borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:139810
+    borough: 'Hanover borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:139811
+    borough: 'Shrewsbury borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:173745
+    borough: 'Arendtsville borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173746
+    borough: 'Gettysburg borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173747
+    borough: 'Littlestown borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173748
+    borough: 'York Springs borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173749
+    borough: 'Bonneauville borough'
+    county: 'Adams County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173750
+    borough: 'Avalon borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173751
+    borough: 'Baldwin borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173753
+    borough: 'Braddock borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173754
+    borough: 'Braddock Hills borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173755
+    borough: 'Brentwood borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173756
+    borough: 'Bridgeville borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173757
+    borough: 'Chalfant borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173758
+    borough: 'Churchill borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173759
+    borough: 'Crafton borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173760
+    borough: 'Dormont borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173761
+    borough: 'East Pittsburgh borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173762
+    borough: 'Edgeworth borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173763
+    borough: 'Elizabeth borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173764
+    borough: 'Fox Chapel borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173765
+    borough: 'Glenfield borough'
+    county: 'Allegheny County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173766
+    borough: 'Heidelberg borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173767
+    borough: 'Ingram borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173768
+    borough: 'Millvale borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173769
+    borough: 'Munhall borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173770
+    borough: 'Oakmont borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173771
+    borough: 'Glen Osborne borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173772
+    borough: 'Pleasant Hills borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173773
+    borough: 'Rosslyn Farms borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173774
+    borough: 'Springdale borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173775
+    borough: 'Thornburg borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173776
+    borough: 'Wall borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173777
+    borough: 'West Elizabeth borough'
+    county: 'Allegheny County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173778
+    borough: 'Whitaker borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173779
+    borough: 'White Oak borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173780
+    borough: 'Wilmerding borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173781
+    borough: 'Lincoln borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173782
+    borough: 'Bell Acres borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173783
+    borough: 'Franklin Park borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173785
+    borough: 'Apollo borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173786
+    borough: 'Dayton borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173787
+    borough: 'Elderton borough'
+    county: 'Armstrong County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173788
+    borough: 'Freeport borough'
+    county: 'Armstrong County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173789
+    borough: 'Kittanning borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173790
+    borough: 'Leechburg borough'
+    county: 'Armstrong County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173791
+    borough: 'Rural Valley borough'
+    county: 'Armstrong County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173792
+    borough: 'South Bethlehem borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173793
+    borough: 'Worthington borough'
+    county: 'Armstrong County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173795
+    borough: 'Ambridge borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173797
+    borough: 'Bridgewater borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173798
+    borough: 'East Rochester borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173799
+    borough: 'Frankfort Springs borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173800
+    borough: 'Homewood borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173801
+    borough: 'Koppel borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173802
+    borough: 'Patterson Heights borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173803
+    borough: 'Rochester borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173804
+    borough: 'Shippingport borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173805
+    borough: 'Economy borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173806
+    borough: 'Ohioville borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173807
+    borough: 'Manns Choice borough'
+    county: 'Bedford County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173808
+    borough: 'Pleasantville borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173809
+    borough: 'Saxton borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173810
+    borough: 'Bally borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173811
+    borough: 'Boyertown borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173812
+    borough: 'Kenhorst borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173813
+    borough: 'Kutztown borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173814
+    borough: 'Laureldale borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173815
+    borough: 'Lyons borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173816
+    borough: 'Mount Penn borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173817
+    borough: 'Shillington borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173818
+    borough: 'Shoemakersville borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173820
+    borough: 'Wernersville borough'
+    county: 'Berks County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173822
+    borough: 'Leesport borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173823
+    borough: 'Wyomissing borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173826
+    borough: 'Bellwood borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173827
+    borough: 'Martinsburg borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173828
+    borough: 'Newry borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173829
+    borough: 'Williamsburg borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173830
+    borough: 'Athens borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173831
+    borough: 'Burlington borough'
+    county: 'Bradford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173832
+    borough: 'Monroe borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173833
+    borough: 'Troy borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173834
+    borough: 'Wyalusing borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173835
+    borough: 'Doylestown borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173836
+    borough: 'Dublin borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173837
+    borough: 'Langhorne Manor borough'
+    county: 'Bucks County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173838
+    borough: 'Penndel borough'
+    county: 'Bucks County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173839
+    borough: 'Perkasie borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173840
+    borough: 'Sellersville borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173841
+    borough: 'Silverdale borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173843
+    borough: 'Cherry Valley borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173844
+    borough: 'Eau Claire borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173845
+    borough: 'Fairview borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173846
+    borough: 'Harrisville borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173847
+    borough: 'Petrolia borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173848
+    borough: 'Portersville borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173849
+    borough: 'Saxonburg borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173850
+    borough: 'Valencia borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173851
+    borough: 'Chicora borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173852
+    borough: 'Seven Fields borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173853
+    borough: 'Cassandra borough'
+    county: 'Cambria County'
+    status: hold
+    seats: 0
+    proof: 'open'
+  - unit_key: census:173854
+    borough: 'Chest Springs borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173855
+    borough: 'Dale borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173856
+    borough: 'East Conemaugh borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173857
+    borough: 'Ebensburg borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173858
+    borough: 'Ferndale borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173859
+    borough: 'Geistown borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173860
+    borough: 'Hastings borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173861
+    borough: 'Lorain borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173862
+    borough: 'Loretto borough'
+    county: 'Cambria County'
+    status: hold
+    seats: 0
+    proof: 'open'
+  - unit_key: census:173863
+    borough: 'South Fork borough'
+    county: 'Cambria County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:173864
+    borough: 'Southmont borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173866
+    borough: 'Vintondale borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173867
+    borough: 'Westmont borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173868
+    borough: 'Driftwood borough'
+    county: 'Cameron County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173869
+    borough: 'East Side borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173870
+    borough: 'Parryville borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173871
+    borough: 'Weissport borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173872
+    borough: 'Nesquehoning borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173873
+    borough: 'Bellefonte borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173874
+    borough: 'Centre Hall borough'
+    county: 'Centre County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173875
+    borough: 'Philipsburg borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173876
+    borough: 'Atglen borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173877
+    borough: 'Avondale borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173878
+    borough: 'Elverson borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173879
+    borough: 'Honey Brook borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173880
+    borough: 'Parkesburg borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173881
+    borough: 'Phoenixville borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173882
+    borough: 'South Coatesville borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173883
+    borough: 'Spring City borough'
+    county: 'Chester County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173884
+    borough: 'Callensburg borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173885
+    borough: 'Clarion borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173886
+    borough: 'Foxburg borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173887
+    borough: 'Hawthorn borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173888
+    borough: 'St. Petersburg borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173889
+    borough: 'Shippenville borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173890
+    borough: 'Sligo borough'
+    county: 'Clarion County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173891
+    borough: 'Chester Hill borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173892
+    borough: 'Clearfield borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173893
+    borough: 'Coalport borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173894
+    borough: 'Grampian borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173895
+    borough: 'Houtzdale borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173896
+    borough: 'Mahaffey borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173897
+    borough: 'Newburg borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173898
+    borough: 'Ramey borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173899
+    borough: 'Wallaceton borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173900
+    borough: 'Westover borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173902
+    borough: 'Renovo borough'
+    county: 'Clinton County'
+    status: none
+    seats: 0
+    proof: 'state list'
+  - unit_key: census:173903
+    borough: 'South Renovo borough'
+    county: 'Clinton County'
+    status: three_auditors
+    seats: 3
+    proof: 'state list'
+  - unit_key: census:173904
+    borough: 'Berwick borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173906
+    borough: 'Centralia borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173907
+    borough: 'Stillwater borough'
+    county: 'Columbia County'
+    status: hold
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173908
+    borough: 'Cochranton borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173909
+    borough: 'Conneautville borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173910
+    borough: 'Hydetown borough'
+    county: 'Crawford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173911
+    borough: 'Saegertown borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173912
+    borough: 'Spartansburg borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173913
+    borough: 'Springboro borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173915
+    borough: 'Venango borough'
+    county: 'Crawford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173916
+    borough: 'Lemoyne borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173917
+    borough: 'Newburg borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173918
+    borough: 'New Cumberland borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173919
+    borough: 'Shippensburg borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173920
+    borough: 'Berrysburg borough'
+    county: 'Dauphin County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173921
+    borough: 'Halifax borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173923
+    borough: 'Hummelstown borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173924
+    borough: 'Lykens borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173925
+    borough: 'Paxtang borough'
+    county: 'Dauphin County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173926
+    borough: 'Steelton borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173927
+    borough: 'Aldan borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173928
+    borough: 'Brookhaven borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173930
+    borough: 'Chester Heights borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173931
+    borough: 'Colwyn borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173932
+    borough: 'East Lansdowne borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173933
+    borough: 'Lansdowne borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173934
+    borough: 'Marcus Hook borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173935
+    borough: 'Morton borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173936
+    borough: 'Norwood borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173937
+    borough: 'Parkside borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173938
+    borough: 'Rutledge borough'
+    county: 'Delaware County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:173939
+    borough: 'Sharon Hill borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173940
+    borough: 'Upland borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173942
+    borough: 'Cranesville borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173944
+    borough: 'Edinboro borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173946
+    borough: 'Girard borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173947
+    borough: 'McKean borough'
+    county: 'Erie County'
+    status: hold
+    seats: 0
+    proof: 'open'
+  - unit_key: census:173948
+    borough: 'Lake City borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173949
+    borough: 'Union City borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173950
+    borough: 'Wattsburg borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173951
+    borough: 'Wesleyville borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:173953
+    borough: 'Dawson borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173954
+    borough: 'Dunbar borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173955
+    borough: 'Fairchance borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173956
+    borough: 'Masontown borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173957
+    borough: 'Newell borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173958
+    borough: 'Point Marion borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173959
+    borough: 'South Connellsville borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173961
+    borough: 'Chambersburg borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173962
+    borough: 'Greencastle borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173963
+    borough: 'Orrstown borough'
+    county: 'Franklin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173964
+    borough: 'McConnellsburg borough'
+    county: 'Fulton County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173965
+    borough: 'Valley-Hi borough'
+    county: 'Fulton County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173966
+    borough: 'Clarksville borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173967
+    borough: 'Greensboro borough'
+    county: 'Greene County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173968
+    borough: 'Birmingham borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173969
+    borough: 'Broad Top City borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173970
+    borough: 'Cassville borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173971
+    borough: 'Huntingdon borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173972
+    borough: 'Mapleton borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173973
+    borough: 'Petersburg borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173974
+    borough: 'Rockhill borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173975
+    borough: 'Saltillo borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173976
+    borough: 'Three Springs borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173977
+    borough: 'Clymer borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173978
+    borough: 'Glen Campbell borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173979
+    borough: 'Indiana borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173980
+    borough: 'Plumville borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173981
+    borough: 'Smicksburg borough'
+    county: 'Indiana County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173982
+    borough: 'Big Run borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173983
+    borough: 'Brookville borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173984
+    borough: 'Corsica borough'
+    county: 'Jefferson County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173985
+    borough: 'Punxsutawney borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173986
+    borough: 'Reynoldsville borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173987
+    borough: 'Timblin borough'
+    county: 'Jefferson County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173988
+    borough: 'Worthville borough'
+    county: 'Jefferson County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:173989
+    borough: 'Archbald borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173990
+    borough: 'Blakely borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:173992
+    borough: 'Dunmore borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:173993
+    borough: 'Mayfield borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173994
+    borough: 'Moscow borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173995
+    borough: 'Old Forge borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:173996
+    borough: 'Taylor borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173997
+    borough: 'Vandling borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:173998
+    borough: 'Jessup borough'
+    county: 'Lackawanna County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:173999
+    borough: 'Christiana borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174000
+    borough: 'Ephrata borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174002
+    borough: 'Marietta borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174003
+    borough: 'Millersville borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174004
+    borough: 'New Holland borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174006
+    borough: 'Ellport borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174007
+    borough: 'Ellwood City borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174008
+    borough: 'New Wilmington borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174009
+    borough: 'Volant borough'
+    county: 'Lawrence County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174010
+    borough: 'New Beaver borough'
+    county: 'Lawrence County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174011
+    borough: 'Cleona borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174013
+    borough: 'Myerstown borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174014
+    borough: 'Palmyra borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174016
+    borough: 'Catasauqua borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174017
+    borough: 'Coplay borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174018
+    borough: 'Emmaus borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174019
+    borough: 'Slatington borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174020
+    borough: 'Ashley borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174021
+    borough: 'Courtdale borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174022
+    borough: 'Duryea borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174023
+    borough: 'Edwardsville borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174024
+    borough: 'Exeter borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174026
+    borough: 'Hughestown borough'
+    county: 'Luzerne County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174027
+    borough: 'Kingston borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174028
+    borough: 'Laflin borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174029
+    borough: 'Luzerne borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174030
+    borough: 'New Columbus borough'
+    county: 'Luzerne County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174031
+    borough: 'Pringle borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174032
+    borough: 'Sugar Notch borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174033
+    borough: 'West Hazleton borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174035
+    borough: 'Yatesville borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174036
+    borough: 'Penn Lake Park borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174037
+    borough: 'Picture Rocks borough'
+    county: 'Lycoming County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174038
+    borough: 'Salladasburg borough'
+    county: 'Lycoming County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174039
+    borough: 'Mount Jewett borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174040
+    borough: 'Port Allegany borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174041
+    borough: 'Clark borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174042
+    borough: 'Greenville borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174043
+    borough: 'Grove City borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174044
+    borough: 'Jackson Center borough'
+    county: 'Mercer County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174045
+    borough: 'Jamestown borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174046
+    borough: 'Sandy Lake borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174048
+    borough: 'Sheakleyville borough'
+    county: 'Mercer County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174049
+    borough: 'Stoneboro borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174050
+    borough: 'West Middlesex borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174051
+    borough: 'Burnham borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174052
+    borough: 'Lewistown borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174053
+    borough: 'Newton Hamilton borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174054
+    borough: 'Delaware Water Gap borough'
+    county: 'Monroe County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174055
+    borough: 'East Stroudsburg borough'
+    county: 'Monroe County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174056
+    borough: 'Stroudsburg borough'
+    county: 'Monroe County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174057
+    borough: 'Collegeville borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174058
+    borough: 'Conshohocken borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174059
+    borough: 'East Greenville borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174060
+    borough: 'Jenkintown borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174061
+    borough: 'Norristown borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174062
+    borough: 'Pottstown borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174063
+    borough: 'Rockledge borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174064
+    borough: 'West Conshohocken borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174066
+    borough: 'Freemansburg borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174067
+    borough: 'Glendon borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174068
+    borough: 'Northampton borough'
+    county: 'Northampton County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:174069
+    borough: 'Tatamy borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174070
+    borough: 'Walnutport borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174071
+    borough: 'Wind Gap borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174072
+    borough: 'Marion Heights borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174073
+    borough: 'Milton borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174074
+    borough: 'Mount Carmel borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174076
+    borough: 'Snydertown borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174077
+    borough: 'Watsontown borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174078
+    borough: 'Bloomfield borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174079
+    borough: 'Duncannon borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174080
+    borough: 'Landisburg borough'
+    county: 'Perry County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174081
+    borough: 'Liverpool borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174082
+    borough: 'New Buffalo borough'
+    county: 'Perry County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174083
+    borough: 'Newport borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174084
+    borough: 'Matamoras borough'
+    county: 'Pike County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174085
+    borough: 'Milford borough'
+    county: 'Pike County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174086
+    borough: 'Galeton borough'
+    county: 'Potter County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174087
+    borough: 'Oswayo borough'
+    county: 'Potter County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174088
+    borough: 'Ashland borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174089
+    borough: 'Frackville borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174090
+    borough: 'Gilberton borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174091
+    borough: 'Mahanoy City borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174092
+    borough: 'Mount Carbon borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174093
+    borough: 'New Philadelphia borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174094
+    borough: 'Port Clinton borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174095
+    borough: 'St. Clair borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174096
+    borough: 'Shenandoah borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174097
+    borough: 'Tamaqua borough'
+    county: 'Schuylkill County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174098
+    borough: 'Freeburg borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174099
+    borough: 'Addison borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174100
+    borough: 'Central City borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174101
+    borough: 'Confluence borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174102
+    borough: 'Jennerstown borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174103
+    borough: 'New Baltimore borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174104
+    borough: 'Paint borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174105
+    borough: 'Shanksville borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174106
+    borough: 'Somerset borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174107
+    borough: 'Callimont borough'
+    county: 'Somerset County'
+    status: borough_ended
+    seats: 0
+    proof: 'township association and state list'
+  - unit_key: census:174108
+    borough: 'Indian Lake borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174109
+    borough: 'Seven Springs borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174110
+    borough: 'Forksville borough'
+    county: 'Sullivan County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174111
+    borough: 'Great Bend borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174112
+    borough: 'Hallstead borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174113
+    borough: 'Hop Bottom borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174114
+    borough: 'Montrose borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174115
+    borough: 'Oakland borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174116
+    borough: 'Susquehanna Depot borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174117
+    borough: 'Blossburg borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174118
+    borough: 'Elkland borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174119
+    borough: 'Knoxville borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174120
+    borough: 'Tioga borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174121
+    borough: 'Wellsboro borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174122
+    borough: 'Westfield borough'
+    county: 'Tioga County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174123
+    borough: 'Cooperstown borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174124
+    borough: 'Emlenton borough'
+    county: 'Venango County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174125
+    borough: 'Polk borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174126
+    borough: 'Utica borough'
+    county: 'Venango County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174127
+    borough: 'Sugarcreek borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174129
+    borough: 'Burgettstown borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174130
+    borough: 'Cokeburg borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174131
+    borough: 'Donora borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174132
+    borough: 'Dunlevy borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174133
+    borough: 'Ellsworth borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174134
+    borough: 'Long Branch borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174135
+    borough: 'Marianna borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174136
+    borough: 'Midway borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174137
+    borough: 'Speers borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174138
+    borough: 'Stockdale borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174140
+    borough: 'West Brownsville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174141
+    borough: 'West Middletown borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174142
+    borough: 'Hawley borough'
+    county: 'Wayne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174143
+    borough: 'Starrucca borough'
+    county: 'Wayne County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174144
+    borough: 'Waymart borough'
+    county: 'Wayne County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:174145
+    borough: 'Avonmore borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174146
+    borough: 'Donegal borough'
+    county: 'Westmoreland County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174147
+    borough: 'East Vandergrift borough'
+    county: 'Westmoreland County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174148
+    borough: 'Export borough'
+    county: 'Westmoreland County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:174149
+    borough: 'Hunker borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174150
+    borough: 'Hyde Park borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174151
+    borough: 'Latrobe borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174153
+    borough: 'Mount Pleasant borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174154
+    borough: 'New Florence borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174156
+    borough: 'North Belle Vernon borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174157
+    borough: 'North Irwin borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174158
+    borough: 'South Greensburg borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174159
+    borough: 'Sutersville borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174160
+    borough: 'West Leechburg borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174163
+    borough: 'Laurel Mountain borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:174164
+    borough: 'Factoryville borough'
+    county: 'Wyoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174165
+    borough: 'Nicholson borough'
+    county: 'Wyoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:174166
+    borough: 'Dallastown borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174167
+    borough: 'East Prospect borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174168
+    borough: 'Franklintown borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174169
+    borough: 'Glen Rock borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174170
+    borough: 'Goldsboro borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174171
+    borough: 'Jacobus borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174172
+    borough: 'Loganville borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174173
+    borough: 'North York borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174174
+    borough: 'Red Lion borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174175
+    borough: 'Seven Valleys borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174176
+    borough: 'Stewartstown borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:174177
+    borough: 'Wellsville borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:174179
+    borough: 'Yorkana borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:187201
+    borough: 'New Oxford borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187202
+    borough: 'Dravosburg borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187206
+    borough: 'Liberty borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187213
+    borough: 'Applewold borough'
+    county: 'Armstrong County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187216
+    borough: 'Everett borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187218
+    borough: 'Topton borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187219
+    borough: 'Duncansville borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187222
+    borough: 'West Liberty borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:187226
+    borough: 'Summit Hill borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187229
+    borough: 'Glen Hope borough'
+    county: 'Clearfield County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:187230
+    borough: 'Briar Creek borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187237
+    borough: 'Rose Valley borough'
+    county: 'Delaware County'
+    status: one_controller
+    seats: 1
+    proof: 'copy'
+  - unit_key: census:187240
+    borough: 'Belle Vernon borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187241
+    borough: 'Tionesta borough'
+    county: 'Forest County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187242
+    borough: 'Mount Union borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187243
+    borough: 'Sykesville borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187252
+    borough: 'Jonestown borough'
+    county: 'Lebanon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187257
+    borough: 'Warrior Run borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187260
+    borough: 'New Lebanon borough'
+    county: 'Mercer County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:187262
+    borough: 'Hatfield borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187263
+    borough: 'Bangor borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187268
+    borough: 'Marysville borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187270
+    borough: 'Austin borough'
+    county: 'Potter County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:187272
+    borough: 'Hooversville borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187275
+    borough: 'Bear Lake borough'
+    county: 'Warren County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:187279
+    borough: 'Irwin borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:187281
+    borough: 'Scottdale borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:187283
+    borough: 'Tunkhannock borough'
+    county: 'Wyoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:187285
+    borough: 'New Freedom borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:191330
+    borough: 'Cheswick borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191331
+    borough: 'Turtle Creek borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191332
+    borough: 'Darlington borough'
+    county: 'Beaver County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:191333
+    borough: 'Big Beaver borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191334
+    borough: 'Mohnton borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191335
+    borough: 'Canton borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191336
+    borough: 'Newtown borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191337
+    borough: 'West Sunbury borough'
+    county: 'Butler County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:191338
+    borough: 'Jim Thorpe borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191339
+    borough: 'Malvern borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191340
+    borough: 'Burnside borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191341
+    borough: 'Linesville borough'
+    county: 'Crawford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191342
+    borough: 'Highspire borough'
+    county: 'Dauphin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191343
+    borough: 'Ridley Park borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191344
+    borough: 'Platea borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:191345
+    borough: 'Smithfield borough'
+    county: 'Fayette County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191346
+    borough: 'Cherry Tree borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191347
+    borough: 'Clarks Green borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191348
+    borough: 'Plymouth borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191350
+    borough: 'Ambler borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191351
+    borough: 'Millerstown borough'
+    county: 'Perry County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191352
+    borough: 'New Ringgold borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191353
+    borough: 'Garrett borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191354
+    borough: 'Lanesboro borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191356
+    borough: 'Youngsville borough'
+    county: 'Warren County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:191357
+    borough: 'Madison borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:191358
+    borough: 'Felton borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:191359
+    borough: 'Wrightsville borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:192214
+    borough: 'Abbottstown borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:192216
+    borough: 'Chalfont borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:192217
+    borough: 'Troutville borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:192218
+    borough: 'Throop borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:192219
+    borough: 'New Milford borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193971
+    borough: 'Ben Avon Heights borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193972
+    borough: 'Emsworth borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193973
+    borough: 'Eastvale borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193974
+    borough: 'LeRaysville borough'
+    county: 'Bradford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:193975
+    borough: 'Hulmeville borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193976
+    borough: 'Unionville borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193977
+    borough: 'Carlisle borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193978
+    borough: 'Waterford borough'
+    county: 'Erie County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:193979
+    borough: 'Nuangola borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193980
+    borough: 'Wyoming borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193981
+    borough: 'Washingtonville borough'
+    county: 'Montour County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:193982
+    borough: 'Schuylkill Haven borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193983
+    borough: 'Benson borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:193984
+    borough: 'Rockwood borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193985
+    borough: 'California borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193987
+    borough: 'Bethany borough'
+    county: 'Wayne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:193988
+    borough: 'New Salem borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:193989
+    borough: 'Winterstown borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:194868
+    borough: 'Bellevue borough'
+    county: 'Allegheny County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:194870
+    borough: 'Carroll Valley borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194872
+    borough: 'Dupont borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194873
+    borough: 'Eddystone borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194874
+    borough: 'Green Tree borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194875
+    borough: 'Manchester borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:194877
+    borough: 'Narberth borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194879
+    borough: 'Pen Argyl borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194881
+    borough: 'Souderton borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194882
+    borough: 'Swissvale borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194885
+    borough: 'West Chester borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194888
+    borough: 'Wormleysburg borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194890
+    borough: 'Zelienople borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194891
+    borough: 'Alburtis borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194892
+    borough: 'Catawissa borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194893
+    borough: 'Danville borough'
+    county: 'Montour County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194894
+    borough: 'Forest City borough'
+    county: 'Susquehanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194895
+    borough: 'Mechanicsburg borough'
+    county: 'Cumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194896
+    borough: 'Shamokin Dam borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194897
+    borough: 'South Williamsport borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:194898
+    borough: 'Wilkinsburg borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:195836
+    borough: 'Northern Cambria borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:202468
+    borough: 'Fairfield borough'
+    county: 'Adams County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202469
+    borough: 'Downingtown borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202470
+    borough: 'Brisbin borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202471
+    borough: 'Mill Hall borough'
+    county: 'Clinton County'
+    status: none
+    seats: 0
+    proof: 'state list'
+  - unit_key: census:202473
+    borough: 'Akron borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202474
+    borough: 'Lititz borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202475
+    borough: 'Riverside borough'
+    county: 'Northumberland County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:202476
+    borough: 'Dillsburg borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:205255
+    borough: 'Coraopolis borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205256
+    borough: 'Bernville borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205257
+    borough: 'St. Lawrence borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205258
+    borough: 'Womelsdorf borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205259
+    borough: 'Roaring Spring borough'
+    county: 'Blair County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205260
+    borough: 'Bristol borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205262
+    borough: 'East Brady borough'
+    county: 'Clarion County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205263
+    borough: 'Curwensville borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205264
+    borough: 'New Washington borough'
+    county: 'Clearfield County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205265
+    borough: 'Loganton borough'
+    county: 'Clinton County'
+    status: three_auditors
+    seats: 3
+    proof: 'state list'
+  - unit_key: census:205266
+    borough: 'Centerville borough'
+    county: 'Crawford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:205267
+    borough: 'Falls Creek borough'
+    county: 'Jefferson County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205268
+    borough: 'West Pittston borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205269
+    borough: 'Duboistown borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205270
+    borough: 'Lewis Run borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205271
+    borough: 'Fredonia borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205272
+    borough: 'McVeytown borough'
+    county: 'Mifflin County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205273
+    borough: 'Bryn Athyn borough'
+    county: 'Montgomery County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:205274
+    borough: 'Telford borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205275
+    borough: 'Ringtown borough'
+    county: 'Schuylkill County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:205276
+    borough: 'Boswell borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205277
+    borough: 'Stoystown borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:205278
+    borough: 'Dushore borough'
+    county: 'Sullivan County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205279
+    borough: 'Rouseville borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205280
+    borough: 'Deemston borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205281
+    borough: 'York Haven borough'
+    county: 'York County'
+    status: none
+    seats: 0
+    proof: 'county list without address'
+  - unit_key: census:205760
+    borough: 'Scalp Level borough'
+    county: 'Cambria County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:205761
+    borough: 'Orangeville borough'
+    county: 'Columbia County'
+    status: hold
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205762
+    borough: 'New Centerville borough'
+    county: 'Somerset County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:205763
+    borough: 'Clintonville borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:205764
+    borough: 'Fawn Grove borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:209220
+    borough: 'McKees Rocks borough'
+    county: 'Allegheny County'
+    status: one_controller
+    seats: 1
+    proof: 'county file'
+  - unit_key: census:209222
+    borough: 'Port Vue borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209223
+    borough: 'Sewickley borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209224
+    borough: 'West Homestead borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209225
+    borough: 'Whitehall borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209226
+    borough: 'Freedom borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209227
+    borough: 'Midland borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209228
+    borough: 'Industry borough'
+    county: 'Beaver County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209229
+    borough: 'Hyndman borough'
+    county: 'Bedford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209230
+    borough: 'New Paris borough'
+    county: 'Bedford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:209231
+    borough: 'Bechtelsville borough'
+    county: 'Berks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209232
+    borough: 'South Waverly borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209233
+    borough: 'New Hope borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209234
+    borough: 'Quakertown borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209235
+    borough: 'Trumbauersville borough'
+    county: 'Bucks County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209236
+    borough: 'Callery borough'
+    county: 'Butler County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209237
+    borough: 'Emporium borough'
+    county: 'Cameron County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209238
+    borough: 'Palmerton borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209239
+    borough: 'Millheim borough'
+    county: 'Centre County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209241
+    borough: 'Flemington borough'
+    county: 'Clinton County'
+    status: none
+    seats: 0
+    proof: 'state list'
+  - unit_key: census:209242
+    borough: 'Millville borough'
+    county: 'Columbia County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209243
+    borough: 'Blooming Valley borough'
+    county: 'Crawford County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:209244
+    borough: 'Prospect Park borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209245
+    borough: 'Trainer borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209246
+    borough: 'Ridgway borough'
+    county: 'Elk County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209248
+    borough: 'Marklesburg borough'
+    county: 'Huntingdon County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:209249
+    borough: 'Homer City borough'
+    county: 'Indiana County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209250
+    borough: 'Columbia borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209251
+    borough: 'Mountville borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209252
+    borough: 'Strasburg borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209253
+    borough: 'South New Castle borough'
+    county: 'Lawrence County'
+    status: borough_ended
+    seats: 0
+    proof: 'county minutes'
+  - unit_key: census:209254
+    borough: 'Laurel Run borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209255
+    borough: 'Shickshinny borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209256
+    borough: 'White Haven borough'
+    county: 'Luzerne County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209257
+    borough: 'Jersey Shore borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209258
+    borough: 'Montgomery borough'
+    county: 'Lycoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209259
+    borough: 'Eldred borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209260
+    borough: 'Smethport borough'
+    county: 'McKean County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209261
+    borough: 'Lansdale borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209262
+    borough: 'Red Hill borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209263
+    borough: 'Trappe borough'
+    county: 'Montgomery County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209264
+    borough: 'East Bangor borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209265
+    borough: 'North Catasauqua borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209266
+    borough: 'Stockertown borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209267
+    borough: 'Ulysses borough'
+    county: 'Potter County'
+    status: three_auditors
+    seats: 3
+    proof: 'copy'
+  - unit_key: census:209268
+    borough: 'Cressona borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209269
+    borough: 'Landingville borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209270
+    borough: 'McAdoo borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209271
+    borough: 'Minersville borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209272
+    borough: 'Orwigsburg borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209273
+    borough: 'Port Carbon borough'
+    county: 'Schuylkill County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209274
+    borough: 'Beavertown borough'
+    county: 'Snyder County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209275
+    borough: 'Berlin borough'
+    county: 'Somerset County'
+    status: ended_after_2023
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209276
+    borough: 'Mifflinburg borough'
+    county: 'Union County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:209277
+    borough: 'Pleasantville borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209278
+    borough: 'Barkeyville borough'
+    county: 'Venango County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209279
+    borough: 'Tidioute borough'
+    county: 'Warren County'
+    status: three_auditors
+    seats: 3
+    proof: 'county file'
+  - unit_key: census:209280
+    borough: 'Beallsville borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209281
+    borough: 'Canonsburg borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209282
+    borough: 'Coal Center borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209283
+    borough: 'Elco borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209284
+    borough: 'Southwest Greensburg borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:209285
+    borough: 'Trafford borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:209286
+    borough: 'Meshoppen borough'
+    county: 'Wyoming County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:209287
+    borough: 'Cross Roads borough'
+    county: 'York County'
+    status: three_auditors
+    seats: 3
+    proof: 'county list without address'
+  - unit_key: census:211835
+    borough: 'Alexandria borough'
+    county: 'Huntingdon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:211836
+    borough: 'Manheim borough'
+    county: 'Lancaster County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:211837
+    borough: 'Coopersburg borough'
+    county: 'Lehigh County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:211838
+    borough: 'Mercer borough'
+    county: 'Mercer County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:211839
+    borough: 'Bath borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:211840
+    borough: 'New Eagle borough'
+    county: 'Washington County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212095
+    borough: 'Castle Shannon borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212096
+    borough: 'Bowmanstown borough'
+    county: 'Carbon County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212097
+    borough: 'Clarks Summit borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212098
+    borough: 'Roseto borough'
+    county: 'Northampton County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212241
+    borough: 'Edgewood borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212242
+    borough: 'Kennett Square borough'
+    county: 'Chester County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212243
+    borough: 'Moosic borough'
+    county: 'Lackawanna County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212244
+    borough: 'New Albany borough'
+    county: 'Bradford County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212246
+    borough: 'Media borough'
+    county: 'Delaware County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212247
+    borough: 'Windber borough'
+    county: 'Somerset County'
+    status: none
+    seats: 0
+    proof: 'county file'
+  - unit_key: census:212897
+    borough: 'New Stanton borough'
+    county: 'Westmoreland County'
+    status: none
+    seats: 0
+    proof: 'copy and state list'
+  - unit_key: census:225841
+    borough: 'Carnegie borough'
+    county: 'Allegheny County'
+    status: none
+    seats: 0
+    proof: 'county file'
+protected_ballot_offices:
+  - unit_key: census:111899
+    unit: 'St. Clairsville borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:111918
+    unit: 'East Butler borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:111931
+    unit: 'Ehrenfeld borough'
+    office: 'auditors'
+    basis: copy_ballot
+  - unit_key: census:111973
+    unit: 'Dudley borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:111974
+    unit: 'Shirleysburg borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:112047
+    unit: 'Salisbury borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:112089
+    unit: 'East Deer township'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133465
+    unit: 'Duquesne city'
+    office: 'controller'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133500
+    unit: 'Richlandtown borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133504
+    unit: 'Karns City borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133513
+    unit: 'Wilmore borough'
+    office: 'auditors'
+    basis: copy_ballot
+  - unit_key: census:133526
+    unit: 'Osceola Mills borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133558
+    unit: 'Shade Gap borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133568
+    unit: 'Adamstown borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:133605
+    unit: 'Deer Lake borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2025'
+  - unit_key: census:139794
+    unit: 'Mifflin borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:139795
+    unit: 'Port Royal borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173765
+    unit: 'Glenfield borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173794
+    unit: 'Aliquippa city'
+    office: 'controller'
+    basis: official_ballot
+    ballot_years: '2023'
+  - unit_key: census:173800
+    unit: 'Homewood borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173820
+    unit: 'Wernersville borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173845
+    unit: 'Fairview borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173847
+    unit: 'Petrolia borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173850
+    unit: 'Valencia borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173863
+    unit: 'South Fork borough'
+    office: 'auditors'
+    basis: copy_ballot
+  - unit_key: census:173899
+    unit: 'Wallaceton borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173900
+    unit: 'Westover borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:173965
+    unit: 'Valley-Hi borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2025'
+  - unit_key: census:174080
+    unit: 'Landisburg borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:174082
+    unit: 'New Buffalo borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:174099
+    unit: 'Addison borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:174100
+    unit: 'Central City borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:174105
+    unit: 'Shanksville borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:174143
+    unit: 'Starrucca borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:187222
+    unit: 'West Liberty borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:187275
+    unit: 'Bear Lake borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:193981
+    unit: 'Washingtonville borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:193983
+    unit: 'Benson borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:194878
+    unit: "O'Hara township"
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:205764
+    unit: 'Fawn Grove borough'
+    office: 'auditors'
+    basis: official_ballot
+  - unit_key: census:209230
+    unit: 'New Paris borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+  - unit_key: census:209279
+    unit: 'Tidioute borough'
+    office: 'auditors'
+    basis: official_ballot
+    ballot_years: '2023 2025'
+reviewed_offices:
+  - unit_key: census:111840
+    unit: 'Carbon County'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:111850
+    unit: 'Lebanon County'
+    office: 'treasurer'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:111860
+    unit: 'Warren County'
+    office: 'sheriff'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:111865
+    unit: 'Clairton municipality'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:111931
+    unit: 'Ehrenfeld borough'
+    office: 'mayor'
+    status: elected_copy
+  - unit_key: census:111932
+    unit: 'Lansford borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:112048
+    unit: 'Wellersburg borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:112098
+    unit: 'Cadogan township'
+    office: 'controller'
+    status: not_elected
+  - unit_key: census:133451
+    unit: 'Delaware County'
+    office: 'controller'
+    status: elected_copy
+  - unit_key: census:133451
+    unit: 'Delaware County'
+    office: 'coroner'
+    status: open
+  - unit_key: census:133451
+    unit: 'Delaware County'
+    office: 'sheriff'
+    status: elected_copy
+  - unit_key: census:133451
+    unit: 'Delaware County'
+    office: 'treasurer'
+    status: open
+  - unit_key: census:133455
+    unit: 'Northampton County'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:133455
+    unit: 'Northampton County'
+    office: 'coroner'
+    status: not_elected
+  - unit_key: census:133455
+    unit: 'Northampton County'
+    office: 'sheriff'
+    status: not_elected
+  - unit_key: census:133491
+    unit: 'Woodbury borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:133580
+    unit: 'Freeland borough'
+    office: 'mayor'
+    status: elected_copy
+  - unit_key: census:133587
+    unit: 'Hermitage city'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:133614
+    unit: 'Friendsville borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:133808
+    unit: 'Little Beaver township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:133813
+    unit: 'Union township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:133825
+    unit: 'McHenry township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:133852
+    unit: 'Lower Saucon township'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:139783
+    unit: 'Ashville borough'
+    office: 'mayor'
+    status: open
+  - unit_key: census:173714
+    unit: 'Armstrong County'
+    office: 'jury commissioner'
+    status: not_elected
+  - unit_key: census:173714
+    unit: 'Armstrong County'
+    office: 'treasurer'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:173715
+    unit: 'Beaver County'
+    office: 'jury commissioner'
+    status: not_elected
+  - unit_key: census:173719
+    unit: 'Clearfield County'
+    office: 'controller'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173722
+    unit: 'Erie County'
+    office: 'controller'
+    status: open
+  - unit_key: census:173722
+    unit: 'Erie County'
+    office: 'coroner'
+    status: open
+  - unit_key: census:173722
+    unit: 'Erie County'
+    office: 'sheriff'
+    status: elected_copy
+  - unit_key: census:173723
+    unit: 'Fayette County'
+    office: 'jury commissioner'
+    status: elected_copy
+  - unit_key: census:173724
+    unit: 'Fulton County'
+    office: 'treasurer'
+    status: open
+  - unit_key: census:173725
+    unit: 'Greene County'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:173729
+    unit: 'Lawrence County'
+    office: 'jury commissioner'
+    status: not_elected
+  - unit_key: census:173730
+    unit: 'Luzerne County'
+    office: 'controller'
+    status: elected_copy
+  - unit_key: census:173730
+    unit: 'Luzerne County'
+    office: 'coroner'
+    status: open
+  - unit_key: census:173730
+    unit: 'Luzerne County'
+    office: 'sheriff'
+    status: open
+  - unit_key: census:173731
+    unit: 'McKean County'
+    office: 'controller'
+    status: elected_copy
+  - unit_key: census:173733
+    unit: 'Montgomery County'
+    office: 'jury commissioner'
+    status: open
+  - unit_key: census:173808
+    unit: 'Pleasantville borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173828
+    unit: 'Newry borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173831
+    unit: 'Burlington borough'
+    office: 'auditors'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173845
+    unit: 'Fairview borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173847
+    unit: 'Petrolia borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173861
+    unit: 'Lorain borough'
+    office: 'mayor'
+    status: elected_copy
+  - unit_key: census:173882
+    unit: 'South Coatesville borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173889
+    unit: 'Shippenville borough'
+    office: 'auditors'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173893
+    unit: 'Coalport borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173897
+    unit: 'Newburg borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173916
+    unit: 'Lemoyne borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173963
+    unit: 'Orrstown borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:173968
+    unit: 'Birmingham borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:173972
+    unit: 'Mapleton borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:173975
+    unit: 'Saltillo borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:173979
+    unit: 'Indiana borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:174009
+    unit: 'Volant borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:174047
+    unit: 'Sharon city'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:174061
+    unit: 'Norristown borough'
+    office: 'mayor'
+    status: open
+  - unit_key: census:174076
+    unit: 'Snydertown borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:174082
+    unit: 'New Buffalo borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:174091
+    unit: 'Mahanoy City borough'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:174109
+    unit: 'Seven Springs borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:174171
+    unit: 'Jacobus borough'
+    office: 'auditors'
+    status: not_elected
+  - unit_key: census:174173
+    unit: 'North York borough'
+    office: 'auditors'
+    status: not_elected
+  - unit_key: census:174217
+    unit: 'Chippewa township'
+    office: 'controller'
+    status: not_elected
+  - unit_key: census:174240
+    unit: 'District township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:174282
+    unit: 'Northampton township'
+    office: 'controller'
+    status: not_elected
+  - unit_key: census:174308
+    unit: 'Gallitzin township'
+    office: 'treasurer'
+    status: open
+  - unit_key: census:174389
+    unit: 'Main township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:174450
+    unit: 'Dunbar township'
+    office: 'treasurer'
+    status: open
+  - unit_key: census:174570
+    unit: 'Jenkins township'
+    office: 'controller'
+    status: open
+  - unit_key: census:174613
+    unit: 'Shenango township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:174687
+    unit: 'Delano township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:174689
+    unit: 'Eldred township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:187275
+    unit: 'Bear Lake borough'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:187299
+    unit: 'Slippery Rock township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:187304
+    unit: 'Franklin township'
+    office: 'controller'
+    status: not_elected
+  - unit_key: census:191328
+    unit: 'Lackawanna County'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:191328
+    unit: 'Lackawanna County'
+    office: 'coroner'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:191328
+    unit: 'Lackawanna County'
+    office: 'sheriff'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:191328
+    unit: 'Lackawanna County'
+    office: 'treasurer'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:191353
+    unit: 'Garrett borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:193970
+    unit: 'Allegheny County'
+    office: 'coroner'
+    status: not_elected
+  - unit_key: census:193970
+    unit: 'Allegheny County'
+    office: 'sheriff'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:193970
+    unit: 'Allegheny County'
+    office: 'treasurer'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:194489
+    unit: 'Lehigh County'
+    office: 'controller'
+    status: open
+  - unit_key: census:194489
+    unit: 'Lehigh County'
+    office: 'coroner'
+    status: open
+  - unit_key: census:194489
+    unit: 'Lehigh County'
+    office: 'sheriff'
+    status: open
+  - unit_key: census:205261
+    unit: 'Coatesville city'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:205267
+    unit: 'Falls Creek borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2025'
+  - unit_key: census:205305
+    unit: 'Jackson township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:205309
+    unit: 'East Hanover township'
+    office: 'treasurer'
+    status: not_elected
+  - unit_key: census:209234
+    unit: 'Quakertown borough'
+    office: 'mayor'
+    status: not_elected
+  - unit_key: census:209290
+    unit: 'Hampton township'
+    office: 'controller'
+    status: elected
+    ballot_years: '2023'
+  - unit_key: census:211835
+    unit: 'Alexandria borough'
+    office: 'mayor'
+    status: elected
+    ballot_years: '2023 2025'
+  - unit_key: census:212094
+    unit: 'Centre County'
+    office: 'jury commissioner'
+    status: elected
+    ballot_years: '2025'

@@ -12,17 +12,20 @@ import {
   eiaFixtureFiles,
   fixtureCounties,
 } from '../sources/eia861.fixtures.ts';
-import { parseCoopReturn } from '../sources/irs990.ts';
+import { indexUrl, parseCoopReturn } from '../sources/irs990.ts';
 import type { CoopBoard } from '../sources/irs990.ts';
 import {
   assignState,
   buildCoops,
   capConfidence,
+  loadCoopIrs990Returns,
   matchEin,
   matchPublicPower,
   selectCoops,
   wantedEins,
 } from './s02-coops.ts';
+import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { CoopFacts, CoopReturn, CoopsInput, ServedCounty } from './s02-coops.ts';
 import { fallbackGeomHash } from './base/geometry.ts';
 import { fallbackRow } from './shared/geometry-rows.ts';
@@ -695,5 +698,44 @@ describe('public power', () => {
     expect(matchPublicPower([utility(null)], listing, 'ZZ', '98')).toMatchObject({ missed: 1 });
     const twice = [...listing, { ...listing[0], pid6: '999998' }] as typeof listing;
     expect(matchPublicPower([utility(null)], twice, 'ZZ', '99')).toMatchObject({ ambiguous: 1 });
+  });
+
+  it('requests dynamic IRS 990 index years [2027, 2026, 2025] on Feb 1, 2027 and tolerates a missing 2027 index', async () => {
+    const header =
+      'RETURN_ID,FILING_TYPE,EIN,TAX_PERIOD,SUB_DATE,TAXPAYER_NAME,RETURN_TYPE,DLN,OBJECT_ID,XML_BATCH_ID\n';
+    const index2026 = `${header}1,EFILE,990000001,202512,2026-05-01,FIXTURE ELECTRIC COOP,990,1,202600000000000001,2026_TEOS_XML_01A\n`;
+    const index2025 = `${header}2,EFILE,990000002,202412,2025-05-01,SECOND ELECTRIC COOP,990,2,202500000000000002,2025_TEOS_XML_01A\n`;
+    const requestedUrls: string[] = [];
+    const bucket = createMemoryBucket();
+    const baseFetcher = fakeFetcher(bucket, {
+      [indexUrl(2026)]: { contentType: 'text/csv', body: index2026 },
+      [indexUrl(2025)]: { contentType: 'text/csv', body: index2025 },
+    });
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: {
+        ...baseFetcher,
+        async fetch(req) {
+          requestedUrls.push(req.url);
+          return baseFetcher.fetch(req);
+        },
+        async download(req, key) {
+          requestedUrls.push(req.url);
+          return baseFetcher.download(req, key);
+        },
+      },
+      now: new Date('2027-02-01T12:00:00.000Z'),
+    });
+
+    const loaded = await loadCoopIrs990Returns(ctx, new Set(['990000001', '990000002']));
+    expect(loaded.failure).toBeNull();
+    expect(requestedUrls.filter((u) => u.includes('index_'))).toEqual([
+      indexUrl(2027),
+      indexUrl(2026),
+      indexUrl(2025),
+    ]);
+    expect([...loaded.years].sort((a, b) => b - a)).toEqual([2026, 2025]);
+    expect(loaded.rows.get('990000001')?.year).toBe(2026);
+    expect(loaded.rows.get('990000002')?.year).toBe(2025);
   });
 });

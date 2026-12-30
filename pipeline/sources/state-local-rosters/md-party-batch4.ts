@@ -126,11 +126,12 @@ function cleanMdMemberName(raw: string): HolderName | null {
   s = s.replace(/[.;:,]+$/u, '').trim();
   if (!s || NON_INCUMBENT.test(s) || /\d|@/u.test(s)) return null;
   s = words(s.replace(HONORIFIC_PREFIX, '').replace(CREDENTIAL_SUFFIX, ''));
+  s = s.replace(/^At[- ]Large(?:\s*[,:–—-]\s*|\s+)/iu, '').trim();
   s = s.replace(/,\s*$/u, '').trim();
   if (!s || NON_INCUMBENT.test(s)) return null;
   const holder = holderName(s);
-  if (!holder || !holder.first || !holder.last || holder.full !== s) return null;
-  if (hasUnsafeComma(s, holder)) return null;
+  if (!holder || !holder.first || !holder.last) return null;
+  if (hasUnsafeComma(holder.full, holder)) return null;
   return holder;
 }
 
@@ -185,12 +186,24 @@ export function parseMdManualCentralCommittees(
     const jurisdiction = CANONICAL_JURISDICTIONS[rawJurisdiction];
     if (!jurisdiction || skipSet.has(jurisdiction)) continue;
 
-    // Collect sibling <p> elements until the next h2 or section divider
+    // Collect sibling <p> elements until the next h2 or section divider, preserving <br> line
+    // breaks so two people stacked in one cell/paragraph are split before name parsing.
     const paragraphs: string[] = [];
     let cursor = $(h2).next();
     while (cursor.length > 0) {
       if (cursor.is('h2') || cursor.hasClass('section-divider')) break;
-      if (cursor.is('p')) paragraphs.push(words(cursor.text().replace(/[‘’]/gu, "'")));
+      if (cursor.is('p')) {
+        const clone = cursor.clone();
+        clone.find('br').replaceWith('\n');
+        const preserved = clone
+          .text()
+          .replace(/[‘’]/gu, "'")
+          .split(/\r?\n/u)
+          .map((line) => words(line))
+          .filter(Boolean)
+          .join('\n');
+        if (preserved) paragraphs.push(preserved);
+      }
       cursor = cursor.next();
     }
 
@@ -234,7 +247,7 @@ export function parseMdManualCentralCommittees(
       if (body) {
         const segments = body.split(DISTRICT_SPLIT);
         for (const rawSeg of segments) {
-          let seg = words(rawSeg);
+          let seg = rawSeg.trim();
           if (!seg) continue;
           let seat: string | null = null;
           const dm = DISTRICT_PREFIX.exec(seg);
@@ -242,7 +255,7 @@ export function parseMdManualCentralCommittees(
             seat = words(dm[1].replace(/\s*\([^)]*\)/gu, ''));
             seg = seg.slice(dm[0].length).trim();
           }
-          for (const rawItem of seg.split(';')) {
+          for (const rawItem of seg.split(/[;\n]/u)) {
             const item = words(rawItem)
               .replace(/\.\s*$/u, '')
               .trim();
