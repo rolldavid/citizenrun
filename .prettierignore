@@ -1,6 +1,8 @@
 pnpm-lock.yaml
 **/dist
 **/.expo
+vendor
+apps/mobile/public/protected-core
 apps/mobile/ios
 apps/mobile/android
 apps/mobile/public/maplibre-gl*

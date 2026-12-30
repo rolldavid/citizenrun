@@ -69,6 +69,8 @@ describe('OsEvent', () => {
       { u: null, t: 'chat_queue', q: M, h: Number.MAX_SAFE_INTEGER },
       { u: U, t: 'chat_devices' },
       { u: U, t: 'chat_out', q: C },
+      { u: U, t: 'chat_read', q: C, m: M, o: false },
+      { u: U, t: 'chat_cleared', q: C, h: Number.MAX_SAFE_INTEGER },
     ];
     for (const event of events) {
       const bytes = new TextEncoder().encode(JSON.stringify(OsEventSchema.parse(event))).length;

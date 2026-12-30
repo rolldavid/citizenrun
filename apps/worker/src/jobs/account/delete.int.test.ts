@@ -183,6 +183,7 @@ const COVERED: readonly string[] = [
   'chat_queues',
   'chat_envelopes',
   'chat_cursors',
+  'chat_people',
   'chat_invitations',
   'chat_welcomes',
   // Names nobody once it was sent.

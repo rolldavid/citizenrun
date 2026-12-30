@@ -415,6 +415,17 @@ export function createHub(deps: {
         case 'chat_out':
           sendToUser(event.u, { type: 'chat_out', chat: event.q });
           return;
+        case 'chat_read':
+          sendToUser(event.u, {
+            type: 'chat_read',
+            chat: event.q,
+            message: event.m,
+            isOwn: event.o,
+          });
+          return;
+        case 'chat_cleared':
+          sendToUser(event.u, { type: 'chat_cleared', chat: event.q, place: event.h });
+          return;
         default:
           return assertNever(event);
       }

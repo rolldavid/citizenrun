@@ -315,6 +315,50 @@ describe('a chat of two people', () => {
     expect(await ben.chats()).toMatchObject([{ chat, fetched: 2 }]);
   });
 
+  it('says to both how far somebody has read, and to nobody who is blocked', async () => {
+    const { ann, ben, chat, text } = await chatting();
+    const [path, body] = [`/chat-queues/${chat}/read`, { message: text.message }];
+    await capture.flush();
+    capture.clear();
+    for (let time = 1; time <= 2; time += 1) {
+      expect((await ben.post(path, body)).status).toBe(204);
+    }
+    await capture.flush();
+    const read = { t: 'chat_read', q: chat, m: text.message };
+    expect(capture.events).toEqual([
+      { ...read, u: ben.account, o: true },
+      { ...read, u: ann.account, o: false },
+    ]);
+    expect(await ben.chats()).toMatchObject([
+      { person: ann.account, read: text.message, otherRead: null },
+    ]);
+    expect(await ann.chats()).toMatchObject([
+      { person: ben.account, read: null, otherRead: text.message },
+    ]);
+    await refused(await ben.post(path, { message: randomUUID() }), 'id_out_of_window');
+    await insertBlock(getTestDb(), { blockerId: ben.account, blockedId: ann.account });
+    expect(await ann.chats()).toMatchObject([{ otherRead: null }]);
+    await refused(await ben.post(path, body), 'not_found');
+  });
+
+  it('is deleted for one person, and comes back with the next text', async () => {
+    const { ann, ben, chat, text } = await chatting();
+    await capture.flush();
+    capture.clear();
+    expect((await ben.post(`/chat-queues/${chat}/cleared`, { place: 2 })).status).toBe(204);
+    await capture.flush();
+    expect(capture.events).toEqual([
+      { u: ben.account, t: 'unread' },
+      { u: ben.account, t: 'chat_cleared', q: chat, h: 2 },
+    ]);
+    expect(await ben.chats()).toMatchObject([{ cleared: 2, isCleared: true }]);
+    expect((await waiting(ben, chat, 1))?.[0]?.bytes).toBeNull();
+    expect(await ann.chats()).toMatchObject([{ cleared: 0, isCleared: false }]);
+    expect((await waiting(ann, chat, 1))?.[0]?.bytes).toBe(text.envelope);
+    await ann.took(await ann.post(`/chat-queues/${chat}/texts`, ann.text().body));
+    expect(await ben.chats()).toMatchObject([{ cleared: 2, isCleared: false }]);
+  });
+
   it('is nothing to anybody else', async () => {
     const { ann, chat } = await chatting();
     const cat = await TestPhone.ready(testApp);
@@ -324,6 +368,7 @@ describe('a chat of two people', () => {
       await cat.get(`/chat-queues/${chat}/invitation`, { query: { place: '1' } }),
       'not_found',
     );
+    await refused(await cat.post(`/chat-queues/${chat}/cleared`, { place: 1 }), 'not_found');
     expect(await waiting(cat, chat, 0)).toBeNull();
     const devices = [{ account: ann.account, device: ann.device }];
     await refused(await cat.post('/chat-packages', { chat, devices }), 'not_found');

@@ -387,6 +387,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_invitations: { rules: ['H14'] },
   chat_welcomes: { none: 'follows its invitation' },
   chat_cursors: { rules: ['N44'] },
+  chat_people: { none: 'goes with its chat, or with the account' },
   chat_tree_pieces: { rules: ['N44'] },
   chat_sealed_files: { none: 'empty: nothing makes a sealed file yet' },
 };

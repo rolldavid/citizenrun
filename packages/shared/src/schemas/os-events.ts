@@ -17,6 +17,8 @@ export const OS_EVENT_TYPES = [
   'chat_queue',
   'chat_devices',
   'chat_out',
+  'chat_read',
+  'chat_cleared',
 ] as const;
 /** The event family of the NOTIFY payload. */
 export const OsEventTypeSchema = z.enum(OS_EVENT_TYPES);
@@ -64,6 +66,20 @@ export const OsEventSchema = z
     }),
     z.object({ u: z.uuid(), t: z.literal(os.chat_devices) }),
     z.object({ u: z.uuid(), t: z.literal(os.chat_out), q: z.uuid() }),
+    // `o`: the reading was on another device of `u`.
+    z.object({
+      u: z.uuid(),
+      t: z.literal(os.chat_read),
+      q: z.uuid(),
+      m: z.uuid(),
+      o: z.boolean(),
+    }),
+    z.object({
+      u: z.uuid(),
+      t: z.literal(os.chat_cleared),
+      q: z.uuid(),
+      h: z.number().int().min(0),
+    }),
   ])
   .meta({ id: 'OsEvent' });
 

@@ -6,8 +6,10 @@ import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
 import {
   askAgain,
+  clearChat,
   listQueues,
   markFetched,
+  markRead,
   readChatPeople,
   readMessageState,
   readOwnInvitation,
@@ -231,6 +233,66 @@ const sendChatTextHandler =
     const { id } = c.req.valid('param');
     const body = c.req.valid('json');
     return respond(c, wire.ProtectedTextTakenSchema, await sendText(deps, viewer, id, body));
+  };
+
+/** `POST /v1/chat-queues/{id}/read`: how far somebody has read a chat of two. */
+const markChatReadRoute = protectedRoute({
+  method: 'post',
+  path: '/chat-queues/{id}/read',
+  operationId: 'markChatRead',
+  says: 'Noted. The same when it was read further already.',
+  rateLimit: 'protected.write',
+  params: wire.ProtectedIdParamsSchema,
+  body: wire.ProtectedReadBodySchema,
+  errors: ['device_not_active', 'not_found', 'id_out_of_window'],
+});
+
+const markChatReadHandler =
+  (
+    deps: Deps,
+  ): Handler<
+    RouterEnv,
+    string,
+    {
+      in: { param: Record<string, string>; json: unknown };
+      out: { param: { id: string }; json: z.infer<typeof wire.ProtectedReadBodySchema> };
+    }
+  > =>
+  async (c) => {
+    const viewer = await openTo(deps, c);
+    const { id } = c.req.valid('param');
+    await markRead(deps, viewer, id, c.req.valid('json').message);
+    return c.body(null, 204);
+  };
+
+/** `POST /v1/chat-queues/{id}/cleared`: deletes a chat of two for this person. */
+const clearChatRoute = protectedRoute({
+  method: 'post',
+  path: '/chat-queues/{id}/cleared',
+  operationId: 'clearChat',
+  says: 'Deleted for this person. The other one keeps their copy.',
+  rateLimit: 'protected.write',
+  params: wire.ProtectedIdParamsSchema,
+  body: wire.ProtectedPlaceBodySchema,
+  errors: ['device_not_active', 'not_found'],
+});
+
+const clearChatHandler =
+  (
+    deps: Deps,
+  ): Handler<
+    RouterEnv,
+    string,
+    {
+      in: { param: Record<string, string>; json: unknown };
+      out: { param: { id: string }; json: z.infer<typeof wire.ProtectedPlaceBodySchema> };
+    }
+  > =>
+  async (c) => {
+    const viewer = await openTo(deps, c);
+    const { id } = c.req.valid('param');
+    await clearChat(deps, viewer, id, c.req.valid('json').place);
+    return c.body(null, 204);
   };
 
 /** `POST /v1/chat-queues/{id}/removals`: takes an own text back. */
@@ -491,6 +553,8 @@ export const chatsRoutes: readonly (readonly [ApiRoute, (deps: Deps) => Handler<
   [markChatFetchedRoute, markChatFetchedHandler],
   [listChatPeopleRoute, listChatPeopleHandler],
   [sendChatTextRoute, sendChatTextHandler],
+  [markChatReadRoute, markChatReadHandler],
+  [clearChatRoute, clearChatHandler],
   [removeChatTextRoute, removeChatTextHandler],
   [changeChatGroupRoute, changeChatGroupHandler],
   [getChatInvitationRoute, getChatInvitationHandler],

@@ -6,6 +6,7 @@ import {
   chatDeviceProofs,
   chatInvitations,
   chatPairings,
+  chatPeople,
   chatSealedFiles,
   chatWelcomes,
   emailCodes,
@@ -1587,6 +1588,9 @@ export async function everyKindProtected(build: EveryKindBuild): Promise<void> {
     texts: 1,
     now,
   });
+  await db
+    .insert(chatPeople)
+    .values([user, other].map(({ id: accountId }) => ({ queueId: between.id, accountId })));
   await db.insert(chatInvitations).values({
     queueId: between.id,
     place: 1,

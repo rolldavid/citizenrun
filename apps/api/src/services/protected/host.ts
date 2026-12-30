@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { emitEvent, settleNewChat, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
+  chatPoints,
   deviceLists,
   deviceSignIns,
   keyPackages,
@@ -75,6 +76,10 @@ function hostOf(deps: Deps): ProtectedHost {
           });
         case 'chat_out':
           return emitEvent(tx, { u: note.u, t: note.t, q: note.q });
+        case 'chat_read':
+          return emitEvent(tx, { u: note.u, t: note.t, q: note.q, m: note.m, o: note.o });
+        case 'chat_cleared':
+          return emitEvent(tx, { u: note.u, t: note.t, q: note.q, h: note.h });
         default:
           return assertNever(note);
       }
@@ -100,11 +105,15 @@ function hostOf(deps: Deps): ProtectedHost {
       awaitsReply: () => Promise.resolve(false),
       sendsOpen: isOpen('protected_send_open'),
       emit: async (tx, note) => {
-        // Of what is told of readable chats only this one can come from a protected one.
-        if (note.t !== 'request') {
-          throw new Error('A protected chat told what it cannot know.');
+        // Of what is told of readable chats only these can come from a protected one.
+        switch (note.t) {
+          case 'request':
+            return emitEvent(tx, { u: note.u, t: note.t, c: note.c });
+          case 'unread':
+            return emitEvent(tx, { u: note.u, t: note.t });
+          default:
+            throw new Error('A protected chat told what it cannot know.');
         }
-        await emitEvent(tx, { u: note.u, t: note.t, c: note.c });
       },
       notify: async (notice, { tx }) => {
         if (notice.event !== 'chat_started' || tx === undefined) {
@@ -123,6 +132,7 @@ const made = new WeakMap<Deps, ReturnType<typeof make>>();
 function make(deps: Deps) {
   const host = hostOf(deps);
   return {
+    ...chatPoints(host),
     ...deviceLists(host),
     ...deviceSignIns(host),
     ...keyPackages(host),

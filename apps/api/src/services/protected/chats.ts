@@ -1,3 +1,4 @@
+import { visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   noteDeviceSeen,
@@ -47,6 +48,7 @@ const PageCursorSchema = z.strictObject({ after: z.uuid() });
 function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
   const { id: chat, kind, conversationId, roomId, period, epoch, head, ended, lists } = queue;
   const { fetched, invitedAt, isRequest, rejoins } = queue;
+  const { person, read, otherRead, cleared, isCleared } = queue;
   return {
     chat,
     kind,
@@ -59,6 +61,11 @@ function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
     fetched,
     invitedAt,
     isRequest,
+    person,
+    read,
+    otherRead,
+    cleared,
+    isCleared,
     lists,
     rejoins: rejoins.map((one) => ({ ...one, package: textOf(one.package) })),
   };
@@ -73,7 +80,12 @@ export async function listQueues(
   const deviceId = await deviceIdOf(deps.db, viewer);
   await deps.db.transaction((tx) => noteDeviceSeen(tx, deviceId, deps.clock.now()));
   const after = cursor === undefined ? null : decodeCursor(PageCursorSchema, cursor).after;
-  const { queues, next } = await readQueues(deps.db, { accountId, deviceId, after });
+  const { queues, next } = await readQueues(deps.db, {
+    accountId,
+    deviceId,
+    after,
+    sees: visibleTo,
+  });
   return {
     queues: queues.map(queueAnswer),
     nextCursor: next === null ? null : encodeCursor(PageCursorSchema, { after: next }),
@@ -82,7 +94,7 @@ export async function listQueues(
 
 async function queueFor(tx: Tx, device: ActiveDevice, queueId: string): Promise<ProtectedQueue> {
   const { accountId, id: deviceId } = device;
-  const queue = await readQueueOfDevice(tx, { accountId, deviceId, queueId });
+  const queue = await readQueueOfDevice(tx, { accountId, deviceId, queueId, sees: visibleTo });
   if (queue === null) {
     throw new ApiError('not_found');
   }
@@ -244,6 +256,40 @@ export async function markFetched(
 }
 
 /** Who is in a chat, for somebody in it; null when nothing moved since `known`. */
+/** Notes up to which message somebody has read a chat of two. */
+export async function markRead(
+  deps: Deps,
+  viewer: Viewer,
+  id: string,
+  message: string,
+): Promise<void> {
+  await writeProtected(deps, async (tx, now) => {
+    await requireDevice(tx, viewer);
+    const input = { queueId: idOf(id), accountId: viewer.userId, message, now };
+    const noted = await protectedOf(deps).noteRead(tx, input);
+    if (!noted.ok) {
+      throw refused(noted.code, now);
+    }
+  });
+}
+
+/** Deletes a chat of two for this person, up to the place that was on the screen. */
+export async function clearChat(
+  deps: Deps,
+  viewer: Viewer,
+  id: string,
+  place: number,
+): Promise<void> {
+  await writeProtected(deps, async (tx, now) => {
+    await requireDevice(tx, viewer);
+    const input = { queueId: idOf(id), accountId: viewer.userId, place };
+    const cleared = await protectedOf(deps).clearChat(tx, input);
+    if (!cleared.ok) {
+      throw refused(cleared.code, now);
+    }
+  });
+}
+
 export async function readChatPeople(
   deps: Deps,
   viewer: Viewer,
@@ -252,7 +298,7 @@ export async function readChatPeople(
 ): Promise<ProtectedPeople> {
   const queueId = idOf(id);
   const deviceId = await deviceIdOf(deps.db, viewer);
-  const input = { accountId: viewer.userId, deviceId, queueId };
+  const input = { accountId: viewer.userId, deviceId, queueId, sees: visibleTo };
   if ((await readQueueOfDevice(deps.db, input)) === null) {
     throw new ApiError('not_found');
   }

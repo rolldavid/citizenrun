@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { PROTECTED_CORE_URL_BASE } from '@citizenrun/shared';
 import { buildShellCsp, cspInputs, shellCspHeaderName } from '../config/csp.ts';
 import type { Deps } from '../deps.ts';
 import type { ApiEnv } from '../env.ts';
@@ -26,12 +27,16 @@ export type WebAssets = {
   packProblem: PackProblem | null;
 };
 
-/** The cache header of an immutable file: one under `_expo/static/` or `fonts/`, or a hashed name. */
+/** The cache header of an immutable file: one under `_expo/static/`, `fonts/` or the folder of the protected core, or a hashed name. */
 export const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable'; // E-WEB-04
 /** The cache header of every other file of the export. */
 export const HOUR_CACHE_CONTROL = 'public, max-age=3600'; // E-WEB-04
 
-const IMMUTABLE_PREFIXES: readonly string[] = ['/_expo/static/', '/fonts/'];
+const IMMUTABLE_PREFIXES: readonly string[] = [
+  '/_expo/static/',
+  '/fonts/',
+  `${PROTECTED_CORE_URL_BASE}/`,
+];
 // A content hash: 8 or more hex characters between `.` or `-` and the extension (E-WEB-04).
 const CONTENT_HASH_NAME = /[.-][0-9a-fA-F]{8,}\.[A-Za-z0-9]+$/;
 const INDEX_FILE = 'index.html';
@@ -41,6 +46,7 @@ const COMPRESSED_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml; charset=utf-8',
+  '.wasm': 'application/wasm',
 };
 
 /** The `Cache-Control` of a file of the export, by its URL path (E-WEB-04). */
@@ -68,7 +74,7 @@ function served(urlPath: string, copies: Copies): CompressedFile {
   };
 }
 
-// Every regular .js, .css, .json and .svg file under the export, compressed here and now.
+// Every regular .js, .css, .json, .svg and .wasm file under the export, compressed here and now.
 async function compressExport(root: string): Promise<ReadonlyMap<string, Copies>> {
   const compressed = new Map<string, Copies>();
   for (const urlPath of await exportPaths(root)) {
