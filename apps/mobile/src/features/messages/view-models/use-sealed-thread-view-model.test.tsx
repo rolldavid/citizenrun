@@ -259,20 +259,13 @@ describe('a private chat on this device', () => {
 
   it('says that another account has this name before the first text, and asks the server nothing for it', async () => {
     rememberRecipient(OTHER);
-    const open = privateChats(FIXTURE_USER_ID);
-    const order: string[] = [];
-    open.chats.sawNames.mockImplementation(() => {
-      order.push('names');
-      return Promise.resolve(null);
-    });
-    open.chats.chatWith.mockImplementation(({ person }) => {
-      order.push('begun');
-      open.now.chats = [privateChat({ chat: 'a-new-chat', other: person })];
-      open.now.people = [privatePerson(person, { alsoNamed: true })];
-      return Promise.resolve('a-new-chat');
+    const open = privateChats(FIXTURE_USER_ID, {
+      people: [privatePerson(OTHER_ID, { alsoNamed: true })],
     });
     const { data } = await render(open, `to-${OTHER_ID}`);
-    expect(order.indexOf('names')).toBeLessThan(order.indexOf('begun'));
+    const [named = 0] = open.chats.sawNames.mock.invocationCallOrder;
+    expect(named).toBeLessThan(open.chats.chatWith.mock.invocationCallOrder[0] ?? 0);
+    expect(await open.chats.list()).toEqual([]);
     expect(data().seal?.notes.map(({ kind }) => kind)).toEqual(['alsoNamed']);
     expect(open.chats.send).not.toHaveBeenCalled();
     expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);

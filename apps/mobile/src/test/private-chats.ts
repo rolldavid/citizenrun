@@ -19,6 +19,8 @@ const done = () => Promise.resolve(null);
 
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
   const listeners = new Set<() => void>();
+  // As on a real device: one that was begun and has no word in it is in no list.
+  let begun: ChatView | null = null;
   const now: PrivateChatsStub['now'] = {
     device: {
       account,
@@ -40,8 +42,8 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     list: vi.fn(() => Promise.resolve([...now.chats])),
     thread: vi.fn(
       ({ chat, before, limit }: { chat: string; before: number | null; limit: number }) => {
-        const view = now.chats.find((one) => one.chat === chat);
-        if (view === undefined) return Promise.resolve(null);
+        const view = now.chats.find((one) => one.chat === chat) ?? begun;
+        if (view?.chat !== chat) return Promise.resolve(null);
         const older = now.lines.filter(({ order }) => before === null || order < before);
         return Promise.resolve({
           chat: view,
@@ -51,7 +53,10 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
         });
       },
     ),
-    chatWith: vi.fn((_ask: { person: string }) => Promise.resolve('a-new-chat')),
+    chatWith: vi.fn(({ person }: { person: string }) => {
+      begun = privateChat({ chat: 'a-new-chat', other: person });
+      return Promise.resolve(begun.chat);
+    }),
     send: vi.fn<OpenChats['chats']['send']>(done),
     sendAgain: vi.fn<OpenChats['chats']['sendAgain']>(done),
     discard: vi.fn<OpenChats['chats']['discard']>(() => Promise.resolve(true)),

@@ -80,6 +80,7 @@ type Local = {
   toast: ThreadToast | null;
   /** What is to go with the next words. */
   sharing: SharedItem | null;
+  begun: Begun | null;
 };
 const FRESH: Local = {
   openedAt: null,
@@ -87,6 +88,7 @@ const FRESH: Local = {
   answering: null,
   toast: null,
   sharing: null,
+  begun: null,
 };
 
 type Latest = {
@@ -117,31 +119,35 @@ function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
   router.replace(path);
 }
 
-/** Begins the chat with somebody on this device alone. False until that is done, or could not be. */
-function useBegun({ chats }: OpenChats, other: UserSummary | null): boolean {
-  const client = useQueryClient();
-  const [done, setDone] = useState<string | null>(null);
+/** A chat with somebody that was begun on this device; `chat` is null where it could not be. */
+type Begun = { person: string; chat: string | null };
+
+/** Begins the chat with somebody on this device alone, once it knows what they are called here. */
+function useBegin(
+  { chats }: OpenChats,
+  other: UserSummary | null,
+  onBegun: (begun: Begun) => void,
+): void {
   const id = other?.id ?? null;
   const handle = other?.handle ?? '';
   const name = other?.name ?? '';
   useEffect(() => {
-    if (id === null || done === id) return undefined;
+    if (id === null) return undefined;
     let isLive = true;
-    const begin = async (): Promise<void> => {
+    const begin = async (): Promise<string> => {
       await chats.sawNames({ people: [{ account: id, handle, name }] });
-      await chats.chatWith({ person: id });
-      await refreshSealed(client);
+      return chats.chatWith({ person: id });
     };
-    void begin()
-      .catch(nothing)
-      .finally(() => {
-        if (isLive) setDone(id);
-      });
+    const settle = (chat: string | null): void => {
+      if (isLive) onBegun({ person: id, chat });
+    };
+    begin().then(settle, () => {
+      settle(null);
+    });
     return () => {
       isLive = false;
     };
-  }, [chats, client, done, handle, id, name]);
-  return id === null || done === id;
+  }, [chats, handle, id, name, onBegun]);
 }
 
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
@@ -188,7 +194,10 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const chat = isUnsure ? null : found.chat;
   const chatId = chat?.chat ?? null;
   const mayLearn = mayLearnOfMe({ chat, isUnsure, state: conversation?.state ?? null });
-  const thread = useSealedThread(open, chatId);
+  // One without a word in it stands in no list. What the device knows of the person comes with it.
+  const begun = !isUnsure && local.begun?.person === otherId ? local.begun : null;
+  const threadId = chatId ?? begun?.chat ?? null;
+  const thread = useSealedThread(open, threadId);
   const otherName = other?.name ?? other?.handle ?? '';
 
   // Once the server knows the pair, its conversation is the address.
@@ -296,7 +305,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     [chats, chatId, showFailure],
   );
 
-  const hasLines = list.data !== undefined && (chat === null || thread.data !== undefined);
+  const hasLines = list.data !== undefined && (threadId === null || thread.data !== undefined);
   const hasData =
     me !== null &&
     hasLines &&
@@ -371,8 +380,17 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const { mode } = composer;
   // The device is told who this is before the first text too: another account may have the same name, and
   // the page says so before anything can be written. Nothing of it leaves the device.
-  const beginsWith = hasData && chat === null && shut === null && mode === 'open' ? other : null;
-  const isBegun = useBegun(open, foundId === null ? beginsWith : null);
+  const isToBegin =
+    hasData &&
+    foundId === null &&
+    chat === null &&
+    begun === null &&
+    shut === null &&
+    mode === 'open';
+  const onBegun = useCallback((now: Begun) => {
+    setLocal((before) => ({ ...before, begun: now }));
+  }, []);
+  useBegin(open, isToBegin ? other : null, onBegun);
 
   // What the picker handed to this chat, taken once and only where it can go.
   const { sharing } = local;
@@ -547,26 +565,37 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     const all = [
       ...drawn.notes,
       ...standingNotes({
-        chat,
+        chat: chat ?? pages?.[0]?.chat ?? null,
         lines,
         person,
         other: { handle: otherHandle, name: otherName, onCompare },
       }),
     ];
     return !isAtOld || newestOld === null ? all : withOld(all, newestOld);
-  }, [drawn.notes, chat, lines, person, otherHandle, otherName, onCompare, isAtOld, newestOld]);
+  }, [
+    drawn.notes,
+    chat,
+    pages,
+    lines,
+    person,
+    otherHandle,
+    otherName,
+    onCompare,
+    isAtOld,
+    newestOld,
+  ]);
 
   if (route.kind === 'invalid') return { status: 'error', code: 'not_found', onRetry: nothing };
   const sources: QuerySource[] = [
     querySource(device),
     querySource(list),
-    ...(chat === null ? [] : [querySource(thread)]),
+    ...(threadId === null ? [] : [querySource(thread)]),
     querySource(conversationId === null ? lookup : conversationQuery),
     meSource,
   ];
   const state = viewStateOf(sources, () => undefined, online);
   if (state.status !== 'ready') return state;
-  if (foundId !== null || !isBegun) return { status: 'loading' };
+  if (foundId !== null || (isToBegin && other !== null)) return { status: 'loading' };
   if (other === null) return { status: 'error', code: 'not_found', onRetry: nothing };
 
   const data: ThreadReady = {
