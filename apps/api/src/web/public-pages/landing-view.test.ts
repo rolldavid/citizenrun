@@ -107,6 +107,9 @@ describe('the landing the server writes', () => {
     expect(card).toContain('&lt;Treasurer&gt;');
     expect(card).not.toContain('<Treasurer');
     expect(landingCard(null, CTX, NOW)).toBe('');
+    // The link lies over the drawing, whose words are not in it and are told to no one.
+    expect(card).toMatch(/^<div class="os-landing__card"><svg [^>]*aria-hidden="true"/);
+    expect(card).toMatch(/<\/svg><a href="[^"]+" aria-label="[^"]+"><\/a><\/div>$/);
   });
 
   it('has a rule for each of its classes, and declares each color it names', () => {

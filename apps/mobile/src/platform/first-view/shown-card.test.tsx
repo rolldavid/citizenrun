@@ -9,10 +9,11 @@ const WIDTH = 390;
 function serverView(width: number): HTMLElement {
   const hero = document.createElement('div');
   hero.id = 'os-hero';
-  const card = document.createElement('a');
+  const card = document.createElement('div');
   card.className = 'os-landing__card';
-  card.href = '/o/one';
-  card.append(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+  const link = document.createElement('a');
+  link.href = '/o/one';
+  card.append(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), link);
   card.getBoundingClientRect = () => new DOMRect(92, 514, width, 257);
   hero.append(card);
   document.body.append(hero);
