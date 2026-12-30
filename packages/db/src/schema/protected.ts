@@ -238,6 +238,8 @@ export const chatQueues = pgTable(
     endedPlace: bigint('ended_place', { mode: 'number' }).notNull().default(0),
     endedChange: bigint('ended_change', { mode: 'number' }).notNull().default(0),
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),
+    /** The highest number in the last roster of a group; 0 while none is known. */
+    rosterTop: bigint('roster_top', { mode: 'number' }).notNull().default(0),
     changeDue: text('change_due').notNull().default('all'),
     renewalsFirst: integer('renewals_first').notNull().default(0),
     renewalsOn: date('renewals_on', { mode: 'string' }),
@@ -306,6 +308,8 @@ export const chatEnvelopes = pgTable(
     messageId: uuid('message_id'),
     removeHash: bytea('remove_hash'),
     bytes: bytea('bytes'),
+    /** Of a change of a group alone: which device sent it. It goes with the change. */
+    senderId: uuid('sender_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -323,6 +327,10 @@ export const chatEnvelopes = pgTable(
     check(
       'chat_envelopes_text_check',
       sql`(${table.kind} = 'text') = (${table.messageId} is not null and ${table.removeHash} is not null)`,
+    ),
+    check(
+      'chat_envelopes_sender_check',
+      sql`${table.senderId} is null or ${table.kind} = 'change'`,
     ),
     check(
       'chat_envelopes_bytes_check',
@@ -381,6 +389,14 @@ export const chatPeople = pgTable(
     accountId: uuid('account_id').notNull(),
     readMessage: uuid('read_message'),
     clearedPlace: bigint('cleared_place', { mode: 'number' }).notNull().default(0),
+    /** In a group, as the last roster has it: the role in the keys, and which change gave it. */
+    role: text('role'),
+    since: bigint('since', { mode: 'number' }),
+    /** Of what is counted for a whole group, how much was this person's: by the day, and by the hour. */
+    renewals: integer('renewals').notNull().default(0),
+    renewalsSince: timestamp('renewals_since', { withTimezone: true, mode: 'date' }),
+    changes: integer('changes').notNull().default(0),
+    changesSince: timestamp('changes_since', { withTimezone: true, mode: 'date' }),
   },
   (table) => [
     foreignKey({
@@ -395,6 +411,10 @@ export const chatPeople = pgTable(
     }).onDelete('cascade'),
     primaryKey({ name: 'chat_people_pkey', columns: [table.queueId, table.accountId] }),
     check('chat_people_cleared_check', sql`${table.clearedPlace} >= 0`),
+    check(
+      'chat_people_role_check',
+      sql`case when ${table.role} is null then ${table.since} is null else ${table.role} in ('owner', 'admin', 'member', 'invited') and ${table.since} is not null end`,
+    ),
     index('chat_people_account').on(table.accountId),
   ],
 );
