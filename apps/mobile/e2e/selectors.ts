@@ -338,6 +338,8 @@ export const SELECTORS = {
     // What stands over the bar until it is sent, and a file in a message.
     attachment: 'messages.attachment',
     file: 'messages.file',
+    // The card of an office, a person, a post or an account in a message.
+    shared: 'messages.shared',
     emoji: 'messages.emoji',
     emojiPanel: 'messages.emoji-panel',
     emojiItem: 'messages.emoji-item',
@@ -345,7 +347,7 @@ export const SELECTORS = {
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
     unverified: 'messages.unverified',
-    // Accept and Decline, in the composer's place in a request.
+    // Accept, in the composer's place in a private request.
     requestAccept: 'messages.request-accept',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',

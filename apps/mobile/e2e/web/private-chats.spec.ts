@@ -13,12 +13,13 @@ import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
+import { readSeedFacts } from './helpers/seed-facts.ts';
 
 // Private chats of two people, encrypted in their browsers by the files the app ships, on the real
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { auth, messages, profile, sealed, settings, shell } = SELECTORS;
+const { auth, messages, office, profile, sealed, settings, share, shell } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The server keeps its switches for 30 seconds. */
@@ -37,13 +38,14 @@ const SIZES = {
 
 const HELLO = 'The keys are under the blue pot.';
 const ANSWER = 'Found them, thank you.';
+const SHARED = 'This is the one I meant.';
 const OFFLINE = 'Written on the train.';
 const WHILE_AWAY = 'Said while you were away.';
 const ELSEWHERE = 'Are you still there?';
 const CLOSED = 'Then until tomorrow.';
 const AGAIN = 'A new start.';
 const AFTER = 'Reached you again.';
-const WORDS = [HELLO, ANSWER, OFFLINE, WHILE_AWAY, ELSEWHERE, CLOSED, AGAIN, AFTER];
+const WORDS = [HELLO, ANSWER, SHARED, OFFLINE, WHILE_AWAY, ELSEWHERE, CLOSED, AGAIN, AFTER];
 
 type Person = {
   id: string;
@@ -204,6 +206,33 @@ async function journey(browser: Browser): Promise<void> {
     await a.page.reload();
     await expect(bubble(a.page, HELLO)).toBeVisible({ timeout: OPENED_MS });
     await expect(bubble(a.page, ANSWER)).toBeVisible();
+  });
+
+  await test.step('an office is shared as an encrypted message, and only its page tells what it is', async () => {
+    const chat = a.page.url();
+    await a.page.goto(`/office/${readSeedFacts().officeWithDeadline}`);
+    await seen(a.page, office.share).click();
+    await a.page.getByTestId(share.message).click();
+    await expect(a.page).toHaveURL(
+      (url) => url.pathname === '/chats' && url.searchParams.has('share'),
+    );
+    await seen(a.page, messages.row).click();
+    await expect(seen(a.page, messages.attachment)).toBeVisible({ timeout: OPENED_MS });
+    const before = sent.length;
+    await seen(a.page, messages.composer).fill(SHARED);
+    await seen(a.page, messages.send).click();
+    for (const { page } of [a, b]) {
+      await expect(bubble(page, SHARED)).toBeVisible({ timeout: LIVE_MS });
+      const card = seen(page, messages.shared);
+      await expect(card).toContainText(t('messages:sharedPage.office'));
+      const href = (await card.getAttribute('href')) ?? '';
+      expect(href).toMatch(/^\/office\/[0-9a-f-]{36}$/u);
+      // Which office it is was in no request.
+      const id = href.split('/').at(-1) ?? '';
+      expect(sent.slice(before).filter((body) => body.includes(id))).toEqual([]);
+    }
+    await a.page.goto(chat);
+    await expect(bubble(a.page, SHARED)).toBeVisible({ timeout: OPENED_MS });
   });
 
   await test.step('what is written without a connection leaves once there is one', async () => {
