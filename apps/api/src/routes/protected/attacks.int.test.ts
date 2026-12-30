@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { getTestDb, idAt, insertConversation } from '@citizenrun/db/testing';
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
+import { keyedHash } from '@citizenrun/shared/crypto';
 import { rateLimits } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -160,7 +161,7 @@ describe('what one person signs or seals and another one is shown', () => {
   const HUGE = Number.MAX_SAFE_INTEGER;
 
   /** Every answer in which something of the other one stands. */
-  const answersOf = async (one: TestPhone, other: TestPhone, chat: string) => {
+  const answersOf = async (one: TestPhone, other: TestPhone, chat: string, withKeys = false) => {
     const people = [{ account: other.account, known: 0, identity: null }];
     const devices = [{ account: other.account, device: other.device }];
     const queues = [{ chat, after: 0 }];
@@ -175,9 +176,14 @@ describe('what one person signs or seals and another one is shown', () => {
       lists: await one.took<{ lists: unknown[] }>(
         await one.post('/chat-identities', { people, handles: false }),
       ),
-      packages: await one.took<{ packages: unknown[] }>(
-        await one.post('/chat-packages', { chat, devices }),
-      ),
+      // Keys may be asked for three times a day only.
+      packages: withKeys
+        ? (
+            await one.took<{ packages: unknown[] }>(
+              await one.post('/chat-packages', { chat, devices }),
+            )
+          ).packages
+        : null,
     };
   };
 
@@ -213,94 +219,118 @@ describe('what one person signs or seals and another one is shown', () => {
     }
   });
 
-  it('holds every value to what an answer can carry, at its edges', async () => {
-    const { ann: ada, ben, chat } = await chattingOf(testApp);
-    const at = `/chat-queues/${chat}`;
-    const text = () => ben.text().body;
-    const numbers = [0, 2 ** 31 - 1, 2 ** 31, HUGE, HUGE + 1, -1, 1.5];
-    const own = { account: ben.account, device: ben.device };
-    const start = { ...ben.startOf([ada]), period: 2, previousPlace: 1, text: null };
-    const tries: [string, unknown][] = [
-      ...NO_IDS.flatMap((id): [string, unknown][] => [
-        ['/protected-chats', { ...ben.chatWith(ada).chat, chat: id }],
-        [`${at}/texts`, { ...text(), message: id }],
-        [`${at}/texts`, { ...text(), files: [id] }],
-        [`${at}/read`, { message: id }],
-        [`${at}/removals`, { message: id, token: some(32) }],
-        [`${at}/changes`, changeOf(3, { removed: [{ ...own, device: id }] })],
-        ['/chat-devices/pairings', { request: id, offer: some() }],
-      ]),
-      ...numbers.flatMap((n): [string, unknown][] => [
-        [`${at}/texts`, { ...text(), period: n }],
-        [`${at}/texts`, { ...text(), epoch: n }],
-        [`${at}/texts`, { ...text(), lists: n }],
-        [`${at}/changes`, changeOf(3, { period: n })],
-        [`${at}/changes`, changeOf(3, { epoch: n })],
-        [`${at}/changes`, changeOf(3, { lists: n })],
-        [`${at}/periods`, { ...start, period: n }],
-        [`${at}/periods`, { ...start, epoch: n }],
-        [`${at}/periods`, { ...start, previousPlace: n }],
-        ['/chat-queues/fetched', { queues: [{ chat, place: n }] }],
-        ['/chat-devices/entries', { entry: ben.entry({ number: n }), expected: n, device: null }],
-        [
-          '/chat-devices/packages',
-          {
-            packages: ben.packages(1).packages.map((one) => ({ ...one, expiresAt: n })),
-          },
-        ],
-      ]),
-      ...['', 'a', '====', 'a'.repeat(50_000)].flatMap((bytes): [string, unknown][] => [
-        [`${at}/texts`, { ...text(), envelope: bytes }],
-        [`${at}/rejoin`, { package: bytes }],
-        [`${at}/changes`, changeOf(3, { change: bytes })],
-      ]),
-      [`${at}/texts`, { ...text(), sendNumber: HUGE }],
-    ];
-    for (const [path, body] of tries) {
-      const { status } = await ben.post(path, body);
-      expect(status, `${path} ${JSON.stringify(body).slice(0, 160)}`).toBeLessThan(500);
-      // A limit would hide what the value itself does.
-      expect(status, path).not.toBe(429);
-      testApp.deps.clock.advance(7_000);
-    }
-    const answers = await answersOf(ada, ben, chat);
-    expect(answers.chats.queues.map((one) => one.chat)).toContain(chat);
-    expect(answers.people.people).toHaveLength(2);
-    expect(answers.lists.lists).toHaveLength(1);
-    expect(await alerts()).toEqual([]);
-  });
+  type Pair = { ada: TestPhone; ben: TestPhone; chat: string };
+  /** Ways a value comes in from Ben, each with a path and a body. */
+  type Ways = (pair: Pair) => [string, unknown][];
+  /**
+   * Every value that comes from one person and stands in an answer to another one. `row` puts a wrong one
+   * into the tables by hand, and `costs` is what the answers then do without.
+   */
+  const VALUES: {
+    value: string;
+    ways: Ways;
+    row?: (pair: Pair, wrong: string) => ReturnType<typeof sql>[];
+    costs?: 'device' | 'chat';
+  }[] = [
+    {
+      value: 'the id of a device',
+      ways: ({ ada, ben, chat }) =>
+        NO_IDS.flatMap((device) => {
+          const next = { number: 2, previous: hashOfText(ben.firstEntry().entry), device };
+          const own = { account: ben.account, device };
+          const invitation = ada.startOf([ben]).invitation;
+          const devices = [{ ...own, secrets: some() }];
+          return [
+            [
+              '/chat-devices/entries',
+              { entry: ben.entry({ ...next, action: 'replace' }), expected: 1, device: null },
+            ],
+            [
+              '/chat-devices/reset',
+              { entry: ben.entry({ device, by: device, identity: hashOfText(some()) }) },
+            ],
+            [`/chat-queues/${chat}/changes`, changeOf(3, { removed: [own] })],
+            [
+              `/chat-queues/${chat}/changes`,
+              changeOf(3, { invitation: { ...invitation, devices } }),
+            ],
+          ];
+        }),
+      row: ({ ben, chat }, wrong) => [
+        sql`insert into chat_devices (id, account_id, device_class, signature_key)
+            values (${wrong}::uuid, ${ben.account}::uuid, 'ios', '\\x00')`,
+        sql`insert into chat_cursors (queue_id, device_id, rejoin_package)
+            values (${chat}::uuid, ${wrong}::uuid, '\\x00')`,
+      ],
+      costs: 'device',
+    },
+    {
+      value: 'the id of a chat, a message or a file',
+      ways: ({ ada, ben, chat }) =>
+        NO_IDS.flatMap((id) => [
+          ['/protected-chats', { ...ben.chatWith(ada).chat, chat: id }],
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, message: id }],
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, files: [id] }],
+          [`/chat-queues/${chat}/read`, { message: id }],
+          [`/chat-queues/${chat}/removals`, { message: id, token: some(32) }],
+          ['/chat-devices/pairings', { request: id, offer: some() }],
+        ]),
+      row: ({ chat }, wrong) => [
+        sql`update chat_envelopes set message_id = ${wrong}::uuid
+            where queue_id = ${chat}::uuid and kind = 'text'`,
+      ],
+      costs: 'chat',
+    },
+    {
+      value: 'a number',
+      ways: ({ ada, ben, chat }) => {
+        const start = { ...ben.startOf([ada]), period: 2, previousPlace: 1, text: null };
+        return [0, 2 ** 31 - 1, 2 ** 31, HUGE, HUGE + 1, -1, 1.5].flatMap((n) => [
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, period: n }],
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, epoch: n }],
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, lists: n }],
+          [`/chat-queues/${chat}/changes`, changeOf(3, { period: n })],
+          [`/chat-queues/${chat}/changes`, changeOf(3, { epoch: n })],
+          [`/chat-queues/${chat}/changes`, changeOf(3, { lists: n })],
+          [`/chat-queues/${chat}/periods`, { ...start, period: n }],
+          [`/chat-queues/${chat}/periods`, { ...start, epoch: n }],
+          [`/chat-queues/${chat}/periods`, { ...start, previousPlace: n }],
+          ['/chat-queues/fetched', { queues: [{ chat, place: n }] }],
+          ['/chat-devices/entries', { entry: ben.entry({ number: n }), expected: n, device: null }],
+          [
+            '/chat-devices/packages',
+            { packages: ben.packages(1).packages.map((one) => ({ ...one, expiresAt: n })) },
+          ],
+        ]);
+      },
+    },
+    {
+      value: 'a length of bytes, and the last number a device can send',
+      ways: ({ ben, chat }) => [
+        ...['', 'a', '====', 'a'.repeat(50_000)].flatMap((bytes): [string, unknown][] => [
+          [`/chat-queues/${chat}/texts`, { ...ben.text().body, envelope: bytes }],
+          [`/chat-queues/${chat}/rejoin`, { package: bytes }],
+          [`/chat-queues/${chat}/changes`, changeOf(3, { change: bytes })],
+        ]),
+        [`/chat-queues/${chat}/texts`, { ...ben.text().body, sendNumber: HUGE }],
+      ],
+    },
+  ];
 
-  it('costs its own row alone, should one get through after all, and says so', async () => {
-    const { ann: ada, ben, chat } = await chattingOf(testApp);
+  /** Runs without the rule of the table on the ids of devices, and puts it back as it was. */
+  const withoutRule = async (run: () => Promise<void>) => {
     const { db } = testApp.deps;
-    const [device = ''] = NO_IDS;
-    // The rule of the table is taken away for this test, and put back as it was.
     await db.execute(
       sql`create table kept_rule as select pg_get_constraintdef(oid) as rule from pg_constraint
           where conname = 'chat_devices_id_check'`,
     );
     await db.execute(sql`alter table chat_devices drop constraint if exists chat_devices_id_check`);
     try {
-      await db.execute(
-        sql`insert into chat_devices (id, account_id, device_class, signature_key)
-            values (${device}::uuid, ${ben.account}::uuid, 'ios', '\\x00')`,
-      );
-      await db.execute(
-        sql`insert into chat_cursors (queue_id, device_id, rejoin_package)
-            values (${chat}::uuid, ${device}::uuid, '\\x00')`,
-      );
-      const answers = await answersOf(ada, ben, chat);
-      expect(answers.chats.queues.find((one) => one.chat === chat)?.rejoins).toEqual([]);
-      const his = answers.people.people.find(({ account }) => account === ben.account);
-      expect(his).toMatchObject({ devices: [ben.device], absent: [] });
-      expect(await alerts()).toEqual([{ what: 'device', count: 1 }]);
-      const lines = testApp.logs.filter(({ parsed }) => parsed['event'] === 'protected.left_out');
-      expect(lines.length).toBeGreaterThan(0);
-      expect(JSON.stringify(lines)).not.toContain(ben.account);
-      expect(JSON.stringify(lines)).not.toContain(device);
+      await run();
     } finally {
-      await db.execute(sql`delete from chat_cursors where device_id = ${device}::uuid`);
-      await db.execute(sql`delete from chat_devices where id = ${device}::uuid`);
+      const wrong = sql`${sql.param(NO_IDS)}::uuid[]`;
+      await db.execute(sql`delete from chat_cursors where device_id = any(${wrong})`);
+      await db.execute(sql`delete from chat_devices where id = any(${wrong})`);
       await db.execute(
         sql`do $$ declare kept text; begin
               for kept in select rule from kept_rule loop
@@ -310,6 +340,51 @@ describe('what one person signs or seals and another one is shown', () => {
       );
       await db.execute(sql`drop table kept_rule`);
     }
+  };
+
+  it.each(VALUES)('is held to what an answer can carry: $value', async ({ ways, row, costs }) => {
+    const { ann: ada, ben, chat } = await chattingOf(testApp);
+    const pair = { ada, ben, chat };
+    const isWhole = async (after: string, withKeys = false) => {
+      const answers = await answersOf(ada, ben, chat, withKeys);
+      const mine = answers.chats.queues.find((one) => one.chat === chat);
+      expect(mine, after).toMatchObject({ rejoins: [] });
+      const his = answers.people.people.find(({ account }) => account === ben.account);
+      expect(his, after).toMatchObject({ devices: [ben.device], absent: [] });
+      expect(answers.lists.lists, after).toHaveLength(1);
+      return answers;
+    };
+    for (const [path, body] of ways(pair)) {
+      const { status } = await ben.post(path, body);
+      const way = `${path} ${JSON.stringify(body).slice(0, 160)}`;
+      expect(status, way).toBeLessThan(500);
+      // A row for it is one that no answer can carry: it is refused where it comes in.
+      if (row !== undefined) {
+        expect(status, way).toBeGreaterThanOrEqual(400);
+      }
+      // A limit would hide what the value itself does.
+      expect(status, way).not.toBe(429);
+      await isWhole(way);
+      testApp.deps.clock.advance(7_000);
+    }
+    expect((await isWhole('at the end', true)).packages).toHaveLength(1);
+    expect(await alerts()).toEqual([]);
+    if (row === undefined) {
+      return;
+    }
+    // Should one get through after all, it costs its own row and somebody is told.
+    const [wrong = ''] = NO_IDS;
+    await withoutRule(async () => {
+      for (const statement of row(pair, wrong)) {
+        await testApp.deps.db.execute(statement);
+      }
+      await isWhole('put in by hand');
+      expect(await alerts()).toEqual([{ what: costs, count: 1 }]);
+      const lines = testApp.logs.filter(({ parsed }) => parsed['event'] === 'protected.left_out');
+      expect(lines.length).toBeGreaterThan(0);
+      expect(JSON.stringify(lines)).not.toContain(ben.account);
+      expect(JSON.stringify(lines)).not.toContain(wrong);
+    });
   });
 });
 
@@ -320,6 +395,10 @@ describe('bytes that nobody can read', () => {
       'objects',
     );
     return row?.n ?? 0;
+  };
+  const inChatKey = (one: TestPhone, chat: string, what: 'change' | 'period') => {
+    const of = { kind: 'pair', from: one.account, to: chat } as const;
+    return `cm:${keyedHash(testApp.deps.keyRing, of)}:${what}:1d`;
   };
   /** As if so much had been counted today already. */
   const counted = (key: string, units: number) => {
@@ -370,9 +449,9 @@ describe('bytes that nobody can read', () => {
     expect(await ada.chats()).toMatchObject([{ period: 1 + PERIODS_PER_DAY, head: place }]);
   });
 
-  it('come with so many changes of a chat in a day, whatever each one does', async () => {
+  it('come with so many changes of one person in a chat in a day, whatever each one does', async () => {
     const { ada, ben, chat } = await chatting();
-    await counted(`chat:${chat}:change:1d`, CHANGES_PER_DAY - 1);
+    await counted(inChatKey(ada, chat, 'change'), CHANGES_PER_DAY - 1);
     const rejoin = async (epoch: number, sendNumber: number) => {
       const again = { package: wire(fakePackage(ben.device, randomUUID())) };
       await ben.took(await ben.post(`/chat-queues/${chat}/rejoin`, again));
@@ -384,6 +463,32 @@ describe('bytes that nobody can read', () => {
     // One device out and in again: the kind that was never counted.
     await ada.took(await rejoin(1, 8));
     await refused(await rejoin(2, 9), 'later');
+    // The other one has a number of their own.
+    await ben.took(await ben.post(`/chat-queues/${chat}/changes`, changeOf(9, { epoch: 2 })));
+  });
+
+  it('never keep somebody from the change that has to come before they can write', async () => {
+    const { ada, ben, chat } = await chatting();
+    await counted(inChatKey(ada, chat, 'change'), CHANGES_PER_DAY);
+    await counted(inChatKey(ben, chat, 'change'), CHANGES_PER_DAY);
+    const path = `/chat-queues/${chat}/changes`;
+    await refused(await ada.post(path, changeOf(8)), 'later');
+    // Ben starts over on another phone, so the old one has to leave the group.
+    const phone = await ben.another();
+    const entry = phone.entry({ identity: hashOfText(some()) });
+    await phone.took(await phone.post('/chat-devices/reset', { entry }));
+    const [queue] = await ada.chats();
+    const lists = queue?.lists ?? 0;
+    const text = () => ({ ...ada.text(undefined, 2).body, sendNumber: 20, lists });
+    await refused(
+      await ada.post(`/chat-queues/${chat}/texts`, { ...text(), epoch: 1 }),
+      'members_changed',
+    );
+    const removed = [{ account: ben.account, device: ben.device }];
+    const due = changeOf(9, { removed, lists, isRenewal: false });
+    await ada.took(await ada.post(path, due));
+    await ada.took(await ada.post(`/chat-queues/${chat}/texts`, text()));
+    await refused(await ada.post(path, changeOf(21, { epoch: 2, lists })), 'later');
   });
 
   it('end for one account when it has written all it may in a day', async () => {
@@ -410,14 +515,73 @@ describe('bytes that nobody can read', () => {
     await ben.took(await ben.post(`/chat-queues/${chat}/texts`, ben.text().body));
   });
 
-  it('are counted by a number beside the chat and by one beside the account, never both', async () => {
+  it('are counted by numbers that name the account or nobody, and never a chat', async () => {
     const { ada, ben, chat } = await chatting();
     await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(8)));
     const rows = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
-    const about = rows.map(({ key }) => key).filter((key) => key.includes(chat));
-    expect(about).toEqual([`chat:${chat}:change:1d`]);
+    const keys = rows.map(({ key }) => key);
+    expect(keys.join()).not.toContain(chat);
+    const about = keys.filter((key) => key.startsWith('cm:'));
+    expect(about).toEqual([inChatKey(ada, chat, 'change')]);
     expect(about.join()).not.toContain(ada.account);
     expect(about.join()).not.toContain(ben.account);
+  });
+
+  it('are counted when they are refused too, and are not written before the chat is known', async () => {
+    const eve = await TestPhone.ready(testApp);
+    const { db } = testApp.deps;
+    const sizeOf = async () => {
+      const [row] = await db.execute<{ bytes: string }>(
+        sql`select pg_total_relation_size('chat_tree_pieces')::text as bytes`,
+        'objects',
+      );
+      return Number(row?.bytes);
+    };
+    const key = userKey(eve.account, 'protected_kb', '1d');
+    const [size, used] = [await sizeOf(), await counted(key, 0)];
+    const pieces = Array.from({ length: 14 }, () => some(32_000));
+    const tree = pieces.map((piece) => hashOfText(piece));
+    const start = eve.startOf([await TestPhone.ready(testApp)]);
+    const invitation = { ...start.invitation, pieces, tree };
+    const chat = randomUUID();
+    const change = changeOf(3, { invitation });
+    await refused(await eve.post(`/chat-queues/${chat}/changes`, change), 'not_found');
+    const period = { ...start, invitation, period: 2, previousPlace: 1, text: null };
+    await refused(await eve.post(`/chat-queues/${chat}/periods`, period), 'not_found');
+    const begun = { chat, kind: 'dm', person: randomUUID(), room: null };
+    await refused(
+      await eve.post('/protected-chats', { ...begun, start: { ...start, invitation, text: null } }),
+      'not_found',
+    );
+    expect(await sizeOf()).toBe(size);
+    expect((await counted(key, 0)) - used).toBeGreaterThan(3 * 580);
+  });
+
+  it('are counted without holding anybody up while a write goes on', async () => {
+    const { ada, chat } = await chatting();
+    const { db } = testApp.deps;
+    const key = userKey(ada.account, 'protected_kb', '1d');
+    const before = await counted(key, 0);
+    let sending: Promise<TestResponse> | null = null;
+    await getTestDb().transaction(async (tx) => {
+      // Somebody else holds the chat, so the write waits.
+      await tx.execute(sql`select 1 from chat_queues where id = ${chat}::uuid for update`);
+      sending = ada.post(`/chat-queues/${chat}/texts`, ada.text().body);
+      await expect
+        .poll(async () => {
+          const [row] = await tx.execute<{ n: number }>(
+            sql`select count(*)::int as n from pg_locks where not granted
+                and database = (select oid from pg_database where datname = current_database())
+                or not granted and database is null`,
+            'objects',
+          );
+          return row?.n ?? 0;
+        })
+        .toBeGreaterThan(0);
+      expect(await counted(key, 0)).toBeGreaterThan(before);
+      await db.execute(sql`select 1 from rate_limits where key = ${key} for update nowait`);
+    });
+    await ada.took(await (sending as unknown as Promise<TestResponse>));
   });
 });
 

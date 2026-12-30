@@ -235,6 +235,23 @@ export async function startChat(
   );
 }
 
+/** 404 for somebody who is not in the chat, before anything they bring is stored. */
+async function requireInChat(tx: Tx, viewer: Viewer, queueId: string): Promise<void> {
+  if ((await peopleAmong(tx, { queueId, people: [viewer.userId] })).length === 0) {
+    throw new ApiError('not_found');
+  }
+}
+
+/** Whether nobody can write in the chat before its group has followed the lists of devices. */
+async function isChangeDue(tx: Tx, queueId: string): Promise<boolean> {
+  // index: chat_queues_pkey
+  const [row] = await tx.execute<{ due: boolean }>(
+    sql`select change_due <> 'no' as due from chat_queues where id = ${queueId}::uuid`,
+    'objects',
+  );
+  return row?.due === true;
+}
+
 export async function startPeriod(
   deps: Deps,
   viewer: Viewer,
@@ -246,6 +263,7 @@ export async function startPeriod(
     deps,
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
+      await requireInChat(tx, viewer, queueId);
       const start = await startIn(tx, deps, body, now);
       const started = await protectedOf(deps, viewer.userId).startPeriod(tx, {
         queueId,
@@ -256,7 +274,8 @@ export async function startPeriod(
       if (!started.ok) {
         throw refusedInChat(started.code, now);
       }
-      await countInChat(tx, queueId, 'period', now);
+      const of = { chat: queueId, userId: viewer.userId, what: 'period' } as const;
+      await countInChat(tx, deps.keyRing, of, now);
       await noteTextTime(tx, queueId);
       return queueFor(tx, device, queueId);
     },
@@ -303,6 +322,8 @@ export async function sendChange(
     deps,
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
+      await requireInChat(tx, viewer, queueId);
+      const wasDue = await isChangeDue(tx, queueId);
       const change = await changeIn(tx, deps, body, now);
       const stored = await protectedOf(deps, viewer.userId).storeChange(tx, {
         queueId,
@@ -313,7 +334,12 @@ export async function sendChange(
       if (!stored.ok) {
         throw refusedInChat(stored.code, now);
       }
-      await countInChat(tx, queueId, 'change', now);
+      // One that had to come, because a list of devices moved, is never refused for its number: there are
+      // no more of them than entries on the lists.
+      if (!wasDue || (await isChangeDue(tx, queueId))) {
+        const of = { chat: queueId, userId: viewer.userId, what: 'change' } as const;
+        await countInChat(tx, deps.keyRing, of, now);
+      }
       return { place: stored.place };
     },
     { userId: viewer.userId, body: body },

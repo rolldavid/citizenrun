@@ -64,7 +64,8 @@ const DEADLOCK_ATTEMPTS = 2;
 
 /**
  * One transaction of the store: `run` throws to refuse, so that nothing of it stays. `written`: whose
- * bytes come in, for what an account may write in a day.
+ * bytes come in, for what an account may write in a day. They are counted before and by themselves: what
+ * is refused has cost the database as much, and nobody waits for the counter while a write goes on.
  */
 export async function writeProtected<T>(
   deps: Deps,
@@ -72,14 +73,12 @@ export async function writeProtected<T>(
   written?: { userId: string; body: unknown },
 ): Promise<T> {
   const now = deps.clock.now();
+  if (written !== undefined) {
+    await countWritten(deps.db, written, now);
+  }
   for (let attempt = 1; ; attempt += 1) {
     try {
-      return await deps.db.transaction(async (tx) => {
-        if (written !== undefined) {
-          await countWritten(tx, written, now);
-        }
-        return run(tx, now);
-      });
+      return await deps.db.transaction((tx) => run(tx, now));
     } catch (error) {
       if (error instanceof ChatRefusedError) {
         throw refusedInChat(error.refusal.code, now);
