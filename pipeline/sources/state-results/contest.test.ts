@@ -1525,4 +1525,110 @@ describe('resolveResultContest through the contest inventory', () => {
       ),
     ).toBe('primary');
   });
+
+  it('routes verified nj-county-results municipal contests to the NJ contest map while blocking cross-county matches', () => {
+    const njParse: ParseContext = {
+      state: 'NJ',
+      today: '2026-12-30',
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'census:340007', kind: 'county', name: 'Camden County', parentKey: null },
+        { key: 'census:340033', kind: 'county', name: 'Salem County', parentKey: null },
+        {
+          key: 'census:341111',
+          kind: 'city',
+          name: 'Gibbsboro borough',
+          parentKey: 'census:340007',
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nj-gibbsboro-borough-council',
+          title: 'Gibbsboro borough Borough Council',
+          jurisdictionKey: 'census:341111',
+          districtKey: 'tiger:place:3426070',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const njInventory: InventoryResolveContext = {
+      rules: [],
+      offices: [],
+      units: [
+        {
+          key: 'census:340007',
+          kind: 'county',
+          name: 'Camden County',
+          folded: 'camden county',
+          countyGeoids: ['34007'],
+          active: true,
+        },
+        {
+          key: 'census:340033',
+          kind: 'county',
+          name: 'Salem County',
+          folded: 'salem county',
+          countyGeoids: ['34033'],
+          active: true,
+        },
+        {
+          key: 'census:341111',
+          kind: 'city',
+          name: 'Gibbsboro borough',
+          folded: 'gibbsboro borough',
+          countyGeoids: ['34007'],
+          active: true,
+        },
+      ],
+    };
+    const njPdfSource = {
+      id: 'nj-county-results' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+      countyScoped: true,
+    };
+    const makeTally = (county: string): ContestTally => ({
+      contestName: 'Gibbsboro Borough Council',
+      jurisdictionText: county,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 2,
+      candidates: [{ name: 'Casey Brooks', partyText: 'DEM', votes: 414, writeIn: false }],
+      writeInTotal: 0,
+    });
+
+    expect(
+      resolveResultContest(
+        'NJ',
+        makeTally('Camden County'),
+        '2026-11-03',
+        URL_OF,
+        njParse,
+        njPdfSource,
+        njInventory,
+      ),
+    ).toMatchObject({
+      officeSlug: 'nj-gibbsboro-borough-council',
+      kind: 'general',
+    });
+    // Cross-county PDF from Salem County must never place Camden County's Gibbsboro council.
+    expect(
+      resolveResultContest(
+        'NJ',
+        makeTally('Salem County'),
+        '2026-11-03',
+        URL_OF,
+        njParse,
+        njPdfSource,
+        njInventory,
+      ),
+    ).toBeNull();
+  });
 });

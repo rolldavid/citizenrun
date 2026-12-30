@@ -12,6 +12,7 @@
 // (`extractStatutoryNoticeOfficials` in `statutory-notices.ts`), strictly requiring roll-call
 // confirmation, excluding guests, visitors, finance officers, and clerks, leaving `termEnd`
 // unset until the statutory election-month transition is verified, and stripping all PII.
+import { hasOrganisationWord } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import { extractStatutoryNoticeOfficials } from '../statutory-notices.ts';
@@ -95,7 +96,90 @@ const SUBSCRIBER_PAYWALL_RE =
   /\b(?:subscribers?\s+only|subscribe\s+to\s+read|subscriber\s+content|must\s+be\s+a\s+subscriber|log\s+in\s+to\s+view\s+this\s+article|you\s+must\s+log\s+in\s+to\s+continue\s+reading|purchase\s+a\s+subscription)\b/iu;
 
 const SD_NON_BOARD_STAFF_RE =
-  /\b(?:finance\s+officer|deputy\s+finance\s+officer|town\s+clerk|city\s+clerk|city\s+attorney|town\s+attorney|utilities?\s+superintendent|maintenance|guests?\s*:|visitors?\s*:)\b/iu;
+  /\b(?:finance\s+officer|deputy\s+finance\s+officer|town\s+clerk|city\s+clerk|city\s+attorney|town\s+attorney|city\s+administrator|utilities?\s+superintendent|maintenance|guests?\s*:|visitors?\s*:|speaker|presenter)\b/iu;
+
+const SD_ROLE_PREFIX_STRIP_RE =
+  /^(?:(?:council\s*(?:members?|persons?|m[ae]n|wom[ae]n)?|alder(?:m[ae]n|persons?|wom[ae]n)?|trustees?|board\s+members?|members?|commissioners?|president|vice[- ]?president|chair(?:man|woman|person)?|mayor|ward\s+\d+)\s*[:-]?\s*)+/iu;
+
+const SD_TRAILING_ROLE_STRIP_RE =
+  /(?:\s*[,(-]\s*(?:mayor|president|vice[- ]?president|chair(?:man|woman|person)?|council\s*(?:member|person)?|trustee|alder(?:man|woman|person)|ward\s+\d+)\)?)+$/iu;
+
+const SD_WERE_PRESENT_CLAUSE_RE =
+  /(?:^|[.;\n])\s*(?:roll\s+call\s*[:-]?\s*)?(?:(?:council\s*(?:members?|persons?|m[ae]n|wom[ae]n)?|alder(?:m[ae]n|persons?|wom[ae]n)?|trustees?|board\s+members?|members?|commissioners?)\s+)?(?<names>[^.;\n]{8,320}?)\s+(?:were|was)\s+present\b/giu;
+
+const SD_FOLLOWING_PRESENT_CLAUSE_RE =
+  /(?:(?:with\s+)?the\s+following\s+(?:(?:board\s+|council\s+|town\s+|city\s+)?(?:members?|trustees?|alder(?:m[ae]n|persons?)|commissioners?)\s+)?present|(?<!also\s)(?<!others\s)(?<!staff\s)(?:members?|trustees?|council\s*(?:members?|persons?)?|board\s+members?|commissioners?)\s+present)\s*(?:were|was|:|-|–)*\s*(?<names>[^.\n]{8,320})/giu;
+
+const SD_ROLL_CALL_STOP_RE =
+  /\b(?:absent|also\s+present|others?\s+present|staff(?:\s+present)?|guests?|visitors?|finance\s+officer|deputy\s+finance\s+officer|town\s+clerk|city\s+clerk|city\s+administrator|attorney|superintendent|were\s+present|was\s+present|motion\b|called\s+to\s+order)\b/iu;
+
+function parseSdNameSegment(segment: string): readonly string[] {
+  const cut = segment.split(SD_ROLL_CALL_STOP_RE)[0] ?? '';
+  const parts = cut.split(/[;,]+|\band\b|&/iu);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of parts) {
+    const cleaned = words(part)
+      .replace(SD_ROLE_PREFIX_STRIP_RE, '')
+      .replace(SD_TRAILING_ROLE_STRIP_RE, '')
+      .replace(/^[:.,;\-–—\s]+|[:.,;\-–—\s]+$/gu, '')
+      .trim();
+    if (cleaned === '' || SD_NON_BOARD_STAFF_RE.test(cleaned)) continue;
+    if (hasOrganisationWord(cleaned)) continue;
+    // Skip prose clauses containing verbs or meeting/business words.
+    if (
+      /\b(?:meeting|minutes|proceedings|called|order|pledge|allegiance|motion|seconded|approved|adjourned|mayor|city|town|county|review|cheese|builders?|company|corp|llc|inc|bank|clinic|church|department|services?|engineering|construction)\b/iu.test(
+        cleaned,
+      )
+    ) {
+      continue;
+    }
+    const holder = cleanHolder(cleaned);
+    if (holder === null || holder.first === null || holder.last === null) continue;
+    const key = holder.full.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(holder.full);
+  }
+  return out;
+}
+
+/**
+ * Extracts verified board-member names from South Dakota town/city minutes roll calls using:
+ * 1. `<names> were present` (stopping strictly at `were present` so speakers and business names
+ *    printed later in the minutes—such as Milbank proceedings—are never absorbed);
+ * 2. `(with) the following [members/trustees] present: <names>` and `members present: <names>`
+ *    (covering Revillo, Corona, and Clark County town minutes).
+ */
+export function extractSdDirectRollCallNames(rawBody: string): readonly string[] {
+  const head = rawBody.replace(/\r\n?/gu, '\n').slice(0, 2000);
+  const found: string[] = [];
+  const seen = new Set<string>();
+
+  const addAll = (names: readonly string[]): void => {
+    for (const name of names) {
+      const k = name.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      found.push(name);
+    }
+  };
+
+  for (const match of head.matchAll(SD_WERE_PRESENT_CLAUSE_RE)) {
+    const namesSeg = match.groups?.['names'];
+    if (namesSeg === undefined) continue;
+    if (/\b(?:also|others?|staff|guests?|visitors?)\b/iu.test(namesSeg)) continue;
+    addAll(parseSdNameSegment(namesSeg));
+  }
+  if (found.length > 0) return found;
+
+  for (const match of head.matchAll(SD_FOLLOWING_PRESENT_CLAUSE_RE)) {
+    const namesSeg = match.groups?.['names'];
+    if (namesSeg === undefined) continue;
+    addAll(parseSdNameSegment(namesSeg));
+  }
+  return found;
+}
 
 const SD_TOWN_PROCEEDINGS_RE =
   /\b(?:town\s+of\s+(?<townOf>[A-Z][A-Za-z.\s'-]{1,28}?)|(?<townBefore>[A-Z][A-Za-z.\s'-]{1,28}?)\s+(?:town|city))\s+(?:board|council)\s+(?:proceedings|minutes|meeting)\b/iu;
@@ -197,13 +281,18 @@ function inferSdTownAndKind(text: string): {
 }
 
 /**
- * Strips guests, visitors, finance officers, and staff segments that appear on the same line
- * as a South Dakota town-minutes roll call before passing the body to the statutory roll-call
- * extractor.
+ * Strips guests, visitors, finance officers, staff segments, and post-`were present` prose from
+ * South Dakota town-minutes roll calls before passing the body to the statutory roll-call
+ * extractor so speakers and business names after `were present` never become board members.
  */
 export function sanitizeSdMinutesRollCallBody(rawBody: string): string {
-  const cleaned = rawBody
-    .replace(/\r\n?/gu, '\n')
+  const normalized = rawBody.replace(/\r\n?/gu, '\n');
+  const werePresentEnd = /\b(?:were|was)\s+present\b/iu.exec(normalized);
+  const bounded =
+    werePresentEnd !== null
+      ? normalized.slice(0, werePresentEnd.index + werePresentEnd[0].length)
+      : normalized;
+  return bounded
     .replace(
       /\b(?:finance\s+officer|deputy\s+finance\s+officer|town\s+clerk|city\s+clerk)\s+[A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z'’-]+/gu,
       '',
@@ -214,7 +303,6 @@ export function sanitizeSdMinutesRollCallBody(rawBody: string): string {
     )
     .replace(/\b(?:guests?|visitors?)\s*[:.-]?\s*[^.\n]+/giu, '')
     .replace(/\b(?:and\s+)?(?:finance\s+officer|clerk)\b[^.\n]*/giu, '');
-  return cleaned;
 }
 
 /**
@@ -248,46 +336,60 @@ export function extractSdMinutesRollCallRows(input: {
     return { rows: [], skippedPaywall: false, skippedStale: false, skippedNoRollCall: true };
   }
 
-  const sanitizedBody = sanitizeSdMinutesRollCallBody(input.body);
-  const extracted = extractStatutoryNoticeOfficials(
-    {
-      url: input.sourceUrl,
-      title: input.title,
-      body: sanitizedBody,
-      entityName: town.unitName,
-      state: 'SD',
-      county: `${town.county ?? input.county} County`,
-      publishedDate: input.publishedDate,
-    },
-    {
-      lastElectionDate: input.lastElectionDate ?? null,
-      ...(input.knownCandidates !== undefined ? { knownCandidates: input.knownCandidates } : {}),
-    },
-  );
-
-  if (!extracted.acceptedNotice) {
-    return {
-      rows: [],
-      skippedPaywall: false,
-      skippedStale: extracted.noticeRejectionReason === 'stale_before_last_election',
-      skippedNoRollCall: extracted.noticeRejectionReason === 'low_signal_notice_type',
-    };
-  }
-
   if (
-    extracted.noticeType !== 'minutes_roll_call' &&
-    extracted.noticeType !== 'organizational_meeting'
+    input.lastElectionDate !== undefined &&
+    input.lastElectionDate !== null &&
+    input.publishedDate < input.lastElectionDate
   ) {
-    return { rows: [], skippedPaywall: false, skippedStale: false, skippedNoRollCall: true };
+    return { rows: [], skippedPaywall: false, skippedStale: true, skippedNoRollCall: false };
   }
 
   const bodyName = town.unitKind === 'city' ? 'City Council' : 'Board of Trustees';
+  const directNames = extractSdDirectRollCallNames(input.body);
+  let candidateNames: readonly string[] = directNames;
+
+  if (candidateNames.length === 0) {
+    const sanitizedBody = sanitizeSdMinutesRollCallBody(input.body);
+    const extracted = extractStatutoryNoticeOfficials(
+      {
+        url: input.sourceUrl,
+        title: input.title,
+        body: sanitizedBody,
+        entityName: town.unitName,
+        state: 'SD',
+        county: `${town.county ?? input.county} County`,
+        publishedDate: input.publishedDate,
+      },
+      {
+        lastElectionDate: input.lastElectionDate ?? null,
+        ...(input.knownCandidates !== undefined ? { knownCandidates: input.knownCandidates } : {}),
+      },
+    );
+
+    if (!extracted.acceptedNotice) {
+      return {
+        rows: [],
+        skippedPaywall: false,
+        skippedStale: extracted.noticeRejectionReason === 'stale_before_last_election',
+        skippedNoRollCall: extracted.noticeRejectionReason === 'low_signal_notice_type',
+      };
+    }
+
+    if (
+      extracted.noticeType !== 'minutes_roll_call' &&
+      extracted.noticeType !== 'organizational_meeting'
+    ) {
+      return { rows: [], skippedPaywall: false, skippedStale: false, skippedNoRollCall: true };
+    }
+    candidateNames = extracted.records.map((record) => record.name);
+  }
+
   const rows: DirectoryRow[] = [];
   const seen = new Set<string>();
 
-  for (const record of extracted.records) {
-    if (SD_NON_BOARD_STAFF_RE.test(record.name)) continue;
-    const holder = cleanHolder(record.name);
+  for (const rawName of candidateNames) {
+    if (SD_NON_BOARD_STAFF_RE.test(rawName) || hasOrganisationWord(rawName)) continue;
+    const holder = cleanHolder(rawName);
     if (holder === null) continue;
     const key = holder.full.toLowerCase();
     if (seen.has(key)) continue;

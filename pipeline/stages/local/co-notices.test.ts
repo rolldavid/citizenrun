@@ -15,6 +15,8 @@ import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
 import {
   CO_NOTICE_BATCH,
   CO_NOTICE_NAME_ALIASES,
+  coNoticeBodySha256,
+  collidingCoNoticeHashes,
   coloradoNotices,
   coloradoTargets,
 } from './co-notices.ts';
@@ -779,5 +781,17 @@ describe('Colorado transparency notices', () => {
     const out = await coloradoNotices(ctx, aliasInput, false, read);
     expect(out.counts).toMatchObject({ matched: 1, checked: 1, ok: 1, offices: 1, holders: 4 });
     expect(out.holdings.map((h) => h.name)).toContain('Drew Sample');
+  });
+
+  it('flags identical-SHA-256 notice payloads shared across distinct Colorado districts', () => {
+    const shared = coNoticeBodySha256('<html>shared-attachment-bytes</html>');
+    const unique = coNoticeBodySha256('<html>unique-district-bytes</html>');
+    const collisions = collidingCoNoticeHashes([
+      { unit: 'census:222923', bodySha256: shared },
+      { unit: 'census:247889', bodySha256: shared },
+      { unit: 'census:215823', bodySha256: unique },
+    ]);
+    expect(collisions.has(shared)).toBe(true);
+    expect(collisions.has(unique)).toBe(false);
   });
 });

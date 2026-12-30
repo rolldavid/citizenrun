@@ -15,6 +15,7 @@
 //   placeholder text ever becomes a person.
 // - Use the media feed publication date (`YYYY-MM-DD`) as `filedOn` / `asOf` when the PDF prints
 //   no explicit completion date, and retain the last valid board without a 10-day expiration drop.
+import { createHash } from 'node:crypto';
 import { looksPersonal, nameKey, type Suffix } from '@citizenrun/shared';
 import { getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
@@ -285,7 +286,7 @@ const BOARD_SECTION_START_RE =
   /^(?:names?\s+(?:and\s+terms?\s+)?of\s+(?:the\s+)?(?:district\s+)?board\s+(?:of\s+directors|members)|board\s+of\s+directors(?:\s+members)?|board\s+members?\s+and\s+re-?election\s+status|directors\s+and\s+terms?)\b/iu;
 
 const BOARD_SECTION_END_RE =
-  /^(?:\*?\s*this\s+office\s+will\s+be\s+on\s+the\s+next|date\s+of\s+(?:the\s+)?next\s+regular|regular\s+board\s+meetings?|district\s+manager|legal\s+counsel|self-?nomination|research\s+and\s+mill\s+levy|mill\s+levy|total\s+ad\s+valorem|district\s+contact|office\s+contact|posted\s+on|for\s+information\s+regarding)/iu;
+  /^(?:\*?\s*this\s+office\s+will\s+be\s+on\s+the\s+next|date\s+of\s+(?:the\s+)?next\s+regular|regular\s+(?:board\s+)?meetings?(?:\s+schedule)?|meeting\s+schedule|contact(?:\s+(?:information|person|office|us|details))?(?:\s*[:–—-]|$)|office(?:\s+(?:address|location|hours|contact|information|phone))?(?:\s*[:–—-]|$)|principal\s+office|business\s+office|district\s+manager|legal\s+counsel|self-?nomination|research\s+and\s+mill\s+levy|mill\s+levy|total\s+ad\s+valorem|district\s+contact|office\s+contact|posted\s+on|for\s+information\s+regarding)/iu;
 
 const ROLE_PAT =
   /(?:Board\s+)?(?:Vice[- ]?President|President|Chair(?:man|woman|person)?|Assistant\s+Secretary(?:\/Treasurer)?|Secretary\s*(?:\/|&|and)\s*Treasurer|Treasurer\s*(?:\/|&|and)\s*Secretary|Secretary|Treasurer|Director|Member)/iu;
@@ -591,18 +592,143 @@ export async function extractCoManagementNoticePdfText(raw: Uint8Array): Promise
   return lines.join('\n');
 }
 
+/** SHA-256 hex digest of a downloaded notice payload for cross-district collision detection. */
+export function coNoticePayloadSha256(bytes: Uint8Array | string): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+const URL_DISTRICT_NUM_RE =
+  /(?:district|metro(?:politan)?[-_ ]?dist(?:rict)?|md)[-_ .]*(?:no\.?[-_ .]*|#)?(\d{1,3})\b/giu;
+
+const HEADING_DISTRICT_NUM_RE = /\b(?:no\.?\s*|number\s*|#\s*)?(\d{1,3})[a-z]?\b/giu;
+
+/**
+ * Detects when a management-firm notice URL explicitly names a different district number or
+ * district family than the PDF's own internal district heading (for example, an Eastern Hills
+ * No. 4 PDF uploaded under a District No. 5 filename, or Mead Place No. 4 linked on a Gunnison
+ * Rising host).
+ */
+export function isMislabeledCoManagementNoticeUrl(url: string, pdfDistrictName: string): boolean {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    return false;
+  }
+  const normalizedPdf = noticeName(pdfDistrictName);
+  if (normalizedPdf === '') return false;
+
+  const pdfNums = new Set<string>();
+  for (const m of normalizedPdf.matchAll(HEADING_DISTRICT_NUM_RE)) {
+    if (m[1] !== undefined) pdfNums.add(String(Number(m[1])));
+  }
+
+  const decodedPath = decodeURIComponent(parsedUrl.pathname).replace(/[-_+]+/gu, ' ');
+  const urlNums = new Set<string>();
+  for (const m of decodedPath.matchAll(URL_DISTRICT_NUM_RE)) {
+    if (m[1] !== undefined) urlNums.add(String(Number(m[1])));
+  }
+  // If the URL filename names a single specific district number (e.g. "No 5") and the PDF heading
+  // names a different district number (e.g. "No 4"), treat the attachment as mislabeled.
+  if (urlNums.size === 1 && pdfNums.size >= 1) {
+    const [onlyUrlNum] = urlNums;
+    if (onlyUrlNum !== undefined && !pdfNums.has(onlyUrlNum)) {
+      return true;
+    }
+  }
+
+  // Check dedicated single-district hostnames (e.g. `gunnisonmetrodistrict.com` hosting a
+  // `Mead Place Metropolitan District No. 4` PDF). Shared counsel/management portal domains
+  // (`wsdistricts.co`, etc.) are exempt because they legitimately host multiple districts.
+  const hostBase = parsedUrl.hostname.toLowerCase().replace(/^www\./u, '');
+  const hostPrefix = hostBase.split('.')[0] ?? '';
+  const strippedHost = hostPrefix.replace(
+    /(?:metropolitan|metro|special|water|sanitation|fire|park|rec|recreation)?(?:districts?|mds?|dist|co)\d*$/u,
+    '',
+  );
+  if (
+    strippedHost.length >= 6 &&
+    !/^(?:ws|sd|special|colorado|co|portal|docs|files)$/u.test(strippedHost)
+  ) {
+    const pdfLetters = normalizedPdf.replace(/[^a-z]/gu, '');
+    if (!pdfLetters.includes(strippedHost) && !strippedHost.includes(pdfLetters.slice(0, 8))) {
+      // Confirm none of the distinctive words (>=4 letters) of the PDF district appear in the host.
+      const pdfWords = normalizedPdf
+        .split(/\s+/u)
+        .filter(
+          (w) =>
+            w.length >= 4 &&
+            !/^(?:metropolitan|district|special|water|sanitation|fire|protection|park|recreation|hospital|health|service|ambulance|north|south|east|west)$/.test(
+              w,
+            ),
+        );
+      if (pdfWords.length > 0 && !pdfWords.some((w) => hostPrefix.includes(w))) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+export type CoSha256Attachment = {
+  readonly sha256: string;
+  readonly districtKey: string;
+  readonly sourceKey: string;
+};
+
+/**
+ * Identical-SHA-256 cross-district attachment rejection guard: rejects every attachment whose
+ * SHA-256 payload digest is shared across two or more distinct districts/targets (for example,
+ * a Mead Place No. 4 PDF linked under Gunnison Rising, or an Eastern Hills No. 4 PDF linked
+ * under Eastern Hills No. 5).
+ */
+export function filterCrossDistrictSha256Collisions<T extends CoSha256Attachment>(
+  items: readonly T[],
+): {
+  readonly accepted: readonly T[];
+  readonly rejected: readonly T[];
+  readonly collidingHashes: ReadonlySet<string>;
+} {
+  const districtsByHash = new Map<string, Set<string>>();
+  for (const item of items) {
+    const set = districtsByHash.get(item.sha256) ?? new Set<string>();
+    set.add(item.districtKey);
+    districtsByHash.set(item.sha256, set);
+  }
+  const collidingHashes = new Set<string>();
+  for (const [hash, keys] of districtsByHash) {
+    if (keys.size > 1) collidingHashes.add(hash);
+  }
+  const accepted: T[] = [];
+  const rejected: T[] = [];
+  for (const item of items) {
+    if (collidingHashes.has(item.sha256)) rejected.push(item);
+    else accepted.push(item);
+  }
+  return { accepted, rejected, collidingHashes };
+}
+
 /**
  * Live reader for Colorado management-firm C.R.S. 32-1-809 transparency notices across open
- * district WordPress media feeds. Streams every JSON and PDF in memory (`transientStream: true`)
+ * district WordPress media feeds. Streams every JSON and PDF in memory (`transientStream: true`),
+ * rejects mislabeled cross-district PDFs and identical-SHA-256 cross-district attachments,
  * and keeps zero personal contact data.
  */
 export async function readCoManagementNotices(
   ctx: RunContext,
   hosts: readonly string[] = CO_MANAGEMENT_FIRM_HOSTS,
 ): Promise<DirectoryRead> {
-  const rows: DirectoryRow[] = [];
   const failedUrls: string[] = [];
   let fetchedFeeds = 0;
+
+  type ParsedAttachment = {
+    readonly sha256: string;
+    readonly districtKey: string;
+    readonly sourceKey: string;
+    readonly parsed: Extract<CoManagementNoticeParseResult, { ok: true }>;
+  };
+  const candidates: ParsedAttachment[] = [];
 
   for (const host of hosts) {
     const feedUrl = coManagementMediaFeedUrl(host);
@@ -661,9 +787,9 @@ export async function readCoManagementNotices(
         continue;
       }
       try {
-        const text = await extractCoManagementNoticePdfText(
-          new Uint8Array(Buffer.concat(pdfChunks)),
-        );
+        const pdfBytes = new Uint8Array(Buffer.concat(pdfChunks));
+        const sha256 = coNoticePayloadSha256(pdfBytes);
+        const text = await extractCoManagementNoticePdfText(pdfBytes);
         const parsed = parseCoManagementNoticeText(text, {
           sourceUrl: notice.url,
           filedOn: notice.filedOn,
@@ -671,7 +797,18 @@ export async function readCoManagementNotices(
         if (!parsed.ok) {
           continue;
         }
-        rows.push(...coManagementNoticeToRows(parsed, ctx.today));
+        if (isMislabeledCoManagementNoticeUrl(notice.url, parsed.districtName)) {
+          continue;
+        }
+        // Key cross-district collision detection by host + URL-claimed district identity so an
+        // identical PDF uploaded under two different district hosts/paths is caught and rejected.
+        const urlDistrictKey = `${host.toLowerCase()}|${parsed.normalizedDistrict}`;
+        candidates.push({
+          sha256,
+          districtKey: urlDistrictKey,
+          sourceKey: notice.url,
+          parsed,
+        });
       } catch {
         failedUrls.push(notice.url);
       }
@@ -683,6 +820,12 @@ export async function readCoManagementNotices(
       kind: 'fetch_error',
       url: failedUrls[0] ?? CO_MANAGEMENT_NOTICES.url,
     });
+  }
+
+  const { accepted } = filterCrossDistrictSha256Collisions(candidates);
+  const rows: DirectoryRow[] = [];
+  for (const item of accepted) {
+    rows.push(...coManagementNoticeToRows(item.parsed, ctx.today));
   }
 
   const cleaned = cleanRows(rows);
