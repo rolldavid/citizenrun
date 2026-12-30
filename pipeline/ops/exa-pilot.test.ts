@@ -12,6 +12,7 @@ import {
   ExaLeadsFileSchema,
   ExaPilotReportSchema,
   evaluateCandidateUrl,
+  gatePilotTargetsByClock,
   parseGapClasses,
   renderExaPilotMarkdown,
   runExaPilot,
@@ -471,5 +472,110 @@ describe('runExaPilot', () => {
     expect(byKind['civicclerk']?.startPublishedDate).toBeUndefined();
     expect(byKind['vacancy']?.includeDomains).toEqual(['.gov', '.us']);
     expect(byKind['vacancy']?.startPublishedDate).toBe('2026-11-30');
+  });
+
+  it('enforces evaluateExaSeatClock free-first gating and stamps clock_reason on emitted leads', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const now = new Date('2026-12-30T12:00:00.000Z');
+    const env = makeEnv();
+
+    const targets: ExaPilotTarget[] = [
+      {
+        id: 'free-already-updated',
+        gapClass: 'off_ballot_notice',
+        state: 'CA',
+        label: 'CA already covered by free source',
+        query: 'CA already covered query',
+        searchType: 'auto',
+        clock: {
+          lane: 'off_ballot_cancel',
+          today: '2026-09-01',
+          state: 'CA',
+          filingClose: '2026-08-07',
+          electionDay: '2026-11-03',
+          unopposedOrLowCandidates: true,
+          hasCancellationRecord: false,
+          freeAlreadyUpdated: true,
+        },
+      },
+      {
+        id: 'outside-window',
+        gapClass: 'canvass_filing',
+        state: 'NC',
+        label: 'NC outside post-certification window',
+        query: 'NC outside window query',
+        searchType: 'auto',
+        clock: {
+          lane: 'post_certification',
+          today: '2026-11-22',
+          certificationDeadline: '2026-11-20',
+          hasCertifiedResult: false,
+        },
+      },
+      {
+        id: 'in-window-cancel',
+        gapClass: 'off_ballot_notice',
+        state: 'CA',
+        label: 'CA unopposed in-window cancellation check',
+        query: 'CA cancellation in-window query',
+        searchType: 'auto',
+        clock: {
+          lane: 'off_ballot_cancel',
+          today: '2026-09-01',
+          state: 'CA',
+          filingClose: '2026-08-07',
+          electionDay: '2026-11-03',
+          unopposedOrLowCandidates: true,
+          hasCancellationRecord: false,
+        },
+      },
+    ];
+
+    const gated = gatePilotTargetsByClock(targets);
+    expect(gated.accepted).toHaveLength(1);
+    expect(gated.skipped).toEqual([
+      {
+        targetId: 'free-already-updated',
+        clockReason: 'off_ballot_cancel:skip:free_already_updated',
+      },
+      {
+        targetId: 'outside-window',
+        clockReason: 'post_certification:skip:outside_window',
+      },
+    ]);
+
+    const client = makeFakeExaClient({
+      'CA cancellation in-window query': [
+        { url: 'https://www.fixture-county.ca.gov/cancel-2026.pdf', title: 'Cancellation Notice' },
+      ],
+    });
+    const ctx = createRunContext({ env, now, bucket, fetcher: NO_FETCHER, log });
+    const exa = createPipelineExa({
+      bucket,
+      env,
+      log,
+      runId: ctx.runId,
+      dryRun: false,
+      client,
+      now: () => now,
+      sleep: () => Promise.resolve(),
+    });
+
+    const out = await runExaPilot(ctx, {
+      states: ['CA', 'NC'],
+      gapClasses: ['off_ballot_notice', 'canvass_filing'],
+      verifyLive: false,
+      dryRun: false,
+      targets,
+      exa,
+      hostRules: HOST_RULES,
+    });
+
+    expect(client.requests).toHaveLength(1);
+    expect(out.report.total_targets).toBe(1);
+    expect(out.report.clock_skipped).toBe(2);
+    expect(out.leads).toHaveLength(1);
+    expect(out.leads[0]?.clock_reason).toBe('off_ballot_cancel:class_a_unopposed');
   });
 });

@@ -1,0 +1,3706 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-30",
+  "entries": [
+    {
+      "kind": "canvass_filing",
+      "state": "AL",
+      "county_geoid": "01007",
+      "county": "Bibb County",
+      "url": "https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Bibb-Sample.pdf",
+      "host": "www.sos.alabama.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AL",
+      "county_geoid": "01017",
+      "county": "Chambers County",
+      "url": "https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Chambers_Sample.pdf",
+      "host": "www.sos.alabama.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AL",
+      "county_geoid": "01023",
+      "county": "Choctaw County",
+      "url": "https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Choctaw-Sample.pdf",
+      "host": "www.sos.alabama.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AL",
+      "county_geoid": "01027",
+      "county": "Clay County",
+      "url": "https://clayelections.gov/wp-content/uploads/2025/11/11032025.xlsx",
+      "host": "clayelections.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AR",
+      "county_geoid": "05001",
+      "county": "Arkansas County",
+      "url": "https://sos.arkansas.gov/elections/research/",
+      "host": "sos.arkansas.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AR",
+      "county_geoid": "05001",
+      "county": "Arkansas County",
+      "url": "https://sos.arkansas.gov/elections/research/election-results",
+      "host": "sos.arkansas.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "AR",
+      "county_geoid": "05015",
+      "county": "Carroll County",
+      "url": "https://carrollcounty.us/SiteMedia/pdfs/CountyClerk/2026IndependentCandidateFiling.pdf",
+      "host": "carrollcounty.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09003",
+      "county": "Hartford County",
+      "url": "https://electionresults.hartfordct.gov/eng/",
+      "host": "electionresults.hartfordct.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09003",
+      "county": "Hartford County",
+      "url": "https://electionresults.hartfordct.gov/eng/contests/search/year_from:2001/year_to:2025/show_granularity_dt_id:7/.pdf",
+      "host": "electionresults.hartfordct.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09005",
+      "county": "Litchfield County",
+      "url": "https://portal.ct.gov/-/media/sots/electionservices/town_ballots/2026/nov-ada-2026/litchfield_sample.pdf",
+      "host": "portal.ct.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09011",
+      "county": "New London County",
+      "url": "https://electionhistory.ct.gov/contest/43156",
+      "host": "electionhistory.ct.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09011",
+      "county": "New London County",
+      "url": "https://portal.ct.gov/-/media/sots/electionservices/town_ballots/2026/nov-ada-2026/new_london_sample_ada.pdf?hash=3D46ACF7472204AC8BC9194CEB8912C0&rev=5f4070e0388d4e538ec2eb1d1f62cacf",
+      "host": "portal.ct.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09013",
+      "county": "Tolland County",
+      "url": "https://electionhistory.ct.gov/contest/43654",
+      "host": "electionhistory.ct.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09013",
+      "county": "Tolland County",
+      "url": "https://portal.ct.gov/-/media/sots/electionservices/town_ballots/2026/nov-ada-2026/tolland-sample.pdf?hash=6364DAEBA1AE1C149CC7CC825FF4E08F&rev=2c6a2eb368bc42ada15f224b7bffabcc",
+      "host": "portal.ct.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09015",
+      "county": "Windham County",
+      "url": "https://electionhistory.ct.gov/contest/43815",
+      "host": "electionhistory.ct.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "CT",
+      "county_geoid": "09015",
+      "county": "Windham County",
+      "url": "https://portal.ct.gov/-/media/sots/electionservices/town_ballots/2026/nov-ada-2026/windham_sample_ada.pdf",
+      "host": "portal.ct.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13001",
+      "county": "Appling County",
+      "url": "https://results.sos.ga.gov/results/public/appling-county-ga/elections/11032026GeneralandSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13003",
+      "county": "Atkinson County",
+      "url": "https://results.sos.ga.gov/results/public/atkinson-county-ga/elections/GeneralPrimary51926",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13003",
+      "county": "Atkinson County",
+      "url": "https://results.sos.ga.gov/results/public/atkinson-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13005",
+      "county": "Bacon County",
+      "url": "https://results.sos.ga.gov/results/public/bacon-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13007",
+      "county": "Baker County",
+      "url": "https://results.sos.ga.gov/results/public/baker-county-ga/elections/11032026GeneralandSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13007",
+      "county": "Baker County",
+      "url": "https://results.sos.ga.gov/results/public/baker-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13009",
+      "county": "Baldwin County",
+      "url": "https://results.sos.ga.gov/results/public/baldwin-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13009",
+      "county": "Baldwin County",
+      "url": "https://results.sos.ga.gov/results/public/baldwin-county-ga/elections/GeneralPrimary51926",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13011",
+      "county": "Banks County",
+      "url": "https://results.sos.ga.gov/results/public/banks-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13011",
+      "county": "Banks County",
+      "url": "https://results.sos.ga.gov/results/public/banks-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13013",
+      "county": "Barrow County",
+      "url": "https://results.sos.ga.gov/results/public/barrow-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13013",
+      "county": "Barrow County",
+      "url": "https://results.sos.ga.gov/results/public/barrow-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13015",
+      "county": "Bartow County",
+      "url": "https://results.sos.ga.gov/results/public/bartow-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13017",
+      "county": "Ben Hill County",
+      "url": "https://results.sos.ga.gov/results/public/ben-hill-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13017",
+      "county": "Ben Hill County",
+      "url": "https://www.benhillcounty-ga.gov/wp-content/uploads/2025/11/ElectionSummaryReport-Unofficial-Incomplete.pdf",
+      "host": "www.benhillcounty-ga.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13019",
+      "county": "Berrien County",
+      "url": "https://results.sos.ga.gov/results/public/berrien-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13019",
+      "county": "Berrien County",
+      "url": "https://results.sos.ga.gov/results/public/berrien-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13021",
+      "county": "Bibb County",
+      "url": "https://www.maconbibb.us/wp-content/uploads/2025/11/Official-and-Complete-Election-Summary-Report-Special-General-Election-11-04-2025.pdf",
+      "host": "www.maconbibb.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13021",
+      "county": "Bibb County",
+      "url": "https://www.maconbibb.us/wp-content/uploads/2026/11/General-Election-Summary-Report-11-03-2026.pdf",
+      "host": "www.maconbibb.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13023",
+      "county": "Bleckley County",
+      "url": "https://results.sos.ga.gov/results/public/bleckley-county-ga/elections/11032026GeneralandSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13023",
+      "county": "Bleckley County",
+      "url": "https://results.sos.ga.gov/results/public/bleckley-county-ga/elections/GeneralPrimary51926",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13025",
+      "county": "Brantley County",
+      "url": "https://brantleycounty-ga.gov/boardofelections",
+      "host": "brantleycounty-ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13025",
+      "county": "Brantley County",
+      "url": "https://results.sos.ga.gov/results/public/brantley-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13027",
+      "county": "Brooks County",
+      "url": "https://results.sos.ga.gov/results/public/brooks-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13027",
+      "county": "Brooks County",
+      "url": "https://results.sos.ga.gov/results/public/brooks-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025/precincts",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13029",
+      "county": "Bryan County",
+      "url": "https://results.sos.ga.gov/results/public/bryan-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13031",
+      "county": "Bulloch County",
+      "url": "https://results.sos.ga.gov/results/public/bulloch-county-ga/elections/11032026GeneralAndSpecialElection",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "GA",
+      "county_geoid": "13031",
+      "county": "Bulloch County",
+      "url": "https://results.sos.ga.gov/results/public/bulloch-county-ga/elections/MunicipalGeneralSpecialElectionPSC11042025/reports",
+      "host": "results.sos.ga.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19001",
+      "county": "Adair County",
+      "url": "https://adaircounty.iowa.gov/auditor/election_results/",
+      "host": "adaircounty.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19001",
+      "county": "Adair County",
+      "url": "https://adaircounty.iowa.gov/files/candidate_list/2026_general_election_81412.pdf",
+      "host": "adaircounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19003",
+      "county": "Adams County",
+      "url": "https://adamscounty.iowa.gov/auditor/election_results/",
+      "host": "adamscounty.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19003",
+      "county": "Adams County",
+      "url": "https://adamscounty.iowa.gov/elections/info/general_election_2026_11_03/",
+      "host": "adamscounty.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19005",
+      "county": "Allamakee County",
+      "url": "https://allamakeecountyelections.iowa.gov/files/election_results/2025_cityschool_election_2025_11_04_29963.pdf",
+      "host": "allamakeecountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19005",
+      "county": "Allamakee County",
+      "url": "https://allamakeecountyelections.iowa.gov/files/election_results/2026_general_election_2026_06_02_85763.pdf",
+      "host": "allamakeecountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19007",
+      "county": "Appanoose County",
+      "url": "https://appanoosecounty.iowa.gov/wp-content/uploads/2026/12/2026-11-10_Canvass-Kelly-Howard.pdf",
+      "host": "appanoosecounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19007",
+      "county": "Appanoose County",
+      "url": "https://electionresults.iowa.gov/IA/Appanoose/124200/web.345435/",
+      "host": "electionresults.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19009",
+      "county": "Audubon County",
+      "url": "https://www.auduboncountyia.gov/webres/File/Auditor/Election/Final%202026%20Primary%20results.pdf",
+      "host": "www.auduboncountyia.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19013",
+      "county": "Black Hawk County",
+      "url": "https://blackhawkcountyelections.iowa.gov/files/candidate_list/2026_general_election_39589.pdf",
+      "host": "blackhawkcountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19013",
+      "county": "Black Hawk County",
+      "url": "https://blackhawkcountyelections.iowa.gov/files/election_results/2026_primary_election_2026_06_02_65083.pdf",
+      "host": "blackhawkcountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19015",
+      "county": "Boone County",
+      "url": "https://boonecounty.iowa.gov/auditor/election_results/",
+      "host": "boonecounty.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19015",
+      "county": "Boone County",
+      "url": "https://www.boonecounty.iowa.gov/files/election_results/2026_general_election_november_3_2026_2026_11_03_30282.pdf",
+      "host": "www.boonecounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19017",
+      "county": "Bremer County",
+      "url": "https://bremercountyelections.iowa.gov/elections/info/2026_general_election_2026_11_03/",
+      "host": "bremercountyelections.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19017",
+      "county": "Bremer County",
+      "url": "https://bremercountyelections.iowa.gov/files/election_results/2026_general_election_2026_11_03_68894_.pdf",
+      "host": "bremercountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19021",
+      "county": "Buena Vista County",
+      "url": "https://bvcountyelections.iowa.gov/elections/info/2026_buena_vista_county_general_election_2026_11_03/",
+      "host": "bvcountyelections.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19021",
+      "county": "Buena Vista County",
+      "url": "https://bvcountyelections.iowa.gov/files/election_results/2026_buena_vista_county_primary_2026_06_02_55783_.pdf",
+      "host": "bvcountyelections.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19023",
+      "county": "Butler County",
+      "url": "https://www.butlercounty.iowa.gov/images/docs/departments/elections/CANDIDATE%20FILINGS-to%20ADKINS-2026.pdf",
+      "host": "www.butlercounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19027",
+      "county": "Carroll County",
+      "url": "https://electionresults.iowa.gov/IA/Carroll/124210/web.345435/",
+      "host": "electionresults.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19029",
+      "county": "Cass County",
+      "url": "https://www.casscountyia.gov/county-government/elections/",
+      "host": "www.casscountyia.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19029",
+      "county": "Cass County",
+      "url": "https://www.casscountyia.gov/wp-content/uploads/2019/10/2025.11.04-City-School-Election.pdf",
+      "host": "www.casscountyia.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19031",
+      "county": "Cedar County",
+      "url": "https://cedarcounty.iowa.gov/files/auditor/2026_candidate_list_89671.pdf",
+      "host": "cedarcounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IA",
+      "county_geoid": "19031",
+      "county": "Cedar County",
+      "url": "https://elections.cedarcounty.iowa.gov/files/election_results/general_2026_11_03_20409.pdf",
+      "host": "elections.cedarcounty.iowa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17001",
+      "county": "Adams County",
+      "url": "https://www.adamscountyil.gov/media/snulmuzp/25c-election-group-detail.pdf",
+      "host": "www.adamscountyil.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17001",
+      "county": "Adams County",
+      "url": "https://www.adamscountyil.gov/public-records/election-results",
+      "host": "www.adamscountyil.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17003",
+      "county": "Alexander County",
+      "url": "https://www.elections.il.gov/agencyforms/County%20Canvasses/GP/Alexander/",
+      "host": "www.elections.il.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17005",
+      "county": "Bond County",
+      "url": "https://bondcountyil.gov/county-clerk/elections/",
+      "host": "bondcountyil.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17005",
+      "county": "Bond County",
+      "url": "https://bondcountyil.gov/wp-content/uploads/2025_apr_01_il_bond_Summary.pdf",
+      "host": "bondcountyil.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17007",
+      "county": "Boone County",
+      "url": "https://www.elections.il.gov/agencyforms/County%20Canvasses/GP/Boone/",
+      "host": "www.elections.il.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17011",
+      "county": "Bureau County",
+      "url": "https://elections.il.gov/agencyforms/County%20Canvasses/GP/Bureau/221_32_master.txt",
+      "host": "elections.il.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17011",
+      "county": "Bureau County",
+      "url": "https://elections.il.gov/agencyforms/County%20Canvasses/GP/Bureau/Vote%20Totals%20Proof.pdf",
+      "host": "elections.il.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17013",
+      "county": "Calhoun County",
+      "url": "https://elections.il.gov/agencyforms/County%20Canvasses/GP/Calhoun/",
+      "host": "elections.il.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17013",
+      "county": "Calhoun County",
+      "url": "https://www.calhouncountyil.gov/departments/county-clerk-and-recorder/elections/",
+      "host": "www.calhouncountyil.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17015",
+      "county": "Carroll County",
+      "url": "https://elections.il.gov/agencyforms/County%20Canvasses/GP/Carroll/",
+      "host": "elections.il.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17025",
+      "county": "Clay County",
+      "url": "https://claycounty.illinois.gov/county-clerk/elections/",
+      "host": "claycounty.illinois.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17025",
+      "county": "Clay County",
+      "url": "https://claycounty.illinois.gov/wp-content/uploads/2025/11/Official-Election-Results-April-4-2023.pdf",
+      "host": "claycounty.illinois.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IL",
+      "county_geoid": "17031",
+      "county": "Cook County",
+      "url": "https://www.cookcountyclerkil.gov/sites/default/files/2026-01/precinct-canvass_20250401.xlsx",
+      "host": "www.cookcountyclerkil.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18001",
+      "county": "Adams County",
+      "url": "https://co.adams.in.us/359/Elections",
+      "host": "co.adams.in.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18005",
+      "county": "Bartholomew County",
+      "url": "https://bartholomew.in.gov/index.php/government/voting-elections/voter-registration-office",
+      "host": "bartholomew.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18007",
+      "county": "Benton County",
+      "url": "https://www.bentoncounty.in.gov/sample-ballots",
+      "host": "www.bentoncounty.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18011",
+      "county": "Boone County",
+      "url": "https://boonecounty.in.gov/offices/clerk/election-results-history/",
+      "host": "boonecounty.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18011",
+      "county": "Boone County",
+      "url": "https://boonecounty.in.gov/wp-content/uploads/2026/11/26-General-Summary-Results-Final.pdf",
+      "host": "boonecounty.in.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18013",
+      "county": "Brown County",
+      "url": "https://www.browncounty-in.gov/268/Elections",
+      "host": "www.browncounty-in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18017",
+      "county": "Cass County",
+      "url": "https://www.in.gov/counties/cass/departments/clerk/election-information-and-results/",
+      "host": "www.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18017",
+      "county": "Cass County",
+      "url": "https://www.in.gov/counties/cass/files/OFFICIAL%20Cumulative%20Results-11-13-2026%2012-38-53%20PM.pdf?language_id=1",
+      "host": "www.in.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18019",
+      "county": "Clark County",
+      "url": "https://secure.in.gov/counties/clarkcountyclerkofcourts/voting-and-elections/index",
+      "host": "secure.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18019",
+      "county": "Clark County",
+      "url": "https://www.in.gov/counties/clarkcountyclerkofcourts/voting-and-elections/election-results/",
+      "host": "www.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18021",
+      "county": "Clay County",
+      "url": "https://www.in.gov/counties/clay/files/2026PrimarySummaryReportAfterPROV.pdf",
+      "host": "www.in.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18021",
+      "county": "Clay County",
+      "url": "https://www.in.gov/counties/clay/files/GEN26ElectionSummaryAFTERProvisional.pdf",
+      "host": "www.in.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18025",
+      "county": "Crawford County",
+      "url": "https://www.in.gov/counties/crawford/2026-elections/",
+      "host": "www.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "IN",
+      "county_geoid": "18025",
+      "county": "Crawford County",
+      "url": "https://www.in.gov/counties/crawford/2026-elections/election-information/",
+      "host": "www.in.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26003",
+      "county": "Alger County",
+      "url": "https://algercounty.gov/official-results-for-the-november-3-2026-general-election/",
+      "host": "algercounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26003",
+      "county": "Alger County",
+      "url": "https://algercounty.gov/wp-content/uploads/2026/11/261103-Official-Statement-of-Votes-Cast-November-3-2026-General-Election.pdf",
+      "host": "algercounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26009",
+      "county": "Antrim County",
+      "url": "https://helenatownshipmichigan.gov/wp-content/uploads/2026/11/Antrim-County-Nov-2026-Unofficial-ElectionSummaryReportRPT.pdf",
+      "host": "helenatownshipmichigan.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26011",
+      "county": "Arenac County",
+      "url": "https://arenaccountymi.gov/docs/Clerk/Election%20Results/2026/Nov%2026%20Official%20ElectionSummaryReportRPT.pdf",
+      "host": "arenaccountymi.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26011",
+      "county": "Arenac County",
+      "url": "https://www.arenaccountymi.gov/Clerk/ELECTION-RESULTS-BY-YEAR/",
+      "host": "www.arenaccountymi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26017",
+      "county": "Bay County",
+      "url": "https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/November%203,%202026%20Official%20Summary%20Results.pdf",
+      "host": "www.baycountymi.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26017",
+      "county": "Bay County",
+      "url": "https://www.baycountymi.gov/departments/clerk/elections/election_results.php",
+      "host": "www.baycountymi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26021",
+      "county": "Berrien County",
+      "url": "https://www.berriencountymi.gov/156/Elections",
+      "host": "www.berriencountymi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26023",
+      "county": "Branch County",
+      "url": "https://branchcounty.gov/?ddownload=10072",
+      "host": "branchcounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26023",
+      "county": "Branch County",
+      "url": "https://branchcounty.gov/departments/county-clerk/elections/election-results/",
+      "host": "branchcounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26025",
+      "county": "Calhoun County",
+      "url": "https://elections.calhouncountymi.gov/November2026/",
+      "host": "elections.calhouncountymi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26025",
+      "county": "Calhoun County",
+      "url": "https://elections.calhouncountymi.gov/November2026/docs/OFFICIAL%20CANDIDATE%20LISTING.pdf",
+      "host": "elections.calhouncountymi.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26027",
+      "county": "Cass County",
+      "url": "https://miltontwpmi.gov/?cat=16251138",
+      "host": "miltontwpmi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26027",
+      "county": "Cass County",
+      "url": "https://miltontwpmi.gov/?p=3696",
+      "host": "miltontwpmi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MI",
+      "county_geoid": "26029",
+      "county": "Charlevoix County",
+      "url": "https://charlevoixmi.gov/299/Elections-Voting",
+      "host": "charlevoixmi.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27001",
+      "county": "Aitkin County",
+      "url": "https://www.aitkincountymn.gov/notices/pdf/public-notice/County%20Canvassing%20Board%20Review%20Schedule.pdf",
+      "host": "www.aitkincountymn.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27003",
+      "county": "Anoka County",
+      "url": "https://www.anokacountymn.gov/4338/Anoka-County-Abstracts",
+      "host": "www.anokacountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27005",
+      "county": "Becker County",
+      "url": "https://beckercountymn.gov/election_results.aspx",
+      "host": "beckercountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27005",
+      "county": "Becker County",
+      "url": "https://www.beckercountymn.gov/dept/auditor_treasurer/candidate_filing.aspx",
+      "host": "www.beckercountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27007",
+      "county": "Beltrami County",
+      "url": "https://www.beltramicountymn.gov/living-here/elections-voting/election-results/",
+      "host": "www.beltramicountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27007",
+      "county": "Beltrami County",
+      "url": "https://www.beltramicountymn.gov/news/posts/2026-candidate-filing-notice/",
+      "host": "www.beltramicountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27009",
+      "county": "Benton County",
+      "url": "https://bentoncountymn.gov/169/Elections",
+      "host": "bentoncountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27015",
+      "county": "Brown County",
+      "url": "https://www.browncountymn.gov/505/Election-Results",
+      "host": "www.browncountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27023",
+      "county": "Chippewa County",
+      "url": "https://www.chippewacountymn.gov/AgendaCenter/ViewFile/Agenda/_08142026-432",
+      "host": "www.chippewacountymn.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27027",
+      "county": "Clay County",
+      "url": "https://claycountymn.gov/162/Auditors-Office-Property-Taxes-Licenses-",
+      "host": "claycountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27027",
+      "county": "Clay County",
+      "url": "https://claycountymn.gov/2223/Filing-for-Public-Office",
+      "host": "claycountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "MN",
+      "county_geoid": "27029",
+      "county": "Clearwater County",
+      "url": "https://clearwatercountymn.gov/elections",
+      "host": "clearwatercountymn.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34001",
+      "county": "Atlantic County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-atlantic.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34001",
+      "county": "Atlantic County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-atlantic.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34003",
+      "county": "Bergen County",
+      "url": "https://www.bergencountyclerk.gov/_Content/pdf/ElectionResult/25GEN%20EV%20ED%20PMI%20SUMMARY.pdf",
+      "host": "www.bergencountyclerk.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34005",
+      "county": "Burlington County",
+      "url": "https://www.burlingtoncountynj.gov/994/Candidates-Lists",
+      "host": "www.burlingtoncountynj.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34007",
+      "county": "Camden County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-camden.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34007",
+      "county": "Camden County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-camden.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34009",
+      "county": "Cape May County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-capemay.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34009",
+      "county": "Cape May County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-capemay.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34013",
+      "county": "Essex County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-essex.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34013",
+      "county": "Essex County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-essex.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34017",
+      "county": "Hudson County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-hudson.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34017",
+      "county": "Hudson County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-hudson.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34019",
+      "county": "Hunterdon County",
+      "url": "https://co.hunterdon.nj.us/994/ElectionVoter-History",
+      "host": "co.hunterdon.nj.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34021",
+      "county": "Mercer County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2025/2025-official-general-results-governor-mercer.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34021",
+      "county": "Mercer County",
+      "url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-mercer.pdf",
+      "host": "www.nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34023",
+      "county": "Middlesex County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-middlesex.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34027",
+      "county": "Morris County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-result-ballotscast-morris.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34027",
+      "county": "Morris County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-morris.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34031",
+      "county": "Passaic County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-result-ballotscast-passaic.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NJ",
+      "county_geoid": "34031",
+      "county": "Passaic County",
+      "url": "https://nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-senate-passaic.pdf",
+      "host": "nj.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32001",
+      "county": "Churchill County",
+      "url": "https://www.churchillcountynv.gov/Archive.aspx?AMID=89",
+      "host": "www.churchillcountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32001",
+      "county": "Churchill County",
+      "url": "https://www.churchillcountynv.gov/ArchiveCenter/ViewFile/Item/1412",
+      "host": "www.churchillcountynv.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32003",
+      "county": "Clark County",
+      "url": "https://www.clarkcountynv.gov/adobe/assets/urn%3Aaaid%3Aaem%3A06aa55c1-531a-4118-a1fa-52d805b1cd91/original/as/Elected-Cands-2026.pdf",
+      "host": "www.clarkcountynv.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32003",
+      "county": "Clark County",
+      "url": "https://www.clarkcountynv.gov/government/departments/elections/26g-info",
+      "host": "www.clarkcountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32005",
+      "county": "Douglas County",
+      "url": "https://cltr.douglascountynv.gov/elections/2026-election-information/2026_general_election",
+      "host": "cltr.douglascountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32005",
+      "county": "Douglas County",
+      "url": "https://cltr.douglascountynv.gov/elections/results-and-resources",
+      "host": "cltr.douglascountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32009",
+      "county": "Esmeralda County",
+      "url": "https://www.nvsos.gov/SOSelectionPages/results/2024StateWideGeneral/Esmeralda.aspx",
+      "host": "www.nvsos.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32011",
+      "county": "Eureka County",
+      "url": "https://www.eurekacountynv.gov/departments/clerk-recorder/elections/",
+      "host": "www.eurekacountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32011",
+      "county": "Eureka County",
+      "url": "https://www.eurekacountynv.gov/media/tmzlmbkz/eureka2026generalsummary03.pdf",
+      "host": "www.eurekacountynv.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32013",
+      "county": "Humboldt County",
+      "url": "https://humboldtcountynv.gov/317/Elections",
+      "host": "humboldtcountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32019",
+      "county": "Lyon County",
+      "url": "https://www.nvsos.gov/SOSelectionPages/results/2024StateWideGeneral/Lyon.aspx",
+      "host": "www.nvsos.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32023",
+      "county": "Nye County",
+      "url": "https://www.nyecountynv.gov/1144/Past-Elections",
+      "host": "www.nyecountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32031",
+      "county": "Washoe County",
+      "url": "https://www.washoecounty.gov/voters/results/2026data.php",
+      "host": "www.washoecounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NV",
+      "county_geoid": "32031",
+      "county": "Washoe County",
+      "url": "https://www.washoecounty.gov/voters/results/datafiles/Washoe2026GENERALSummaryFinal.pdf",
+      "host": "www.washoecounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36001",
+      "county": "Albany County",
+      "url": "https://www.albanycountyny.gov/boe-electionresultsarchive",
+      "host": "www.albanycountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36001",
+      "county": "Albany County",
+      "url": "https://www.albanycountyny.gov/electionresults",
+      "host": "www.albanycountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36003",
+      "county": "Allegany County",
+      "url": "https://www.alleganyco.gov/wp-content/uploads/2026-County-Level-Official-12-4-2026.pdf",
+      "host": "www.alleganyco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36003",
+      "county": "Allegany County",
+      "url": "https://www.alleganyco.gov/wp-content/uploads/GE25OfficialResults.pdf",
+      "host": "www.alleganyco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36007",
+      "county": "Broome County",
+      "url": "https://broomecountyny.gov/contact/broome-county-elections/",
+      "host": "broomecountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36007",
+      "county": "Broome County",
+      "url": "https://broomecountyny.gov/elections/",
+      "host": "broomecountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36009",
+      "county": "Cattaraugus County",
+      "url": "https://www.cattco.gov/news/certified-results-2025-general-election-15752",
+      "host": "www.cattco.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36009",
+      "county": "Cattaraugus County",
+      "url": "https://www.cattco.gov/sites/default/files/2025-11/2025-General-Election-Certification-Report.pdf",
+      "host": "www.cattco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36013",
+      "county": "Chautauqua County",
+      "url": "https://chautauquacountyny.gov/board-elections/past-election-results",
+      "host": "chautauquacountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36013",
+      "county": "Chautauqua County",
+      "url": "https://chautauquacountyny.gov/sites/default/files/inline-files/2025GeneralElection_Results%2011.21.25.xlsx",
+      "host": "chautauquacountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36015",
+      "county": "Chemung County",
+      "url": "https://chemungcountyny.gov/Archive.aspx?AMID=50",
+      "host": "chemungcountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36015",
+      "county": "Chemung County",
+      "url": "https://www.chemungcountyny.gov/420/Board-of-Elections",
+      "host": "www.chemungcountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36019",
+      "county": "Clinton County",
+      "url": "https://www.clintoncountyny.gov/boe/election-result-archive",
+      "host": "www.clintoncountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36019",
+      "county": "Clinton County",
+      "url": "https://www.clintoncountyny.gov/sites/default/files/boe/Primary%20Election%20Results%202026.pdf",
+      "host": "www.clintoncountyny.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36023",
+      "county": "Cortland County",
+      "url": "https://cortlandcountyny.gov/967/Election-Results-History",
+      "host": "cortlandcountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36023",
+      "county": "Cortland County",
+      "url": "https://www.cortlandcountyny.gov/182/Elections",
+      "host": "www.cortlandcountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36029",
+      "county": "Erie County",
+      "url": "https://elections.erie.gov/(X(1)S(5ucc3luw5uqao1laoqrhbzai))/ElectionArch",
+      "host": "elections.erie.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36029",
+      "county": "Erie County",
+      "url": "https://www.elections.erie.gov/Files/Election%20Results/2026/2026%20General%20Canvass%20Book.pdf",
+      "host": "www.elections.erie.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "NY",
+      "county_geoid": "36031",
+      "county": "Essex County",
+      "url": "https://essexcountyny.gov/board-of-elections/",
+      "host": "essexcountyny.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OH",
+      "county_geoid": "39001",
+      "county": "Adams County",
+      "url": "https://adamscountyoh.gov/board-of-elections/",
+      "host": "adamscountyoh.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OH",
+      "county_geoid": "39019",
+      "county": "Carroll County",
+      "url": "https://www.carrollcountyohioelections.gov/",
+      "host": "www.carrollcountyohioelections.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OH",
+      "county_geoid": "39019",
+      "county": "Carroll County",
+      "url": "https://www.carrollcountyohioelections.gov/p/election-results.html",
+      "host": "www.carrollcountyohioelections.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41003",
+      "county": "Benton County",
+      "url": "https://re.bentoncountyor.gov/wp-content/uploads/2025/06/2025May20-Cumulative-Results.pdf",
+      "host": "re.bentoncountyor.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41003",
+      "county": "Benton County",
+      "url": "https://re.bentoncountyor.gov/wp-content/uploads/2026/12/2026Nov03-Summary-Results-With-RCV.pdf",
+      "host": "re.bentoncountyor.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41005",
+      "county": "Clackamas County",
+      "url": "https://www.clackamas.us/elections/november-3-2026-general-election-results",
+      "host": "www.clackamas.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41005",
+      "county": "Clackamas County",
+      "url": "https://www.clackamas.us/elections/results.html",
+      "host": "www.clackamas.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41007",
+      "county": "Clatsop County",
+      "url": "https://www.clatsopcounty.gov/1334/Election-Results---2026",
+      "host": "www.clatsopcounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41009",
+      "county": "Columbia County",
+      "url": "https://www.columbiacountyor.gov/media/Election/Abstracts/2026-05-19_certified_summary-abstract_columbia.pdf",
+      "host": "www.columbiacountyor.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41009",
+      "county": "Columbia County",
+      "url": "https://www.columbiacountyor.gov/media/Election/Abstracts/2026-11-03_Summary-Abstract_Certified.pdf",
+      "host": "www.columbiacountyor.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41011",
+      "county": "Coos County",
+      "url": "https://co.coos.or.us/may-19-2026-primary-election",
+      "host": "co.coos.or.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41011",
+      "county": "Coos County",
+      "url": "https://co.coos.or.us/november-3-2026-general-election",
+      "host": "co.coos.or.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41013",
+      "county": "Crook County",
+      "url": "https://crookcountyor.gov/1711/November-3-2026-General-Election",
+      "host": "crookcountyor.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41013",
+      "county": "Crook County",
+      "url": "https://www.crookcountyor.gov/1353/Election-Archives",
+      "host": "www.crookcountyor.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41017",
+      "county": "Deschutes County",
+      "url": "https://webapps.deschutescounty.gov/Elections/Home/Results/103",
+      "host": "webapps.deschutescounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41017",
+      "county": "Deschutes County",
+      "url": "https://www.deschutescounty.gov/484/Past-Election-Information",
+      "host": "www.deschutescounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41023",
+      "county": "Grant County",
+      "url": "https://sos.oregon.gov/elections/voters-pamphlet/pages/vp-grant.aspx",
+      "host": "sos.oregon.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41027",
+      "county": "Hood River County",
+      "url": "https://www.hoodrivercounty.gov/past-elections",
+      "host": "www.hoodrivercounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "OR",
+      "county_geoid": "41027",
+      "county": "Hood River County",
+      "url": "https://www.hoodrivercounty.gov/vertical/sites/%7B4BB5BFDA-3709-449E-9B16-B62A0A0DD6E4%7D/uploads/Official_Election_Results_Summary(1).pdf",
+      "host": "www.hoodrivercounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42003",
+      "county": "Allegheny County",
+      "url": "https://www.alleghenycounty.us/Government/Elections/Election-Results",
+      "host": "www.alleghenycounty.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42003",
+      "county": "Allegheny County",
+      "url": "https://www.alleghenycounty.us/Government/Elections/Election-Updates",
+      "host": "www.alleghenycounty.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42005",
+      "county": "Armstrong County",
+      "url": "https://co.armstrong.pa.us/images/resources/electionresults/official/totals.pdf",
+      "host": "co.armstrong.pa.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42005",
+      "county": "Armstrong County",
+      "url": "https://www.demo.co.armstrong.pa.us/images/resources/electionresults/official/totals.pdf",
+      "host": "www.demo.co.armstrong.pa.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42009",
+      "county": "Bedford County",
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/reports/2025-postgeneral-election-report/bedford_2_percent_statistical_sample.pdf",
+      "host": "www.pa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42015",
+      "county": "Bradford County",
+      "url": "https://www.bradfordcountypa.gov/302/Elections",
+      "host": "www.bradfordcountypa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42017",
+      "county": "Bucks County",
+      "url": "https://www.buckscounty.gov/1206/Election-Results",
+      "host": "www.buckscounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42017",
+      "county": "Bucks County",
+      "url": "https://www.buckscounty.gov/DocumentCenter/View/29343/2026-General-Election-Certified-Returns---Summary-Totals-PDF",
+      "host": "www.buckscounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42023",
+      "county": "Cameron County",
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/reports/2025-postprimary-election-report/cameron-2-percent-statistical-sample.pdf",
+      "host": "www.pa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42023",
+      "county": "Cameron County",
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/reports/2026-postprimary-election-reports/cameron--2-percent-statistical-sample-.pdf",
+      "host": "www.pa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42027",
+      "county": "Centre County",
+      "url": "https://centrecountypa.gov/3719/2026-General-Election-Official-Results",
+      "host": "centrecountypa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42027",
+      "county": "Centre County",
+      "url": "https://www.centrecountypa.gov/3512/Election-Results",
+      "host": "www.centrecountypa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "PA",
+      "county_geoid": "42029",
+      "county": "Chester County",
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/reports/2025-postgeneral-election-report/chester_2_percent_statistical_sample.pdf",
+      "host": "www.pa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46003",
+      "county": "Aurora County",
+      "url": "https://www.sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/Aurora-Clark.pdf",
+      "host": "www.sdsos.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46003",
+      "county": "Aurora County",
+      "url": "https://www.sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/Runoff/Aurora-Clark.pdf",
+      "host": "www.sdsos.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46009",
+      "county": "Bon Homme County",
+      "url": "https://electionresults.sd.gov/resultsSW.aspx?cty=12&map=CTY&name=Bon+Homme&type=CTY",
+      "host": "electionresults.sd.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46011",
+      "county": "Brookings County",
+      "url": "https://brookingscountysd.gov/479/Election-Results",
+      "host": "brookingscountysd.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46011",
+      "county": "Brookings County",
+      "url": "https://www.brookingscountysd.gov/478/Candidate-Information",
+      "host": "www.brookingscountysd.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46013",
+      "county": "Brown County",
+      "url": "https://electionresults.sd.gov/resultsSW.aspx?cty=03&map=CTY&name=Brown&type=CTY",
+      "host": "electionresults.sd.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46013",
+      "county": "Brown County",
+      "url": "https://electionresults.sd.gov/resultsSW.aspx?cty=03&map=CTY&name=Brown&type=CTYALL",
+      "host": "electionresults.sd.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46019",
+      "county": "Butte County",
+      "url": "https://www.sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/Primary/Primary%20Post%20Election%20Audit/Butte%20County.pdf",
+      "host": "www.sdsos.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46027",
+      "county": "Clay County",
+      "url": "https://www.sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/Clay-Faulk.pdf",
+      "host": "www.sdsos.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "canvass_filing",
+      "state": "SD",
+      "county_geoid": "46027",
+      "county": "Clay County",
+      "url": "https://www.sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/Runoff/Clay-Faulk.pdf",
+      "host": "www.sdsos.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04003",
+      "county": "Cochise County",
+      "url": "https://www.cochise.az.gov/820/School-Board-Elections",
+      "host": "www.cochise.az.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04011",
+      "county": "Greenlee County",
+      "url": "https://greenlee.az.gov/wp-content/uploads/2020/07/Offices-Up-For-Election-2026.pdf",
+      "host": "greenlee.az.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04011",
+      "county": "Greenlee County",
+      "url": "https://greenlee.az.gov/wp-content/uploads/2024/08/08-20-2024-agenda.pdf",
+      "host": "greenlee.az.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04012",
+      "county": "La Paz County",
+      "url": "https://www.lapaz.gov/AgendaCenter/ViewFile/Agenda/_10052026-1179",
+      "host": "www.lapaz.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04012",
+      "county": "La Paz County",
+      "url": "https://www.lapaz.gov/AgendaCenter/ViewFile/Agenda/_10192026-1180",
+      "host": "www.lapaz.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04015",
+      "county": "Mohave County",
+      "url": "https://www.mohave.gov/media/kpkjhqh3/2026-school-district-governing-board-election-cancellations-board-of-supervisors.pdf",
+      "host": "www.mohave.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04019",
+      "county": "Pima County",
+      "url": "https://www.schools.pima.gov/elections/canceled-elections",
+      "host": "www.schools.pima.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04019",
+      "county": "Pima County",
+      "url": "https://www.schools.pima.gov/elections/governing-board-elections-and-candidate-information",
+      "host": "www.schools.pima.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04025",
+      "county": "Yavapai County",
+      "url": "https://www.yavapaiaz.gov/files/sharedassets/public/v/1/county-government/board-of-supervisors/documents/resolutions/2025/resolution-no.-2167-cancellation-of-chino-valley-irrigation-election-signed.pdf",
+      "host": "www.yavapaiaz.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04025",
+      "county": "Yavapai County",
+      "url": "https://yavapaicoesa.gov/wp-content/uploads/2026/08/Letter-to-BOS-Cancelling-Elections-2026.pdf",
+      "host": "yavapaicoesa.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04027",
+      "county": "Yuma County",
+      "url": "https://www.yumacountyaz.gov/Departments/County-Government/Elections/Running-for-OfficeE-Qual/Offices-to-be-Elected-Yuma-County",
+      "host": "www.yumacountyaz.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "AZ",
+      "county_geoid": "04027",
+      "county": "Yuma County",
+      "url": "https://www.yumacountyaz.gov/files/assets/yumacounty/v/1/election-services/documents/primary-election-changed-2026-candidate-handbook.pdf",
+      "host": "www.yumacountyaz.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06001",
+      "county": "Alameda County",
+      "url": "https://acvote.alamedacountyca.gov/acvote-assets/02_election_information/PDFs/20261103/Voter%20Information%20Guide/vig_nov2026_eng.pdf",
+      "host": "acvote.alamedacountyca.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06001",
+      "county": "Alameda County",
+      "url": "https://www.alamedacountyca.gov/board/bos_calendar/documents/DocsAgendaReg_08_04_26/GENERAL%20ADMINISTRATION/Regular%20Calendar/ROV_408787.pdf",
+      "host": "www.alamedacountyca.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06003",
+      "county": "Alpine County",
+      "url": "https://www.alpinecountyca.gov/799/General-Election-11032026",
+      "host": "www.alpinecountyca.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06015",
+      "county": "Del Norte County",
+      "url": "https://www.co.del-norte.ca.us/departments/clerk-recorder/elections/",
+      "host": "www.co.del-norte.ca.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06017",
+      "county": "El Dorado County",
+      "url": "https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/20260602/candidate-calendar.pdf",
+      "host": "www.eldoradocounty.ca.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06017",
+      "county": "El Dorado County",
+      "url": "https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/candidate-filing-docs/02_candidate-information-guide.pdf",
+      "host": "www.eldoradocounty.ca.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06023",
+      "county": "Humboldt County",
+      "url": "https://humalertca.gov/m/newsflash/Home/Detail/6272",
+      "host": "humalertca.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06027",
+      "county": "Inyo County",
+      "url": "https://www.inyocounty.us/sites/default/files/2026-09/20260929Agenda.pdf",
+      "host": "www.inyocounty.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06037",
+      "county": "Los Angeles County",
+      "url": "https://content.lavote.gov/docs/rrcc/documents/canceled-elections-november-2026-tentative.pdf",
+      "host": "content.lavote.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06037",
+      "county": "Los Angeles County",
+      "url": "https://content.lavote.gov/docs/rrcc/documents/canceled-elections-november-2026657f209d-ee3c-40ff-9167-8d1bd772b5c8.pdf",
+      "host": "content.lavote.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06041",
+      "county": "Marin County",
+      "url": "https://www.sausalito.gov/Documents/Departments/Administration/City%20Clerk/Local%20Elections/2020%20General%20Municipal%20Election/2020%20Qualifying%20Candidates/Marin%20County's%20Candidate%20Guide.pdf?t=202607020239180",
+      "host": "www.sausalito.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06045",
+      "county": "Mendocino County",
+      "url": "https://www.mendocinochcd.gov/files/95696392b/6a%29+November+2026+Election+Certification.pdf",
+      "host": "www.mendocinochcd.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06047",
+      "county": "Merced County",
+      "url": "https://web2.co.merced.ca.us/boardagenda/2021/20211116BoardRedistrictingPublicHearing/Agenda.html",
+      "host": "web2.co.merced.ca.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CA",
+      "county_geoid": "06047",
+      "county": "Merced County",
+      "url": "https://web2.co.merced.ca.us/boardagenda/2025/20251118Board/Agenda.html",
+      "host": "web2.co.merced.ca.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08005",
+      "county": "Arapahoe County",
+      "url": "https://files.arapahoeco.gov/Clerk%20and%20Recorder/Public%20Notices/2025/Eastern%20Hills%20MD%20Nos.%2015-20,%20Notice%20of%20Cancellation%20of%20Election%20and%20Certified%20Statement%20of%20Results.pdf?t=202504081026270",
+      "host": "files.arapahoeco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08005",
+      "county": "Arapahoe County",
+      "url": "https://files.arapahoeco.gov/Clerk%20and%20Recorder/Public%20Notices/2026/Notice%20of%20Cancellation%20of%20Election%20and%20Certified%20Statement%20of%20Results%20Nos.%209%2021%20%2022.pdf?t=202604151239460",
+      "host": "files.arapahoeco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08007",
+      "county": "Archuleta County",
+      "url": "https://www.archuletacounty.gov/county-government/elected-offices/clerk-recorder/elections/",
+      "host": "www.archuletacounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08035",
+      "county": "Douglas County",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/3-11-2025-Overlook-Metro-Dist-Notice-of-Cancellation-of-Election.pdf",
+      "host": "publicnotices.douglasco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08035",
+      "county": "Douglas County",
+      "url": "https://publicnotices.douglasco.gov/files/public-notices/4-4-2025-Villas-Metro-District-Notice-of-Cancellation-of-Election.pdf",
+      "host": "publicnotices.douglasco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08037",
+      "county": "Eagle County",
+      "url": "https://files.arapahoeco.gov/Clerk%20and%20Recorder/Public%20Notices/2025/Eagle%20Bend%20Metropolitan%20District%20-%20Notice%20of%20Cancellation%20of%20Election%20and%20Certified%20Statement%20of%20Election%20Results%20.pdf?t=202504021059220",
+      "host": "files.arapahoeco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08043",
+      "county": "Fremont County",
+      "url": "https://www.fremontcountyclerkco.gov/webadmin/uploads/0171_001-(1).pdf",
+      "host": "www.fremontcountyclerkco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "CO",
+      "county_geoid": "08043",
+      "county": "Fremont County",
+      "url": "https://www.fremontcountyclerkco.gov/webadmin/uploads/notice-of-cancellation_may-6-2025-(1).pdf",
+      "host": "www.fremontcountyclerkco.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16001",
+      "county": "Ada County",
+      "url": "https://adacounty.id.gov/elections/wp-content/uploads/sites/38/2026-Election-Calendar-update.pdf",
+      "host": "adacounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16001",
+      "county": "Ada County",
+      "url": "https://adacounty.id.gov/elections/wp-content/uploads/sites/38/Ada-County-Election-Guide-NOV-2026-1.pdf",
+      "host": "adacounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16003",
+      "county": "Adams County",
+      "url": "https://results.voteidaho.gov/results/public/adams-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16003",
+      "county": "Adams County",
+      "url": "https://www.co.adams.id.us/department/clerk-auditor-recorder/election-information",
+      "host": "www.co.adams.id.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16005",
+      "county": "Bannock County",
+      "url": "https://www.bannockcounty.gov/wp-content/uploads/2025/01/ELECTION-CALENDAR-FOR-2025.pdf",
+      "host": "www.bannockcounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16005",
+      "county": "Bannock County",
+      "url": "https://www.bannockcounty.gov/wp-content/uploads/2025/08/Notice-of-Filing-Nov-4-202545.pdf",
+      "host": "www.bannockcounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16007",
+      "county": "Bear Lake County",
+      "url": "https://results.voteidaho.gov/results/public/bear-lake-county-id/elections/may2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16007",
+      "county": "Bear Lake County",
+      "url": "https://results.voteidaho.gov/results/public/bear-lake-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16009",
+      "county": "Benewah County",
+      "url": "https://results.voteidaho.gov/results/public/benewah-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16009",
+      "county": "Benewah County",
+      "url": "https://results.voteidaho.gov/results/public/benewah-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16011",
+      "county": "Bingham County",
+      "url": "https://www.binghamid.gov/media/Departments/Elections/Newspaper%20Election%20Calendar/Election-Calendar-2025.pdf",
+      "host": "www.binghamid.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16011",
+      "county": "Bingham County",
+      "url": "https://www.binghamid.gov/media/Departments/Elections/Newspaper%20Election%20Calendar/ElectionCalendar2026.pdf",
+      "host": "www.binghamid.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16015",
+      "county": "Boise County",
+      "url": "https://www.boisecounty.us/services/elections/",
+      "host": "www.boisecounty.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16015",
+      "county": "Boise County",
+      "url": "https://www.boisecounty.us/wp-content/uploads/2025/12/Election-Calendar-2026-Signed.pdf",
+      "host": "www.boisecounty.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16017",
+      "county": "Bonner County",
+      "url": "https://www.bonnercountyid.gov/media/Elections/2025%20Website%20Documents/Idaho%20Election%20Calendar%20(Statewide%20Deadlines)/Election%20Calendar%202025.pdf",
+      "host": "www.bonnercountyid.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16017",
+      "county": "Bonner County",
+      "url": "https://www.bonnercountyid.gov/media/Elections/2026%20Election%20Calendar.pdf",
+      "host": "www.bonnercountyid.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16019",
+      "county": "Bonneville County",
+      "url": "https://results.voteidaho.gov/results/public/bonneville-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16019",
+      "county": "Bonneville County",
+      "url": "https://www.bonnevillecountyidaho.gov/page/legal-notices",
+      "host": "www.bonnevillecountyidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16021",
+      "county": "Boundary County",
+      "url": "https://results.voteidaho.gov/results/public/boundary-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16023",
+      "county": "Butte County",
+      "url": "https://results.voteidaho.gov/results/public/butte-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16023",
+      "county": "Butte County",
+      "url": "https://results.voteidaho.gov/results/public/butte-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16025",
+      "county": "Camas County",
+      "url": "https://camascounty.id.gov/wp-content/uploads/2025/07/Revised-071425-CAMAS-COUNTY-ELECTION-CALENDAR-for-2025.pdf",
+      "host": "camascounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16025",
+      "county": "Camas County",
+      "url": "https://camascounty.id.gov/wp-content/uploads/2025/12/CAMAS-COUNTY-ELECTION-CALENDAR-for-2026.pdf",
+      "host": "camascounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16027",
+      "county": "Canyon County",
+      "url": "https://elections.canyoncounty.id.gov/wp-content/uploads/2025/03/Cemetery-District.pdf",
+      "host": "elections.canyoncounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16027",
+      "county": "Canyon County",
+      "url": "https://elections.canyoncounty.id.gov/wp-content/uploads/2025/03/Highway-District.pdf",
+      "host": "elections.canyoncounty.id.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16029",
+      "county": "Caribou County",
+      "url": "https://results.voteidaho.gov/results/public/caribou-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16031",
+      "county": "Cassia County",
+      "url": "https://www.cassia.gov/departments/elections/news/category/all/",
+      "host": "www.cassia.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16033",
+      "county": "Clark County",
+      "url": "https://results.voteidaho.gov/results/public/clark-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16035",
+      "county": "Clearwater County",
+      "url": "https://results.voteidaho.gov/results/public/clearwater-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16035",
+      "county": "Clearwater County",
+      "url": "https://results.voteidaho.gov/results/public/clearwater-county-id/elections/nov2025/ballot-items/01000000-a4ef-2aff-4c9f-08de01ebb5dd",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16039",
+      "county": "Elmore County",
+      "url": "https://results.voteidaho.gov/results/public/elmore-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16041",
+      "county": "Franklin County",
+      "url": "https://results.voteidaho.gov/results/public/franklin-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16041",
+      "county": "Franklin County",
+      "url": "https://results.voteidaho.gov/results/public/franklin-county-id/elections/nov2025/ballot-items/01000000-7b90-3a19-c284-08de0cbf0419",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16045",
+      "county": "Gem County",
+      "url": "https://results.voteidaho.gov/results/public/gem-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16045",
+      "county": "Gem County",
+      "url": "https://results.voteidaho.gov/results/public/gem-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16047",
+      "county": "Gooding County",
+      "url": "https://results.voteidaho.gov/results/public/gooding-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16047",
+      "county": "Gooding County",
+      "url": "https://results.voteidaho.gov/results/public/gooding-county-id/elections/nov2026",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16049",
+      "county": "Idaho County",
+      "url": "https://results.voteidaho.gov/results/public/idaho-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16053",
+      "county": "Jerome County",
+      "url": "https://jeromecountyid.us/154/Elections",
+      "host": "jeromecountyid.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16055",
+      "county": "Kootenai County",
+      "url": "https://results.voteidaho.gov/results/public/kootenai-county-id/elections/nov2025",
+      "host": "results.voteidaho.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "ID",
+      "county_geoid": "16055",
+      "county": "Kootenai County",
+      "url": "https://www.kcgov.us/915/Past-Elections",
+      "host": "www.kcgov.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30001",
+      "county": "Beaverhead County",
+      "url": "https://beaverheadcountymt.gov/wp-content/uploads/2026/02/2026SchoolElectionCalendarWithForms.pdf",
+      "host": "beaverheadcountymt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30003",
+      "county": "Big Horn County",
+      "url": "https://bighorncountymt.gov/232/Special-Purpose-District-Elections",
+      "host": "bighorncountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30003",
+      "county": "Big Horn County",
+      "url": "https://www.bighorncountymt.gov/232/Special-Purpose-District-Elections",
+      "host": "www.bighorncountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30005",
+      "county": "Blaine County",
+      "url": "https://blainecounty-mt.gov/wp-content/uploads/2026/03/Resolution-2026-04-Cancellation-of-Primary-Election-1-1.pdf",
+      "host": "blainecounty-mt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30009",
+      "county": "Carbon County",
+      "url": "https://carbonmt.gov/wp-content/uploads/2026/07/Signed-2026-Fire-District-Canvas.pdf",
+      "host": "carbonmt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30011",
+      "county": "Carter County",
+      "url": "https://www.cartercountymt.gov/government/agendas_minutes.php",
+      "host": "www.cartercountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30013",
+      "county": "Cascade County",
+      "url": "https://www.cascadecountymt.gov/DocumentCenter/View/7507/2026-Notice-of-SD-1--A-Trustee-Election-Cancellation",
+      "host": "www.cascadecountymt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30013",
+      "county": "Cascade County",
+      "url": "https://www.cascadecountymt.gov/DocumentCenter/View/7510/2026-Notice-of-SD-3--B-Trustee-Election-Cancellation",
+      "host": "www.cascadecountymt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30017",
+      "county": "Custer County",
+      "url": "https://custercountymt.gov/wp-content/uploads/2025/10/week-of-oct-6-2025.pdf",
+      "host": "custercountymt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30023",
+      "county": "Deer Lodge County",
+      "url": "https://www.adlc.us/AgendaCenter/",
+      "host": "www.adlc.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30025",
+      "county": "Fallon County",
+      "url": "https://falloncountymt.gov/commission-agenda-march-3-7-2025/",
+      "host": "falloncountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30027",
+      "county": "Fergus County",
+      "url": "https://fergusmt.gov/departments/elections",
+      "host": "fergusmt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30027",
+      "county": "Fergus County",
+      "url": "https://fergusmt.gov/images/commissioners/2026.meetings/agendas/2026.03.10.agenda.pdf",
+      "host": "fergusmt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30029",
+      "county": "Flathead County",
+      "url": "https://flatheadcounty.gov/department-directory/election/elections-archive",
+      "host": "flatheadcounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30035",
+      "county": "Glacier County",
+      "url": "https://glaciercountymt.gov/category/elections/",
+      "host": "glaciercountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30043",
+      "county": "Jefferson County",
+      "url": "https://jeffersoncounty-mt.gov/wp-content/uploads/2025-Special-Purpose-District-Calendar__1_.pdf",
+      "host": "jeffersoncounty-mt.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30045",
+      "county": "Judith Basin County",
+      "url": "https://jbcountymt.gov/elections/",
+      "host": "jbcountymt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30047",
+      "county": "Lake County",
+      "url": "https://www.lakemt.gov/2499/May-5-2026-School-and-Special-District-E",
+      "host": "www.lakemt.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "MT",
+      "county_geoid": "30053",
+      "county": "Lincoln County",
+      "url": "https://lincolncountymt.us/wp-content/uploads/2025/02/Current-Elections-2025.pdf",
+      "host": "lincolncountymt.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32003",
+      "county": "Clark County",
+      "url": "https://www.clarkcountynv.gov/assets/documents/government/departments/elections/services/ballot-info.pdf",
+      "host": "www.clarkcountynv.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32005",
+      "county": "Douglas County",
+      "url": "https://cltr.douglascountynv.gov/elections/2026-election-information/2026_general_election/who-is-on-my-ballot",
+      "host": "cltr.douglascountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32015",
+      "county": "Lander County",
+      "url": "https://www.nvsos.gov/silverstate2022gen/county-results/lander.shtml",
+      "host": "www.nvsos.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32017",
+      "county": "Lincoln County",
+      "url": "https://www.nvsos.gov/SOSelectionPages/results/2024StateWideGeneral/Lincoln.aspx",
+      "host": "www.nvsos.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32019",
+      "county": "Lyon County",
+      "url": "https://www.nvsos.gov/SOSelectionPages/results/2024LyonSpecial/LYONCOUNTY.aspx",
+      "host": "www.nvsos.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32023",
+      "county": "Nye County",
+      "url": "https://www.nyecountynv.gov/m/newsflash/Archive/Item/1470?arcId=2651",
+      "host": "www.nyecountynv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32031",
+      "county": "Washoe County",
+      "url": "https://www.washoecounty.gov/voters/files/Washoe%20County%202026%20General%20Election%20Contests.xlsx",
+      "host": "www.washoecounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "NV",
+      "county_geoid": "32031",
+      "county": "Washoe County",
+      "url": "https://www.washoecounty.gov/voters/information/index.php",
+      "host": "www.washoecounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48001",
+      "county": "Anderson County",
+      "url": "https://andersontx.gov/ordinances/183-26-order-of-cancellation/",
+      "host": "andersontx.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48001",
+      "county": "Anderson County",
+      "url": "https://www.andersoncountytx.gov/page/Elections.2026",
+      "host": "www.andersoncountytx.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48003",
+      "county": "Andrews County",
+      "url": "https://www.co.andrews.tx.us/194/Legal-Notices",
+      "host": "www.co.andrews.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48007",
+      "county": "Aransas County",
+      "url": "https://aptx.gov/475/May-3-2025-General-Election-Special-Elec",
+      "host": "aptx.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48007",
+      "county": "Aransas County",
+      "url": "https://www.aptx.gov/190/Elections-Voting",
+      "host": "www.aptx.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48011",
+      "county": "Armstrong County",
+      "url": "https://www.co.armstrong.tx.us/page/armstrong.Elections",
+      "host": "www.co.armstrong.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48011",
+      "county": "Armstrong County",
+      "url": "https://www.co.armstrong.tx.us/upload/page/5375/docs/Order%20Of%20Cancellation%20City%20of%20Claude.pdf",
+      "host": "www.co.armstrong.tx.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48013",
+      "county": "Atascosa County",
+      "url": "https://co.atascosa.tx.us/elections-administration/",
+      "host": "co.atascosa.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48013",
+      "county": "Atascosa County",
+      "url": "https://co.atascosa.tx.us/wp-content/uploads/2026/01/ORDER-OF-CANCELLATION.pdf",
+      "host": "co.atascosa.tx.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48017",
+      "county": "Bailey County",
+      "url": "https://newtools.cira.state.tx.us/page/bailey.Elections",
+      "host": "newtools.cira.state.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48017",
+      "county": "Bailey County",
+      "url": "https://www.co.fannin.tx.us/upload/page/7064/Bailey%20Cancellation%20of%20Election.pdf",
+      "host": "www.co.fannin.tx.us",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48019",
+      "county": "Bandera County",
+      "url": "https://www.banderacounty.gov/page/elections.current.elections",
+      "host": "www.banderacounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48023",
+      "county": "Baylor County",
+      "url": "https://www.co.baylor.tx.us/page/baylor.Elections",
+      "host": "www.co.baylor.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48029",
+      "county": "Bexar County",
+      "url": "https://elections.bexar.gov/164/Election-Notices",
+      "host": "elections.bexar.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48031",
+      "county": "Blanco County",
+      "url": "https://www.blancocountytexas.gov/page/Elections-2026",
+      "host": "www.blancocountytexas.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48031",
+      "county": "Blanco County",
+      "url": "https://www.blancocountytexas.gov/upload/page/0116/2025%20Elections/ORDER%20OF%20CANCELLATION%2005-03-2025%20ELECTION.pdf",
+      "host": "www.blancocountytexas.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48033",
+      "county": "Borden County",
+      "url": "https://www.co.borden.tx.us/page/Elections.2026",
+      "host": "www.co.borden.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48033",
+      "county": "Borden County",
+      "url": "https://www.co.borden.tx.us/page/Elections.Archive",
+      "host": "www.co.borden.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48035",
+      "county": "Bosque County",
+      "url": "https://bosquecounty.gov/289/2026-May-2nd-City-School-Election",
+      "host": "bosquecounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48035",
+      "county": "Bosque County",
+      "url": "https://www.bosquecounty.gov/264/2025-May-3rd-City-School-Election",
+      "host": "www.bosquecounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48037",
+      "county": "Bowie County",
+      "url": "https://newtools.cira.state.tx.us/page/bowie.Elections",
+      "host": "newtools.cira.state.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48037",
+      "county": "Bowie County",
+      "url": "https://newtools.cira.state.tx.us/page/bowie.PastElectionInformation",
+      "host": "newtools.cira.state.tx.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48043",
+      "county": "Brewster County",
+      "url": "https://www.brewstercounty.gov/upload/page/0088/Order%20of%20Cancellation%20%20AISD%20Board%20of%20Trustees.pdf",
+      "host": "www.brewstercounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48043",
+      "county": "Brewster County",
+      "url": "https://www.brewstercounty.gov/upload/page/0145/order.tcsd.pdf",
+      "host": "www.brewstercounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48049",
+      "county": "Brown County",
+      "url": "https://www.browncountytx.gov/page/brown.elections",
+      "host": "www.browncountytx.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48055",
+      "county": "Caldwell County",
+      "url": "https://caldwellcounty.texas.gov/files/public-documents/elections/current/2025/november-25/election-orders/CTY_City%20Neiderwald_Order%20of%20Cancellation%20City%20of%20Neiderwald.pdf",
+      "host": "caldwellcounty.texas.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "TX",
+      "county_geoid": "48055",
+      "county": "Caldwell County",
+      "url": "https://elections.caldwellcounty.texas.gov/archive/2026-05-02-uniform",
+      "host": "elections.caldwellcounty.texas.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49013",
+      "county": "Duchesne County",
+      "url": "https://duchesne.utah.gov/election-public-notices/",
+      "host": "duchesne.utah.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49019",
+      "county": "Grand County",
+      "url": "https://grandcountyutah.gov/773/Public-Election-Notices",
+      "host": "grandcountyutah.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49027",
+      "county": "Millard County",
+      "url": "https://millardcounty.gov/wp-content/uploads/2025/09/Fillmore-Signed-Resolution-to-Cancel-City-Council-Race.pdf",
+      "host": "millardcounty.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49033",
+      "county": "Rich County",
+      "url": "https://www.richcounty.gov/election/",
+      "host": "www.richcounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49049",
+      "county": "Utah County",
+      "url": "https://www.utah.gov/pmn/sitemap/notice/1022959.html",
+      "host": "www.utah.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49049",
+      "county": "Utah County",
+      "url": "https://www.utah.gov/pmn/sitemap/notice/1023597.html",
+      "host": "www.utah.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "off_ballot_cancel",
+      "state": "UT",
+      "county_geoid": "49053",
+      "county": "Washington County",
+      "url": "https://washingtonterrace.gov/vertical/sites/%7B9D63E994-3168-4A6B-BFBB-6BA2F03103EB%7D/uploads/Notice_of_Election_Cancellation_091725.pdf",
+      "host": "washingtonterrace.gov",
+      "format": "pdf",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "AZ",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.graham.az.gov/m/newsflash/Home/Detail/470",
+      "host": "www.graham.az.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "CA",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.drycreek.k12.ca.us/post-details/~board/news-board/post/board-appointment-process",
+      "host": "www.drycreek.k12.ca.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "FL",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://myboca.us/1941/Temporary-Council-Appointment",
+      "host": "myboca.us",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "FL",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.flgov.com/eog/news/executive-orders/2026-234",
+      "host": "www.flgov.com",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "FL",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.flgov.com/eog/news/executive-orders/2026-257",
+      "host": "www.flgov.com",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "FL",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.flgov.com/eog/news/executive-orders/2026-258",
+      "host": "www.flgov.com",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "IA",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://governor.iowa.gov/press-release/2026-11-27/gov-reynolds-issues-special-election-proclamation-iowa-senate-district-11",
+      "host": "governor.iowa.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "ME",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.maine.gov/sos/news/special-election-set-march-9-fill-senate-district-29-seat",
+      "host": "www.maine.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "MN",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.stpaul.gov/news/council-president-cheniqua-johnson-recommends-former-council-president-dave-thune-fill-saint",
+      "host": "www.stpaul.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "NM",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.donaana.gov/news_detail_T7_R201.php",
+      "host": "www.donaana.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "OR",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://springfield-or.gov/springfield-seeks-applicants-for-interim-ward-3-city-councilor/",
+      "host": "springfield-or.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "OR",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.philomathoregon.gov/city-council/page/city-council-accepting-applications-fill-council-vacancy",
+      "host": "www.philomathoregon.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "OR",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.washingtoncountyor.gov/bcc/news/2026/12/17/washington-county-board-seeks-applicants-commissioner-district-1-vacancy",
+      "host": "www.washingtoncountyor.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "PA",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://buckscounty.gov/m/newsflash/Home/Detail/1683",
+      "host": "buckscounty.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "SC",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://scvotes.gov/senate-district-10-special-election/",
+      "host": "scvotes.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "SC",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://scvotes.gov/senate-district-31-special-election/",
+      "host": "scvotes.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "kind": "special_election_vacancy",
+      "state": "WV",
+      "county_geoid": null,
+      "county": null,
+      "url": "https://www.charlestonwv.gov/news-items/mon-11022026-1929/bibbee-appointed-ward-16-seat",
+      "host": "www.charlestonwv.gov",
+      "format": "html",
+      "verified_on": "2026-12-30"
+    }
+  ]
+}

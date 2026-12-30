@@ -32,6 +32,8 @@ import type { SourceHostRules } from '../lib/fetch/hosts.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import { createPipelineExa } from '../lib/exa.ts';
 import type { ExaBlockReason, PipelineExa } from '../lib/exa.ts';
+import { ExaClockReasonSchema, evaluateExaSeatClock } from '../lib/exa-clock.ts';
+import type { ExaSeatClockInput } from '../lib/exa-clock.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -86,6 +88,10 @@ export type ExaPilotTarget = {
   readonly includeDomains?: readonly string[];
   readonly excludeDomains?: readonly string[];
   readonly startPublishedDate?: string;
+  /** Optional time-bound seat/data-lane clock input evaluated before any Exa call. */
+  readonly clock?: ExaSeatClockInput;
+  /** Resolved seat-flip clock reason carried onto emitted leads. */
+  readonly clockReason?: string;
 };
 
 export type GuardDecision =
@@ -126,6 +132,8 @@ export const ExaLeadSchema = z.strictObject({
   published_date: z.string().max(40).nullable(),
   verification: ExaLeadVerificationSchema,
   crawlable: z.boolean(),
+  /** Time-bound seat-flip clock reason explaining why Exa fired for this target. */
+  clock_reason: ExaClockReasonSchema.optional(),
   /** Safety invariant: Exa discovery emits leads only and NEVER mutates holders directly. */
   mutates_holders: z.literal(false),
   discovered_at: IsoInstantSchema,
@@ -170,6 +178,7 @@ export const ExaPilotReportSchema = z.strictObject({
   states: z.array(z.string().regex(/^[A-Z]{2}$/)).max(60),
   gap_classes: z.array(z.enum(EXA_GAP_CLASSES)).max(10),
   total_targets: z.number().int().min(0),
+  clock_skipped: z.number().int().min(0).optional(),
   total_live_requests: z.number().int().min(0),
   total_cache_hits: z.number().int().min(0),
   total_dry_run_planned: z.number().int().min(0),
@@ -194,6 +203,8 @@ export type ExaPilotOptions = {
   readonly dryRun: boolean;
   /** Optional pre-built targets (for deterministic tests or custom target lists). */
   readonly targets?: readonly ExaPilotTarget[];
+  /** Enforce free-first seat-flip clock gating on every target with a `clock` input (default true). */
+  readonly freeFirst?: boolean;
   /** Optional injected budget-safe Exa client (defaults to createPipelineExa). */
   readonly exa?: PipelineExa;
   /** Optional injected host rules (defaults to loading data/sources.yaml). */
@@ -634,6 +645,65 @@ export function renderExaPilotMarkdown(report: ExaPilotReport): string {
   return `${lines.join('\n')}\n`;
 }
 
+function defaultClockReasonForGapClass(gapClass: ExaGapClass): string {
+  switch (gapClass) {
+    case 'missing_site':
+      return 'dead_domain:missing_site_pilot';
+    case 'canvass_filing':
+      return 'post_certification:canvass_filing_pilot';
+    case 'off_ballot_notice':
+      return 'off_ballot_cancel:class_a_pilot';
+    case 'directory_gis_portal':
+      return 'annual_structural:directory_gis_portal_pilot';
+    case 'vacancy_writ':
+      return 'mid_term_vacancy:vacancy_writ_pilot';
+  }
+}
+
+/**
+ * Applies the Seat-Flip & Data-Lane Time-Bound Clock (`evaluateExaSeatClock`) to pilot targets,
+ * enforcing free-first gating and stamping each accepted target with its exact `clockReason`.
+ */
+export function gatePilotTargetsByClock(
+  targets: readonly ExaPilotTarget[],
+  opts: { readonly freeFirst?: boolean } = {},
+): {
+  readonly accepted: readonly ExaPilotTarget[];
+  readonly skipped: readonly { readonly targetId: string; readonly clockReason: string }[];
+} {
+  const freeFirst = opts.freeFirst ?? true;
+  const accepted: ExaPilotTarget[] = [];
+  const skipped: { targetId: string; clockReason: string }[] = [];
+
+  for (const target of targets) {
+    if (target.clock !== undefined && freeFirst) {
+      const decision = evaluateExaSeatClock(target.clock);
+      if (!decision.fire) {
+        skipped.push({ targetId: target.id, clockReason: decision.clockReason });
+        continue;
+      }
+      accepted.push({
+        ...target,
+        searchType: decision.searchType,
+        ...(target.includeDomains === undefined && decision.includeDomains !== undefined
+          ? { includeDomains: decision.includeDomains }
+          : {}),
+        ...(target.startPublishedDate === undefined && decision.startPublishedDate !== undefined
+          ? { startPublishedDate: decision.startPublishedDate }
+          : {}),
+        clockReason: decision.clockReason,
+      });
+      continue;
+    }
+    accepted.push({
+      ...target,
+      clockReason: target.clockReason ?? defaultClockReasonForGapClass(target.gapClass),
+    });
+  }
+
+  return { accepted, skipped };
+}
+
 /** Runs the Exa gap-closure pilot across selected states and gap classes and persists report + leads. */
 export async function runExaPilot(
   ctx: RunContext,
@@ -673,7 +743,7 @@ export async function runExaPilot(
   // Enforce population >= 2,500 filter on missing_site and state/class scoping even for custom targets.
   const stateSet = new Set(states);
   const classSet = new Set(gapClasses);
-  const targets = rawTargets.filter((target) => {
+  const scopedTargets = rawTargets.filter((target) => {
     if (!stateSet.has(target.state) || !classSet.has(target.gapClass)) return false;
     if (
       target.gapClass === 'missing_site' &&
@@ -684,6 +754,13 @@ export async function runExaPilot(
     }
     return true;
   });
+
+  // Enforce free-first seat-flip clock gating on every target carrying a clock descriptor.
+  const gated = gatePilotTargetsByClock(scopedTargets, {
+    ...(opts.freeFirst !== undefined ? { freeFirst: opts.freeFirst } : {}),
+  });
+  const targets = gated.accepted;
+  const clockSkipped = gated.skipped.length;
 
   type MutableSummary = {
     gap_class: ExaGapClass;
@@ -810,6 +887,7 @@ export async function runExaPilot(
         published_date: candidate.publishedDate,
         verification,
         crawlable: decision.crawlable,
+        ...(target.clockReason !== undefined ? { clock_reason: target.clockReason } : {}),
         mutates_holders: false,
         discovered_at: ctx.now.toISOString(),
       });
@@ -846,6 +924,7 @@ export async function runExaPilot(
     states: [...states],
     gap_classes: [...gapClasses],
     total_targets: targets.length,
+    clock_skipped: clockSkipped,
     total_live_requests: stats.liveRequests,
     total_cache_hits: stats.cacheHits,
     total_dry_run_planned: stats.dryRunPlanned,

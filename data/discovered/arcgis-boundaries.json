@@ -1,0 +1,5086 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-30",
+  "entries": [
+    {
+      "state": "AK",
+      "kind": "county-gis",
+      "layer_url": "https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/2",
+      "host": "maps.commerce.alaska.gov",
+      "layer_name": "Borough Assembly",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AK",
+      "kind": "county-school",
+      "layer_url": "https://maps.commerce.alaska.gov/server/rest/services/Education_Related/School_Districts_and_REAAs/MapServer/0",
+      "host": "maps.commerce.alaska.gov",
+      "layer_name": "School Districts and REAAs",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AK",
+      "kind": "county-school",
+      "layer_url": "https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/1",
+      "host": "maps.commerce.alaska.gov",
+      "layer_name": "School Board",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AK",
+      "kind": "special-district",
+      "layer_url": "https://fire.ak.blm.gov/arcgis/rest/services/MapAndFeatureServices/AK_FireProtectionBoundaries/MapServer/1",
+      "host": "fire.ak.blm.gov",
+      "layer_name": "Wildland Fire Protection Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AK",
+      "kind": "special-district",
+      "layer_url": "https://gisportal.fnsb.gov/referenced/rest/services/_/Fire_Service_Areas/MapServer/1",
+      "host": "gisportal.fnsb.gov",
+      "layer_name": "Fire_Service_Areas",
+      "label_field": "NAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "city-council",
+      "layer_url": "https://map.gsa.state.al.us/arcgis/rest/services/CMP/Political/MapServer/48",
+      "host": "map.gsa.state.al.us",
+      "layer_name": "Council districts",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "city-council",
+      "layer_url": "https://map.ogb.state.al.us/arcgis/rest/services/CMP/Political/MapServer/12",
+      "host": "map.ogb.state.al.us",
+      "layer_name": "110th Congressional District",
+      "label_field": "Id",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "city-council",
+      "layer_url": "https://mgmgis.montgomeryal.gov/arcgis/rest/services/QAlert/QAlert_311/MapServer/0",
+      "host": "mgmgis.montgomeryal.gov",
+      "layer_name": "City Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-gis",
+      "layer_url": "https://map.gsa.state.al.us/arcgis/rest/services/CMP/Political/MapServer/74",
+      "host": "map.gsa.state.al.us",
+      "layer_name": "Baldwin County voting districts",
+      "label_field": "GEOID10",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-gis",
+      "layer_url": "https://map.ogb.state.al.us/arcgis/rest/services/CMP/Political/MapServer/48",
+      "host": "map.ogb.state.al.us",
+      "layer_name": "Council districts",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-school",
+      "layer_url": "https://map.gsa.state.al.us/arcgis/rest/services/CMP/Political/MapServer/12",
+      "host": "map.gsa.state.al.us",
+      "layer_name": "110th Congressional District",
+      "label_field": "Id",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-school",
+      "layer_url": "https://map.gsa.state.al.us/arcgis/rest/services/CMP/Political/MapServer/38",
+      "host": "map.gsa.state.al.us",
+      "layer_name": "Mobile County Commissioner district",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-school",
+      "layer_url": "https://map.gsa.state.al.us/arcgis/rest/services/CMP/Political/MapServer/44",
+      "host": "map.gsa.state.al.us",
+      "layer_name": "School board district",
+      "label_field": "District",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "county-school",
+      "layer_url": "https://map.ogb.state.al.us/arcgis/rest/services/CMP/Political/MapServer/38",
+      "host": "map.ogb.state.al.us",
+      "layer_name": "Mobile County Commissioner district",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.phenixcityal.gov/arcgis/rest/services/Map_and_features_svcs/Council_Districts_MIL/MapServer/0",
+      "host": "gis.phenixcityal.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AL",
+      "kind": "special-district",
+      "layer_url": "https://map.ogb.state.al.us/arcgis/rest/services/CMP/Political/MapServer/40",
+      "host": "map.ogb.state.al.us",
+      "layer_name": "Fire jurisdiction",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "city-council",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/50",
+      "host": "gis.arkansas.gov",
+      "layer_name": "MUNICIPAL_WARDS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "city-council",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/MapServer/50",
+      "host": "gis.arkansas.gov",
+      "layer_name": "MUNICIPAL_WARDS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "city-council",
+      "layer_url": "https://maps.fayetteville-ar.gov/server/rest/services/Wards/MapServer/0",
+      "host": "maps.fayetteville-ar.gov",
+      "layer_name": "Town and Gown District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "city-council",
+      "layer_url": "https://maps.littlerock.gov/server/rest/services/Wards/MapServer/0",
+      "host": "maps.littlerock.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://adaesri.aad.arkansas.gov/server/rest/services/Hosted/BaxterCountyJusticeofthePeaceProjectDistricts/FeatureServer/21",
+      "host": "adaesri.aad.arkansas.gov",
+      "layer_name": "JUSTICE_PEACE_DISTRICT_Merge",
+      "label_field": "objectid_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://geostor.arkansas.gov/ArcGIS/rest/services/Apps/APP_DISTRICTS/MapServer/0",
+      "host": "geostor.arkansas.gov",
+      "layer_name": "DISTRICTS_ALL",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/11",
+      "host": "gis.arkansas.gov",
+      "layer_name": "ELECTION_PRECINCTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19",
+      "host": "gis.arkansas.gov",
+      "layer_name": "JUSTICE_PEACE_DISTRICT",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/MapServer/11",
+      "host": "gis.arkansas.gov",
+      "layer_name": "ELECTION_PRECINCTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/MapServer/19",
+      "host": "gis.arkansas.gov",
+      "layer_name": "JUSTICE_PEACE_DISTRICT",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://geostor.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/MapServer/0",
+      "host": "geostor.arkansas.gov",
+      "layer_name": "AHPP_HISTORIC_DISTRICTS_POLYGON",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/Apps/APP_DISTRICTS/MapServer/0",
+      "host": "gis.arkansas.gov",
+      "layer_name": "DISTRICTS_ALL",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/29",
+      "host": "gis.arkansas.gov",
+      "layer_name": "PUB_SCHOOL_DISTRICTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/32",
+      "host": "gis.arkansas.gov",
+      "layer_name": "SCHOOL_BOARD_ZONES",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/56",
+      "host": "gis.arkansas.gov",
+      "layer_name": "SCHOOL_BOARD_ZONES_2011",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "county-school",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/MapServer/0",
+      "host": "gis.arkansas.gov",
+      "layer_name": "AHPP_HISTORIC_DISTRICTS_POLYGON",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "school-board",
+      "layer_url": "https://geostor.arkansas.gov/ArcGIS/rest/services/FEATURESERVICES/Boundaries/FeatureServer/56",
+      "host": "geostor.arkansas.gov",
+      "layer_name": "SCHOOL_BOARD_ZONES_2011",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "special-district",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/58",
+      "host": "gis.arkansas.gov",
+      "layer_name": "COMMUNITY_COLLEGES_DISTRICTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AR",
+      "kind": "special-district",
+      "layer_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59",
+      "host": "gis.arkansas.gov",
+      "layer_name": "FIRE_DISTRICTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://gis.mesaaz.gov/mesaaz/rest/services/BaseMap/MesaDistricts/MapServer/0",
+      "host": "gis.mesaaz.gov",
+      "layer_name": "CouncilLabels",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://gis.mesaaz.gov/s_mesaaz/rest/services/BaseMap/MesaDistricts/MapServer/2",
+      "host": "gis.mesaaz.gov",
+      "layer_name": "CouncilDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://gis.peoriaaz.gov/arcgis/rest/services/BaseMap/Council_Districts/FeatureServer/1",
+      "host": "gis.peoriaaz.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://gis.tucsonaz.gov/public/rest/services/PDSD/PRO_Overlays/MapServer/2",
+      "host": "gis.tucsonaz.gov",
+      "layer_name": "Tucson Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://mapdata.tucsonaz.gov/arcgis/rest/services/PublicMaps/OpenData_Boundaries/MapServer/4",
+      "host": "mapdata.tucsonaz.gov",
+      "layer_name": "WARD_COT",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://mapdata.tucsonaz.gov/public/rest/services/IT/ZoomTucson/MapServer/13",
+      "host": "mapdata.tucsonaz.gov",
+      "layer_name": "COTWards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://maps.mesaaz.gov/server/rest/services/Transportation/Council_District/MapServer/10",
+      "host": "maps.mesaaz.gov",
+      "layer_name": "Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "city-council",
+      "layer_url": "https://maps.phoenix.gov/pub/rest/services/Public/Council_Districts/MapServer/0",
+      "host": "maps.phoenix.gov",
+      "layer_name": "Council Districts and Members",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "county-gis",
+      "layer_url": "https://gis.gilacountyaz.gov/arcgis/rest/services/Elections/VoterService/MapServer/1",
+      "host": "gis.gilacountyaz.gov",
+      "layer_name": "VoterInfo",
+      "label_field": "PrecinctID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "county-gis",
+      "layer_url": "https://gis.gilacountyaz.gov/arcgis/rest/services/Redistricting/BOS_Proposed/MapServer/0",
+      "host": "gis.gilacountyaz.gov",
+      "layer_name": "BOS Proposed Districts",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "county-gis",
+      "layer_url": "https://gis.greenlee.az.gov/arcgis/rest/services/GreenleeMain/MapServer/30",
+      "host": "gis.greenlee.az.gov",
+      "layer_name": "Board of Supervisors Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "county-gis",
+      "layer_url": "https://gis.maricopa.gov/dot/rest/services/Maintenance/RoadInformationTool/MapServer/14",
+      "host": "gis.maricopa.gov",
+      "layer_name": "Street Light Improvement District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "county-school",
+      "layer_url": "https://azgeo.az.gov/arcgis/rest/services/asld/ASLD_AdminBoundaries/MapServer/5",
+      "host": "azgeo.az.gov",
+      "layer_name": "U.S. Congressional Districts 2012",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "AZ",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.peoriaaz.gov/arcgis/rest/services/BaseMap/CouncilDistricts/MapServer/1",
+      "host": "gis.peoriaaz.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "city-council",
+      "layer_url": "https://gis.bakersfieldcity.us/webmaps/rest/services/General/Boundary/FeatureServer/5",
+      "host": "gis.bakersfieldcity.us",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "city-council",
+      "layer_url": "https://gis1.victorvilleca.gov/arcgis/rest/services/Public/Public_Administrative_Boundaries/MapServer/8",
+      "host": "gis1.victorvilleca.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "city-council",
+      "layer_url": "https://mapriverside.riversideca.gov/server/rest/services/AdministrativeBoundary/AdministrativeBoundary/MapServer/5",
+      "host": "mapriverside.riversideca.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "city-council",
+      "layer_url": "https://maps.hayward-ca.gov/agssec3/rest/services/Hosted/City_Council_Districts/FeatureServer/0",
+      "host": "maps.hayward-ca.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "city-council",
+      "layer_url": "https://maps.tulare.ca.gov/server/rest/services/BaseLayers/Districts/MapServer/5",
+      "host": "maps.tulare.ca.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.cccounty.us/ArcGIS/rest/services/AUTHORATIVE/BASE_DATA_DCD_ArcPro/MapServer/1",
+      "host": "gis.cccounty.us",
+      "layer_name": "Board of Supervisors' Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.cccounty.us/ArcGIS/rest/services/BOS_District_Labels/MapServer/0",
+      "host": "gis.cccounty.us",
+      "layer_name": "BND_DCD_SupDist_ExportFeatures",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.cccounty.us/ArcGIS/rest/services/Hosted/ConFire_Map/FeatureServer/0",
+      "host": "gis.cccounty.us",
+      "layer_name": "Supervisor Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-school",
+      "layer_url": "https://gis.berkeleycountysc.gov/arcgis/rest/services/desktop/internet_map/MapServer/66",
+      "host": "gis.berkeleycountysc.gov",
+      "layer_name": "School Board Districts (2022)",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-school",
+      "layer_url": "https://gis.shastacounty.gov/arcgis/rest/services/Internet/Districts_v2_Published20260731/FeatureServer/1",
+      "host": "gis.shastacounty.gov",
+      "layer_name": "Hospital Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-school",
+      "layer_url": "https://gis.yolocounty.gov/ext/rest/services/Public/Districts/FeatureServer/0",
+      "host": "gis.yolocounty.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "county-school",
+      "layer_url": "https://public.gis.lacounty.gov/arcgis/rest/services/LACounty_Dynamic/Political_Boundaries/FeatureServer/1",
+      "host": "public.gis.lacounty.gov",
+      "layer_name": "Supervisorial District (2011)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "school-board",
+      "layer_url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Napa_County_Board_of_Education_Trustee_Areas_2022/FeatureServer/0",
+      "host": "gis.napacounty.gov",
+      "layer_name": "Napa_County_Board_of_Education_Trustee_Areas_2022",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "school-board",
+      "layer_url": "https://gis.napacounty.gov/arcgis/rest/services/Hosted/Napa_Valley_Unified_School_District_Trustee_Areas/FeatureServer/0",
+      "host": "gis.napacounty.gov",
+      "layer_name": "NVUSD_Trustee_Areas_2022",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "school-board",
+      "layer_url": "https://gis.yolocounty.gov/ext/rest/services/Public/Trustee_Areas/FeatureServer/0",
+      "host": "gis.yolocounty.gov",
+      "layer_name": "Trustee Areas Davis School District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "school-board",
+      "layer_url": "https://maps.venturacounty.gov/arcgis/rest/services/DataDownloads/Education/FeatureServer/0",
+      "host": "maps.venturacounty.gov",
+      "layer_name": "Hueneme Unified School District Board of Trustees",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "school-board",
+      "layer_url": "https://services3.arcgis.com/42Dx6OWonqK9LoEE/ArcGIS/rest/services/Districts_WEBv1_pro/FeatureServer/1",
+      "host": "services3.arcgis.com",
+      "layer_name": "Congressional District 8",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "special-district",
+      "layer_url": "https://gis.shastacounty.gov/arcgis/rest/services/Internet/ShastaCountyMap_SpecialDistricts/FeatureServer/1",
+      "host": "gis.shastacounty.gov",
+      "layer_name": "Hospital Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CA",
+      "kind": "special-district",
+      "layer_url": "https://gis.yolocounty.gov/ext/rest/services/Public/Districts/MapServer/13",
+      "host": "gis.yolocounty.gov",
+      "layer_name": "Board of Supervisors",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "city-council",
+      "layer_url": "https://agiso.englewoodco.gov/public/rest/services/AdministrativeArea/CouncilDistricts/MapServer/0",
+      "host": "agiso.englewoodco.gov",
+      "layer_name": "GIS.DBO.CityCouncilDistrictBoundary",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "city-council",
+      "layer_url": "https://maps.centennialco.gov/arcgis/rest/services/Council_Council_Districts/FeatureServer/0",
+      "host": "maps.centennialco.gov",
+      "layer_name": "Council_Council_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "city-council",
+      "layer_url": "https://maps.ci.longmont.co.us/arcgis_public/rest/services/Longmont/CityMapOverlays/FeatureServer/3",
+      "host": "maps.ci.longmont.co.us",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-gis",
+      "layer_url": "https://mapservices2.jeffco.us/arcgis/rest/services/jMap/PoliticalDistricts/MapServer/0",
+      "host": "mapservices2.jeffco.us",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://gisportal.jeffco.us/server/rest/services/Commissioner_District/FeatureServer/10",
+      "host": "gisportal.jeffco.us",
+      "layer_name": "Commissioner_District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://gisportal.jeffco.us/server/rest/services/Commissioner_District/MapServer/10",
+      "host": "gisportal.jeffco.us",
+      "layer_name": "Commissioner_District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://maps.deltacountyco.gov/arcgis/rest/services/PoliticalBoundaries/FeatureServer/0",
+      "host": "maps.deltacountyco.gov",
+      "layer_name": "School Board Disrticts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://mcgis.mesacounty.us/arcgis/rest/services/maps/Open_Data/MapServer/1",
+      "host": "mcgis.mesacounty.us",
+      "layer_name": "Cemetery Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://mcgis.mesacounty.us/arcgis/rest/services/maps/eElections/MapServer/0",
+      "host": "mcgis.mesacounty.us",
+      "layer_name": "Mesa County Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "county-school",
+      "layer_url": "https://services.arcgis.com/aXqye4IXyXsdIpPb/arcgis/rest/services/Districts_and_Boundaries/FeatureServer/12",
+      "host": "services.arcgis.com",
+      "layer_name": "Shavano Soil Conservation District (San Miguel County)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "school-board",
+      "layer_url": "https://gis.clearcreekcounty.us/arcgis2/rest/services/ClearCreek/Districts/MapServer/9",
+      "host": "gis.clearcreekcounty.us",
+      "layer_name": "Clear Creek School Director Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "school-board",
+      "layer_url": "https://mcgis.mesacounty.us/arcgis/rest/services/maps/School_Locator/MapServer/1",
+      "host": "mcgis.mesacounty.us",
+      "layer_name": "School District 51 Director District Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "school-board",
+      "layer_url": "https://mcgis.mesacounty.us/arcgis/rest/services/maps/School_Locator/MapServer/10",
+      "host": "mcgis.mesacounty.us",
+      "layer_name": "School District 50 Director District Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CO",
+      "kind": "special-district",
+      "layer_url": "https://gisportal.jeffco.us/server2/rest/services/jMap/Special_Districts_Grouped_for_Apps/MapServer/0",
+      "host": "gisportal.jeffco.us",
+      "layer_name": "Ambulance District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "city-council",
+      "layer_url": "https://gis.meridenct.gov/server/rest/services/ElectionsMap/MapServer/2",
+      "host": "gis.meridenct.gov",
+      "layer_name": "Council Areas",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/Election_Board/EBdistricts/MapServer/73",
+      "host": "gis1.acimap.us",
+      "layer_name": "NH_Cncl_Dist_1",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/Election_Board/EBdistricts/MapServer/76",
+      "host": "gis1.acimap.us",
+      "layer_name": "NH_Cncl_Dist_4",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/Election_Board/EBdistricts/MapServer/77",
+      "host": "gis1.acimap.us",
+      "layer_name": "NH_Cncl_Dist_5",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-gis",
+      "layer_url": "https://maps.groton-ct.gov/arcgis/rest/services/Districts2020/MapServer/20",
+      "host": "maps.groton-ct.gov",
+      "layer_name": "DistrictsVoting",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-gis",
+      "layer_url": "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/CT_House_Districts/FeatureServer/0",
+      "host": "services3.arcgis.com",
+      "layer_name": "CTHouseDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "county-school",
+      "layer_url": "https://maps.groton-ct.gov/arcgis/rest/services/Districts2020/MapServer/0",
+      "host": "maps.groton-ct.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "school-board",
+      "layer_url": "https://gis.meridenct.gov/server/rest/services/SchoolDistricts/MapServer/3",
+      "host": "gis.meridenct.gov",
+      "layer_name": "Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "CT",
+      "kind": "special-district",
+      "layer_url": "https://maps.groton-ct.gov/arcgis/rest/services/UtilityBoundaries/MapServer/0",
+      "host": "maps.groton-ct.gov",
+      "layer_name": "Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Boundaries/DE_Political_Boundaries/FeatureServer/0",
+      "host": "enterprise.firstmap.delaware.gov",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Boundaries/DE_Political_Boundaries/MapServer/0",
+      "host": "enterprise.firstmap.delaware.gov",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://enterprise.firstmaptest.delaware.gov/arcgis/rest/services/Boundaries/DE_Political_Boundaries/MapServer/5",
+      "host": "enterprise.firstmaptest.delaware.gov",
+      "layer_name": "Wilmington City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://hosting.firstmap.delaware.gov/hosting/rest/services/Boundaries/DE_Political_Boundaries_SP/FeatureServer/0",
+      "host": "hosting.firstmap.delaware.gov",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://hosting.firstmap.delaware.gov/hosting/rest/services/Boundaries/DE_Political_Boundaries_SP/FeatureServer/5",
+      "host": "hosting.firstmap.delaware.gov",
+      "layer_name": "Wilmington City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "city-council",
+      "layer_url": "https://hosting.firstmap.delaware.gov/hosting/rest/services/Boundaries/DE_Political_Boundaries_SP/MapServer/0",
+      "host": "hosting.firstmap.delaware.gov",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-gis",
+      "layer_url": "https://gis.kentcountyde.gov/server/rest/services/Boundaries/PoliticalBoundaries/FeatureServer/0",
+      "host": "gis.kentcountyde.gov",
+      "layer_name": "Levy Court Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-gis",
+      "layer_url": "https://gis.kentcountyde.gov/server/rest/services/Boundaries/PoliticalBoundaries/FeatureServer/2",
+      "host": "gis.kentcountyde.gov",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-gis",
+      "layer_url": "https://map.sussexcountyde.gov/trdserver/rest/services/AdministrativeAreas/Districts_And_Boundaries/MapServer/1",
+      "host": "map.sussexcountyde.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-gis",
+      "layer_url": "https://map.sussexcountyde.gov/trdserver/rest/services/AdministrativeAreas/Districts_And_Boundaries/MapServer/2",
+      "host": "map.sussexcountyde.gov",
+      "layer_name": "County Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-school",
+      "layer_url": "https://gis.kentcountyde.gov/server/rest/services/Boundaries/PoliticalBoundaries/MapServer/0",
+      "host": "gis.kentcountyde.gov",
+      "layer_name": "Levy Court Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "county-school",
+      "layer_url": "https://hosting.firstmap.delaware.gov/hosting/rest/services/Boundaries/DE_Political_Boundaries_SP/FeatureServer/4",
+      "host": "hosting.firstmap.delaware.gov",
+      "layer_name": "School Board Nominating Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.dover.de.us/arcgis/rest/services/Election_District_2/MapServer/1",
+      "host": "gis.dover.de.us",
+      "layer_name": "Voting District 2",
+      "label_field": "Shape.STArea()",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "school-board",
+      "layer_url": "https://gis.kentcountyde.gov/server/rest/services/Boundaries/PoliticalBoundaries/MapServer/1",
+      "host": "gis.kentcountyde.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID_12",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "DE",
+      "kind": "special-district",
+      "layer_url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Society/DE_Fire_Districts/FeatureServer/0",
+      "host": "enterprise.firstmap.delaware.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://cloud.santarosa.fl.gov/arcgis/rest/services/Hosted/MiltonCityWards/FeatureServer/0",
+      "host": "cloud.santarosa.fl.gov",
+      "layer_name": "MiltonCityWards",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://gis.baycountyfl.gov/arcgis/rest/services/ElectionAdministration/MapServer/0",
+      "host": "gis.baycountyfl.gov",
+      "layer_name": "Local District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://gis.fortlauderdale.gov/server/rest/services/LocalDistrict/MapServer/0",
+      "host": "gis.fortlauderdale.gov",
+      "layer_name": "City Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://gis.pcbfl.gov/server/rest/services/Boundaries/MapServer/199",
+      "host": "gis.pcbfl.gov",
+      "layer_name": "Council Ward",
+      "label_field": "WardNumber",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://map.paslc.gov/arcgis/rest/services/BHA/StLucie_PAT_Layers/MapServer/17",
+      "host": "map.paslc.gov",
+      "layer_name": "FP City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "city-council",
+      "layer_url": "https://services9.arcgis.com/r24cv1JRnR3HZXVQ/ArcGIS/rest/services/Capital_Projects2_WFL1/FeatureServer/15",
+      "host": "services9.arcgis.com",
+      "layer_name": "Jacksonville City Council Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://agis3.charlottecountyfl.gov/arcgis/rest/services/Essentials/CCGISLayers/MapServer/8",
+      "host": "agis3.charlottecountyfl.gov",
+      "layer_name": "Comm_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://agis3.charlottecountyfl.gov/arcgis/rest/services/Essentials/CCGIS_BaseLayers/MapServer/22",
+      "host": "agis3.charlottecountyfl.gov",
+      "layer_name": "Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://gis.baycountyfl.gov/arcgis/rest/services/Admin_A12/MapServer/30",
+      "host": "gis.baycountyfl.gov",
+      "layer_name": "Local Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://gis.baycountyfl.gov/arcgis/rest/services/BayView/BayView/MapServer/21",
+      "host": "gis.baycountyfl.gov",
+      "layer_name": "CountyCommissionerDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://gis.baycountyfl.gov/arcgis/rest/services/ElectionAdministration/MapServer/1",
+      "host": "gis.baycountyfl.gov",
+      "layer_name": "County Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://gis.fortlauderdale.gov/arcgis/rest/services/PropertyReporter/Interactive/MapServer/8",
+      "host": "gis.fortlauderdale.gov",
+      "layer_name": "County Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-gis",
+      "layer_url": "https://gis.fortlauderdale.gov/server/rest/services/CountyDistrict/FeatureServer/0",
+      "host": "gis.fortlauderdale.gov",
+      "layer_name": "County Elected Representatives",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-school",
+      "layer_url": "https://cloud.santarosa.fl.gov/arcgis/rest/services/santarosa/GoMaps4_0/MapServer/10",
+      "host": "cloud.santarosa.fl.gov",
+      "layer_name": "Tax Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-school",
+      "layer_url": "https://gis.polkfl.gov/hosting/rest/services/Commissioner_Redistrict_Map/Commissioner_Districts/FeatureServer/1",
+      "host": "gis.polkfl.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "county-school",
+      "layer_url": "https://gis.polkfl.gov/hosting/rest/services/Commissioner_Redistrict_Map/Commissioner_Districts/MapServer/1",
+      "host": "gis.polkfl.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "school-board",
+      "layer_url": "https://cloud.santarosa.fl.gov/arcgis/rest/services/Hosted/OpenDataSchoolBoardDistricts/FeatureServer/0",
+      "host": "cloud.santarosa.fl.gov",
+      "layer_name": "OpenDataSchoolBoardDistricts",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "special-district",
+      "layer_url": "https://cloud.santarosa.fl.gov/arcgis/rest/services/Hosted/FireDistricts/FeatureServer/0",
+      "host": "cloud.santarosa.fl.gov",
+      "layer_name": "FireDistricts",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "FL",
+      "kind": "special-district",
+      "layer_url": "https://maps.co.palm-beach.fl.us/arcgis/rest/services/Ags/3/MapServer/5",
+      "host": "maps.co.palm-beach.fl.us",
+      "layer_name": "Corresponding Planned Development District (CPDD)",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "city-council",
+      "layer_url": "https://gis.woodstockga.gov/arcgis/rest/services/OpsLayers/AD_AdminAreas/MapServer/1",
+      "host": "gis.woodstockga.gov",
+      "layer_name": "Downtown District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "city-council",
+      "layer_url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Elections/VotingDistrictsMapViewer_Public/MapServer/31",
+      "host": "gismaps.fultoncountyga.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Applications/ElectedOfficials/MapServer/1",
+      "host": "dcgis.dekalbcountyga.gov",
+      "layer_name": "Local Council and Commisioner District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Applications/ElectedOfficials/MapServer/2",
+      "host": "dcgis.dekalbcountyga.gov",
+      "layer_name": "DeKalb County School Board",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Applications/ElectedOfficials/MapServer/4",
+      "host": "dcgis.dekalbcountyga.gov",
+      "layer_name": "DeKalb County Commisioners District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://dcgis.dekalbcountyga.gov/mapping/rest/services/CommissionerDistricts/FeatureServer/0",
+      "host": "dcgis.dekalbcountyga.gov",
+      "layer_name": "Super Commissioner District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Elections/VotingDistrictsMapViewer_Public/MapServer/27",
+      "host": "gismaps.fultoncountyga.gov",
+      "layer_name": "Fulton School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "county-school",
+      "layer_url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Elections/VotingDistrictsMapViewer_Public/MapServer/30",
+      "host": "gismaps.fultoncountyga.gov",
+      "layer_name": "County Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.crc.ga.gov/crcarcgis/rest/services/Liberty/LibertyHinesville_VotingDistricts/MapServer/1",
+      "host": "maps.crc.ga.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "school-board",
+      "layer_url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Elections/VotingDistrictsMapViewer_Public/MapServer/28",
+      "host": "gismaps.fultoncountyga.gov",
+      "layer_name": "Atlanta School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "GA",
+      "kind": "special-district",
+      "layer_url": "https://maps.crc.ga.gov/crcarcgis/rest/services/Liberty/LibertyFireDsitricts/MapServer/1",
+      "host": "maps.crc.ga.gov",
+      "layer_name": "Fire Secondary Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "city-council",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/10",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "Hawaii County Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "city-council",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/11",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "Honolulu County Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "county-gis",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/35",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "Maui County Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "county-school",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/1",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "US Congressional Districts 91",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "county-school",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/15",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "School Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "county-school",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/19",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "High School Areas",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "HI",
+      "kind": "school-board",
+      "layer_url": "https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/17",
+      "host": "geodata.hawaii.gov",
+      "layer_name": "Elementary School Areas",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IA",
+      "kind": "special-district",
+      "layer_url": "https://gis.pottcounty-ia.gov/arcgis/rest/services/PublicDataEnterprise/PublicData_Fire_Districts/FeatureServer/0",
+      "host": "gis.pottcounty-ia.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "city-council",
+      "layer_url": "https://map.pocatello.us/arcgis/rest/services/Planning/Planning_Layers/FeatureServer/8",
+      "host": "map.pocatello.us",
+      "layer_name": "Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "county-gis",
+      "layer_url": "https://services.arcgis.com/91hXl6NfvLGEi8x5/ArcGIS/rest/services/HB646_Benewah_County_WFL1/FeatureServer/5",
+      "host": "services.arcgis.com",
+      "layer_name": "Fire District (2023-2024)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "county-gis",
+      "layer_url": "https://web.binghamid.gov/arcgis/rest/services/General_Maps/Bingham_County_General_Map/MapServer/3",
+      "host": "web.binghamid.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "county-gis",
+      "layer_url": "https://web.binghamid.gov/arcgis/rest/services/General_Maps/Districts/MapServer/1",
+      "host": "web.binghamid.gov",
+      "layer_name": "Voting Precinct Boundaries",
+      "label_field": "Districts_Public.DBO.Voting_Precboundaries.OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "county-gis",
+      "layer_url": "https://web.binghamid.gov/arcgis/rest/services/General_Maps/Districts/MapServer/3",
+      "host": "web.binghamid.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "county-school",
+      "layer_url": "https://gisportal.co.jefferson.id.us/archost/rest/services/Districts/Commissioner_Districts/MapServer/0",
+      "host": "gisportal.co.jefferson.id.us",
+      "layer_name": "County Elected Representatives",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "special-district",
+      "layer_url": "https://gis.idwr.idaho.gov/hosting/rest/services/regulatory/WaterDistricts/FeatureServer/0",
+      "host": "gis.idwr.idaho.gov",
+      "layer_name": "WaterDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ID",
+      "kind": "special-district",
+      "layer_url": "https://gis1.idl.idaho.gov/arcgis/rest/services/Portal/FireProtectionDistricts_Taxing/FeatureServer/0",
+      "host": "gis1.idl.idaho.gov",
+      "layer_name": "FireProtectionDistricts_Taxing",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "city-council",
+      "layer_url": "https://gis.aurora.il.us/arcgis/rest/services/Administrative_Boundaries/2022Wards/FeatureServer/0",
+      "host": "gis.aurora.il.us",
+      "layer_name": "2022 Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "city-council",
+      "layer_url": "https://gis12.cookcountyil.gov/traditional/rest/services/politicalBoundary/MapServer/22",
+      "host": "gis12.cookcountyil.gov",
+      "layer_name": "Municipal Ward",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "city-council",
+      "layer_url": "https://rockgis.rockfordil.gov/arcgissvr/rest/services/Rockford_Wards_2025_LU/MapServer/0",
+      "host": "rockgis.rockfordil.gov",
+      "layer_name": "Rockford Wards 2025",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "county-school",
+      "layer_url": "https://gis.fultoncountyil.gov/arcgis/rest/services/Hosted/county_board_districts/FeatureServer/50",
+      "host": "gis.fultoncountyil.gov",
+      "layer_name": "county_board_districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "county-school",
+      "layer_url": "https://gis.mcleancountyil.gov/arcgis/rest/services/Clerks/MyElectedRepresentatives/MapServer/1",
+      "host": "gis.mcleancountyil.gov",
+      "layer_name": "County Commissioners",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "county-school",
+      "layer_url": "https://gis12.cookcountyil.gov/arcgis/rest/services/politicalBoundary/MapServer/28",
+      "host": "gis12.cookcountyil.gov",
+      "layer_name": "Chicago School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "county-school",
+      "layer_url": "https://services3.arcgis.com/HESxeTbDliKKvec2/arcgis/rest/services/LakeCounty_PoliticalBoundaries/FeatureServer/0",
+      "host": "services3.arcgis.com",
+      "layer_name": "County Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.co.kendall.il.us/server/rest/services/Hosted/Wards/FeatureServer/0",
+      "host": "maps.co.kendall.il.us",
+      "layer_name": "Wards",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "school-board",
+      "layer_url": "https://arcgispublicmap.co.st-clair.il.us/server/rest/services/CentralSquare/DATA/MapServer/11",
+      "host": "arcgispublicmap.co.st-clair.il.us",
+      "layer_name": "School district_unit",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "school-board",
+      "layer_url": "https://gis.peoriacounty.gov/arcgis/rest/services/DP/Elections/MapServer/8",
+      "host": "gis.peoriacounty.gov",
+      "layer_name": "Peoria 150 Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "school-board",
+      "layer_url": "https://maps.co.kendall.il.us/server/rest/services/Hosted/Unit_School_Districts/FeatureServer/0",
+      "host": "maps.co.kendall.il.us",
+      "layer_name": "Tax Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "special-district",
+      "layer_url": "https://gis.cookcountyil.gov/traditional/rest/services/CookViewer3Dynamic/MapServer/28",
+      "host": "gis.cookcountyil.gov",
+      "layer_name": "Chicago Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "special-district",
+      "layer_url": "https://gis12.cookcountyil.gov/arcgis/rest/services/clerkTaxDistricts/MapServer/0",
+      "host": "gis12.cookcountyil.gov",
+      "layer_name": "Community College Tax District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IL",
+      "kind": "special-district",
+      "layer_url": "https://services3.arcgis.com/HESxeTbDliKKvec2/ArcGIS/rest/services/LakeCounty_TaxDistricts/FeatureServer/0",
+      "host": "services3.arcgis.com",
+      "layer_name": "Community College Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://gis.indy.gov/hostingserver/rest/services/Hosted/Voting_Council_Districts/FeatureServer/0",
+      "host": "gis.indy.gov",
+      "layer_name": "Voting Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://gis.indy.gov/server/rest/services/MNAViewer/MNAViewer/FeatureServer/6",
+      "host": "gis.indy.gov",
+      "layer_name": "CITY-COUNTY COUNCIL DISTRICT",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://gis.jasperindiana.gov/server/rest/services/Boundaries/Boundaries/MapServer/12",
+      "host": "gis.jasperindiana.gov",
+      "layer_name": "City_Council_Disctricts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://maps.westfield.in.gov/arcgis/rest/services/Reference/CityCouncil/FeatureServer/1",
+      "host": "maps.westfield.in.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://maps.westfield.in.gov/arcgis/rest/services/Reference/CityCouncil/MapServer/1",
+      "host": "maps.westfield.in.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "city-council",
+      "layer_url": "https://xmaps.indy.gov/arcgis/rest/services/SalesForce/MAC311/MapServer/10",
+      "host": "xmaps.indy.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/DPS/AdditionalDPS/MapServer/16",
+      "host": "gis1.acimap.us",
+      "layer_name": "Allen County Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-gis",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_2024/FeatureServer/4",
+      "host": "gisdata.in.gov",
+      "layer_name": "County Council Polygons",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-gis",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_2025/FeatureServer/4",
+      "host": "gisdata.in.gov",
+      "layer_name": "CountyCouncilPolygon",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-school",
+      "layer_url": "https://gis1.hamiltoncounty.in.gov/ArcGIS/rest/services/HamCoPolitical/FeatureServer/1",
+      "host": "gis1.hamiltoncounty.in.gov",
+      "layer_name": "County Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-school",
+      "layer_url": "https://gis1.hamiltoncounty.in.gov/ArcGIS/rest/services/HamCoSchools/FeatureServer/1",
+      "host": "gis1.hamiltoncounty.in.gov",
+      "layer_name": "School Board Districts 2022",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-school",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_2024/FeatureServer/3",
+      "host": "gisdata.in.gov",
+      "layer_name": "County Commissioner Polygons",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-school",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_2025/FeatureServer/3",
+      "host": "gisdata.in.gov",
+      "layer_name": "CountyCommissionerPolygon",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "county-school",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_Current/FeatureServer/13",
+      "host": "gisdata.in.gov",
+      "layer_name": "TifDistrictPolygon",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis1.hamiltoncounty.in.gov/ArcGIS/rest/services/HamCoPolitical/FeatureServer/7",
+      "host": "gis1.hamiltoncounty.in.gov",
+      "layer_name": "Municipal Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "municipal-wards",
+      "layer_url": "https://gistest.indy.gov/server/rest/services/MapIndy/PoliticalBoundaries/MapServer/10",
+      "host": "gistest.indy.gov",
+      "layer_name": "CCGIS.VotingTownCouncilDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "municipal-wards",
+      "layer_url": "https://gistest.indy.gov/server/rest/services/OpenData/OpenData_Political/MapServer/5",
+      "host": "gistest.indy.gov",
+      "layer_name": "Town Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "school-board",
+      "layer_url": "https://gis.indy.gov/server/rest/services/OpenData/OpenData_Political/MapServer/9",
+      "host": "gis.indy.gov",
+      "layer_name": "School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "school-board",
+      "layer_url": "https://gistest.indy.gov/server/rest/services/MNAViewer/MNAViewer/FeatureServer/12",
+      "host": "gistest.indy.gov",
+      "layer_name": "SCHOOL BOARD",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "IN",
+      "kind": "special-district",
+      "layer_url": "https://gisdata.in.gov/server/rest/services/Hosted/Administrative_Boundaries_of_Indiana_Current/FeatureServer/6",
+      "host": "gisdata.in.gov",
+      "layer_name": "FirePolygon",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "city-council",
+      "layer_url": "https://maps.topeka.gov/arcgis/rest/services/Operations/MyGovBasemap/MapServer/1",
+      "host": "maps.topeka.gov",
+      "layer_name": "City Council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "county-gis",
+      "layer_url": "https://gis.dgcoks.gov/server/rest/services/VoterInformation/MapServer/15",
+      "host": "gis.dgcoks.gov",
+      "layer_name": "County Commission District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/DPS/AdditionalDPS/MapServer/12",
+      "host": "gis1.acimap.us",
+      "layer_name": "Allen County Commissioner District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "county-gis",
+      "layer_url": "https://gis1.acimap.us/imapwebadmin/rest/services/Election_Board/EBdistricts/MapServer/0",
+      "host": "gis1.acimap.us",
+      "layer_name": "Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "county-school",
+      "layer_url": "https://gis.dgcoks.gov/server/rest/services/AdministrativeAreas/MapServer/28",
+      "host": "gis.dgcoks.gov",
+      "layer_name": "County Commission District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "county-school",
+      "layer_url": "https://gis.dgcoks.gov/server/rest/services/VoterInformation/MapServer/6",
+      "host": "gis.dgcoks.gov",
+      "layer_name": "School District Subdivision",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "school-board",
+      "layer_url": "https://gis.dgcoks.gov/server/rest/services/VoterInformation/MapServer/4",
+      "host": "gis.dgcoks.gov",
+      "layer_name": "Kansas Board of Education",
+      "label_field": "AREA",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "special-district",
+      "layer_url": "https://gis.dgcoks.gov/server/rest/services/TaxDistricts/MapServer/1",
+      "host": "gis.dgcoks.gov",
+      "layer_name": "Cemetery District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "special-district",
+      "layer_url": "https://maps.topeka.gov/arcgis/rest/services/CityUtility/TopekaWaterDistrict/MapServer/0",
+      "host": "maps.topeka.gov",
+      "layer_name": "Topeka Area Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KS",
+      "kind": "special-district",
+      "layer_url": "https://maps.topeka.gov/arcgis/rest/services/OpenData/Open_Data_Base_Layers/FeatureServer/10",
+      "host": "maps.topeka.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "city-council",
+      "layer_url": "https://tiles.arcgis.com/tiles/Z7ioXMhIaRIEQx1O/arcgis/rest/services/Lexington_Revised_Wards/MapServer/0",
+      "host": "tiles.arcgis.com",
+      "layer_name": "VotingWards",
+      "label_field": null,
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "county-gis",
+      "layer_url": "https://kygisserver.ky.gov/arcgis/rest/services/Temp_Services/Ky_Districts_Identify_WGS84WM/MapServer/0",
+      "host": "kygisserver.ky.gov",
+      "layer_name": "Voting_Precinct_Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "county-gis",
+      "layer_url": "https://kygisserver.ky.gov/arcgis/rest/services/Temp_Services/SBE_VotingPrecinctboundaries/FeatureServer/0",
+      "host": "kygisserver.ky.gov",
+      "layer_name": "SBE_Voting_Precinct_Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "county-gis",
+      "layer_url": "https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_ADDs_WGS84WM/MapServer/0",
+      "host": "kygisserver.ky.gov",
+      "layer_name": "ADD Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "county-school",
+      "layer_url": "https://kygisportalservices.ky.gov/server/rest/services/Hosted/2019_School_District_Boundaries/FeatureServer/0",
+      "host": "kygisportalservices.ky.gov",
+      "layer_name": "School_Districts_2019",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "KY",
+      "kind": "county-school",
+      "layer_url": "https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_School_Districts_WGS84WM/MapServer/0",
+      "host": "kygisserver.ky.gov",
+      "layer_name": "Ky_School_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "city-council",
+      "layer_url": "https://gis.nola.gov/arcgis/rest/services/apps/Council_Districts/MapServer/0",
+      "host": "gis.nola.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "city-council",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0",
+      "host": "maps.brla.gov",
+      "layer_name": "Council District",
+      "label_field": "ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "city-council",
+      "layer_url": "https://maps.nola.gov/server/rest/services/Administrative/Administrative_Layers/MapServer/1",
+      "host": "maps.nola.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.ascensionparishla.gov/server/rest/services/BaseLayers/APG_Data/MapServer/419",
+      "host": "gis.ascensionparishla.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.ascensionparishla.gov/server/rest/services/MGO/MGOassetMgt/MapServer/5",
+      "host": "gis.ascensionparishla.gov",
+      "layer_name": "Ascension Parish Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.ascensionparishla.gov/server/rest/services/MyPermitNow26/My_Permits_Now_26/MapServer/7",
+      "host": "gis.ascensionparishla.gov",
+      "layer_name": "Parish Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.ascensionparishla.gov/server/rest/services/OpenGov/OpenGov/MapServer/8",
+      "host": "gis.ascensionparishla.gov",
+      "layer_name": "Ascension Parish Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.dotd.la.gov/topo/rest/services/OpenData/Boundaries/MapServer/3",
+      "host": "gis.dotd.la.gov",
+      "layer_name": "House Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-school",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Demographic/General_Election_20221108/MapServer/3",
+      "host": "maps.brla.gov",
+      "layer_name": "La. State Senate District 17",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-school",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Governmental_Units/BESE_District/MapServer/0",
+      "host": "maps.brla.gov",
+      "layer_name": "BESE District",
+      "label_field": "ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-school",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Governmental_Units/School_District/MapServer/0",
+      "host": "maps.brla.gov",
+      "layer_name": "School District",
+      "label_field": "ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "county-school",
+      "layer_url": "https://maps.nola.gov/server/rest/services/Education/Education/MapServer/3",
+      "host": "maps.nola.gov",
+      "layer_name": "School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District_Zachary/MapServer/0",
+      "host": "maps.brla.gov",
+      "layer_name": "Zachary Council District",
+      "label_field": "ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.nola.gov/server/rest/services/Administrative/Administrative_Layers/MapServer/3",
+      "host": "maps.nola.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "LA",
+      "kind": "special-district",
+      "layer_url": "https://maps.brla.gov/gis/rest/services/Governmental_Units/Fire_District/MapServer/0",
+      "host": "maps.brla.gov",
+      "layer_name": "Fire District",
+      "label_field": "ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MA",
+      "kind": "city-council",
+      "layer_url": "https://gis.cambridgema.gov/arcgis/rest/services/AddressDashboard/MapServer/7",
+      "host": "gis.cambridgema.gov",
+      "layer_name": "Wards Precincts",
+      "label_field": "Ward",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MA",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/4",
+      "host": "gisportal.boston.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MA",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.boston.gov/arcgis/rest/services/Planning/OpenData/MapServer/8",
+      "host": "gisportal.boston.gov",
+      "layer_name": "Wards",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MA",
+      "kind": "special-district",
+      "layer_url": "https://maps.springfield-ma.gov/arcgis/rest/services/CityGIS/CityGISDynamic/MapServer/9",
+      "host": "maps.springfield-ma.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "city-council",
+      "layer_url": "https://baltegis.baltimorecity.gov/mapping/rest/services/CityView/dmxBoundaries_c/FeatureServer/5",
+      "host": "baltegis.baltimorecity.gov",
+      "layer_name": "MD GA Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "city-council",
+      "layer_url": "https://baltegis.baltimorecity.gov/mapping/rest/services/CityView/dmxBoundaries_c/MapServer/4",
+      "host": "baltegis.baltimorecity.gov",
+      "layer_name": "Current Council Districts (2011-2024)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "city-council",
+      "layer_url": "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/dmxBoundaries/MapServer/7",
+      "host": "baltegis.baltimorecity.gov",
+      "layer_name": "Wards and Precincts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "city-council",
+      "layer_url": "https://baltegis.baltimorecity.gov/server/rest/services/Election/WardPrecincts_Application/FeatureServer/0",
+      "host": "baltegis.baltimorecity.gov",
+      "layer_name": "Ward Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "county-gis",
+      "layer_url": "https://mdgeodata.md.gov/imap/rest/services/Boundaries/MD_ElectionBoundaries/FeatureServer/0",
+      "host": "mdgeodata.md.gov",
+      "layer_name": "US Congressional Districts 2022",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "county-gis",
+      "layer_url": "https://wcg-gisweb.co.worcester.md.us/arcgis/rest/services/Election_Districts_Map/FeatureServer/14",
+      "host": "wcg-gisweb.co.worcester.md.us",
+      "layer_name": "Election_Districts_2023 (Current)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "municipal-wards",
+      "layer_url": "https://hcggis.harfordcountymd.gov/eg/rest/services/EnerGovWM/MapServer/42",
+      "host": "hcggis.harfordcountymd.gov",
+      "layer_name": "Councilmanic Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MD",
+      "kind": "special-district",
+      "layer_url": "https://wcg-gisweb.co.worcester.md.us/arcgis/rest/services/Tyler_EPL_Layers/FeatureServer/43",
+      "host": "wcg-gisweb.co.worcester.md.us",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ME",
+      "kind": "city-council",
+      "layer_url": "https://gis.portlandmaine.gov/maps/rest/services/Political/Council_Districts/FeatureServer/112",
+      "host": "gis.portlandmaine.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ME",
+      "kind": "city-council",
+      "layer_url": "https://maps2.lewistonmaine.gov/arcgis/rest/services/Public/Wards_council/FeatureServer/0",
+      "host": "maps2.lewistonmaine.gov",
+      "layer_name": "Wards - City Council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ME",
+      "kind": "city-council",
+      "layer_url": "https://maps2.lewistonmaine.gov/arcgis/rest/services/Public/Wards_council/MapServer/0",
+      "host": "maps2.lewistonmaine.gov",
+      "layer_name": "Wards - City Council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ME",
+      "kind": "school-board",
+      "layer_url": "https://gismaps.kingcounty.gov/ArcGIS/rest/services/Districts/KingCo_Electoral_Districts/MapServer/5",
+      "host": "gismaps.kingcounty.gov",
+      "layer_name": "Seattle School Board director districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MI",
+      "kind": "city-council",
+      "layer_url": "https://elapsgis.detroitmi.gov/elapsgis/rest/services/Test/EDWCityCouncilDistricts/MapServer/0",
+      "host": "elapsgis.detroitmi.gov",
+      "layer_name": "edw.mart_boundaries.city_council_districts",
+      "label_field": "council_district_id",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MI",
+      "kind": "city-council",
+      "layer_url": "https://gis.battlecreekmi.gov/mapping/rest/services/clerkInformation/MapServer/5",
+      "host": "gis.battlecreekmi.gov",
+      "layer_name": "Wards",
+      "label_field": "WARDNUM",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MI",
+      "kind": "city-council",
+      "layer_url": "https://opengis.detroitmi.gov/opengis/rest/services/AccelaServicesDev/MapServer/8",
+      "host": "opengis.detroitmi.gov",
+      "layer_name": "Council_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MI",
+      "kind": "county-school",
+      "layer_url": "https://services2.arcgis.com/HsXtOCMp1Nis1Ogr/arcgis/rest/services/Wayne_County_Commission_Districts/FeatureServer/0",
+      "host": "services2.arcgis.com",
+      "layer_name": "County_Commission_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MI",
+      "kind": "school-board",
+      "layer_url": "https://services2.arcgis.com/HsXtOCMp1Nis1Ogr/ArcGIS/rest/services/School_Districts_MGFv17a/FeatureServer/0",
+      "host": "services2.arcgis.com",
+      "layer_name": "School_Districts_MGFv17a",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "city-council",
+      "layer_url": "https://arcgis.blainemn.gov/server/rest/services/FeatureDatasets/Boundaries/MapServer/22",
+      "host": "arcgis.blainemn.gov",
+      "layer_name": "City Council Wards 2022",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "city-council",
+      "layer_url": "https://gis.bloomingtonmn.gov/arcgis/rest/services/Hosted/RedistrictinDraft/FeatureServer/6",
+      "host": "gis.bloomingtonmn.gov",
+      "layer_name": "Current Council Districts",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://dc-web-2.co.douglas.mn.us/server/rest/services/PublicMaps/Public_GIS_Map/MapServer/32",
+      "host": "dc-web-2.co.douglas.mn.us",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://gis.carvercountymn.gov/arcgis_ea/rest/services/OpenAccess/CC_Administrative/FeatureServer/3",
+      "host": "gis.carvercountymn.gov",
+      "layer_name": "County Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://gis.chisagocountymn.gov/arcgis/rest/services/DynamicData/MapServer/88",
+      "host": "gis.chisagocountymn.gov",
+      "layer_name": "Lake Improvement District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://gis.co.carver.mn.us/arcgis_ea/rest/services/OpenAccess/CC_Administrative/FeatureServer/2",
+      "host": "gis.co.carver.mn.us",
+      "layer_name": "Voting Precincts/Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://gis.co.polk.mn.us/arcgis/rest/services/GIS_Department/Boundaries/MapServer/4",
+      "host": "gis.co.polk.mn.us",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "county-school",
+      "layer_url": "https://gis.renvillecountymn.gov/arcgis/rest/services/Elections/FeatureServer/1",
+      "host": "gis.renvillecountymn.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis2.co.dakota.mn.us/arcgis/rest/services/DCGIS_OL_PoliticalAdministrative/MapServer/8",
+      "host": "gis2.co.dakota.mn.us",
+      "layer_name": "County Commissioner Districts (2022)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "school-board",
+      "layer_url": "https://api.education.mn.gov/arcgis/rest/services/misc/districts/MapServer/0",
+      "host": "api.education.mn.gov",
+      "layer_name": "Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "school-board",
+      "layer_url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mde/bdry_school_district_boundaries/MapServer/0",
+      "host": "enterprise.gisdata.mn.gov",
+      "layer_name": "School District Boundaries",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "school-board",
+      "layer_url": "https://gis.renvillecountymn.gov/arcgis/rest/services/Elections/FeatureServer/4",
+      "host": "gis.renvillecountymn.gov",
+      "layer_name": "School Board Members",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "school-board",
+      "layer_url": "https://services.arcgis.com/GXwOsvnLQI6EDOp7/ArcGIS/rest/services/Minnesota_School_District_Boundaries_2026/FeatureServer/0",
+      "host": "services.arcgis.com",
+      "layer_name": "Minnesota School District Boundaries 2026",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "special-district",
+      "layer_url": "https://arcgis.metc.state.mn.us/server/rest/services/GDRS/MESB_bdry_fire_department_areas/FeatureServer/0",
+      "host": "arcgis.metc.state.mn.us",
+      "layer_name": "MESB_bdry_fire_department_areas",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MN",
+      "kind": "special-district",
+      "layer_url": "https://gis.co.carver.mn.us/arcgis_ea/rest/services/OpenAccess/CC_Administrative/FeatureServer/6",
+      "host": "gis.co.carver.mn.us",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "city-council",
+      "layer_url": "https://gis.bransonmo.gov/application/rest/services/Applications/Elected_Officials_FeatureAccess/FeatureServer/2",
+      "host": "gis.bransonmo.gov",
+      "layer_name": "Wards",
+      "label_field": "DISTRICTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "city-council",
+      "layer_url": "https://gis.bransonmo.gov/webgis/rest/services/Applications/CleanUp2022/MapServer/3",
+      "host": "gis.bransonmo.gov",
+      "layer_name": "Wards",
+      "label_field": "DISTRICTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "county-gis",
+      "layer_url": "https://gis.dnr.mo.gov/host/rest/services/boundary/election_boundaries/MapServer/0",
+      "host": "gis.dnr.mo.gov",
+      "layer_name": "CONGRESSIONAL DISTRICTS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "county-school",
+      "layer_url": "https://gis.bransonmo.gov/webgis/rest/services/Applications/Elected_Officials_FeatureAccess/FeatureServer/3",
+      "host": "gis.bransonmo.gov",
+      "layer_name": "Elected Officials",
+      "label_field": "TANEY_COMM_NAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "county-school",
+      "layer_url": "https://gis.mo.gov/arcgis/rest/services/DESE/Missouri_Public_Schools/FeatureServer/1",
+      "host": "gis.mo.gov",
+      "layer_name": "Public School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "county-school",
+      "layer_url": "https://gis.mo.gov/arcgis/rest/services/Tableau/Basemap_WMS/MapServer/12",
+      "host": "gis.mo.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.bransonmo.gov/webgis/rest/services/Applications/Elected_Officials_FeatureAccess/FeatureServer/2",
+      "host": "gis.bransonmo.gov",
+      "layer_name": "Wards",
+      "label_field": "DISTRICTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "school-board",
+      "layer_url": "https://gis.mo.gov/arcgis/rest/services/DESE/schoolDistrict/MapServer/0",
+      "host": "gis.mo.gov",
+      "layer_name": "School District",
+      "label_field": "Shape.STArea()",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MO",
+      "kind": "special-district",
+      "layer_url": "https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0",
+      "host": "gis.dnr.mo.gov",
+      "layer_name": "PDW DISTRICTS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "city-council",
+      "layer_url": "https://maps.desotocountyms.gov/arcgis/rest/services/CountyWebMap/County_Web_Map/MapServer/79",
+      "host": "maps.desotocountyms.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "city-council",
+      "layer_url": "https://maps.desotocountyms.gov/arcgis/rest/services/OliveBranch_EnerGov/MapServer/13",
+      "host": "maps.desotocountyms.gov",
+      "layer_name": "Alderman Wards",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "county-school",
+      "layer_url": "https://arcsrv.mfc.ms.gov/server/rest/services/BrianMitchell/School_Sections/FeatureServer/1",
+      "host": "arcsrv.mfc.ms.gov",
+      "layer_name": "County Boundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "county-school",
+      "layer_url": "https://arcsrv.mfc.ms.gov/server/rest/services/BrianMitchell/School_Sections/FeatureServer/2",
+      "host": "arcsrv.mfc.ms.gov",
+      "layer_name": "School Sections",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "county-school",
+      "layer_url": "https://arcsrv.mfc.ms.gov/server/rest/services/BrianMitchell/School_Sections/MapServer/2",
+      "host": "arcsrv.mfc.ms.gov",
+      "layer_name": "School Sections",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "county-school",
+      "layer_url": "https://arcsrv.mfc.ms.gov/server/rest/services/MFCBasemap/MapServer/43",
+      "host": "arcsrv.mfc.ms.gov",
+      "layer_name": "exodus.DBO.PublicSchoolDistrict",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "county-school",
+      "layer_url": "https://gisonline.ms.gov/arcgis/rest/services/MDEQ/Viewer/MapServer/144",
+      "host": "gisonline.ms.gov",
+      "layer_name": "Public School Districts",
+      "label_field": "GNIS_ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "school-board",
+      "layer_url": "https://www.gisonline.ms.gov/arcgis/rest/services/MDEQ/Viewer/MapServer/144",
+      "host": "www.gisonline.ms.gov",
+      "layer_name": "Public School Districts",
+      "label_field": "GNIS_ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MS",
+      "kind": "special-district",
+      "layer_url": "https://www.gisonline.ms.gov/arcgis/rest/services/MDEQ/Viewer/MapServer/169",
+      "host": "www.gisonline.ms.gov",
+      "layer_name": "Water Service Areas",
+      "label_field": "GNIS_ID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "city-council",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/36",
+      "host": "gisservice.mt.gov",
+      "layer_name": "Voting Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "city-council",
+      "layer_url": "https://maps.flatheadcounty.gov/server/rest/services/IMA/Election/MapServer/0",
+      "host": "maps.flatheadcounty.gov",
+      "layer_name": "Kalispell Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "county-school",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/34",
+      "host": "gisservice.mt.gov",
+      "layer_name": "Congressional Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "county-school",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/37",
+      "host": "gisservice.mt.gov",
+      "layer_name": "County Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "county-school",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/53",
+      "host": "gisservice.mt.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "county-school",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/54",
+      "host": "gisservice.mt.gov",
+      "layer_name": "School Single Member Trustee Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "special-district",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/45",
+      "host": "gisservice.mt.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "special-district",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/46",
+      "host": "gisservice.mt.gov",
+      "layer_name": "Hospital Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "MT",
+      "kind": "special-district",
+      "layer_url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_administrative_boundaries_map_v1/MapServer/60",
+      "host": "gisservice.mt.gov",
+      "layer_name": "Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "city-council",
+      "layer_url": "https://gis.greensboro-nc.gov/arcgis/rest/services/SalesForce/Salesforce_CES_MS/MapServer/52",
+      "host": "gis.greensboro-nc.gov",
+      "layer_name": "Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "city-council",
+      "layer_url": "https://gis.morgantonnc.gov/server/rest/services/Executive/City_of_Morganton_Election_Districts/FeatureServer/2",
+      "host": "gis.morgantonnc.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "city-council",
+      "layer_url": "https://giswa02.highpointnc.gov/server/rest/services/Hosted/High_Point_City_Council_Wards/FeatureServer/0",
+      "host": "giswa02.highpointnc.gov",
+      "layer_name": "hpgdb.PLANNING.Wards",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "city-council",
+      "layer_url": "https://meckgis.mecklenburgcountync.gov/server/rest/services/CharlotteCityCouncilDistricts/FeatureServer/0",
+      "host": "meckgis.mecklenburgcountync.gov",
+      "layer_name": "Charlotte City Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-gis",
+      "layer_url": "https://maps.alexandercountync.gov/arcgis/rest/services/BoundaryLayers/MapServer/18",
+      "host": "maps.alexandercountync.gov",
+      "layer_name": "Voting Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-gis",
+      "layer_url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Boundaries/FeatureServer/0",
+      "host": "services.nconemap.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-gis",
+      "layer_url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Boundaries/MapServer/0",
+      "host": "services.nconemap.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-school",
+      "layer_url": "https://arcgisweb.carteretcountync.gov/arcgis/rest/services/Layers/Board_of_Education_Districts/FeatureServer/0",
+      "host": "arcgisweb.carteretcountync.gov",
+      "layer_name": "Board of Education Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-school",
+      "layer_url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/Elections/Chatham_BOCDistricts/MapServer/0",
+      "host": "gisservices.chathamcountync.gov",
+      "layer_name": "Board of Commissioners Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "county-school",
+      "layer_url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Elections/MyElectedRepresentatives/MapServer/1",
+      "host": "maps.co.forsyth.nc.us",
+      "layer_name": "District Court",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "municipal-wards",
+      "layer_url": "https://gisservices.chathamcountync.gov/projects/rest/services/Elections/ElectionGeocode/MapServer/22",
+      "host": "gisservices.chathamcountync.gov",
+      "layer_name": "Municipal Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "municipal-wards",
+      "layer_url": "https://giswa02.highpointnc.gov/server/rest/services/Voting/MapServer/0",
+      "host": "giswa02.highpointnc.gov",
+      "layer_name": "Council Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "school-board",
+      "layer_url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/Elections/Chatham_BOEDistricts/MapServer/0",
+      "host": "gisservices.chathamcountync.gov",
+      "layer_name": "Board of Education Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "school-board",
+      "layer_url": "https://meckgis.mecklenburgcountync.gov/server/rest/services/CMSSchoolBoardDistricts/FeatureServer/0",
+      "host": "meckgis.mecklenburgcountync.gov",
+      "layer_name": "CMS School Board Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NC",
+      "kind": "special-district",
+      "layer_url": "https://gis.duplinnc.gov/server/rest/services/PublicAccessAux/MapServer/2",
+      "host": "gis.duplinnc.gov",
+      "layer_name": "Fire",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "city-council",
+      "layer_url": "https://gis.westfargond.gov/arcgis/rest/services/LINK_WestFargo/MapServer/322",
+      "host": "gis.westfargond.gov",
+      "layer_name": "Special Assessment Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "city-council",
+      "layer_url": "https://gis.westfargond.gov/arcgis/rest/services/WestFargo/WestFargoAssessor_Meters/MapServer/46",
+      "host": "gis.westfargond.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "city-council",
+      "layer_url": "https://ndgishub.nd.gov/arcgis/rest/services/All_GovtBoundaries/MapServer/9",
+      "host": "ndgishub.nd.gov",
+      "layer_name": "Rural Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "county-school",
+      "layer_url": "https://gfgis1.nd.gov/arcgis/rest/services/AGOParcelViewer/MapServer/24",
+      "host": "gfgis1.nd.gov",
+      "layer_name": "School_Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "county-school",
+      "layer_url": "https://gisweb.casscountynd.gov/arcgis/rest/services/OpenData/OpenData/FeatureServer/10",
+      "host": "gisweb.casscountynd.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "county-school",
+      "layer_url": "https://gisweb.casscountynd.gov/arcgis/rest/services/Public/PublicMaps/MapServer/5",
+      "host": "gisweb.casscountynd.gov",
+      "layer_name": "County Commissioners",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "county-school",
+      "layer_url": "https://map.westfargond.gov/arcgis/rest/services/LINK_CassCounty/MapServer/17",
+      "host": "map.westfargond.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "county-school",
+      "layer_url": "https://ndgishub.nd.gov/arcgis/rest/services/All_GovtBoundaries/MapServer/33",
+      "host": "ndgishub.nd.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "school-board",
+      "layer_url": "https://ndgishub.nd.gov/arcgis/rest/services/All_GovtBoundaries/MapServer/8",
+      "host": "ndgishub.nd.gov",
+      "layer_name": "Rural Water Associations",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "ND",
+      "kind": "special-district",
+      "layer_url": "https://gisweb.casscountynd.gov/arcgis/rest/services/Public/PublicMaps/MapServer/6",
+      "host": "gisweb.casscountynd.gov",
+      "layer_name": "Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NE",
+      "kind": "city-council",
+      "layer_url": "https://gis.lincoln.ne.gov/public/rest/services/Planning/Elections/MapServer/0",
+      "host": "gis.lincoln.ne.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NE",
+      "kind": "county-school",
+      "layer_url": "https://gis.lincoln.ne.gov/public/rest/services/CountyEngineer/CountyDistricts/FeatureServer/0",
+      "host": "gis.lincoln.ne.gov",
+      "layer_name": "CountyDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NE",
+      "kind": "special-district",
+      "layer_url": "https://gis.lincoln.ne.gov/hosted/rest/services/Hosted/Radio_Towers_and_Coverage/FeatureServer/2",
+      "host": "gis.lincoln.ne.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NE",
+      "kind": "special-district",
+      "layer_url": "https://gis.lincoln.ne.gov/public/rest/services/Fire/RuralFireDistricts/MapServer/0",
+      "host": "gis.lincoln.ne.gov",
+      "layer_name": "Rural Fire Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NH",
+      "kind": "city-council",
+      "layer_url": "https://cartegraph.ci.keene.nh.us/gis/rest/services/OpenGOV/OpenGov_PermitREST_V4/FeatureServer/1",
+      "host": "cartegraph.ci.keene.nh.us",
+      "layer_name": "Keene Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NH",
+      "kind": "city-council",
+      "layer_url": "https://cartegraph.ci.keene.nh.us/gis/rest/services/WARDS_2021/FeatureServer/0",
+      "host": "cartegraph.ci.keene.nh.us",
+      "layer_name": "GIS2.GIS.WARDS_2021",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NH",
+      "kind": "county-gis",
+      "layer_url": "https://services2.arcgis.com/V2PQwgZMTFfgM0Xu/arcgis/rest/services/Merrimack_County__NH_WFL1/FeatureServer/2",
+      "host": "services2.arcgis.com",
+      "layer_name": "Water Body Projection",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NH",
+      "kind": "county-school",
+      "layer_url": "https://maps.dot.nh.gov/arcgis_server/rest/services/ProjectViewer/NHDOT_PROJECT_VIEWER_DOT_BASEMAP/MapServer/20",
+      "host": "maps.dot.nh.gov",
+      "layer_name": "NHDOT Construction Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NH",
+      "kind": "county-school",
+      "layer_url": "https://maps.dot.nh.gov/arcgis_server/rest/services/Projects/PVBoundaries/MapServer/2",
+      "host": "maps.dot.nh.gov",
+      "layer_name": "BOUNDARY_DISTRICTS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NJ",
+      "kind": "county-school",
+      "layer_url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/School_Districts___Unified/FeatureServer/0",
+      "host": "services2.arcgis.com",
+      "layer_name": "School Districts Unified",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "city-council",
+      "layer_url": "https://abqgis01.cabq.gov/arcgis/rest/services/agis/Boundaries/MapServer/1",
+      "host": "abqgis01.cabq.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "city-council",
+      "layer_url": "https://coageo.cabq.gov/cabqgeo/rest/services/CRM_Service_Requests_MIL1/MapServer/2",
+      "host": "coageo.cabq.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "city-council",
+      "layer_url": "https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Council_Districts/FeatureServer/0",
+      "host": "coageo.cabq.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "city-council",
+      "layer_url": "https://coageo.cabq.gov/cabqgeo/rest/services/public/fullviewer/MapServer/30",
+      "host": "coageo.cabq.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "city-council",
+      "layer_url": "https://gis.santafenm.gov/server/rest/services/Redistricting_2022_Concepts_MIL1/MapServer/5",
+      "host": "gis.santafenm.gov",
+      "layer_name": "Current City Council Districts",
+      "label_field": "OBJECTID_12",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "county-gis",
+      "layer_url": "https://pdsgismaps.bernco.gov/server/rest/services/BERNCOCLERK/BC_Commission_Districts/MapServer/205",
+      "host": "pdsgismaps.bernco.gov",
+      "layer_name": "BC Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "county-school",
+      "layer_url": "https://coageo.cabq.gov/cabqgeo/rest/services/agis/AddressReport/MapServer/16",
+      "host": "coageo.cabq.gov",
+      "layer_name": "Bernalillo County Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "county-school",
+      "layer_url": "https://gis.donaana.gov/server/rest/services/Hosted/Commission_Districts/FeatureServer/0",
+      "host": "gis.donaana.gov",
+      "layer_name": "Commission Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "municipal-wards",
+      "layer_url": "https://abqgis01.cabq.gov/arcgis/rest/services/ABQData/CityCouncilDistricts/MapServer/0",
+      "host": "abqgis01.cabq.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.santafenm.gov/server/rest/services/Who_is_My_Councilor/MapServer/4",
+      "host": "gis.santafenm.gov",
+      "layer_name": "Voter Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "municipal-wards",
+      "layer_url": "https://pdsgismaps.bernco.gov/server/rest/services/BERNCOCLERK/Abq_Council_Districts/MapServer/201",
+      "host": "pdsgismaps.bernco.gov",
+      "layer_name": "Abq Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "school-board",
+      "layer_url": "https://pdsgismaps.bernco.gov/server/rest/services/BERNCOCLERK/APS_Districts/MapServer/204",
+      "host": "pdsgismaps.bernco.gov",
+      "layer_name": "APS Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "school-board",
+      "layer_url": "https://pdsgismaps.bernco.gov/server/rest/services/BERNCOCLERK/NM_PEC_Districts/MapServer/208",
+      "host": "pdsgismaps.bernco.gov",
+      "layer_name": "NM PEC Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NM",
+      "kind": "special-district",
+      "layer_url": "https://gis.santafenm.gov/server/rest/services/Public_Notification/MapServer/80",
+      "host": "gis.santafenm.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "city-council",
+      "layer_url": "https://citymaps.reno.gov/server/rest/services/AdminAreas/Jurisdiction/MapServer/5",
+      "host": "citymaps.reno.gov",
+      "layer_name": "Reno Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "city-council",
+      "layer_url": "https://citymaps.reno.gov/server/rest/services/AdminAreas/Reno_Wards/MapServer/8",
+      "host": "citymaps.reno.gov",
+      "layer_name": "Ward1",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "city-council",
+      "layer_url": "https://mapdata.lasvegasnevada.gov/clvgis/rest/services/AdministrativeBoundaries/Wards_Shaded/MapServer/0",
+      "host": "mapdata.lasvegasnevada.gov",
+      "layer_name": "Council Wards",
+      "label_field": "CLV_WARDS.OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "city-council",
+      "layer_url": "https://maps.nnva.gov/arcgis/rest/services/Cityworks/G_RM_Default/MapServer/7",
+      "host": "maps.nnva.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "LONGNAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "city-council",
+      "layer_url": "https://pwmaps.reno.gov/server/rest/services/PublicWorks/City_Wards/MapServer/0",
+      "host": "pwmaps.reno.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "county-gis",
+      "layer_url": "https://gis.dot.nv.gov/agsphs/rest/services/Hosted/CommissionerDistricts/FeatureServer/0",
+      "host": "gis.dot.nv.gov",
+      "layer_name": "CommissionerDistricts",
+      "label_field": "objectid_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "county-gis",
+      "layer_url": "https://maps.clarkcountynv.gov/arcgis/rest/services/AdminServ/CommissionerDistrict_p/FeatureServer/0",
+      "host": "maps.clarkcountynv.gov",
+      "layer_name": "CommissionerDistrict_p",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "county-gis",
+      "layer_url": "https://maps.clarkcountynv.gov/arcgis/rest/services/Elections/Commissioner_Districts/FeatureServer/0",
+      "host": "maps.clarkcountynv.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "county-gis",
+      "layer_url": "https://maps.clarkcountynv.gov/arcgis/rest/services/GISMO/QueryLayer/FeatureServer/3",
+      "host": "maps.clarkcountynv.gov",
+      "layer_name": "GISMO.GISMO.SCHOOL_P",
+      "label_field": "NAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NV",
+      "kind": "county-gis",
+      "layer_url": "https://maps.clarkcountynv.gov/arcgis/rest/services/OpenData/PoliticalBoundaries/MapServer/5",
+      "host": "maps.clarkcountynv.gov",
+      "layer_name": "Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "city-council",
+      "layer_url": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/NYCDOTBasemapAdminBoundaries/MapServer/0",
+      "host": "a841-dotweb01.nyc.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "city-council",
+      "layer_url": "https://services.arcgis.com/uKN48PkxmWiqJM9q/arcgis/rest/services/COVID19_FoodSites_CityCouncil_and_CommDist/FeatureServer/3",
+      "host": "services.arcgis.com",
+      "layer_name": "NYC City Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer/1",
+      "host": "gis.broomecountyny.gov",
+      "layer_name": "Election Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer/2",
+      "host": "gis.broomecountyny.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer/3",
+      "host": "gis.broomecountyny.gov",
+      "layer_name": "County Legislative Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.broomecountyny.gov/arcgis/rest/services/elections/proposed_EDs_for_web/MapServer/1",
+      "host": "gis.broomecountyny.gov",
+      "layer_name": "Proposed Election Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "county-gis",
+      "layer_url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Elections_Districts_and_Polling_Locations/FeatureServer/4",
+      "host": "services6.arcgis.com",
+      "layer_name": "Election Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "municipal-wards",
+      "layer_url": "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_Election_Districts/FeatureServer/0",
+      "host": "services5.arcgis.com",
+      "layer_name": "NYC_Election_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "school-board",
+      "layer_url": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/NYCDOTBasemapAdminBoundaries/MapServer/5",
+      "host": "a841-dotweb01.nyc.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "school-board",
+      "layer_url": "https://pubgis.health.ny.gov/arcgis/rest/services/School_Districts/MapServer/0",
+      "host": "pubgis.health.ny.gov",
+      "layer_name": "SchDist_2019_v3",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "NY",
+      "kind": "special-district",
+      "layer_url": "https://q-giswww.westchestercountyny.gov/arcgis/rest/services/Datahub_Boundaries/MapServer/160",
+      "host": "q-giswww.westchestercountyny.gov",
+      "layer_name": "County Legislative Districts",
+      "label_field": "DISTRICTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "city-council",
+      "layer_url": "https://gis.columbus.gov/arcgis/rest/services/Applications/CSIR_Public/MapServer/37",
+      "host": "gis.columbus.gov",
+      "layer_name": "Columbus City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "city-council",
+      "layer_url": "https://gis12.hamilton-oh.gov/arcgis/rest/services/Viewer/WebLayers_DistrictsBoundaries/MapServer/5",
+      "host": "gis12.hamilton-oh.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "county-school",
+      "layer_url": "https://maps.ohio.gov/arcgis/rest/services/Education/ODE_Layers/MapServer/1",
+      "host": "maps.ohio.gov",
+      "layer_name": "Ohio School Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "county-school",
+      "layer_url": "https://maps.ohio.gov/arcgis/rest/services/Hosted/Ohio_School_Districts_2025/FeatureServer/0",
+      "host": "maps.ohio.gov",
+      "layer_name": "Ohio School District Boundaries",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "county-school",
+      "layer_url": "https://maps.ohio.gov/arcgis/rest/services/OGRIP/boundaryData/MapServer/9",
+      "host": "maps.ohio.gov",
+      "layer_name": "SchoolDistricts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.troyohio.gov/arcgis/rest/services/Cityworks/Cityworks_Utilities/MapServer/2",
+      "host": "gis.troyohio.gov",
+      "layer_name": "CouncilWards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OH",
+      "kind": "school-board",
+      "layer_url": "https://maps.ohio.gov/arcgis/rest/services/Education/ODE_Layers/FeatureServer/1",
+      "host": "maps.ohio.gov",
+      "layer_name": "Ohio School Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OK",
+      "kind": "city-council",
+      "layer_url": "https://gis.occ.ok.gov/server/rest/services/PUBLIC/MUNICIPAL_BOUNDARIES/MapServer/148",
+      "host": "gis.occ.ok.gov",
+      "layer_name": "MUNICIPAL_WARDS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OK",
+      "kind": "county-school",
+      "layer_url": "https://gis.clo.ok.gov/server/rest/services/Public/CS_Distributions/MapServer/0",
+      "host": "gis.clo.ok.gov",
+      "layer_name": "SchoolDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OK",
+      "kind": "county-school",
+      "layer_url": "https://gis.occ.ok.gov/server/rest/services/PUBLIC/DISTRICTS/MapServer/190",
+      "host": "gis.occ.ok.gov",
+      "layer_name": "DISTRICTS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OK",
+      "kind": "school-board",
+      "layer_url": "https://gis.occ.ok.gov/server/rest/services/Hosted/DISTRICTS/FeatureServer/190",
+      "host": "gis.occ.ok.gov",
+      "layer_name": "DISTRICTS",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://delta.co.clatsop.or.us/server/rest/services/Political_boundaries/MapServer/0",
+      "host": "delta.co.clatsop.or.us",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.co.benton.or.us/arcgis/rest/services/Public/Boundaries/MapServer/2",
+      "host": "gis.co.benton.or.us",
+      "layer_name": "Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.co.benton.or.us/arcgis/rest/services/Public/BoundaryService/MapServer/2",
+      "host": "gis.co.benton.or.us",
+      "layer_name": "Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.co.benton.or.us/arcgis/rest/services/Public/ElectionBoundaries/MapServer/0",
+      "host": "gis.co.benton.or.us",
+      "layer_name": "PRECINCTS",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.co.benton.or.us/arcgis/rest/services/Public/ElectionBoundaries/MapServer/20",
+      "host": "gis.co.benton.or.us",
+      "layer_name": "PRECINCT (fill)",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.crookcountyor.gov/server/rest/services/OpenData/Boundary_Group/MapServer/0",
+      "host": "gis.crookcountyor.gov",
+      "layer_name": "Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.crookcountyor.gov/server/rest/services/Public/Districts_Group/MapServer/0",
+      "host": "gis.crookcountyor.gov",
+      "layer_name": "Alfalfa Fire District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-gis",
+      "layer_url": "https://gis.odot.state.or.us/arcgis1006/rest/services/ames/ames/MapServer/25",
+      "host": "gis.odot.state.or.us",
+      "layer_name": "ODOT Maintenance Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://gispub.co.washington.or.us/server/rest/services/BOC_CAO/CoCommissioners/FeatureServer/0",
+      "host": "gispub.co.washington.or.us",
+      "layer_name": "Washington County Board of County Commissioners",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://gispub.co.washington.or.us/server/rest/services/BOC_CAO/CoCommissioners/MapServer/0",
+      "host": "gispub.co.washington.or.us",
+      "layer_name": "Washington County Board of County Commissioners",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://gispub.co.washington.or.us/server/rest/services/Intermap/Boundaries___Districts/MapServer/8",
+      "host": "gispub.co.washington.or.us",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://gispub.co.washington.or.us/server/rest/services/Intermap/GE_Geosearch/MapServer/401",
+      "host": "gispub.co.washington.or.us",
+      "layer_name": "Washington County Commissioner District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://pappgispub1.co.washington.or.us/server/rest/services/Intermap/Boundaries___Districts/MapServer/9",
+      "host": "pappgispub1.co.washington.or.us",
+      "layer_name": "County Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "county-school",
+      "layer_url": "https://public.co.wasco.or.us/gisserver/rest/services/SchoolDistricts/MapServer/2",
+      "host": "public.co.wasco.or.us",
+      "layer_name": "School District 21 Zones",
+      "label_field": "DISTRICT",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "school-board",
+      "layer_url": "https://gis.co.josephine.or.us/arcgis/rest/services/Boundary/School_Board_Zones/MapServer/0",
+      "host": "gis.co.josephine.or.us",
+      "layer_name": "School Board Zones",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "special-district",
+      "layer_url": "https://public.co.wasco.or.us/gisserver/rest/services/Districts/FeatureServer/47",
+      "host": "public.co.wasco.or.us",
+      "layer_name": "Livestock District",
+      "label_field": "DISTRICT",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "OR",
+      "kind": "special-district",
+      "layer_url": "https://public.co.wasco.or.us/gisserver/rest/services/Districts/MapServer/60",
+      "host": "public.co.wasco.or.us",
+      "layer_name": "Chenowith Water PUD Subdivisions",
+      "label_field": "District",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "city-council",
+      "layer_url": "https://pghbridgis.pittsburghpa.gov/federated/rest/services/Council_Districts/FeatureServer/0",
+      "host": "pghbridgis.pittsburghpa.gov",
+      "layer_name": "Council Districts",
+      "label_field": "Shape__Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "city-council",
+      "layer_url": "https://pghbridgis.pittsburghpa.gov/federated/rest/services/Council_Districts/MapServer/0",
+      "host": "pghbridgis.pittsburghpa.gov",
+      "layer_name": "Council Districts",
+      "label_field": "Shape.STArea()",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "city-council",
+      "layer_url": "https://pghbridgis.pittsburghpa.gov/federated/rest/services/Wards/MapServer/0",
+      "host": "pghbridgis.pittsburghpa.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "city-council",
+      "layer_url": "https://pghbridgis.pittsburghpa.gov/hosting/rest/services/ThreeOneOneServices/MapServer/3",
+      "host": "pghbridgis.pittsburghpa.gov",
+      "layer_name": "Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "city-council",
+      "layer_url": "https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PGHWebWards/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.berkspa.gov/server/rest/services/BaseMaps/Berks_Base_Map/FeatureServer/7",
+      "host": "gis.berkspa.gov",
+      "layer_name": "Water Features",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.blaircountypa.gov/server/rest/services/CoB_Web/Magisterial_Districts/FeatureServer/0",
+      "host": "gis.blaircountypa.gov",
+      "layer_name": "Magisterial_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.blaircountypa.gov/server/rest/services/EVR_FMPP/FeatureServer/2",
+      "host": "gis.blaircountypa.gov",
+      "layer_name": "Voting Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.blaircountypa.gov/server/rest/services/EVR_FMPP/MapServer/2",
+      "host": "gis.blaircountypa.gov",
+      "layer_name": "Voting Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-gis",
+      "layer_url": "https://services1.arcgis.com/vdNDkVykv9vEWFX4/arcgis/rest/services/Allegheny_County_Election_Districts/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "Voting_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://geo.co.butler.pa.us/server/rest/services/PAT/ParcelAndBoundary/FeatureServer/3",
+      "host": "geo.co.butler.pa.us",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://gis.penndot.gov/arcgis/rest/services/opendata/schooldistrictboundaries/MapServer/0",
+      "host": "gis.penndot.gov",
+      "layer_name": "schooldistrictboundaries",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://maps.dcnr.pa.gov/agsprod/rest/services/Parks_Portal/base_geographies/MapServer/9",
+      "host": "maps.dcnr.pa.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://pgcportal.pa.gov/arcgis/rest/services/GIS/Lookup/FeatureServer/307",
+      "host": "pgcportal.pa.gov",
+      "layer_name": "PGC Commissioner Districts",
+      "label_field": "commissioner_dist_id",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://www.arcgisserver.oa.pa.gov/arcgis/rest/services/DistrictGeocoder/District_Geocoder/MapServer/5",
+      "host": "www.arcgisserver.oa.pa.gov",
+      "layer_name": "School District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "county-school",
+      "layer_url": "https://www.arcgisserver.oa.pa.gov/arcgis/rest/services/DoBS/DoBS/MapServer/7",
+      "host": "www.arcgisserver.oa.pa.gov",
+      "layer_name": "School District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "municipal-wards",
+      "layer_url": "https://services1.arcgis.com/vdNDkVykv9vEWFX4/arcgis/rest/services/Allegheny_County_Voting_District_Boundaries_Ward_District_Labels/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "Districts_2020",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "school-board",
+      "layer_url": "https://services1.arcgis.com/vdNDkVykv9vEWFX4/arcgis/rest/services/Allegheny_County_School_Districts/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "schooldistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "special-district",
+      "layer_url": "https://arcgis.lancastercountypa.gov/arcgis/rest/services/Hosted/Fire_District/FeatureServer/1",
+      "host": "arcgis.lancastercountypa.gov",
+      "layer_name": "FireDistrict",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "PA",
+      "kind": "special-district",
+      "layer_url": "https://maps.monroecounty.gov/server/rest/services/Hosted/Special_Districts/FeatureServer/0",
+      "host": "maps.monroecounty.gov",
+      "layer_name": "Development District",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "city-council",
+      "layer_url": "https://gis.charleston-sc.gov/arcgis/rest/services/External/mapnetExternal/MapServer/13",
+      "host": "gis.charleston-sc.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "city-council",
+      "layer_url": "https://gis.charleston-sc.gov/arcgis/rest/services/External/mapnetExternal/MapServer/8",
+      "host": "gis.charleston-sc.gov",
+      "layer_name": "Neighborhood Councils",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "city-council",
+      "layer_url": "https://gis.charleston-sc.gov/arcgis2/rest/services/External/VotingDistricts/MapServer/5",
+      "host": "gis.charleston-sc.gov",
+      "layer_name": "Charleston CITY COUNCIL Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "county-gis",
+      "layer_url": "https://gis.beaufortcountysc.gov/server/rest/services/Political/MapServer/0",
+      "host": "gis.beaufortcountysc.gov",
+      "layer_name": "Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "county-gis",
+      "layer_url": "https://gis.beaufortcountysc.gov/server/rest/services/Political/MapServer/1",
+      "host": "gis.beaufortcountysc.gov",
+      "layer_name": "County Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "special-district",
+      "layer_url": "https://citygis.greenvillesc.gov/arcgis/rest/services/AddressSearch/Boundaries/MapServer/11",
+      "host": "citygis.greenvillesc.gov",
+      "layer_name": "County Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SC",
+      "kind": "special-district",
+      "layer_url": "https://gisonline.greenvillenc.gov/arcgis/rest/services/OpenData/FeatureServer/28",
+      "host": "gisonline.greenvillenc.gov",
+      "layer_name": "Greenville_FireDistricts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SD",
+      "kind": "county-school",
+      "layer_url": "https://sdgis.sd.gov/host/rest/services/Hosted/Boundary_SchoolDistricts/FeatureServer/0",
+      "host": "sdgis.sd.gov",
+      "layer_name": "School District Boundaries 2023-2024",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "SD",
+      "kind": "special-district",
+      "layer_url": "https://sdgis.sd.gov/host/rest/services/Hosted/South_Dakota_Rural_Water_System/FeatureServer/0",
+      "host": "sdgis.sd.gov",
+      "layer_name": "SDRWS",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "city-council",
+      "layer_url": "https://arcweb.gallatin-tn.gov/arcgis/rest/services/Features/City_Council_Districts/MapServer/2",
+      "host": "arcweb.gallatin-tn.gov",
+      "layer_name": "City Council District Current",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "city-council",
+      "layer_url": "https://gis.hamiltontn.gov/server/rest/services/Political/MapServer/3",
+      "host": "gis.hamiltontn.gov",
+      "layer_name": "Council_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "city-council",
+      "layer_url": "https://publicmaps.franklintn.gov/arcgis/rest/services/Maps/GovernmentServices/MapServer/21",
+      "host": "publicmaps.franklintn.gov",
+      "layer_name": "Ward Aldermen",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "city-council",
+      "layer_url": "https://pwgis.chattanooga.gov/arcgis/rest/services/AdminBoundaries/COUNCILMAP/MapServer/0",
+      "host": "pwgis.chattanooga.gov",
+      "layer_name": "GIS_ADMIN.Council_Districts_2025",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "county-school",
+      "layer_url": "https://maps.rutherfordcountytn.gov/server/rest/services/Election/Election_Commission/MapServer/3",
+      "host": "maps.rutherfordcountytn.gov",
+      "layer_name": "TN House Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "county-school",
+      "layer_url": "https://maps.rutherfordcountytn.gov/server/rest/services/Election/Election_Commission/MapServer/5",
+      "host": "maps.rutherfordcountytn.gov",
+      "layer_name": "Commission Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "county-school",
+      "layer_url": "https://maps.rutherfordcountytn.gov/server/rest/services/Election/Election_Commission/MapServer/6",
+      "host": "maps.rutherfordcountytn.gov",
+      "layer_name": "School Board Zones",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.franklintn.gov/server/rest/services/Maps/IPSBase/MapServer/55",
+      "host": "maps.franklintn.gov",
+      "layer_name": "Aldermanic Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "special-district",
+      "layer_url": "https://geoviewer.cot.tn.gov/arcgis/rest/services/GeoViewer/SpecialDistricts/MapServer/0",
+      "host": "geoviewer.cot.tn.gov",
+      "layer_name": "GIS.Statewide_SpecialDistricts",
+      "label_field": "GLOBALID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "special-district",
+      "layer_url": "https://gis.hamiltontn.gov/server/rest/services/FirstDue/MapServer/4",
+      "host": "gis.hamiltontn.gov",
+      "layer_name": "Fire_Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "special-district",
+      "layer_url": "https://maps.cot.tn.gov/hosting/rest/services/Hosted/StatewideSpecialDistricts/FeatureServer/0",
+      "host": "maps.cot.tn.gov",
+      "layer_name": "SpecialDistricts",
+      "label_field": "fid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TN",
+      "kind": "special-district",
+      "layer_url": "https://publicmaps.franklintn.gov/arcgis/rest/services/Maps/IDT/MapServer/10",
+      "host": "publicmaps.franklintn.gov",
+      "layer_name": "Water Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "city-council",
+      "layer_url": "https://gis.georgetowntexas.gov/arcgis/rest/services/OpenData/OpenData_FeatureService/FeatureServer/7",
+      "host": "gis.georgetowntexas.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID_1",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "city-council",
+      "layer_url": "https://gis2.arlingtontx.gov/agsext2/rest/services/OpenData/OD_PoliticalBoundary/MapServer/0",
+      "host": "gis2.arlingtontx.gov",
+      "layer_name": "City Council District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "city-council",
+      "layer_url": "https://mapit.fortworthtexas.gov/ags/rest/services/CIVIC/OpenData_Boundaries/MapServer/2",
+      "host": "mapit.fortworthtexas.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "city-council",
+      "layer_url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/CouncilDistrictsFill/MapServer/0",
+      "host": "maps.austintexas.gov",
+      "layer_name": "Council Districts Fill",
+      "label_field": "SHAPE.AREA",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "municipal-wards",
+      "layer_url": "https://gis.galvestontx.gov/server/rest/services/Government/City_Council_Districts/MapServer/0",
+      "host": "gis.galvestontx.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/Property/MapServer/3",
+      "host": "maps.austintexas.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "school-board",
+      "layer_url": "https://gis.elpasotexas.gov/arcgis/rest/services/MyElectedRepresentative/ElPasoISDTrustee/FeatureServer/0",
+      "host": "gis.elpasotexas.gov",
+      "layer_name": "ElPasoISDTrustees",
+      "label_field": "Shape__Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "TX",
+      "kind": "special-district",
+      "layer_url": "https://gisportal.fortbendcountytx.gov/arcgis/rest/services/InteractiveMap/Water_Districts_Public/FeatureServer/1",
+      "host": "gisportal.fortbendcountytx.gov",
+      "layer_name": "Municipal Utility Districts",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "city-council",
+      "layer_url": "https://gis.cwh.utah.gov/server/rest/services/PublicData/City_Base_Data/MapServer/15",
+      "host": "gis.cwh.utah.gov",
+      "layer_name": "Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "city-council",
+      "layer_url": "https://gispublicweb.provo.gov/arcgis/rest/services/Council/Council_Districts/FeatureServer/0",
+      "host": "gispublicweb.provo.gov",
+      "layer_name": "City Council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "city-council",
+      "layer_url": "https://gisserver.wvc-ut.gov/server/rest/services/CityWebsite/CouncilDistrictsCityWebsite/MapServer/0",
+      "host": "gisserver.wvc-ut.gov",
+      "layer_name": "City Council Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "city-council",
+      "layer_url": "https://maps.slc.gov/server/rest/services/BOUNDARIES/City_Council_Districts/MapServer/0",
+      "host": "maps.slc.gov",
+      "layer_name": "SLC City Council Districts",
+      "label_field": "Shape_Area",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "city-council",
+      "layer_url": "https://maps.slc.gov/server/rest/services/BOUNDARIES/Salt_Lake_City_Council/MapServer/1",
+      "host": "maps.slc.gov",
+      "layer_name": "city_council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://gis.boxeldercountyut.gov/arcgis/rest/services/Political/Political/MapServer/0",
+      "host": "gis.boxeldercountyut.gov",
+      "layer_name": "Vote Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://gis.boxeldercountyut.gov/arcgis/rest/services/Political/Political/MapServer/1",
+      "host": "gis.boxeldercountyut.gov",
+      "layer_name": "School Board Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://gis.cachecounty.gov/arcgis/rest/services/Voting/Voting_Information/FeatureServer/11",
+      "host": "gis.cachecounty.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://gis.cachecounty.gov/arcgis/rest/services/Voting/Voting_Information/FeatureServer/3",
+      "host": "gis.cachecounty.gov",
+      "layer_name": "Cache County Council Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://maps.carbon.utah.gov/arcgis/rest/services/CountyGeneralMap/Carbon_County_Informative_1/MapServer/9",
+      "host": "maps.carbon.utah.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-gis",
+      "layer_url": "https://maps.carbon.utah.gov/arcgis/rest/services/CountyGeneralMap/Polling_Information/MapServer/0",
+      "host": "maps.carbon.utah.gov",
+      "layer_name": "Voting Precincts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-school",
+      "layer_url": "https://gis.spanishfork.gov/arcgis/rest/services/SpanishFork/ReferenceDataRootLayer/FeatureServer/495",
+      "host": "gis.spanishfork.gov",
+      "layer_name": "UtahSchoolBoardDistrict",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-school",
+      "layer_url": "https://maps.webercountyutah.gov/arcgis/rest/services/election/election/FeatureServer/1",
+      "host": "maps.webercountyutah.gov",
+      "layer_name": "State School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "county-school",
+      "layer_url": "https://maps.webercountyutah.gov/arcgis/rest/services/election/election/FeatureServer/9",
+      "host": "maps.webercountyutah.gov",
+      "layer_name": "Weber School Board",
+      "label_field": "PRECINCT0",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "school-board",
+      "layer_url": "https://gis.spanishfork.gov/arcgis/rest/services/SpanishFork/ReferenceDataRootLayer/MapServer/495",
+      "host": "gis.spanishfork.gov",
+      "layer_name": "UtahSchoolBoardDistrict",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "special-district",
+      "layer_url": "https://gis.boxeldercountyut.gov/arcgis/rest/services/Webmap/Boundaries/FeatureServer/3",
+      "host": "gis.boxeldercountyut.gov",
+      "layer_name": "Special Service Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "special-district",
+      "layer_url": "https://gis.boxeldercountyut.gov/arcgis/rest/services/Webmap/Boundaries/MapServer/3",
+      "host": "gis.boxeldercountyut.gov",
+      "layer_name": "Special Service Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "UT",
+      "kind": "special-district",
+      "layer_url": "https://maps.webercountyutah.gov/arcgis/rest/services/tax_entities/tax_entities/MapServer/0",
+      "host": "maps.webercountyutah.gov",
+      "layer_name": "Wolf_Creek_Water_Sewer_Imp_Distr",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "city-council",
+      "layer_url": "https://mapviewer.lynchburgva.gov/arcgis/rest/services/Administrative/PoliticalBoundaries/MapServer/4",
+      "host": "mapviewer.lynchburgva.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "county-gis",
+      "layer_url": "https://arlgis.arlingtonva.us/arcgis/rest/services/Open_Data/od_Voter_House_District_Polygons/MapServer/0",
+      "host": "arlgis.arlingtonva.us",
+      "layer_name": "Voter House District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "county-gis",
+      "layer_url": "https://arlgis.arlingtonva.us/arcgis/rest/services/StaffMap/Administrative_Map/MapServer/5",
+      "host": "arlgis.arlingtonva.us",
+      "layer_name": "Senate District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "county-gis",
+      "layer_url": "https://arlgis.arlingtonva.us/hosting/rest/services/Staffmap/Administrative_Map/MapServer/7",
+      "host": "arlgis.arlingtonva.us",
+      "layer_name": "Voter Precinct",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "county-gis",
+      "layer_url": "https://services2.arcgis.com/khVz7mitcPJHUnlM/ArcGIS/rest/services/Magisterial_District/FeatureServer/0",
+      "host": "services2.arcgis.com",
+      "layer_name": "Magisterial Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "county-school",
+      "layer_url": "https://services1.arcgis.com/ioennV6PpG5Xodq0/ArcGIS/rest/services/OpenData_S1/FeatureServer/17",
+      "host": "services1.arcgis.com",
+      "layer_name": "Supervisor Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.alexandriava.gov/alexmaps/rest/services/alxVotingWm/MapServer/6",
+      "host": "maps.alexandriava.gov",
+      "layer_name": "Alexandria City Council",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "municipal-wards",
+      "layer_url": "https://mapviewer.lynchburgva.gov/arcgis/rest/services/Apps/MyCityServices/MapServer/13",
+      "host": "mapviewer.lynchburgva.gov",
+      "layer_name": "Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "school-board",
+      "layer_url": "https://maps.alexandriava.gov/arcgis/rest/services/alxMyNeighborhoodWm/MapServer/15",
+      "host": "maps.alexandriava.gov",
+      "layer_name": "School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "school-board",
+      "layer_url": "https://mapviewer.lynchburgva.gov/arcgis/rest/services/Education/Education/MapServer/16",
+      "host": "mapviewer.lynchburgva.gov",
+      "layer_name": "School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VA",
+      "kind": "special-district",
+      "layer_url": "https://arcgis.roanokecountyva.gov/arcgiswebssl/rest/services/Hosted/PSAP_Regional/FeatureServer/15",
+      "host": "arcgis.roanokecountyva.gov",
+      "layer_name": "Fire Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VT",
+      "kind": "county-gis",
+      "layer_url": "https://maps.southburlingtonvt.gov/arcgis/rest/services/Hosted/Voting_Districts/FeatureServer/1",
+      "host": "maps.southburlingtonvt.gov",
+      "layer_name": "Voting Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VT",
+      "kind": "county-school",
+      "layer_url": "https://maps.vcgi.vermont.gov/arcgis/rest/services/VCGI_VTIMV/VTIMV_BOUNDARIES_WM_v2/MapServer/451",
+      "host": "maps.vcgi.vermont.gov",
+      "layer_name": "School Supervisory Unions",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VT",
+      "kind": "county-school",
+      "layer_url": "https://maps.vcgi.vermont.gov/arcgis/rest/services/VCGI_VTIMV/VTIMV_BOUNDARIES_WM_v2/MapServer/453",
+      "host": "maps.vcgi.vermont.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "VT",
+      "kind": "special-district",
+      "layer_url": "https://anrmaps.vermont.gov/arcgis/rest/services/map_services/MAP_ANR_ANRADMINBOUNDS_WM_NOCACHE/MapServer/11",
+      "host": "anrmaps.vermont.gov",
+      "layer_name": "Wastewater Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "city-council",
+      "layer_url": "https://maps.washcowisco.gov/server/rest/services/WashCoGIS/Political_Districts_and_Census/FeatureServer/1",
+      "host": "maps.washcowisco.gov",
+      "layer_name": "Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "city-council",
+      "layer_url": "https://maps.washcowisco.gov/server/rest/services/WashCoGIS/Political_Districts_and_Census/MapServer/1",
+      "host": "maps.washcowisco.gov",
+      "layer_name": "Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "city-council",
+      "layer_url": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_District_2013/FeatureServer/0",
+      "host": "services.arcgis.com",
+      "layer_name": "Seattle City Council District 2013",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "city-council",
+      "layer_url": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_Districts/FeatureServer/0",
+      "host": "services.arcgis.com",
+      "layer_name": "Seattle City Council District 2024",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "city-council",
+      "layer_url": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_Districts_including_Water/FeatureServer/1",
+      "host": "services.arcgis.com",
+      "layer_name": "Seattle City Council District with Water 2024",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://atlas.co.chelan.wa.us/arcgis/rest/services/GIS/CM_districts/MapServer/0",
+      "host": "atlas.co.chelan.wa.us",
+      "layer_name": "Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://atlas.co.chelan.wa.us/arcgis/rest/services/PACS/PACS/MapServer/11",
+      "host": "atlas.co.chelan.wa.us",
+      "layer_name": "Commisioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://atlas.co.chelan.wa.us/arcgis/rest/services/PACS/PACS/MapServer/4",
+      "host": "atlas.co.chelan.wa.us",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.clark.wa.gov/arcgisfed/rest/services/ClarkView_Public/BoardofCountyCouncilorsDistrict/MapServer/0",
+      "host": "gis.clark.wa.gov",
+      "layer_name": "Board of County Councilors District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://gis.clark.wa.gov/arcgisfed/rest/services/ClarkView_Public/CPUCommissionerDistrict/MapServer/0",
+      "host": "gis.clark.wa.gov",
+      "layer_name": "CPU Commissioner District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://topo.co.chelan.wa.us/arcgis/rest/services/AE/County_Commissioners/MapServer/5",
+      "host": "topo.co.chelan.wa.us",
+      "layer_name": "County Commissioners",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://websrv31.clallamcountywa.gov/server/rest/services/Commissioner_Districts/FeatureServer/0",
+      "host": "websrv31.clallamcountywa.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://websrv31.clallamcountywa.gov/server/rest/services/Commissioner_Districts/MapServer/0",
+      "host": "websrv31.clallamcountywa.gov",
+      "layer_name": "Commissioner Districts",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-gis",
+      "layer_url": "https://websrv31.clallamcountywa.gov/server/rest/services/Precinct_Splits/FeatureServer/0",
+      "host": "websrv31.clallamcountywa.gov",
+      "layer_name": "Precinct Splits",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "county-school",
+      "layer_url": "https://maps.co.washington.mn.us/arcgis/rest/services/GISViewer/Elections/MapServer/1",
+      "host": "maps.co.washington.mn.us",
+      "layer_name": "Commissioner",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "municipal-wards",
+      "layer_url": "https://maps.washcowisco.gov/server/rest/services/Elections/Ward/FeatureServer/1",
+      "host": "maps.washcowisco.gov",
+      "layer_name": "Ward",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "school-board",
+      "layer_url": "https://geo.skagitcountywa.gov/server/rest/services/PortalServiceLayers/School_Director_Districts/MapServer/0",
+      "host": "geo.skagitcountywa.gov",
+      "layer_name": "School Director Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "school-board",
+      "layer_url": "https://gis.co.kittitas.wa.us/kcgis/rest/services/OpenData/AdministrativeLayers/FeatureServer/9",
+      "host": "gis.co.kittitas.wa.us",
+      "layer_name": "Schoolboard Director Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "school-board",
+      "layer_url": "https://maps.yakimacounty.us/server/rest/services/Boundaries/School_Director_Districts/FeatureServer/0",
+      "host": "maps.yakimacounty.us",
+      "layer_name": "School Director Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "school-board",
+      "layer_url": "https://tconline.co.thurston.wa.us/server/rest/services/ThurstonExt/Thurston_SchoolDirectorDistricts/FeatureServer/0",
+      "host": "tconline.co.thurston.wa.us",
+      "layer_name": "Thurston_SchoolDirectorDistricts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "school-board",
+      "layer_url": "https://websrv31.clallamcountywa.gov/server/rest/services/Sequim_School_Director_Areas/FeatureServer/0",
+      "host": "websrv31.clallamcountywa.gov",
+      "layer_name": "Sequim School District Directors",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "special-district",
+      "layer_url": "https://gis.co.kittitas.wa.us/kcgis/rest/services/OpenData/AdministrativeLayers/FeatureServer/0",
+      "host": "gis.co.kittitas.wa.us",
+      "layer_name": "Fire Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "special-district",
+      "layer_url": "https://gis.masoncountywa.gov/arcgis/rest/services/MasonCoSite/Districts/MapServer/0",
+      "host": "gis.masoncountywa.gov",
+      "layer_name": "Cemetery Districts",
+      "label_field": "FID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WA",
+      "kind": "special-district",
+      "layer_url": "https://websrv31.clallamcountywa.gov/server/rest/services/Hospital_Districts/FeatureServer/0",
+      "host": "websrv31.clallamcountywa.gov",
+      "layer_name": "Hospital Districts",
+      "label_field": "GlobalID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "city-council",
+      "layer_url": "https://gis.oneidacountywi.gov/arcgis/rest/services/Oneview/JurisdictionalBoundaries/MapServer/2",
+      "host": "gis.oneidacountywi.gov",
+      "layer_name": "Aldermanic Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "city-council",
+      "layer_url": "https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/election/election_geography/MapServer/1",
+      "host": "milwaukeemaps.milwaukee.gov",
+      "layer_name": "Aldermanic districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "county-school",
+      "layer_url": "https://gis.oneidacountywi.gov/arcgis/rest/services/Oneview/GISMapping/MapServer/45",
+      "host": "gis.oneidacountywi.gov",
+      "layer_name": "School Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "county-school",
+      "layer_url": "https://lio.milwaukeecountywi.gov/arcgis/rest/services/PropertyInfo/Parcels_w_Officials/MapServer/0",
+      "host": "lio.milwaukeecountywi.gov",
+      "layer_name": "Parcel Information including Political and Voting District Information",
+      "label_field": "MuniName",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "county-school",
+      "layer_url": "https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/OpenData/MapServer/1",
+      "host": "public1.co.waupaca.wi.us",
+      "layer_name": "Aldermanic Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "county-school",
+      "layer_url": "https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/Political_Boundaries/MapServer/2",
+      "host": "public1.co.waupaca.wi.us",
+      "layer_name": "School Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "school-board",
+      "layer_url": "https://publicmaps.milwaukee.gov/arcgis/rest/services/election/election_geography/MapServer/3",
+      "host": "publicmaps.milwaukee.gov",
+      "layer_name": "MPS school board districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "school-board",
+      "layer_url": "https://services1.arcgis.com/a7CWfuGP5ZnLYE7I/arcgis/rest/services/SchoolBoardDistricts/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "School Board Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "special-district",
+      "layer_url": "https://calmaps.co.calumet.wi.us/server/rest/services/Hosted/Fire_Districts/FeatureServer/0",
+      "host": "calmaps.co.calumet.wi.us",
+      "layer_name": "Fire Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WI",
+      "kind": "special-district",
+      "layer_url": "https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/SpecialDistricts/MapServer/0",
+      "host": "public1.co.waupaca.wi.us",
+      "layer_name": "Tax Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WV",
+      "kind": "city-council",
+      "layer_url": "https://gisweb.charlestonwv.gov/ags/rest/services/Hosted/ElectionGeography_public_ede294389b164d1889043b42e5d9402f/FeatureServer/2",
+      "host": "gisweb.charlestonwv.gov",
+      "layer_name": "Electoral Districts",
+      "label_field": "objectid",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/CityWards/MapServer/0",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "City Wards",
+      "label_field": "Shape.STArea()",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/VotingInformation_Atlas/MapServer/2",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.gillettewy.gov/aidserver/rest/services/EnerGovDisplayMap2/MapServer/20",
+      "host": "gisportal.gillettewy.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.gillettewy.gov/arcgisserver/rest/services/AAVotingWardAndPrecinctMS/MapServer/0",
+      "host": "gisportal.gillettewy.gov",
+      "layer_name": "Precinct",
+      "label_field": "PRECINCTNAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.gillettewy.gov/arcgisserver/rest/services/AAVotingWardAndPrecinctMS/MapServer/1",
+      "host": "gisportal.gillettewy.gov",
+      "layer_name": "Voting Ward",
+      "label_field": "WARDREPONE",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "city-council",
+      "layer_url": "https://gisportal.gillettewy.gov/arcgisserver/rest/services/EnerGovDisplayMapLL/MapServer/21",
+      "host": "gisportal.gillettewy.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/VotingInformation/MapServer/2",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "City Wards",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/VotingInformation_Atlas/MapServer/1",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "Precincts",
+      "label_field": "PRECINCTNUM",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "county-gis",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Election_rep-app/VotingInformation_County/MapServer/0",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "campbell.DBO.elCounty",
+      "label_field": "Shape.STArea()",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "county-school",
+      "layer_url": "https://gisportal.gillettewy.gov/arcgisserver/rest/services/SchoolAttendanceAreas2/MapServer/0",
+      "host": "gisportal.gillettewy.gov",
+      "layer_name": "Campbell County School District",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "county-school",
+      "layer_url": "https://services1.arcgis.com/a7CWfuGP5ZnLYE7I/arcgis/rest/services/CommissionerDistricts/FeatureServer/0",
+      "host": "services1.arcgis.com",
+      "layer_name": "Board of Commissioner Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "school-board",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/SchoolAttendanceAreas/MapServer/0",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "School Attendance Areas",
+      "label_field": "SCHOOLNAME",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    },
+    {
+      "state": "WY",
+      "kind": "special-district",
+      "layer_url": "https://gis.campbellcountywy.gov/arcgis/rest/services/Campbell_Public/SpecialDistricts/MapServer/0",
+      "host": "gis.campbellcountywy.gov",
+      "layer_name": "Special Districts",
+      "label_field": "OBJECTID",
+      "geometry_type": "esriGeometryPolygon",
+      "verified_on": "2026-12-30"
+    }
+  ]
+}
