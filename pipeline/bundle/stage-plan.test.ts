@@ -139,6 +139,31 @@ describe('office calendar dependencies', () => {
     expect(bucket.keys()).toEqual(keys);
   });
 
+  it('skips states/territories without s01-base output when wanted is all, while including those with s01-base', async () => {
+    const bucket = createMemoryBucket();
+    const dir = mkdtempSync(join(tmpdir(), 'stage-plan-territory-'));
+    const files = ['PR', 'GU', 'DE'].map((state) => {
+      const path = join(dir, state + '.yaml');
+      writeFileSync(path, `url: https://${state.toLowerCase()}.example/rules`);
+      return { state, path };
+    });
+    // DE and GU have s01-base output; PR has a template file but no s01-base metadata yet.
+    for (const state of ['DE', 'GU']) {
+      await bucket.putJson(
+        bucketKeys.stageMeta('s01-base', state),
+        stageMeta('s01-base', state),
+        StageMetaSchema,
+      );
+    }
+    const allPlan = await calendarPlan(bucket, files, 'all');
+    expect(allPlan.groups).toEqual(['DE', 'GU']);
+    expect(allPlan.coverage.base).toBe(2);
+
+    // Explicit state requests continue to schedule the requested state.
+    const explicitPlan = await calendarPlan(bucket, files, ['PR']);
+    expect(explicitPlan.groups).toEqual(['PR']);
+  });
+
   it('uses the exact file hashes when present and ignores unrelated updates', () => {
     const stages = {
       templates,
