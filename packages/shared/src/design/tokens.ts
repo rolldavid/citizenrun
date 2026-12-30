@@ -772,9 +772,7 @@ export const mapStyle = {
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point
   collisionPadding: 8,
   controlInset: 12,
-  // How wide the web's credit is drawn: the whole line, and the short one of a narrow map.
-  creditFull: 352,
-  creditShort: 88,
+  creditWidth: 230, // the two names of the credit in one line, with the room round them
   // A number and a name keep this much of the map's edge and of the sheet's clear, looked at every so often.
   edgeRoom: 16,
   edgeStep: 32,

@@ -1289,28 +1289,18 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   });
 
-  it("the map's credits stand from the first draw on, before there is a map", () => {
+  it('nothing stands under the map, and nothing is credited before there is a map', () => {
     setViewport(...COMPACT);
     const { where } = dataOf(fixtures.officeReady);
     expect(where.outline).not.toBeNull();
-    draw(readyWith({ where }));
-    openPart('where');
-    const credit = screen.getByTestId('office.mini-map-credit');
-    expect(within(credit).getAllByRole('link')).toHaveLength(3);
-    // With no shape there is no map to come, and nothing to credit.
-    draw(readyWith({ where: { ...where, outline: null } }));
-    openPart('where');
-    expect(screen.queryByText('Map data')).toBeNull();
-  });
-
-  it("an open part keeps a target's room under the credits of its map", () => {
-    setViewport(...COMPACT);
-    draw(fixtures.officeReady);
-    openPart('where');
-    let part = screen.getByTestId('office.mini-map').parentElement;
-    while (part !== null && part.style.paddingBottom === '') part = part.parentElement;
-    // A credit's target ends 20 under its words (the map's own test holds it).
-    expect(parseFloat(part?.style.paddingBottom ?? '0')).toBeGreaterThanOrEqual(20);
+    for (const outline of [where.outline, null]) {
+      draw(readyWith({ where: { ...where, outline } }));
+      openPart('where');
+      const card = screen.getByTestId('office.mini-map');
+      expect(card.parentElement?.lastElementChild).toBe(card);
+      expect(screen.queryByTestId('office.mini-map-credit')).toBeNull();
+      expect(screen.queryByText('Map data')).toBeNull();
+    }
   });
 
   it('who may vote stands under what the office does, and not with its place', () => {
