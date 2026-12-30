@@ -88,7 +88,7 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
 /** What stands in place of the newest text of a private chat this device has no text of. */
 function unheld(t: TFunction, isNotOpened: boolean, isElsewhere: boolean): string | null {
   if (isNotOpened) return t('sealed:line.notOpened');
-  return isElsewhere ? t('sealed:sending.unreadable') : null;
+  return isElsewhere ? t('sealed:line.elsewhere') : null;
 }
 
 export function presentChatRow(

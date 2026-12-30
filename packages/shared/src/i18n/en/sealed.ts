@@ -20,6 +20,7 @@ export const sealed = {
     formerDevice: 'This came from a device that is no longer connected to their account.',
     orderDiffers: 'Messages may be in a different order for the other person.',
     notOpened: 'This chat could not be opened.',
+    elsewhere: 'Not on this device.',
     unreachable: 'This contact cannot be reached privately at the moment.',
     old: 'The messages above are from before chats were private. They can only be read.',
     missed: 'Messages between {{from}} and {{to}} did not reach this device',

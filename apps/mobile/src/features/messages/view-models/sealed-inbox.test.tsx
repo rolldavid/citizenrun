@@ -128,11 +128,7 @@ describe('the list with private chats', () => {
     };
     const rows = [row({}), row({ preview }), row({ kind: 'group' })];
     const words = asElsewhere(rows).map((entry) => presentChatRow(entry, t, CTX, false).preview);
-    expect(words).toEqual([
-      "This message can't be shown on this device.",
-      'From before',
-      'Start the conversation',
-    ]);
+    expect(words).toEqual(['Not on this device.', 'From before', 'Start the conversation']);
     const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
     const requests = asElsewhere([asks] as unknown as readonly ConversationEntry[]);
     expect(requests.map(({ isElsewhere }) => isElsewhere)).toEqual([true]);
