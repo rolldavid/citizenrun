@@ -116,7 +116,7 @@ export const settings = {
   },
   privacy: {
     personalize: 'Learn from my earlier activity',
-    personalizeHelper: 'Off: what you did in the feed before it closed does not train our models.',
+    personalizeHelper: 'Off: it does not train our models.',
     messages: 'Who can message me',
     messagesOption: {
       everyone: 'Everyone',
@@ -134,7 +134,7 @@ export const settings = {
     unblockNamed: 'Unblock {{name}}',
   },
   export: {
-    body: 'Get a copy of your profile, issues, follows, posts, comments, runs and messages as one file.',
+    body: 'Get a copy of your profile, issues, follows, runs and messages as one file.',
     request: 'Request my data',
     building: 'Building your file',
     download: 'Download',
@@ -145,8 +145,7 @@ export const settings = {
     waitUntil: 'You can request again {{time}}',
   },
   delete: {
-    intro:
-      'Deleting your account removes your profile, posts, comments, follows, runs and messages.',
+    intro: 'Deleting your account removes your profile, follows, runs and messages.',
     when: 'It finishes within 24 hours.',
     undo: 'It cannot be undone.',
     threads: 'The other person in each of your conversations loses the conversation too.',

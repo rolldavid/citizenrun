@@ -196,7 +196,7 @@ describe('push batching', () => {
   });
 
   it('a reminder in the same window pushes separately', async () => {
-    const { followerId, officeId, ctx } = await threeDeclarations();
+    const { followerId, officeId, officeTitle, ctx } = await threeDeclarations();
     const db = getTestDb();
     const reminder = await insertNotification(db, {
       userId: followerId,
@@ -237,7 +237,7 @@ describe('push batching', () => {
     const push = new FakePush();
     await runPush(own[0]?.data, push);
     expect(push.messages).toHaveLength(1);
-    expect(push.messages[0]?.title).toBe('Filing deadline');
+    expect(push.messages[0]?.title).toBe(officeTitle);
     expect(push.messages[0]?.data).toEqual({
       url: expect.stringMatching(/^\/office\//) as unknown,
       nid: reminder.id,

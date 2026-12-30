@@ -26,7 +26,7 @@ import { Pressable } from './pressable';
  */
 export const MediaImage = lazy(async () => ({ default: (await import('expo-image')).Image }));
 
-/** What a card's media box tells the media it holds (C-CardShell "Media box"). */
+/** What a card's media box tells the media it holds. */
 export type MediaBoxContextValue = {
   /** Where a press on the box goes. */
   href: string | null;
@@ -230,7 +230,7 @@ const DoubleTapZone = lazy(async () => {
 
 /**
  * The one press target of a media box, between its pictures and its controls, so no control sits
- * inside it (C-CardShell "Media box"). It fills its parent. In a card the box's address is its
+ * inside it. It fills its parent. In a card the box's address is its
  * single action and its double tap likes; elsewhere `onSingle` is the single action, when there is
  * one. With a single action alone it is a link or a button; with both, a press waits for a second
  * one before it acts; with a double tap alone it is a gesture and no control; with neither it is

@@ -727,7 +727,7 @@ describe('prepareVideo on the web', () => {
       canceled: false,
       assets: [{ uri: previewUri, width: 1280, height: 720, type: 'video', duration: 20, file }],
     });
-    await upload.pickPostMedia();
+    await upload.pickVideo();
     return upload;
   }
 
