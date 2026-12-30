@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  MnRiceCandidateReceiptSchema,
   RICE_COUNTY_TOWNSHIPS,
   SOURCE_IDS,
   isRiceCandidateStoryWindow,
   marchTownElectionDate,
+  mnRiceCandidateReceiptKey,
   parseRiceCandidateStory,
   parseSouthernMinnCandidateSearchJson,
   readMnRiceTownCandidates,
+  readMnRiceTownCandidatesDirectory,
 } from './mn-rice-town-candidates.ts';
 
 describe('mn-rice-town-candidates', () => {
@@ -160,5 +164,178 @@ describe('mn-rice-town-candidates', () => {
       contests: [],
     });
     expect(fetched).toBe(false);
+  });
+
+  it('directory wrapper preserves structured candidate filing receipts with zero incumbents and distinguishes inactive, not_found, empty_slate, and future_dated', async () => {
+    const storyHtml = `
+      <article>
+        <h3>Bridgewater Township</h3>
+        <p>Supervisor Seat A: Alice Anderson, Bob Baker</p>
+        <h3>Cannon City Township</h3>
+        <p>Treasurer: No one filed</p>
+      </article>
+    `;
+    const makeCtx = (
+      today: string,
+      bucket: ReturnType<typeof createMemoryBucket>,
+      responses: Readonly<Record<string, string>>,
+    ): RunContext => {
+      let seq = 0;
+      return {
+        today,
+        bucket,
+        fetcher: {
+          async fetch(req: { readonly url: string }) {
+            seq += 1;
+            const body = responses[req.url];
+            if (body === undefined) {
+              return { kind: 'error', status: 404, reason: 'http_status', message: 'missing' };
+            }
+            const raw = Buffer.from(body, 'utf8');
+            const key = `cache/raw/rice-${String(seq)}.bin`;
+            const written = await bucket.putBytes(key, raw, 'text/html');
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: written.sha256,
+              bytes: written.bytes,
+              cacheKey: key,
+            };
+          },
+          download: () => Promise.reject(new Error('unused')),
+          stream: () => Promise.reject(new Error('unused')),
+        },
+      } as unknown as RunContext;
+    };
+
+    const searchUrl =
+      'https://www.southernminn.com/search/?f=json&q=township+slate+of+candidates&t=article&s=start_time&sd=desc&l=10';
+    const storyUrl =
+      'https://www.southernminn.com/faribault_daily_news/news/2027-township-slate-of-candidates-set/';
+    const bucket = createMemoryBucket();
+
+    // 1. Inactive (Jan 12): zero incumbents, distinct status:inactive.
+    const inactiveRead = await readMnRiceTownCandidatesDirectory(makeCtx('2027-01-12', bucket, {}));
+    expect(inactiveRead.kind).toBe('ok');
+    if (inactiveRead.kind === 'ok') {
+      expect(inactiveRead.rows).toEqual([]);
+      expect(inactiveRead.unreadLines[0]).toContain('status:inactive');
+    }
+    const inactiveReceipt = await bucket.getJson(
+      mnRiceCandidateReceiptKey(2027),
+      MnRiceCandidateReceiptSchema,
+    );
+    expect(inactiveReceipt?.status).toBe('inactive');
+
+    // 2. Not found (Jan 14, empty search): distinct from inactive.
+    const notFoundRead = await readMnRiceTownCandidatesDirectory(
+      makeCtx('2027-01-14', bucket, { [searchUrl]: JSON.stringify({ rows: [] }) }),
+    );
+    expect(notFoundRead.kind).toBe('ok');
+    if (notFoundRead.kind === 'ok') {
+      expect(notFoundRead.rows).toEqual([]);
+      expect(notFoundRead.unreadLines[0]).toContain('status:not_found');
+    }
+    const notFoundReceipt = await bucket.getJson(
+      mnRiceCandidateReceiptKey(2027),
+      MnRiceCandidateReceiptSchema,
+    );
+    expect(notFoundReceipt?.status).toBe('not_found');
+
+    // 3. Future-dated story (Jan 18 offered on Jan 14): flagged for body verification, never silently ok.
+    const futureRead = await readMnRiceTownCandidatesDirectory(
+      makeCtx('2027-01-14', bucket, {
+        [searchUrl]: JSON.stringify({
+          rows: [
+            {
+              title: '2027 township slate of candidates set',
+              url: storyUrl,
+              starttime: '2027-01-18T12:00:00-06:00',
+            },
+          ],
+        }),
+        [storyUrl]: storyHtml,
+      }),
+    );
+    expect(futureRead.kind).toBe('ok');
+    if (futureRead.kind === 'ok') {
+      expect(futureRead.rows).toEqual([]);
+      expect(futureRead.unreadLines[0]).toContain('status:future_dated');
+    }
+    const futureReceipt = await bucket.getJson(
+      mnRiceCandidateReceiptKey(2027),
+      MnRiceCandidateReceiptSchema,
+    );
+    expect(futureReceipt?.status).toBe('future_dated');
+    expect(futureReceipt?.requires_body_verification).toBe(true);
+    expect(futureReceipt?.flagged_future_hits).toHaveLength(1);
+
+    // 4. Blank / empty article on Jan 18: flagged as format failure (empty_slate), not a silent ok.
+    const emptyRead = await readMnRiceTownCandidatesDirectory(
+      makeCtx('2027-01-18', bucket, {
+        [searchUrl]: JSON.stringify({
+          rows: [
+            {
+              title: '2027 township slate of candidates set',
+              url: storyUrl,
+              starttime: '2027-01-18T12:00:00-06:00',
+            },
+          ],
+        }),
+        [storyUrl]: '<article><p>Story text pending.</p></article>',
+      }),
+    );
+    expect(emptyRead.kind).toBe('format');
+
+    // 5. Valid Jan 18 story: ZERO officeholders emitted, structured filing receipt persisted with
+    // race keys, candidate lists, and explicit nobody_filed contest!
+    const okRead = await readMnRiceTownCandidatesDirectory(
+      makeCtx('2027-01-18', bucket, {
+        [searchUrl]: JSON.stringify({
+          rows: [
+            {
+              title: '2027 township slate of candidates set',
+              url: storyUrl,
+              starttime: '2027-01-18T12:00:00-06:00',
+            },
+          ],
+        }),
+        [storyUrl]: storyHtml,
+      }),
+    );
+    expect(okRead.kind).toBe('ok');
+    if (okRead.kind === 'ok') {
+      expect(okRead.rows).toEqual([]);
+    }
+    const okReceipt = await bucket.getJson(
+      mnRiceCandidateReceiptKey(2027),
+      MnRiceCandidateReceiptSchema,
+    );
+    expect(okReceipt?.status).toBe('ok');
+    expect(okReceipt?.requires_body_verification).toBe(false);
+    expect(okReceipt?.contests).toHaveLength(2);
+    expect(okReceipt?.contests[0]).toMatchObject({
+      race_key: 'census:129053:supervisor:seat-a:2027-03-09',
+      candidates: ['Alice Anderson', 'Bob Baker'],
+      nobody_filed: false,
+    });
+    expect(okReceipt?.contests[1]).toMatchObject({
+      race_key: 'census:168346:treasurer:at-large:2027-03-09',
+      candidates: [],
+      nobody_filed: true,
+    });
+
+    // 6. Later inactive run (Feb 1) preserves previously verified contests in the durable receipt.
+    await readMnRiceTownCandidatesDirectory(makeCtx('2027-02-01', bucket, {}));
+    const afterFeb1 = await bucket.getJson(
+      mnRiceCandidateReceiptKey(2027),
+      MnRiceCandidateReceiptSchema,
+    );
+    expect(afterFeb1?.status).toBe('inactive');
+    expect(afterFeb1?.contests).toHaveLength(2);
   });
 });

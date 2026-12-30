@@ -4779,15 +4779,40 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, repaired DC watch address, and KY party filing window', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(5);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
     expect(SEASON_FILINGS_FILE).toBe(join('filings', 'season-2027.yaml'));
 
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    expect(byId.get('me-2027-penobscot-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:166223',
+      election_date: null,
+      opens_on: '2026-12-10',
+      closes_on: '2027-01-02',
+      closes_time: null,
+    });
+    expect(byId.get('me-2027-limington-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:105928',
+      election_date: null,
+      opens_on: '2026-12-24',
+      closes_on: '2027-01-04',
+      closes_time: null,
+    });
+    expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166526',
+      election_date: '2027-03-30',
+      opens_on: '2026-11-30',
+      closes_on: '2027-01-05',
+      closes_time: '17:00',
+    });
+
     const dc = byId.get('dc-2027-04-06-council-special');
     expect(dc).toMatchObject({
       state: 'DC',

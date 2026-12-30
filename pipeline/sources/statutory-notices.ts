@@ -4575,6 +4575,18 @@ export type MnTownshipFilingNoticeInput = {
   readonly sourceUrl?: string | null;
 };
 
+export type MnTownshipDateConflict = {
+  readonly field: 'election_date' | 'filing_open_date' | 'filing_close_date';
+  readonly values: readonly IsoDate[];
+};
+
+export type MnTownshipSeatConflict = {
+  readonly kind: 'term_conflict' | 'seat_count_change';
+  readonly office: MnTownshipSeatOffice;
+  readonly seatLabel: string | null;
+  readonly details: string;
+};
+
 export type MnTownshipFilingNotice = {
   readonly townshipName: string;
   readonly county: string | null;
@@ -4598,6 +4610,9 @@ export type MnTownshipFilingNotice = {
   readonly noticeId: string | null;
   readonly sourceUrl: string | null;
   readonly piiTokensStripped: number;
+  readonly dateConflicts?: readonly MnTownshipDateConflict[];
+  readonly seatConflicts?: readonly MnTownshipSeatConflict[];
+  readonly bodyDigests?: readonly string[];
 };
 
 export type MnTownshipMatchResult =
@@ -4963,7 +4978,10 @@ function extractMnPlaceToFile(text: string): {
  */
 export function extractMnTownshipFilingNotice(
   input: MnTownshipFilingNoticeInput,
-  opts: { readonly targetElectionYear?: number } = {},
+  opts: {
+    readonly targetElectionYear?: number;
+    readonly allowFutureCycle?: boolean;
+  } = {},
 ): MnTownshipFilingNotice | null {
   const targetYear = opts.targetElectionYear ?? 2027;
   const statutoryElectionDate = mnTownshipMarchElectionDate(targetYear);
@@ -4987,7 +5005,8 @@ export function extractMnTownshipFilingNotice(
     return null;
   }
 
-  // Election date check (reject stale prior-year notices; never mistake "filing will be held ... Dec 29, 2026" for an election date)
+  // Election date check: reject stale prior-year notices AND reject future-cycle notices from
+  // entering target-year output unless the caller explicitly requests future-cycle routing.
   const elecMatch =
     /\b(?:for\s+the\s+|at\s+the\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*20\d{2}),?\s+(?:[A-Za-z'.-]+\s+){0,4}(?:town(?:ship)?\s+)?election\b/iu.exec(
       cleaned,
@@ -4996,7 +5015,11 @@ export function extractMnTownshipFilingNotice(
       cleaned,
     );
   const electionDate = parseNoticeMonthDayYear(elecMatch?.[1]);
-  if (electionDate !== null && Number(electionDate.slice(0, 4)) < targetYear) {
+  const electionYear = electionDate !== null ? Number(electionDate.slice(0, 4)) : null;
+  if (electionYear !== null && electionYear < targetYear) {
+    return null;
+  }
+  if (electionYear !== null && electionYear > targetYear && opts.allowFutureCycle !== true) {
     return null;
   }
 
@@ -5005,12 +5028,18 @@ export function extractMnTownshipFilingNotice(
   const weekdayOpt = '(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\\s+)?';
   const dateTok = '([A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*20\\d{2})';
   const rangeRe = new RegExp(
-    `\\b(?:from|opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|starting(?:\\s+(?:at|on))?|beginning(?:\\s+(?:at|on))?|are|between)\\s+${timeOpt}${weekdayOpt}${dateTok}\\s*,?\\s*(?:and\\s+(?:runs?\\s+through|continues?\\s+through|ends?(?:\\s+(?:at|on))?|ending(?:\\s+(?:at|on))?|closes?(?:\\s+(?:at|on))?)|through|thru|to|until|and|[-–—])\\s*(?:(?:at|on)\\s+)?${timeOpt}(?:on\\s+)?${weekdayOpt}${dateTok}\\b`,
+    `\\b(?:filing(?:\\s+(?:opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|runs?|is|from|period(?:\\s+(?:is|runs?|from))?))?|from|opens?(?:\\s+on)?|starts?(?:\\s+(?:at|on))?|starting(?:\\s+(?:at|on))?|beginning(?:\\s+(?:at|on))?|are|between)\\s+${timeOpt}${weekdayOpt}${dateTok}\\s*,?\\s*(?:and\\s+(?:runs?\\s+through|continues?\\s+through|ends?(?:\\s+(?:at|on))?|ending(?:\\s+(?:at|on))?|closes?(?:\\s+(?:at|on))?)|through|thru|to|until|and|[-–—])\\s*(?:(?:at|on)\\s+)?${timeOpt}(?:on\\s+)?${weekdayOpt}${dateTok}\\b`,
     'iu',
   );
   const rangeMatch = rangeRe.exec(cleaned);
   const filingOpenDate = parseNoticeMonthDayYear(rangeMatch?.[1]);
   const filingCloseDate = parseNoticeMonthDayYear(rangeMatch?.[2]);
+
+  // Quarantine internally inconsistent dates (open after close, or filing after election) so they
+  // can never override current target-year records.
+  if (hasMnTownshipInconsistentDates(filingOpenDate, filingCloseDate, electionDate)) {
+    return null;
+  }
 
   // County resolution: notice text ALWAYS takes priority over newspaper/metadata!
   const textCounty = extractMnCountyFromText(cleaned);
@@ -5027,23 +5056,32 @@ export function extractMnTownshipFilingNotice(
           ? 'newspaper'
           : null;
 
+  const effectiveStatutoryElectionDate =
+    electionYear !== null && electionYear > targetYear
+      ? mnTownshipMarchElectionDate(electionYear)
+      : statutoryElectionDate;
+  const effectiveStatutoryWindow =
+    electionYear !== null && electionYear > targetYear
+      ? mnTownshipMarchFilingWindow(effectiveStatutoryElectionDate)
+      : statutoryWindow;
+
   const seats = extractMnTownshipSeats(cleaned);
   const { placeToFile, filingHours } = extractMnPlaceToFile(cleaned);
   const printedDatesMatchStatute =
-    (filingOpenDate === null || filingOpenDate === statutoryWindow.opensOn) &&
-    (filingCloseDate === null || filingCloseDate === statutoryWindow.closesOn) &&
-    (electionDate === null || electionDate === statutoryElectionDate);
+    (filingOpenDate === null || filingOpenDate === effectiveStatutoryWindow.opensOn) &&
+    (filingCloseDate === null || filingCloseDate === effectiveStatutoryWindow.closesOn) &&
+    (electionDate === null || electionDate === effectiveStatutoryElectionDate);
 
   return {
     townshipName,
     county,
     countySource,
     electionDate,
-    statutoryElectionDate,
+    statutoryElectionDate: effectiveStatutoryElectionDate,
     filingOpenDate,
     filingCloseDate,
-    statutoryFilingOpenDate: statutoryWindow.opensOn,
-    statutoryFilingCloseDate: statutoryWindow.closesOn,
+    statutoryFilingOpenDate: effectiveStatutoryWindow.opensOn,
+    statutoryFilingCloseDate: effectiveStatutoryWindow.closesOn,
     printedDatesMatchStatute,
     seats,
     placeToFile,
@@ -5054,6 +5092,24 @@ export function extractMnTownshipFilingNotice(
     sourceUrl: input.sourceUrl ?? null,
     piiTokensStripped,
   };
+}
+
+/** True when parsed notice dates are internally contradictory (open > close or filing > election). */
+export function hasMnTownshipInconsistentDates(
+  filingOpenDate: IsoDate | null,
+  filingCloseDate: IsoDate | null,
+  electionDate: IsoDate | null,
+): boolean {
+  if (filingOpenDate !== null && filingCloseDate !== null && filingOpenDate > filingCloseDate) {
+    return true;
+  }
+  if (filingCloseDate !== null && electionDate !== null && filingCloseDate > electionDate) {
+    return true;
+  }
+  if (filingOpenDate !== null && electionDate !== null && filingOpenDate > electionDate) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -5116,9 +5172,243 @@ export function matchMnTownshipFilingNotice(
   };
 }
 
+function compareMnDates(a: IsoDate | null, b: IsoDate | null): number {
+  if (a === b) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
+  return a.localeCompare(b);
+}
+
+function sortMnSeats(seats: readonly MnTownshipSeatUp[]): MnTownshipSeatUp[] {
+  return [...seats].sort(
+    (a, b) =>
+      a.office.localeCompare(b.office) ||
+      (a.seatLabel ?? '').localeCompare(b.seatLabel ?? '') ||
+      (a.termYears ?? 0) - (b.termYears ?? 0) ||
+      Number(a.isShortTerm) - Number(b.isShortTerm) ||
+      a.seatCount - b.seatCount,
+  );
+}
+
+function mergeDateField(
+  field: 'election_date' | 'filing_open_date' | 'filing_close_date',
+  older: IsoDate | null,
+  newer: IsoDate | null,
+  newerIsStrictlyNewer: boolean,
+  existingConflicts: readonly MnTownshipDateConflict[],
+): {
+  readonly value: IsoDate | null;
+  readonly conflict: MnTownshipDateConflict | null;
+} {
+  const prior = existingConflicts.find((c) => c.field === field);
+  const valueSet = new Set<IsoDate>(prior?.values ?? []);
+  if (older !== null) valueSet.add(older);
+  if (newer !== null) valueSet.add(newer);
+  const allValues = [...valueSet].sort((a, b) => a.localeCompare(b));
+  const conflict: MnTownshipDateConflict | null =
+    allValues.length > 1 ? { field, values: allValues } : null;
+
+  if (older === null && newer === null) return { value: null, conflict };
+  if (older === null) return { value: newer, conflict };
+  if (newer === null) return { value: older, conflict };
+  if (older === newer) return { value: older, conflict };
+  // Never let an older edition reverse a newer date; break equal-date ties deterministically.
+  if (newerIsStrictlyNewer) return { value: newer, conflict };
+  return { value: older < newer ? older : newer, conflict };
+}
+
+function pickPreferredText(
+  older: string | null,
+  newer: string | null,
+  newerIsStrictlyNewer: boolean,
+): string | null {
+  if (older === null) return newer;
+  if (newer === null) return older;
+  if (older === newer) return older;
+  if (newerIsStrictlyNewer) return newer;
+  return older < newer ? older : newer;
+}
+
 /**
- * Additive-only merge for matched Minnesota township filing notices: failed or empty reads never
- * remove previously confirmed townships, seats, short terms, or filing windows.
+ * Deterministic, order-independent merge of two `MnTownshipFilingNotice` records for the same
+ * township unit and election cycle:
+ * - Preserves disjoint, independently proved seats regardless of input order.
+ * - Never lets an older notice reverse a newer update or an undated notice wipe dates/seats.
+ * - Tracks competing dates (`dateConflicts`) and recomputes `printedDatesMatchStatute` after merge.
+ * - Preserves unlabeled seat-count increases (`1 -> 2`) and flags incompatible terms on the same
+ *   seat letter in `seatConflicts` instead of silently dropping changes or duplicating the seat.
+ */
+export function mergeMnTownshipFilingNoticePair(
+  left: MnTownshipFilingNotice,
+  right: MnTownshipFilingNotice,
+): MnTownshipFilingNotice {
+  const pubCmp = compareMnDates(left.publishedDate, right.publishedDate);
+  // Orient `(older, newer)` strictly by `publishedDate` so input order never changes the result.
+  const older = pubCmp <= 0 ? left : right;
+  const newer = pubCmp <= 0 ? right : left;
+  const newerIsStrictlyNewer = compareMnDates(older.publishedDate, newer.publishedDate) < 0;
+
+  const combinedDateConflicts = [...(older.dateConflicts ?? []), ...(newer.dateConflicts ?? [])];
+  const mergedElection = mergeDateField(
+    'election_date',
+    older.electionDate,
+    newer.electionDate,
+    newerIsStrictlyNewer,
+    combinedDateConflicts,
+  );
+  const mergedOpen = mergeDateField(
+    'filing_open_date',
+    older.filingOpenDate,
+    newer.filingOpenDate,
+    newerIsStrictlyNewer,
+    combinedDateConflicts,
+  );
+  const mergedClose = mergeDateField(
+    'filing_close_date',
+    older.filingCloseDate,
+    newer.filingCloseDate,
+    newerIsStrictlyNewer,
+    combinedDateConflicts,
+  );
+  const dateConflicts: MnTownshipDateConflict[] = [];
+  for (const c of [mergedElection.conflict, mergedOpen.conflict, mergedClose.conflict]) {
+    if (c !== null) dateConflicts.push(c);
+  }
+
+  // Merge seats scoped by `(office, seatLabel)` for labeled seats and `(office, null, termYears, isShortTerm)`
+  // for unlabeled seats. Disjoint seats always survive; conflicts are recorded without inflating seats.
+  const seatConflictsByKey = new Map<string, MnTownshipSeatConflict>();
+  for (const sc of [...(older.seatConflicts ?? []), ...(newer.seatConflicts ?? [])]) {
+    seatConflictsByKey.set(`${sc.kind}|${sc.office}|${sc.seatLabel ?? ''}|${sc.details}`, sc);
+  }
+
+  const labeledByScope = new Map<string, MnTownshipSeatUp>();
+  const unlabeledByScope = new Map<string, MnTownshipSeatUp>();
+
+  for (const seat of older.seats) {
+    if (seat.seatLabel !== null) {
+      labeledByScope.set(`${seat.office}|${seat.seatLabel}`, seat);
+    } else {
+      unlabeledByScope.set(
+        `${seat.office}|${String(seat.termYears ?? '')}|${String(seat.isShortTerm)}`,
+        seat,
+      );
+    }
+  }
+
+  for (const seat of newer.seats) {
+    if (seat.seatLabel !== null) {
+      const scopeKey = `${seat.office}|${seat.seatLabel}`;
+      const prev = labeledByScope.get(scopeKey);
+      if (prev === undefined) {
+        labeledByScope.set(scopeKey, seat);
+        continue;
+      }
+      const sameTerm = prev.termYears === seat.termYears && prev.isShortTerm === seat.isShortTerm;
+      if (sameTerm) {
+        labeledByScope.set(scopeKey, {
+          ...prev,
+          seatCount: newerIsStrictlyNewer
+            ? seat.seatCount
+            : Math.max(prev.seatCount, seat.seatCount),
+        });
+      } else if (prev.termYears === null && seat.termYears !== null) {
+        labeledByScope.set(scopeKey, seat);
+      } else if (seat.termYears === null && prev.termYears !== null) {
+        // Keep known term; partial notice without term does not wipe it.
+      } else {
+        // Incompatible term lengths on the same seat letter: record conflict, do not duplicate seat.
+        const terms = [
+          `${String(prev.termYears ?? '?')}y${prev.isShortTerm ? ' short' : ''}`,
+          `${String(seat.termYears ?? '?')}y${seat.isShortTerm ? ' short' : ''}`,
+        ].sort((a, b) => a.localeCompare(b));
+        const details = `conflicting terms (${terms.join(' vs ')})`;
+        seatConflictsByKey.set(`term_conflict|${seat.office}|${seat.seatLabel}|${details}`, {
+          kind: 'term_conflict',
+          office: seat.office,
+          seatLabel: seat.seatLabel,
+          details,
+        });
+        const chosen = newerIsStrictlyNewer
+          ? seat
+          : (prev.termYears ?? 99) <= (seat.termYears ?? 99)
+            ? prev
+            : seat;
+        labeledByScope.set(scopeKey, chosen);
+      }
+    } else {
+      const scopeKey = `${seat.office}|${String(seat.termYears ?? '')}|${String(seat.isShortTerm)}`;
+      const prev = unlabeledByScope.get(scopeKey);
+      if (prev === undefined) {
+        unlabeledByScope.set(scopeKey, seat);
+        continue;
+      }
+      if (prev.seatCount !== seat.seatCount) {
+        const counts = [prev.seatCount, seat.seatCount].sort((a, b) => a - b);
+        const details = `count observed as ${String(counts[0])} and ${String(counts[1])}`;
+        seatConflictsByKey.set(`seat_count_change|${seat.office}||${details}`, {
+          kind: 'seat_count_change',
+          office: seat.office,
+          seatLabel: null,
+          details,
+        });
+        unlabeledByScope.set(scopeKey, {
+          ...prev,
+          seatCount: newerIsStrictlyNewer
+            ? seat.seatCount
+            : Math.max(prev.seatCount, seat.seatCount),
+        });
+      }
+    }
+  }
+
+  const mergedSeats = sortMnSeats([...labeledByScope.values(), ...unlabeledByScope.values()]);
+  const seatConflicts = [...seatConflictsByKey.values()].sort(
+    (a, b) =>
+      a.office.localeCompare(b.office) ||
+      (a.seatLabel ?? '').localeCompare(b.seatLabel ?? '') ||
+      a.kind.localeCompare(b.kind) ||
+      a.details.localeCompare(b.details),
+  );
+
+  const printedDatesMatchStatute =
+    dateConflicts.length === 0 &&
+    (mergedOpen.value === null || mergedOpen.value === newer.statutoryFilingOpenDate) &&
+    (mergedClose.value === null || mergedClose.value === newer.statutoryFilingCloseDate) &&
+    (mergedElection.value === null || mergedElection.value === newer.statutoryElectionDate);
+
+  const digestSet = new Set<string>([...(older.bodyDigests ?? []), ...(newer.bodyDigests ?? [])]);
+  const bodyDigests = [...digestSet].sort((a, b) => a.localeCompare(b));
+
+  return {
+    townshipName: newer.townshipName,
+    county: newer.county ?? older.county,
+    countySource: newer.countySource ?? older.countySource,
+    electionDate: mergedElection.value,
+    statutoryElectionDate: newer.statutoryElectionDate,
+    filingOpenDate: mergedOpen.value,
+    filingCloseDate: mergedClose.value,
+    statutoryFilingOpenDate: newer.statutoryFilingOpenDate,
+    statutoryFilingCloseDate: newer.statutoryFilingCloseDate,
+    printedDatesMatchStatute,
+    seats: mergedSeats,
+    placeToFile: pickPreferredText(older.placeToFile, newer.placeToFile, newerIsStrictlyNewer),
+    filingHours: pickPreferredText(older.filingHours, newer.filingHours, newerIsStrictlyNewer),
+    newspaper: pickPreferredText(older.newspaper, newer.newspaper, newerIsStrictlyNewer),
+    publishedDate: newer.publishedDate ?? older.publishedDate,
+    noticeId: pickPreferredText(older.noticeId, newer.noticeId, newerIsStrictlyNewer),
+    sourceUrl: pickPreferredText(older.sourceUrl, newer.sourceUrl, newerIsStrictlyNewer),
+    piiTokensStripped: older.piiTokensStripped + newer.piiTokensStripped,
+    ...(dateConflicts.length > 0 ? { dateConflicts } : {}),
+    ...(seatConflicts.length > 0 ? { seatConflicts } : {}),
+    ...(bodyDigests.length > 0 ? { bodyDigests } : {}),
+  };
+}
+
+/**
+ * Additive-only, order-independent merge for matched Minnesota township filing notices: failed or
+ * empty reads never remove previously confirmed townships, seats, short terms, or filing windows,
+ * older notices never reverse newer updates, and date/term conflicts recompute statutory status.
  */
 export function mergeMnTownshipFilingNotices(
   previous: readonly MatchedMnTownshipFilingNotice[],
@@ -5127,7 +5417,13 @@ export function mergeMnTownshipFilingNotices(
   if (incoming === null || incoming.length === 0) return previous;
   const byId = new Map<string, MatchedMnTownshipFilingNotice>();
   for (const row of previous) {
-    byId.set(row.unit.censusId, row);
+    const existing = byId.get(row.unit.censusId);
+    byId.set(
+      row.unit.censusId,
+      existing === undefined
+        ? row
+        : { ...existing, notice: mergeMnTownshipFilingNoticePair(existing.notice, row.notice) },
+    );
   }
   for (const row of incoming) {
     const existing = byId.get(row.unit.censusId);
@@ -5135,32 +5431,9 @@ export function mergeMnTownshipFilingNotices(
       byId.set(row.unit.censusId, row);
       continue;
     }
-    const mergedSeats = [...existing.notice.seats];
-    const seatKeys = new Set(
-      mergedSeats.map(
-        (s) =>
-          `${s.office}|${s.seatLabel ?? ''}|${String(s.termYears ?? '')}|${String(s.isShortTerm)}`,
-      ),
-    );
-    for (const seat of row.notice.seats) {
-      const k = `${seat.office}|${seat.seatLabel ?? ''}|${String(seat.termYears ?? '')}|${String(seat.isShortTerm)}`;
-      if (!seatKeys.has(k)) {
-        seatKeys.add(k);
-        mergedSeats.push(seat);
-      }
-    }
     byId.set(row.unit.censusId, {
       ...existing,
-      notice: {
-        ...existing.notice,
-        electionDate: existing.notice.electionDate ?? row.notice.electionDate,
-        filingOpenDate: existing.notice.filingOpenDate ?? row.notice.filingOpenDate,
-        filingCloseDate: existing.notice.filingCloseDate ?? row.notice.filingCloseDate,
-        seats: mergedSeats,
-        placeToFile: existing.notice.placeToFile ?? row.notice.placeToFile,
-        filingHours: existing.notice.filingHours ?? row.notice.filingHours,
-        piiTokensStripped: existing.notice.piiTokensStripped + row.notice.piiTokensStripped,
-      },
+      notice: mergeMnTownshipFilingNoticePair(existing.notice, row.notice),
     });
   }
   return [...byId.values()].sort((a, b) => a.unit.censusId.localeCompare(b.unit.censusId));

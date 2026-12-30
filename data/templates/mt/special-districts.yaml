@@ -35,6 +35,11 @@ special_districts:
           quote: 'shall appoint five qualified trustees to govern and manage the fire district.'
           citation: 'MCA 7-33-2104(2)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
+          quote: 'The five trustees initially appointed by the county commissioners hold staggered terms of office until their successors are elected or appointed and qualified as provided in this section.'
+          citation: 'MCA 7-33-2106(1)(a)-(b)'
         term_years:
           value: 3
           source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html'
@@ -118,6 +123,11 @@ special_districts:
           quote: 'Except as provided in subsection (4), the board of directors must consist of five elected members or three elected members if there are 10 or fewer qualified electors in the district.'
           citation: 'MCA 7-13-2232(1)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0340/0070-0130-0220-0340.html'
+          quote: 'Except as provided in subsection (3), the term of office of a director must be 4 years.'
+          citation: 'MCA 7-13-2234(2)-(3)'
         term_years:
           value: 4
           source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0340/0070-0130-0220-0340.html'

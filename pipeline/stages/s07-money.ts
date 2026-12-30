@@ -20,6 +20,8 @@ import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { loadLegislators } from '../sources/congress.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
+import { FinanceAllSkippedError, isAllSkippedFinanceCounts } from '../sources/finance/common.ts';
+import type { FinanceSummaryCounts } from '../sources/finance/types.ts';
 import { FINANCE_ADAPTERS, financeAdaptersOf } from '../sources/finance-adapters.ts';
 import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
 import { balanceFacts } from '../sources/finance.ts';
@@ -45,6 +47,38 @@ export const FINANCE_EDITION_CHECK = 'finance_edition';
 
 /** The check of a finance state's matched balances, with its counts as JSON. */
 export const FINANCE_BALANCES_CHECK = 'finance_balances';
+
+/** The alarm check emitted when a finance summary file skips every row it parsed. */
+export const FINANCE_ALL_SKIPPED_CHECK = 'finance_all_skipped';
+
+export type FinanceAllSkippedAlarm = {
+  readonly adapterId: string;
+  readonly state: string;
+  readonly rowsRead: number;
+  readonly incompleteSkipped: number;
+};
+
+/**
+ * Flags a campaign-finance file as a failure when every parsed row was skipped (`rowsRead > 0`
+ * and `rowsEmitted === 0`), unless the adapter is explicitly listed in `knownReasons`.
+ */
+export function evaluateFinanceAllSkippedAlarm(input: {
+  readonly adapterId: string;
+  readonly state: string;
+  readonly counts: Pick<FinanceSummaryCounts, 'rowsRead' | 'rowsEmitted' | 'incompleteSkipped'>;
+  readonly knownReasons?: Readonly<Record<string, string>>;
+}): FinanceAllSkippedAlarm | null {
+  if (!isAllSkippedFinanceCounts(input.counts)) return null;
+  if (input.knownReasons !== undefined && Object.hasOwn(input.knownReasons, input.adapterId)) {
+    return null;
+  }
+  return {
+    adapterId: input.adapterId,
+    state: input.state,
+    rowsRead: input.counts.rowsRead,
+    incompleteSkipped: input.counts.incompleteSkipped,
+  };
+}
 
 const CoverageRowSchema = z.strictObject({
   name: z.string().min(1).max(200),
@@ -569,6 +603,7 @@ async function financeStep(
   const datasets: Record<string, DatasetEntry> = {};
   const editions: string[] = [];
   const missing: string[] = [];
+  const allSkippedChecks: Check[] = [];
   const succeeded: RegisteredFinanceAdapter[] = [];
   const balances: SourcedBalance[] = [];
   const perSource: Record<string, number> = {};
@@ -582,12 +617,30 @@ async function financeStep(
           ? await entry.ensureEdition(ctx)
           : await deps.financeEdition(ctx, adapter.id);
     } catch (error) {
-      ctx.log.warn('finance.adapter_failed', {
-        adapter: adapter.id,
-        state,
-        phase: 'edition',
-        error: error instanceof Error ? error.name : 'unknown',
-      });
+      if (error instanceof FinanceAllSkippedError) {
+        ctx.log.warn('finance.all_skipped_alarm', {
+          adapter: adapter.id,
+          state,
+          rowsRead: error.rowsRead,
+          incompleteSkipped: error.incompleteSkipped,
+        });
+        allSkippedChecks.push({
+          name: `${FINANCE_ALL_SKIPPED_CHECK}:${state}:${adapter.id}`,
+          passed: false,
+          detail: JSON.stringify({
+            adapter: adapter.id,
+            rowsRead: error.rowsRead,
+            incompleteSkipped: error.incompleteSkipped,
+          }),
+        });
+      } else {
+        ctx.log.warn('finance.adapter_failed', {
+          adapter: adapter.id,
+          state,
+          phase: 'edition',
+          error: error instanceof Error ? error.name : 'unknown',
+        });
+      }
       edition = null;
     }
     if (edition === null) {
@@ -605,12 +658,30 @@ async function financeStep(
         adapterBalances.push({ ...balance, sourceId: adapter.id });
       }
     } catch (error) {
-      ctx.log.warn('finance.adapter_failed', {
-        adapter: adapter.id,
-        state,
-        phase: 'balances',
-        error: error instanceof Error ? error.name : 'unknown',
-      });
+      if (error instanceof FinanceAllSkippedError) {
+        ctx.log.warn('finance.all_skipped_alarm', {
+          adapter: adapter.id,
+          state,
+          rowsRead: error.rowsRead,
+          incompleteSkipped: error.incompleteSkipped,
+        });
+        allSkippedChecks.push({
+          name: `${FINANCE_ALL_SKIPPED_CHECK}:${state}:${adapter.id}`,
+          passed: false,
+          detail: JSON.stringify({
+            adapter: adapter.id,
+            rowsRead: error.rowsRead,
+            incompleteSkipped: error.incompleteSkipped,
+          }),
+        });
+      } else {
+        ctx.log.warn('finance.adapter_failed', {
+          adapter: adapter.id,
+          state,
+          phase: 'balances',
+          error: error instanceof Error ? error.name : 'unknown',
+        });
+      }
       missing.push(adapter.id);
       const priorDataset = previous?.datasets[adapter.id];
       if (priorDataset !== undefined) {
@@ -667,6 +738,7 @@ async function financeStep(
       conflicts: null,
       checks: [
         editionResult,
+        ...allSkippedChecks,
         {
           name: `${FINANCE_BALANCES_CHECK}:${state}`,
           passed: true,
@@ -784,6 +856,7 @@ async function financeStep(
     conflicts: result.conflicts,
     checks: [
       editionResult,
+      ...allSkippedChecks,
       { name: `${FINANCE_BALANCES_CHECK}:${state}`, passed: true, detail: JSON.stringify(counts) },
     ],
     datasets,

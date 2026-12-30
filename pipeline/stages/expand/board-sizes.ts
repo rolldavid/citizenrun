@@ -877,7 +877,8 @@ export type ApplyVerifiedBoardSizesOutput = {
 type RefPatch = {
   readonly seats?: number;
   readonly body_size?: number | null;
-  readonly clearSeatCountKnown?: boolean;
+  readonly preserveSeatCountKnown?: boolean;
+  readonly electedInPart?: true;
   readonly stagger?: readonly StaggerGroup[];
   readonly schedule?: string;
   readonly track_set?: string;
@@ -1162,7 +1163,8 @@ export function applyVerifiedBoardSizes(
         refPatchBySlug.set(next.slug, {
           seats: next.seats,
           body_size: next.body_size,
-          clearSeatCountKnown: true,
+          preserveSeatCountKnown: true,
+          ...(staggerInvalidated ? { electedInPart: true as const } : {}),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);
@@ -1310,7 +1312,8 @@ export function applyVerifiedBoardSizes(
         refPatchBySlug.set(next.slug, {
           seats: next.seats,
           body_size: next.body_size,
-          clearSeatCountKnown: true,
+          preserveSeatCountKnown: appliedGroups === undefined,
+          ...(staggerInvalidated ? { electedInPart: true as const } : {}),
           ...(appliedGroups !== undefined ? { stagger: appliedGroups } : {}),
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
@@ -1401,13 +1404,14 @@ export function applyVerifiedBoardSizes(
       continue;
     }
     const restRef = { ...ref };
-    if (patch.clearSeatCountKnown === true) {
+    if (patch.preserveSeatCountKnown === false) {
       delete restRef.seat_count_known;
     }
     const parsedRef = OfficeRefRowSchema.safeParse({
       ...restRef,
       ...(patch.seats !== undefined ? { seats: patch.seats } : {}),
       ...(patch.body_size !== undefined ? { body_size: patch.body_size } : {}),
+      ...(patch.electedInPart === true ? { elected_in_part: true as const } : {}),
       ...(patch.stagger !== undefined
         ? { stagger: [...patch.stagger] }
         : clearStaggerSlugs.has(ref.slug)

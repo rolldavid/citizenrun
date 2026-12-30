@@ -141,6 +141,73 @@ describe('executable season watch exceptions', () => {
     });
     expect(jan19Dispatches).toEqual([]);
   });
+
+  it('schedules early-January Penobscot ME (Saturday Jan 2 kept verbatim), Limington ME (Jan 4), and Natick MA (Jan 5 5:00 p.m. townwide) watches', async () => {
+    const entries = await loadSeasonFilings();
+    const byId = new Map(entries.map((entry) => [entry.id, entry]));
+
+    const penobscot = byId.get('me-2027-penobscot-town');
+    const limington = byId.get('me-2027-limington-town');
+    const natick = byId.get('ma-2027-03-30-natick-townwide');
+    expect(penobscot).toBeDefined();
+    expect(limington).toBeDefined();
+    expect(natick).toBeDefined();
+    if (!penobscot || !limington || !natick) return;
+
+    // Penobscot printed deadline is Saturday, Jan 2, 2027 (UTC day 6) with no closing time —
+    // never automatically shifted to Monday Jan 4.
+    expect(penobscot.closes_on).toBe('2027-01-02');
+    expect(new Date(`${penobscot.closes_on}T12:00:00Z`).getUTCDay()).toBe(6);
+    expect(penobscot.closes_time).toBeNull();
+    expect(penobscot.election_date).toBeNull();
+
+    expect(limington.closes_on).toBe('2027-01-04');
+    expect(limington.closes_time).toBeNull();
+
+    expect(natick.closes_on).toBe('2027-01-05');
+    expect(natick.closes_time).toBe('17:00');
+    expect(natick.election_date).toBe('2027-03-30');
+    expect(natick.follow_up_dates).toEqual(['2027-01-19', '2027-01-21']);
+
+    // Jan 2, 2027: Penobscot and Limington are on hourly_watch; Natick is in ordinary_window.
+    const jan2 = evaluateSeasonWatchSchedule({
+      entries: [penobscot, limington, natick],
+      now: new Date('2027-01-02T15:00:00.000Z'),
+      zoneOf: () => 'America/New_York',
+    });
+    expect(jan2.find((d) => d.entry_id === 'me-2027-penobscot-town')?.due_kind).toBe(
+      'hourly_watch',
+    );
+    expect(jan2.find((d) => d.entry_id === 'me-2027-limington-town')?.due_kind).toBe(
+      'hourly_watch',
+    );
+    expect(jan2.find((d) => d.entry_id === 'ma-2027-03-30-natick-townwide')?.due_kind).toBe(
+      'ordinary_window',
+    );
+
+    // Jan 5, 2027 at 4:30 p.m. EST (21:30Z): Natick is on hourly_watch; Penobscot is on follow_up_exception.
+    const jan5 = evaluateSeasonWatchSchedule({
+      entries: [penobscot, limington, natick],
+      now: new Date('2027-01-05T21:30:00.000Z'),
+      zoneOf: () => 'America/New_York',
+    });
+    expect(jan5.find((d) => d.entry_id === 'ma-2027-03-30-natick-townwide')?.due_kind).toBe(
+      'hourly_watch',
+    );
+    expect(jan5.find((d) => d.entry_id === 'me-2027-penobscot-town')?.due_kind).toBe(
+      'follow_up_exception',
+    );
+
+    // Jan 21, 2027 (withdraw/object deadline, outside Natick's 7-day post-close grace): fires follow_up_exception!
+    const jan21 = evaluateSeasonWatchSchedule({
+      entries: [natick],
+      now: new Date('2027-01-21T15:00:00.000Z'),
+      zoneOf: () => 'America/New_York',
+    });
+    expect(jan21).toHaveLength(1);
+    expect(jan21[0]?.due_kind).toBe('follow_up_exception');
+    expect(jan21[0]?.outside_ordinary_grace).toBe(true);
+  });
 });
 
 describe('authority-scoped season calendar gap detection', () => {

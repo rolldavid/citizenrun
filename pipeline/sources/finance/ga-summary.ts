@@ -289,6 +289,7 @@ async function fetchGaSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     fetchedOn: ctx.today,
     balances,
     summaries,
+    counts,
   };
 }
 
