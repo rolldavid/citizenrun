@@ -1,3 +1,4 @@
+import { COUNTED_DAYS } from '@citizenrun/shared/pages/filing-words';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
@@ -5,7 +6,6 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useDip, useOncePerItem } from '@/ui/motion';
-import { COUNTED_DAYS } from '@/ui/present/counted-days';
 import { space } from '@/ui/tokens';
 
 import { DeadlineRing } from './deadline-ring';

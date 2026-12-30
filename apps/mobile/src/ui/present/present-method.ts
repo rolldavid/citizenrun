@@ -1,12 +1,12 @@
 import { STATE_CODES, formatNumber } from '@citizenrun/shared';
 import type { MoneyMethod, RecordCoverage, Rubric } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
+import { formatList } from '@citizenrun/shared/pages/words';
 import type { TFunction } from 'i18next';
 
 import type { MethodTableProps } from '@/ui/components/method-table';
 import type { DisplayValue } from '@/ui/display-value';
 
-import { formatList } from './list';
 import type { PresentCtx } from './present-funding';
 import { presentLine } from './present-line';
 

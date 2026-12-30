@@ -1,5 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
+import { deadlineDate } from '@citizenrun/shared/pages/filing-words';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
@@ -33,7 +34,6 @@ import { setScreenFocused as setTestScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
-import { deadlineDate } from '@/ui/present/present-deadline-block';
 import { size, space } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';

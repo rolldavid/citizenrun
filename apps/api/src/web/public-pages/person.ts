@@ -6,18 +6,18 @@ import {
   formatDate,
   incomingRace,
   licenseInCredit,
+  localDateTimeIn,
   personPageMeta,
   personStanding,
+  seatVoteOf,
 } from '@citizenrun/shared';
 import type { OfficeRef, OfficeSummary, PersonDetail, TFunction } from '@citizenrun/shared';
 import { mapOfficeOf, personFactsOf } from '@citizenrun/shared/pages/person-facts';
+import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import {
-  civicReadContextOf,
-  loadElectionViews,
-  loadOfficeSummaries,
-} from '../../services/civic/loaders.ts';
+import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
+import { readElections } from '../../services/offices/get-office.ts';
 import { personFundingHeadLine } from '../../services/funding/web-status.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
 import { personRecordHeadLine } from '../../services/records/web-status.ts';
@@ -153,23 +153,46 @@ function wholePhotoFigure(detail: PersonDetail, t: TFunction): string {
 async function seatOfficeOf(
   deps: Deps,
   summary: OfficeSummary | undefined,
+  personId: string,
   now: Date,
 ): Promise<PublicSeat | null> {
   if (summary === undefined) {
     return null;
   }
-  const { slug, partisan, nextElection: next } = summary;
-  const views =
-    next === null
-      ? null
-      : await loadElectionViews(deps.db, { ids: [next.id], now, ctx: civicReadContextOf(deps) });
-  const detail = next === null ? undefined : views?.get(next.id);
+  const { id: officeId, slug, partisan, nextElection } = summary;
+  const [seats, { upcoming, next }] = await Promise.all([
+    // index: officeholders_person
+    deps.db.execute<{ isUp: boolean | null }>(
+      sql`select oh.seat_up_next as "isUp"
+          from officeholders oh
+          where oh.person_id = ${personId}::uuid
+            and oh.office_id = ${officeId}::uuid
+            and oh.until is null`,
+      'objects',
+    ),
+    readElections(deps.db, {
+      officeId,
+      today: localDateTimeIn(summary.jurisdiction.timezone, now).date,
+      nextId: nextElection?.id ?? null,
+      now,
+      ctx: civicReadContextOf(deps),
+    }),
+  ]);
   return {
     slug,
     partisan,
-    nextElection: next === null ? null : { id: next.id, electionDate: next.electionDate },
+    // Read by the apps from before `nextVote`.
+    nextElection:
+      nextElection === null
+        ? null
+        : { id: nextElection.id, electionDate: nextElection.electionDate },
     nextElectionDetail:
-      detail === undefined ? null : { id: detail.id, electionDateMeta: detail.electionDateMeta },
+      next === null ? null : { id: next.id, electionDateMeta: next.electionDateMeta },
+    nextVote: seatVoteOf(
+      { ...summary, upcomingElections: upcoming },
+      seats.map(({ isUp }) => isUp),
+      now,
+    ),
   };
 }
 
@@ -263,7 +286,7 @@ export async function personPage(
       ? ''
       : `<p class="os-hero__link">${heroLink(detail.website, domain, null)}</p>`;
   const seatOffice =
-    seat === null ? null : await seatOfficeOf(deps, summaries.get(seat.office.id), now);
+    seat === null ? null : await seatOfficeOf(deps, summaries.get(seat.office.id), detail.id, now);
   const place = mapped === null ? undefined : summaries.get(mapped.id);
   const view = personView(
     {

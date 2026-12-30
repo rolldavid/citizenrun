@@ -6,11 +6,12 @@ import {
   formatNumber,
   isAbout,
   localDateTimeIn,
+  officeComesNext,
   officeFilingStanding,
   payMinimum,
   sentOrNull,
 } from '@citizenrun/shared';
-import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, PayMinimum, SummaryVote, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { dateLineFits } from '../regions/facts.tsx';
 import {
@@ -143,6 +144,21 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
     return { kind: 'filledAt', at };
   }
   return noElection ? { kind: 'noElection' } : { kind: 'unknown' };
+}
+
+/**
+ * Where the filing for the vote of a picture stands. The picture names what comes next: beside a vote
+ * that is held before people can file for a later one, filing has closed.
+ */
+export function pictureFiling(office: OfficeSummary, ctx: CardContext): FilingCount {
+  const comes = officeComesNext(office, ctx.now);
+  return comes.next === 'vote' && !comes.isFiled ? { kind: 'closed' } : filingCount(office, ctx);
+}
+
+/** The vote a picture names: the next one, or the one that its days to file are for; null for none. */
+export function pictureVote(office: OfficeSummary, ctx: CardContext): SummaryVote | null {
+  const comes = officeComesNext(office, ctx.now);
+  return comes.next === 'nothing' ? null : comes.vote;
 }
 
 /** True when a deadline is too far off to count days to: its month and its year are said instead. */
@@ -368,7 +384,7 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
  * the estimate word, and it never appears without its date.
  */
 export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
-  const filing = filingCount(office, ctx);
+  const filing = pictureFiling(office, ctx);
   switch (filing.kind) {
     case 'countable':
       if (isFarDeadline(filing.days)) {
@@ -446,7 +462,7 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
 
 /** The same, or null where neither the days nor the next election are known. */
 function knownDaysFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel | null {
-  const { kind } = filingCount(office, ctx);
+  const { kind } = pictureFiling(office, ctx);
   return kind === 'noElection' || kind === 'unknown' ? null : daysToFileFact(office, t, ctx);
 }
 
@@ -490,11 +506,12 @@ function electionFigure(
   t: TFunction,
   ctx: CardContext,
 ): BigNumberModel | null {
-  return office.nextElection === null
+  const vote = pictureVote(office, ctx);
+  return vote === null
     ? null
     : {
         kind: 'unknown',
-        phrase: formatDate(office.nextElection.electionDate, ctx.locale, 'medium'),
+        phrase: formatDate(vote.election.electionDate, ctx.locale, 'medium'),
         caption: t('cards:fact.nextElection'),
       };
 }
@@ -573,7 +590,7 @@ export function officeFigures(
       electionLeads: false,
     };
   }
-  const filing = filingCount(office, ctx);
+  const filing = pictureFiling(office, ctx);
   // A deadline too far off to count, or today, is no number to lead with: it keeps its own tile.
   if (filing.kind === 'countable' && filing.days > 0 && !isFarDeadline(filing.days)) {
     return {

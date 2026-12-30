@@ -1,12 +1,12 @@
 import { formatMoney } from '@citizenrun/shared';
 import { cycleLabel } from '@citizenrun/shared/funding';
+import { formatList } from '@citizenrun/shared/pages/words';
 import type { JSX, RefObject } from 'react';
 import type { ViewInstance } from 'react-native';
 
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList } from '@/ui/present';
 
 import { METHOD_KIND_CHANNELS } from '../view-models/constants';
 import { placesOf } from '../view-models/how-we-count.build';

@@ -90,6 +90,7 @@ export const profile = {
     electedTo: 'Elected to {{office}}',
     electionDay: 'Election',
     nextElectionDay: 'Next election',
+    officeVoteDay: 'Next vote for this office',
     day: '{{date}}',
     electedOn: 'Elected {{date}}',
     reelectedOn: 'Re-elected {{date}}',
