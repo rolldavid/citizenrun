@@ -6,9 +6,17 @@ import {
   AR_COUNTY_NOTICE_URLS,
   AR_COUNTY_UNOPPOSED_NOTICES,
   arCountyUnopposedTitle,
+  extractPulaskiArchiveTargets,
+  extractPulaskiBallotDrawLinks,
+  linkPulaskiElectionEvents,
+  normalizePulaskiRegisterName,
   parseCarrollUnopposedText,
   parseCraighead2024DrawText,
   parseGarlandUnopposedText,
+  parsePulaskiBallotDrawText,
+  parsePulaskiClerkRegisterHtml,
+  parsePulaskiEligibilityMinute,
+  parsePulaskiUnopposedNoticeColumns,
   parseSebastianUnopposedTsv,
   parseStoneUnopposedHtml,
   readArCountyUnopposedNotices,
@@ -260,5 +268,265 @@ describe('ar-county-unopposed-notices', () => {
     expect(arCountyUnopposedTitle('Stone County', 'Justice of the Peace', 'District 3')).toBe(
       'Stone County Justice of the Peace, District 3',
     );
+  });
+});
+
+describe('CR-62: Pulaski County clerk register, ballot draw, eligibility, multi-column notice, Divi archive, and multi-stage event linking', () => {
+  it('parses Pulaski clerk register rows with 0 attachments, normalizes Last, First without moving seat on title prefix, and drops SFI hrefs', () => {
+    const html = `
+      <table>
+        <tr><th>Candidate Name</th><th>Position</th><th>Statement of Financial Interest</th></tr>
+        <tr>
+          <td>Rivera, Alex</td>
+          <td>Little Rock School District Zone 3</td>
+          <td><a href="/sfi/secret-file-1.pdf">SFI 2025</a></td>
+        </tr>
+        <tr>
+          <td>Patel, Justice Jordan</td>
+          <td>JP Position 1</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Chen, Morgan</td>
+          <td>Little Rock City Director At-Large Position 8</td>
+          <td><a href="/sfi/a.pdf">SFI 1</a><a href="/sfi/b.pdf">SFI 2</a></td>
+        </tr>
+      </table>
+    `;
+
+    const rows = parsePulaskiClerkRegisterHtml(html, {
+      firstSeen: '2026-12-30',
+      sourceCycle: '2025-2026',
+    });
+
+    expect(rows).toHaveLength(3);
+    // Row 1: 1 attachment, Zone 3 kept separate from at-large position
+    expect(rows[0]).toMatchObject({
+      sourceDisplay: 'Rivera, Alex',
+      normalizedName: 'alex rivera',
+      titleStrippedName: 'alex rivera',
+      hadTitlePrefix: false,
+      seatKind: 'zone',
+      seatNumber: '3',
+      attachmentCount: 1,
+      ballotQualified: false,
+    });
+    // Row 2: 0 attachments RETAINED, title prefix stripped without changing sought office, JP Position 1 flagged for review
+    expect(rows[1]).toMatchObject({
+      sourceDisplay: 'Patel, Justice Jordan',
+      normalizedName: 'justice jordan patel',
+      titleStrippedName: 'jordan patel',
+      hadTitlePrefix: true,
+      positionRaw: 'JP Position 1',
+      positionReviewFlag: 'jp_position_vs_district',
+      attachmentCount: 0,
+      ballotQualified: false,
+    });
+    // Row 3: At-large Position 8 kept distinct from Zone, 2 attachments counted without keeping URLs
+    expect(rows[2]).toMatchObject({
+      normalizedName: 'morgan chen',
+      seatKind: 'at_large_position',
+      seatNumber: '8',
+      attachmentCount: 2,
+    });
+    expect(JSON.stringify(rows)).not.toContain('secret-file-1.pdf');
+    expect(normalizePulaskiRegisterName('Brooks, Constable Taylor').titleStrippedName).toBe(
+      'taylor brooks',
+    );
+  });
+
+  it('extracts prior-year ballot draw links, parses internal election date, separates IND ballot lane, and detects court-order ineligibility', () => {
+    const minutesHtml = `
+      <ul>
+        <li><a href="/wp-content/uploads/03032026-Ballot-Draw-Results-1.pdf">Ballot Draw 03/06/2026</a></li>
+        <li><a href="https://external.example/ballot-draw.pdf">External Ballot Draw</a></li>
+      </ul>
+    `;
+    const links = extractPulaskiBallotDrawLinks(minutesHtml, {
+      baseUrl: 'https://votepulaskiar.gov/about/meeting-minutes/commission-minutes-2025/',
+      minutesYear: 2025,
+    });
+    expect(links).toHaveLength(1);
+    expect(links[0]?.url).toBe(
+      'https://votepulaskiar.gov/wp-content/uploads/03032026-Ballot-Draw-Results-1.pdf',
+    );
+
+    const drawText = `
+      Drawing Date: December 2, 2025
+      March 3, 2026 Primary Election
+      Republican - Justice of the Peace District 10
+      1. Casey Nguyen (R)
+      2. Riley Morales (R)
+      Municipal - Little Rock City Director Ward 1
+      1. Quinn Foster (IND)
+    `;
+    const draw = parsePulaskiBallotDrawText(drawText);
+    expect(draw.drawDate).toBe('2025-12-02');
+    expect(draw.electionDate).toBe('2026-03-03'); // Internal PDF date overrides 03/06 link text!
+    expect(draw.rows).toHaveLength(3);
+    expect(draw.rows[0]).toMatchObject({
+      drawSequence: 1,
+      ballotPosition: 1,
+      ballotLane: 'R',
+      personalParty: 'Republican',
+      infersVictory: false,
+    });
+    // IND ballot lane NEVER becomes personal party affiliation
+    expect(draw.rows[2]).toMatchObject({
+      ballotLane: 'IND',
+      personalParty: null,
+      infersVictory: false,
+    });
+
+    // JP 10 negative test: court-order ineligibility distinct from withdrawal/vacancy; never promotes opponent
+    const minuteText =
+      'The Commission received a court order ruling that candidate Casey Nguyen for JP District 10 is ineligible and instructing staff to suppress vote totals for that candidate.';
+    const actions = parsePulaskiEligibilityMinute(minuteText, '2026-02-09');
+    expect(actions).toEqual([
+      {
+        officeRaw: 'JP District 10',
+        candidateLabel: 'Casey Nguyen',
+        normalizedName: 'casey nguyen',
+        disposition: 'court_order_ineligible',
+        suppressVoteTotals: true,
+        promotesOpponentToWinner: false,
+        requiresLegalReview: true,
+        minuteDate: '2026-02-09',
+      },
+    ]);
+  });
+
+  it('reads 3-column Pulaski unopposed notice, joins wrapped judge titles, excludes millage, extracts Divi archive targets, and enforces cross-county winner hold', () => {
+    const noticeItems = [
+      { page: 3, x: 40, y: 100, text: 'REPUBLICAN PARTY UNOPPOSED' },
+      { page: 3, x: 40, y: 120, text: 'JP District 5' },
+      { page: 3, x: 40, y: 135, text: 'Avery Collins' },
+      { page: 3, x: 240, y: 100, text: 'DEMOCRATIC PARTY UNOPPOSED' },
+      { page: 3, x: 240, y: 120, text: 'County Assessor' },
+      { page: 3, x: 240, y: 135, text: 'Jamie Delgado' },
+      { page: 3, x: 440, y: 100, text: 'NONPARTISAN JUDICIAL' },
+      { page: 3, x: 440, y: 120, text: 'Circuit Judge, 6th Circuit' },
+      { page: 3, x: 440, y: 132, text: 'Division 4 Subdistrict 6.1' },
+      { page: 3, x: 440, y: 146, text: 'Skyler Alvarez' },
+      { page: 4, x: 440, y: 100, text: 'Little Rock School District' },
+      { page: 4, x: 440, y: 120, text: 'Zone 2: Cameron Ellis' },
+      { page: 4, x: 440, y: 140, text: 'School Millage 46.4 Mills' },
+      { page: 4, x: 440, y: 155, text: 'All Unopposed Candidates Vote' },
+    ];
+    const unopposed = parsePulaskiUnopposedNoticeColumns(noticeItems);
+    expect(unopposed).toHaveLength(4);
+    expect(unopposed[0]).toMatchObject({
+      section: 'republican_primary',
+      isPrimaryNomination: true,
+      promotesToSittingOfficial: false,
+      candidateName: 'Avery Collins',
+    });
+    expect(unopposed[2]).toMatchObject({
+      section: 'nonpartisan_judicial',
+      officeTitle: 'Circuit Judge, 6th Circuit Division 4 Subdistrict 6.1',
+      candidateName: 'Skyler Alvarez',
+      isPrimaryNomination: false,
+      promotesToSittingOfficial: false,
+    });
+    expect(unopposed[3]).toMatchObject({
+      section: 'school',
+      districtOrUnit: 'Little Rock School District',
+      zone: '2',
+      candidateName: 'Cameron Ellis',
+    });
+
+    // Divi et_clickable static HTML extraction + SHA-256 deduplication + odd casing ("dECEMBER 01, 2026")
+    const archiveHtml = `
+      <script>
+        var et_link_options_data = [
+          {"class": "et_pb_blurb_12", "url": "https://votepulaskiar.gov/wp-content/uploads/Official-Summary-General-2026.pdf"},
+          {"class": "et_pb_blurb_15", "url": "https://votepulaskiar.gov/wp-content/uploads/Official-Summary-2.pdf"},
+          {"class": "et_pb_blurb_dup", "url": "https://votepulaskiar.gov/wp-content/uploads/Minutes-Copy-General-2026.pdf"},
+          {"class": "et_pb_blurb_ext", "url": "https://evil.example/fake.pdf"}
+        ];
+      </script>
+      <section class="et_pb_section">
+        <h3>November 03, 2026 General Election</h3>
+        <div class="et_clickable et_pb_blurb_12">Summary Report</div>
+        <div class="et_clickable et_pb_blurb_dup">Summary Report</div>
+      </section>
+      <section class="et_pb_section">
+        <h3>dECEMBER 01, 2026 General Runoff Election</h3>
+        <div class="et_clickable et_pb_blurb_15">Summary Report</div>
+        <div class="et_clickable et_pb_blurb_ext">Summary Report</div>
+      </section>
+    `;
+    const targets = extractPulaskiArchiveTargets(archiveHtml, {
+      baseUrl: 'https://votepulaskiar.gov/election-results/election-archive-2026/',
+      sha256ByUrl: {
+        'https://votepulaskiar.gov/wp-content/uploads/Official-Summary-General-2026.pdf': 'abc123',
+        'https://votepulaskiar.gov/wp-content/uploads/Minutes-Copy-General-2026.pdf': 'abc123',
+        'https://votepulaskiar.gov/wp-content/uploads/Official-Summary-2.pdf': 'def456',
+      },
+    });
+    expect(targets).toHaveLength(2);
+    expect(targets.map((t) => [t.electionDate, t.isSummaryReport])).toEqual([
+      ['2026-11-03', true],
+      ['2026-12-01', true],
+    ]);
+
+    // Multi-stage linking: keep March 3 House 70 Special General separate from Regular Democratic Primary,
+    // link December 1 runoff from November 3 general, and hold multi-county Alexander Ward 4 Pos 2 (3 votes)
+    const linked = linkPulaskiElectionEvents([
+      {
+        eventId: '2026-03-03-house70-special-general',
+        electionDate: '2026-03-03',
+        stage: 'special_general',
+        officeKey: 'ar-house-70',
+        partyLane: 'Democratic',
+        candidateName: 'Peyton Navarro',
+        normalizedName: 'peyton navarro',
+        totalVotes: 1200,
+        modeVotes: { early: 500, electionDay: 600, absentee: 90, provisional: 10 },
+      },
+      {
+        eventId: '2026-03-03-regular-primary',
+        electionDate: '2026-03-03',
+        stage: 'primary',
+        officeKey: 'ar-house-70',
+        partyLane: 'Democratic',
+        candidateName: 'Peyton Navarro',
+        normalizedName: 'peyton navarro',
+        totalVotes: 950,
+        modeVotes: { early: 400, electionDay: 500, absentee: 45, provisional: 5 },
+      },
+      {
+        eventId: '2026-11-03-general',
+        electionDate: '2026-11-03',
+        stage: 'general',
+        officeKey: 'ar-alexander-ward-4',
+        partyLane: null,
+        candidateName: 'Rowan Becker',
+        normalizedName: 'rowan becker',
+        totalVotes: 4,
+        spansMultipleCounties: true,
+        allCountiesReported: false,
+      },
+      {
+        eventId: '2026-12-01-general-runoff',
+        electionDate: '2026-12-01',
+        stage: 'general_runoff',
+        officeKey: 'ar-alexander-ward-4',
+        partyLane: null,
+        candidateName: 'Rowan Becker',
+        normalizedName: 'rowan becker',
+        totalVotes: 3,
+        spansMultipleCounties: true,
+        allCountiesReported: false,
+      },
+    ]);
+
+    expect(linked[0]?.eventId).not.toBe(linked[1]?.eventId);
+    expect(linked[0]?.modeSumMatches).toBe(true);
+    expect(linked[3]).toMatchObject({
+      linkedFromPriorStageEventId: '2026-11-03-general',
+      crossCountyHold: true,
+      canDeclareWinner: false,
+    });
   });
 });

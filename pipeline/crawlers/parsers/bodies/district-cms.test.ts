@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { looksPersonal } from '@citizenrun/shared';
 import { textKeys } from '../../../extract/grounding.ts';
 import { extractHtmlText } from '../../text-html.ts';
-import { parseKyEmeetingBoardRecords, parseNuxtSchoolBoardRoster } from './district-cms.ts';
+import {
+  compareNuxtWithRenderedRoster,
+  computeNuxtRosterDigest,
+  parseKyEmeetingBoardRecords,
+  parseNuxtSchoolBoardRoster,
+  reconcileKyBoardEvidence,
+} from './district-cms.ts';
 import { readMembers } from './members.ts';
+import { hasStaleOrNonCurrentSchoolYear } from './school.ts';
 import { termFromText } from './terms.ts';
 
 function parse(html: string, url = 'https://fixture-usd.example.test/board') {
@@ -507,5 +514,190 @@ describe('school-board and special-district CMS parsers', () => {
     });
     expect(financeCorp.excluded).toBe(true);
     expect(financeCorp.memberVotes).toEqual([]);
+  });
+
+  it('compares Nuxt payloads against rendered output, deduplicates Berea through Dec 31, joins Russellville spelling variants, and flags Lincoln 6-actor over-capacity (CR-35)', () => {
+    const nuxtRows = [
+      { name: 'Alex Rivera', roleTitle: 'Chair', divisionLabel: null },
+      { name: 'Jordan Patel', roleTitle: 'Vice Chair', divisionLabel: null },
+      { name: 'Morgan Chen', roleTitle: 'Member', divisionLabel: null },
+    ];
+    const matching = compareNuxtWithRenderedRoster(nuxtRows, [...nuxtRows].reverse());
+    expect(matching.matched).toBe(true);
+    expect(matching.requiresBrowserReview).toBe(false);
+    expect(matching.nuxtDigest).toBe(computeNuxtRosterDigest(nuxtRows));
+    expect(matching.nuxtDigest).toBe(matching.renderedDigest);
+
+    const drifted = compareNuxtWithRenderedRoster(nuxtRows, [
+      ...nuxtRows.slice(0, 2),
+      { name: 'Taylor Brooks', roleTitle: 'Member', divisionLabel: null },
+    ]);
+    expect(drifted.matched).toBe(false);
+    expect(drifted.requiresBrowserReview).toBe(true);
+    expect(drifted.missingInRendered).toEqual(['Morgan Chen']);
+    expect(drifted.extraInRendered).toEqual(['Taylor Brooks']);
+
+    // Two-line HTML Member Votes list + lowercase "Item c." heading
+    const htmlMeeting = `
+      <div>Regular Board Meeting</div>
+      <div>Item c. Open-Session Appointment</div>
+      <div>Motion Passed: Appoint Alex M. Rivera to local board seat 5 through December 31, 2026 passed with a motion by Jordan Patel and a second by Morgan Chen.</div>
+      <div>Member Votes:</div>
+      <ul>
+        <li><div>Alex Rivera</div><div>Yea</div></li>
+        <li><div>Jordan Patel</div><div>Yea</div></li>
+      </ul>
+    `;
+    const parsedHtml = parseKyEmeetingBoardRecords({
+      htmlOrText: htmlMeeting,
+      meetingId: '55576',
+      meetingTitle: 'Regular Board Meeting',
+      evidenceDate: '2026-10-12',
+    });
+    expect(parsedHtml.passedActions).toHaveLength(1);
+    expect(parsedHtml.memberVotes).toHaveLength(2);
+
+    // Berea deduplication: appointee + Dec 14 Member Votes -> ONE identity, active Dec 30, stopped Jan 1!
+    const bereaDec30 = reconcileKyBoardEvidence({
+      asOf: '2026-12-30',
+      boardSeats: 5,
+      passedAppointments: parsedHtml.passedActions,
+      memberVotes: [
+        {
+          memberName: 'Alex Rivera',
+          voteStatus: 'yea',
+          isAffirmativeOrNegative: true,
+          agendaItem: 'Consent',
+          meetingId: '100834',
+          evidenceDate: '2026-12-14',
+          method: 'member_votes',
+        },
+      ],
+      motionLeads: [
+        {
+          actorName: 'Alex Rivera',
+          role: 'seconder',
+          passed: true,
+          impliesYesVote: false,
+          agendaItem: 'Adjourn',
+          meetingId: '100863',
+          evidenceDate: '2026-12-15',
+          method: 'motion_lead',
+        },
+      ],
+    });
+    expect(bereaDec30.members).toHaveLength(1);
+    expect(bereaDec30.members[0]).toMatchObject({
+      status: 'active',
+      localSeatLabel: 'local board seat 5',
+      divisionLabel: null,
+      explicitTermEnd: '2026-12-31',
+      affirmativeOrNegativeVoteCount: 1,
+    });
+    // Russellville middle-initial spelling preservation
+    expect(bereaDec30.members[0]?.observedSpellings).toEqual(['Alex M. Rivera', 'Alex Rivera']);
+
+    const bereaJan1 = reconcileKyBoardEvidence({
+      asOf: '2027-01-01',
+      boardSeats: 5,
+      passedAppointments: parsedHtml.passedActions,
+      memberVotes: [
+        {
+          memberName: 'Alex Rivera',
+          voteStatus: 'yea',
+          isAffirmativeOrNegative: true,
+          agendaItem: 'Consent',
+          meetingId: '100834',
+          evidenceDate: '2026-12-14',
+          method: 'member_votes',
+        },
+      ],
+    });
+    expect(bereaJan1.members[0]?.status).toBe('expired_stop');
+
+    // Lincoln County: 6 distinct motion actors on a 5-seat board -> overCapacityIntervalReview, never 6 seats!
+    const lincoln = reconcileKyBoardEvidence({
+      asOf: '2026-12-30',
+      boardSeats: 5,
+      motionLeads: [
+        'Alex Rivera',
+        'Jordan Patel',
+        'Morgan Chen',
+        'Taylor Brooks',
+        'Casey Nguyen',
+        'Riley Morales',
+      ].map((actorName, i) => ({
+        actorName,
+        role: i % 2 === 0 ? ('mover' as const) : ('seconder' as const),
+        passed: true,
+        impliesYesVote: false,
+        agendaItem: `Item ${String(i + 1)}`,
+        meetingId: `m-${String(i)}`,
+        evidenceDate: '2026-12-10',
+        method: 'motion_lead' as const,
+      })),
+    });
+    expect(lincoln.overCapacityIntervalReview).toBe(true);
+    expect(lincoln.distinctMotionActorCount).toBe(6);
+    expect(lincoln.members).toEqual([]);
+    expect(lincoln.motionOnlyLeads).toHaveLength(6);
+  });
+
+  it('recovers controlled HTML school rosters beyond title-only main, split-digit term spans, trailing UI actions, training years, and name-only member cards (CR-52)', () => {
+    // 1. Title-only <main> + sibling roster cards + Rutland split-digit spans ("202 7" / "202 9")
+    //    + Pennoyer completed-training year (never term end) + Fairbury trailing "Contact Me".
+    const html = `<!doctype html><html><head><title>Board of Education | Fixture District 230</title></head><body>
+      <main><h1>Board of Education</h1></main>
+      <div class="board-wrapper">
+        <div class="board-member-card"><h3>Alex Rivera Contact Me</h3><p>Board President</p><p>Term Expires: <span>202</span> <span>7</span></p><p>Completed OMA/PDLT Training: 2024</p></div>
+        <div class="board-member-card"><h3>Jordan Patel Contact Me</h3><p>Vice President</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Morgan Chen Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+        <div class="board-member-card"><h3>Taylor Brooks Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Casey Nguyen Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+        <div class="board-member-card"><h3>Riley Morales Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Quinn Foster Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+      </div>
+    </body></html>`;
+
+    const res = parse(html, 'https://fixture230.example.test/school-board');
+    expect(res.family).toBe('district_cms');
+    expect(res.members).toHaveLength(7);
+    expect(res.members[0]).toMatchObject({
+      name: { full: 'Alex Rivera' },
+      termEnd: '2027',
+    });
+    expect(res.members[1]).toMatchObject({
+      name: { full: 'Jordan Patel' },
+      termEnd: '2029',
+    });
+    // Pennoyer completed-training year does not produce a term or trip stale-school-year checks.
+    expect(termFromText('Completed OMA/PDLT Training: 2024')).toBeNull();
+    expect(hasStaleOrNonCurrentSchoolYear('Completed OMA/PDLT Training: 2024', '2026-12-30')).toBe(
+      false,
+    );
+
+    // 2. McCool Junction: 6 current members (4 titled officers + 2 name-only member cards).
+    const mcCoolHtml = `<!doctype html><html><head><title>Board of Education | Fixture Schools</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <div class="board-member-card"><h3>Alex Rivera</h3><p>President</p></div>
+        <div class="board-member-card"><h3>Jordan Patel</h3><p>Vice President</p></div>
+        <div class="board-member-card"><h3>Morgan Chen</h3><p>Board Member</p></div>
+        <div class="board-member-card"><h3>Taylor Brooks</h3><p>Board Member</p></div>
+        <div class="board-member-card"><h3>Casey Nguyen</h3></div>
+        <div class="board-member-card"><h3>Riley Morales</h3></div>
+      </main>
+    </body></html>`;
+
+    const mcCool = parse(mcCoolHtml, 'https://fixture-mc.example.test/boardofeducation');
+    expect(mcCool.family).toBe('district_cms');
+    expect(mcCool.members.map((m) => m.name.full)).toEqual([
+      'Alex Rivera',
+      'Jordan Patel',
+      'Morgan Chen',
+      'Taylor Brooks',
+      'Casey Nguyen',
+      'Riley Morales',
+    ]);
   });
 });

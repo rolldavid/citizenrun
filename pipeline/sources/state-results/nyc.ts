@@ -377,3 +377,203 @@ export const nycSource: StateResultsSource = {
   parseStored: (stored, raw) =>
     Promise.resolve().then(() => [readNycRecap(raw, stored.date, stored.url)]),
 };
+
+// --- CR-50: NYC Special Election Missing-Recap Proof Chain & Finance/Ballot/Member Reconciliation ---
+
+export type NycCanvassersMotion = {
+  readonly district: number;
+  readonly meetingDate: string;
+  readonly action: 'revised_canvass_adopted';
+  readonly rawExcerpt: string;
+};
+
+/**
+ * Separates district-specific motions inside NYC Board of Canvassers minutes (e.g., May 13, 2025
+ * minutes covering both Council District 44 and Council District 51) so motions are never
+ * cross-attributed across districts.
+ */
+export function parseNycCanvassersMinutesMotions(
+  minutesText: string,
+  meetingDate: string,
+): readonly NycCanvassersMotion[] {
+  const motions: NycCanvassersMotion[] = [];
+  const seen = new Set<number>();
+  const paragraphs = minutesText
+    .split(/\r?\n\s*\r?\n/u)
+    .map((p) => p.replace(/\s+/gu, ' ').trim())
+    .filter((p) => p !== '');
+
+  for (const para of paragraphs) {
+    if (!/\b(?:reopen|revised\s+canvass|recertif|audit|adopt)\b/iu.test(para)) continue;
+    const distMatches = [
+      ...para.matchAll(
+        /\b(\d{1,2})(?:st|nd|rd|th)?\s+Council\s+District|\bDistrict\s+(\d{1,2})\b/giu,
+      ),
+    ];
+    const uniqueDistricts = new Set(
+      distMatches
+        .map((m) => Number(m[1] ?? m[2]))
+        .filter((n) => Number.isInteger(n) && n >= 1 && n <= 51),
+    );
+    // Only attribute when a paragraph cleanly scopes to a single district motion.
+    if (uniqueDistricts.size !== 1) continue;
+    const district = [...uniqueDistricts][0];
+    if (district === undefined || seen.has(district)) continue;
+    seen.add(district);
+    motions.push({
+      district,
+      meetingDate,
+      action: 'revised_canvass_adopted',
+      rawExcerpt: para.slice(0, 240),
+    });
+  }
+  return motions.sort((a, b) => a.district - b.district);
+}
+
+export type NycSpecialElectionProofChain = {
+  readonly district: number;
+  readonly specialElectionDate: string;
+  readonly specialCycle: string;
+  readonly matchedFinanceRefs: readonly string[];
+  readonly heldSurnameOnlyRefs: readonly string[];
+  readonly certificateFileId: string | null;
+  readonly certificateReceivedDate: string | null;
+  readonly certificateAttachmentStatus: number | null;
+  readonly swearingInInferredFromReceipt: false;
+  readonly recertificationDate: string | null;
+  readonly resultsRecapStatus: number | null;
+  readonly voteTotalsKnown: boolean;
+  readonly revisionDeltaKnown: boolean;
+  readonly subsequentGeneralBackfillsSpecialVotes: false;
+  readonly currentMemberVerified: boolean;
+};
+
+/**
+ * Reconciles an NYC special election when the BOE results recap PDF returns 404 (e.g., Council
+ * District 44 on March 25, 2025): maintains independent receipts for candidacy, Council
+ * certificate submission (`M 0120-2025`, even when its attachment returns 410), Board of
+ * Canvassers recertification, missing vote totals, and current directory service.
+ */
+export function reconcileNycSpecialElectionProof(input: {
+  readonly district: number;
+  readonly specialElectionDate: string;
+  readonly specialCycle: string;
+  readonly contestListEntries: readonly {
+    readonly financeRef: string;
+    readonly matchQuality: 'full_name' | 'surname_only';
+  }[];
+  readonly councilCertificate: {
+    readonly fileId: string;
+    readonly receiptDate: string;
+    readonly attachmentHttpStatus: number;
+    readonly publicTitleAvailable: boolean;
+  } | null;
+  readonly canvassersMotion: NycCanvassersMotion | null;
+  readonly resultsRecapHttpStatus: number;
+  readonly currentDirectoryMatchesCertificate: boolean;
+}): NycSpecialElectionProofChain {
+  const matchedFinanceRefs = input.contestListEntries
+    .filter((e) => e.matchQuality === 'full_name')
+    .map((e) => e.financeRef);
+  const heldSurnameOnlyRefs = input.contestListEntries
+    .filter((e) => e.matchQuality === 'surname_only')
+    .map((e) => e.financeRef);
+
+  const recert =
+    input.canvassersMotion !== null && input.canvassersMotion.district === input.district
+      ? input.canvassersMotion.meetingDate
+      : null;
+
+  const certAvailable =
+    input.councilCertificate !== null && input.councilCertificate.publicTitleAvailable;
+
+  return {
+    district: input.district,
+    specialElectionDate: input.specialElectionDate,
+    specialCycle: input.specialCycle,
+    matchedFinanceRefs,
+    heldSurnameOnlyRefs,
+    certificateFileId: certAvailable ? input.councilCertificate.fileId : null,
+    certificateReceivedDate: certAvailable ? input.councilCertificate.receiptDate : null,
+    certificateAttachmentStatus: input.councilCertificate?.attachmentHttpStatus ?? null,
+    swearingInInferredFromReceipt: false,
+    recertificationDate: recert,
+    resultsRecapStatus: input.resultsRecapHttpStatus,
+    voteTotalsKnown: input.resultsRecapHttpStatus === 200,
+    revisionDeltaKnown: input.resultsRecapHttpStatus === 200,
+    subsequentGeneralBackfillsSpecialVotes: false,
+    currentMemberVerified: input.currentDirectoryMatchesCertificate,
+  };
+}
+
+export type NycFinanceBallotMemberReconciliation = {
+  readonly normalizedName: string;
+  readonly officeSlug: string;
+  readonly cycle: string;
+  readonly financeRegistered: boolean;
+  readonly financeTerminated: boolean;
+  readonly financeTerminationRemovesFromBallot: false;
+  readonly onPrimaryBallot: boolean;
+  readonly winnerInferredFromRcvRoundOne: false;
+  readonly generalBallotLines: readonly string[];
+  readonly memberAffiliationTransferredFromBallotLine: false;
+  readonly directoryMatchStatus: 'exact_full_name' | 'review_candidate' | 'unmatched';
+};
+
+function normName(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Relates NYC CFB finance registrations, RCV first-round primary recaps, general fusion ballot
+ * lines, and current Council directory records for one candidate/office/cycle:
+ * - A terminated finance committee NEVER removes a candidate from the primary or general ballot.
+ * - RCV round-one preferences NEVER declare a winner.
+ * - A general ballot party line NEVER overwrites a sitting member's personal/current affiliation.
+ * - Middle-component or surname-only profile differences are flagged `review_candidate`, never
+ *   auto-merged into aliases.
+ */
+export function reconcileNycFinanceBallotMember(input: {
+  readonly candidateName: string;
+  readonly officeSlug: string;
+  readonly cycle: string;
+  readonly financeRegistration: { readonly terminated: boolean } | null;
+  readonly onPrimaryRcvRecap: boolean;
+  readonly generalBallotPartyLines: readonly string[];
+  readonly directoryMemberName: string | null;
+  readonly profileContainsBothForms?: boolean;
+}): NycFinanceBallotMemberReconciliation {
+  const normCand = normName(input.candidateName);
+  const normDir = input.directoryMemberName !== null ? normName(input.directoryMemberName) : null;
+
+  let directoryMatchStatus: 'exact_full_name' | 'review_candidate' | 'unmatched' = 'unmatched';
+  if (normDir !== null) {
+    if (normDir === normCand) {
+      directoryMatchStatus = 'exact_full_name';
+    } else {
+      const candLast = normCand.split(' ').at(-1);
+      const dirLast = normDir.split(' ').at(-1);
+      if (candLast !== undefined && candLast === dirLast) {
+        directoryMatchStatus = 'review_candidate';
+      }
+    }
+  }
+
+  return {
+    normalizedName: normCand,
+    officeSlug: input.officeSlug,
+    cycle: input.cycle,
+    financeRegistered: input.financeRegistration !== null,
+    financeTerminated: input.financeRegistration?.terminated === true,
+    financeTerminationRemovesFromBallot: false,
+    onPrimaryBallot: input.onPrimaryRcvRecap,
+    winnerInferredFromRcvRoundOne: false,
+    generalBallotLines: [...new Set(input.generalBallotPartyLines)],
+    memberAffiliationTransferredFromBallotLine: false,
+    directoryMatchStatus,
+  };
+}

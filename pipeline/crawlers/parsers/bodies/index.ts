@@ -32,7 +32,75 @@ export {
   seatLabelOf,
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
-export { termFromText, writtenDate } from './terms.ts';
+export {
+  extractServiceSince,
+  normalizeTermLabelText,
+  termDatePrecision,
+  termFromText,
+  writtenDate,
+} from './terms.ts';
+export type { TermDatePrecision, WrittenTerm } from './terms.ts';
+export {
+  compareNuxtWithRenderedRoster,
+  computeNuxtRosterDigest,
+  parseKyEmeetingBoardRecords,
+  parseNuxtSchoolBoardRoster,
+  reconcileKyBoardEvidence,
+} from './district-cms.ts';
+export type {
+  KyEmeetingParseResult,
+  KyMemberVoteRecord,
+  KyMotionLeadRecord,
+  KyPassedActionRecord,
+  KyProvisionalOathRecord,
+  KyRollCallMember,
+  KyVoteStatus,
+  NuxtBoardRosterMember,
+  NuxtBoardRosterResult,
+  NuxtRenderedComparison,
+  ReconciledKyBoardMember,
+  ReconciledKyBoardResult,
+} from './district-cms.ts';
+export {
+  checkCompleteMemberCardCoverage,
+  computeSchoolBoardChangeHash,
+  matchDistrictCandidateReferences,
+  parseBoundedSchoolMemberCards,
+} from './school-card-guard.ts';
+export type {
+  BoundedSchoolCardsResult,
+  CompleteCoverageCheckInput,
+  CompleteCoverageVerdict,
+  DistrictCandidateRefInput,
+  HeldSchoolCard,
+  MatchedDistrictCandidateRef,
+  ParsedSchoolMemberCard,
+  SchoolCardInput,
+} from './school-card-guard.ts';
+export {
+  QUARANTINED_SCHOOL_PORTALS,
+  SCHOOL_SUCCESSION_RULES,
+  joinLaSalleFilingToRoster,
+  reconcileDistrictBoardCount,
+  resolveSchoolSuccession,
+  triageSchoolObservations,
+  validateSchoolPortalJoin,
+} from './school-succession.ts';
+export type {
+  DistrictBoardCountInput,
+  DistrictBoardCountVerdict,
+  LaSalleFilingJoinInput,
+  LaSalleFilingJoinResult,
+  LaSalleRosterEntry,
+  QuarantinedPortalRule,
+  SchoolObservationClass,
+  SchoolObservationTriageItem,
+  SchoolObservationTriageSummary,
+  SchoolPortalJoinInput,
+  SchoolPortalJoinVerdict,
+  SchoolSuccessionResolution,
+  SchoolSuccessionRule,
+} from './school-succession.ts';
 export {
   boardSelectionBasis,
   extractBoardSizeHits,
