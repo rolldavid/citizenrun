@@ -35,6 +35,8 @@ type ButtonBase = {
   /** Draws the check before the label; used with 'primary' for Running and Following. */
   done?: boolean;
   onPress?: () => void;
+  /** As the press target's: with `href`, a handler that prevents the default goes its own way. */
+  onPressEvent?: PressableProps['onPressEvent'];
   href?: string;
   /** Default false. True: `href` is an outside https:// URL, on the web opened in a new tab. */
   external?: boolean;
@@ -262,6 +264,7 @@ export function Button({
   trailingIcon,
   done = false,
   onPress,
+  onPressEvent,
   href,
   external = false,
   disabled = false,
@@ -394,6 +397,7 @@ export function Button({
         {...(small ? { drawn: { width: size.target, height: size.buttonSmall } } : {})}
         {...(small && targetRoom !== undefined ? { room: targetRoom } : {})}
         {...(busy || onPress === undefined ? {} : { onPress })}
+        {...(busy || onPressEvent === undefined ? {} : { onPressEvent })}
         {...(busy || href === undefined ? {} : { href })}
         {...(external ? { external: true } : {})}
         {...(busy || haptic === undefined ? {} : { haptic })}

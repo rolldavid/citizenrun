@@ -642,7 +642,7 @@ function landingHeroRules(): string[] {
     `.os-landing__name{display:flex;align-items:center;gap:${px(space.x2)};fill:currentColor}`,
     '.os-landing__name path{fill:currentColor}',
     `.os-landing__name svg+svg{height:${px(size.wordmarkCap.appBar)};width:auto}`,
-    `.os-landing__nav{display:flex;align-items:center;gap:${px(space.x2)}}.os-landing__nav a{${pill}}.os-landing__nav a::after{content:"";position:absolute;inset:${px(reach)} 0}.os-landing__nav .os-landing__up{display:none}`,
+    `.os-landing__nav{display:flex;align-items:center;gap:${px(space.x2)}}.os-landing__nav a{${pill}}.os-landing__nav a::after{content:"";position:absolute;inset:${px(reach)} 0}.os-landing__name svg+svg{display:none}`,
     `.os-landing__words{width:100%;max-width:${px(landingWords.compact + 2 * side.compact)};padding:${px(space.x6)} var(--side) 0}`,
     `.os-landing__words h1{${cssRole('displayHeroMedium')}}`,
     `.os-landing__claim{margin-top:${px(space.x3)};${cssRole('leadStrong')}}`,
@@ -668,7 +668,7 @@ function landingHeroRules(): string[] {
     `.os-landing__end h2{${cssRole('displayHero')}}`,
     from(
       breakpoints.medium,
-      `#os-hero{--side:${px(side.medium)}}.os-landing__nav .os-landing__up{display:inline-flex}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,
+      `#os-hero{--side:${px(side.medium)}}.os-landing__name svg+svg{display:block}.os-landing__words{max-width:${px(landingWords.medium + 2 * side.medium)};padding-top:${px(space.x8)}}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}.os-landing__claim{${cssRole('title')}}.os-landing__words .os-landing__go{margin-top:${px(space.x8)}}.os-landing__card{${cardUnder(endMedium, landingScene.tile.medium)}}`,
     ),
     from(
       breakpoints.expanded,

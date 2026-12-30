@@ -112,24 +112,52 @@ export function buildNewFilingModel(
   };
 }
 
-/**
- * The alt text as sentences: who filed for which office and when, with the name and the title as
- * written, then the filing deadline.
- */
-export function altTextSentences(data: NewFilingData, t: TFunction, ctx: CardContext): string[] {
-  const { office, candidacy } = data;
+/** The sentence about the person: a filing of a filing alone, and of any other status that status. */
+function personSentence(
+  { office, candidacy }: NewFilingData,
+  t: TFunction,
+  ctx: CardContext,
+): string {
   const said = {
     name: candidacy.person.name,
     office: office.title,
     place: placeAltText(office, t),
   };
-  const filed = filingDay(candidacy);
-  return [
-    filed === null
-      ? t('cards:alt.filedNoDate', said)
-      : t('cards:alt.filed', { ...said, date: formatDate(filed, ctx.locale, 'long') }),
-    deadlineAltSentence(office, t, ctx),
-  ];
+  const dated = (day: string): typeof said & { date: string } => ({
+    ...said,
+    date: formatDate(day, ctx.locale, 'long'),
+  });
+  switch (candidacy.status) {
+    case 'committee_registered': {
+      const day = statusDay(candidacy);
+      return day === null
+        ? t('cards:alt.committeeNoDate', said)
+        : t('cards:alt.committee', dated(day));
+    }
+    case 'withdrawn':
+      return t('cards:alt.withdrawn', said);
+    case 'disqualified':
+      return t('cards:alt.disqualified', said);
+    case 'filed':
+    case 'qualified':
+    case 'on_ballot':
+    case 'advanced':
+    case 'won':
+    case 'lost': {
+      const day = filingDay(candidacy);
+      return day === null ? t('cards:alt.filedNoDate', said) : t('cards:alt.filed', dated(day));
+    }
+    default:
+      return assertNever(candidacy.status);
+  }
+}
+
+/**
+ * The alt text as sentences: who filed for which office and when, or what else their candidacy is, with
+ * the name and the title as written, then the filing deadline.
+ */
+export function altTextSentences(data: NewFilingData, t: TFunction, ctx: CardContext): string[] {
+  return [personSentence(data, t, ctx), deadlineAltSentence(data.office, t, ctx)];
 }
 
 /** The alt text of the canvas: its sentences, one space apart. */

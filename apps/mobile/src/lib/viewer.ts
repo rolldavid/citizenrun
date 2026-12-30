@@ -22,7 +22,8 @@ export function getViewerPresence(): ViewerPresence {
   return presence;
 }
 
-function subscribe(listener: () => void): () => void {
+/** Calls the listener at each change of the presence, until the returned function is called. */
+export function onViewerPresence(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -31,7 +32,7 @@ function subscribe(listener: () => void): () => void {
 
 /** The presence, re-rendering the caller when it changes (useSyncExternalStore). */
 export function useViewerPresence(): ViewerPresence {
-  return useSyncExternalStore(subscribe, getViewerPresence, getViewerPresence);
+  return useSyncExternalStore(onViewerPresence, getViewerPresence, getViewerPresence);
 }
 
 /** Test seam: back to 'unknown' with no listener. Production code never calls it. */
@@ -42,5 +43,5 @@ export function resetViewerPresenceForTests(): void {
 
 /** Test seam: listens for a change, as the hook does. Production code never calls it. */
 export function subscribeViewerPresenceForTests(listener: () => void): () => void {
-  return subscribe(listener);
+  return onViewerPresence(listener);
 }

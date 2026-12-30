@@ -18,6 +18,13 @@ const JOURNEY_TIMEOUT_MS = 90_000;
 /** Explore stands this soon after a press on a machine that runs other work. */
 const OPENS_MS = 2_000;
 const ZIP = '27514';
+/** Every form of the bar, from the narrowest phone. */
+const BAR_SIZES = [
+  [360, 740],
+  [430, 932],
+  [820, 1180],
+  [1440, 900],
+] as const;
 /** A script on a slow line comes this much later. */
 const LATE_MS = 600;
 /** The card may move this far between two frames, in points: its own slow lean, and no jump. */
@@ -68,6 +75,14 @@ async function scrollTo(page: Page, windows: number): Promise<void> {
   await page.getByTestId(landing.screen).evaluate((view, at) => {
     view.scrollTop = at * view.clientHeight;
   }, windows);
+}
+
+/** Where each link stands, and where it leads. */
+function placesOf(links: Element[]): { href: string | null; box: number[] }[] {
+  return links.map((link) => {
+    const { x, y, width, height } = link.getBoundingClientRect();
+    return { href: link.getAttribute('href'), box: [x, y, width, height] };
+  });
 }
 
 type CardFrame = {
@@ -184,6 +199,49 @@ test('the server writes the words and the ways on', async ({ request }) => {
   expect(html).toContain('href="/sign-in"');
 });
 
+test('the ways on stand in the same place in the view of the server and in the app', async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  for (const [width, height] of BAR_SIZES) {
+    await page.setViewportSize({ width, height });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.evaluate(() => document.fonts.ready);
+    const at = `${String(width)}x${String(height)}`;
+    const links = page.locator(
+      '#os-hero .os-landing__first :is(.os-landing__nav a, .os-landing__go)',
+    );
+    await expect(links, at).toHaveCount(4);
+    const written = await links.evaluateAll(placesOf);
+    release();
+    await expect(page.locator('#os-hero')).toHaveCount(0);
+    await page.unroute('**/*.js');
+    const drawn = page.locator(
+      [landing.signIn, landing.signUp, landing.navExplore, landing.explore]
+        .map((id) => `[data-testid="${id}"]`)
+        .join(','),
+    );
+    const now = await drawn.evaluateAll(placesOf);
+    expect(now.map(({ href }) => href)).toEqual(written.map(({ href }) => href));
+    now.forEach(({ href, box }, index) => {
+      box.forEach((value, side) => {
+        const was = written[index]?.box[side] ?? Number.NaN;
+        expect(Math.abs(value - was), `${at} ${String(href)} ${String(side)}`).toBeLessThan(1.5);
+      });
+      // Whole inside the window, on one line.
+      expect((box[0] ?? 0) + (box[2] ?? 0), at).toBeLessThanOrEqual(width);
+    });
+    expect(new Set(now.slice(0, 3).map(({ box }) => Math.round(box[1] ?? 0))).size, at).toBe(1);
+  }
+});
+
 test('a step a visitor has scrolled to stays when the app comes', async ({ page }) => {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
@@ -214,13 +272,33 @@ test('a press opens Explore at once and asks where, and Back leads to the same p
   const before = await placeOf(page);
   expect(before).toBeGreaterThan(1);
   await page.getByTestId(landing.closeExplore).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/explore', { timeout: OPENS_MS });
-  await expect(page.getByTestId(explore.gridList)).toBeVisible();
+  // "Explore the map" says the map, so that is what opens, on every width.
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '?view=map', {
+    timeout: OPENS_MS,
+  });
+  await expect(page.getByTestId(explore.map)).toBeVisible();
   await expect.poll(questions).toBe(1);
   await page.goBack();
   await expect(page).toHaveURL((url) => url.pathname === '/');
   await expect(page.getByTestId(landing.closeExplore)).toBeVisible();
   expect(await placeOf(page)).toBeCloseTo(before, 1);
+});
+
+test('Explore is a link: a press with a key held opens it in a new tab', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByTestId(landing.navExplore).click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await tab.waitForURL('**/explore');
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.getByTestId(landing.navExplore).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
+  await expect(page.getByTestId(explore.gridList)).toBeVisible();
 });
 
 test('a ZIP code opens Explore and stays out of every address', async ({ page }) => {

@@ -145,6 +145,41 @@ describe('CARD-new-filing', () => {
     );
   });
 
+  it('the alt text says a filing of a filing alone, over every status', () => {
+    const at = 'County Treasurer, Fixture Wren County, ZZ';
+    const said: Record<CandidacyView['status'], string> = {
+      committee_registered: `Fixture Luis Marrero registered a campaign committee for ${at}, on November 9, 2026.`,
+      filed: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      qualified: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      on_ballot: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      advanced: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      won: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      lost: `Fixture Luis Marrero filed for ${at}, on November 9, 2026.`,
+      // A list tells who is no longer on it, not why.
+      withdrawn: `Fixture Luis Marrero is no longer running for ${at}.`,
+      disqualified: `Fixture Luis Marrero was disqualified from the race for ${at}.`,
+    };
+    for (const [status, sentence] of Object.entries(said) as [CandidacyView['status'], string][]) {
+      const first = status === 'committee_registered' ? status : 'filed';
+      const statusHistory: CandidacyView['statusHistory'] = [
+        { status: first, on: '2026-11-09', dayKnown: true, sourceUrl: null },
+        ...(first === status
+          ? []
+          : [{ status, on: '2026-12-20', dayKnown: false, sourceUrl: null }]),
+      ];
+      const input = withCandidacy({ status, statusHistory, filedOn: '2026-11-09' });
+      expect(altTextSentences(input, t, ctx)[0], status).toBe(sentence);
+    }
+    const undated = withCandidacy({
+      status: 'committee_registered',
+      statusHistory: [],
+      filedOn: null,
+    });
+    expect(altTextSentences(undated, t, ctx)[0]).toBe(
+      `Fixture Luis Marrero registered a campaign committee for ${at}.`,
+    );
+  });
+
   it('a candidacy that began as a committee has no day of filing', () => {
     // Its stored day is the day the committee was registered.
     const began = withCandidacy({
