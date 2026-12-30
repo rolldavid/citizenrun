@@ -1,5 +1,5 @@
 ---
-version: 2026-12-30
+version: current
 title: Child safety standards
 description: The standards against child sexual abuse and exploitation that apply to everyone who uses this app.
 ---
@@ -16,7 +16,7 @@ description: The standards against child sexual abuse and exploitation that appl
 
 ## How to report
 
-To report, use Report on any message and choose the child safety reason.
+To report a message in a group or discussion, use Report on it and choose the child safety reason. For something in a private chat, use Report there to block the account and tell us which one it is. We cannot see the messages, so write to {{supportEmail}} with what happened. Do not send us the images themselves.
 
 You can also email {{supportEmail}}.
 

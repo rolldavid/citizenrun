@@ -1,5 +1,5 @@
 ---
-version: 2026-12-30
+version: current
 title: Content policy
 description: What may be posted on {{appName}} and what is removed.
 ---
@@ -88,9 +88,9 @@ False information about how, when or where to vote, and manipulated media of rea
 
 - A keyword filter holds some words and phrases for review before they are shown.
 - Uploaded photos and videos are screened automatically for nudity, sexual content and gore.
-- Anthropic's AI model screens public posts, comments and bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Direct messages are never screened with AI. The [privacy policy](/privacy) says what is sent.
+- Anthropic's AI model screens public posts, comments and bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Private chats are encrypted, so nothing in them is screened, by AI or by anything else. The [privacy policy](/privacy) says what is sent.
 - When three different people report a post or comment, it is hidden until an admin reviews it. One report about child safety or an intimate image can hide a post with a photo or video.
-- We decide on every report within 24 hours, and we tell the person who reported and the author the outcome. When the report is about child safety or an intimate image, we do not tell the author, and we do not notify the sender of a removed direct message.
+- We decide on every report within 24 hours, and we tell the person who reported and the author the outcome. When the report is about child safety or an intimate image, we do not tell the author.
 - You can appeal a decision by email to {{supportEmail}}.
 
 ## New accounts
@@ -99,7 +99,7 @@ For the first 7 days, a new account may make 100 follows a day, and may not add 
 
 ## Messages
 
-A message request from someone you do not follow waits until you accept it. You can block anyone who messages you and report a conversation from the app.
+A message request from someone you do not follow waits until you accept it. You can block and report anyone who messages you. In a private chat a report tells us which account it is, never what was written.
 
 ## Contact
 

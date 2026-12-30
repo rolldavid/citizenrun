@@ -162,7 +162,8 @@ export const settings = {
       'Deleting your account removes your profile, posts, comments, follows, runs and messages.',
     when: 'It finishes within 24 hours.',
     undo: 'It cannot be undone.',
-    threads: 'The other person in each of your conversations loses the conversation too.',
+    threads:
+      "On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there.",
     keptTitle: 'What we keep',
     keptHolds: 'Material we are legally required to preserve.',
     keptReports: 'Reports that were decided, with your name unlinked.',

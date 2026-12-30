@@ -6,6 +6,7 @@ import {
   BRAND,
   CONVERSATION_REPORT_CONTEXT,
   DOCUMENT_PAGE_CSS,
+  LEGAL_DATE,
   LEGAL_VERSIONS,
   REMOVED_CONTENT_KEEP_DAYS,
   REPORTED_OBJECT_KEEP_DAYS,
@@ -16,6 +17,7 @@ import {
   brandVariant,
   createI18n,
   createLogger,
+  formatDate,
 } from '@citizenrun/shared';
 import type { BrandContacts } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
@@ -68,6 +70,7 @@ const INLINE_CONTACT_SENTENCES: readonly string[] = [
   'A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.',
   'To have one deleted sooner, email {{supportEmail}} from the address on your account.',
   'You can appeal a decision by email to {{supportEmail}}.',
+  'We cannot see the messages, so write to {{supportEmail}} with what happened.',
 ];
 const CONTACT_PLACEHOLDERS = [
   'supportEmail',
@@ -116,7 +119,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Follows of offices:', 'until deletion'],
   ['Discussions you are in:', 'Leave chat'],
   ['A discussion you are still to be added to after a follow:', '7 days'],
-  ['Private groups you are in:', '1 year'],
+  ['Groups you are in:', '1 year'],
   ['Group invitations:', '30 days'],
   ['Limits placed on you in a chat:', '1 year'],
   ['Accounts you block:', 'until either account is deleted'],
@@ -127,9 +130,13 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Image checks (scores and content hashes):', 'as long as the photo or video'],
   ['Comments:', '30 days'],
   ['A post, a repost or a comment that you ask us at', 'until we have deleted it'],
-  ['Direct messages, with their photos, videos and files:', '14 days'],
+  ['Private chats, encrypted:', '60 days at most'],
+  ['Devices for private chats:', 'until deletion'],
   ['Messages you write in discussions and groups:', '14 days'],
-  ['Copies of messages taken for a report:', '90 days after the decision'],
+  [
+    'Copies of messages from discussions and groups taken for a report:',
+    '90 days after the decision',
+  ],
   ['Reports you file:', '1 year after the decision'],
   ['Moderation flags and automatic verdicts:', '1 year'],
   ['Offers to help a candidate:', 'until either account is deleted'],
@@ -632,7 +639,7 @@ describe('required content', () => {
       'NCMEC',
     ]);
     for (const text of [
-      'not end-to-end encrypted',
+      '**not** end-to-end encrypted',
       'never sold',
       'Do-not-track',
       '{{supportEmail}}',
@@ -692,12 +699,9 @@ describe('required content', () => {
     expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
       `deleted after ${String(ROOM_ENDED_KEEP_DAYS)} days`,
     );
-    for (const start of [
-      'Direct messages, with their photos, videos and files:',
-      'Messages you write in discussions and groups:',
-    ]) {
-      expect(itemOf(kept, start), start).toContain('deleted after 24 hours');
-    }
+    expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
+      'deleted after 24 hours',
+    );
     expect(itemOf(kept, 'Messages you write in discussions and groups:')).toContain(
       'with no copy in the holding area',
     );
@@ -759,7 +763,7 @@ describe('required content', () => {
     const provider = itemOf(section(privacy, 'Who receives data'), '**Anthropic**');
     for (const text of [
       'captions, comments and bios',
-      'direct messages are never sent',
+      'messages in chats are never sent',
       'employer, occupation and organization',
       'officials, candidates and their campaigns publish',
       'votes, bills, official acts and statements',
@@ -863,6 +867,55 @@ describe('required content', () => {
       'Spam',
       'Copyright infringement',
     ]);
+  });
+
+  it('no document promises to read, screen or bring back a private chat', () => {
+    const privacy = draft('privacy.md');
+    const chats = section(privacy, 'Private chats');
+    for (const text of [
+      'It is end-to-end encrypted',
+      'We cannot read it',
+      'What we can see:',
+      'for 60 days at most',
+      'we cannot bring your private chats back',
+      'never what was written',
+    ]) {
+      expect(chats, text).toContain(text);
+    }
+    expect(
+      itemOf(section(privacy, 'How long we keep data'), 'Private chats, encrypted:'),
+    ).toContain('A request that nobody answers: 30 days.');
+    expect(section(draft('terms.md'), 'Chats')).toContain(
+      'Groups, discussions and the files in them are not end-to-end encrypted.',
+    );
+    for (const page of LEGAL_PAGES) {
+      const text = draft(page.file);
+      // The old name, a kind of group there is not, and three claims nobody has shown.
+      expect(
+        /direct message|private group|audited|quantum|independently reviewed/i.exec(text)?.[0],
+        page.file,
+      ).toBeUndefined();
+      expect(text, page.file).not.toContain('passkey');
+    }
+  });
+
+  it('the documents that changed with private chats take their date from one place', () => {
+    const current = LEGAL_PAGES.filter((page) =>
+      draft(page.file).startsWith('---\nversion: current\n'),
+    );
+    expect(current.map((page) => page.id)).toEqual([
+      'privacy',
+      'terms',
+      'content-policy',
+      'child-safety',
+      'delete-account',
+    ]);
+    const { html } = loadWith(NULL_CONTACTS);
+    for (const page of current) {
+      expect(html[page.id], page.id).toContain(
+        `<p>Effective date: ${formatDate(LEGAL_DATE, 'en', 'long')}</p>`,
+      );
+    }
   });
 
   it('the legal documents share one effective date', () => {
@@ -1063,10 +1116,8 @@ describe('start-up', () => {
     for (const page of LEGAL_PAGES) {
       copyFileSync(join(DOCUMENTS_DIR, 'en', page.file), join(dir, 'en', page.file));
     }
-    const privacy = draft('privacy.md').replace(
-      `version: ${LEGAL_VERSIONS.privacy_policy}`,
-      'version: 2000-01-01',
-    );
+    const privacy = draft('privacy.md').replace('version: current', 'version: 2000-01-01');
+    expect(privacy).toContain('version: 2000-01-01');
     writeFileSync(join(dir, 'en', 'privacy.md'), privacy);
     const error: unknown = (() => {
       try {
@@ -1391,7 +1442,10 @@ describe('the information pages', () => {
     const page = loadWith(PAGE_CONTACTS).html['child-safety'];
     expect(page).toContain(APP_NAME);
     expect(page).toContain(
-      'To report, use Report on any message and choose the child safety reason.',
+      'To report a message in a group or discussion, use Report on it and choose the child safety reason.',
+    );
+    expect(page).toContain(
+      'We cannot see the messages, so write to support@example.test with what happened.',
     );
     expect(page).toContain('You can also email support@example.test.');
     expect(page).toContain('<li>Fixture Safety Lead</li>');

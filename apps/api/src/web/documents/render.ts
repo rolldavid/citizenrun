@@ -1,5 +1,6 @@
 // L-legal-docs: the Markdown subset of the legal and public information pages, with no Markdown
 // library. Every text run passes escapeHtml and every link passes isSafeHref (INV-55).
+import { LEGAL_DATE } from '@citizenrun/shared';
 import { escapeHtml, isSafeHref } from '../escape.ts';
 
 export const PLACEHOLDER_NAMES = [
@@ -50,6 +51,8 @@ export class DocumentError extends Error {
 const FRONT_MATTER_FENCE = '---';
 const FRONT_MATTER_KEYS = ['version', 'title', 'description'] as const;
 type FrontMatterKey = (typeof FRONT_MATTER_KEYS)[number];
+/** The word a document writes for the one date of the newest texts. */
+const CURRENT_VERSION = 'current';
 const VERSION_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const KEY_SEPARATOR = ': ';
 
@@ -193,7 +196,8 @@ function parseFrontMatter(lines: readonly string[]): {
     }
     found[key] = value;
   }
-  const { version, title, description } = found;
+  const { title, description } = found;
+  const version = found.version === CURRENT_VERSION ? LEGAL_DATE : found.version;
   if (version === undefined || title === undefined || description === undefined) {
     const missing = FRONT_MATTER_KEYS.filter((key) => found[key] === undefined);
     throw new DocumentError('front_matter', `missing ${missing.join(', ')}`);

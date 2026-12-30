@@ -1,5 +1,5 @@
 ---
-version: 2026-12-30
+version: current
 title: Terms of use
 description: The rules for using {{appName}}.
 ---
@@ -34,9 +34,9 @@ You can report a message or a chat in the app, and you can block anyone. We aim 
 
 - Email: {{supportEmail}}
 
-## Direct messages
+## Chats
 
-Direct messages are not end-to-end encrypted. The privacy policy explains when an admin may read them.
+Private chats between two people are end-to-end encrypted, and we cannot read them. Groups, discussions and the files in them are not end-to-end encrypted. The [privacy policy](/privacy) explains what we can see and when an admin may read a message in a group or discussion.
 
 ## Copyright and repeat infringers
 
