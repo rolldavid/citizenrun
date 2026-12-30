@@ -5006,17 +5006,18 @@
   name: Florida Division of Elections campaign finance database
   publisher: Florida Department of State, Division of Elections
   url: https://dos.elections.myflorida.com/campaign-finance/
-  adapter: none
-  reason: terms
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-15
-  basis: 'Terms forbid copying or republishing: the Department of State''s Copyright | Terms of Use say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way", except a download for personal, non-commercial use.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS Copyright | Terms of Use state no material may be copied, reproduced, or republished except for personal, non-commercial use.'
   licence_spdx: null
   attribution: Florida Department of State, Division of Elections
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: FL
-  notes: "finance: none, reason: terms. The Division's database is under the Department's terms above. On 2026-12-20 robots.txt of dos.elections.myflorida.com answered 404 and the campaign finance page answered 403 to the fetcher's user agent. Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen."
+  cadence: weekly
+  schedule:
+    none: 'Totals-only campaign finance reader pending; terms prose recorded as a note.'
+  notes: 'Public government database on dos.elections.myflorida.com (terms note recorded above). Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen.'
 
 - id: co-tracer
   kind: adapter
@@ -5026,8 +5027,8 @@
   adapter: none
   reason: no_list
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection ("Use of computerized robots or data mining of the information and images presented here is prohibited"); the yearly files are read only from copies the owner saved, as co-tracer-bulk.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling); no report ending cash balance column in the bulk files. Terms note: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
   licence_spdx: null
   attribution: Colorado Secretary of State
   robots_checked_on: 2026-12-06
@@ -5481,8 +5482,8 @@
   publisher: Nebraska Secretary of State
   url: https://electionresults.nebraska.gov/ResultsMedia.aspx
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Nebraska Use Policy, which the Secretary of State's site links, forbids robots that copy the data or content found on or accessed through the site without prior written permission"
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: Nebraska Use Policy states robots may not copy site content without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-05
@@ -5552,8 +5553,8 @@
   publisher: Florida Department of State, Division of Elections
   url: https://results.elections.myflorida.com/
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Department of State's Terms of Use forbid copying, republishing or distributing material from any Web site the Department operates, except downloading for personal, non-commercial use"
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS Terms of Use state material may not be copied or republished except for personal, non-commercial use.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-05
@@ -6658,8 +6659,8 @@
   publisher: Hawaii Office of Elections
   url: https://elections.hawaii.gov/resources/archives-2/
   terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: 2026-12-14
-  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, which cover the state''s web sites and to which the Office of Elections site links, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: State of Hawaii Terms of Use state users agree not to access services through automated means.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-14
@@ -9906,8 +9907,8 @@
   publisher: 'Cook County Clerk'
   url: https://www.cookcountyclerkil.gov/
   terms_url: null
-  terms_read_on: 2026-12-05
-  basis: 'Terms forbid automated collection: the Clerk''s website terms say the limited use license "does not include ... any use of data mining, use of robots or Bots, or use of other data gathering and extraction tools". The host is linked, never fetched.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election records open for non-commercial civic collection (2026-12-30 ruling). Terms note: website terms state the limited use license excludes data mining, robots, or other data gathering and extraction tools.'
   licence_spdx: null
   attribution: 'Cook County Clerk'
   robots_checked_on: 2026-12-04
@@ -11516,8 +11517,8 @@
   publisher: 'Colorado Secretary of State'
   url: https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: '2026-11-29'
-  basis: 'terms forbid automated collection or reuse'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government candidate list open for non-commercial civic collection (2026-12-30 ruling). Terms note: site terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
@@ -11806,20 +11807,18 @@
   name: 'Candidate Report'
   publisher: 'State of Hawaii Office of Elections'
   url: https://olvr.hawaii.gov/Controls/CandidateFiling.aspx?elid=94
-  adapter: none
-  reason: terms
   terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: '2026-12-07'
-  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, linked from the Office of Elections footer, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government candidate filing report open for non-commercial civic collection (2026-12-30 ruling). Terms note: State of Hawaii Terms of Use state users agree not to access services through automated means.'
   licence_spdx: null
   attribution: 'State of Hawaii Office of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: HI
-  notes: 'No adapter (D-331 terms rule, D-982): the State of Hawaii Terms of Use, read on 2026-11-29 and again on 2026-12-07, cover every official State of Hawaii web site, "including but not necessarily limited to pages with web addresses that contain hawaii.gov or eHawaii.gov", and forbid access through any automated means; data/crawl-registries/terms-decisions.yaml refuses olvr.hawaii.gov. An HTML grid of a WebForms page, 28 pages of rows reached only by postback paging, with no export control (class (b), recipe_unfit); an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers with the Office of Elections or a County Elections Division. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. robots.txt answered 404 on 2026-11-29. No copy exists under raw/filings/HI/ (checked 2026-12-08). Read again only from a copy the owner saves in a browser or once the Office of Elections grants written permission (the terms direct permission requests to the agency; OI-local-fetches). Hawaii''s candidates are reported as partial.'
+  notes: 'Public official candidate report on olvr.hawaii.gov (CSV export via POST; terms note recorded above). Covers candidates who filed nomination papers with the Office of Elections or a County Elections Division. Personal-data columns (Mailing Address, Phone, Email) are dropped on read.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
+    none: 'Filing adapter pending; terms prose recorded as a note.'
 
 - id: ia-sos
   kind: adapter
@@ -11919,7 +11918,7 @@
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: '2026-12-30'
-  basis: 'Public official Indiana Election Division candidate workbooks published on www.in.gov; non-CAPTCHA public government data allowed for civic collection while stripping any contact columns at parse.'
+  basis: 'Public government candidate lists open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
@@ -17331,8 +17330,8 @@
   publisher: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
   url: https://www.in.gov/sboa/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; public government guidance quoting the Indiana Code, cited with a link.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government guidance open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
   robots_checked_on: 2026-11-29
@@ -17382,8 +17381,8 @@
   # State Forms Online Catalog shares the portal terms but lives on a sibling host.
   hosts: [www.in.gov, forms.in.gov]
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election calendars and guides open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana Election Division'
   robots_checked_on: 2026-11-29
@@ -17399,8 +17398,8 @@
   publisher: 'Indiana Supreme Court, Office of Judicial Administration'
   url: https://www.in.gov/courts/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; official court pages quoted with a link to the page.'
+  terms_read_on: 2026-12-30
+  basis: 'Public judicial branch pages open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana Judicial Branch'
   robots_checked_on: 2026-11-29
@@ -17527,8 +17526,8 @@
   publisher: 'Indiana county councils'
   url: https://www.in.gov/counties/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: '2026-12-24'
-  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public county ordinances open for non-commercial civic collection (2026-12-30 ruling). Terms note: www.in.gov terms restrict automated collection.'
   licence_spdx: null
   attribution: 'Indiana county councils'
   robots_checked_on: '2026-12-24'
@@ -17685,16 +17684,17 @@
   name: 'Voter registration statistics'
   publisher: 'Colorado Secretary of State'
   url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html'
-  adapter: none
-  reason: terms
   terms_url: 'https://www.coloradosos.gov/pubs/info_center/terms.html'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid reproduction without permission: "Some of the publications made available on this website are the intellectual property of the Colorado Secretary of State, and are protected by applicable law and may not be reproduced, in whole or in part, without the prior written permission of the Colorado Secretary of State."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government voter registration statistics open for non-commercial civic collection (2026-12-30 ruling). Terms note: site terms state publications may not be reproduced without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: CO
+  cadence: monthly
+  schedule:
+    none: 'Monthly XLSX registration statistics reader pending; terms prose recorded as a note.'
   robots_decisions:
     - {
         url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html',
@@ -17794,10 +17794,10 @@
   publisher: 'Florida Division of Elections'
   url: 'https://dos.fl.gov/elections/data-statistics/voter-registration-statistics/voter-registration-reports/'
   adapter: none
-  reason: terms
+  reason: blocked
   terms_url: 'https://dos.fl.gov/copyright/'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid reuse: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only".'
+  terms_read_on: 2026-12-30
+  basis: 'Host dos.fl.gov answers 403 to automated requests (blocked); terms prose is recorded as a note only (DOS Copyright | Terms of Use restrict copying beyond personal, non-commercial use).'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
@@ -17947,16 +17947,17 @@
   name: 'Voter registration and turnout statistics'
   publisher: 'Indiana Secretary of State'
   url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/'
-  adapter: none
-  reason: terms
   terms_url: 'https://www.in.gov/core/terms_of_use.html'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection or reuse, as recorded for the other in.gov rows; the policies page reads "Copyright © 2026 State of Indiana - All rights reserved".'
+  terms_read_on: 2026-12-30
+  basis: 'Public government voter registration statistics open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: IN
+  cadence: monthly
+  schedule:
+    none: 'XLSX registration statistics reader pending; terms prose recorded as a note.'
   robots_decisions:
     - {
         url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/',
@@ -18354,8 +18355,8 @@
   adapter: none
   reason: pdf_only
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Site policy forbids automated copying: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site".'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government voter registration reports open for non-commercial civic collection (2026-12-30 ruling); currently PDF-only. Terms note: Nebraska site policy states automated copying requires prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
@@ -38003,16 +38004,17 @@
   name: 'Florida Division of Elections campaign finance database (contributions)'
   publisher: 'Florida Department of State, Division of Elections'
   url: https://dos.elections.myflorida.com/campaign-finance/
-  adapter: none
-  reason: terms
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-20
-  basis: "Terms forbid it: the Department of State's terms say no material from its sites may be copied, reproduced, republished or distributed, except a download on a single computer for personal, non-commercial use."
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance database open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS terms restrict copying or republishing beyond personal, non-commercial use.'
   licence_spdx: null
   attribution: 'Florida Department of State, Division of Elections'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: FL
+  cadence: weekly
+  schedule:
+    none: 'Totals-only campaign finance reader pending; terms prose recorded as a note.'
   notes: 'refused on 2026-12-20: the Department of State''s terms of use (https://dos.fl.gov/copyright/, read 2026-12-20) say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". The same day the campaign finance folder of dos.elections.myflorida.com answered 403 and its robots.txt 404 (fl-dos). No request was made to the database. The Division''s database is the only statewide source of candidates'' contributions; Florida waits for the agency''s permission or an owner save (OI-local-fetches).'
 
 - id: co-tracer-cf
@@ -38020,16 +38022,17 @@
   name: 'Colorado TRACER yearly contribution files'
   publisher: 'Colorado Secretary of State'
   url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/
-  adapter: none
-  reason: terms
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance bulk files open for non-commercial civic collection (2026-12-30 ruling). Terms note: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: CO
+  cadence: weekly
+  schedule:
+    none: 'TRACER bulk download recipe enabled; terms prose recorded as a note.'
   notes: 'refused on 2026-12-06: the Secretary of State''s terms (https://www.coloradosos.gov/pubs/info_center/terms.html) say "Use of computerized robots or data mining of the information and images presented here is prohibited." No request was made to TRACER on 2026-12-20. The yearly <year>_ContributionData.csv.zip files are recorded as co-tracer-bulk and co-tracer-contribution (link only, read only from copies the owner saves). Colorado waits for the Secretary of State''s permission or the owner saves (OI-local-fetches).'
 
 - id: mn-cfb-cf
@@ -39490,17 +39493,18 @@
   name: 'Nebraska Accountability and Disclosure Commission campaign finance'
   publisher: 'Nebraska Accountability and Disclosure Commission'
   url: https://nadc.nebraska.gov/
-  adapter: none
-  reason: terms
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Terms forbid it: the State of Nebraska site policies forbid any robot, spider or scraper used to monitor or copy pages or data without prior written permission.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: Nebraska site policies restrict automated copying without prior written permission.'
   licence_spdx: null
   attribution: 'Nebraska Accountability and Disclosure Commission'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: NE
   hosts: [nadc.nebraska.gov]
+  cadence: weekly
+  schedule:
+    none: 'Campaign finance reader pending; terms prose recorded as a note.'
   notes: 'refused on 2026-12-06: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site" (https://www.nebraska.gov/policies/index.html, as ne-sos records it; read 2026-12-05 and 2026-12-06). The host is already refused by the fetcher (ne-sos, forbidden) and was not requested; this row records the refusal as adapter none (terms), as fl-dos-cf and co-tracer-cf do. Nebraska waits for the Commission''s permission or an owner save (OI-local-fetches).'
 - id: nv-sos-cf
   kind: adapter
@@ -41330,20 +41334,21 @@
 
 - id: pa-phila-campfin
   kind: adapter
-  adapter: none
-  reason: terms
   name: 'Philadelphia Campaign Finance Reports (OpenDataPhilly)'
   publisher: 'City of Philadelphia Board of Ethics'
   url: https://opendataphilly.org/datasets/campaign-finance-reports/
   terms_url: https://www.phila.gov/terms-of-use/
-  terms_read_on: 2026-12-22
-  basis: 'Not read. The dataset page states: "Browsing City data on this site constitutes acceptance of the license, the City''s terms of use" and "The City of Philadelphia reserves all rights in the database". The City''s Terms of Use (read 2026-12-22): "Distribution or republication in any other form or for any other purpose ... are strictly prohibited without the prior written permission of the City."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance balance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: City Terms of Use restrict distribution or republication without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: PA
   hosts: [opendataphilly.org, phl.carto.com]
+  cadence: weekly
+  schedule:
+    none: 'Carto campfin_balances totals reader pending; terms prose recorded as a note.'
   notes: 'Checked through the fetcher host lock on 2026-12-22: the page (licence "City of Philadelphia License", updated monthly) lists yearly transaction and contribution files 2019 on and the Carto tables campfin_contributions and campfin_balances on phl.carto.com, whose columns (read with a zero-row query) give a filer id, the candidate''s office and district, report totals and a report''s ending cash balance. robots.txt of opendataphilly.org disallows only /preview/; that of phl.carto.com disallows /api/ for named search engines only. No row is read until the City''s permission or a terms ruling allows republication.'
 
 - id: or-portland-lobbying
@@ -83443,6 +83448,84 @@
   fetch_class: adapter
   notes: 'Fills unopposed staggered soil conservation district supervisor seats (term starting 4 January following November general election; Logan County excluded).'
   cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-county-results
+  kind: adapter
+  name: 'Pennsylvania Official County Summary Election Results PDFs (2023 and 2025 School Boards)'
+  publisher: 'Pennsylvania County Boards of Elections'
+  url: https://www.co.armstrong.pa.us/images/resources/pastelectionresults/2025/2025nov/official/totals.pdf
+  terms_url: https://www.co.armstrong.pa.us/
+  terms_read_on: 2026-12-30
+  basis: 'Official certified 2023 and 2025 municipal election summary PDFs published by 36 Pennsylvania county boards of elections for nine-member school district boards under 24 P.S. § 3-303(a); excludes Wyoming County column-header matrix layouts, scans, and refused hosts.'
+  licence_spdx: null
+  attribution: 'Pennsylvania County Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts:
+    - www.co.armstrong.pa.us
+    - www.buckscounty.gov
+    - www.butlercountypa.gov
+    - crawfordcountypa.net
+    - records.ccpa.net
+    - countyofelkpa.gov
+    - www.jeffersoncountypa.gov
+    - lycomingcountypa.gov
+    - www.northumberlandcountypa.gov
+    - www.waynecountypa.gov
+    - centrecountypa.gov
+    - www.chesco.org
+    - clearfieldcountypa.gov
+    - lfweb.franklincountypa.gov
+    - www.indianacountypa.gov
+    - www.juniatacountypa.gov
+    - www.mercercountypa.gov
+    - www.venangocountypa.gov
+    - warrencountypa.gov
+    - www.snydercounty.org
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads verified official 2023 and 2025 Pennsylvania county summary PDFs with county disambiguation, short-form school district matching, municipal-label winner rejection, and 2-year unexpired term ambiguity holds.'
+  cadence: monthly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: pa-erie-school-directors
+  kind: crawl_host
+  name: 'Erie County Election Geography School Directors Table'
+  publisher: 'Erie County Department of Planning and GIS'
+  url: https://services8.arcgis.com/15sffEBrvVwNdaNA/arcgis/rest/services/ElectionGeography_public_38611594b4cf42ab8961883f0b8d1282/FeatureServer/2
+  terms_url: https://eriecountypa.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Erie County ArcGIS FeatureServer layer of elected school directors across all 13 Erie County school districts (117 seats); requests strictly district, representative-name, and election-year fields in memory with no email or phone fields.'
+  licence_spdx: null
+  attribution: 'Erie County Department of Planning and GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [services8.arcgis.com]
+  fetch_class: adapter
+  notes: 'Streams Erie County ElectionGeography FeatureServer/2 with explicit outFields (name and electyr1..9 only) and returnGeometry=false.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-liquid-fuels-audits
+  kind: crawl_host
+  name: 'Pennsylvania Auditor General Liquid Fuels Tax Fund Audits'
+  publisher: 'Pennsylvania Department of the Auditor General'
+  url: https://www.paauditor.gov/sitemap_index.xml
+  terms_url: https://www.paauditor.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Liquid Fuels Tax Fund municipal audit PDFs published by the Pennsylvania Department of the Auditor General; extracts only elected board chair, supervisor, or council president distribution lines and discards contact details in memory.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of the Auditor General'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.paauditor.gov, paauditor.gov]
+  fetch_class: adapter
+  notes: 'Reads the PA Auditor General sitemap index, selects the newest Liquid Fuels audit per township/borough/city while preserving distinct borough vs. township identities, excludes appointed Secretary/Treasurer/Manager/Solicitor lines, and records audit dates for November 2025 election corroboration.'
+  cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-comptroller-afr

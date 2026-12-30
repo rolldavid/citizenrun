@@ -1247,5 +1247,125 @@ describe('county-canvass-pdf', () => {
         noBallotCandidate: true,
       });
     });
+
+    it('rejoins contests wrapped across precinct names so losers from one precinct never win', () => {
+      const lines = [
+        'Final Results for Canvassing Authority',
+        'November 3, 2026 General Election',
+        'Precinct 101 - North',
+        'County Commissioner, Precinct 2',
+        'Vote For 1',
+        'Alice Mercer (REP) 120 60.00%',
+        'Bob Carter (DEM) 80 40.00%',
+        'Total Votes Cast 200',
+        'Precinct 102 - South',
+        'County Commissioner, Precinct 2 (Continued)',
+        'Vote For 1',
+        'Alice Mercer (REP) 90 30.00%',
+        'Bob Carter (DEM) 210 70.00%',
+        'Total Votes Cast 300',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Fixture County',
+        requireExplicitCertification: true,
+      });
+      expect(parsed.certification).toEqual({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(parsed.withheld).toEqual([]);
+      expect(parsed.tallies).toHaveLength(1);
+      const tally = parsed.tallies[0];
+      expect(tally?.contestName).toBe('County Commissioner, Precinct 2');
+      expect(tally?.candidates.map((c) => [c.name, c.votes])).toEqual([
+        ['Alice Mercer', 210],
+        ['Bob Carter', 290],
+      ]);
+    });
+
+    it('does not double-count summary plus precinct blocks and withholds partial split fragments below document total', () => {
+      const summaryAndPrecincts = [
+        'Official Canvass Summary',
+        'County Treasurer',
+        'Vote For 1',
+        'Jordan Vance (REP) 350 70.00%',
+        'Morgan Blake (DEM) 150 30.00%',
+        'Total Votes Cast 500',
+        'Precinct 101',
+        'County Treasurer',
+        'Vote For 1',
+        'Jordan Vance (REP) 90 45.00%',
+        'Morgan Blake (DEM) 110 55.00%',
+        'Total Votes Cast 200',
+        'Precinct 102',
+        'County Treasurer',
+        'Vote For 1',
+        'Jordan Vance (REP) 260 86.67%',
+        'Morgan Blake (DEM) 40 13.33%',
+        'Total Votes Cast 300',
+      ];
+      const deduped = parseCountyCanvassLines(summaryAndPrecincts, {
+        jurisdictionText: 'Fixture County',
+      });
+      expect(deduped.tallies).toHaveLength(1);
+      expect(deduped.tallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+        ['Jordan Vance', 350],
+        ['Morgan Blake', 150],
+      ]);
+
+      // A partial contest fragment whose vote total is lower than the printed contest total is withheld.
+      const partialSplit = [
+        'Official Results',
+        'County Clerk',
+        'Vote For 1',
+        'Avery Quill (DEM) 120 100.00%',
+        'Total Votes Cast 300',
+      ];
+      const partial = parseCountyCanvassLines(partialSplit, {
+        jurisdictionText: 'Fixture County',
+      });
+      expect(partial.tallies).toEqual([]);
+      expect(partial.withheld).toHaveLength(1);
+      expect(partial.withheld[0]?.verification).toBe('withheld_arithmetic_mismatch');
+    });
+
+    it('accepts Final Results for Canvassing Authority and ignores unofficial inside write-in lines', () => {
+      const certifiedWithWriteIn = [
+        'Final Results for Canvassing Authority',
+        'General Election November 3, 2026',
+        'County Sheriff',
+        'Vote For 1',
+        'Taylor Reed (REP) 1,240 62.00%',
+        'Casey Stone (DEM) 755 37.75%',
+        'Write-In (Unofficial) 5 0.25%',
+        'Total Votes Cast 2,000',
+      ];
+      const parsed = parseCountyCanvassLines(certifiedWithWriteIn, {
+        jurisdictionText: 'Fixture County',
+        requireExplicitCertification: true,
+      });
+      expect(parsed.certification).toEqual({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(parsed.tallies).toHaveLength(1);
+      expect(parsed.tallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+        ['Casey Stone', 755],
+        ['Taylor Reed', 1240],
+      ]);
+
+      // Genuine unofficial header banner must still be rejected.
+      expect(
+        evaluateCanvassCertification('UNOFFICIAL RESULTS\nCounty Sheriff\nTaylor Reed 1240', {
+          requireExplicitCertification: true,
+        }),
+      ).toEqual({
+        accepted: false,
+        certified: false,
+        reason: 'rejected_unofficial',
+      });
+    });
   });
 });

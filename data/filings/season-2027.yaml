@@ -4,6 +4,73 @@
 # stay on hourly polling even if a state's stage 5 output is missing or incomplete.
 # Sorted by closes_on, then election_date, then id.
 
+- id: me-2027-penobscot-town
+  state: ME
+  place: 'Penobscot, Maine'
+  jurisdiction_key: 'census:166223'
+  election_date: null
+  general_date: null
+  election_kind: general
+  offices_summary: 'Selectperson/Assessor/Overseer (1 seat, 3-year term), School Committee (1 seat, 3-year term), and 2 advertised Finance Committee openings'
+  office_count: 3
+  opens_on: '2026-12-10'
+  closes_on: '2027-01-02'
+  closes_time: null
+  hourly_watch_from: '2026-12-31'
+  hourly_watch_to: '2027-01-04'
+  follow_up_dates:
+    - '2027-01-05'
+  list_url: https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available
+  readers: []
+  watch_signal: 'Nomination papers notice updates, office closure amendments, or published 2027 candidate list on the town news page'
+  verified_on: '2026-12-30'
+  notes: 'Notice states papers are available December 10, 2026 at the Town Office and must be returned by Saturday, January 2, 2027 with no closing time specified. Keep the printed Saturday deadline verbatim; do not automatically shift a printed weekend date to Monday. Annual town meeting day is not yet printed on the notice.'
+
+- id: me-2027-limington-town
+  state: ME
+  place: 'Limington, Maine'
+  jurisdiction_key: 'census:105928'
+  election_date: null
+  general_date: null
+  election_kind: general
+  offices_summary: 'Selectperson/Assessor/Board of Overseers (1 seat, 3-year term), Planning Board (2 seats, 3-year terms), and Davis Memorial Library Trustee (1 seat, 5-year term)'
+  office_count: 3
+  opens_on: '2026-12-24'
+  closes_on: '2027-01-04'
+  closes_time: null
+  hourly_watch_from: '2027-01-02'
+  hourly_watch_to: '2027-01-05'
+  follow_up_dates:
+    - '2027-01-06'
+  list_url: https://limingtonmaine.gov/news/info-for-limington-residents
+  readers: []
+  watch_signal: 'Town resident notice updates, published 2027 candidate list, or annual town meeting warrant'
+  verified_on: '2026-12-30'
+  notes: 'Nomination papers observed available by December 24, 2026 and due Monday, January 4, 2027 with no closing time stated. Treat the combined Selectperson/Assessor/Board of Overseers role as one contest; annual town meeting day is not yet printed on the notice.'
+
+- id: ma-2027-03-30-natick-townwide
+  state: MA
+  place: 'Natick, Massachusetts'
+  jurisdiction_key: 'census:166526'
+  election_date: '2027-03-30'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Townwide offices (Select Board, School Committee, Board of Assessors, Planning Board, Planning Board Associate Member, Board of Health, Recreation and Parks)'
+  office_count: 7
+  opens_on: '2026-11-30'
+  closes_on: '2027-01-05'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-01-04'
+  hourly_watch_to: '2027-01-06'
+  follow_up_dates:
+    - '2027-01-19'
+    - '2027-01-21'
+  list_url: https://natickma.gov/2413/Annual-Town-Election-3302027
+  readers: []
+  watch_signal: 'Candidate table updates on the 2027 Annual Town Election register and certified paper filings'
+  verified_on: '2026-12-30'
+  notes: 'Townwide nomination papers opened November 30, 2026 and are due Tuesday, January 5, 2027 at 5:00 p.m. (35 days earlier than standard 49-day town estimates); registrars file certified papers January 19 at 5:00 p.m., withdrawals and objections close January 21 at 5:00 p.m., conditional preliminary February 23, annual town election March 30, 2027. Separate from Town Meeting incumbent notice (January 26) and new Town Meeting papers (February 9).'
+
 - id: dc-2027-04-06-council-special
   state: DC
   place: 'District of Columbia'

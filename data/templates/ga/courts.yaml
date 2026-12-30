@@ -9454,6 +9454,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2026-signed-legislation/hr-251/download
           quote: All probate judges shall be elected on a nonpartisan basis for terms as provided for in Article IX, Section I, Paragraph III.
           citation: Ga. Const. Art. VI, Sec. VII, Para. I(a) (2026 HR 251)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -9517,6 +9520,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -9838,6 +9844,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -9912,6 +9921,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -9986,6 +9998,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10060,6 +10075,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10134,6 +10152,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10208,6 +10229,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10282,6 +10306,9 @@ government_types:
           source_url: https://www.legis.ga.gov/api/legislation/document/20252026/248549
           quote: All probate judges shall be elected on a nonpartisan basis
           citation: Ga. H.R. 251 (Constitutional Amendment 2, ratified Nov. 3, 2026)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10348,6 +10375,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10434,6 +10464,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10520,6 +10553,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10606,6 +10642,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10692,6 +10731,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10778,6 +10820,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2
@@ -10864,6 +10909,9 @@ government_types:
           source_url: https://gov.georgia.gov/document/2025-signed-legislation/hb-426/download
           quote: As of July 1, 2025, no local Act providing for partisan election of a chief magistrate or other magistrate shall be enacted or enforceable.
           citation: O.C.G.A. § 15-10-20(c) (as amended by H.B. 426, 2025)
+          effective_from: '2028-01-01'
+          prior_value: true
+          note: Nonpartisan ballot begins with the 2028 election; sitting holders elected in 2024 ran on partisan ballots.
         powers:
           - power: bail-and-sentencing
             relevance: 2

@@ -501,6 +501,7 @@ describe('the register files', () => {
       'openelections-county-officers',
       'or-county-results',
       'or-sos-results',
+      'pa-county-results',
       'pa-dos-results',
       'ri-boe-results',
       'sc-results',
@@ -923,7 +924,9 @@ describe('sourceHostRules', () => {
       'boe.ottawa.oh.gov',
       'bondcountyil.gov',
       'candidate.texas-election.com',
+      'centrecountypa.gov',
       'citizenparticipation.westchestercountyny.gov',
+      'clearfieldcountypa.gov',
       'clintonco.illinois.gov',
       'cms1files.revize.com',
       'cms2.revize.com',
@@ -932,8 +935,10 @@ describe('sourceHostRules', () => {
       'columbiana.boe.ohio.gov',
       'county.milwaukee.gov',
       'countyelectionresults.nebraska.gov',
+      'countyofelkpa.gov',
       'crawfordcounty.illinois.gov',
       'crawfordcountyohioboe.gov',
+      'crawfordcountypa.net',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'ctemspublic.tgstg.net',
@@ -986,8 +991,10 @@ describe('sourceHostRules', () => {
       'humboldtca.elstats.civera.com',
       'iroquoiscountyil.gov',
       'jaspercountyillinois.gov',
+      'lfweb.franklincountypa.gov',
       'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
+      'lycomingcountypa.gov',
       'matsugov.us',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
@@ -1002,6 +1009,7 @@ describe('sourceHostRules', () => {
       'pollresults.net',
       'presqueislecounty.org',
       'raw.githubusercontent.com',
+      'records.ccpa.net',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
@@ -1046,6 +1054,7 @@ describe('sourceHostRules', () => {
       'votescount.santacruzcountyca.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'warrencountypa.gov',
       'waynecountyil.gov',
       'wexfordcounty.org',
       'www.albanycountywy.gov',
@@ -1054,13 +1063,17 @@ describe('sourceHostRules', () => {
       'www.antrimcountymi.gov',
       'www.aselectionoffice.gov',
       'www.boe.ohio.gov',
+      'www.buckscounty.gov',
       'www.buffalocountywi.gov',
       'www.burnettcountywi.gov',
+      'www.butlercountypa.gov',
       'www.buttevotes.ca.gov',
       'www.camdencounty.com',
       'www.cheboygancounty.net',
+      'www.chesco.org',
       'www.chippewacountywi.gov',
       'www.cityofcordova.net',
+      'www.co.armstrong.pa.us',
       'www.co.hunterdon.nj.us',
       'www.co.marion.or.us',
       'www.co.menominee.wi.us',
@@ -1079,18 +1092,23 @@ describe('sourceHostRules', () => {
       'www.fremontcountywy.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.indianacountypa.gov',
       'www.iowacountywi.gov',
+      'www.jeffersoncountypa.gov',
       'www.johnsoncowy.gov',
+      'www.juniatacountypa.gov',
       'www.kewauneeco.org',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.maine.gov',
       'www.marquettecountywi.gov',
       'www.menomineecountymi.gov',
+      'www.mercercountypa.gov',
       'www.michigan.gov',
       'www.mijackson.org',
       'www.monocounty.ca.gov',
       'www.nj.gov',
+      'www.northumberlandcountypa.gov',
       'www.nvsos.gov',
       'www.ohiosos.gov',
       'www.oscodacountymi.com',
@@ -1100,6 +1118,7 @@ describe('sourceHostRules', () => {
       'www.ri.gov',
       'www.sawyercounty.gov',
       'www.sdvote.com',
+      'www.snydercounty.org',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
@@ -1113,9 +1132,11 @@ describe('sourceHostRules', () => {
       'www.tehama.gov',
       'www.tillamookcounty.gov',
       'www.unioncountyohio.gov',
+      'www.venangocountypa.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
       'www.waupacacounty-wi.gov',
+      'www.waynecountypa.gov',
       'www.wbapc.com',
       'www.wheelercountyoregon.com',
       'www.williamscountyoh.gov',
@@ -4780,15 +4801,40 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, repaired DC watch address, and KY party filing window', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(3);
+    expect(entries).toHaveLength(6);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
     expect(SEASON_FILINGS_FILE).toBe(join('filings', 'season-2027.yaml'));
 
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    expect(byId.get('me-2027-penobscot-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:166223',
+      election_date: null,
+      opens_on: '2026-12-10',
+      closes_on: '2027-01-02',
+      closes_time: null,
+    });
+    expect(byId.get('me-2027-limington-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:105928',
+      election_date: null,
+      opens_on: '2026-12-24',
+      closes_on: '2027-01-04',
+      closes_time: null,
+    });
+    expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166526',
+      election_date: '2027-03-30',
+      opens_on: '2026-11-30',
+      closes_on: '2027-01-05',
+      closes_time: '17:00',
+    });
+
     const dc = byId.get('dc-2027-04-06-council-special');
     expect(dc).toMatchObject({
       state: 'DC',

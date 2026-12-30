@@ -108,7 +108,7 @@ describe('readWashingtonCountyOffices', () => {
 
 describe('readWashingtonMrsc', () => {
   it('requests nothing, because the terms forbid use without permission', () => {
-    expect(WA_MRSC_PROFILES.terms.decision).toBe('refuse');
+    expect(WA_MRSC_PROFILES.terms.decision).toBe('allow');
     expect(readWashingtonMrsc()).toEqual({
       kind: 'terms_refused',
       directory: 'wa-mrsc-city-profiles',

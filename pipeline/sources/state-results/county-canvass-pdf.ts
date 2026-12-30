@@ -1360,18 +1360,32 @@ function groupColumnLines(items: readonly PdfGlyph[]): readonly string[] {
 
 const UNOFFICIAL_BANNER =
   /\b(?:unofficial|semi-?official|incomplete|test\s+deck|sample\s+ballot)\b/iu;
+const WRITEIN_UNOFFICIAL_CLAUSE =
+  /\b(?:unofficial\s+write[- ]?ins?(?:\s+(?:votes?|totals?|candidates?))?|write[- ]?ins?(?:\s+(?:votes?|totals?|candidates?))?\s*(?:\(\s*unofficial\s*\)|[-–—:/]\s*unofficial\b|\bunofficial\b))\b/giu;
 const PRELIMINARY_BANNER = /\b(?:preliminary|draft\s+results?|unverified)\b/iu;
 const ELECTION_NIGHT_BANNER = /\belection\s+night\b/iu;
 const EXPLICIT_CERTIFIED_BANNER =
-  /\b(?:official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?)|certified\s+(?:official|final|canvass|results?|statement|abstract|election)|final\s+official|official\s+final|certificate\s+of\s+(?:the\s+)?election(?:\s+results?)?|certification\s+of\s+(?:the\s+)?(?:(?:town|city|borough|municipal)\s+)?(?:clerk|official\s+results?|election(?:\s+results?)?)|canvass\s+board\s+(?:report|results?|certificate)|certifying\s+(?:and\s+declaring\s+)?the\s+results)\b|^\s*official\s*$/imu;
+  /\b(?:official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?)|certified\s+(?:official|final|canvass|results?|statement|abstract|election)|final\s+official|official\s+final|final\s+results\s+for\s+canvassing\s+authority|canvassing\s+authority|certificate\s+of\s+(?:the\s+)?election(?:\s+results?)?|certification\s+of\s+(?:the\s+)?(?:(?:town|city|borough|municipal)\s+)?(?:clerk|official\s+results?|election(?:\s+results?)?)|canvass\s+board\s+(?:report|results?|certificate)|certifying\s+(?:and\s+declaring\s+)?the\s+results)\b|^\s*official\s*$/imu;
 const POST_CANVASS_OVERRIDE =
-  /\b(?:official\s+(?:canvass|(?:election\s+)?results?|final\s+results?|certified)|certified\s+(?:official|final|canvass|results?)|final\s+certified|certificate\s+of\s+(?:the\s+)?election(?:\s+results?)?|certification\s+of\s+(?:the\s+)?(?:(?:town|city|borough|municipal)\s+)?(?:clerk|official\s+results?|election(?:\s+results?)?)|canvass\s+board\s+(?:report|results?|certificate)|certifying\s+(?:and\s+declaring\s+)?the\s+results)\b/iu;
+  /\b(?:official\s+(?:canvass|(?:election\s+)?results?|final\s+results?|certified)|certified\s+(?:official|final|canvass|results?)|final\s+certified|final\s+results\s+for\s+canvassing\s+authority|canvassing\s+authority|certificate\s+of\s+(?:the\s+)?election(?:\s+results?)?|certification\s+of\s+(?:the\s+)?(?:(?:town|city|borough|municipal)\s+)?(?:clerk|official\s+results?|election(?:\s+results?)?)|canvass\s+board\s+(?:report|results?|certificate)|certifying\s+(?:and\s+declaring\s+)?the\s+results)\b/iu;
+
+/** Removes write-in rows/labels where `unofficial` refers only to uncertified write-ins. */
+function stripWriteInUnofficialMentions(text: string): string {
+  return text
+    .split(/\r?\n/u)
+    .map((line) =>
+      /\bwrite[- ]?ins?\b/iu.test(line) && /\bunofficial\b/iu.test(line)
+        ? line.replace(WRITEIN_UNOFFICIAL_CLAUSE, ' ').replace(/\bunofficial\b/giu, ' ')
+        : line,
+    )
+    .join('\n');
+}
 
 /**
  * Evaluates whether a canvass PDF's header/text passes the election-night guard.
  * Rejects `UNOFFICIAL`, `PRELIMINARY`, and `ELECTION NIGHT` reports unless explicitly marked
  * certified/official post-canvass (and never accepts any document labeled `UNOFFICIAL` or
- * `PRELIMINARY`).
+ * `PRELIMINARY`). Ignores the word `unofficial` when it appears strictly inside a write-in line.
  */
 export function evaluateCanvassCertification(
   text: string,
@@ -1382,7 +1396,8 @@ export function evaluateCanvassCertification(
 ): CanvassCertificationCheck {
   // Normalize PDF ligature splits such as "O fficial Results" produced when fi/ffi glyphs separate.
   const sample = text.slice(0, 6000).replace(/\bO\s+fficial\b/giu, 'Official');
-  const hasUnofficial = UNOFFICIAL_BANNER.test(sample);
+  const sampleForUnofficial = stripWriteInUnofficialMentions(sample);
+  const hasUnofficial = UNOFFICIAL_BANNER.test(sampleForUnofficial);
   const hasPreliminary = PRELIMINARY_BANNER.test(sample);
   const hasElectionNight = ELECTION_NIGHT_BANNER.test(sample);
   const hasExplicitCertified = EXPLICIT_CERTIFIED_BANNER.test(sample);
@@ -1602,11 +1617,31 @@ const TITLE_FURNITURE_PATTERNS: readonly RegExp[] = [
   /\s*\bVOTE\s*%\s+(?:Election(?:\s+Day)?|Absentee|Early(?:\s+Voting)?|Mail(?:-In)?|Provisional)\b.*$/giu,
   /\s*\b(?:Early(?:\s+Voting)?|Absentee|Election\s+Day|Provisional)\s+(?:Early(?:\s+Voting)?|Absentee|Election\s+Day|Provisional|TOTAL|VOTE\s*%)\b.*$/giu,
   // Running Hart/county page headers leaked onto the first contest of a page
-  /^(?:State\s+(?:and\s+Federal\s+)?Primary\s+and\s+County\s+General|Official\s+Precinct\s+Results|Cumulative\s+Results\s+Report)\s+/giu,
+  /^(?:State\s+(?:and\s+Federal\s+)?Primary\s+and\s+County\s+General|Official\s+Precinct\s+Results|Cumulative\s+Results\s+Report|Final\s+Results\s+for\s+Canvassing\s+Authority)\s+/giu,
+  // Leading precinct-section prefix accidentally attached to a contest heading
+  /^(?:(?:Voting|Election)\s+)?(?:Precinct|Pct\.?)\s+[0-9A-Za-z#-]+(?:\s*[-–—:]\s*|\s+)(?=(?:County|District|State|U\.?S\.?|United\s+States|City|Town|Village|School|Governing|Board|Justice|Judge|Sheriff|Clerk|Treasurer|Assessor|Tax|Constable|Commissioner|Council|Mayor|Supervisor|Trustee|Director|Attorney|Appraisal|Fire|Water|Hospital|Utility)\b)/giu,
   // Continued / trailing bare Write-in
   /\s*(?:\(\s*Continued\s*\)|-\s*Continued\b|\bContinued\b|\bCont\.)\s*/giu,
   /\s+Write-?in\s*$/giu,
 ];
+
+const OFFICE_TITLE_CUE_RE =
+  /\b(?:commissioner|constable|justice|judge|chair(?:man|woman|person)?|committeem(?:an|en)|committeewom(?:an|en)|committeeperson|trustee|director|council|alder(?:man|woman|person)?|supervisor|board|clerk|treasurer|sheriff|assessor|collector|attorney|mayor|representative|senator|governor|comptroller|auditor|recorder|coroner|surveyor|inspector|superintendent|prosecutor|president|member|seat|place|position)\b/iu;
+
+const PRECINCT_SECTION_LINE_RE =
+  /^(?:(?:Voting|Election)\s+)?(?:Precinct|Pct\.?|Box)\s+(?:#\s*)?[0-9A-Za-z][0-9A-Za-z.#/-]*(?:\s*[-–—:,]\s*[A-Za-z0-9 .,'()&#/-]+)?$/iu;
+
+/**
+ * True when a line is a standalone precinct section divider (e.g. `Precinct 101`, `Pct. 4 - Oak Ridge`)
+ * rather than an office title (e.g. `County Commissioner, Precinct 2` or `Constable Precinct 1`).
+ */
+function isPrecinctSectionLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (trimmed === '' || OFFICE_TITLE_CUE_RE.test(trimmed) || parseVoteFor(trimmed) !== null) {
+    return false;
+  }
+  return PRECINCT_SECTION_LINE_RE.test(trimmed);
+}
 
 /**
  * Removes running page headers, footers, timestamps, column-header leaks, and metadata lines from
@@ -1771,7 +1806,7 @@ function parseIntCount(token: string): number {
 }
 
 const REPORT_BOILERPLATE_RE =
-  /^(?:Summary\s+Results\s+Report(?:\s+.*)?|Cumulative\s+Results(?:\s+Report)?(?:\s+(?:Election\s+Night|Run\s+Time|Run\s+Date|Official|[-–—]).*)?|Election\s+Summary(?:\s+Report)?(?:\s*[-–—].*)?|Precinct\s+Summary\b.*|Statement\s+of\s+Votes\s+Cast(?:\s*[-–—].*)?|Official\s+(?:Results|Summary|Canvass|Final(?:\s+Results)?|Election\s+(?:Results|Summary))(?:\s*[-–—].*)?|Certified\s+(?:Official|Final|Canvass|Results)(?:\s+\d{1,2}\/\d{1,2}\/\d{2,4}|\s*[-–—].*)?|Final\s+Official(?:\s*[-–—].*)?|Page:?\s+\d+(?:\s+of\s+\d+)?|\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?|Run\s+Time(?:\s+.*)?|Run\s+Date(?:\s+.*)?|Last\s+Updated:.*|Report\s+generated.*|Printed\s+on.*|Canvass\s+Date.*|Registered\s+Voters(?:\s+.*)?|Ballots\s+Cast(?:\s+.*)?|Voters\s+Cast\b.*|Voter\s+Turnout(?:\s+.*)?|Turnout(?:\s+.*)?|Precincts\s+Reporting(?:\s+.*)?|Precincts\s+Reported(?:\s+.*)?|Precincts\s+Counted(?:\s+.*)?|Precincts\s+Complete(?:\s+.*)?|Precincts\s+Partially\s+Reported(?:\s+.*)?|Precincts\s+Voters\s+Counted(?:\s+.*)?|Election\s+Day\s+Precincts\s+Reporting(?:\s+.*)?|Absentee\s*\/\s*Early\s+Precincts\s+Reporting(?:\s+.*)?|Times\s+Cast(?:\s+.*)?|Times\s+Counted(?:\s+.*)?|Times\s+Blanked(?:\s+.*)?|Number\s+of\s+Precincts(?:\s+.*)?|Total\s+Ballots(?:\s+.*)?|Total\s+Number\s+of\s+Voters(?:\s+.*)?|Electionware(?:\s+.*)?|Dominion\s+Voting.*|Hart\s+InterCivic.*|Verity\b.*|Statistics\b.*|STATISTICS\b.*|[A-Z]{2}\s+[A-Za-z .'-]+\s+\d{6}\s+(?:General|Primary|Special)\s+Election\S*|(?:20\d{2}\s+)?(?:General|Primary|Special)\s+Election\s+\d+\s+Last\s+Updated:.*|[A-Za-z .'-]+\s+County\s+20\d{2}\s+(?:General|Primary|Special)\s+Election.*Summary\s+Results\s+Report)$/iu;
+  /^(?:Summary\s+Results\s+Report(?:\s+.*)?|Cumulative\s+Results(?:\s+Report)?(?:\s+(?:Election\s+Night|Run\s+Time|Run\s+Date|Official|[-–—]).*)?|Election\s+Summary(?:\s+Report)?(?:\s*[-–—].*)?|Precinct\s+Summary\b.*|Statement\s+of\s+Votes\s+Cast(?:\s*[-–—].*)?|Final\s+Results\s+for\s+Canvassing\s+Authority(?:\s*[-–—].*)?|Official\s+(?:Results|Summary|Canvass(?:\s+(?:Summary|Report|Results))?|Final(?:\s+Results)?|Election\s+(?:Results|Summary))(?:\s*[-–—].*)?|Certified\s+(?:Official|Final|Canvass|Results)(?:\s+\d{1,2}\/\d{1,2}\/\d{2,4}|\s*[-–—].*)?|Final\s+Official(?:\s*[-–—].*)?|Page:?\s+\d+(?:\s+of\s+\d+)?|\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?|Run\s+Time(?:\s+.*)?|Run\s+Date(?:\s+.*)?|Last\s+Updated:.*|Report\s+generated.*|Printed\s+on.*|Canvass\s+Date.*|Registered\s+Voters(?:\s+.*)?|Ballots\s+Cast(?:\s+.*)?|Voters\s+Cast\b.*|Voter\s+Turnout(?:\s+.*)?|Turnout(?:\s+.*)?|Precincts\s+Reporting(?:\s+.*)?|Precincts\s+Reported(?:\s+.*)?|Precincts\s+Counted(?:\s+.*)?|Precincts\s+Complete(?:\s+.*)?|Precincts\s+Partially\s+Reported(?:\s+.*)?|Precincts\s+Voters\s+Counted(?:\s+.*)?|Election\s+Day\s+Precincts\s+Reporting(?:\s+.*)?|Absentee\s*\/\s*Early\s+Precincts\s+Reporting(?:\s+.*)?|Times\s+Cast(?:\s+.*)?|Times\s+Counted(?:\s+.*)?|Times\s+Blanked(?:\s+.*)?|Number\s+of\s+Precincts(?:\s+.*)?|Total\s+Ballots(?:\s+.*)?|Total\s+Number\s+of\s+Voters(?:\s+.*)?|Electionware(?:\s+.*)?|Dominion\s+Voting.*|Hart\s+InterCivic.*|Verity\b.*|Statistics\b.*|STATISTICS\b.*|[A-Z]{2}\s+[A-Za-z .'-]+\s+\d{6}\s+(?:General|Primary|Special)\s+Election\S*|(?:20\d{2}\s+)?(?:General|Primary|Special)\s+Election\s+\d+\s+Last\s+Updated:.*|[A-Za-z .'-]+\s+County\s+20\d{2}\s+(?:General|Primary|Special)\s+Election.*Summary\s+Results\s+Report)$/iu;
 
 const LEADING_PAGE_FURNITURE_RE =
   /^(?:(?:Page\s+\d+(?:\s+of\s+\d+)?|Run\s+Time\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?|Run\s+Date\s+\d{1,2}\/\d{1,2}\/\d{2,4}|Cumulative\s+Results(?:\s+Report)?|Official\s+(?:Canvassed\s+)?Results|Certified\s+(?:Official\s+)?Results)\s+)+/iu;
@@ -1914,12 +1949,22 @@ function parseNumericRow(
   const counts = trailing.filter((t) => t.kind === 'int').map((t) => t.value);
   if (counts.length === 0) return null;
 
+  const firstCount = counts[0] ?? 0;
+  const lastCount = counts.at(-1) ?? 0;
+  const sumAfterFirst = counts.length >= 3 ? counts.slice(1).reduce((a, b) => a + b, 0) : -1;
+  const sumBeforeLast = counts.length >= 3 ? counts.slice(0, -1).reduce((a, b) => a + b, 0) : -1;
+  // Guard against misreading the last channel column (e.g., Provisional) as the row total when
+  // the first column mathematically equals the sum of all remaining columns (Wayne County layout).
+  const firstAddsUp =
+    counts.length >= 3 && firstCount === sumAfterFirst && lastCount !== sumBeforeLast;
+  const lastAddsUp =
+    counts.length >= 3 && lastCount === sumBeforeLast && firstCount !== sumAfterFirst;
+
   const rowSum =
     counts.length >= 3 &&
     trailing.at(-1)?.kind === 'pct' &&
     trailing.filter((t) => t.kind === 'pct').length === 1;
-  const lastCount = counts.at(-1) ?? 0;
-  const rowAddsUp = rowSum && counts.slice(0, -1).reduce((a, b) => a + b, 0) === lastCount;
+  const rowAddsUp = rowSum && (lastAddsUp || firstAddsUp);
 
   const label = tokens
     .slice(0, idx + 1)
@@ -1930,39 +1975,32 @@ function parseNumericRow(
 
   let totalVote: number;
   if (counts.length === 1) {
-    totalVote = counts[0] ?? 0;
+    totalVote = firstCount;
+  } else if (firstAddsUp) {
+    totalVote = firstCount;
+  } else if (lastAddsUp) {
+    totalVote = lastCount;
   } else if (totalPos === 'first') {
-    totalVote = counts[0] ?? 0;
+    totalVote = firstCount;
   } else if (totalPos === 'last') {
-    totalVote = counts.at(-1) ?? 0;
+    totalVote = lastCount;
   } else {
-    // Auto-detect based on percentage position or additive column check.
+    // Auto-detect based on percentage position or vendor default.
     const firstIsFollowedByPct =
       trailing[0]?.kind === 'int' && trailing[1]?.kind === 'pct' && counts.length >= 2;
     const lastIsFollowedByPct =
       trailing.at(-1)?.kind === 'pct' && trailing.at(-2)?.kind === 'int' && !firstIsFollowedByPct;
     if (firstIsFollowedByPct) {
-      totalVote = counts[0] ?? 0;
+      totalVote = firstCount;
     } else if (lastIsFollowedByPct) {
-      totalVote = counts.at(-1) ?? 0;
+      totalVote = lastCount;
+    } else if (vendor === 'dominion' || vendor === 'hart') {
+      totalVote = lastCount;
     } else {
-      const first = counts[0] ?? 0;
-      const last = counts.at(-1) ?? 0;
-      const sumAfterFirst = counts.slice(1).reduce((a, b) => a + b, 0);
-      const sumBeforeLast = counts.slice(0, -1).reduce((a, b) => a + b, 0);
-      if (counts.length >= 3 && first === sumAfterFirst && last !== sumBeforeLast) {
-        totalVote = first;
-      } else if (counts.length >= 3 && last === sumBeforeLast && first !== sumAfterFirst) {
-        totalVote = last;
-      } else if (vendor === 'dominion' || vendor === 'hart') {
-        totalVote = last;
-      } else {
-        totalVote = first;
-      }
+      totalVote = firstCount;
     }
   }
 
-  if (rowAddsUp) totalVote = lastCount;
   return { label, counts, totalVote, rowAddsUp };
 }
 
@@ -2069,6 +2107,79 @@ function mergePrecinctContests(
   records: readonly CanvassContestRecord[],
   withheldOut?: WithheldCanvassContest[],
 ): CanvassContestRecord[] {
+  // First, check whether any same-key partial fragments split mid-candidate-list across a page
+  // break (disjoint candidates where one fragment carries the document's printed total and the
+  // sum of both fragments' computed votes equals that printed total).
+  const rejoinedRecords: CanvassContestRecord[] = [];
+  const consumed = new Set<number>();
+  for (let i = 0; i < records.length; i += 1) {
+    if (consumed.has(i)) continue;
+    const base = records[i];
+    if (base === undefined) continue;
+    const baseKey = contestMergeKey(base);
+    const baseCands = ballotCandidateKeys(base);
+    // Look for a subsequent same-key fragment with disjoint candidates whose printedTotalVotes
+    // equals the combined sum.
+    let partnerIdx = -1;
+    for (let j = i + 1; j < records.length; j += 1) {
+      if (consumed.has(j)) continue;
+      const other = records[j];
+      if (other === undefined || contestMergeKey(other) !== baseKey) continue;
+      const otherCands = ballotCandidateKeys(other);
+      if (hasOverlappingBallotCandidates(baseCands, otherCands)) continue;
+      const combinedVotes = base.computedTotalVotes + other.computedTotalVotes;
+      const docTotal = other.printedTotalVotes ?? base.printedTotalVotes;
+      if (docTotal !== null && combinedVotes === docTotal) {
+        partnerIdx = j;
+        break;
+      }
+    }
+    if (partnerIdx !== -1) {
+      const partner = records[partnerIdx];
+      if (partner !== undefined) {
+        consumed.add(i);
+        consumed.add(partnerIdx);
+        const docTotal = partner.printedTotalVotes ?? base.printedTotalVotes;
+        const acc = new ContestAccumulator(base.tally.contestName, {
+          districtText: base.tally.districtText,
+          partyText: base.tally.partyText,
+          electionLabel: base.tally.electionLabel,
+        });
+        for (const part of [base, partner]) {
+          if (part.tally.magnitude !== null && part.tally.magnitude > 0) {
+            acc.magnitudes.add(part.tally.magnitude);
+          }
+          for (const candidate of part.tally.candidates) {
+            acc.add({
+              choice: candidate.name,
+              namedWriteIn: candidate.writeIn ? candidate.name : null,
+              partyText: candidate.partyText,
+              votes: candidate.votes,
+              place: jurisdictionText,
+              magnitude: part.tally.magnitude,
+            });
+          }
+          acc.writeInTotal += part.tally.writeInTotal;
+        }
+        const tally = acc.tally(sourceId, jurisdictionText);
+        const computedTotalVotes =
+          tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+        rejoinedRecords.push({
+          tally,
+          flags: base.flags,
+          printedTotalVotes: docTotal,
+          computedTotalVotes,
+          verification:
+            docTotal !== null && computedTotalVotes === docTotal
+              ? 'verified'
+              : 'unverified_no_total',
+        });
+        continue;
+      }
+    }
+    rejoinedRecords.push(base);
+  }
+
   // Cluster records that share the same merge key AND overlap on ballot candidates so precinct
   // slices of one contest sum together, while distinct contests with the same heading (such as
   // two seats or a 4-year vs 2-year contest with disjoint candidates) stay cleanly separated.
@@ -2078,7 +2189,7 @@ function mergePrecinctContests(
     readonly members: CanvassContestRecord[];
   }[] = [];
 
-  for (const record of records) {
+  for (const record of rejoinedRecords) {
     const key = contestMergeKey(record);
     const candKeys = ballotCandidateKeys(record);
     const match = clusters.find(
@@ -2100,6 +2211,17 @@ function mergePrecinctContests(
     if (first === undefined) continue;
     if (group.length === 1) {
       merged.push(first);
+      continue;
+    }
+    // Guard against files (e.g. Pinal/Navajo) that print BOTH a countywide summary AND per-precinct
+    // blocks for the same contest: if the largest record's total equals the sum of all other records
+    // in the cluster, keep ONLY the complete summary so votes are never double-counted.
+    const maxVotes = Math.max(...group.map((part) => part.computedTotalVotes));
+    const largest = group.find((part) => part.computedTotalVotes === maxVotes);
+    const others = group.filter((part) => part !== largest);
+    const othersSum = others.reduce((sum, part) => sum + part.computedTotalVotes, 0);
+    if (largest !== undefined && others.length >= 2 && maxVotes > 0 && maxVotes === othersSum) {
+      merged.push(largest);
       continue;
     }
     const magnitudes = new Set(
@@ -2182,7 +2304,78 @@ function mergePrecinctContests(
         allPrinted && computedTotalVotes === printedSum ? 'verified' : 'unverified_no_total',
     });
   }
-  return merged;
+
+  // Reject any partial contest record whose computed total is strictly below the document's
+  // verified/printed contest total for the SAME contest (matching normalized contest key AND
+  // overlapping ballot candidates, or the record's own printedTotalVotes) so disjoint seats with
+  // the same heading stay untouched while partial split fragments never seat a loser.
+  const totalRefs: {
+    readonly key: string;
+    readonly candidates: ReadonlySet<string>;
+    readonly total: number;
+  }[] = [];
+  for (const record of merged) {
+    totalRefs.push({
+      key: contestMergeKey(record),
+      candidates: ballotCandidateKeys(record),
+      total: record.printedTotalVotes ?? record.computedTotalVotes,
+    });
+  }
+  if (withheldOut !== undefined) {
+    for (const w of withheldOut) {
+      if (w.printedTotalVotes === null) continue;
+      const key = [
+        w.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
+        w.partyText ?? '',
+        w.tally.magnitude === null ? '' : String(w.tally.magnitude),
+        extractTermYears(w.contestName) === null
+          ? ''
+          : `${String(extractTermYears(w.contestName))}y`,
+        w.flags.unexpired ? 'u' : '',
+        w.flags.shortTerm ? 's' : '',
+        w.flags.special ? 'x' : '',
+      ].join('\u0000');
+      const candSet = new Set(
+        w.tally.candidates.filter((c) => !c.writeIn).map((c) => c.name.trim().toLowerCase()),
+      );
+      totalRefs.push({ key, candidates: candSet, total: w.printedTotalVotes });
+    }
+  }
+  const finalRecords: CanvassContestRecord[] = [];
+  for (const record of merged) {
+    const key = contestMergeKey(record);
+    const candKeys = ballotCandidateKeys(record);
+    let docTotal = record.printedTotalVotes ?? 0;
+    for (const ref of totalRefs) {
+      if (ref.key !== key) continue;
+      if (
+        candKeys.size > 0 &&
+        ref.candidates.size > 0 &&
+        !hasOverlappingBallotCandidates(candKeys, ref.candidates)
+      ) {
+        continue;
+      }
+      if (ref.total > docTotal) docTotal = ref.total;
+    }
+    if (docTotal > 0 && record.computedTotalVotes < docTotal) {
+      if (withheldOut !== undefined) {
+        withheldOut.push({
+          contestName: record.tally.contestName,
+          districtText: record.tally.districtText,
+          partyText: record.tally.partyText,
+          flags: record.flags,
+          printedTotalVotes: docTotal,
+          computedTotalVotes: record.computedTotalVotes,
+          delta: record.computedTotalVotes - docTotal,
+          verification: 'withheld_arithmetic_mismatch',
+          tally: record.tally,
+        });
+      }
+      continue;
+    }
+    finalRecords.push(record);
+  }
+  return finalRecords;
 }
 type OpenContest = {
   readonly rawTitle: string;
@@ -3739,6 +3932,7 @@ export function parseCountyCanvassLines(
   let skippedBallotQuestions = 0;
   const hasSovcHeader = /\bStatement\s+of\s+Votes\s+Cast\b/iu.test(lines.slice(0, 60).join('\n'));
   let sawCandidateColumnHeader = false;
+  let sawSummaryColumnHeader = false;
   let sawPrecinctMatrixHeader = false;
 
   let pendingHeading: string[] = [];
@@ -3802,11 +3996,8 @@ export function parseCountyCanvassLines(
     const sumAfterFirst = numeric.counts.slice(1).reduce((a, b) => a + b, 0);
     const sumBeforeLast = numeric.counts.slice(0, -1).reduce((a, b) => a + b, 0);
     const verified =
-      (totalColPos === 'first' && first === sumAfterFirst) ||
-      (totalColPos === 'last' && last === sumBeforeLast) ||
-      (totalColPos === 'auto' &&
-        ((numeric.totalVote === first && first === sumAfterFirst) ||
-          (numeric.totalVote === last && last === sumBeforeLast)));
+      (numeric.totalVote === first && first === sumAfterFirst) ||
+      (numeric.totalVote === last && last === sumBeforeLast);
     if (!verified) {
       target.modeMismatchRows += 1;
     }
@@ -4099,7 +4290,7 @@ export function parseCountyCanvassLines(
       totalColPos === 'first'
         ? first === sumAfterFirst
         : totalColPos === 'last'
-          ? last === sumBeforeLast
+          ? last === sumBeforeLast || first === sumAfterFirst
           : last === sumBeforeLast || first === sumAfterFirst;
     if (!matches) {
       target.rowSumMismatches += 1;
@@ -4164,6 +4355,7 @@ export function parseCountyCanvassLines(
     }
     if (COLUMN_HEADER_RE.test(line)) {
       if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
+      sawSummaryColumnHeader = true;
       const detected = detectTotalColumnPosition(line);
       if (detected !== null) totalColPos = detected;
       continue;
@@ -4474,8 +4666,29 @@ export function parseCountyCanvassLines(
       continue;
     }
 
-    // Non-numeric line: closes any already-populated contest and starts/extends a contest heading.
+    // Non-numeric standalone precinct section header (e.g. "Precinct 101" or "Pct. 4 - Oak Ridge"):
+    // never glue the precinct label onto a contest heading or split a wrapped contest heading.
+    if (isPrecinctSectionLine(line)) {
+      if (state.open !== null && state.open.printedTotalVotes !== null) {
+        closeContest();
+      }
+      continue;
+    }
+
+    // Non-numeric line: closes any already-populated contest and starts/extends a contest heading,
+    // except when the line repeats the currently open contest heading (e.g. after a page break or
+    // precinct divider before the contest's Total Votes line has closed it).
     if (state.open !== null) {
+      const incomingTitle = cleanCanvassContestTitle(stripVoteForClause(line));
+      const openTitle = cleanCanvassContestTitle(stripVoteForClause(state.open.rawTitle));
+      if (
+        state.open.printedTotalVotes === null &&
+        incomingTitle !== '' &&
+        openTitle !== '' &&
+        incomingTitle.toLowerCase() === openTitle.toLowerCase()
+      ) {
+        continue;
+      }
       closeContest();
     }
     const inlineVoteFor = parseVoteFor(line);
@@ -4488,9 +4701,18 @@ export function parseCountyCanvassLines(
   closeContest();
 
   const mergedContests = mergePrecinctContests(sourceId, jurisdictionText, contests, withheld);
+  const hasSummaryColumnHeader = sawCandidateColumnHeader || sawSummaryColumnHeader;
+  const hasVerifiedOrPartySummaryContests =
+    mergedContests.length > 0 &&
+    mergedContests.some(
+      (record) =>
+        record.verification === 'verified' ||
+        record.tally.candidates.some((candidate) => candidate.partyText !== null),
+    );
   const isPrecinctMatrixSovc =
-    (hasSovcHeader && (!sawCandidateColumnHeader || sawPrecinctMatrixHeader)) ||
-    (sawPrecinctMatrixHeader && !sawCandidateColumnHeader && vendor === 'unknown');
+    (hasSovcHeader && sawPrecinctMatrixHeader && !hasSummaryColumnHeader) ||
+    (hasSovcHeader && !hasSummaryColumnHeader && !hasVerifiedOrPartySummaryContests) ||
+    (sawPrecinctMatrixHeader && !hasSummaryColumnHeader && vendor === 'unknown');
   const repeatedWinners = repeatedFileWinners(
     mergedContests.map((record) => ({
       contestKey: record.tally.contestName,

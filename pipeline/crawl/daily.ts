@@ -941,7 +941,8 @@ class ShardRun {
     const decision = this.deps.termsDecisions.get(host);
     if (decision === 'allow') return false;
     if (decision === 'refuse') return true;
-    return this.hostStates.get(host)?.terms?.held === true;
+    // Terms-of-use prose is stored as a note and does not block crawling of public unit sites.
+    return false;
   }
 
   screenDue(site: CrawlSite): boolean {
@@ -1033,19 +1034,38 @@ class ShardRun {
       });
       return;
     }
-    if (this.left(hostOf(link)) < 1 || !this.member.inShard(domainOfUrl(link))) return;
+    if (this.left(hostOf(link)) < 1 || !this.member.inShard(domainOfUrl(link))) {
+      this.hostStates.set(site.host, {
+        ...previous,
+        terms: { screened_on: this.ctx.today, held: false, sentence: null },
+      });
+      return;
+    }
     const terms = await this.fetchPlain(
       link,
       site.state,
       (url) => !isSignInUrl(url) && this.member.inShard(domainOfUrl(url)),
     );
-    if (terms === 'forbidden' || terms.result.kind !== 'ok' || terms.body === null) return;
+    if (terms === 'forbidden' || terms.result.kind !== 'ok' || terms.body === null) {
+      // A terms page that fails to open is never a reason to hold back a public site.
+      this.hostStates.set(site.host, {
+        ...previous,
+        terms: { screened_on: this.ctx.today, held: false, sentence: null },
+      });
+      return;
+    }
     const text = await mainText(terms.result.contentType, link, terms.body);
-    if (text === null) return;
-    const verdict = screenTerms(text);
+    if (text === null) {
+      this.hostStates.set(site.host, {
+        ...previous,
+        terms: { screened_on: this.ctx.today, held: false, sentence: null },
+      });
+      return;
+    }
+    const verdict = screenTerms(text, { hold: false });
     this.hostStates.set(site.host, {
       ...previous,
-      terms: { screened_on: this.ctx.today, held: verdict.held, sentence: verdict.sentence },
+      terms: { screened_on: this.ctx.today, held: false, sentence: verdict.sentence },
     });
   }
 

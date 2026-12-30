@@ -72,11 +72,11 @@ export const IN_PRECINCT_COMMITTEEMEN: DirectorySource = {
   form: 'csv',
   cadence: 'on_publication',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: 'https://www.in.gov/core/terms_of_use.html',
     sentence:
-      'in.gov terms restrict automated collection; automated fetching remains gated pending owner terms ruling.',
-    readOn: '2026-12-27',
+      'in.gov terms note automated-collection restrictions; public official Indiana election records are collected with the terms sentence recorded as a note.',
+    readOn: '2026-12-30',
   },
   fields: [
     'officeTitle',

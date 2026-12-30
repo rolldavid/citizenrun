@@ -30,6 +30,7 @@ export type DirectoryCardDeps = {
   readonly memberName: (
     raw: string,
   ) => { readonly name: HolderName; readonly titles: readonly string[] } | null;
+  readonly joinSplitNameBoxes: (firstRaw: string, lastRaw: string) => string | null;
   readonly roleOfTitle: (title: string | null, seat: string | null) => string | null;
   readonly seatLabelOf: (text: string | null) => string | null;
   readonly seatKey: (label: string) => string | null;
@@ -379,6 +380,20 @@ export function parseDrupalViewsTable(
         return;
       }
 
+      let nameCellText = rawTitleCell;
+      let extraNameIdx = -1;
+      if (
+        deps.memberName(nameCellText) === null &&
+        titleIdx + 1 < cells.length &&
+        !contactIndices.has(titleIdx + 1)
+      ) {
+        const joined = deps.joinSplitNameBoxes(rawTitleCell, cells[titleIdx + 1] ?? '');
+        if (joined !== null) {
+          nameCellText = joined;
+          extraNameIdx = titleIdx + 1;
+        }
+      }
+
       const roleIdx = cellEls.findIndex(
         (cell, idx) =>
           idx !== titleIdx &&
@@ -412,8 +427,9 @@ export function parseDrupalViewsTable(
       };
 
       const keptIndices = [titleIdx];
-      const useRole = roleIdx !== -1 && canInclude(roleIdx);
-      const useSeat = seatIdx !== -1 && canInclude(seatIdx);
+      if (extraNameIdx !== -1) keptIndices.push(extraNameIdx);
+      const useRole = roleIdx !== -1 && roleIdx !== extraNameIdx && canInclude(roleIdx);
+      const useSeat = seatIdx !== -1 && seatIdx !== extraNameIdx && canInclude(seatIdx);
       if (useRole) keptIndices.push(roleIdx);
       if (useSeat) keptIndices.push(seatIdx);
       const low = Math.min(...keptIndices);
@@ -421,7 +437,7 @@ export function parseDrupalViewsTable(
       const quote = cells.slice(low, high + 1).join(' | ');
       if (looksPersonal(quote) || !isQuoteGrounded(quote, keys)) return;
 
-      const parsedName = deps.memberName(rawTitleCell);
+      const parsedName = deps.memberName(nameCellText);
       if (parsedName === null) return;
       const inlineMeta = splitInlineMeta(parsedName.titles, deps);
       const extraRole = useRole ? words(cells[roleIdx] ?? '') : null;
@@ -468,7 +484,7 @@ export function parseDrupalViewsTable(
       if (seatNorm !== null) seenSeats.add(seatNorm);
       out.push({
         family: 'table',
-        nameText: rawTitleCell,
+        nameText: nameCellText,
         titleText: extraRole,
         seatText: extraSeat,
         term,
@@ -509,6 +525,7 @@ function extractCardMember(
 
   let primaryEl: Selection | null = null;
   let primaryText = '';
+  let splitLastIdx = -1;
   for (const node of headingCandidates) {
     const sel = $(node);
     const text = deps.oneLine($, sel);
@@ -517,20 +534,42 @@ function extractCardMember(
       primaryText = text;
       break;
     }
+    const idx = lineIndex(lines, text);
+    if (idx !== -1 && idx + 1 < lines.length) {
+      const joined = deps.joinSplitNameBoxes(text, lines[idx + 1] ?? '');
+      if (joined !== null) {
+        primaryEl = sel;
+        primaryText = joined;
+        splitLastIdx = idx + 1;
+        break;
+      }
+    }
   }
   if (primaryEl === null) {
-    const firstClean = lines.find((line) => !isContactOrActionLine(line)) ?? '';
+    const firstIdx = lines.findIndex((line) => !isContactOrActionLine(line));
+    const firstClean = firstIdx === -1 ? '' : (lines[firstIdx] ?? '');
     if (firstClean === '' || firstClean.length > 140) return null;
-    primaryText = firstClean;
+    const joined =
+      firstIdx + 1 < lines.length
+        ? deps.joinSplitNameBoxes(firstClean, lines[firstIdx + 1] ?? '')
+        : null;
+    if (joined !== null) {
+      primaryText = joined;
+      splitLastIdx = firstIdx + 1;
+    } else {
+      primaryText = firstClean;
+    }
   }
   if (looksPersonal(primaryText) || NON_SITTING_OR_STAFF.test(primaryText)) return null;
 
-  const primaryLineIdx = lineIndex(lines, primaryText);
+  const primaryLineIdx = splitLastIdx !== -1 ? splitLastIdx - 1 : lineIndex(lines, primaryText);
   if (primaryLineIdx === -1) return null;
 
   // Collect clean candidate metadata lines from explicit CMS fields or adjacent card lines.
   const metaLines: { readonly text: string; readonly idx: number; readonly isSeat: boolean }[] = [];
-  const seenMetaIdx = new Set<number>([primaryLineIdx]);
+  const seenMetaIdx = new Set<number>(
+    splitLastIdx !== -1 ? [primaryLineIdx, splitLastIdx] : [primaryLineIdx],
+  );
 
   if (preferDrupalFields) {
     card.find('[class*="views-field-field-"], [class*="field--name-field-"]').each((_, node) => {
@@ -606,7 +645,8 @@ function extractCardMember(
   let nameEl: Selection = primaryEl ?? card;
   let titleText: string | null = null;
   let seatText: string | null = null;
-  const quoteIndices: number[] = [primaryLineIdx];
+  const quoteIndices: number[] =
+    splitLastIdx !== -1 ? [primaryLineIdx, splitLastIdx] : [primaryLineIdx];
 
   const primaryParsed = deps.memberName(primaryText);
   if (primaryParsed !== null) {
@@ -649,27 +689,54 @@ function extractCardMember(
       }
     }
   } else {
-    // Title-first card (`<h3>District 4</h3><p>Avery Quill</p>` or `<h3>Councilmember</h3><h3>Avery Quill</h3><h3>District 4</h3>`).
+    // Title-first card (`<h3>District 4</h3><p>Avery Quill</p>` or split first/last boxes
+    // `<h3>District 4</h3><div>Jordan K.</div><div>Vance</div>`).
     const primarySeat = deps.seatLabelOf(primaryText);
     if (deps.roleOfTitle(primaryText, primarySeat) === null) return null;
-    const nameCandidate = metaLines.find(
-      (meta) =>
-        Math.abs(meta.idx - primaryLineIdx) <= 2 &&
-        !NON_SITTING_OR_STAFF.test(meta.text) &&
+    let nameCandidate:
+      { readonly text: string; readonly idx: number; readonly endIdx: number } | undefined;
+    for (const meta of metaLines) {
+      if (Math.abs(meta.idx - primaryLineIdx) > 2 || NON_SITTING_OR_STAFF.test(meta.text)) {
+        continue;
+      }
+      if (
+        meta.idx + 1 < lines.length &&
+        meta.idx + 1 !== primaryLineIdx &&
+        cleanSpan(
+          lines,
+          Math.min(primaryLineIdx, meta.idx),
+          Math.max(primaryLineIdx, meta.idx + 1),
+        ) !== null
+      ) {
+        const joined = deps.joinSplitNameBoxes(meta.text, lines[meta.idx + 1] ?? '');
+        if (joined !== null) {
+          nameCandidate = { text: joined, idx: meta.idx, endIdx: meta.idx + 1 };
+          break;
+        }
+      }
+      if (
         deps.memberName(meta.text) !== null &&
-        cleanSpan(lines, primaryLineIdx, meta.idx) !== null,
-    );
+        cleanSpan(lines, primaryLineIdx, meta.idx) !== null
+      ) {
+        nameCandidate = { text: meta.text, idx: meta.idx, endIdx: meta.idx };
+        break;
+      }
+    }
     if (nameCandidate === undefined) return null;
     nameText = nameCandidate.text;
     nameIdx = nameCandidate.idx;
     titleText = primaryText;
     seatText = primarySeat;
     quoteIndices.push(nameCandidate.idx);
+    if (nameCandidate.endIdx !== nameCandidate.idx) {
+      quoteIndices.push(nameCandidate.endIdx);
+    }
     if (seatText === null) {
       const extraSeat = metaLines.find(
         (meta) =>
           meta.idx !== nameCandidate.idx &&
-          Math.abs(meta.idx - nameCandidate.idx) <= 2 &&
+          meta.idx !== nameCandidate.endIdx &&
+          Math.abs(meta.idx - nameCandidate.endIdx) <= 2 &&
           !NON_SITTING_OR_STAFF.test(meta.text) &&
           deps.seatLabelOf(meta.text) !== null &&
           cleanSpan(

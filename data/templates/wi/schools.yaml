@@ -218,6 +218,11 @@ government_types:
           quote: 'may have 3, 5, 7 or 9 school board members; a school district with a plan of apportionment may have up to 11 school board members'
           citation: 'Wis. Stat. 120.01(2), 120.02(1)'
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.06'
+          quote: 'The school board shall be elected at the spring election.'
+          citation: 'Wis. Stat. 120.06(1), (3)'
         term_years:
           value: 3
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.06'
