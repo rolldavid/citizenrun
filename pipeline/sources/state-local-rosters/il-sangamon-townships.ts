@@ -43,9 +43,44 @@ function unique(items: readonly PdfItem[], label: string) {
   const cells = items.filter((i) => i.str === label);
   return cells.length === 1 ? cells[0] : undefined;
 }
+const YEAR_CELL_RE = /^(20\d{2})(\*)?$/u;
+
+function nearestTermCell(
+  line: readonly PdfItem[],
+  target: PdfItem,
+  leftBound: number,
+  rightBound: number,
+): PdfItem | undefined {
+  let best: PdfItem | undefined;
+  let bestDist = Infinity;
+  for (const item of line) {
+    if (item.x <= leftBound || item.x >= rightBound) continue;
+    if (!YEAR_CELL_RE.test(item.str.trim())) continue;
+    const dist = Math.abs(item.x - target.x);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = item;
+    } else if (dist === bestDist) {
+      best = undefined;
+    }
+  }
+  return best;
+}
+
+export type SangamonTownEntry = {
+  readonly role: string;
+  readonly first: string;
+  readonly last: string;
+  readonly appointed: boolean;
+};
+
 // A reformatted register can move columns. Use both heading text and positions,
-// not the PDF text stream order. Omit vacancies, appointments and extra notes.
-export function sangamonTownEntries(pages: readonly PdfItem[][], town: string) {
+// not the PDF text stream order. Omit vacancies and extra notes; recognize trailing `*`
+// on a term year (e.g. `2025*`) as an appointed fill-in and drop only a bad single line.
+export function sangamonTownEntries(
+  pages: readonly PdfItem[][],
+  town: string,
+): SangamonTownEntry[] | null {
   const page = pages[0];
   if (pages.length !== 1 || !page) return null;
   const title = unique(page, town + ' Township Officials');
@@ -59,6 +94,7 @@ export function sangamonTownEntries(pages: readonly PdfItem[][], town: string) {
     return null;
   const headers = page.filter((i) => Math.abs(i.y - office.y) <= 2);
   const first = unique(headers, 'First Name'),
+    mdl = unique(headers, 'Mdl'),
     last = unique(headers, 'Last Name'),
     address = unique(headers, 'Address'),
     begin = unique(headers, 'Begins'),
@@ -91,11 +127,13 @@ export function sangamonTownEntries(pages: readonly PdfItem[][], town: string) {
     )
       return null;
   }
-  const entries = [];
+  const beginEndMid = (begin.x + end.x) / 2;
+  const endPartyMid = (end.x + party.x) / 2;
+  const entries: SangamonTownEntry[] = [];
   for (const role of roles) {
     const members = page.filter((i) => i.str === role && i.y < office.y && i.x < first.x - 18);
-    if (members.length !== (role === 'Trustee' ? 4 : 1)) continue;
-    const group = [];
+    const maxSeats = role === 'Trustee' ? 4 : 1;
+    if (members.length === 0 || members.length > maxSeats) continue;
     for (const member of members) {
       const line = page.filter((i) => Math.abs(i.y - member.y) < 2);
       const at = (header: PdfItem, tolerance: number) => {
@@ -104,19 +142,33 @@ export function sangamonTownEntries(pages: readonly PdfItem[][], town: string) {
       };
       const given = at(first, 18),
         family = at(last, 18);
+      const beginCell = nearestTermCell(line, begin, address.x, beginEndMid);
+      const endCell = nearestTermCell(line, end, beginEndMid, endPartyMid);
+      const beginMatch = beginCell ? YEAR_CELL_RE.exec(beginCell.str.trim()) : null;
+      const endMatch = endCell ? YEAR_CELL_RE.exec(endCell.str.trim()) : null;
+      const appointed = beginMatch?.[2] === '*' || endMatch?.[2] === '*';
+      const extraRight = line.filter((i) => i.x > party.x + 20);
+      const hasDisallowedRight = extraRight.some(
+        (i) => !(appointed && /^Appointed\s+202[56]$/iu.test(i.str.trim())),
+      );
+      const unexpectedBetweenNames = line.some(
+        (i) =>
+          i.x > (given?.x ?? 0) &&
+          i.x < (family?.x ?? 0) &&
+          !(mdl !== undefined && Math.abs(i.x - mdl.x) <= 18),
+      );
       if (
         !given ||
         !family ||
         given.x >= family.x ||
-        line.some((i) => i.x > given.x && i.x < family.x) ||
-        at(begin, 5)?.str !== '2025' ||
-        at(end, 5)?.str !== '2029' ||
-        line.some((i) => i.x > party.x + 20)
+        unexpectedBetweenNames ||
+        beginMatch?.[1] !== '2025' ||
+        endMatch?.[1] !== '2029' ||
+        hasDisallowedRight
       )
         continue;
-      group.push({ role, first: given.str, last: family.str });
+      entries.push({ role, first: given.str, last: family.str, appointed });
     }
-    if (group.length === members.length) entries.push(...group);
   }
   return entries;
 }

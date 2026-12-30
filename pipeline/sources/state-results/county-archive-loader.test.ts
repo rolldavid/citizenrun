@@ -1,3 +1,4 @@
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -506,5 +507,47 @@ describe('shared 11-state public-archive county official-file loader', () => {
     await expect(ksSource.parseStored?.(unmarkedStored, unmarkedBytes)).rejects.toThrow(
       /official\/certified\/canvass gate/iu,
     );
+  });
+
+  it('requires a printed total when parsing official county canvass PDFs (rejects unverified 2-column spills)', async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([612, 792]);
+    const lines = [
+      'OFFICIAL ELECTION RESULTS - RALLS COUNTY, MISSOURI',
+      'November 3, 2026 General Election',
+      'RECORDER OF DEEDS',
+      'Vote For 1',
+      'Alex Sample (REP) 4,120',
+      'Jordan Rival (DEM) 1,980',
+      'COUNTY CLERK',
+      'Vote For 1',
+      'Morgan Clerk (REP) 4,850',
+      'Total Votes 4,850',
+    ];
+    let y = 750;
+    for (const line of lines) {
+      page.drawText(line, { x: 40, y, size: 10, font });
+      y -= 16;
+    }
+    const pdfBytes = new Uint8Array(await doc.save());
+
+    const moSource = countyArchiveOfficialSource('MO');
+    const stored = {
+      date: '2026-11-03',
+      objectKey:
+        'datasets/mo-county-archive-official-20261103/2026-12-29/census-190814-Ralls_Official_Canvass.pdf',
+      url: `https://raw.githubusercontent.com/openelections/openelections-sources-mo/${PINNED_SHA}/2026/general/Ralls_Official_Canvass.pdf`,
+      sha256: createHash('sha256').update(pdfBytes).digest('hex'),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T12:00:00.000Z',
+    };
+
+    const tallies = (await moSource.parseStored?.(stored, pdfBytes)) ?? [];
+    expect(tallies.map((t) => t.contestName)).toEqual(['COUNTY CLERK']);
+    expect(tallies[0]?.candidates.map((c) => c.name)).toEqual(['Morgan Clerk']);
+    expect(tallies.some((t) => /recorder\s+of\s+deeds/iu.test(t.contestName))).toBe(false);
+    expect(JSON.stringify(tallies)).not.toContain('unverified_no_total');
   });
 });

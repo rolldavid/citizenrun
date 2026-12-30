@@ -553,19 +553,20 @@ describe('Maine statute pass, county', () => {
         `${STATUTES}30-A/title30-Asec251.html`,
         '30-A M.R.S. §251',
       ],
+      [
+        'cumberland-commissioner-district-1',
+        `${STATUTES}30-A/title30-Asec63.html`,
+        '30-A M.R.S. §63',
+      ],
     ];
     for (const [key, url, citation] of cases) {
       const rule = countyEntry(key).term_start;
       expect(rule?.value, key).toEqual(januaryFirstNextYear);
       expect([rule?.source_url, rule?.citation], key).toEqual([url, citation]);
     }
-    // No section read fixes when a commissioner's or a committee member's term begins (a Knox
+    // No section read fixes when a budget/finance committee member's term begins (a Knox
     // budget committee term begins with the county's fiscal year, 30-A §751(1)(A)).
-    for (const key of [
-      'cumberland-commissioner-district-1',
-      'knox-budget-committee-district-1',
-      'aroostook-finance-committee',
-    ]) {
+    for (const key of ['knox-budget-committee-district-1', 'aroostook-finance-committee']) {
       expect(countyEntry(key).term_start, key).toBeNull();
     }
     // A district attorney elected on 2026-11-03 enters office on 1 January 2027.

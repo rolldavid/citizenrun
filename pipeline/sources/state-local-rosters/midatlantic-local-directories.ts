@@ -19,6 +19,10 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  filterRowsForStaleDirectoryEdition,
+  isDirectoryEditionCurrent,
+} from '../../stages/local/roster-retention.ts';
+import {
   cleanHolder,
   finalizeDirectoryRead,
   isPdfBytes,
@@ -46,6 +50,8 @@ export type MidAtlanticParseContext = {
   readonly county: string;
   readonly sourceUrl: string;
   readonly readOn: string;
+  readonly editionDate?: string | null;
+  readonly lastElectionDate?: string | null;
 };
 
 const VACANT_RE =
@@ -1273,6 +1279,15 @@ export function parseScBcdcogRegionalDirectory(
     }
   }
 
+  const editionDate = ctx.editionDate ?? null;
+  const lastElection = ctx.lastElectionDate ?? null;
+  if (
+    editionDate !== null &&
+    lastElection !== null &&
+    !isDirectoryEditionCurrent(editionDate, lastElection)
+  ) {
+    return filterRowsForStaleDirectoryEdition(rows, editionDate, lastElection);
+  }
   return rows;
 }
 
@@ -2666,6 +2681,8 @@ export async function readMidAtlanticLocalDirectory(
     county: entry.county,
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
+    editionDate: entry.edition_date,
+    lastElectionDate: entry.last_election_date,
   };
 
   let rows: readonly DirectoryRow[];
@@ -2745,8 +2762,19 @@ export async function readMidAtlanticLocalDirectory(
     }
   }
 
-  if (rows.length === 0) {
+  const staleEdition =
+    entry.edition_date !== null &&
+    entry.last_election_date !== null &&
+    !isDirectoryEditionCurrent(entry.edition_date, entry.last_election_date);
+  const filteredRows = staleEdition
+    ? filterRowsForStaleDirectoryEdition(rows, entry.edition_date, entry.last_election_date)
+    : rows;
+
+  if (filteredRows.length === 0) {
+    if (staleEdition) {
+      return finalizeDirectoryRead(entry.directory, fetched.finalUrl, [], 1);
+    }
     return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
   }
-  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1);
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, filteredRows, 1);
 }

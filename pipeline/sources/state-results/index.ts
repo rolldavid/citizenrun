@@ -117,6 +117,7 @@ import { SOURCE as neSosResults } from './ne.ts';
 import { neCountyResults } from './ne-county-results.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as njDosResults } from './nj.ts';
+import { njCountyPdfResults } from './nj-county-pdfs.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { nvClarkCountyResults } from './clark-county-nv.ts';
@@ -267,7 +268,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults, neCanvassBookResults, neCountyResults],
   NH: [nhSosResults],
-  NJ: [njDosResults],
+  NJ: [njDosResults, njCountyPdfResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [
@@ -1152,6 +1153,9 @@ function rowsOfDate(input: {
           ? null
           : (unitSingleSeatMaxVotes.get(unitBenchmarkKey(office.jurisdictionKey, contest)) ?? null),
       allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, tally),
+      state,
+      ...(office?.officeTypeId === undefined ? {} : { officeTypeId: office.officeTypeId }),
+      kind: contest.kind,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
@@ -2135,3 +2139,26 @@ export async function runStateResults(
     ...(sortedContestTerms.length > 0 ? { contestTerms: sortedContestTerms } : {}),
   };
 }
+
+export {
+  LOCAL_MATCH_WARN_THRESHOLD,
+  TOP_UNMATCHED_LIMIT,
+  auditCanvassParseResult,
+  auditResultFileAccounting,
+  computeStateLocalMatchReport,
+  extractPrintedVoteForContests,
+  isExcludedFromLocalMatchRate,
+  normalizeContestAccountingTitle,
+  selectNightlyCanaryFiles,
+} from './contest-accounting.ts';
+export type {
+  AuditResultFileInput,
+  LocalMatchContestInput,
+  PrintedContestsScan,
+  PrintedVoteForContest,
+  ResultCanaryCandidate,
+  ResultFileAccounting,
+  ResultFileRepairQueueEntry,
+  StateLocalMatchReport,
+  UnmatchedLocalTitleSummary,
+} from './contest-accounting.ts';

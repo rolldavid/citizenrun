@@ -19,7 +19,11 @@ import {
   words,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
-import { parseCaCfmr009Report, parseSloSufficientCandidatesNotice } from './unopposed-winners.ts';
+import {
+  parseCaCfmr009Report,
+  parseOcAppointmentInLieuCertificate,
+  parseSloSufficientCandidatesNotice,
+} from './unopposed-winners.ts';
 import type { UnopposedWinnerRecord } from './unopposed-winners.ts';
 
 export const SOURCE_IDS = ['ca-cfmr009-unopposed'] as const;
@@ -27,10 +31,10 @@ export const SOURCE_IDS = ['ca-cfmr009-unopposed'] as const;
 export const CA_CFMR009_UNOPPOSED: DirectorySource = {
   key: SOURCE_IDS[0],
   state: 'CA',
-  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama)',
-  publisher: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials',
+  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama, Orange)',
+  publisher: 'San Joaquin, San Luis Obispo, Tehama, and Orange County Election Officials',
   url: 'https://www.sjgov.org/department/rov',
-  hosts: ['www.sjgov.org', 'www.slocounty.ca.gov', 'www.tehama.gov'],
+  hosts: ['www.sjgov.org', 'www.slocounty.ca.gov', 'www.tehama.gov', 'ocagendaext.oc.gov'],
   form: 'pdf',
   cadence: 'weekly',
   terms: {
@@ -41,14 +45,14 @@ export const CA_CFMR009_UNOPPOSED: DirectorySource = {
   },
   fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
   notes:
-    '2024 and 2026 county clerk CFMR009 reports and appointment-in-lieu notices for San Joaquin, San Luis Obispo, and Tehama counties under one directory key. Strips all personal addresses, phones, emails, and websites at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.',
+    '2024 and 2026 county clerk CFMR009 reports and Elections Code 10515 appointment-in-lieu notices/certificates for San Joaquin, San Luis Obispo, Tehama, and Orange counties under one directory key. Strips all personal addresses, phones, emails, and websites at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.',
 };
 
 export type CaCfmr009ReportSpec = {
   readonly id: string;
   readonly county: string;
   readonly electionDate: string;
-  readonly format: 'cfmr009' | 'slo-notice';
+  readonly format: 'cfmr009' | 'slo-notice' | 'oc-certificate';
   readonly url: string;
 };
 
@@ -89,6 +93,34 @@ export const CA_CFMR009_REPORTS: readonly CaCfmr009ReportSpec[] = [
     format: 'cfmr009',
     url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/current-elections/2024-11-05-presidential-general/documents/candidate-list-not-on-ballot-appt-in-lieu-of-election',
   },
+  {
+    id: 'orange-2026-09-29',
+    county: 'Orange',
+    electionDate: '2026-11-03',
+    format: 'oc-certificate',
+    url: 'https://ocagendaext.oc.gov/ExtDocViewer/1897bc72-fb1d-4530-91f0-8d3d84be654c',
+  },
+  {
+    id: 'orange-2026-12-01',
+    county: 'Orange',
+    electionDate: '2026-11-03',
+    format: 'oc-certificate',
+    url: 'https://ocagendaext.oc.gov/ExtDocViewer/6cbf17e9-8020-4383-8425-f46a0d671f90',
+  },
+  {
+    id: 'orange-2024-10-22',
+    county: 'Orange',
+    electionDate: '2024-11-05',
+    format: 'oc-certificate',
+    url: 'https://ocagendaext.oc.gov/Web_Publisher_sam/Agenda10_22_2024_FILES/images/o00324-000798a.pdf',
+  },
+  {
+    id: 'orange-2024-11-19',
+    county: 'Orange',
+    electionDate: '2024-11-05',
+    format: 'oc-certificate',
+    url: 'https://ocagendaext.oc.gov/Web_Publisher_sam/Agenda11_19_2024_FILES/images/attachment%20a%20-%20certificate%20of%20nominees%20to%20be%20appointed%20in%20lieu%20of%20election%2011.19.2024%20final_9862211.pdf',
+  },
 ];
 
 const PDF_MAX_BYTES = 10_000_000;
@@ -104,7 +136,7 @@ const SCHOOL_CUE_RE =
   /\b(?:school\s+dist(?:rict)?|sch\.?\s+dist\.?|unified|unifed|elementary|union\s+high|high\s+school|community\s+college|usd|esd|hsd|uhsd|ccd|joint\s+sd)\b/iu;
 
 const SPECIAL_DISTRICT_CUE_RE =
-  /\b(?:community\s+services\s+district|csd|fire\s+(?:protection\s+)?district|water\s+(?:conservation\s+)?district|cty\s+water\s+dist|irrigation\s+district|sanitary\s+district|drainage\s+district|healthcare\s+district|health\s+care\s+district|hospital\s+district|harbor\s+district|protection\s+district|reclamation\s+district|utility\s+district|recreation\s+.*district|cemetery\s+district|airport\s+district|memorial\s+district|levee\s+district|resource\s+conservation)\b/iu;
+  /\b(?:community\s+services?\s+district|service\s+district|csd|fire\s+(?:protection\s+)?district|water\s+(?:conservation\s+)?district|cty\s+water\s+dist|irrigation\s+district|sanitary\s+district|sewer\s+district|drainage\s+district|healthcare\s+district|health\s+care\s+district|hospital\s+district|harbor\s+district|protection\s+district|reclamation\s+district|utility\s+district|recreation\s+.*dist(?:rict)?|library\s+district|cemetery\s+district|airport\s+district|memorial\s+district|levee\s+district|resource\s+conservation)\b/iu;
 
 const SURNAME_PARTICLES = new Set([
   'de',
@@ -144,7 +176,7 @@ function titleCaseWord(word: string, isFirst: boolean): string {
 /** Formats ALL-CAPS clerk candidate names into clean Title Case while preserving mixed-case input. */
 export function formatClerkCandidateName(raw: string): string {
   const cleaned = words(raw)
-    .replace(/\s*"[^"]*"\s*/gu, ' ')
+    .replace(/\s*[“"][^”"]*[”"]\s*/gu, ' ')
     .replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/iu, ', $1');
   if (cleaned !== cleaned.toUpperCase()) return cleaned;
   return cleaned
@@ -196,6 +228,24 @@ function expandCaliforniaDistrictName(raw: string, county: string): string {
 
   if (county === 'Tehama' && /^Community\s+College\s+District$/iu.test(name)) {
     name = 'Shasta-Tehama-Trinity Joint Community College District';
+  }
+  if (county === 'Orange') {
+    const ocAliases: Readonly<Record<string, string>> = {
+      'emerald bay service district': 'Emerald Bay Community Service District',
+      'mesa water district': 'Mesa Consolidated Water District',
+      'municipal water district of orange county': 'Orange County Municipal Water District',
+      'surfside colony community services district':
+        'Surfside Colony Community Services Tax District',
+      'surfside colony storm water protection district':
+        'Surfside Colony Storm Water Protection Tax District',
+      'rossmoor/los alamitos area sewer district': 'Rossmoor-Los Alamitos Area Sewer District',
+    };
+    const mapped = ocAliases[name.toLowerCase()];
+    if (mapped !== undefined) {
+      name = mapped;
+    } else if (/\bDist$/iu.test(name)) {
+      name = name.replace(/\bDist$/iu, 'District');
+    }
   }
   if (/\b(?:Elementary|Unified|Union\s+High)$/iu.test(name)) {
     name = `${name} School District`;
@@ -329,6 +379,7 @@ export function cfmr009WinnersToDirectoryRows(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seenSeatByYear = new Map<string, string>();
+  const shortTermHoldByYear = new Map<string, string>();
   const seenPerson = new Set<string>();
 
   const ordered = [...entries].sort((a, b) =>
@@ -357,6 +408,19 @@ export function cfmr009WinnersToDirectoryRows(
         // A newer election (e.g. 2026 unexpired term) supersedes an older election (2024) on that seat.
         if (existingYear !== undefined && existingYear > spec.electionDate) continue;
         seenSeatByYear.set(seatKey, spec.electionDate);
+      } else {
+        const classKey = `${unitKey}|${termEnd.slice(0, 4)}`;
+        if (isShortTerm) {
+          const prev = shortTermHoldByYear.get(classKey);
+          if (prev === undefined || spec.electionDate > prev) {
+            shortTermHoldByYear.set(classKey, spec.electionDate);
+          }
+        } else {
+          // When a newer short-term seat ends in the same year as an older at-large class,
+          // hold the older class until a roster says which prior member departed.
+          const holdDate = shortTermHoldByYear.get(classKey);
+          if (holdDate !== undefined && holdDate > spec.electionDate) continue;
+        }
       }
 
       const personKey = `${unitKey}|${(classified.seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
@@ -439,12 +503,19 @@ export async function readCaCfmr009Unopposed(
             electionDate: spec.electionDate,
             sourceUrl: file.finalUrl,
           })
-        : parseCaCfmr009Report(text, {
-            state: 'CA',
-            jurisdiction: `${spec.county} County`,
-            electionDate: spec.electionDate,
-            sourceUrl: file.finalUrl,
-          });
+        : spec.format === 'oc-certificate'
+          ? parseOcAppointmentInLieuCertificate(text, {
+              state: 'CA',
+              jurisdiction: `${spec.county} County`,
+              electionDate: spec.electionDate,
+              sourceUrl: file.finalUrl,
+            })
+          : parseCaCfmr009Report(text, {
+              state: 'CA',
+              jurisdiction: `${spec.county} County`,
+              electionDate: spec.electionDate,
+              sourceUrl: file.finalUrl,
+            });
     parsedEntries.push({ spec, winners: parsed.winners });
   }
 

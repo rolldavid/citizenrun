@@ -2,7 +2,14 @@ import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
-import { OR_ABSTRACT_URIS, SOURCE, SOURCE_IDS, orAbstractUrl, parseOrPages } from './or.ts';
+import {
+  OR_ABSTRACT_URIS,
+  OR_ABSTRACT_URLS,
+  SOURCE,
+  SOURCE_IDS,
+  orAbstractUrl,
+  parseOrPages,
+} from './or.ts';
 import type { PdfTextItem } from './or.ts';
 import { ResultsFormatError } from './types.ts';
 import type { StoredExport } from './types.ts';
@@ -203,17 +210,26 @@ describe('or-sos-results', () => {
     ]);
     const url2024 = orAbstractUrl('2024-11-05');
     expect(url2024).toContain(OR_ABSTRACT_URIS['2024-11-05']);
+    const url2026 = orAbstractUrl('2026-11-03');
+    expect(url2026).toBe(OR_ABSTRACT_URLS['2026-11-03']);
 
     const { ctx, fetcher } = scriptedRun((url) => {
-      if (url === url2024) return { kind: 'body', contentType: 'application/pdf', body: pdfBytes };
+      if (url === url2024 || url === url2026) {
+        return { kind: 'body', contentType: 'application/pdf', body: pdfBytes };
+      }
       return undefined;
     });
 
     const dates = await SOURCE.listDates(ctx);
-    expect(dates).toEqual(Object.keys(OR_ABSTRACT_URIS).sort());
+    expect(dates).toEqual(
+      [...new Set([...Object.keys(OR_ABSTRACT_URIS), ...Object.keys(OR_ABSTRACT_URLS)])].sort(),
+    );
+    expect(dates).toContain('2026-11-03');
     const stored = await SOURCE.fetchDate(ctx, '2024-11-05', null);
     expect(stored).toMatchObject({ date: '2024-11-05', url: url2024 });
-    expect(fetcher.requests).toHaveLength(1);
+    const stored2026 = await SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(stored2026).toMatchObject({ date: '2026-11-03', url: url2026 });
+    expect(fetcher.requests).toHaveLength(2);
 
     const parsed = await SOURCE.parse(pdfBytes, '2024-11-05');
     expect(parsed).toHaveLength(1);

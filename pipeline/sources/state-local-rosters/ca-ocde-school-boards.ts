@@ -7,6 +7,7 @@
 // name and board officer role from the first column of each Board of Education / Board of Trustees
 // / Governing Board table (and the 5 Trustee Area seats on the Orange County Board of Education),
 // strictly excluding vacant seats and student representatives.
+import { parseName } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -27,6 +28,11 @@ export const SOURCE_IDS = ['ca-ocde-school-boards'] as const;
 
 export const CA_OCDE_SCHOOL_BOARDS_URL =
   'https://directory.ocde.us/wp-json/wp/v2/pages?per_page=100&_fields=id,slug,title,link,content,modified';
+
+/** Second Friday in December 2026 (Cal. Education Code § 5017) school board handover boundary. */
+export const CA_OCDE_SCHOOL_2026_HANDOVER = '2026-12-11';
+/** Second Friday in December 2028 term-end date for 4-year school board seats won in November 2024. */
+export const CA_OCDE_2024_TERM_END = '2028-12-08';
 
 export const CA_OCDE_SCHOOL_BOARDS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -321,4 +327,200 @@ export async function readCaOcdeSchoolBoards(ctx: RunContext): Promise<Directory
     failed: [],
     unreadLines: safeUnread,
   };
+}
+
+export type CaOcdeCorroborationRow = {
+  readonly directory: string;
+  readonly unit_name: string;
+  readonly unit_kind: string | null;
+  readonly unit_county?: string | null | undefined;
+  readonly body_name: string | null;
+  readonly seat: string | null;
+  readonly name: string | null;
+  readonly first: string | null;
+  readonly last: string | null;
+  readonly term_end: string | null;
+  readonly as_of?: string | undefined;
+  readonly quote: string;
+};
+
+export type CaOcdeCertified2024Winner = {
+  readonly boardName: string;
+  readonly isCountyBoard?: boolean;
+  readonly first: string;
+  readonly last: string;
+  readonly seat?: string | null;
+  readonly termEnd?: string;
+};
+
+function foldOcdeToken(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function normalizeOcdeBoardKey(
+  unitName: string,
+  unitKind: string | null,
+  bodyName: string | null,
+): string {
+  const nameFold = foldOcdeToken(unitName);
+  const bodyFold = foldOcdeToken(bodyName ?? '');
+  if (
+    unitKind === 'county' ||
+    nameFold === 'orange county board of education' ||
+    nameFold === 'orange county office of education' ||
+    (nameFold === 'orange' && bodyFold.includes('board of education'))
+  ) {
+    return 'county:orange-boe';
+  }
+  return nameFold
+    .replace(/\busd\b/gu, 'unified school district')
+    .replace(/\besd\b/gu, 'elementary school district')
+    .replace(/\buhsd\b/gu, 'union high school district')
+    .replace(/\bhsd\b/gu, 'high school district')
+    .replace(/\bccd\b/gu, 'community college district')
+    .replace(/\bdist\b/gu, 'district')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function ocdePersonKey(row: {
+  readonly name?: string | null;
+  readonly first?: string | null;
+  readonly last?: string | null;
+}): { readonly first3: string; readonly last: string } | null {
+  let first = row.first ?? null;
+  let last = row.last ?? null;
+  if ((first === null || last === null) && row.name !== null && row.name !== undefined) {
+    const parsed = parseName(row.name, 'auto');
+    first ??= parsed.first;
+    last ??= parsed.last;
+  }
+  const normFirst = foldOcdeToken(first ?? '').replace(/\s+/gu, '');
+  const normLast = foldOcdeToken(last ?? '');
+  if (normFirst.length < 3 || normLast === '') return null;
+  return { first3: normFirst.slice(0, 3), last: normLast };
+}
+
+function isCorroborating2024SchoolRow(row: CaOcdeCorroborationRow): boolean {
+  if (row.directory === CA_OCDE_SCHOOL_BOARDS.key) return false;
+  if (row.term_end === null) return false;
+  // Require a term running to December 2028 (4-year term from November 2024; excludes ended 2024 short terms).
+  if (!/^2028(?:-12(?:-\d{2})?)?$/u.test(row.term_end)) return false;
+
+  const isSchoolOrCountyBoe =
+    row.unit_kind === 'school_district' ||
+    (row.unit_kind === 'county' &&
+      /\b(?:board of education|office of education|school board)\b/iu.test(
+        [row.unit_name, row.body_name ?? ''].join(' '),
+      ));
+  if (!isSchoolOrCountyBoe) return false;
+
+  if (
+    row.unit_county !== undefined &&
+    row.unit_county !== null &&
+    foldOcdeToken(row.unit_county) !== 'orange' &&
+    foldOcdeToken(row.unit_county) !== 'orange county'
+  ) {
+    return false;
+  }
+
+  const asOf2024 = row.as_of !== undefined && /^(?:2024-10|2024-11|2024-12)/u.test(row.as_of);
+  const quote2024 =
+    /\b2024-11-05\b|\bnovember\s+5,?\s+2024\b|\bappointed\s+in\s+lieu\b.*\b2024\b|\b2024\b.*\bappointed\s+in\s+lieu\b/iu.test(
+      row.quote,
+    );
+  const is2024Source =
+    row.directory === 'ca-ceda-2024-winners' ||
+    (row.directory === 'ca-cfmr009-unopposed' && (asOf2024 || quote2024));
+
+  return is2024Source || asOf2024 || quote2024;
+}
+
+/**
+ * Corroborates pre-handover (`as_of < 2026-12-11`) undated `ca-ocde-school-boards` rows against
+ * November 2024 school-board winners and 2024 unopposed-in-lieu appointees on the same board.
+ *
+ * - Matched members receive `term_end: '2028-12-08'` (so their non-up-in-2026 seats pass the
+ *   California term guard immediately).
+ * - Unmatched members on pre-handover pages remain undated (`term_end: null`) so the California
+ *   term guard holds them until the OCDE page is updated on or after `2026-12-11`.
+ * - Rows on OCDE pages already updated on or after `2026-12-11` are returned untouched.
+ */
+export function corroborateCaOcdeSchoolBoardRows<T extends CaOcdeCorroborationRow>(
+  rows: readonly T[],
+  certified2024Winners: readonly CaOcdeCertified2024Winner[] = [],
+): { readonly rows: readonly T[]; readonly corroborated: number } {
+  const hasPreHandoverOcde = rows.some(
+    (row) =>
+      row.directory === CA_OCDE_SCHOOL_BOARDS.key &&
+      row.term_end === null &&
+      (row.as_of === undefined || row.as_of < CA_OCDE_SCHOOL_2026_HANDOVER),
+  );
+  if (!hasPreHandoverOcde) {
+    return { rows, corroborated: 0 };
+  }
+
+  type CorroborationHit = { readonly termEnd: string; readonly seat: string | null };
+  const index = new Map<string, CorroborationHit>();
+
+  for (const row of rows) {
+    if (!isCorroborating2024SchoolRow(row)) continue;
+    const person = ocdePersonKey(row);
+    if (person === null) continue;
+    const boardKey = normalizeOcdeBoardKey(row.unit_name, row.unit_kind, row.body_name);
+    const key = `${boardKey}|${person.last}|${person.first3}`;
+    const termEnd =
+      row.term_end !== null && /^\d{4}-\d{2}-\d{2}$/u.test(row.term_end)
+        ? row.term_end
+        : CA_OCDE_2024_TERM_END;
+    const existing = index.get(key);
+    if (existing === undefined || (existing.seat === null && row.seat !== null)) {
+      index.set(key, { termEnd, seat: row.seat });
+    }
+  }
+
+  for (const winner of certified2024Winners) {
+    const person = ocdePersonKey(winner);
+    if (person === null) continue;
+    const boardKey = normalizeOcdeBoardKey(
+      winner.boardName,
+      winner.isCountyBoard ? 'county' : 'school_district',
+      winner.isCountyBoard ? 'Board of Education' : 'Board of Education',
+    );
+    const key = `${boardKey}|${person.last}|${person.first3}`;
+    const termEnd = winner.termEnd ?? CA_OCDE_2024_TERM_END;
+    const existing = index.get(key);
+    if (existing === undefined || (existing.seat === null && (winner.seat ?? null) !== null)) {
+      index.set(key, { termEnd, seat: winner.seat ?? null });
+    }
+  }
+
+  if (index.size === 0) {
+    return { rows, corroborated: 0 };
+  }
+
+  let corroborated = 0;
+  const out = rows.map((row) => {
+    if (row.directory !== CA_OCDE_SCHOOL_BOARDS.key) return row;
+    if (row.term_end !== null) return row;
+    if (row.as_of !== undefined && row.as_of >= CA_OCDE_SCHOOL_2026_HANDOVER) return row;
+    const person = ocdePersonKey(row);
+    if (person === null) return row;
+    const boardKey = normalizeOcdeBoardKey(row.unit_name, row.unit_kind, row.body_name);
+    const hit = index.get(`${boardKey}|${person.last}|${person.first3}`);
+    if (hit === undefined) return row;
+    corroborated += 1;
+    return {
+      ...row,
+      term_end: hit.termEnd,
+      ...(row.seat === null && hit.seat !== null ? { seat: hit.seat } : {}),
+    };
+  });
+
+  return { rows: out, corroborated };
 }

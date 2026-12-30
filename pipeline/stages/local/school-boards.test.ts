@@ -12,7 +12,11 @@ import {
   type BodyOffice,
   type StoredBodyPage,
 } from './bodies.ts';
-import { schoolBoardOffice, unoccupiedSchoolBoards } from './school-boards.ts';
+import {
+  schoolBoardOffice,
+  txSchoolBoardPageOverrides,
+  unoccupiedSchoolBoards,
+} from './school-boards.ts';
 
 const today = '2026-12-20';
 const unit = jurisdiction('census:990107', {
@@ -417,5 +421,170 @@ describe('individually labelled school board cards', () => {
       html + html,
     ])
       expect(read(bad), bad).toHaveLength(0);
+  });
+});
+
+describe('Texas school board page override over short or ended TEA lists', () => {
+  const txOfficeKey = 'tx-sample-isd-school-board';
+  const txMembers = names.map((full, idx) => {
+    const [first = '', last = ''] = full.split(' ');
+    return {
+      office_key: txOfficeKey,
+      unit_key: 'census:900901',
+      family: 'school_board' as const,
+      name: full,
+      first_name: first,
+      middle_name: null,
+      last_name: last,
+      suffix: null,
+      nickname: null,
+      seat_label: null,
+      role: 'member' as const,
+      title: idx === 0 ? 'Board President' : 'Board Member',
+      since: null,
+      term_end: null,
+      member_page: null,
+      source_url: 'https://sample-isd.example.org/board',
+      quote: `${full} Board Member`,
+      term_quote: null,
+      checked_at: '2026-12-29T00:00:00.000Z',
+    };
+  });
+  const seats = new Map([[txOfficeKey, 7]]);
+  const unitNameByOffice = new Map([[txOfficeKey, 'Sample Independent School District']]);
+
+  it('accepts a full Texas board page when the TEA list is short and at least 2 known trustees match', () => {
+    const shortTea = txMembers.slice(0, 4).map((m) => ({
+      officeKey: txOfficeKey,
+      directory: 'tx-tea-school-boards',
+      name: m.name,
+      first: m.first_name,
+      last: m.last_name,
+      termEnd: '2028-05-01',
+    }));
+
+    const res = txSchoolBoardPageOverrides({
+      state: 'TX',
+      today: '2026-12-29',
+      rows: txMembers,
+      seats,
+      existing: [],
+      vacancies: [],
+      holdings: shortTea,
+      unitNameByOffice,
+    });
+    expect(res.replacedOfficeKeys.has(txOfficeKey)).toBe(true);
+    expect(res.overrideMembers).toHaveLength(7);
+  });
+
+  it('accepts a full Texas board page when the TEA list has ended terms and at least 2 known trustees match', () => {
+    const endedTea = txMembers.map((m) => ({
+      officeKey: txOfficeKey,
+      directory: 'tx-tea-school-boards',
+      name: m.name,
+      first: m.first_name,
+      last: m.last_name,
+      termEnd: '2026-05-01',
+    }));
+
+    const res = txSchoolBoardPageOverrides({
+      state: 'TX',
+      today: '2026-12-29',
+      rows: txMembers,
+      seats,
+      existing: [],
+      vacancies: [],
+      holdings: endedTea,
+      unitNameByOffice,
+    });
+    expect(res.replacedOfficeKeys.has(txOfficeKey)).toBe(true);
+    expect(res.overrideMembers).toHaveLength(7);
+  });
+
+  it('rejects override when fewer than 2 trustees match, when TEA is full and current, or on the 3 military boards', () => {
+    const firstTrustee = txMembers[0];
+    if (firstTrustee === undefined) throw new Error('missing fixture member');
+    // Only 1 known trustee matches.
+    const oneMatch = [
+      {
+        officeKey: txOfficeKey,
+        directory: 'tx-tea-school-boards',
+        name: firstTrustee.name,
+        first: firstTrustee.first_name,
+        last: firstTrustee.last_name,
+        termEnd: '2028-05-01',
+      },
+      {
+        officeKey: txOfficeKey,
+        directory: 'tx-tea-school-boards',
+        name: 'Different Trustee',
+        first: 'Different',
+        last: 'Trustee',
+        termEnd: '2028-05-01',
+      },
+    ];
+    expect(
+      txSchoolBoardPageOverrides({
+        state: 'TX',
+        today: '2026-12-29',
+        rows: txMembers,
+        seats,
+        existing: [],
+        vacancies: [],
+        holdings: oneMatch,
+        unitNameByOffice,
+      }).overrideMembers,
+    ).toHaveLength(0);
+
+    // Full and current TEA list is kept.
+    const fullCurrentTea = txMembers.map((m) => ({
+      officeKey: txOfficeKey,
+      directory: 'tx-tea-school-boards',
+      name: m.name,
+      first: m.first_name,
+      last: m.last_name,
+      termEnd: '2028-05-01',
+    }));
+    expect(
+      txSchoolBoardPageOverrides({
+        state: 'TX',
+        today: '2026-12-29',
+        rows: txMembers,
+        seats,
+        existing: [],
+        vacancies: [],
+        holdings: fullCurrentTea,
+        unitNameByOffice,
+      }).overrideMembers,
+    ).toHaveLength(0);
+
+    // All three military school boards are strictly excluded.
+    const shortTea = txMembers.slice(0, 3).map((m) => ({
+      officeKey: txOfficeKey,
+      directory: 'tx-tea-school-boards',
+      name: m.name,
+      first: m.first_name,
+      last: m.last_name,
+      termEnd: '2028-05-01',
+    }));
+    for (const militaryName of [
+      'Randolph Field Independent School District',
+      'Lackland Independent School District',
+      'Fort Sam Houston Independent School District',
+    ]) {
+      expect(
+        txSchoolBoardPageOverrides({
+          state: 'TX',
+          today: '2026-12-29',
+          rows: txMembers,
+          seats,
+          existing: [],
+          vacancies: [],
+          holdings: shortTea,
+          unitNameByOffice: new Map([[txOfficeKey, militaryName]]),
+        }).overrideMembers,
+        militaryName,
+      ).toHaveLength(0);
+    }
   });
 });

@@ -7,7 +7,10 @@
 // Email columns by x-coordinate before any text leaves memory, extracts board seat counts including
 // printed vacant chairs, excludes hired clerks/managers/preparers, and refuses expired terms.
 import { load } from 'cheerio';
-import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
+import {
+  loadCountyDirectoryUnitAliasesSync,
+  type CountyLocalDirectoryEntry,
+} from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { normalizeTermEndIso } from '../../stages/local/roster-retention.ts';
 import {
@@ -34,6 +37,60 @@ import {
 export const WY_AUDIT_ROOT_FOLDER_ID = '1NrvsM6lpbQJoDHv_QEg7iBUiJp9ovW_t';
 
 export const WY_AUDIT_ROOT_FOLDER_URL = `https://drive.google.com/drive/folders/${WY_AUDIT_ROOT_FOLDER_ID}`;
+
+/** Maximum prior fiscal years to inspect when a district filed no current-year budget form. */
+export const WY_BUDGET_FALLBACK_MAX_YEARS = 2;
+
+export type WySupplementalBudgetForm = {
+  readonly county: string;
+  readonly countyGeoid: string;
+  readonly districtName: string;
+  readonly censusUnitKey: string;
+  readonly fyYear: number;
+  readonly url: string;
+  readonly asOf: string;
+};
+
+/**
+ * Verified county-hosted Wyoming special-district FY 2027 budget forms that are absent from the
+ * state Department of Audit Google Drive folder (Weston County Hospital District, 7 members).
+ */
+export const WY_SUPPLEMENTAL_BUDGET_FORMS: readonly WySupplementalBudgetForm[] = Object.freeze([
+  {
+    county: 'Weston',
+    countyGeoid: '56045',
+    districtName: 'Weston County Health Services',
+    censusUnitKey: 'census:141041',
+    fyYear: 2027,
+    url: 'https://www.westongov.com/wp-content/uploads/2026/08/WC-Hospital-Dist-FY-26.27-Final.pdf',
+    asOf: '2026-05-05',
+  },
+]);
+
+/**
+ * Wyoming special districts verified dissolved on the state Department of Audit registry.
+ * Never resurrected by prior-year fallback folders (for example, South Douglas Highway Water and
+ * Sewer District filed a FY 2025 Proposed Budget before dissolving on 2024-11-06).
+ */
+export const WY_DISSOLVED_SPECIAL_DISTRICTS: ReadonlySet<string> = new Set([
+  'campbell|south douglas highway water and sewer district',
+  'fremont|south lander industrial park improvement and service district',
+  'fremont|spencer home sites sewer district',
+  'hot springs|cottonwood grass creek watershed improvement district',
+  'laramie|laramie county fire district 8',
+  'laramie|laramie county fire district 2',
+  'lincoln|alpine meadows improvement and service district',
+  'lincoln|legacy village improvement and service district',
+  'natrona|big river estates improvement and service district',
+  'natrona|clear fork improvement and service district',
+  'natrona|fullspeed improvement and service district',
+  'natrona|north mountain view improvement and service district',
+  'natrona|ward well water and sewer district',
+  'uinta|ft bridger mobile home improvement and service district',
+  'washakie|hillcrest improvement and service district',
+  'washakie|packerville improvement and service district',
+  'washakie|south flat water and sewer district',
+]);
 
 /** Directory key for Wyoming special-district budget forms in `data/county-local-directories.yaml`. */
 export const WY_BUDGET_FORMS_DIRECTORY = 'wy-audit-special-district-budgets';
@@ -269,17 +326,93 @@ export function resolveWyCountyName(raw: string | null | undefined): string | nu
 export function pickNewestFyFolder(
   entries: readonly DriveFolderEntry[],
 ): { readonly folder: DriveFolderEntry; readonly fyYear: number } | null {
-  let best: { folder: DriveFolderEntry; fyYear: number } | null = null;
+  return pickFyFoldersWithFallback(entries, 0)[0] ?? null;
+}
+
+/**
+ * Picks the newest fiscal-year folder plus up to `maxFallbackYears` prior consecutive fiscal-year
+ * folders (default 2: e.g. `FY 2027`, `FY 2026`, `FY 2025`), ordered newest-first.
+ */
+export function pickFyFoldersWithFallback(
+  entries: readonly DriveFolderEntry[],
+  maxFallbackYears: number = WY_BUDGET_FALLBACK_MAX_YEARS,
+): readonly { readonly folder: DriveFolderEntry; readonly fyYear: number }[] {
+  const byYear = new Map<number, DriveFolderEntry>();
   for (const entry of entries) {
     if (!entry.isFolder) continue;
     const match = /\bFY\s*(20[2-3]\d)\b/iu.exec(entry.title);
     if (match?.[1] === undefined) continue;
     const fyYear = Number(match[1]);
-    if (best === null || fyYear > best.fyYear) {
-      best = { folder: entry, fyYear };
+    if (!byYear.has(fyYear)) {
+      byYear.set(fyYear, entry);
     }
   }
-  return best;
+  const years = [...byYear.keys()].sort((a, b) => b - a);
+  const newest = years[0];
+  if (newest === undefined) return [];
+  const minYear = newest - Math.max(0, maxFallbackYears);
+  return years
+    .filter((year) => year >= minYear)
+    .map((fyYear) => ({ folder: byYear.get(fyYear) as DriveFolderEntry, fyYear }));
+}
+
+let cachedWyAliasesByCountyKey: ReadonlyMap<
+  string,
+  { readonly censusName: string; readonly censusUnitKey: string }
+> | null = null;
+
+function wyAliasLookupMap(): ReadonlyMap<
+  string,
+  { readonly censusName: string; readonly censusUnitKey: string }
+> {
+  if (cachedWyAliasesByCountyKey !== null) return cachedWyAliasesByCountyKey;
+  const countyByGeoid = new Map<string, string>(
+    Object.entries(WY_COUNTY_GEOIDS).map(([name, geoid]) => [geoid, name.toLowerCase()]),
+  );
+  const map = new Map<string, { readonly censusName: string; readonly censusUnitKey: string }>();
+  for (const entry of loadCountyDirectoryUnitAliasesSync()) {
+    if (entry.state !== 'WY' || entry.unit_kind !== 'special_district') continue;
+    const countyLower = countyByGeoid.get(entry.county_geoid);
+    if (countyLower === undefined) continue;
+    const printedKey = normalizeWyDistrictKey(entry.printed_name);
+    if (printedKey !== '') {
+      map.set(`${countyLower}|${printedKey}`, {
+        censusName: entry.census_name,
+        censusUnitKey: entry.census_unit_key,
+      });
+    }
+    const censusKey = normalizeWyDistrictKey(entry.census_name);
+    if (censusKey !== '' && !map.has(`${countyLower}|${censusKey}`)) {
+      map.set(`${countyLower}|${censusKey}`, {
+        censusName: entry.census_name,
+        censusUnitKey: entry.census_unit_key,
+      });
+    }
+  }
+  cachedWyAliasesByCountyKey = map;
+  return map;
+}
+
+/**
+ * Resolves a Wyoming budget-form district heading or filename spelling variant to its settled
+ * canonical Census district name and unit key from `data/county-directory-unit-aliases.yaml`.
+ */
+export function resolveWyBudgetDistrictAlias(
+  county: string,
+  rawName: string,
+): { readonly censusName: string; readonly censusUnitKey: string } | null {
+  const canonicalCounty = (resolveWyCountyName(county) ?? county).toLowerCase();
+  const key = normalizeWyDistrictKey(rawName);
+  if (canonicalCounty === '' || key === '') return null;
+  return wyAliasLookupMap().get(`${canonicalCounty}|${key}`) ?? null;
+}
+
+/** True when `(county, name)` matches one of the 17 state-dissolved Wyoming special districts. */
+export function isDissolvedWyDistrict(county: string, rawName: string): boolean {
+  const canonicalCounty = (resolveWyCountyName(county) ?? county).toLowerCase();
+  const key = normalizeWyDistrictKey(rawName);
+  if (canonicalCounty === '' || key === '') return false;
+  return WY_DISSOLVED_SPECIAL_DISTRICTS.has(`${canonicalCounty}|${key}`);
 }
 
 const APPOINTED_OR_EXCLUDED_PATTERNS: readonly RegExp[] = [
@@ -881,6 +1014,14 @@ export function parseWyBudgetFormPages(input: {
   readonly sourceUrl: string;
   readonly readOn: string;
   readonly rejectCrossCountyMismatch?: boolean;
+  /**
+   * When set (for prior-year fallback folders such as FY 2026 or FY 2025 when FY 2027 is current),
+   * strictly keeps ONLY members whose printed term ends after `${requireTermEndAfterYear}-12-31`,
+   * dropping any member with no printed term end or a term ending on or before that year.
+   */
+  readonly requireTermEndAfterYear?: number | null;
+  /** Optional explicit `asOf` date (e.g., May 5, 2026 election date for county-hosted hospital form). */
+  readonly fallbackAsOf?: string | null;
 }): ParsedWyBudgetForm {
   const {
     pages,
@@ -891,10 +1032,19 @@ export function parseWyBudgetFormPages(input: {
     sourceUrl,
     readOn,
     rejectCrossCountyMismatch = false,
+    requireTermEndAfterYear = null,
+    fallbackAsOf = null,
   } = input;
 
   const page1 = pages[0] ?? [];
-  const meta = extractPageHeaderMeta(page1, folderCounty, fallbackDistrictName, fallbackFyYear);
+  const rawMeta = extractPageHeaderMeta(page1, folderCounty, fallbackDistrictName, fallbackFyYear);
+  const resolvedAlias =
+    resolveWyBudgetDistrictAlias(rawMeta.county, rawMeta.districtName) ??
+    resolveWyBudgetDistrictAlias(rawMeta.county, fallbackDistrictName);
+  const meta = {
+    ...rawMeta,
+    districtName: resolvedAlias?.censusName ?? rawMeta.districtName,
+  };
 
   const emptyResult = (hasBoardTable: boolean): ParsedWyBudgetForm => ({
     districtName: meta.districtName,
@@ -904,7 +1054,10 @@ export function parseWyBudgetFormPages(input: {
     fyYear: meta.fyYear,
     stage: meta.stage,
     hearingDateIso: meta.hearingDateIso,
-    asOf: meta.hearingDateIso ?? (meta.fyYear !== null ? String(meta.fyYear - 1) : null),
+    asOf:
+      meta.hearingDateIso ??
+      fallbackAsOf ??
+      (meta.fyYear !== null ? String(meta.fyYear - 1) : null),
     slots: [],
     printedSeats: 0,
     bodySize: null,
@@ -915,6 +1068,7 @@ export function parseWyBudgetFormPages(input: {
 
   if (page1.length === 0) return emptyResult(false);
   if (isAppointedOrExcludedWyDistrict(meta.districtName)) return emptyResult(false);
+  if (isDissolvedWyDistrict(meta.county, meta.districtName)) return emptyResult(false);
   if (rejectCrossCountyMismatch && meta.countyMismatch) return emptyResult(false);
 
   // Locate Section S-C ("Names of Board Members") across all pages (normally page 1, occasionally page 2).
@@ -985,7 +1139,12 @@ export function parseWyBudgetFormPages(input: {
     if (parsedName.isStaff) continue;
 
     const termParsed = parseWyTermEnd(termRaw !== '' ? termRaw : parsedName.inlineTermEnd);
-    const isExpired = termParsed.iso !== null && termParsed.iso < readOn;
+    const fallbackCutoffIso =
+      requireTermEndAfterYear !== null ? `${String(requireTermEndAfterYear)}-12-31` : null;
+    const isExpired =
+      (termParsed.iso !== null && termParsed.iso < readOn) ||
+      (fallbackCutoffIso !== null &&
+        (termParsed.iso === null || termParsed.iso <= fallbackCutoffIso));
 
     if (parsedName.isVacant) {
       slots.push({
@@ -1016,7 +1175,8 @@ export function parseWyBudgetFormPages(input: {
   const printedSeats = slots.length;
   const bodySize = inferWyDistrictBodySize(meta.districtName, printedSeats);
   const officeTitle = wyDistrictOfficeTitle(meta.districtName);
-  const asOf = meta.hearingDateIso ?? (meta.fyYear !== null ? String(meta.fyYear - 1) : null);
+  const asOf =
+    meta.hearingDateIso ?? fallbackAsOf ?? (meta.fyYear !== null ? String(meta.fyYear - 1) : null);
 
   const rows: DirectoryRow[] = [];
   const seenHolders = new Set<string>();
@@ -1410,75 +1570,150 @@ export async function readWyBudgetForms(
     documents += 1;
 
     const fyFolders = parseDriveFolderEntries(budgetRes.bytes.toString('utf8'));
-    const newestFy = pickNewestFyFolder(fyFolders);
-    if (newestFy === null) continue;
+    const orderedFyFolders = pickFyFoldersWithFallback(fyFolders, WY_BUDGET_FALLBACK_MAX_YEARS);
+    const newestFyYear = orderedFyFolders[0]?.fyYear;
+    if (newestFyYear === undefined) continue;
 
-    const fyRes = await fetchPaced(driveFolderUrl(newestFy.folder.id));
-    if (fyRes.kind === 'deferred') {
+    // Canonical district keys already parsed from a newer fiscal-year folder in this county.
+    const seenCountyDistricts = new Set<string>();
+
+    for (const fyEntry of orderedFyFolders) {
+      if (budgetExhausted) break;
+      const isFallbackYear = fyEntry.fyYear < newestFyYear;
+
+      const fyRes = await fetchPaced(driveFolderUrl(fyEntry.folder.id));
+      if (fyRes.kind === 'deferred') {
+        budgetExhausted = true;
+        break;
+      }
+      if (fyRes.kind === 'refused') {
+        refused.push(fyRes.url);
+        continue;
+      }
+      if (fyRes.kind !== 'ok') {
+        failed.push(fyRes.url);
+        continue;
+      }
+      documents += 1;
+
+      const pdfFiles = parseDriveFolderEntries(fyRes.bytes.toString('utf8'));
+      const districtGroups = groupAndOrderWyBudgetFiles(pdfFiles, fyEntry.fyYear);
+
+      for (const group of districtGroups) {
+        if (budgetExhausted) break;
+        const topCandidate = group[0];
+        if (topCandidate === undefined) continue;
+        const alias = resolveWyBudgetDistrictAlias(county, topCandidate.baseName);
+        const canonicalName = alias?.censusName ?? topCandidate.baseName;
+        const canonicalKey = normalizeWyDistrictKey(canonicalName);
+        if (isDissolvedWyDistrict(county, canonicalName)) continue;
+        if (seenCountyDistricts.has(canonicalKey)) continue;
+
+        const topFy = topCandidate.fyYear;
+
+        for (const candidate of group) {
+          // Never fall back within a folder from a newer fiscal year to an older fiscal year.
+          if (candidate.fyYear < topFy) break;
+
+          const pdfRes = await fetchPaced(candidate.entry.downloadUrl);
+          if (pdfRes.kind === 'deferred') {
+            budgetExhausted = true;
+            break;
+          }
+          if (pdfRes.kind === 'refused') {
+            refused.push(candidate.entry.viewUrl);
+            continue;
+          }
+          if (pdfRes.kind !== 'ok') {
+            failed.push(candidate.entry.viewUrl);
+            continue;
+          }
+          documents += 1;
+
+          if (!isPdfBytes(pdfRes.bytes)) continue;
+
+          let pages: readonly (readonly PdfLine[])[];
+          try {
+            pages = await pdfPageLines(pdfRes.bytes);
+          } catch {
+            continue;
+          }
+
+          const parsed = parseWyBudgetFormPages({
+            pages,
+            directory: entry.directory,
+            folderCounty: county,
+            fallbackDistrictName: canonicalName,
+            fallbackFyYear: candidate.fyYear,
+            sourceUrl: candidate.entry.viewUrl,
+            readOn,
+            rejectCrossCountyMismatch: true,
+            requireTermEndAfterYear: isFallbackYear ? newestFyYear - 1 : null,
+          });
+
+          if (parsed.hasBoardTable && parsed.rows.length > 0) {
+            parsedForms.push(parsed);
+            seenCountyDistricts.add(normalizeWyDistrictKey(parsed.districtName));
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // Read verified county-hosted FY 2027 budget forms that have no file in the state Google Drive
+  // folder (e.g., Weston County Hospital District / Weston County Health Services, 7 members).
+  const parsedCanonicalKeys = new Set(
+    parsedForms.map((f) => `${f.county.toLowerCase()}|${normalizeWyDistrictKey(f.districtName)}`),
+  );
+  const activeCounties = new Set(countyFolders.map((pair) => pair.county.toLowerCase()));
+  for (const supplemental of WY_SUPPLEMENTAL_BUDGET_FORMS) {
+    if (budgetExhausted) break;
+    const suppCountyLower = supplemental.county.toLowerCase();
+    if (countyFilter !== null && !countyFilter.has(suppCountyLower)) continue;
+    if (countyFilter === null && !activeCounties.has(suppCountyLower)) continue;
+    const suppKey = `${suppCountyLower}|${normalizeWyDistrictKey(supplemental.districtName)}`;
+    if (parsedCanonicalKeys.has(suppKey)) continue;
+
+    const pdfRes = await fetchPaced(supplemental.url);
+    if (pdfRes.kind === 'deferred') {
       budgetExhausted = true;
       break;
     }
-    if (fyRes.kind === 'refused') {
-      refused.push(fyRes.url);
+    if (pdfRes.kind === 'refused') {
+      refused.push(supplemental.url);
       continue;
     }
-    if (fyRes.kind !== 'ok') {
-      failed.push(fyRes.url);
+    if (pdfRes.kind !== 'ok') {
+      failed.push(supplemental.url);
       continue;
     }
     documents += 1;
 
-    const pdfFiles = parseDriveFolderEntries(fyRes.bytes.toString('utf8'));
-    const districtGroups = groupAndOrderWyBudgetFiles(pdfFiles, newestFy.fyYear);
+    if (!isPdfBytes(pdfRes.bytes)) continue;
 
-    for (const group of districtGroups) {
-      if (budgetExhausted) break;
-      const topFy = group[0]?.fyYear ?? newestFy.fyYear;
+    let pages: readonly (readonly PdfLine[])[];
+    try {
+      pages = await pdfPageLines(pdfRes.bytes);
+    } catch {
+      continue;
+    }
 
-      for (const candidate of group) {
-        // Never fall back from a newer fiscal year to an older fiscal year.
-        if (candidate.fyYear < topFy) break;
+    const parsed = parseWyBudgetFormPages({
+      pages,
+      directory: entry.directory,
+      folderCounty: supplemental.county,
+      fallbackDistrictName: supplemental.districtName,
+      fallbackFyYear: supplemental.fyYear,
+      sourceUrl: supplemental.url,
+      readOn,
+      rejectCrossCountyMismatch: true,
+      fallbackAsOf: supplemental.asOf,
+    });
 
-        const pdfRes = await fetchPaced(candidate.entry.downloadUrl);
-        if (pdfRes.kind === 'deferred') {
-          budgetExhausted = true;
-          break;
-        }
-        if (pdfRes.kind === 'refused') {
-          refused.push(candidate.entry.viewUrl);
-          continue;
-        }
-        if (pdfRes.kind !== 'ok') {
-          failed.push(candidate.entry.viewUrl);
-          continue;
-        }
-        documents += 1;
-
-        if (!isPdfBytes(pdfRes.bytes)) continue;
-
-        let pages: readonly (readonly PdfLine[])[];
-        try {
-          pages = await pdfPageLines(pdfRes.bytes);
-        } catch {
-          continue;
-        }
-
-        const parsed = parseWyBudgetFormPages({
-          pages,
-          directory: entry.directory,
-          folderCounty: county,
-          fallbackDistrictName: candidate.baseName,
-          fallbackFyYear: candidate.fyYear,
-          sourceUrl: candidate.entry.viewUrl,
-          readOn,
-          rejectCrossCountyMismatch: true,
-        });
-
-        if (parsed.hasBoardTable && parsed.rows.length > 0) {
-          parsedForms.push(parsed);
-          break;
-        }
-      }
+    if (parsed.hasBoardTable && parsed.rows.length > 0) {
+      parsedForms.push(parsed);
+      parsedCanonicalKeys.add(suppKey);
     }
   }
 

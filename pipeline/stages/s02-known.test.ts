@@ -1,16 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import { rulesFor } from '@citizenrun/rules';
 import {
   BElectionSchema,
   BElectorContestSchema,
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
+  BResultSchema,
   looksPersonal,
 } from '@citizenrun/shared';
 import type { BGeometry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { assemble } from '../bundle/assemble.ts';
+import { stageMeta, stateInputs } from '../bundle/testing/rows.ts';
+import { deriveHolders } from './derive/holders.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -1698,6 +1703,916 @@ describe('the US step', () => {
     expect(await stage.states(ctx)).toEqual(['AK', 'WY']);
     await runStage(base(['US']), ctx, ['US'], { dryRun: false });
     expect(await stage.states(ctx)).toEqual(['AK', 'WY', 'US']);
+  });
+
+  it('clears the turnover hold for a continuing incumbent once the archive shows new starts in the chamber', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-08', '2026': '2027-01-11', '2028': '2029-01-10' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: termStartRule }));
+    const continuing = fixtureLegislator('h-keep', 'lower', '1');
+    const freshman = fixtureLegislator('h-new', 'lower', '2');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-15T00:00:00.000Z',
+      rows: new Map([
+        [
+          continuing.id,
+          {
+            id: continuing.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2025-01-08', endDate: null }],
+          },
+        ],
+        [
+          freshman.id,
+          {
+            id: freshman.id,
+            state: 'ZZ',
+            roles: [
+              { type: 'lower', district: '2', startDate: '2025-01-08', endDate: '2027-01-11' },
+              { type: 'lower', district: '2', startDate: '2027-01-11', endDate: null },
+            ],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [continuing, freshman],
+        legislature,
+      }),
+    );
+
+    const continuingRow = out.officeholders.find(
+      (h) => h.person_key === `openstates:${continuing.id}`,
+    );
+    expect(continuingRow).toMatchObject({
+      since: '2025-01-08',
+      term_end: '2029-01-10',
+    });
+    expect(continuingRow?.term_ended_on).toBeUndefined();
+    expect(out.counts.legislator_held_past_term_end).toBe(0);
+
+    const freshmanRow = out.officeholders.find((h) => h.person_key === `openstates:${freshman.id}`);
+    expect(freshmanRow).toMatchObject({
+      since: '2025-01-08',
+      term_end: '2029-01-10',
+    });
+    expect(freshmanRow?.term_ended_on).toBeUndefined();
+  });
+
+  it('drops an older un-ended incumbent when a newer member has started in the same single-member district', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-08', '2026': '2027-01-11', '2028': '2029-01-10' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: termStartRule }));
+    const older = fixtureLegislator('h-old', 'lower', '1');
+    const newer = fixtureLegislator('h-new', 'lower', '1');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-15T00:00:00.000Z',
+      rows: new Map([
+        [
+          older.id,
+          {
+            id: older.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2025-01-08', endDate: null }],
+          },
+        ],
+        [
+          newer.id,
+          {
+            id: newer.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2027-01-11', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [older, newer],
+        legislature,
+      }),
+    );
+
+    const [districtOneOffice] = officeOn(out, 'tiger:sldl:99001', 'state-house');
+    expect(districtOneOffice).toBeDefined();
+    const districtOneHolders = out.officeholders.filter(
+      (h) => h.office_key === districtOneOffice?.slug,
+    );
+    expect(districtOneHolders).toHaveLength(1);
+    expect(districtOneHolders[0]).toMatchObject({
+      person_key: `openstates:${newer.id}`,
+      since: '2027-01-11',
+      term_end: '2029-01-10',
+    });
+    expect(districtOneHolders[0]?.term_ended_on).toBeUndefined();
+    expect(
+      out.officeholders.find((h) => h.person_key === `openstates:${older.id}`),
+    ).toBeUndefined();
+    expect(out.counts.holders_exceed_seats).toBe(0);
+  });
+
+  it('keeps a continuing member in a multi-member district when another seat has a newly started member', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-08', '2026': '2027-01-11', '2028': '2029-01-10' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', (house) => ({
+      ...house,
+      title: 'State Representative, District {label}',
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'together',
+        position_label_pattern: null,
+      },
+      term_start: termStartRule,
+    }));
+    const continuing = fixtureLegislator('h-keep', 'lower', '1');
+    const newer = fixtureLegislator('h-new', 'lower', '1');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-15T00:00:00.000Z',
+      rows: new Map([
+        [
+          continuing.id,
+          {
+            id: continuing.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2025-01-08', endDate: null }],
+          },
+        ],
+        [
+          newer.id,
+          {
+            id: newer.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2027-01-11', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [continuing, newer],
+        legislature,
+      }),
+    );
+
+    const [districtOneOffice] = officeOn(out, 'tiger:sldl:99001', 'state-house');
+    expect(districtOneOffice?.seats).toBe(2);
+    const districtOneHolders = out.officeholders.filter(
+      (h) => h.office_key === districtOneOffice?.slug,
+    );
+    expect(districtOneHolders.map((h) => h.person_key).sort()).toEqual(
+      [`openstates:${continuing.id}`, `openstates:${newer.id}`].sort(),
+    );
+    const continuingRow = districtOneHolders.find(
+      (h) => h.person_key === `openstates:${continuing.id}`,
+    );
+    expect(continuingRow).toMatchObject({
+      since: '2025-01-08',
+      term_end: '2029-01-10',
+    });
+    expect(continuingRow?.term_ended_on).toBeUndefined();
+    const newerRow = districtOneHolders.find((h) => h.person_key === `openstates:${newer.id}`);
+    expect(newerRow).toMatchObject({
+      since: '2027-01-11',
+      term_end: '2029-01-10',
+    });
+    expect(newerRow?.term_ended_on).toBeUndefined();
+    expect(out.counts.holders_exceed_seats).toBe(0);
+  });
+
+  it('keeps a continuing member unmarked in a Washington two-position house district when members fit the two seats, and holds when over capacity', async () => {
+    const termStartRule = {
+      value: {
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' as const },
+        year_offset: 1,
+      },
+      source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=44.04.021',
+      quote: 'The regular term of office shall commence on the second Monday in January.',
+      citation: 'RCW 44.04.021',
+    };
+    const template = await zzWithChamber('state-house', (house) => ({
+      ...house,
+      title: 'State Representative, District {label}, {position}',
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'positions',
+        position_label_pattern: 'Position {n}',
+      },
+      district_groups: [{ group: 'A', districts: 'all', every: 2, first: 2024 }],
+      term_start: termStartRule,
+    }));
+    const waDistricts = [
+      district('WA', 'tiger:state:53', 'Washington', 1000),
+      district('WA', 'tiger:sldl:53001', 'Legislative District 1', 500),
+      district('WA', 'tiger:sldl:53002', 'Legislative District 2', 500),
+    ];
+    const continuingPos1 = {
+      ...fixtureLegislator('wa-p1', 'lower', '1'),
+      name: 'Alice Keep',
+      givenName: 'Alice',
+      familyName: 'Keep',
+    };
+    const newerPos2 = {
+      ...fixtureLegislator('wa-p2', 'lower', '1'),
+      name: 'Bob Fresh',
+      givenName: 'Bob',
+      familyName: 'Fresh',
+    };
+    const oldPos2 = {
+      ...fixtureLegislator('wa-p2-old', 'lower', '1'),
+      name: 'Carol Outgoing',
+      givenName: 'Carol',
+      familyName: 'Outgoing',
+    };
+    const waHouse = new Map([
+      [
+        continuingPos1.id,
+        {
+          district: '1',
+          position: 1 as const,
+          name: 'Alice Keep',
+          party: 'Democratic' as const,
+          quote: 'District 1 Position 1 Alice Keep (D)',
+        },
+      ],
+      [
+        newerPos2.id,
+        {
+          district: '1',
+          position: 2 as const,
+          name: 'Bob Fresh',
+          party: 'Democratic' as const,
+          quote: 'District 1 Position 2 Bob Fresh (D)',
+        },
+      ],
+    ]);
+    const baseRoles = new Map<string, LegislatorRoles>([
+      [
+        continuingPos1.id,
+        {
+          id: continuingPos1.id,
+          state: 'WA',
+          roles: [{ type: 'lower', district: '1', startDate: '2023-01-09', endDate: null }],
+        },
+      ],
+      [
+        newerPos2.id,
+        {
+          id: newerPos2.id,
+          state: 'WA',
+          roles: [{ type: 'lower', district: '1', startDate: '2025-01-13', endDate: null }],
+        },
+      ],
+    ]);
+
+    const fit = buildKnownBodies(
+      await knownInput({
+        state: 'WA',
+        stateFips: '53',
+        stateName: 'Washington',
+        today: '2025-01-15',
+        now: new Date('2025-01-15T12:00:00.000Z'),
+        districts: waDistricts,
+        template,
+        rules: ZZ_RULES,
+        openStates: [continuingPos1, newerPos2],
+        legislature: { checkedAt: '2025-01-15T00:00:00.000Z', rows: baseRoles },
+        waHouse,
+      }),
+    );
+    const pos1Fit = fit.officeholders.find(
+      (h) => h.person_key === `openstates:${continuingPos1.id}`,
+    );
+    const pos2Fit = fit.officeholders.find((h) => h.person_key === `openstates:${newerPos2.id}`);
+    expect(pos1Fit?.term_ended_on).toBeUndefined();
+    expect(pos2Fit?.term_ended_on).toBeUndefined();
+
+    // When an un-removed predecessor stays in the same two-position district (3 names > 2 seats),
+    // the newer member blocks clearing the hold on the older member.
+    const overRoles = new Map(baseRoles);
+    overRoles.set(oldPos2.id, {
+      id: oldPos2.id,
+      state: 'WA',
+      roles: [{ type: 'lower', district: '1', startDate: '2023-01-09', endDate: null }],
+    });
+    const over = buildKnownBodies(
+      await knownInput({
+        state: 'WA',
+        stateFips: '53',
+        stateName: 'Washington',
+        today: '2025-01-15',
+        now: new Date('2025-01-15T12:00:00.000Z'),
+        districts: waDistricts,
+        template,
+        rules: ZZ_RULES,
+        openStates: [continuingPos1, newerPos2, oldPos2],
+        legislature: { checkedAt: '2025-01-15T00:00:00.000Z', rows: overRoles },
+        waHouse,
+      }),
+    );
+    const pos1Over = over.officeholders.find(
+      (h) => h.person_key === `openstates:${continuingPos1.id}`,
+    );
+    expect(pos1Over?.term_ended_on).toBe('2025-01-13');
+    expect(pos1Over?.until).toBeNull();
+    expect(pos1Over?.term_end).toBeNull();
+  });
+
+  it('never marks a staggered mid-term colleague and keeps them through deriveHolders and assemble with a certified result', async () => {
+    const dec1Rule = {
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: 'https://example.test/zz/const-senate',
+      quote: 'Senators take office on the first day of December next succeeding their election.',
+      citation: 'ZZ Const. art. IV, sec. 7',
+    };
+    const template = await zzWithChamber('state-senate', (senate) => ({
+      ...senate,
+      title: 'State Senator, District {label}',
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'together',
+        position_label_pattern: null,
+      },
+      district_groups: [{ group: 'A', districts: 'all', every: 2, first: 2022, seats_up: 1 }],
+      term_years: { value: 4, ...FIXTURE_PROOF },
+      term_start: dec1Rule,
+    }));
+    const midTerm = {
+      ...fixtureLegislator('s-mid', 'upper', '1'),
+      name: 'Dana Midterm',
+      givenName: 'Dana',
+      familyName: 'Midterm',
+    };
+    const outgoing = {
+      ...fixtureLegislator('s-out', 'upper', '1'),
+      name: 'Evan Outgoing',
+      givenName: 'Evan',
+      familyName: 'Outgoing',
+    };
+    const incoming = {
+      ...fixtureLegislator('s-in', 'upper', '1'),
+      name: 'Fran Incoming',
+      givenName: 'Fran',
+      familyName: 'Incoming',
+    };
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      rows: new Map([
+        [
+          midTerm.id,
+          {
+            id: midTerm.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2024-12-01', endDate: null }],
+          },
+        ],
+        [
+          outgoing.id,
+          {
+            id: outgoing.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2022-12-01', endDate: null }],
+          },
+        ],
+        [
+          incoming.id,
+          {
+            id: incoming.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2026-12-01', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    // Even with only 2 seated (mid-term + incoming) or with outgoing still present (3 > 2),
+    // the mid-term colleague whose own start (2024-12-01) lies in the running 4-year term is never marked.
+    const known = buildKnownBodies(
+      await knownInput({
+        today: '2026-12-26',
+        now: new Date('2026-12-26T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [midTerm, incoming],
+        legislature,
+      }),
+    );
+    const [senateOffice] = officeOn(known, 'tiger:sldu:99001', 'state-senate');
+    if (senateOffice === undefined) throw new Error('expected senate district 1 office');
+    const midRow = known.officeholders.find((h) => h.person_key === `openstates:${midTerm.id}`);
+    const inRow = known.officeholders.find((h) => h.person_key === `openstates:${incoming.id}`);
+    expect(midRow?.term_ended_on).toBeUndefined();
+    expect(inRow?.term_ended_on).toBeUndefined();
+    expect(midRow?.term_end).toBe('2028-12-01');
+    expect(inRow?.term_end).toBe('2030-12-01');
+    expect(midRow?.seat_up_next).toBe(true);
+    expect(inRow?.seat_up_next).toBe(false);
+
+    // Run through deriveHolders and assemble with a certified 2026 result for the newly elected seat.
+    const certifiedResult = BResultSchema.parse({
+      source_key: `${senateOffice.slug}|2026-11-03|general|`,
+      office_key: senateOffice.slug,
+      election_key: null,
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      certified: true,
+      total_votes: 1000,
+      winner_votes: 600,
+      margin_votes: 200,
+      contested: true,
+      candidates: [
+        { name: 'Fran Incoming', party: 'democratic', votes: 600, winner: true },
+        { name: 'Grace Runner', party: 'republican', votes: 400, winner: false },
+      ],
+      source_url: 'https://sos.example.test/results/2026',
+      checked_at: '2026-12-10T00:00:00.000Z',
+    });
+    const derived = deriveHolders({
+      today: '2026-12-26',
+      state: 'ZZ',
+      offices: [senateOffice],
+      people: new Map(known.people.map((p) => [p.source_key, p])),
+      holders: known.officeholders.filter((h) => h.office_key === senateOffice.slug),
+      results: [certifiedResult],
+      resultsCheckedAt: '2026-12-10T00:00:00.000Z',
+      datasetOf: () => 'zz-results',
+      termStarts: new Map([[senateOffice.slug, dec1Rule.value]]),
+    });
+    const assembled = assemble(
+      {
+        states: [
+          {
+            ...stateInputs({
+              state: 'ZZ',
+              known: {
+                offices: [senateOffice],
+                people: known.people,
+                officeholders: known.officeholders.filter(
+                  (h) => h.office_key === senateOffice.slug,
+                ),
+              },
+              results: { results: [certifiedResult] },
+            }),
+            derive: {
+              meta: stageMeta('s10-derive', 'ZZ'),
+              people: [...derived.people],
+              person_aliases: [...derived.aliases],
+              officeholders: [...derived.officeholders],
+              facts: [...derived.partyFacts, ...derived.termEndFacts],
+              result_starts: [...derived.resultStarts],
+            },
+          },
+        ],
+        missing: [],
+        zipCentroids: [],
+        zipMeta: null,
+        givenNameAliases: [],
+        givenNameMeta: null,
+        listingWebsites: new Map(),
+        boundarySources: [],
+      },
+      '2026-12-26',
+    );
+    const finalHolders = (assembled.states[0]?.rows.officeholders ?? []).filter(
+      (h) => h.office_key === senateOffice.slug,
+    );
+    expect(finalHolders.map((h) => h.person_key).sort()).toEqual(
+      [`openstates:${midTerm.id}`, `openstates:${incoming.id}`].sort(),
+    );
+    expect(
+      finalHolders.find((h) => h.person_key === `openstates:${midTerm.id}`)?.term_ended_on,
+    ).toBeUndefined();
+  });
+
+  it('requires ~half of prior-cycle turnover (or a bounded grace window after first new start) before clearing a chamber hold', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-06', '2026': '2027-01-04', '2028': '2029-01-08' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: termStartRule }));
+    const districts = [
+      district('ZZ', 'tiger:state:99', 'Fixture State', 10_000),
+      ...Array.from({ length: 10 }, (_, idx) =>
+        district(
+          'ZZ',
+          `tiger:sldl:99${String(idx + 1).padStart(3, '0')}`,
+          `House District ${String(idx + 1)}`,
+          1000,
+        ),
+      ),
+    ];
+    const members = Array.from({ length: 10 }, (_, idx) =>
+      fixtureLegislator(`mt-${String(idx + 1)}`, 'lower', String(idx + 1)),
+    );
+    // All 10 members started at the prior 2025 turnover (so half = 5 new starts required).
+    // Only 2 stray Jan 2027 entries exist so far.
+    const makeRoles = (newCount: number): HolderFile<ReadonlyMap<string, LegislatorRoles>> => ({
+      checkedAt: '2027-01-15T00:00:00.000Z',
+      rows: new Map(
+        members.map((m, idx) => [
+          m.id,
+          {
+            id: m.id,
+            state: 'ZZ',
+            roles:
+              idx < newCount
+                ? [
+                    {
+                      type: 'lower',
+                      district: String(idx + 1),
+                      startDate: '2025-01-06',
+                      endDate: '2027-01-04',
+                    },
+                    {
+                      type: 'lower',
+                      district: String(idx + 1),
+                      startDate: '2027-01-04',
+                      endDate: null,
+                    },
+                  ]
+                : [
+                    {
+                      type: 'lower',
+                      district: String(idx + 1),
+                      startDate: '2025-01-06',
+                      endDate: null,
+                    },
+                  ],
+          },
+        ]),
+      ),
+    });
+
+    // On Jan 15 (11 days after Jan 4): 2 stray entries MUST NOT clear the other 8 members.
+    const stray = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T12:00:00.000Z'),
+        districts,
+        template,
+        rules: ZZ_RULES,
+        openStates: members,
+        legislature: makeRoles(2),
+      }),
+    );
+    expect(stray.counts.legislator_held_past_term_end).toBe(8);
+    const heldMember = stray.officeholders.find(
+      (h) => h.person_key === `openstates:${members[9]?.id ?? ''}`,
+    );
+    expect(heldMember?.term_ended_on).toBe('2027-01-04');
+    expect(heldMember?.until).toBeNull();
+    expect(heldMember?.term_end).toBeNull();
+
+    // Once 5 new starts (>= half of 10 prior turnover starts) arrive, the remaining 5 clear.
+    const halfReached = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T12:00:00.000Z'),
+        districts,
+        template,
+        rules: ZZ_RULES,
+        openStates: members,
+        legislature: makeRoles(5),
+      }),
+    );
+    expect(halfReached.counts.legislator_held_past_term_end).toBe(0);
+
+    // Past the bounded grace window after the first new start (day 45+), a low-turnover chamber clears.
+    const pastGrace = buildKnownBodies(
+      await knownInput({
+        today: '2027-02-20',
+        now: new Date('2027-02-20T12:00:00.000Z'),
+        districts,
+        template,
+        rules: ZZ_RULES,
+        openStates: members,
+        legislature: makeRoles(2),
+      }),
+    );
+    expect(pastGrace.counts.legislator_held_past_term_end).toBe(0);
+  });
+
+  it('keeps the turnover hold active past day 60 when the archive has not updated the chamber', async () => {
+    const termStartRule = {
+      value: {
+        kind: 'dates' as const,
+        dates: { '2024': '2025-01-08', '2026': '2027-01-11', '2028': '2029-01-10' },
+        fallback: null,
+      },
+      source_url: 'https://example.test/zz/const',
+      quote: 'Members take office when the regular session convenes.',
+      citation: 'ZZ Const. art. V, sec. 7',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: termStartRule }));
+    const unconfirmed = fixtureLegislator('h-old', 'lower', '1');
+    const upperFreshman = fixtureLegislator('s-new', 'upper', '1');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-13T00:00:00.000Z',
+      rows: new Map([
+        [
+          unconfirmed.id,
+          {
+            id: unconfirmed.id,
+            state: 'ZZ',
+            roles: [{ type: 'lower', district: '1', startDate: '2025-01-08', endDate: null }],
+          },
+        ],
+        [
+          upperFreshman.id,
+          {
+            id: upperFreshman.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2027-01-11', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    for (const [today, now] of [
+      ['2027-01-13', new Date('2027-01-13T12:00:00.000Z')],
+      ['2027-03-27', new Date('2027-03-27T12:00:00.000Z')],
+    ] as const) {
+      const out = buildKnownBodies(
+        await knownInput({
+          today,
+          now,
+          districts: zzDistricts(),
+          template,
+          rules: ZZ_RULES,
+          openStates: [unconfirmed, upperFreshman],
+          legislature,
+        }),
+      );
+
+      const unconfirmedRow = out.officeholders.find(
+        (h) => h.person_key === `openstates:${unconfirmed.id}`,
+      );
+      expect(unconfirmedRow).toMatchObject({
+        since: '2025-01-08',
+        until: null,
+        term_end: null,
+        term_ended_on: '2027-01-11',
+      });
+      expect(unconfirmedRow?.field_meta['term_ended_on']).toMatchObject({
+        source_url: 'https://example.test/zz/const',
+        rule_citation: 'ZZ Const. art. V, sec. 7',
+      });
+    }
+  });
+
+  it('evaluates days_after_election legislative term starts using the election date', async () => {
+    const daysAfterRule = {
+      value: {
+        kind: 'days_after_election' as const,
+        days: 1,
+        nth_weekday: null,
+      },
+      source_url: 'https://example.test/zz/const-days',
+      quote: 'Terms commence on the day after the general election.',
+      citation: 'ZZ Const. art. IV, sec. 3',
+    };
+    const template = await zzWithChamber('state-house', singleHouse({ term_start: daysAfterRule }));
+    const member = fixtureLegislator('h-al', 'lower', '1');
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2026-06-15',
+        now: new Date('2026-06-15T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [member],
+      }),
+    );
+    const row = out.officeholders.find((h) => h.person_key === `openstates:${member.id}`);
+    expect(row?.term_end).toBe('2026-11-04');
+    expect(row?.term_ended_on).toBeUndefined();
+  });
+
+  it('derives individual term ends from each member start on partial-staggered multi-seat districts (WV Senate pattern)', async () => {
+    const dec1Rule = {
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: 'https://example.test/zz/const-senate',
+      quote: 'Senators take office on the first day of December next succeeding their election.',
+      citation: 'ZZ Const. art. IV, sec. 7',
+    };
+    const template = await zzWithChamber('state-senate', (senate) => ({
+      ...senate,
+      title: 'State Senator, District {label}',
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'together',
+        position_label_pattern: null,
+      },
+      district_groups: [{ group: 'A', districts: 'all', every: 2, first: 2022, seats_up: 1 }],
+      term_years: { value: 4, ...FIXTURE_PROOF },
+      term_start: dec1Rule,
+    }));
+
+    const fresh2026 = fixtureLegislator('wv-2026', 'upper', '1');
+    const mid2024 = fixtureLegislator('wv-2024', 'upper', '1');
+    const veteran2018 = fixtureLegislator('wv-2018', 'upper', '2');
+    const appointee = fixtureLegislator('wv-appt', 'upper', '2');
+
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      rows: new Map([
+        [
+          fresh2026.id,
+          {
+            id: fresh2026.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2026-12-01', endDate: null }],
+          },
+        ],
+        [
+          mid2024.id,
+          {
+            id: mid2024.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '1', startDate: '2024-12-01', endDate: null }],
+          },
+        ],
+        [
+          veteran2018.id,
+          {
+            id: veteran2018.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '2', startDate: '2018-12-01', endDate: null }],
+          },
+        ],
+        [
+          appointee.id,
+          {
+            id: appointee.id,
+            state: 'ZZ',
+            roles: [{ type: 'upper', district: '2', startDate: '2025-03-15', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        today: '2026-12-26',
+        now: new Date('2026-12-26T12:00:00.000Z'),
+        districts: zzDistricts(),
+        template,
+        rules: ZZ_RULES,
+        openStates: [fresh2026, mid2024, veteran2018, appointee],
+        legislature,
+      }),
+    );
+
+    const byPerson = (id: string) =>
+      out.officeholders.find((h) => h.person_key === `openstates:${id}`);
+
+    // Brand-new senator who started 2026-12-01 serves a full 4-year term ending 2030-12-01.
+    expect(byPerson(fresh2026.id)).toMatchObject({
+      since: '2026-12-01',
+      term_end: '2030-12-01',
+      seat_up_next: false,
+    });
+    expect(byPerson(fresh2026.id)?.term_ended_on).toBeUndefined();
+
+    // Continuing mid-term colleague who started 2024-12-01 ends 2028-12-01 and is up next.
+    expect(byPerson(mid2024.id)).toMatchObject({
+      since: '2024-12-01',
+      term_end: '2028-12-01',
+      seat_up_next: true,
+    });
+    expect(byPerson(mid2024.id)?.term_ended_on).toBeUndefined();
+
+    // Multi-term senator on the 2018 -> 2022 -> 2026 cycle ends 2030-12-01.
+    expect(byPerson(veteran2018.id)).toMatchObject({
+      since: '2018-12-01',
+      term_end: '2030-12-01',
+      seat_up_next: false,
+    });
+
+    // Mid-term appointee whose start date does not match a regular term start keeps term_end null.
+    expect(byPerson(appointee.id)).toMatchObject({
+      since: '2025-03-15',
+      term_end: null,
+      seat_up_next: null,
+    });
+  });
+
+  it('resolves successor term end beyond the 1,095-day window for variable-term senates (MN 2030 on 2027-01-05)', async () => {
+    const mnRules = rulesFor('MN');
+    if (mnRules === null) throw new Error('MN rules module must be registered');
+    const mnStart = {
+      value: {
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' as const },
+        year_offset: 1,
+      },
+      source_url: 'https://www.revisor.mn.gov/constitution/',
+      quote:
+        'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.',
+      citation: 'Minn. Const. art. VII, sec. 7',
+    };
+    const template = await zzWithChamber('state-senate', (senate) => ({
+      ...senate,
+      title: 'State Senator, District {label}',
+      seats_per_district: null,
+      district_groups: [{ group: 'A', districts: 'all', every: 2, first: 2020 }],
+      term_years: null,
+      term_start: mnStart,
+      schedule: 'mn_senate',
+      track_set: 'mn_partisan',
+    }));
+    const senator1 = fixtureLegislator('mn-s1', 'upper', '1');
+    const legislature: HolderFile<ReadonlyMap<string, LegislatorRoles>> = {
+      checkedAt: '2027-01-05T00:00:00.000Z',
+      rows: new Map([
+        [
+          senator1.id,
+          {
+            id: senator1.id,
+            state: 'MN',
+            roles: [{ type: 'upper', district: '1', startDate: '2027-01-04', endDate: null }],
+          },
+        ],
+      ]),
+    };
+
+    const out = buildKnownBodies(
+      await knownInput({
+        state: 'MN',
+        stateFips: '27',
+        stateName: 'Minnesota',
+        today: '2027-01-05',
+        now: new Date('2027-01-05T12:00:00.000Z'),
+        districts: zzDistricts().map((d) => ({
+          ...d,
+          source_key: d.source_key.replace('99', '27'),
+        })),
+        template,
+        rules: mnRules,
+        openStates: [senator1],
+        legislature,
+      }),
+    );
+    const row = out.officeholders.find((h) => h.person_key === `openstates:${senator1.id}`);
+    expect(row).toMatchObject({
+      since: '2027-01-04',
+      term_end: '2031-01-06',
+    });
+    expect(row?.term_ended_on).toBeUndefined();
   });
 });
 

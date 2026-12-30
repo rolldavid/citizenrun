@@ -35,6 +35,18 @@ import {
 } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+import { expandJointGovernorTallies, isJointGovernorTicketContest } from './ticket-split.ts';
+
+function normalizeJointTicketChoice(raw: string): string {
+  const lines = raw
+    .replace(/&#(?:10|13|x0?[ad]);|<br\s*\/?>/giu, '\n')
+    .split(/\r?\n+/u)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  if (lines.length <= 1) return lines[0] ?? '';
+  const joined = lines.join(' ');
+  return /(?:\/|&|\s+\band\b\s+)/iu.test(joined) ? joined : lines.join(' / ');
+}
 
 export const SOURCE_IDS = ['clarity-enr'] as const;
 
@@ -60,6 +72,14 @@ export function isClarityHost(host: string): boolean {
     lower.endsWith('.us')
   );
 }
+/**
+ * Clarity election sites whose `reports/detailxml.zip` publishes zero-vote placeholder tallies
+ * while `json/en/summary.json` holds the full final vote counts (for example Essex County NJ 2023).
+ */
+export const CLARITY_SUMMARY_JSON_PREFERRED_SITES: ReadonlySet<string> = new Set([
+  'https://results.enr.clarityelections.com/NJ/Essex/119027/',
+]);
+
 /** The one file of the detail archive the parser reads. */
 export const DETAIL_XML = 'detail.xml';
 
@@ -745,10 +765,13 @@ export function parseClarityDetailXml(
       partyText: trailingParty ?? leadingParty,
       electionLabel,
     });
+    const isJointGov = isJointGovernorTicketContest(contestName);
     const countyVotes = new Map<string, number>();
     for (const choice of nodes(contest['Choice'])) {
       const rawPartyAttr = attr(choice, 'party') ?? null;
-      const text = stripLeadingChoiceParty(attr(choice, 'text') ?? '', rawPartyAttr);
+      const rawText = attr(choice, 'text') ?? '';
+      const normalizedText = isJointGov ? normalizeJointTicketChoice(rawText) : rawText;
+      const text = stripLeadingChoiceParty(normalizedText, rawPartyAttr);
       const votes = countCell(source, attr(choice, 'totalVotes'));
       if (votes === null) {
         throw new ResultsFormatError(source, 'a choice has no total');
@@ -782,7 +805,7 @@ export function parseClarityDetailXml(
   if (skippedEmpty > 0) {
     options?.onSkippedEmpty?.(skippedEmpty);
   }
-  return sortTallies(tallies);
+  return sortTallies(expandJointGovernorTallies(tallies).tallies);
 }
 
 const ClaritySummaryContestSchema = z.object({
@@ -864,9 +887,14 @@ export function parseClaritySummaryJson(
       partyText: trailingParty ?? leadingParty,
       electionLabel,
     });
+    const isJointGov = isJointGovernorTicketContest(contestName);
     for (let i = 0; i < contest.CH.length; i += 1) {
       const rawPartyAttr = contest.P?.[i] ?? null;
-      const choiceText = stripLeadingChoiceParty(contest.CH[i] ?? '', rawPartyAttr);
+      const rawChoiceText = contest.CH[i] ?? '';
+      const normalizedChoiceText = isJointGov
+        ? normalizeJointTicketChoice(rawChoiceText)
+        : rawChoiceText;
+      const choiceText = stripLeadingChoiceParty(normalizedChoiceText, rawPartyAttr);
       const rawVotes = contest.V[i];
       const votes = countCell(source, rawVotes === undefined ? undefined : String(rawVotes));
       if (votes === null) {
@@ -887,7 +915,7 @@ export function parseClaritySummaryJson(
   if (skippedEmpty > 0) {
     options?.onSkippedEmpty?.(skippedEmpty);
   }
-  return sortTallies(tallies);
+  return sortTallies(expandJointGovernorTallies(tallies).tallies);
 }
 
 /** True when the export's `detail.xml` carries the source's certified label as written (A4 rule 3); never without a label. */
@@ -1060,32 +1088,36 @@ export function claritySource(
         }
         const version = parseCurrentVersion(id, versionText);
         const sitePrevious = previous?.url.startsWith(entry.site_url) ? previous : null;
-        if (entry.prefer_summary === true) {
-          const stored = await downloadExport(ctx, source, {
-            date,
-            url: summaryJsonUrl(entry.site_url, version),
-            fileName: siteFileName(entry, 'summary'),
-            previous: sitePrevious,
-          });
-          first ??= stored;
-          continue;
-        }
-        const xmlUrl = detailXmlUrl(entry.site_url, version);
-        let stored = await downloadExport(ctx, source, {
-          date,
-          url: xmlUrl,
-          fileName: siteFileName(entry, 'detailxml'),
-          previous: sitePrevious,
-        });
-        // Some newer statewide Clarity sites omit `reports/detailxml.zip` (404) and publish
-        // `json/en/summary.json` instead. Only fall back when we do not already hold this XML URL.
-        if (stored === null && sitePrevious?.url !== xmlUrl) {
+        let stored: StoredExport | null = null;
+        if (
+          entry.prefer_summary === true ||
+          CLARITY_SUMMARY_JSON_PREFERRED_SITES.has(entry.site_url)
+        ) {
           stored = await downloadExport(ctx, source, {
             date,
             url: summaryJsonUrl(entry.site_url, version),
             fileName: siteFileName(entry, 'summary'),
             previous: sitePrevious,
           });
+        } else {
+          const xmlUrl = detailXmlUrl(entry.site_url, version);
+          stored = await downloadExport(ctx, source, {
+            date,
+            url: xmlUrl,
+            fileName: siteFileName(entry, 'detailxml'),
+            previous: sitePrevious,
+          });
+          // Some newer statewide and county Clarity sites omit `reports/detailxml.zip` (404) and
+          // publish `json/en/summary.json` instead. Only fall back when we do not already hold
+          // this XML URL.
+          if (stored === null && sitePrevious?.url !== xmlUrl) {
+            stored = await downloadExport(ctx, source, {
+              date,
+              url: summaryJsonUrl(entry.site_url, version),
+              fileName: siteFileName(entry, 'summary'),
+              previous: sitePrevious,
+            });
+          }
         }
         first ??= stored;
         if (withChildren) {

@@ -523,6 +523,10 @@ export async function openBrowserPath(
     try {
       response = await page.goto(url, req.schoolShell);
     } catch (error) {
+      if (gate.pageClosedCapReached()) {
+        await closeCurrent();
+        return { kind: 'error', status: null, reason: 'network' };
+      }
       if (
         gate.mainAbort() === null &&
         canRenderFileDownload(req) &&
@@ -531,6 +535,10 @@ export async function openBrowserPath(
         return { downloadStarting: true };
       }
       return refused(req, url, gate.mainAbort() ?? 'failed');
+    }
+    if (gate.pageClosedCapReached()) {
+      await closeCurrent();
+      return { kind: 'error', status: null, reason: 'network' };
     }
     if (response === null) {
       return refused(req, url, gate.mainAbort() ?? 'failed');
@@ -546,6 +554,10 @@ export async function openBrowserPath(
       return { kind: 'error', status: doc.status, reason: 'http_status' };
     }
     await page.settle();
+    if (gate.pageClosedCapReached()) {
+      await closeCurrent();
+      return { kind: 'error', status: null, reason: 'network' };
+    }
     if (gate.reloadLoop()) {
       return challenged(req, url, doc.status, 'reload_loop');
     }
