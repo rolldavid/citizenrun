@@ -1,4 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { repoRoot } from '../lib/paths.ts';
 import { UNCOVERED, readEngineWorkflows, readWorkflow } from './workflows.ts';
 
@@ -76,5 +80,28 @@ describe('the workflows of this repository', () => {
     expect(files).toEqual(expect.arrayContaining(['pipeline-bundle.yml', 'pipeline-money.yml']));
     expect(files.filter((file) => file in UNCOVERED)).toEqual([]);
     expect(files).not.toContain('ci.yml');
+  });
+});
+
+describe('the workflow of the valve', () => {
+  const file = readFileSync(join(repoRoot(), '.github/workflows/engine-valve.yml'), 'utf8');
+  const { jobs } = parse(file) as {
+    jobs: { valve: { env: Record<string, string>; steps: { run?: string }[] } };
+  };
+
+  it('hands a trial on to the command, and makes one of every "as if"', () => {
+    const script = jobs.valve.steps.at(-1)?.run ?? '';
+    const told = (DRY_RUN: string, AS_IF: string): string =>
+      execFileSync('bash', ['-ec', `pnpm() { echo "$@"; }\n${script}`], {
+        env: { DRY_RUN, AS_IF },
+        encoding: 'utf8',
+      }).trim();
+    const command = '--dir pipeline exec tsx engine/valve.ts';
+    expect(told('false', '')).toBe(command);
+    expect(told('true', '')).toBe(`${command} --dry-run`);
+    expect(told('true', 'off')).toBe(`${command} --dry-run --as-if=off`);
+    expect(jobs.valve.env.DRY_RUN).toBe(
+      "${{ (inputs.dry_run || inputs.as_if) && 'true' || 'false' }}",
+    );
   });
 });

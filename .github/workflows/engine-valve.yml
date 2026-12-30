@@ -12,6 +12,11 @@ on:
         description: Only say what would be done
         type: boolean
         default: false
+      as_if:
+        description: Say what would be done if the engine were turned off or on now; changes nothing
+        type: choice
+        options: ['', 'off', 'on']
+        default: ''
 
 permissions:
   contents: read
@@ -38,7 +43,9 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      # To take the switch for something else is always a trial.
+      DRY_RUN: ${{ (inputs.dry_run || inputs.as_if) && 'true' || 'false' }}
+      AS_IF: ${{ inputs.as_if }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,4 +68,5 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$DRY_RUN" = 'true' ]; then set -- --dry-run; fi
+          if [ -n "$AS_IF" ]; then set -- "$@" "--as-if=$AS_IF"; fi
           pnpm --dir pipeline exec tsx engine/valve.ts "$@"
