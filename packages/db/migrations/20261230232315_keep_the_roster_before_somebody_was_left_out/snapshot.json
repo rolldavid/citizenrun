@@ -1,0 +1,223 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0b49b1c4-620d-400e-8a3c-b606fc5aaf95",
+  "prevIds": [
+    "1b1443b6-567c-4347-b8b1-fee715dbd3a0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "first_role"
+      ],
+      "writes": [
+        "s|col|public.chat_people.first_role",
+        "n|col|public.chat_people.first_role",
+        "e|col|public.chat_people.first_role"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "first_since"
+      ],
+      "writes": [
+        "s|col|public.chat_people.first_since",
+        "n|col|public.chat_people.first_since",
+        "e|col|public.chat_people.first_since"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "split_at"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.split_at",
+        "n|col|public.chat_queues.split_at",
+        "e|col|public.chat_queues.split_at"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "first_top"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.first_top",
+        "n|col|public.chat_queues.first_top",
+        "e|col|public.chat_queues.first_top"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_queues",
+        "chat_queues_split"
+      ],
+      "writes": [
+        "s|idx|public.chat_queues_split",
+        "n|idx|public.chat_queues_split",
+        "e|idx|public.chat_queues_split",
+        "n|rel|public.chat_queues_split"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public",
+        "n|col|public.chat_queues.split_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_people"
+      ],
+      "writes": [
+        "s|ck|public.chat_people.chat_people_first_check",
+        "n|ck|public.chat_people.chat_people_first_check",
+        "e|ck|public.chat_people.chat_people_first_check",
+        "n|con|public.chat_people.chat_people_first_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public",
+        "n|col|public.chat_people.first_role",
+        "n|col|public.chat_people.first_since"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "first_role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "first_since",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "split_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "first_top",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "chat_queues_split",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "split_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"split_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_first_check",
+        "value": "case when \"first_role\" is null then \"first_since\" is null else \"first_role\" in ('owner', 'admin', 'member', 'invited') and \"first_since\" is not null end",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
