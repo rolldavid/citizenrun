@@ -432,7 +432,12 @@ special_districts:
         term_limit_terms: null
         schedule: ct_district_meeting
         track_set: ct_district_meeting
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_105.htm'
+          quote: null
+          citation: 'Conn. Gen. Stat. § 7-327(a)'
+          note: 'District officers under chapter 105 are elected at the annual district meeting without political party nomination.'
         powers: []
         pay: null
         pay_range: null

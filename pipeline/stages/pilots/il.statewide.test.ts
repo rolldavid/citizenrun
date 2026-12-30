@@ -48,7 +48,7 @@ const FOLDER = join(repoRoot(), 'data', 'templates', 'il');
 const COMPLETED = ['pay', 'eligibility', 'job_restrictions', 'roster_url', 'term_years'] as const;
 
 /** The fields the statute pass writes (D-942), checked by its own block below. */
-const STATUTE_PASS = ['powers', 'term_start'] as const;
+const STATUTE_PASS = ['powers', 'term_start', 'partisan'] as const;
 
 /** The statewide entries the family added. */
 const ADDED_KEYS = [

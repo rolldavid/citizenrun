@@ -322,7 +322,12 @@ government_types:
         term_limit_terms: null
         schedule: 'mo_school_april_cycle'
         track_set: 'mo_school_st_louis_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.341'
+          quote: null
+          citation: 'RSMo 115.341; RSMo 115.121.3'
+          note: 'Municipal, school district, and special district offices elected on the April municipal election day are elected on a nonpartisan ballot unless a city provides for a primary by ordinance.'
         powers:
           - power: 'school-governance'
             relevance: 3

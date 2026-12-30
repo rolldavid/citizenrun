@@ -471,7 +471,12 @@ special_districts:
         term_limit_terms: null
         schedule: sc_district_swcd
         track_set: sc_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/code/t06c011.php'
+          quote: null
+          citation: 'S.C. Code § 6-11-70'
+          note: 'Special purpose district commissioners are elected on a nonpartisan basis.'
         powers: []
         pay: null
         pay_range: null
@@ -521,7 +526,12 @@ special_districts:
         term_limit_terms: null
         schedule: sc_district_swcd
         track_set: sc_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/code/t06c011.php'
+          quote: null
+          citation: 'S.C. Code § 6-11-70'
+          note: 'Special purpose district commissioners are elected on a nonpartisan basis.'
         powers: []
         pay: null
         pay_range: null

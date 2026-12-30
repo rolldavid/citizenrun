@@ -602,7 +602,12 @@ statewide:
     term_limit_terms: null
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section18'
+      quote: null
+      citation: 'M.G.L. c. 10, § 18'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -646,7 +651,12 @@ statewide:
     term_limit_terms: null
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15/Section16'
+      quote: null
+      citation: 'M.G.L. c. 15, § 16'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -690,7 +700,12 @@ statewide:
     term_limit_terms: null
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: null
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -734,7 +749,12 @@ statewide:
     term_limit_terms: null
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: null
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

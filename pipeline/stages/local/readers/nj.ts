@@ -5,6 +5,7 @@ import {
   NJ_FIRE_DISTRICTS,
   readNjFireDistricts,
 } from '../../../sources/state-local-rosters/nj-fire-districts.ts';
+import { NJ_NJSBA, readNjNjsba } from '../../../sources/state-local-rosters/nj-njsba.ts';
 import {
   SUSSEX_COMMITTEE,
   SUSSEX_REPUBLICAN_COMMITTEE,
@@ -139,6 +140,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_BERGEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjBergenRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
   [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
+  [NJ_NJSBA.key, (ctx) => readNjNjsba(ctx)],
   ...countyLocalDirectoryReaders('NJ'),
   civicPatchVerifiedReader('NJ'),
 ];
