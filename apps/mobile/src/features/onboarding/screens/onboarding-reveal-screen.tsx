@@ -13,7 +13,6 @@ import { HELD, RevealRows } from '@/features/onboarding/components/reveal-rows';
 import { RevealSummary } from '@/features/onboarding/components/reveal-summary';
 import { StepFooter } from '@/features/onboarding/components/step-footer';
 import type { DistrictRevealViewModel } from '@/features/onboarding/view-models/reveal.types';
-import { Notice } from '@/ui/components/notice';
 import { Text } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import { motion, useFade, useReducedMotion, useRise } from '@/ui/motion';
@@ -26,7 +25,6 @@ const REVEAL_NAMESPACES = ['onboarding', 'common', 'explore'] as const;
 const TEST_IDS = {
   screen: 'onboarding.reveal',
   mayInclude: 'onboarding.reveal-may-include',
-  approximate: 'onboarding.reveal-approximate',
   continue: 'onboarding.reveal-continue',
 } as const;
 
@@ -135,7 +133,6 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
     testID: TEST_IDS.continue,
   };
   const mayInclude = vm.approximateCount > 0;
-  const approximate = vm.precision === 'approx';
 
   return (
     <AuthScreen
@@ -165,24 +162,15 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
           columns={compact || tight ? 1 : 2}
           t={words}
         />
-        {mayInclude || approximate ? (
+        {mayInclude ? (
           <Animated.View style={[AFTER_ROWS, rise]} {...(reveal.done ? {} : HELD)}>
-            {mayInclude ? (
-              <Text
-                role="caption"
-                tone="secondary"
-                {...(reveal.done ? { testID: TEST_IDS.mayInclude } : {})}
-              >
-                {t('onboarding:reveal.mayInclude', { count: vm.approximateCount })}
-              </Text>
-            ) : null}
-            {approximate ? (
-              <Notice
-                kind="info"
-                text={t('common:device.location.approximate')}
-                {...(reveal.done ? { testID: TEST_IDS.approximate } : {})}
-              />
-            ) : null}
+            <Text
+              role="caption"
+              tone="secondary"
+              {...(reveal.done ? { testID: TEST_IDS.mayInclude } : {})}
+            >
+              {t('onboarding:reveal.mayInclude', { count: vm.approximateCount })}
+            </Text>
           </Animated.View>
         ) : null}
       </Animated.View>

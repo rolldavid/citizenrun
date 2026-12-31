@@ -66,7 +66,6 @@ export const SELECTORS = {
     // Each district's row.
     revealRow: 'onboarding.reveal-row',
     revealMayInclude: 'onboarding.reveal-may-include',
-    revealApproximate: 'onboarding.reveal-approximate',
     revealContinue: 'onboarding.reveal-continue',
   },
   // The window that shares an office, a person, a vote, a period's money or a result.
