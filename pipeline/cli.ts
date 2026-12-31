@@ -431,12 +431,20 @@ import { orderFormRun } from './ops/collection/form-feedback.ts';
 import {
   WEEKLY_SWEEP_SHARD_COUNT,
   executeWeeklySweepFanOut,
+  ingestSweepAddressRows,
   parseKnownSweepAddressesCsv,
   parseNewSweepAddressesCsv,
   planWeeklySweepShard,
+  shardIndexForFetchUrl,
 } from './ops/weekly-sweep-fanout.ts';
-import type { SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
-import { planWeeklySweepEngineDispatch } from './ops/collection/weekly-sweep.ts';
+import type { RawSweepAddressRow, SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
+import {
+  heldDiscoverySweepTargets,
+  planCountyDocCenterWalks,
+  planWeeklySweepEngineDispatch,
+} from './ops/collection/weekly-sweep.ts';
+import { walkCountyDocCenters } from './sources/county-doc-center-walker.ts';
+import type { CountyDocWalkResponse } from './sources/county-doc-center-walker.ts';
 import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
 import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
@@ -8844,7 +8852,7 @@ function spikeFecSelftestCommand(): Command {
 }
 
 const WEEKLY_SWEEP_USAGE =
-  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
+  'weekly-sweep (--input <csv> | --discovered | --county-docs) [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
 
 async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
   const controller = new AbortController();
@@ -8887,6 +8895,11 @@ async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
   }
 }
 
+async function boundedCountyDocFetch(url: string): Promise<CountyDocWalkResponse> {
+  const res = await boundedLiveSweepFetch(url);
+  return { status: res.status, body: res.html, finalUrl: url };
+}
+
 function weeklySweepCommand(): Command {
   return {
     name: 'weekly-sweep',
@@ -8896,6 +8909,8 @@ function weeklySweepCommand(): Command {
     async runWithoutEnv(args) {
       const inputPath = args.flags.get('input');
       const newInputPath = args.flags.get('new-input');
+      const discovered = args.flags.get('discovered') === SWITCH_ON;
+      const countyDocs = args.flags.get('county-docs') === SWITCH_ON;
       const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
       const shardRaw = args.flags.get('shard');
       const execute = args.flags.get('execute') === SWITCH_ON;
@@ -8905,9 +8920,10 @@ function weeklySweepCommand(): Command {
         shardRaw === undefined
           ? new Date(`${day}T00:00:00.000Z`).getUTCDay()
           : Number.parseInt(shardRaw, 10);
+      const hasCsvInput = inputPath !== undefined && existsSync(inputPath);
       if (
-        inputPath === undefined ||
-        !existsSync(inputPath) ||
+        (!hasCsvInput && !discovered && !countyDocs) ||
+        (inputPath !== undefined && !existsSync(inputPath)) ||
         !Number.isInteger(shard) ||
         shard < 0 ||
         shard >= WEEKLY_SWEEP_SHARD_COUNT ||
@@ -8917,20 +8933,83 @@ function weeklySweepCommand(): Command {
         console.error(`usage: pnpm run pipeline ${WEEKLY_SWEEP_USAGE}`);
         return 2;
       }
-      const knownIngest = parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8'), { day });
+
+      if (countyDocs) {
+        const stateSet = args.states !== null ? new Set(args.states) : null;
+        const plan = planCountyDocCenterWalks({ today: day });
+        const dueFiltered = plan.dueSites.filter(
+          (site) => stateSet === null || stateSet.has(site.state),
+        );
+        const shardSites = dueFiltered.filter(
+          (site) =>
+            shardIndexForFetchUrl(`https://${site.host}`, WEEKLY_SWEEP_SHARD_COUNT) === shard,
+        );
+        if (execute) {
+          const bounded = shardSites.slice(0, limit);
+          const outcomes = await walkCountyDocCenters(bounded, boundedCountyDocFetch, {
+            today: day,
+          });
+          const ok = outcomes.filter((o) => o.status === 'ok').length;
+          const refused = outcomes.filter((o) => o.status === 'refused').length;
+          const filesFound = outcomes.reduce((sum, o) => sum + (o.snapshot?.files.length ?? 0), 0);
+          console.log(
+            `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)} walked=${String(outcomes.length)} ok=${String(ok)} refused=${String(refused)} files=${String(filesFound)}`,
+          );
+          return 0;
+        }
+        console.log(
+          `weekly-sweep county-docs day=${day} shard=${String(shard)}/${String(WEEKLY_SWEEP_SHARD_COUNT)} held_sites=${String(plan.totalHeldSites)} due=${String(dueFiltered.length)} shard_sites=${String(shardSites.length)}`,
+        );
+        return 0;
+      }
+
+      const knownIngest = hasCsvInput
+        ? parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8'), { day })
+        : null;
       const newIngest =
         newInputPath !== undefined && existsSync(newInputPath)
           ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'), { day })
           : null;
-      const allScopes = [...knownIngest.scopeLinks, ...(newIngest?.scopeLinks ?? [])].filter(
-        (scope) => args.states === null || args.states.includes(scope.state),
-      );
+      const discoveredIngest = discovered
+        ? ingestSweepAddressRows(
+            heldDiscoverySweepTargets({ includeCivicWebPortals: true }).map(
+              (target, idx): RawSweepAddressRow => ({
+                rowId: `discovered:${String(idx)}`,
+                address: target.url,
+                state: target.state,
+                unitKey: target.unitKey,
+                addressClass: target.addressClass,
+                turn: target.turn,
+                openSeats: target.openSeats,
+                hostInCode: target.hostInCode,
+                ...(target.officeFamily !== undefined ? { officeFamily: target.officeFamily } : {}),
+                ...(target.newAddressKind !== undefined
+                  ? { newAddressKind: target.newAddressKind }
+                  : {}),
+                requiresSiteCheck: target.requiresSiteCheck,
+              }),
+            ),
+            { day },
+          )
+        : null;
+
+      const allScopes = [
+        ...(knownIngest?.scopeLinks ?? []),
+        ...(newIngest?.scopeLinks ?? []),
+        ...(discoveredIngest?.scopeLinks ?? []),
+      ].filter((scope) => args.states === null || args.states.includes(scope.state));
       const needsStateId =
-        knownIngest.needsStateIdentification.length +
-        (newIngest?.needsStateIdentification.length ?? 0);
+        (knownIngest?.needsStateIdentification.length ?? 0) +
+        (newIngest?.needsStateIdentification.length ?? 0) +
+        (discoveredIngest?.needsStateIdentification.length ?? 0);
       const splitMultiState =
-        knownIngest.splitMultiStateInputCount + (newIngest?.splitMultiStateInputCount ?? 0);
-      const excluded = knownIngest.excluded.length + (newIngest?.excluded.length ?? 0);
+        (knownIngest?.splitMultiStateInputCount ?? 0) +
+        (newIngest?.splitMultiStateInputCount ?? 0) +
+        (discoveredIngest?.splitMultiStateInputCount ?? 0);
+      const excluded =
+        (knownIngest?.excluded.length ?? 0) +
+        (newIngest?.excluded.length ?? 0) +
+        (discoveredIngest?.excluded.length ?? 0);
 
       const plan = planWeeklySweepShard({ day, shard, scopeLinks: allScopes });
       if (execute) {
@@ -9467,8 +9546,13 @@ export async function main(
   const reconcileSwitch = verifySwitch === null ? null : takeSwitch(verifySwitch.argv, RECONCILE);
   const unfinishedOnlySwitch =
     reconcileSwitch === null ? null : takeSwitch(reconcileSwitch.argv, UNFINISHED_ONLY);
-  const replayState =
-    unfinishedOnlySwitch === null ? null : takeReplayState(unfinishedOnlySwitch.argv);
+  const executeSwitch =
+    unfinishedOnlySwitch === null ? null : takeSwitch(unfinishedOnlySwitch.argv, 'execute');
+  const discoveredSwitch =
+    executeSwitch === null ? null : takeSwitch(executeSwitch.argv, 'discovered');
+  const countyDocsSwitch =
+    discoveredSwitch === null ? null : takeSwitch(discoveredSwitch.argv, 'county-docs');
+  const replayState = countyDocsSwitch === null ? null : takeReplayState(countyDocsSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -9511,6 +9595,9 @@ export async function main(
     verifySwitch === null ||
     reconcileSwitch === null ||
     unfinishedOnlySwitch === null ||
+    executeSwitch === null ||
+    discoveredSwitch === null ||
+    countyDocsSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -9585,6 +9672,9 @@ export async function main(
       [verifySwitch.on, VERIFY],
       [reconcileSwitch.on, RECONCILE],
       [unfinishedOnlySwitch.on, UNFINISHED_ONLY],
+      [executeSwitch.on, 'execute'],
+      [discoveredSwitch.on, 'discovered'],
+      [countyDocsSwitch.on, 'county-docs'],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

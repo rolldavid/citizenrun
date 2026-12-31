@@ -109,14 +109,19 @@ export function localCycleKey(
 
 /**
  * The kebab label of a by-district office's seat, the last part of its ward or parent-fallback
- * district key (PIPE-expand step 2); null for an office on its unit's own district.
+ * district key (PIPE-expand step 2); null for an office on its unit's own district (including
+ * whole-unit `parent_fallback:<unit>:all` keys).
  */
 export function seatKeyOf(ref: Pick<OfficeRefRow, 'district_key'>): string | null {
   const key = ref.district_key;
   if (!key.startsWith('ward:') && !key.startsWith('parent_fallback:')) {
     return null;
   }
-  return key.slice(key.lastIndexOf(':') + 1);
+  const label = key.slice(key.lastIndexOf(':') + 1);
+  if (key.startsWith('parent_fallback:') && label === 'all') {
+    return null;
+  }
+  return label;
 }
 
 /**
