@@ -193,16 +193,14 @@ describe('Wisconsin municipal family', () => {
   });
 
   it('a village gets its president and trustees', () => {
-    // 61.19 & 61.20: president, trustees, and constable; clerk/treasurer omitted where appointed.
+    // 61.19 & 61.20: president and trustees; clerk, treasurer, and constable omitted where not elected.
     expect(rows(ROCK_SPRINGS)).toEqual([
       ['Rock Springs village Board of Trustees', 'city-council', 6, false],
-      ['Rock Springs village Constable', 'city-officer', 1, false],
       ['Rock Springs village President', 'mayor', 1, false],
     ]);
     // 61.20(3): a village of 350 or fewer has two trustees, one a year.
     expect(rows(LA_VALLE)).toEqual([
       ['La Valle village Board of Trustees', 'city-council', 2, false],
-      ['La Valle village Constable', 'city-officer', 1, false],
       ['La Valle village President', 'mayor', 1, false],
     ]);
     expect(rows(SHOREWOOD)).toEqual([

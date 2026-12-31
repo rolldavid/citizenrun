@@ -6,7 +6,9 @@ import { scriptedRun } from './dataset.fixtures.ts';
 import {
   EMPLOYMENT_FILES,
   EMPLOYMENT_SERVICE_FUNCTIONS,
+  GOV_ADMIN_FUNCTION,
   GovEmploymentLayoutError,
+  LINE_029_REPORTED_FLAGS,
   REPORTED_STAFF_FLAGS,
   TOTAL_STAFF_FUNCTION,
   mergeEmploymentYears,
@@ -336,5 +338,105 @@ describe('gov-employment: run inputs', () => {
     const inputs = await first;
     expect(inputs.used).toEqual([['gov-employment', '2022']]);
     expect(inputs.merged.get('124143')?.total).toMatchObject({ year: 2022, total: 100 });
+  });
+
+  it('keeps function 029 (Other Government Administration) with strict flags excluding T and preserves zero counts across years', async () => {
+    expect(GOV_ADMIN_FUNCTION).toBe('029');
+    expect(LINE_029_REPORTED_FLAGS.has('T')).toBe(false);
+    for (const flag of ['C', 'K', 'R', 'U', 'V', 'Z']) {
+      expect(LINE_029_REPORTED_FLAGS.has(flag)).toBe(true);
+    }
+
+    const lines2022 = [
+      // City with reported 000 total (1 full-time) and line 029 (0 full-time, 5 part-time, flag R)
+      empLine({ state: '24', type: 2, fn: '000', full: 1, part: 25, pid6: '167613' }),
+      empLine({
+        state: '24',
+        type: 2,
+        fn: '029',
+        full: 0,
+        part: 5,
+        fullFlag: 'R',
+        partFlag: 'R',
+        pid6: '167613',
+      }),
+      // Town with line 029 flag T -> excluded from govAdmin while total 000 with T is kept
+      empLine({
+        state: '24',
+        type: 3,
+        fn: '000',
+        full: 0,
+        part: 6,
+        fullFlag: 'T',
+        partFlag: 'T',
+        pid6: '168528',
+      }),
+      empLine({
+        state: '24',
+        type: 3,
+        fn: '029',
+        full: 0,
+        part: 4,
+        fullFlag: 'T',
+        partFlag: 'R',
+        pid6: '168528',
+      }),
+      // County with zero-zero line 029 -> preserved as a valid reported count
+      empLine({
+        state: '24',
+        type: 1,
+        fn: '029',
+        full: 0,
+        part: 0,
+        fullFlag: 'Z',
+        partFlag: 'Z',
+        pid6: '171339',
+      }),
+    ];
+    const lines2025 = [
+      // Newer 2025 survey updates city line 029 to 2 full-time, 1 part-time
+      empLine({
+        state: '24',
+        type: 2,
+        fn: '029',
+        full: 2,
+        part: 1,
+        fullFlag: 'C',
+        partFlag: 'V',
+        pid6: '167613',
+      }),
+    ];
+
+    const sums22 = await sumEmploymentFile(readEmploymentLines(body(lines2022.join('\n'))), 2022);
+    const sums25 = await sumEmploymentFile(readEmploymentLines(body(lines2025.join('\n'))), 2025);
+
+    expect(sums22.units.get('167613')?.govAdmin).toEqual({ fullTime: 0, partTime: 5, total: 5 });
+    expect(sums22.units.get('168528')?.total).toEqual({ fullTime: 0, partTime: 6, total: 6 });
+    expect(sums22.units.get('168528')?.govAdmin).toBeNull();
+    expect(sums22.units.get('171339')?.govAdmin).toEqual({ fullTime: 0, partTime: 0, total: 0 });
+
+    const spec22 = EMPLOYMENT_FILES.find((f) => f.year === 2022);
+    const spec25 = EMPLOYMENT_FILES.find((f) => f.year === 2025);
+    if (spec22 === undefined || spec25 === undefined) throw new Error('missing specs');
+    const merged = mergeEmploymentYears([
+      { spec: spec22, sums: sums22, checkedAt: '2026-11-01T00:00:00.000Z' },
+      { spec: spec25, sums: sums25, checkedAt: '2026-12-01T00:00:00.000Z' },
+    ]);
+    expect(merged.get('167613')?.govAdmin).toMatchObject({
+      year: 2025,
+      fullTime: 2,
+      partTime: 1,
+      total: 3,
+    });
+    expect(merged.get('167613')?.govAdminHistory?.map((h) => [h.year, h.fullTime])).toEqual([
+      [2025, 2],
+      [2022, 0],
+    ]);
+    expect(merged.get('171339')?.govAdmin).toMatchObject({
+      year: 2022,
+      fullTime: 0,
+      partTime: 0,
+      total: 0,
+    });
   });
 });

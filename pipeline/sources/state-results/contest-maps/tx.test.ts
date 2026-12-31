@@ -386,6 +386,25 @@ describe('tx results contest map', () => {
         txParseContext,
       ),
     ).toBeNull();
+    // 2024 county canvass variants: precinct-first, district_text precinct, term/vote-for tails, constable & JP.
+    expect(
+      resolveOffice(
+        row('Precinct 1 County Commissioner (4-Year Term)', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-commissioner-precinct-1');
+    expect(
+      resolveOffice(
+        row('County Commissioner', { jurisdiction: 'Harris County', district: 'Pct. 2' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-commissioner-precinct-2');
+    expect(
+      resolveOffice(
+        row('Commissioner, Prec. 1 - Vote for 1', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-commissioner-precinct-1');
 
     const harrisKey =
       txParseContext.jurisdictions.find((j) => j.name === 'Harris County')?.key ?? 'census:175891';

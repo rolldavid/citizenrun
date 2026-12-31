@@ -110,6 +110,7 @@ const SCANNED_FILES = [
   'legislative_committees',
   'committee_memberships',
   'office_pay_years',
+  'person_merges',
 ] as const;
 
 /**
@@ -285,11 +286,18 @@ export function integrityCheck(
       need('contact_points.owner_key', row.owner_key, officeSlugs, row.source_key);
     }
   }
+  for (const row of rows.person_merges ?? []) {
+    if (people.has(row.old_key)) {
+      failures.add('person_merges.old_key_still_listed', row.source_key);
+    }
+    need('person_merges.new_key', row.new_key, people, row.source_key);
+  }
   for (const file of [
     ...FULL_FILES,
     'district_registrations',
     'office_pay_years',
     'contact_points',
+    'person_merges',
   ] as const) {
     const seen = new Set<string>();
     for (const row of rows[file] ?? []) {

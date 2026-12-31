@@ -103,6 +103,10 @@ government_types:
             citation: 'Minn. Stat. 205A.10, subd. 2, school elections held separately from statewide elections'
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+          quote: 'The clerk, treasurer, and superintendent of any district shall receive such compensation as may be fixed by the board. Unless otherwise provided by law, the other members of the board shall also receive such compensation as may be fixed by the board.'
+          citation: 'Minn. Stat. 123B.09, subd. 12'
         pay_range: null
         benefits: null
         eligibility:

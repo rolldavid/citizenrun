@@ -405,7 +405,10 @@ describe('party of a local official in a serving roster', () => {
   it('excludes party committee readers from isPublicPartyReader', () => {
     for (const reader of [
       'ct-town-committee-certificates',
+      'ct-town-site-party-committees',
+      'ct-town-committees',
       'ct-republican-town-committee-chairs',
+      'ct-democratic-town-committee-chairs',
       'ma-democratic-local-committee-chairs',
       'ma-republican-local-committee-chairs',
       'ma-republican-state-committee',

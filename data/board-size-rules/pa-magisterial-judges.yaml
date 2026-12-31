@@ -1,0 +1,602 @@
+# Verified Pennsylvania Magisterial District Judge seat counts across all 66 non-Philadelphia
+# counties (497 magisterial districts total; Philadelphia has Municipal Court rather than
+# Magisterial District Judges under Pa. Const. art. V, §§ 6-7 and 42 Pa.C.S. § 1501).
+schema_version: 1
+sources:
+  - url: https://www.pacourts.us/api/judgeView?searchText=&judgeType=3&searchType=1&take=600&skip=0&hasMore=true
+sizes:
+  - state: PA
+    unit_key: census:173713
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Adams County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:193970
+    office_type_id: justice-of-the-peace
+    seats: 45
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 45 distinct magisterial districts in Allegheny County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173714
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Armstrong County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173715
+    office_type_id: justice-of-the-peace
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 8 distinct magisterial districts in Beaver County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133447
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Bedford County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173716
+    office_type_id: justice-of-the-peace
+    seats: 17
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 17 distinct magisterial districts in Berks County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111836
+    office_type_id: justice-of-the-peace
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 6 distinct magisterial districts in Blair County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:211834
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Bradford County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:194487
+    office_type_id: justice-of-the-peace
+    seats: 18
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 18 distinct magisterial districts in Bucks County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:209218
+    office_type_id: justice-of-the-peace
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 7 distinct magisterial districts in Butler County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173717
+    office_type_id: justice-of-the-peace
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 8 distinct magisterial districts in Cambria County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133448
+    office_type_id: justice-of-the-peace
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 1 distinct magisterial district in Cameron County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111840
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Carbon County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:212094
+    office_type_id: justice-of-the-peace
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 6 distinct magisterial districts in Centre County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133449
+    office_type_id: justice-of-the-peace
+    seats: 16
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 16 distinct magisterial districts in Chester County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173718
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Clarion County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173719
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Clearfield County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:209219
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Clinton County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133450
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Columbia County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:187190
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Crawford County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:194488
+    office_type_id: justice-of-the-peace
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 10 distinct magisterial districts in Cumberland County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173720
+    office_type_id: justice-of-the-peace
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 12 distinct magisterial districts in Dauphin County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133451
+    office_type_id: justice-of-the-peace
+    seats: 26
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 26 distinct magisterial districts in Delaware County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173721
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Elk County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173722
+    office_type_id: justice-of-the-peace
+    seats: 13
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 13 distinct magisterial districts in Erie County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173723
+    office_type_id: justice-of-the-peace
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 7 distinct magisterial districts in Fayette County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:187191
+    office_type_id: justice-of-the-peace
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 1 distinct magisterial district in Forest County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133452
+    office_type_id: justice-of-the-peace
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 7 distinct magisterial districts in Franklin County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173724
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Fulton County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173725
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Greene County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111848
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Huntingdon County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133453
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Indiana County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173726
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Jefferson County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173727
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Juniata County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:191328
+    office_type_id: justice-of-the-peace
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 10 distinct magisterial districts in Lackawanna County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173728
+    office_type_id: justice-of-the-peace
+    seats: 19
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 19 distinct magisterial districts in Lancaster County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173729
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Lawrence County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111850
+    office_type_id: justice-of-the-peace
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 6 distinct magisterial districts in Lebanon County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:194489
+    office_type_id: justice-of-the-peace
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 14 distinct magisterial districts in Lehigh County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173730
+    office_type_id: justice-of-the-peace
+    seats: 16
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 16 distinct magisterial districts in Luzerne County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:194490
+    office_type_id: justice-of-the-peace
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 6 distinct magisterial districts in Lycoming County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173731
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in McKean County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173732
+    office_type_id: justice-of-the-peace
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 5 distinct magisterial districts in Mercer County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133454
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Mifflin County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111853
+    office_type_id: justice-of-the-peace
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 9 distinct magisterial districts in Monroe County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173733
+    office_type_id: justice-of-the-peace
+    seats: 29
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 29 distinct magisterial districts in Montgomery County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173734
+    office_type_id: justice-of-the-peace
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 1 distinct magisterial district in Montour County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133455
+    office_type_id: justice-of-the-peace
+    seats: 14
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 14 distinct magisterial districts in Northampton County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173735
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Northumberland County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:194491
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Perry County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133456
+    office_type_id: justice-of-the-peace
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 4 distinct magisterial districts in Pike County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173736
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Potter County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173737
+    office_type_id: justice-of-the-peace
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 7 distinct magisterial districts in Schuylkill County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111857
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Snyder County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173738
+    office_type_id: justice-of-the-peace
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 5 distinct magisterial districts in Somerset County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173739
+    office_type_id: justice-of-the-peace
+    seats: 1
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 1 distinct magisterial district in Sullivan County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133457
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Susquehanna County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173740
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Tioga County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173741
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Union County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:191329
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Venango County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:111860
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Warren County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173742
+    office_type_id: justice-of-the-peace
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 10 distinct magisterial districts in Washington County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173743
+    office_type_id: justice-of-the-peace
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 3 distinct magisterial districts in Wayne County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:212195
+    office_type_id: justice-of-the-peace
+    seats: 16
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 16 distinct magisterial districts in Westmoreland County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:173744
+    office_type_id: justice-of-the-peace
+    seats: 2
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 2 distinct magisterial districts in Wyoming County'
+    arrangement: district
+    grade: A
+  - state: PA
+    unit_key: census:133458
+    office_type_id: justice-of-the-peace
+    seats: 19
+    basis: official_source
+    source: 0
+    derived_from: 'Unified Judicial System of Pennsylvania Magisterial District Judges directory: 19 distinct magisterial districts in York County'
+    arrangement: district
+    grade: A
+removals: []

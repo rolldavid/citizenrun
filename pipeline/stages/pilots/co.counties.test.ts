@@ -419,8 +419,8 @@ describe('Colorado counties fragment', () => {
       null,
       'tiger:county:08059',
     ]);
-    // No field_meta for its seats (PIPE-expand step 2); the partisan value keeps its citation.
-    expect(Object.keys(board?.field_meta ?? {})).toEqual(['partisan']);
+    // No field_meta for its seats (PIPE-expand step 2); the partisan and term_years values keep their citations.
+    expect(Object.keys(board?.field_meta ?? {})).toEqual(['partisan', 'term_years']);
     // Its elections are the schedule's: every even year in the window (the entry has no stagger).
     expect(dates(counties, JEFFERSON, 'Jefferson County Board of County Commissioners')).toEqual([
       ...EVEN_2026,

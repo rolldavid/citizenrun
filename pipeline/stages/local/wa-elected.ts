@@ -73,7 +73,12 @@ function ballotKey(county: string, unit: string, seat: string) {
     const m = (county === 'Yakima' ? /^(\d{1,6})$/u : /^(?:PRECINCT|PCT) (\d{1,6})$/u).exec(name);
     if (m?.[1]) return key(unit, '|' + m[1].padStart(6, '0'));
   }
-  if (county === 'Grant' || county === 'Grays Harbor' || county === 'Walla Walla') {
+  if (
+    county === 'Clallam' ||
+    county === 'Grant' ||
+    county === 'Grays Harbor' ||
+    county === 'Walla Walla'
+  ) {
     const m = /^(.+?) (?:- )?(\d{1,6})$/u.exec(name);
     if (m?.[1] && m[2]) return key(unit, m[1] + '|' + m[2].padStart(6, '0'));
   }
@@ -163,6 +168,7 @@ function officialSeat(county: string, code: string, seat: string) {
   else if (county === 'Kitsap' || county === 'Wahkiakum') number = /^(\d+) /u.exec(seat)?.[1];
   else if (
     [
+      'Clallam',
       'Grant',
       'Grays Harbor',
       'Walla Walla',
@@ -193,6 +199,7 @@ export function waElectedSeats(input: Input) {
     const source = sources.get(ref.county_geoid),
       party = ref.party;
     if (!source || (party !== 'republican' && party !== 'democratic')) continue;
+    if (!source.parties.includes(party)) continue;
     const unit = 'party:WA:' + source.fips + ':' + party;
     if (unit !== ref.jurisdiction_key) continue;
     const name =

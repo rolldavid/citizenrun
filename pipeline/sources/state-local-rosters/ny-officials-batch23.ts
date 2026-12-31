@@ -93,16 +93,28 @@ export function parseChautauquaLines(
 
       if (left === '') continue;
 
-      // Determine whether this line starts a new entry (mid has a name/heading rather than a street address)
-      const isContinuation =
-        entries.length > 0 &&
-        (mid === '' ||
-          /\d|P\.?O\.?\s*BOX|\b(?:STREET|ROAD|AVE|BLVD|LANE|DR|RT|HWY)\b|NY\s+\d{5}|COUNTY|GERACE|MUNICIPAL/iu.test(
-            mid,
-          ));
+      // Determine whether this line starts a new entry vs continues a wrapped two-line title.
+      const midLooksLikeAddressOrHeading =
+        mid === '' ||
+        /\d|P\.?O\.?\s*BOX|\b(?:STREET|ROAD|AVE|BLVD|LANE|DR|RT|HWY)\b|NY\s+\d{5}|COUNTY|GERACE|MUNICIPAL/iu.test(
+          mid,
+        );
+      const startsNewPlaceOrCounty =
+        /^(?:COUNTY\s+|[A-Z][A-Z .'-]+\s+(?:TOWN|CITY|VILLAGE)\b)/u.test(left);
+      const prevEntry = entries.at(-1);
 
-      if (isContinuation) {
-        entries.at(-1)?.labelParts.push(left);
+      if (prevEntry !== undefined && prevEntry.name === '' && !startsNewPlaceOrCounty) {
+        // Second line of a two-line title whose name stands on the continuation line (e.g.
+        // `STOCKTON TOWN HIGHWAY` with blank mid, followed by `SUPERINTENDENT` + `JOHN SAMPLE`).
+        prevEntry.labelParts.push(left);
+        if (!midLooksLikeAddressOrHeading) {
+          prevEntry.name = mid;
+          if (prevEntry.party === null) prevEntry.party = normalizeParty(partyRaw);
+        }
+      } else if (mid === '' && startsNewPlaceOrCounty) {
+        entries.push({ labelParts: [left], name: '', party: normalizeParty(partyRaw) });
+      } else if (entries.length > 0 && midLooksLikeAddressOrHeading) {
+        prevEntry?.labelParts.push(left);
       } else {
         entries.push({ labelParts: [left], name: mid, party: normalizeParty(partyRaw) });
       }
@@ -187,7 +199,11 @@ export function parseChautauquaLines(
             : unitKind === 'town'
               ? 'Town Clerk'
               : 'Clerk';
-      } else if (/^HIGHWAY\s+SUPERINTENDENT|SUPERINTENDENT\s+OF\s+HIGHWAYS$/iu.test(off)) {
+      } else if (
+        /^(?:-\s*)?(?:(?:HIGHWAY|HWY\.?)\s+SUP(?:ERINTENDE?NT|T\.?)|SUP(?:ERINTENDE?NT|T\.?)\s+OF\s+HIGHWAYS?)$/iu.test(
+          off,
+        )
+      ) {
         officeTitle = 'Highway Superintendent';
       } else if (/^(?:JUSTICE|COURT\s+JUDGE)$/iu.test(off)) {
         if (unitKind === 'city' && /\b(?:appointed|appt\.?)\b/iu.test(entry.name)) continue;

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.ctdems.org/dtcs",
+  "fetchedAt": "2026-12-27T10:45:00.000Z",
+  "sha256": "4ac36a972c158f952ea9edc943be9e85c66507467be0a10e8c26005c73e27f1b",
+  "contentType": "text/html",
+  "originalSha256": "b186175338d9e4a69a6a74edd2b827b389948abb37bae8eb6c94ee61b0a196c3",
+  "transformations": [
+    "trimmed to 17 representative DTC items and replaced all personal names and emails with synthetic placeholders"
+  ]
+}

@@ -267,6 +267,39 @@ export function normalizeTermEndIso(termEnd: string, context?: BareYearTermConte
 }
 
 /**
+ * Returns the ISO date exactly one year before `readOn` (clamping Feb 29 to Feb 28).
+ * Readers must never drop a holder whose term ended within one year of `readOn`, so downstream
+ * turnover-hold logic can retain recent outgoing terms during handover windows.
+ */
+export function readerTermEndFloor(readOn: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(readOn.trim());
+  if (m?.[1] === undefined || m[2] === undefined || m[3] === undefined) return readOn;
+  const year = Number(m[1]) - 1;
+  const month = Number(m[2]);
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(Number(m[3]), maxDay);
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * True when `termEnd` is absent or falls on or after the one-year reader floor before `readOn`.
+ * False only when a term ended strictly more than one year before `readOn`.
+ */
+export function isTermEndBeyondReaderFloor(
+  termEnd: string | null,
+  readOn: string,
+  context?: BareYearTermContext,
+): boolean {
+  if (termEnd === null) return true;
+  const floor = readerTermEndFloor(readOn);
+  const endedOn = normalizeTermEndIso(termEnd, context);
+  if (endedOn === null) {
+    return termEnd >= floor.slice(0, termEnd.length);
+  }
+  return endedOn >= floor;
+}
+
+/**
  * Evaluates whether a local holder's printed or statutory term end is still current,
  * within the shared 60-day turnover hold (setting `termEndedOn`), or expired.
  */

@@ -809,4 +809,30 @@ describe('oh-county-canvass guards: certification, missing Vote-For, ties, cross
       'Council VILLAGE OF ANDOVER',
     ]);
   });
+
+  it('preserves office headings above precinct reporting headers and reconciles over/under vote residuals', () => {
+    const lines = [
+      'OFFICIAL RESULTS',
+      '2025 General Election',
+      'For Township Trustee Ashtabula Township',
+      'Vote For 2',
+      '1 precincts reported out of 1 total',
+      'Number of Precincts 3',
+      'Precincts Reporting 3',
+      'Morgan Ellis 410',
+      'Jordan Hayes 390',
+      'Overvotes 4',
+      'Undervotes 16',
+      'Total Votes Cast 820',
+    ];
+    const parsed = parseOhCanvassElectionwareLines(lines, { county: 'Ashtabula County' });
+    expect(parsed.official).toBe(true);
+    expect(parsed.withheld).toEqual([]);
+    expect(parsed.tallies).toHaveLength(1);
+    expect(parsed.tallies[0]?.contestName).toBe('For Township Trustee Ashtabula Township');
+    expect(parsed.tallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Hayes', 390],
+      ['Morgan Ellis', 410],
+    ]);
+  });
 });

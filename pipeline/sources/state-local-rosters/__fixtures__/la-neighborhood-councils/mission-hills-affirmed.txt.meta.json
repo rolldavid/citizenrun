@@ -1,0 +1,10 @@
+{
+  "url": "https://cityclerk.lacity.org/election/MHNC_Certified_2025_NC_List.pdf",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "2eb505100a8f072262bf6a02504bf57ae93dbe9e2edb73787b409ea1fffc62a7",
+  "contentType": "text/plain",
+  "originalSha256": "8cba379a039f365dac267e79097334b3aff435c7c6193b095b44fa8f39baecda",
+  "transformations": [
+    "Extracted PDF text layer via extractPdfLines"
+  ]
+}

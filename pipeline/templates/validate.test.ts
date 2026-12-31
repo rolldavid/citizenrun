@@ -338,6 +338,13 @@ describe('validateTemplateText', () => {
     expect(errorsOf(council, zzContext())).toEqual([
       { path: 'government_types.1.offices.0.per_precinct', message },
     ]);
+    // Precinct election-board entries (`county-clerk`) on a government type are allowed.
+    const electionBoard = brokenZz((t) => {
+      const entry = at(t, 'government_types', 0, 'offices', 0);
+      entry.office_type = 'county-clerk';
+      entry.per_precinct = true;
+    });
+    expect(errorsOf(electionBoard, zzContext())).toEqual([]);
   });
 
   it('selection sits only on a party entry, on the primary ballot only where its block is', () => {
@@ -1136,6 +1143,50 @@ describe('validateTemplateText', () => {
       };
     });
     expect(paths(bad, zzContext())).toEqual(['government_types.1.offices.0.partisan.default']);
+  });
+
+  it('validates city_class, power role: veto, and unquoted_powers while rejecting unknown or duplicate powers', () => {
+    const ok = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['city_class'] = 'home_rule';
+      entry['powers'] = [
+        {
+          power: 'zoning-land-use',
+          relevance: 2,
+          source_url: 'https://example.test/zz/veto',
+          quote: 'Fixture text: the mayor may sign or veto ordinances.',
+          citation: 'Fixture Code § 1',
+          role: 'veto',
+        },
+      ];
+      entry['unquoted_powers'] = [{ power: 'property-tax-levy', relevance: 2 }];
+    });
+    expect(errorsOf(ok, zzContext())).toEqual([]);
+
+    const dup = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['powers'] = [
+        {
+          power: 'zoning-land-use',
+          relevance: 2,
+          source_url: 'https://example.test/zz/veto',
+          quote: 'Fixture text: the mayor may sign or veto ordinances.',
+          citation: 'Fixture Code § 1',
+        },
+      ];
+      entry['unquoted_powers'] = [{ power: 'zoning-land-use', relevance: 2 }];
+    });
+    expect(paths(dup, zzContext())).toEqual([
+      'government_types.1.offices.0.unquoted_powers.0.power',
+    ]);
+
+    const unknown = brokenZz((t) => {
+      const entry = at(t, 'government_types', 1, 'offices', 0);
+      entry['unquoted_powers'] = [{ power: 'no-such-power', relevance: 2 }];
+    });
+    expect(paths(unknown, zzContext())).toEqual([
+      'government_types.1.offices.0.unquoted_powers.0.power',
+    ]);
   });
 
   it('allows quote: null on partisan only when note is present', () => {

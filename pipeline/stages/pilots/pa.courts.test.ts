@@ -442,7 +442,7 @@ describe('Pennsylvania courts family', () => {
         (o) => o.office_type_id === 'justice-of-the-peace',
       );
       expect([office?.term_years, office?.seats_up_next, office?.pay_annual_cents], key).toEqual([
-        null,
+        6,
         null,
         null,
       ]);

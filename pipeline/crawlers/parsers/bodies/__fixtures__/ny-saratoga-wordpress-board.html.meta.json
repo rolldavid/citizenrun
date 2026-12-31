@@ -1,0 +1,11 @@
+{
+  "url": "https://www.saratogaschools.org/boe/board-members/",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "4f4b0faac23192f7cf482f4dbdef37cd9fe92d0f257a10377c23896e45be9525",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "996f3014d0c468d6bbb98ec70b71a30114b2fcf6705a3fbaaae829783e89372d",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and form inputs.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

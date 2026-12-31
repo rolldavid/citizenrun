@@ -184,11 +184,12 @@ describe('Massachusetts party family', () => {
     const parties = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => [j.source_key, j.name]);
-    expect(parties).toEqual(
-      COUNTIES.flatMap(([geoid, county]) =>
+    expect(parties).toEqual([
+      ...COUNTIES.flatMap(([geoid, county]) =>
         PARTIES.map(([key, label]) => [`party:MA:${geoid}:${key}`, `${county} ${label} Party`]),
       ),
-    );
+      ...PARTIES.map(([key, label]) => [`party:MA:state:${key}`, `Massachusetts ${label} Party`]),
+    ]);
     for (const [geoid, county] of COUNTIES) {
       for (const [key, label] of PARTIES) {
         const jurisdiction = `party:MA:${geoid}:${key}`;
@@ -221,9 +222,9 @@ describe('Massachusetts party family', () => {
     );
     expect(district?.geometry_quality).toBe('county_approx');
     expect(district?.level).toBe('special');
-    // The family's offices only, one per party jurisdiction.
+    // The family's county-party offices only, one per county party jurisdiction.
     const refs = run.expand.officeRefs
-      .filter((r) => r.jurisdiction_kind === 'party')
+      .filter((r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'))
       .map((r) => [r.party, r.template_key]);
     expect(refs).toEqual([
       ['democratic', KEY],

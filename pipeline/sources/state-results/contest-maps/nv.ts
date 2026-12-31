@@ -6,6 +6,8 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat, SubDistrictKind } from './sole-board.ts';
 
 const STATE_KEY = 'state:NV';
 const STATE_FIPS = '32';
@@ -17,7 +19,7 @@ export type NvResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const JUDICIAL_ORDINALS: Readonly<Record<number, string>> = {
@@ -415,11 +417,12 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
         readLetter(m, row, 'tok') ||
         (readNumber(m, row, 'tok') !== null ? String(readNumber(m, row, 'tok')) : '');
       if (tok !== '') {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, county.key, 'district', tok)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, county.key, 'district', tok)),
+          seat: { kind: 'district', value: tok },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(
         seats.filter((office) => !/,\s*district\s+/iu.test(office.title)),
@@ -485,13 +488,15 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
       );
       const n = readNumber(m, row);
       if (n !== null) {
-        const kind =
-          m.groups?.['kind'] || (/seat/iu.test(row.district_text ?? '') ? 'seat' : 'ward');
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, kind, String(n))),
-          row,
-          parse,
-        );
+        const kind = (
+          m.groups?.['kind'] || (/seat/iu.test(row.district_text ?? '') ? 'seat' : 'ward')
+        ).toLowerCase() as SubDistrictKind;
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, kind, String(n))),
+          seat: { kind, value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(
         seats.filter((office) => !/,\s*(?:ward|seat)\s+\d+/iu.test(office.title)),
@@ -509,22 +514,26 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
       const school = nvSchool(m.groups?.['school'] ?? '', row, parse);
       const letter = readLetter(m, row);
       if (school === null || letter === null) return null;
-      return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === school.key &&
-            office.officeTypeId === 'school-board' &&
-            seatMatches(office, school.key, 'district', letter),
-        ),
-        row,
-        parse,
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === school.key &&
+          office.officeTypeId === 'school-board',
       );
+      return resolveBoardSeat({
+        offices: seats,
+        matched: seats.filter((office) => seatMatches(office, school.key, 'district', letter)),
+        seat: { kind: 'district', value: letter },
+        pickOne: (candidates) => pickOne(candidates, row, parse),
+      });
     },
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'NV') return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
@@ -533,8 +542,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

@@ -160,6 +160,8 @@ const OPERATING: ReadonlySet<number> = new Set([
 /** One agency of the directory file. */
 export type CcdLea = {
   readonly leaid: string;
+  /** State-assigned agency id (`ST_LEAID`, e.g. `AR-0401000`), when present. */
+  readonly stLeaid?: string | null;
   readonly fips: string;
   readonly name: string;
   /** The WEBSITE cell as written, or null when it is empty. Not yet validated. */
@@ -222,9 +224,11 @@ export async function readCcdLeaDirectory(
       throw new NcesLayoutError(`CCD LEA directory line ${String(line)} is not of the layout`);
     }
     if (opts.unique && out.has(leaid)) throw new NcesLayoutError('duplicate CCD LEAID');
+    const stLeaid = (record[at('ST_LEAID')] ?? '').trim();
     const website = (record[at('WEBSITE')] ?? '').trim();
     out.set(leaid, {
       leaid,
+      ...(stLeaid !== '' ? { stLeaid } : {}),
       fips,
       name: (record[at('LEA_NAME')] ?? '').trim(),
       website: NO_WEBSITE.has(website) ? null : website,
@@ -435,6 +439,7 @@ async function readNces(ctx: RunContext): Promise<NcesInputs> {
 }
 
 const runInputs = new WeakMap<RunContext, Promise<NcesInputs>>();
+const runCcdLeas = new WeakMap<RunContext, Promise<ReadonlyMap<string, CcdLea> | null>>();
 
 /** The NCES files, fetched with conditional requests and read once per run. */
 export function loadNces(ctx: RunContext): Promise<NcesInputs> {
@@ -442,6 +447,28 @@ export function loadNces(ctx: RunContext): Promise<NcesInputs> {
   if (found === undefined) {
     found = readNces(ctx);
     runInputs.set(ctx, found);
+  }
+  return found;
+}
+
+/** Loads only the NCES CCD LEA directory once per run, without fetching F-33. */
+export function loadCcdLeaDirectory(ctx: RunContext): Promise<ReadonlyMap<string, CcdLea> | null> {
+  let found = runCcdLeas.get(ctx);
+  if (found === undefined) {
+    found = (async () => {
+      const existingNces = runInputs.get(ctx);
+      if (existingNces !== undefined) {
+        return (await existingNces).leas;
+      }
+      const leas = await readZipped(ctx, CCD_LEA, readCcdLeaDirectory);
+      if ('reason' in leas) {
+        ctx.log.warn('nces.unavailable', { dataset: CCD_LEA.dataset, reason: leas.reason });
+        return null;
+      }
+      ctx.log.info('nces.ccd_lea_read', { agencies: leas.value.size });
+      return leas.value;
+    })();
+    runCcdLeas.set(ctx, found);
   }
   return found;
 }

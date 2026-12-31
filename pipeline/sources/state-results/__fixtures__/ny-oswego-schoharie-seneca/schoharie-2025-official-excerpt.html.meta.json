@@ -1,0 +1,11 @@
+{
+  "url": "https://www.schohariecounty-ny.gov/Documents/Departments/Board%20of%20Elections/2025%20Election%20Docs/Contest%20Overview%20Data_Official.HTML",
+  "fetchedAt": "2026-12-27T10:37:07.000Z",
+  "sha256": "ba1b18ef1508ed420985cb4a3e6648dfb729ff1abb5b5c74b2f253f75f573a10",
+  "contentType": "text/html",
+  "originalSha256": "6b0db680414393a801b8a89ea449eb9b0e6f88f3a82a521cf8f1ee1bc3a46ff4",
+  "transformations": [
+    "retained official banner and 7 representative contests including unitless headings from 77 total contests",
+    "normalized CRLF line endings to LF"
+  ]
+}

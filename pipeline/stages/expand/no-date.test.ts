@@ -128,7 +128,6 @@ const HELD: HeldCycle = {
 
 describe('withNoDateReasons', () => {
   it.each([
-    ['ME', 'me_muni_local_date', 'town-meeting-moderator', null, 'set_locally', null, null],
     ['ME', 'me_muni_local_date', 'town-select-board', 1, 'set_locally', null, null],
     [
       'KS',

@@ -44,9 +44,14 @@ import type { TagJob } from './label-queue.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
 import { seedMinutesBodiesFromDiscovered } from './minutes-discovered.ts';
 import {
+  buildJanuaryOrgProbeUrls,
   classifyIndexLinks,
+  classifyJanuaryOrgLinks,
   discoverMinutesBodies,
   htmlOf,
+  isEligibleForJanuaryOrgRound,
+  isJanuaryOrgRoundDate,
+  logJanuaryOrgDiscovery,
   newIndexRow,
   pageLinks,
   readMinutesBodies,
@@ -57,6 +62,7 @@ import {
 } from './minutes-index.ts';
 import type {
   DiscoveryResult,
+  JanuaryOrgLinkMatch,
   MinutesBody,
   MinutesDocument,
   MinutesIndexRow,
@@ -454,15 +460,131 @@ type BodyCheck = {
 };
 
 /**
+ * During the annual January organizational-meeting round (18 January – 31 March), discovers
+ * January organizational minutes on eligible NY/NJ/PA/OH municipal sites via CivicPlus
+ * AgendaCenter date-range search and WordPress Jan–Mar upload folders when no January minutes
+ * for that year have been recorded yet.
+ */
+async function probeJanuaryOrgMinutes(
+  ctx: RunContext,
+  state: string,
+  body: MinutesBody,
+  jurisdiction: JurisdictionRow | undefined,
+  existingDocs: readonly MinutesDocument[],
+  indexLinks: readonly { readonly url: string; readonly anchor: string }[],
+  counts: Record<string, number>,
+): Promise<{
+  readonly documents: readonly { readonly url: string; readonly date: string }[];
+  readonly lastAgendaOn: string | null;
+}> {
+  if (!isJanuaryOrgRoundDate(ctx.today)) return { documents: [], lastAgendaOn: null };
+  const year = Number(ctx.today.slice(0, 4));
+  const website = jurisdiction?.website ?? body.minutes_url;
+  const eligible = isEligibleForJanuaryOrgRound(
+    {
+      state,
+      name: jurisdiction?.name ?? body.name,
+      kind: jurisdiction?.kind ?? 'township',
+      website,
+    },
+    year,
+  );
+  if (!eligible) return { documents: [], lastAgendaOn: null };
+
+  const janPrefix = `${String(year)}-01-`;
+  const hasJanuaryDoc = existingDocs.some((doc) => doc.date.startsWith(janPrefix));
+  const foundMinutes = new Map<string, JanuaryOrgLinkMatch>();
+  const foundAgendas = new Map<string, JanuaryOrgLinkMatch>();
+  let skippedNonJanuary = 0;
+  let skippedDeniedHost = 0;
+  let skippedOffSite = 0;
+
+  const absorb = (
+    links: readonly { readonly url: string; readonly anchor: string }[],
+    pageUrl: string,
+  ): number => {
+    const classified = classifyJanuaryOrgLinks(links, pageUrl, year, ctx.today);
+    skippedNonJanuary += classified.skippedNonJanuary;
+    skippedDeniedHost += classified.skippedDeniedHost;
+    skippedOffSite += classified.skippedOffSite;
+    let addedMinutes = 0;
+    for (const m of classified.minutesDocuments) {
+      if (!foundMinutes.has(m.url)) {
+        foundMinutes.set(m.url, m);
+        addedMinutes += 1;
+      }
+    }
+    for (const a of classified.agendaSignals) {
+      if (!foundAgendas.has(a.url)) foundAgendas.set(a.url, a);
+    }
+    return addedMinutes;
+  };
+
+  if (indexLinks.length > 0) {
+    absorb(indexLinks, body.minutes_url);
+  }
+
+  if (!hasJanuaryDoc && foundMinutes.size === 0) {
+    const probes = buildJanuaryOrgProbeUrls(website, year);
+    if (probes !== null) {
+      const probeUrls = [probes.civicPlusSearchUrl, ...probes.wordPressUploadUrls];
+      for (const probeUrl of probeUrls) {
+        const probeRes = await ctx.fetcher.fetch({
+          url: probeUrl,
+          class: 'crawl',
+          state,
+        });
+        if (probeRes.kind === 'disallowed' || refusalOf(probeRes) !== null) continue;
+        const probeHtml = await htmlOf(ctx, probeRes);
+        if (probeHtml === null) continue;
+        const added = absorb(pageLinks(probeHtml, probeUrl), probeUrl);
+        if (added > 0) break;
+      }
+    }
+  }
+
+  if (foundMinutes.size > 0 || foundAgendas.size > 0) {
+    bump(counts, 'january_org_minutes', foundMinutes.size);
+    bump(counts, 'january_org_agendas', foundAgendas.size);
+    logJanuaryOrgDiscovery(ctx, {
+      state,
+      jurisdictionKey: body.jurisdiction_key,
+      year,
+      classification: {
+        minutesDocuments: [...foundMinutes.values()],
+        agendaSignals: [...foundAgendas.values()],
+        skippedNonJanuary,
+        skippedDeniedHost,
+        skippedOffSite,
+      },
+    });
+  }
+
+  let lastAgendaOn: string | null = null;
+  for (const agenda of foundAgendas.values()) {
+    if (lastAgendaOn === null || agenda.meetingDate > lastAgendaOn) {
+      lastAgendaOn = agenda.meetingDate;
+    }
+  }
+  return {
+    documents: [...foundMinutes.values()].map((m) => ({ url: m.url, date: m.meetingDate })),
+    lastAgendaOn,
+  };
+}
+
+/**
  * Step 3 for one body: a conditional request for its index; unchanged (304, or the same text
- * hash) ends the check. Changed: the documents it newly links in the window are fetched, newest
- * first, at most MINUTES_DOCUMENTS_PER_RUN; an agenda link only refreshes `last_agenda_on`.
+ * hash) ends the check (except during the January organizational-meeting round when no January
+ * minutes have been captured yet). Changed: the documents it newly links in the window are
+ * fetched, newest first, at most MINUTES_DOCUMENTS_PER_RUN; an agenda link only refreshes
+ * `last_agenda_on`.
  */
 export async function checkMinutesBody(
   ctx: RunContext,
   state: string,
   body: MinutesBody,
   previous: MinutesIndexRow | undefined,
+  jurisdiction?: JurisdictionRow,
 ): Promise<BodyCheck> {
   const counts: Record<string, number> = {};
   const base: MinutesIndexRow = previous ?? newIndexRow(body);
@@ -478,11 +600,49 @@ export async function checkMinutesBody(
     ...(conditional === undefined ? {} : { conditional }),
   });
   if (result.kind === 'not_modified') {
-    return {
-      row: { ...row, failures: 0, refused: null, last_ok_on: ctx.today },
-      units: [],
+    const okUnchanged: MinutesIndexRow = {
+      ...row,
+      failures: 0,
+      refused: null,
+      last_ok_on: ctx.today,
+    };
+    const janProbe = await probeJanuaryOrgMinutes(
+      ctx,
+      state,
+      body,
+      jurisdiction,
+      okUnchanged.documents,
+      [],
       counts,
-      checked: 'unchanged',
+    );
+    if (janProbe.documents.length === 0 && janProbe.lastAgendaOn === null) {
+      return { row: okUnchanged, units: [], counts, checked: 'unchanged' };
+    }
+    const seen = new Set(okUnchanged.documents.map((d) => d.url));
+    const docs = [...okUnchanged.documents];
+    const janUnits: { text: string; date: string }[] = [];
+    for (const link of janProbe.documents) {
+      if (seen.has(link.url)) continue;
+      if (janUnits.length >= MINUTES_DOCUMENTS_PER_RUN) break;
+      const read = await readDocument(ctx, state, link, counts);
+      if (read === 'refused' || read === null) continue;
+      docs.push(read.document);
+      for (const text of read.texts) janUnits.push({ text, date: link.date });
+    }
+    const lastAgenda =
+      janProbe.lastAgendaOn !== null &&
+      (okUnchanged.last_agenda_on === null || janProbe.lastAgendaOn > okUnchanged.last_agenda_on)
+        ? janProbe.lastAgendaOn
+        : okUnchanged.last_agenda_on;
+    return {
+      row: {
+        ...okUnchanged,
+        last_agenda_on: lastAgenda,
+        documents: docs.sort((a, b) => byteOrder(b.date, a.date) || byteOrder(a.url, b.url)),
+      },
+      units: janUnits,
+      counts,
+      checked: janUnits.length > 0 ? 'changed' : 'unchanged',
     };
   }
   const refused = refusalOf(result);
@@ -510,13 +670,60 @@ export async function checkMinutesBody(
   };
   const pageText = extractHtmlText(html);
   const pageSha = textSha256(pageText);
+  const rawLinks = pageLinks(html, body.minutes_url);
   if (pageSha === previous?.text_sha256) {
-    return { row: ok, units: [], counts, checked: 'unchanged' };
+    const janProbe = await probeJanuaryOrgMinutes(
+      ctx,
+      state,
+      body,
+      jurisdiction,
+      ok.documents,
+      rawLinks,
+      counts,
+    );
+    if (janProbe.documents.length === 0 && janProbe.lastAgendaOn === null) {
+      return { row: ok, units: [], counts, checked: 'unchanged' };
+    }
+    const seen = new Set(ok.documents.map((d) => d.url));
+    const docs = [...ok.documents];
+    const janUnits: { text: string; date: string }[] = [];
+    for (const link of janProbe.documents) {
+      if (seen.has(link.url)) continue;
+      if (janUnits.length >= MINUTES_DOCUMENTS_PER_RUN) break;
+      const read = await readDocument(ctx, state, link, counts);
+      if (read === 'refused' || read === null) continue;
+      docs.push(read.document);
+      for (const text of read.texts) janUnits.push({ text, date: link.date });
+    }
+    const lastAgenda =
+      janProbe.lastAgendaOn !== null &&
+      (ok.last_agenda_on === null || janProbe.lastAgendaOn > ok.last_agenda_on)
+        ? janProbe.lastAgendaOn
+        : ok.last_agenda_on;
+    return {
+      row: {
+        ...ok,
+        last_agenda_on: lastAgenda,
+        documents: docs.sort((a, b) => byteOrder(b.date, a.date) || byteOrder(a.url, b.url)),
+      },
+      units: janUnits,
+      counts,
+      checked: janUnits.length > 0 ? 'changed' : 'unchanged',
+    };
   }
-  const links = classifyIndexLinks(pageLinks(html, body.minutes_url), body.minutes_url, {
+  const links = classifyIndexLinks(rawLinks, body.minutes_url, {
     from: monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS),
     today: ctx.today,
   });
+  const janProbe = await probeJanuaryOrgMinutes(
+    ctx,
+    state,
+    body,
+    jurisdiction,
+    ok.documents,
+    rawLinks,
+    counts,
+  );
   bump(counts, 'forbidden_platform', links.forbiddenPlatform);
   bump(counts, 'off_site_document', links.offSite);
   const seen = new Set(ok.documents.map((document) => document.url));
@@ -524,7 +731,15 @@ export async function checkMinutesBody(
   const units: { text: string; date: string }[] = [];
   let complete = true;
   let fetched = 0;
-  for (const link of links.documents) {
+  const candidateLinks: { readonly url: string; readonly date: string }[] = [...links.documents];
+  const candidateUrls = new Set(candidateLinks.map((l) => l.url));
+  for (const janLink of janProbe.documents) {
+    if (!candidateUrls.has(janLink.url)) {
+      candidateUrls.add(janLink.url);
+      candidateLinks.push(janLink);
+    }
+  }
+  for (const link of candidateLinks) {
     if (seen.has(link.url)) continue;
     if (fetched >= MINUTES_DOCUMENTS_PER_RUN) {
       complete = false;
@@ -544,11 +759,17 @@ export async function checkMinutesBody(
     documents.push(read.document);
     for (const text of read.texts) units.push({ text, date: link.date });
   }
-  const lastAgenda =
+  let lastAgenda =
     links.lastAgendaOn !== null &&
     (ok.last_agenda_on === null || links.lastAgendaOn > ok.last_agenda_on)
       ? links.lastAgendaOn
       : ok.last_agenda_on;
+  if (
+    janProbe.lastAgendaOn !== null &&
+    (lastAgenda === null || janProbe.lastAgendaOn > lastAgenda)
+  ) {
+    lastAgenda = janProbe.lastAgendaOn;
+  }
   return {
     row: {
       ...ok,
@@ -820,7 +1041,13 @@ async function runState(
   const index: MinutesIndexRow[] = [];
   const jobs: MinutesUnitJob[] = [];
   for (const body of bodies) {
-    const check = await checkMinutesBody(ctx, state, body, previous.get(body.key));
+    const check = await checkMinutesBody(
+      ctx,
+      state,
+      body,
+      previous.get(body.key),
+      jurisdictions.get(body.jurisdiction_key),
+    );
     addCounts(counts, check.counts);
     bump(counts, `index_${check.checked}`);
     index.push(check.row);

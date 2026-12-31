@@ -385,4 +385,66 @@ describe('turnover freshness and undated-page hold', () => {
       }),
     ).toEqual({ status: 'current', reason: 'post_turnover_evidence' });
   });
+
+  it('rolls Cook, Ely, Virginia, Hoyt Lakes, and Floodwood Dec 31 expirations cleanly on Jan 1 without premature drop or stale retention', () => {
+    const ironRangeCities = ['Cook', 'Ely', 'Virginia', 'Hoyt Lakes', 'Floodwood'] as const;
+    const dec31Snapshot = effectiveEvidenceDate({
+      printedDate: null,
+      baselineTextHash: 'sha256:iron-range-dec31',
+      currentTextHash: 'sha256:iron-range-dec31',
+      baselineCapturedOn: '2026-12-31',
+    });
+
+    for (const city of ironRangeCities) {
+      // On December 31, 2026: NO premature drop before term end.
+      expect(
+        evaluateTurnoverFreshness({
+          today: '2026-12-31',
+          termStartedOn: '2027-01-01',
+          evidenceDate: dec31Snapshot.effectiveDate,
+          hasBaselineComparison: dec31Snapshot.hasBaselineComparison,
+          hasCertifiedWinner: true,
+        }),
+        `${city} on Dec 31`,
+      ).toEqual({ status: 'current', reason: 'before_turnover' });
+
+      // On January 1, 2027: certified winner supersedes stale unchanged Dec 31 roster cleanly.
+      expect(
+        evaluateTurnoverFreshness({
+          today: '2027-01-01',
+          termStartedOn: '2027-01-01',
+          evidenceDate: dec31Snapshot.effectiveDate,
+          hasBaselineComparison: dec31Snapshot.hasBaselineComparison,
+          hasCertifiedWinner: true,
+        }),
+        `${city} on Jan 1 with winner`,
+      ).toEqual({ status: 'superseded_by_winner', reason: 'stale_unchanged_page' });
+
+      // Without a certified winner yet: enters hold_unconfirmed on Jan 1 and expires once the grace window passes.
+      expect(
+        evaluateTurnoverFreshness({
+          today: '2027-01-01',
+          termStartedOn: '2027-01-01',
+          evidenceDate: dec31Snapshot.effectiveDate,
+          hasBaselineComparison: dec31Snapshot.hasBaselineComparison,
+          hasCertifiedWinner: false,
+        }),
+        `${city} on Jan 1 without winner`,
+      ).toEqual({
+        status: 'hold_unconfirmed',
+        reason: 'term_ended_successor_not_confirmed',
+        holdUntil: '2027-04-01',
+      });
+      expect(
+        evaluateTurnoverFreshness({
+          today: '2027-04-02',
+          termStartedOn: '2027-01-01',
+          evidenceDate: dec31Snapshot.effectiveDate,
+          hasBaselineComparison: dec31Snapshot.hasBaselineComparison,
+          hasCertifiedWinner: false,
+        }),
+        `${city} after grace window`,
+      ).toEqual({ status: 'expired', reason: 'hold_window_elapsed' });
+    }
+  });
 });

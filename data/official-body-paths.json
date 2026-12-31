@@ -26,6 +26,33 @@
     ],
     [
       "AZ",
+      "census:100286",
+      "special_district",
+      "Pinetop-lakeside Sanitary District",
+      "https://plsd.com/board-of-directors/",
+      "2026-12-29",
+      "pinetop lakeside sanitary district"
+    ],
+    [
+      "AZ",
+      "census:100294",
+      "special_district",
+      "Crown King Fire District",
+      "https://www.yavcofire.org/board-members-a2de71c",
+      "2026-12-29",
+      "crown king fire district"
+    ],
+    [
+      "AZ",
+      "census:100295",
+      "special_district",
+      "Congress Fire District",
+      "https://www.yavcofire.org/board-members-47e7455",
+      "2026-12-29",
+      "congress fire district"
+    ],
+    [
+      "AZ",
       "census:100303",
       "school_district",
       "Concho Elementary District",
@@ -54,6 +81,24 @@
     ],
     [
       "AZ",
+      "census:100331",
+      "school_district",
+      "Gadsden Elementary District",
+      "https://www.gesd32.org/apps/pages/index.jsp?uREC_ID=226856&type=d&pREC_ID=510770",
+      "2026-12-29",
+      "gadsden elementary school district"
+    ],
+    [
+      "AZ",
+      "census:115664",
+      "school_district",
+      "Aguila Elementary District",
+      "https://www.aguilaschool.org/governing-board",
+      "2026-12-29",
+      "aguila elementary school district"
+    ],
+    [
+      "AZ",
       "census:115671",
       "school_district",
       "Mobile Elementary District",
@@ -68,10 +113,46 @@
     ],
     [
       "AZ",
+      "census:115683",
+      "school_district",
+      "Heber-overgaard Unified District",
+      "https://www.heberovergaardschools.org/our-governing-board",
+      "2026-12-29",
+      "heber overgaard unified school district"
+    ],
+    [
+      "AZ",
       "census:115703",
       "school_district",
       "Wenden Elementary District",
       "https://www.wendenk8.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:122806",
+      "special_district",
+      "Yarnell Fire District",
+      "https://www.yavcofire.org/board-members-b1e24bc",
+      "2026-12-29",
+      "yarnell fire district"
+    ],
+    [
+      "AZ",
+      "census:141421",
+      "special_district",
+      "Avra Valley Fire District",
+      "https://www.avfire.org/avfd-governing-board",
+      "2026-12-29",
+      "avra valley fire district"
+    ],
+    [
+      "AZ",
+      "census:141451",
+      "special_district",
+      "Mayer Fire District",
+      "https://www.yavcofire.org/board-members-df6e76e",
+      "2026-12-29",
+      "mayer fire district"
     ],
     [
       "AZ",
@@ -105,6 +186,15 @@
     ],
     [
       "AZ",
+      "census:177950",
+      "school_district",
+      "Littleton Elementary District",
+      "https://www.littletonaz.org/governing-board",
+      "2026-12-29",
+      "littleton elementary school district"
+    ],
+    [
+      "AZ",
       "census:177971",
       "school_district",
       "Northland Pioneer College",
@@ -128,10 +218,37 @@
     ],
     [
       "AZ",
+      "census:183867",
+      "special_district",
+      "Fry Fire District",
+      "https://www.fryfiredistrictaz.gov/about-us/board-of-directors/",
+      "2026-12-29",
+      "fry fire district"
+    ],
+    [
+      "AZ",
       "census:188126",
       "school_district",
       "Willcox Unified District",
       "https://www.wusd13.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:194277",
+      "school_district",
+      "Amphitheater Unified District",
+      "https://www.amphi.com/terms-of-office",
+      "2026-12-29",
+      "amphitheater public schools"
+    ],
+    [
+      "AZ",
+      "census:197157",
+      "special_district",
+      "Summit Fire District",
+      "https://www.summitfiredepartment.org/summit-fire-board-members",
+      "2026-12-29",
+      "summit fire district"
     ],
     [
       "AZ",
@@ -144,10 +261,28 @@
     ],
     [
       "AZ",
+      "census:202906",
+      "school_district",
+      "Sahuarita Unified District",
+      "https://susd30.us/governing-board",
+      "2026-12-29",
+      "sahuarita unified school district"
+    ],
+    [
+      "AZ",
       "census:202909",
       "school_district",
       "Stanfield School District 24",
       "https://www.goroadrunners24.com/governingboardmembers"
+    ],
+    [
+      "AZ",
+      "census:205790",
+      "special_district",
+      "Pinewood Fire District",
+      "https://pinewoodfire.org/about/board-of-directors/",
+      "2026-12-29",
+      "pinewood fire district"
     ],
     [
       "AZ",
@@ -176,6 +311,24 @@
       "school_district",
       "Ajo Unified District",
       "https://www.ajoschools.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:209973",
+      "school_district",
+      "Continental Elementary District",
+      "https://continentalesd.org/91345_2",
+      "2026-12-29",
+      "continental elementary school district"
+    ],
+    [
+      "AZ",
+      "census:224346",
+      "special_district",
+      "Gilbert (maricopa) County Island Fire District",
+      "https://gcifd.com/current-board-members/",
+      "2026-12-29",
+      "gilbert county island fire district"
     ],
     ["CA", "census:100656", "city", "El Cerrito city", "https://elcerrito.gov/113/City-Council"],
     ["CA", "census:100661", "city", "Moraga town", "https://www.moraga.ca.us/230/Town-Council"],
@@ -1861,6 +2014,13 @@
     ],
     [
       "CO",
+      "census:101674",
+      "school_district",
+      "De Beque School District 49-JT",
+      "https://www.dbschools.org/en-US/school-board-28517d02"
+    ],
+    [
+      "CO",
       "census:101675",
       "school_district",
       "Moffat County School District RE-1",
@@ -1872,6 +2032,13 @@
       "school_district",
       "St. Vrain Valley School District RE 1J",
       "https://www.svvsd.org/about/board-of-education/"
+    ],
+    [
+      "CO",
+      "census:116042",
+      "school_district",
+      "Cheraw School District 31",
+      "https://cheraw.k12.co.us/en-US/board-members-74429e15"
     ],
     [
       "CO",
@@ -1916,6 +2083,13 @@
       "https://townofakron.colorado.gov/government/board-of-trustees"
     ],
     ["CO", "census:123765", "city", "Wray city", "https://www.cityofwray.org/148/City-Council"],
+    [
+      "CO",
+      "census:124036",
+      "school_district",
+      "Holly School District RE-3",
+      "https://www.hollyschool.org/en-US/school-board-868146a1"
+    ],
     [
       "CO",
       "census:137088",
@@ -1968,10 +2142,24 @@
     ],
     [
       "CO",
+      "census:178578",
+      "school_district",
+      "Woodlin School District R-104",
+      "https://woodlinschool.com/en-US/school-board-c52ee12d"
+    ],
+    [
+      "CO",
       "census:184579",
       "city",
       "Nederland town",
       "https://townofnederland.colorado.gov/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:184653",
+      "school_district",
+      "Limon School District RE-4J",
+      "https://www.limonbadgers.com/apps/pages/index.jsp?uREC_ID=411023&type=d"
     ],
     [
       "CO",
@@ -2010,6 +2198,13 @@
       "https://www.lovgov.org/city-government/city-council/council-members"
     ],
     ["CO", "census:194654", "city", "Pueblo city", "https://www.pueblo.us/585/Council-Members"],
+    [
+      "CO",
+      "census:200469",
+      "school_district",
+      "Idalia School District RJ-3",
+      "https://www.idaliaco.us/vnews/display.v/SEC/School%7CBoard%20of%20Education"
+    ],
     [
       "CO",
       "census:201502",
@@ -2068,10 +2263,42 @@
     ],
     [
       "CO",
+      "census:211515",
+      "school_district",
+      "Campo School District RE-6",
+      "https://www.campok12.org/school-board"
+    ],
+    [
+      "CO",
+      "census:212725",
+      "school_district",
+      "Weld County School District No. RE-2",
+      "https://www.eaton.k12.co.us/apps/pages/index.jsp?uREC_ID=4456383&type=d&pREC_ID=2718433"
+    ],
+    [
+      "CO",
       "census:225518",
       "city",
       "Castle Pines city",
       "https://www.castlepinesco.gov/city-services/mayor-and-city-council/meet-city-council"
+    ],
+    [
+      "CT",
+      "census:116074",
+      "school_district",
+      "North Canaan School District",
+      "https://www.northcanaan.org/entities/board-of-education",
+      "2026-12-29",
+      "north canaan board of education"
+    ],
+    [
+      "CT",
+      "census:124059",
+      "township",
+      "Wallingford town",
+      "https://www.wallingfordct.gov/government/elected-officials/",
+      "2026-12-29",
+      "town of wallingford"
     ],
     [
       "CT",
@@ -2082,10 +2309,37 @@
     ],
     [
       "CT",
+      "census:161490",
+      "township",
+      "Killingworth town",
+      "https://townofkillingworth.com/board-of-fire-commissioners/",
+      "2026-12-29",
+      "town of killingworth"
+    ],
+    [
+      "CT",
       "census:178592",
       "school_district",
       "Regional School District 19",
       "https://www.eosmith.org/about/district/board_of_education/board_members"
+    ],
+    [
+      "CT",
+      "census:183946",
+      "township",
+      "Norfolk town",
+      "https://norfolkct.org/board-of-finance/",
+      "2026-12-29",
+      "town of norfolk"
+    ],
+    [
+      "CT",
+      "census:204161",
+      "township",
+      "Barkhamsted town",
+      "https://www.barkhamsted.us/subpages/elected-officials",
+      "2026-12-29",
+      "town of barkhamsted"
     ],
     [
       "IA",
@@ -3484,6 +3738,15 @@
     ],
     [
       "MA",
+      "census:128166",
+      "special_district",
+      "Cotuit Fire District",
+      "https://www.cotuitfiredistrict.org/prudential",
+      "2026-12-29",
+      "cotuit fire district"
+    ],
+    [
+      "MA",
       "census:160393",
       "school_district",
       "Grafton School District",
@@ -4404,6 +4667,15 @@
       "school_district",
       "School Administrative District 29",
       "https://www.rsu29.org/school-board"
+    ],
+    [
+      "ME",
+      "census:179715",
+      "school_district",
+      "School Administrative District 51",
+      "https://www.msad51.org/apps/pages/board_of_directors",
+      "2026-12-29",
+      "msad 51"
     ],
     [
       "ME",
@@ -9059,6 +9331,15 @@
     ],
     [
       "NH",
+      "census:170063",
+      "township",
+      "Bow town",
+      "https://www.bownh.gov/559/Elected-Officials",
+      "2026-12-29",
+      "town of bow"
+    ],
+    [
+      "NH",
       "census:170065",
       "township",
       "Dunbarton town",
@@ -10113,10 +10394,38 @@
     ],
     [
       "NY",
+      "census:109916",
+      "school_district",
+      "Little Falls City School District",
+      "https://www.lfcsd.org/30881_3"
+    ],
+    [
+      "NY",
+      "census:109917",
+      "school_district",
+      "South Jefferson Central School District",
+      "https://www.spartanpride.org/43235_3"
+    ],
+    [
+      "NY",
+      "census:109926",
+      "school_district",
+      "Wantagh Union Free School District",
+      "https://www.wantaghschools.org/32387_2"
+    ],
+    [
+      "NY",
       "census:109929",
       "school_district",
       "Plainedge Union Free School District",
       "https://www.plainedgeschools.org/meet-your-board-of-education"
+    ],
+    [
+      "NY",
+      "census:109931",
+      "school_district",
+      "Newfane Central School District",
+      "https://www.newfane.wnyric.org/482921_2"
     ],
     [
       "NY",
@@ -10148,10 +10457,31 @@
     ],
     [
       "NY",
+      "census:109948",
+      "school_district",
+      "Gilboa-Conesville Central School District",
+      "https://www.gilboa-conesville.k12.ny.us/67900_3"
+    ],
+    [
+      "NY",
+      "census:109949",
+      "school_district",
+      "Addison Central School District",
+      "https://www.addisoncsd.org/meet-the-board"
+    ],
+    [
+      "NY",
       "census:109952",
       "school_district",
       "Amityville Union Free School District",
       "https://www.amityvilleschools.org/board-of-education-2"
+    ],
+    [
+      "NY",
+      "census:109953",
+      "school_district",
+      "Mount Sinai Union Free School District",
+      "https://www.mtsinai.k12.ny.us/56119_2"
     ],
     [
       "NY",
@@ -10169,10 +10499,24 @@
     ],
     [
       "NY",
+      "census:117787",
+      "school_district",
+      "Cato-Meridian Central School District",
+      "https://www.catomeridian.org/80360_3"
+    ],
+    [
+      "NY",
       "census:117791",
       "school_district",
       "Pine Valley Central School District (South Dayton)",
       "https://www.pval.org/boe"
+    ],
+    [
+      "NY",
+      "census:117794",
+      "school_district",
+      "Panama Central School District",
+      "https://www.pancent.org/70774_3"
     ],
     [
       "NY",
@@ -10190,6 +10534,20 @@
     ],
     [
       "NY",
+      "census:117803",
+      "school_district",
+      "Franklin Central School District",
+      "https://www.franklincsd.org/57298_3"
+    ],
+    [
+      "NY",
+      "census:117812",
+      "school_district",
+      "Evans-Brant Central School District (Lake Shore)",
+      "https://www.lakeshorecsd.org/boardmembers"
+    ],
+    [
+      "NY",
       "census:117818",
       "school_district",
       "Newcomb Central School District",
@@ -10201,6 +10559,20 @@
       "school_district",
       "Salmon River Central School District",
       "https://www.srk12.org/board-of-education/members/"
+    ],
+    [
+      "NY",
+      "census:117827",
+      "school_district",
+      "Batavia City School District",
+      "https://www.bataviacsd.org/48439_3"
+    ],
+    [
+      "NY",
+      "census:117828",
+      "school_district",
+      "Le Roy Central School District",
+      "https://www.leroycsd.org/board-of-education"
     ],
     [
       "NY",
@@ -10239,10 +10611,31 @@
     ],
     [
       "NY",
+      "census:117844",
+      "school_district",
+      "Brighton Central School District",
+      "https://www.bcsd.org/84795_2"
+    ],
+    [
+      "NY",
+      "census:117849",
+      "school_district",
+      "Brockport Central School District",
+      "https://www.bcs1.org/26813_3"
+    ],
+    [
+      "NY",
       "census:117852",
       "school_district",
       "Fort Plain Central School District",
       "https://www.fortplain.org/board-of-education/"
+    ],
+    [
+      "NY",
+      "census:117859",
+      "school_district",
+      "Jericho Union Free School District",
+      "https://www.jerichoschools.org/boehome"
     ],
     [
       "NY",
@@ -10281,6 +10674,20 @@
     ],
     [
       "NY",
+      "census:117888",
+      "school_district",
+      "Garrison Union Free School District",
+      "https://www.gufs.org/44303_2"
+    ],
+    [
+      "NY",
+      "census:117893",
+      "school_district",
+      "Nanuet Union Free School District",
+      "https://www.nanuetsd.org/410437_2"
+    ],
+    [
+      "NY",
       "census:117898",
       "school_district",
       "Clifton-Fine Central School District",
@@ -10309,6 +10716,13 @@
     ],
     [
       "NY",
+      "census:117909",
+      "school_district",
+      "North Babylon Union Free School District",
+      "https://www.northbabylonschools.net/42033_3"
+    ],
+    [
+      "NY",
       "census:117910",
       "school_district",
       "Sachem Central School District",
@@ -10320,6 +10734,13 @@
       "school_district",
       "East Hampton Union Free School District",
       "https://www.easthamptonschools.org/boe"
+    ],
+    [
+      "NY",
+      "census:117917",
+      "school_district",
+      "Connetquot Central School District",
+      "https://www.ccsdli.org/129484_2"
     ],
     [
       "NY",
@@ -10344,10 +10765,31 @@
     ],
     [
       "NY",
+      "census:117927",
+      "school_district",
+      "Southold Union Free School District",
+      "https://www.southoldufsd.com/44056_3"
+    ],
+    [
+      "NY",
       "census:117939",
       "school_district",
       "Johnsburg Central School District",
       "https://www.johnsburgcsd.org/board-members"
+    ],
+    [
+      "NY",
+      "census:117943",
+      "school_district",
+      "Whitehall Central School District",
+      "https://www.railroaders.net/boemembers"
+    ],
+    [
+      "NY",
+      "census:117956",
+      "school_district",
+      "Peekskill City School District",
+      "https://www.peekskillcsd.org/home-2"
     ],
     [
       "NY",
@@ -10602,6 +11044,13 @@
       "school_district",
       "Hamilton Central School District",
       "https://www.hamiltoncentral.org/boe/index"
+    ],
+    [
+      "NY",
+      "census:131668",
+      "school_district",
+      "Galway Central School District",
+      "https://galwaycsd.org/48473_2"
     ],
     [
       "NY",
@@ -11013,6 +11462,13 @@
     ],
     [
       "NY",
+      "census:181464",
+      "school_district",
+      "Wellsville Central School District",
+      "https://www.wellsvilleschools.org/11721_4"
+    ],
+    [
+      "NY",
       "census:181481",
       "school_district",
       "Silver Creek Central School District",
@@ -11045,6 +11501,13 @@
       "school_district",
       "Cincinnatus Central School District",
       "https://www.cc.cnyric.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:181502",
+      "school_district",
+      "Homer Central School District",
+      "https://www.homercentral.org/53887_3"
     ],
     [
       "NY",
@@ -11090,6 +11553,27 @@
     ],
     [
       "NY",
+      "census:181544",
+      "school_district",
+      "Copenhagen Central School District",
+      "https://www.ccsknights.org/241297_3"
+    ],
+    [
+      "NY",
+      "census:181545",
+      "school_district",
+      "Beaver River Central School District",
+      "https://www.brcsd.org/35057_3"
+    ],
+    [
+      "NY",
+      "census:181546",
+      "school_district",
+      "Avon Central School District",
+      "https://www.avoncsd.org/66498_3"
+    ],
+    [
+      "NY",
       "census:181551",
       "school_district",
       "East Rochester Union Free School District",
@@ -11115,6 +11599,13 @@
       "school_district",
       "Island Trees Union Free School District",
       "https://www.islandtrees.org/board-of-education-members"
+    ],
+    [
+      "NY",
+      "census:181568",
+      "school_district",
+      "Hicksville Union Free School District",
+      "https://www.hicksvillepublicschools.org/boe-member-profiles"
     ],
     [
       "NY",
@@ -11237,6 +11728,13 @@
     ],
     [
       "NY",
+      "census:181630",
+      "school_district",
+      "Waterford-Halfmoon Union Free School District",
+      "https://www.whufsd.org/46819_2"
+    ],
+    [
+      "NY",
       "census:181632",
       "school_district",
       "Duanesburg Central School District",
@@ -11244,10 +11742,45 @@
     ],
     [
       "NY",
+      "census:181647",
+      "school_district",
+      "West Babylon Union Free School District",
+      "https://www.wbschools.org/trustees"
+    ],
+    [
+      "NY",
+      "census:181653",
+      "school_district",
+      "Brookhaven-Comsewogue Union Free School District",
+      "https://www.comsewogue.k12.ny.us/meet-the-board"
+    ],
+    [
+      "NY",
       "census:181654",
       "school_district",
       "Port Jefferson Union Free School District",
       "https://www.portjeffschools.org/members-of-the-board-of-education"
+    ],
+    [
+      "NY",
+      "census:181656",
+      "school_district",
+      "Center Moriches Union Free School District",
+      "https://www.cmschools.org/94133_2"
+    ],
+    [
+      "NY",
+      "census:181657",
+      "school_district",
+      "Montauk Union Free School District",
+      "https://www.montaukschool.org/40151_3"
+    ],
+    [
+      "NY",
+      "census:181658",
+      "school_district",
+      "Sag Harbor Union Free School District",
+      "https://www.sagharborschools.org/279953_2"
     ],
     [
       "NY",
@@ -11262,6 +11795,13 @@
       "school_district",
       "Smithtown Central School District",
       "https://www.smithtown.k12.ny.us/Board-of-Education/Board-Members"
+    ],
+    [
+      "NY",
+      "census:181667",
+      "school_district",
+      "Bridgehampton Union Free School District",
+      "https://www.bridgehampton.k12.ny.us/200740_3"
     ],
     [
       "NY",
@@ -11370,6 +11910,13 @@
     ],
     [
       "NY",
+      "census:186732",
+      "school_district",
+      "Greene Central School District",
+      "https://www.greenecsd.org/about-us-2"
+    ],
+    [
+      "NY",
       "census:186735",
       "school_district",
       "Canastota Central School District",
@@ -11438,6 +11985,13 @@
       "special_district",
       "Eastchester Fire District",
       "https://eastchesternyfd.gov/157/Fire-Commissioners"
+    ],
+    [
+      "NY",
+      "census:191035",
+      "school_district",
+      "Moravia Central School District",
+      "https://www.moraviaschool.org/home-2"
     ],
     [
       "NY",
@@ -11519,6 +12073,13 @@
     ],
     [
       "NY",
+      "census:202269",
+      "school_district",
+      "Sackets Harbor Central School District",
+      "https://www.sacketspatriots.org/38909_3"
+    ],
+    [
+      "NY",
       "census:202270",
       "school_district",
       "Fairport Central School District",
@@ -11547,6 +12108,13 @@
     ],
     [
       "NY",
+      "census:203473",
+      "school_district",
+      "Roxbury Central School District",
+      "https://www.roxburycs.org/407510_2"
+    ],
+    [
+      "NY",
       "census:203478",
       "school_district",
       "Hamburg Central School District",
@@ -11558,6 +12126,20 @@
       "school_district",
       "Belleville Henderson Central School District",
       "https://www.bhpanthers.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:203497",
+      "school_district",
+      "Fulton City School District",
+      "https://www.fultoncsd.org/61313_3"
+    ],
+    [
+      "NY",
+      "census:203499",
+      "school_district",
+      "Phoenix Central School District",
+      "https://www.phoenixcsd.org/43866_3"
     ],
     [
       "NY",
@@ -11579,6 +12161,13 @@
       "school_district",
       "Schalmont Central School District",
       "https://www.schalmont.org/district-office-services/board-of-education/board-members/"
+    ],
+    [
+      "NY",
+      "census:203520",
+      "school_district",
+      "Warsaw Central School District",
+      "https://www.warsawcsd.org/41102_2"
     ],
     [
       "NY",
@@ -11723,6 +12312,13 @@
     ],
     [
       "NY",
+      "census:210669",
+      "school_district",
+      "Alexander Central School District",
+      "https://www.alexandercsd.org/29931_2"
+    ],
+    [
+      "NY",
       "census:210673",
       "school_district",
       "Wells Central School District",
@@ -11730,10 +12326,24 @@
     ],
     [
       "NY",
+      "census:210678",
+      "school_district",
+      "Spencerport Central School District",
+      "https://www.spencerportschools.org/312169_2"
+    ],
+    [
+      "NY",
       "census:210680",
       "school_district",
       "Farmingdale Union Free School District",
       "https://www.farmingdaleschools.org/board-of-education-home"
+    ],
+    [
+      "NY",
+      "census:210683",
+      "school_district",
+      "Oyster Bay-East Norwich Central School District",
+      "https://www.obenschools.org/board-homepage"
     ],
     [
       "NY",
@@ -11762,6 +12372,13 @@
       "school_district",
       "Cobleskill-Richmondville Central School District",
       "https://www.crcsd.org/meet-the-board-of-education"
+    ],
+    [
+      "NY",
+      "census:210707",
+      "school_district",
+      "Southampton Union Free School District",
+      "https://www.southamptonschools.org/62252_2"
     ],
     [
       "NY",
@@ -11839,6 +12456,20 @@
       "school_district",
       "North Shore Central School District",
       "https://www.northshoreschools.org/boe/index.html"
+    ],
+    [
+      "NY",
+      "census:213054",
+      "school_district",
+      "South Huntington Union Free School District",
+      "https://www.shufsd.org/71061_2"
+    ],
+    [
+      "NY",
+      "census:213112",
+      "school_district",
+      "Oakfield-Alabama Central School District",
+      "https://www.oahornets.org/87495_3"
     ],
     [
       "NY",
@@ -13021,6 +13652,42 @@
     ],
     ["RI", "census:112813", "township", "Coventry town", "https://coventryri.gov/town-council"],
     [
+      "RI",
+      "census:134407",
+      "special_district",
+      "Kingston Water District",
+      "https://kingstonwaterdistrict.com/board-members",
+      "2026-12-29",
+      "kingston water district"
+    ],
+    [
+      "RI",
+      "census:156510",
+      "special_district",
+      "Lime Rock Fire District",
+      "https://limerockfd.org/content/commissioners",
+      "2026-12-29",
+      "lime rock fire district"
+    ],
+    [
+      "RI",
+      "census:156524",
+      "special_district",
+      "Union Fire District of South Kingstown",
+      "https://unionfiredistrictri.gov/board-of-wardens/",
+      "2026-12-29",
+      "union fire district"
+    ],
+    [
+      "RI",
+      "census:156525",
+      "special_district",
+      "Richmond Carolina Fire District",
+      "https://rcfd.org/content/board",
+      "2026-12-29",
+      "richmond carolina fire district"
+    ],
+    [
       "SC",
       "census:112859",
       "city",
@@ -13201,6 +13868,15 @@
     ],
     [
       "TX",
+      "census:113831",
+      "special_district",
+      "El Paso County Water Improvement District 1",
+      "https://www.epcwid1.org/organization/board-of-directors",
+      "2026-12-29",
+      "el paso county water improvement district"
+    ],
+    [
+      "TX",
       "census:135082",
       "city",
       "Pleasanton city",
@@ -13303,6 +13979,24 @@
       "city",
       "Florence city",
       "https://www.florencetex.com/1207/city-council"
+    ],
+    [
+      "TX",
+      "census:135347",
+      "special_district",
+      "Laguna Madre Water District",
+      "https://www.lmwd.org/board-of-directors",
+      "2026-12-29",
+      "laguna madre water district"
+    ],
+    [
+      "TX",
+      "census:135759",
+      "special_district",
+      "Willacy County Navigation District",
+      "https://www.willacynavigation.gov/about-the-port/board-directory",
+      "2026-12-29",
+      "willacy county navigation district"
     ],
     [
       "TX",
@@ -14192,6 +14886,7 @@
     ],
     ["WA", "census:209751", "city", "Selah city", "https://selahwa.gov/167/City-Council"],
     ["WA", "census:212137", "city", "Mukilteo city", "https://mukilteowa.gov/316/City-Council"],
+    ["WI", "census:115057", "city", "Shorewood Hills village", "https://shorewoodhillswi.gov/bot"],
     [
       "WI",
       "census:115059",
@@ -14205,6 +14900,13 @@
       "city",
       "Wheeler village",
       "https://villageofwheelerwi.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:115082",
+      "city",
+      "Unity village",
+      "https://www.villageofunitywi.gov/electedofficials"
     ],
     [
       "WI",
@@ -14248,7 +14950,15 @@
       "Christiana town",
       "https://www.tn.christiana.wi.gov/town-board/"
     ],
+    ["WI", "census:115167", "township", "Dane town", "https://townofdane.gov/town-officials/"],
     ["WI", "census:115170", "township", "Oregon town", "https://townoforegonwi.gov/town-board/"],
+    [
+      "WI",
+      "census:115171",
+      "township",
+      "Primrose town",
+      "https://townofprimrose.gov/town-officials"
+    ],
     [
       "WI",
       "census:115172",
@@ -14264,6 +14974,21 @@
       "township",
       "Sherman town",
       "https://www.townofshermandunn.com/government/town-board/"
+    ],
+    [
+      "WI",
+      "census:115185",
+      "township",
+      "Taycheedah town",
+      "https://www.townoftaycheedahwi.gov/government/officials/"
+    ],
+    [
+      "WI",
+      "census:115191",
+      "township",
+      "Monroe town",
+      "https://townofmonroewi.gov/meetings-officials/town-official/",
+      "verified"
     ],
     [
       "WI",
@@ -14291,6 +15016,8 @@
     ],
     ["WI", "census:115259", "township", "Lima town", "https://townoflimarockwi.com/town-board/"],
     ["WI", "census:115260", "township", "Magnolia town", "https://magnoliawi.gov/town-board/"],
+    ["WI", "census:115261", "township", "Plymouth town", "https://plymouthrockwi.gov/officials"],
+    ["WI", "census:115262", "township", "Rock town", "https://www.townofrockwi.gov/townboard"],
     [
       "WI",
       "census:115270",
@@ -14824,6 +15551,14 @@
       "Florence County",
       "https://www.florencecountywi.com/county-board/"
     ],
+    [
+      "WI",
+      "census:177116",
+      "city",
+      "Belleville village",
+      "https://www.bellevillewi.gov/163/Government",
+      "verified"
+    ],
     ["WI", "census:177121", "city", "Marshall village", "https://www.marshall-wi.com/villageboard"],
     [
       "WI",
@@ -14839,6 +15574,7 @@
       "Beaver Dam city",
       "https://www.ci.beaverdam.wi.gov/356/Mayor-Common-Council"
     ],
+    ["WI", "census:177127", "city", "Lomira village", "https://www.villageoflomira.gov/board"],
     [
       "WI",
       "census:177128",
@@ -14863,6 +15599,14 @@
     ],
     [
       "WI",
+      "census:177144",
+      "city",
+      "St. Cloud village",
+      "https://stcloudwi.gov/phone-numbers/",
+      "verified"
+    ],
+    [
+      "WI",
       "census:177145",
       "city",
       "Mount Calvary village",
@@ -14874,6 +15618,14 @@
       "city",
       "Brooklyn village",
       "https://www.brooklynwi.gov/village-board-members/"
+    ],
+    [
+      "WI",
+      "census:177152",
+      "city",
+      "Markesan city",
+      "https://www.markesanwi.gov/copy-of-copy-of-copy-of-city-government",
+      "verified"
     ],
     ["WI", "census:177156", "city", "Hurley city", "https://cityofhurleywi.org/city-council/"],
     [
@@ -14989,6 +15741,14 @@
       "city",
       "Elmwood Park village",
       "https://www.elmwoodparkwi.gov/1197/Board-of-Trustees"
+    ],
+    [
+      "WI",
+      "census:177230",
+      "city",
+      "Hammond village",
+      "https://hammondwi.gov/village-government/",
+      "verified"
     ],
     ["WI", "census:177246", "city", "Glenbeulah village", "https://glenbeulahwi.gov/officials.php"],
     [
@@ -15137,6 +15897,13 @@
       "https://townoflincolnforestwi.gov/officials.php"
     ],
     ["WI", "census:177451", "township", "Wabeno town", "https://wabeno.org/town-board/"],
+    [
+      "WI",
+      "census:177466",
+      "township",
+      "Cadiz town",
+      "https://www.townofcadizwi.gov/electedofficials"
+    ],
     ["WI", "census:177467", "township", "Exeter town", "https://townofexeter-wi.gov/town-board/"],
     [
       "WI",
@@ -15186,6 +15953,14 @@
     ],
     [
       "WI",
+      "census:177556",
+      "township",
+      "Emmet town",
+      "https://www.townofemmetwi.gov/contacts.html",
+      "verified"
+    ],
+    [
+      "WI",
       "census:177557",
       "township",
       "Frankfort town",
@@ -15219,6 +15994,14 @@
       "township",
       "Weston town",
       "https://www.townofwestonwi.com/town-board/"
+    ],
+    [
+      "WI",
+      "census:177588",
+      "township",
+      "Leon town",
+      "https://townofleonmocowi.gov/departments/town-contacts",
+      "verified"
     ],
     ["WI", "census:177593", "township", "Tomah town", "https://townoftomah.wi.gov/town-board"],
     ["WI", "census:177616", "township", "Dale town", "https://townofdale.org/town-board/"],
@@ -15258,7 +16041,9 @@
       "Johnstown town",
       "https://johnstownrockcowi.gov/town-officials"
     ],
+    ["WI", "census:177677", "township", "Milton town", "https://www.townofmiltonrcwi.gov/board"],
     ["WI", "census:177679", "township", "Porter town", "https://www.porterwi.com/town-board/"],
+    ["WI", "census:177680", "township", "Turtle town", "https://www.townofturtlewi.gov/townboard"],
     [
       "WI",
       "census:177697",
@@ -15742,10 +16527,26 @@
     ],
     [
       "WI",
+      "census:184093",
+      "township",
+      "Liberty town",
+      "https://www.townoflibertyocwi.gov/people/",
+      "verified"
+    ],
+    [
+      "WI",
       "census:184094",
       "city",
       "Monroe city",
       "https://www.cityofmonroe.org/government/city_council/index.php"
+    ],
+    [
+      "WI",
+      "census:184098",
+      "city",
+      "Hudson city",
+      "https://hudsonwi.gov/Directory.aspx",
+      "verified"
     ],
     ["WI", "census:188001", "city", "Dane village", "https://villageofdane.org/village-board/"],
     [
@@ -15754,6 +16555,14 @@
       "city",
       "South Wayne village",
       "https://villageofsouthwayne.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:188013",
+      "city",
+      "Wilton village",
+      "https://villageofwiltonwi.gov/board-staff/",
+      "verified"
     ],
     [
       "WI",
@@ -15957,6 +16766,14 @@
       "Winchester town",
       "https://townofwinchesterwi.gov/town-board/"
     ],
+    [
+      "WI",
+      "census:202815",
+      "city",
+      "Marquette village",
+      "https://villageofmarquette.gov/village-contacts",
+      "verified"
+    ],
     ["WI", "census:202821", "city", "Osseo city", "https://www.cityofosseo.us/city-council/"],
     [
       "WI",
@@ -15964,6 +16781,14 @@
       "township",
       "Oakfield town",
       "https://www.townofoakfield.org/town-board/"
+    ],
+    [
+      "WI",
+      "census:202834",
+      "township",
+      "Popple River town",
+      "https://poppleriverwi.gov/contact",
+      "verified"
     ],
     [
       "WI",
@@ -16135,6 +16960,14 @@
       "Nekoosa School District",
       "https://www.nekoosa.k12.wi.us/district/board-of-education.cfm"
     ],
+    [
+      "WI",
+      "census:205653",
+      "city",
+      "Menomonie city",
+      "https://menomonie-wi.gov/directory",
+      "verified"
+    ],
     ["WI", "census:205662", "city", "Stratford village", "https://stratfordwi.gov/trustees"],
     [
       "WI",
@@ -16162,6 +16995,14 @@
       "https://www.cityofwautoma.com/common-council/"
     ],
     ["WI", "census:205691", "township", "Clarno town", "https://townofclarno.com/town-official/"],
+    [
+      "WI",
+      "census:205697",
+      "township",
+      "Mosinee town",
+      "https://townofmosineewi.gov/town-board-staff",
+      "verified"
+    ],
     [
       "WI",
       "census:205725",
@@ -16224,6 +17065,13 @@
     ],
     [
       "WI",
+      "census:209809",
+      "city",
+      "Cudahy city",
+      "https://cudahy-wi.gov/government/common_council.php"
+    ],
+    [
+      "WI",
       "census:209811",
       "city",
       "Hortonville village",
@@ -16242,6 +17090,22 @@
       "city",
       "Roberts village",
       "https://robertswisconsin.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:209865",
+      "township",
+      "Vermont town",
+      "https://townofvermontwi.gov/contact-main",
+      "verified"
+    ],
+    [
+      "WI",
+      "census:209867",
+      "township",
+      "Beaver Dam town",
+      "https://www.townofbeaverdam.gov/staff",
+      "verified"
     ],
     [
       "WI",
@@ -16293,6 +17157,7 @@
       "Pensaukee town",
       "https://townofpensaukee.org/town-board/"
     ],
+    ["WI", "census:209912", "township", "Harmony town", "https://townofharmonyrc.gov/board"],
     [
       "WI",
       "census:209914",
@@ -16300,6 +17165,7 @@
       "Spring Valley town",
       "https://townofspringvalley.com/town-board/"
     ],
+    ["WI", "census:209927", "township", "Omro town", "https://www.townofomro.gov/townboard"],
     [
       "WI",
       "census:209928",
@@ -16506,6 +17372,7 @@
       "Kronenwetter village",
       "https://www.kronenwetter.gov/government/committees_and_commission/village_board.php"
     ],
+    ["WI", "census:217659", "city", "Caledonia village", "https://www.caledonia-wi.gov/board"],
     [
       "WI",
       "census:225102",
@@ -16529,6 +17396,14 @@
     ],
     ["WI", "census:225755", "township", "Burns town", "https://www.townofburnswi.com/town-board"],
     ["WI", "census:225756", "township", "Oneida town", "https://www.townofoneida.org/town-board"],
+    [
+      "WI",
+      "census:225760",
+      "township",
+      "Richford town",
+      "https://townofrichfordwi.gov/town-staff",
+      "verified"
+    ],
     [
       "WI",
       "census:225863",

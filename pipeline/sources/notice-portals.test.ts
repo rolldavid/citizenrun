@@ -370,6 +370,7 @@ describe('notice-portals', () => {
         kind: 'vacancy',
         office: 'City Council',
         electionDateText: 'January 12, 2027',
+        fillMeetingDate: '2027-01-12',
         appointedBoardExcluded: false,
         nonSeatMeasureExcluded: false,
       },
@@ -682,6 +683,144 @@ describe('notice-portals', () => {
     const savedText = Buffer.from(savedBytes ?? new Uint8Array()).toString('utf8');
     expect(savedText).not.toContain('507-555-0142');
     expect(savedText).not.toContain('clerk@example.invalid');
+  });
+
+  it('builds all five Utah PMN cancellation queries for 2025 and 2023, fetches notices, strips home addresses, and skips empty notices', async () => {
+    const {
+      UTAH_PMN_CANCELLATION_QUERIES,
+      buildUtahPmnCancellationSearchRequests,
+      fetchUtahPmnCancellationNotices,
+      parseUtahPmnNoticePage,
+      parseUtahPmnSearchResultLinks,
+    } = await import('./notice-portals.ts');
+
+    expect(UTAH_PMN_CANCELLATION_QUERIES).toHaveLength(5);
+    expect(UTAH_PMN_CANCELLATION_QUERIES.map((q) => [q.title, q.text])).toEqual([
+      ['election', 'cancel'],
+      ['cancel', 'election'],
+      ['', 'unopposed'],
+      ['', '20A-1-206'],
+      ['', 'considered elected'],
+    ]);
+
+    const requests = buildUtahPmnCancellationSearchRequests([2025, 2023]);
+    expect(requests).toHaveLength(10);
+
+    const searchHtml = `
+      <ul>
+        <li><a href="/pmn/sitemap/notice/1022301.html">Alta Cancellation of Election</a></li>
+        <li><a href="/pmn/sitemap/notice/864101.html">Maeser Water Improvement District 2023 Cancellation</a></li>
+        <li><a href="/pmn/sitemap/notice/1029999.html">Empty Cancellation Notice</a></li>
+      </ul>
+    `;
+    const links = parseUtahPmnSearchResultLinks(searchHtml);
+    expect(links.map((l) => l.noticeId)).toEqual(['1022301', '864101', '1029999']);
+
+    const maeserHtml = `
+      <html><body>
+        <h1>Notice of Cancellation of 2023 Election</h1>
+        <div class="entity-name">Maeser Water Improvement District</div>
+        <p>Posted: 2023-09-12</p>
+        <p>Description/Agenda:
+          Pursuant to Utah Code 20A-1-206, the 2023 election is hereby cancelled.
+          Board of Trustees (4-year term):
+          Avery Sample, 1234 N 2500 W, Vernal, UT 84078
+          Jordan Sample, 123 Main St, Vernal, UT 84078
+          Contact Clerk Dana Clerk at 801-555-0199 or clerk@example.invalid.
+        </p>
+      </body></html>
+    `;
+    const parsedPage = parseUtahPmnNoticePage(
+      maeserHtml,
+      'https://www.utah.gov/pmn/sitemap/notice/864101.html',
+    );
+    expect(parsedPage.piiTokensStripped).toBeGreaterThanOrEqual(3);
+    expect(parsedPage.text).not.toContain('1234 N 2500 W');
+    expect(parsedPage.text).not.toContain('123 Main St');
+    expect(parsedPage.text).not.toContain('801-555-0199');
+    expect(parsedPage.text).not.toContain('clerk@example.invalid');
+
+    const emptyNoticeHtml = `
+      <html><body>
+        <h1>Notice of Cancellation of Municipal Election</h1>
+        <div class="entity-name">Sample Town</div>
+        <p>Posted: 2025-09-10</p>
+        <p>Description/Agenda: Pursuant to Utah Code 20A-1-206, the 2025 municipal election is cancelled.</p>
+      </body></html>
+    `;
+    const altaHtml = `
+      <html><body>
+        <h1>Notice of Cancellation of 2025 Election</h1>
+        <div class="entity-name">Town of Alta</div>
+        <p>Posted: 2025-09-15</p>
+        <p>Description/Agenda:
+          Pursuant to Utah Code 20A-1-206, the 2025 municipal election is hereby cancelled and the following unopposed candidates are considered elected:
+          Mayor: Morgan Sample
+          Town Council: Taylor Sample
+          Town Council: Casey Sample
+        </p>
+      </body></html>
+    `;
+
+    const cache = new Map<string, Uint8Array>();
+    const fetchResult = await fetchUtahPmnCancellationNotices(
+      {
+        bucket: {
+          getBytes: (key: string) => Promise.resolve(cache.get(key) ?? null),
+        } as never,
+        fetcher: {
+          fetch: (req: { url: string }) => {
+            const body = req.url.includes('/pmn/search.html')
+              ? searchHtml
+              : req.url.endsWith('1022301.html')
+                ? altaHtml
+                : req.url.endsWith('864101.html')
+                  ? maeserHtml
+                  : req.url.endsWith('1029999.html')
+                    ? emptyNoticeHtml
+                    : null;
+            if (body === null) {
+              return Promise.resolve({
+                kind: 'error' as const,
+                status: 404,
+                reason: 'http_status' as const,
+              });
+            }
+            const bytes = new TextEncoder().encode(body);
+            cache.set(req.url, bytes);
+            return Promise.resolve({
+              kind: 'ok' as const,
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: '0'.repeat(64),
+              bytes: bytes.byteLength,
+              cacheKey: req.url,
+            });
+          },
+        } as never,
+      },
+      { years: [2025], readOn: '2026-12-29' },
+    );
+
+    expect(fetchResult.queriesRun).toBe(5);
+    expect(fetchResult.noticesFetched).toBe(3);
+    const alta = fetchResult.results.find((r) => r.body === 'Town of Alta');
+    expect(alta?.status).toBe('extracted');
+    expect(alta?.winners.map((w) => [w.office, w.name, w.termEnd])).toEqual([
+      ['Mayor', 'Morgan Sample', '2029-12-31'],
+      ['Council Member', 'Taylor Sample', '2029-12-31'],
+      ['Council Member', 'Casey Sample', '2029-12-31'],
+    ]);
+    const maeser = fetchResult.results.find((r) => r.body === 'Maeser Water Improvement District');
+    expect(maeser?.status).toBe('extracted');
+    expect(maeser?.winners.map((w) => w.name)).toEqual(['Avery Sample', 'Jordan Sample']);
+    expect(JSON.stringify(maeser)).not.toContain('1234 N 2500 W');
+    const empty = fetchResult.results.find((r) => r.body === 'Sample Town');
+    expect(empty?.status).toBe('no_candidates_named');
+    expect(empty?.winners).toEqual([]);
   });
 
   it('retains both MN township positions regardless of response order, prevents older/undated/partial/future-cycle runs from erasing 2027 evidence, and preserves distinct bodies on the same notice ID', async () => {

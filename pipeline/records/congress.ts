@@ -595,6 +595,17 @@ export function createRecordsCongressStage(
       const summary = newestSummary(status);
       const summarySha =
         summary === null || opts.dryRun ? null : await storeText(ctx.bucket, summary);
+      const latestActionDesc =
+        status.latestAction === null ? null : cleanText(status.latestAction.text, TITLE_MAX);
+      const latestActionDate = status.latestAction?.date ?? null;
+      const committees = status.committees
+        .map((name) => cleanText(name, 200))
+        .filter((name): name is string => name !== null)
+        .slice(0, 50);
+      const laws = status.laws
+        .map((law) => cleanText(law, 100))
+        .filter((law): law is string => law !== null)
+        .slice(0, 20);
       measures.set(key, {
         source_key: key,
         scope: SCOPE,
@@ -611,6 +622,11 @@ export function createRecordsCongressStage(
           .slice(0, 300),
         summary_source: summarySha === null ? null : 'crs',
         summary_sha256: summarySha,
+        ...(latestActionDesc === null ? {} : { latest_action_description: latestActionDesc }),
+        ...(latestActionDate === null ? {} : { latest_action_date: latestActionDate }),
+        ...(status.introducedDate === null ? {} : { introduced_date: status.introducedDate }),
+        ...(committees.length === 0 ? {} : { committees }),
+        ...(laws.length === 0 ? {} : { laws }),
         checked_at: now,
       });
       counts.add('measures', body);

@@ -1,0 +1,390 @@
+# Printed organizational, inaugural, and swearing-in handover meetings used to lift the
+# 7-day body-rotation rest and re-read each unit the day after handover and on day 7.
+# Always trust `meeting_date` over any year string printed inside `meeting_title`
+# (some agendas carry a stale year typo, e.g. Clifton NJ and St. Clair County MI).
+
+- state: KY
+  unit_key: 'census:127574'
+  unit_name: 'City Of Paris'
+  meeting_date: 2026-12-28
+  meeting_title: 'Oath of Office'
+  source_url: https://parisky.portal.civicclerk.com/event/378/files
+  seen_in: pack
+
+- state: MO
+  unit_key: 'census:168729'
+  unit_name: 'County Of Cass'
+  meeting_date: 2026-12-29
+  meeting_title: 'Public Notice 12-29-2026 at 9:30 AM The Cass County elected officials'
+  source_url: https://www.casscounty.com/AgendaCenter/ViewFile/Agenda/_12292026-1183
+  seen_in: pack
+
+- state: VA
+  unit_key: 'census:205577'
+  unit_name: 'City Of Lynchburg'
+  meeting_date: 2026-12-30
+  meeting_title: 'City Council Swearing-In Ceremony - December 30, 2026'
+  source_url: https://lynchburgva.portal.civicclerk.com/event/3197/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:131192'
+  unit_name: 'County Of Chemung'
+  meeting_date: 2027-01-01
+  meeting_title: 'Organizational Meeting'
+  source_url: https://chemungcony.portal.civicclerk.com/event/4186/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:130853'
+  unit_name: 'Borough Of Highlands'
+  meeting_date: 2027-01-01
+  meeting_title: 'Council Reorganization and Regular Meeting'
+  source_url: https://highlandsnj.portal.civicclerk.com/event/41/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:170203'
+  unit_name: 'Borough Of Red Bank'
+  meeting_date: 2027-01-01
+  meeting_title: 'Municipal Council Meeting - Reorganization'
+  source_url: https://redbanknj.portal.civicclerk.com/event/512/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:212071'
+  unit_name: 'City Of Poughkeepsie'
+  meeting_date: 2027-01-02
+  meeting_title: 'Organizational Meeting of the Common Council'
+  source_url: https://poughkeepsieny.portal.civicclerk.com/event/1570/files
+  seen_in: pack
+
+- state: MA
+  unit_key: 'census:106061'
+  unit_name: 'City Of Springfield'
+  meeting_date: 2027-01-04
+  meeting_title: 'City Council Organizational Meeting'
+  source_url: https://springfieldma.portal.civicclerk.com/event/14341/files
+  seen_in: pack
+
+- state: SC
+  unit_key: 'census:174861'
+  unit_name: 'County Of Lancaster'
+  meeting_date: 2027-01-04
+  meeting_title: 'Lancaster County Council Organizational Meeting'
+  source_url: https://lancastercosc.portal.civicclerk.com/event/1005/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:109049'
+  unit_name: 'County Of Sussex'
+  meeting_date: 2027-01-04
+  meeting_title: 'Board of Commissioners Annual Reorganization Meeting Invitation (PDF)'
+  source_url: https://www.sussex.nj.us/AgendaCenter/ViewFile/Agenda/_01042027-1096
+  seen_in: pack
+
+- state: FL
+  unit_key: 'census:124257'
+  unit_name: 'City Of Leesburg'
+  meeting_date: 2027-01-04
+  meeting_title: 'City Commission "Organizational" Meeting'
+  source_url: https://leesburgfl.portal.civicclerk.com/event/407/files
+  seen_in: pack
+
+- state: NH
+  unit_key: 'census:183890'
+  unit_name: 'City Of Franklin'
+  meeting_date: 2027-01-04
+  meeting_title: 'Inaugural City Council Meeting'
+  source_url: https://franklinnh.portal.civicclerk.com/event/234/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:225827'
+  unit_name: 'City Of Clifton'
+  meeting_date: 2027-01-04
+  meeting_title: 'January 4, 2026 - Organizational Meeting'
+  source_url: https://cliftonnj.portal.civicclerk.com/event/926/files
+  seen_in: pack
+  notes: 'Printed title carries stale 2026 year typo; structured meeting_date is authoritative.'
+
+- state: FL
+  unit_key: 'census:102005'
+  unit_name: 'City Of Palatka'
+  meeting_date: 2027-01-04
+  meeting_title: 'Official City Commission Meeting for Inauguration and swearing-in of t'
+  source_url: https://palatkafl.portal.civicclerk.com/event/1500/files
+  seen_in: pack
+
+- state: MN
+  unit_key: 'census:167415'
+  unit_name: 'City Of Moose Lake'
+  meeting_date: 2027-01-04
+  meeting_title: '2027 Organizational Meeting'
+  source_url: https://cityofmooselake.gov/AgendaCenter/ViewFile/Agenda/_01042027-330
+  seen_in: pack
+
+- state: MI
+  unit_key: 'census:208278'
+  unit_name: 'County Of Clinton'
+  meeting_date: 2027-01-04
+  meeting_title: 'Board of Commissioners Organizational Meeting'
+  source_url: https://www.clinton-county.org/AgendaCenter/ViewFile/Agenda/_01042027-2086
+  seen_in: pack
+
+- state: VA
+  unit_key: 'census:136008'
+  unit_name: 'County Of Franklin'
+  meeting_date: 2027-01-04
+  meeting_title: 'Board of Supervisors Organizational Meeting'
+  source_url: https://www.franklincountyva.gov/AgendaCenter/ViewFile/Agenda/_01042027-836
+  seen_in: pack
+
+- state: OH
+  unit_key: 'census:183976'
+  unit_name: 'Township Of Union'
+  meeting_date: 2027-01-04
+  meeting_title: 'Board of Trustees 2027 Reorganizational Meeting Agenda'
+  source_url: https://www.utclermont.gov/AgendaCenter/ViewFile/Agenda/_01042027-307
+  seen_in: pack
+
+- state: MI
+  unit_key: 'census:184181'
+  unit_name: 'County Of Manistee'
+  meeting_date: 2027-01-04
+  meeting_title: 'Manistee County Board of Commissioners Organizational Meeting Agenda'
+  source_url: https://www.manisteecountymi.gov/AgendaCenter/ViewFile/Agenda/_01042027-1404
+  seen_in: pack
+
+- state: ME
+  unit_key: 'census:166199'
+  unit_name: 'Town Of Brunswick'
+  meeting_date: 2027-01-04
+  meeting_title: 'Organizational Meeting of the Town Council and Swearing in of New Coun'
+  source_url: https://www.brunswickme.gov/AgendaCenter/ViewFile/Agenda/_01042027-4037
+  seen_in: pack
+
+- state: MA
+  unit_key: 'census:193466'
+  unit_name: 'City Of Leominster'
+  meeting_date: 2027-01-04
+  meeting_title: 'City Council Organizational Meeting'
+  source_url: https://leominster-ma.gov/AgendaCenter/ViewFile/Agenda/_01042027-2217
+  seen_in: pack
+
+- state: MA
+  unit_key: 'census:183910'
+  unit_name: 'City Of Fitchburg'
+  meeting_date: 2027-01-04
+  meeting_title: 'Organizational Meeting of the City Council, January 4, 2027'
+  source_url: https://www.fitchburgma.gov/AgendaCenter/ViewFile/Agenda/_01042027-5526
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:109127'
+  unit_name: 'City Of Rahway'
+  meeting_date: 2027-01-04
+  meeting_title: 'Reorganization Meeting'
+  source_url: https://www.rahwaynj.gov/AgendaCenter/ViewFile/Agenda/_01042027-730
+  seen_in: pack
+
+- state: PA
+  unit_key: 'census:133587'
+  unit_name: 'City Of Hermitage'
+  meeting_date: 2027-01-04
+  meeting_title: 'Board of Commissioners Reorganization Meeting, January 4, 2027'
+  source_url: https://www.hermitage.net/AgendaCenter/ViewFile/Agenda/_01042027-574
+  seen_in: pack
+
+- state: PA
+  unit_key: 'census:174334'
+  unit_name: 'Township Of East Caln'
+  meeting_date: 2027-01-04
+  meeting_title: 'East Caln Township 2027 Organizational Meeting & Regular Business Meet'
+  source_url: https://www.eastcalntownship.gov/AgendaCenter/ViewFile/Agenda/_01042027-592
+  seen_in: pack
+
+- state: PA
+  unit_key: 'census:174545'
+  unit_name: 'Township Of Neshannock'
+  meeting_date: 2027-01-04
+  meeting_title: 'Neshannock Township Supervisors Organizational Meeting Agenda'
+  source_url: https://www.neshannock.org/AgendaCenter/ViewFile/Agenda/_01042027-87
+  seen_in: pack
+
+- state: MN
+  unit_key: 'census:193549'
+  unit_name: 'City Of Red Wing'
+  meeting_date: 2027-01-05
+  meeting_title: 'City Council Organizational Meeting'
+  source_url: https://redwingmn.portal.civicclerk.com/event/4266/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:130871'
+  unit_name: 'Borough Of Andover'
+  meeting_date: 2027-01-05
+  meeting_title: 'Mayor & Council Reorganization Meeting'
+  source_url: https://www.andoverboroughnj.org/AgendaCenter/ViewFile/Agenda/_01052027-69
+  seen_in: pack
+
+- state: OH
+  unit_key: 'census:172689'
+  unit_name: 'City Of Northwood'
+  meeting_date: 2027-01-05
+  meeting_title: 'Organizational Council Meeting 1/5/27'
+  source_url: https://northwoodoh.portal.civicclerk.com/event/363/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:131196'
+  unit_name: 'County Of Ontario'
+  meeting_date: 2027-01-05
+  meeting_title: 'Organizational Meeting'
+  source_url: https://ontariocony.portal.civicclerk.com/event/2116/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:184045'
+  unit_name: 'Township Of Mount Olive'
+  meeting_date: 2027-01-05
+  meeting_title: 'January 5, 2027 Reorganization meeting'
+  source_url: https://mtolivetwpnj.portal.civicclerk.com/event/297/files
+  seen_in: pack
+
+- state: IN
+  unit_key: 'census:194492'
+  unit_name: 'County Of Porter'
+  meeting_date: 2027-01-05
+  meeting_title: 'January 5th, 2027 Reorganization Council Meeting at 5:00 p.m.'
+  source_url: https://portercountyin.gov/AgendaCenter/ViewFile/Agenda/_01052027-2273
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:170250'
+  unit_name: 'Borough Of Washington'
+  meeting_date: 2027-01-05
+  meeting_title: 'Borough Council Meeting Re-Org'
+  source_url: https://washingtonboro-nj.gov/AgendaCenter/ViewFile/Agenda/_01052027-353
+  seen_in: pack
+
+- state: MI
+  unit_key: 'census:166592'
+  unit_name: 'County Of Jackson'
+  meeting_date: 2027-01-05
+  meeting_title: 'Board of Commissioners Organizational Meeting'
+  source_url: https://jacksoncomi.portal.civicclerk.com/
+  seen_in: asked_direct
+
+- state: MI
+  unit_key: 'census:128253'
+  unit_name: 'County Of Kalamazoo'
+  meeting_date: 2027-01-05
+  meeting_title: 'Board of Commissioners - Organizational Meeting'
+  source_url: https://kalamazoocomi.portal.civicclerk.com/
+  seen_in: asked_direct
+
+- state: VA
+  unit_key: 'census:194525'
+  unit_name: 'County Of Chesterfield'
+  meeting_date: 2027-01-06
+  meeting_title: 'Board of Supervisors Organizational Meeting'
+  source_url: https://chesterfieldcova.portal.civicclerk.com/event/3166/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:109689'
+  unit_name: 'Town Of Ramapo'
+  meeting_date: 2027-01-06
+  meeting_title: 'Town Board Organizational Meeting.'
+  source_url: https://ramapony.portal.civicclerk.com/event/1662/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:204999'
+  unit_name: 'Town Of Manlius'
+  meeting_date: 2027-01-06
+  meeting_title: 'Town Board 2027 Organizational Meeting'
+  source_url: https://manliusny.portal.civicclerk.com/event/3178/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:131398'
+  unit_name: 'Town Of Monroe'
+  meeting_date: 2027-01-06
+  meeting_title: 'Monroe Town Board Re-Organizational Meeting'
+  source_url: https://monroeny.portal.civicclerk.com/event/761/files
+  seen_in: pack
+
+- state: NJ
+  unit_key: 'census:130838'
+  unit_name: 'City Of Woodbury'
+  meeting_date: 2027-01-06
+  meeting_title: '156th Annual Reorganization Meeting of the Mayor and Council of the Ci'
+  source_url: https://woodburynj.portal.civicclerk.com/event/351/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:171023'
+  unit_name: 'Town Of Brookhaven'
+  meeting_date: 2027-01-07
+  meeting_title: 'Town Board Organizational Meeting'
+  source_url: https://brookhavenny.portal.civicclerk.com/event/4357/files
+  seen_in: pack
+
+- state: MI
+  unit_key: 'census:208281'
+  unit_name: 'County Of St Clair'
+  meeting_date: 2027-01-07
+  meeting_title: '01/07/26 Organizational Meeting'
+  source_url: https://stclaircomi.portal.civicclerk.com/event/1520/files
+  seen_in: pack
+  notes: 'Printed title carries stale 2026 year typo; structured meeting_date is authoritative.'
+
+- state: NJ
+  unit_key: 'census:170202'
+  unit_name: 'Borough Of Oceanport'
+  meeting_date: 2027-01-07
+  meeting_title: '2027 Reorganization Meeting'
+  source_url: https://boroughofoceanportnj.portal.civicclerk.com/event/2283/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:186686'
+  unit_name: 'Town Of De Witt'
+  meeting_date: 2027-01-11
+  meeting_title: 'Town Board 2027 Organizational'
+  source_url: https://dewittny.portal.civicclerk.com/event/1433/files
+  seen_in: pack
+
+- state: CO
+  unit_key: 'census:161311'
+  unit_name: 'County Of Delta'
+  meeting_date: 2027-01-12
+  meeting_title: "Elected Officials' Swearing-In Ceremony"
+  source_url: https://deltacoco.portal.civicclerk.com/event/1883/files
+  seen_in: pack
+
+- state: VA
+  unit_key: 'census:202738'
+  unit_name: 'County Of James City'
+  meeting_date: 2027-01-12
+  meeting_title: 'Board of Directors Organizational Meeting'
+  source_url: https://jamescitycova.portal.civicclerk.com/event/2693/files
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:171038'
+  unit_name: 'Town Of Groton'
+  meeting_date: 2027-01-12
+  meeting_title: 'Town of Groton Organizational Meeting & Public Hearings'
+  source_url: https://towngrotonny.gov/AgendaCenter/ViewFile/Agenda/_01122027-34
+  seen_in: pack
+
+- state: NY
+  unit_key: 'census:109675'
+  unit_name: 'Town Of Canandaigua'
+  meeting_date: 2027-01-14
+  meeting_title: 'Town Board Organizational Meeting'
+  source_url: https://townofcanandaiguany.portal.civicclerk.com/event/223/files
+  seen_in: pack

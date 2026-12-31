@@ -2,6 +2,7 @@
 // the schema's key order and parsed before they are written.
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import type { BJurisdiction, FieldMetaMap, FieldMetaRow } from '@citizenrun/shared';
+import type { NonCensusUnitEntry } from '../../lib/data-files.ts';
 import type { TimezoneRegister } from '../../lib/timezones.ts';
 import { zoneForCounty, zoneForState, zoneForUnit, zoneProof } from '../../lib/timezones.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
@@ -181,6 +182,50 @@ export function stateJurisdictionRow(input: {
     census_active: null,
     label_lng: input.label?.[0] ?? null,
     label_lat: input.label?.[1] ?? null,
+    field_meta: fieldMeta,
+  });
+}
+
+/**
+ * One non-Census unit from `data/added-units.yaml`: preserves the source's stable key, existing
+ * jurisdiction kind (`coop` or `special_district`), and parent jurisdiction key, with provenance
+ * recorded in `field_meta.name`.
+ */
+export function addedUnitJurisdictionRow(input: {
+  readonly unit: NonCensusUnitEntry;
+  readonly register: TimezoneRegister;
+  readonly checkedAt: string;
+}): BJurisdiction {
+  const { unit } = input;
+  const entry = input.register.get(unit.state);
+  const timezone =
+    entry !== undefined && entry.county_overrides.length === 0 ? entry.default : null;
+  const zoneMeta =
+    timezone === null ? null : zoneProof(input.register, unit.state, input.checkedAt);
+  const fieldMeta: FieldMetaMap = {
+    name: {
+      source_url: unit.source_url,
+      quote: `${unit.key}: ${unit.name}`,
+      confidence: 'high',
+      checked_at: input.checkedAt,
+    },
+  };
+  if (zoneMeta !== null) fieldMeta['timezone'] = zoneMeta;
+  return BJurisdictionSchema.parse({
+    source_key: unit.key,
+    kind: unit.kind,
+    name: unit.name,
+    state: unit.state,
+    census_id: null,
+    parent_key: unit.parent,
+    population: null,
+    website: null,
+    timezone,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: null,
+    label_lat: null,
     field_meta: fieldMeta,
   });
 }

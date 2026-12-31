@@ -405,4 +405,107 @@ describe('Iowa Clarity ENR school boards reader', () => {
       expect(read.rows[0]?.holder?.full).toBe('Claire Vaughn');
     }
   });
+
+  it('excludes aggregate Write-in total line from ranking, seats named write-ins beating unnamed remainder, and holds uncertain write-ins and ties', () => {
+    const summary2025 = [
+      // CAL pattern (2 seats): named write-in candidates below `Write-in` total beat unnamed remainder.
+      {
+        C: 'CAL School Director At-Large',
+        VF: 2,
+        CH: ['Write-in', 'CLARA MERCER', 'OWEN HALSTEAD', 'RUNNER THREE'],
+        V: [120, 58, 46, 10], // unnamed remainder = 120 - 114 = 6; both 58 > 6 and 46 > 6 -> seated!
+      },
+      // Dunkerton District 3 pattern: single named write-in beats unnamed remainder.
+      {
+        C: 'Dunkerton School Director District 3',
+        VF: 1,
+        CH: ['Write-in', 'NORA CALLAHAN'],
+        V: [64, 52], // unnamed remainder = 12; 52 > 12 -> seated!
+      },
+      // Gladbrook-Reinbeck pattern: named write-in beats both printed candidate and unnamed remainder.
+      {
+        C: 'Gladbrook-Reinbeck School Director At-Large',
+        VF: 1,
+        CH: ['PRINTED CANDIDATE', 'Write-in', 'GRANT HOLLOWAY'],
+        V: [30, 95, 72], // unnamed remainder = 23; Grant (72) beats Printed (30) and 23 -> seated!
+      },
+      // Louisa-Muscatine, Pekin, Union patterns: named write-in beats unnamed remainder.
+      {
+        C: 'Louisa-Muscatine School Director At-Large',
+        VF: 1,
+        CH: ['Write-in', 'TESSA DALTON', 'OTHER NAMED'],
+        V: [80, 49, 20], // unnamed remainder = 11; 49 > 11 -> seated!
+      },
+      {
+        C: 'Pekin School Director District 2',
+        VF: 1,
+        CH: ['Write-in', 'MAREN LINDHOLM'],
+        V: [44, 31], // unnamed remainder = 13; 31 > 13 -> seated!
+      },
+      {
+        C: 'Union School Director District 1',
+        VF: 1,
+        CH: ['Write-in', 'EVELYN PARK'],
+        V: [55, 38], // unnamed remainder = 17; 38 > 17 -> seated!
+      },
+      // Midland pattern: first named write-in has 6 of 49 write-in votes -> 43 unnamed remaining -> HELD!
+      {
+        C: 'Midland School Director District 4',
+        VF: 1,
+        CH: ['Write-in', 'ARTHUR COLE'],
+        V: [49, 6], // unnamed remainder = 43; 6 <= 43 -> HELD!
+      },
+      // Exact tie against unnamed remainder (40 vs 40) -> HELD!
+      {
+        C: 'Westwood School Director District 2',
+        VF: 1,
+        CH: ['Write-in', 'PAULINA KENT'],
+        V: [80, 40], // unnamed remainder = 40; 40 <= 40 -> HELD!
+      },
+      // Turkey Valley At-Large 40-to-40 tie -> HELD!
+      {
+        C: 'Turkey Valley School Director At-Large',
+        VF: 1,
+        CH: ['Write-in', 'DEVON BROOKS', 'SONIA ALVAREZ'],
+        V: [82, 40, 40], // 40-to-40 cutoff tie -> HELD!
+      },
+      // Multi-seat contest: printed candidate beats unnamed remainder (300 > 43), second named write-in loses (6 <= 43).
+      {
+        C: 'Clear Creek School Director At-Large',
+        VF: 2,
+        CH: ['HANNAH BRIGGS', 'Write-in', 'ELIOT PARK'],
+        V: [300, 49, 6], // unnamed remainder = 43; Hannah seated, Eliot held!
+      },
+    ];
+
+    const parsed = parseIaClaritySchoolSummaries(
+      [
+        {
+          electionDate: '2025-11-04',
+          payload: summary2025,
+          sourceUrl: 'https://electionresults.iowa.gov/IA/124196/366738/json/en/summary.json',
+        },
+      ],
+      { readOn: '2026-12-29' },
+    );
+
+    expect(parsed).not.toBeNull();
+    expect(parsed?.rows.map((r) => [r.unit.name, r.seat, r.holder?.full])).toEqual([
+      ['CAL Community School District', 'At-Large', 'Clara Mercer'],
+      ['CAL Community School District', 'At-Large', 'Owen Halstead'],
+      ['Clear Creek Community School District', 'At-Large', 'Hannah Briggs'],
+      ['Dunkerton Community School District', 'District 3', 'Nora Callahan'],
+      ['Gladbrook-Reinbeck Community School District', 'At-Large', 'Grant Holloway'],
+      ['Louisa-Muscatine Community School District', 'At-Large', 'Tessa Dalton'],
+      ['Pekin Community School District', 'District 2', 'Maren Lindholm'],
+      ['Union Community School District', 'District 1', 'Evelyn Park'],
+    ]);
+
+    // Midland (6 of 49), Westwood (40 vs 40 remainder), and Clear Creek 2nd seat (6 vs 43) are held as unnamed write-in wins.
+    expect(parsed?.skippedWriteInWins).toBe(3);
+    // Turkey Valley 40-to-40 tie is held as a tie.
+    expect(parsed?.skippedTies).toBe(1);
+    expect(parsed?.rows.some((r) => r.unit.name.startsWith('Midland'))).toBe(false);
+    expect(parsed?.rows.some((r) => r.unit.name.startsWith('Turkey Valley'))).toBe(false);
+  });
 });

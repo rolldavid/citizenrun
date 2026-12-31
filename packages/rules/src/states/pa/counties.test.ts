@@ -29,6 +29,7 @@ import { federalHolidays } from '../../dates.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  PA_COUNTY_ELECTION_BOARD,
   PA_COUNTY_MUNICIPAL,
   PA_COUNTY_PARTISAN,
   PA_COUNTY_RUN_PLAN_TYPES,
@@ -140,7 +141,7 @@ describe('Pennsylvania counties family rules', () => {
   it('ids carry the family prefix', () => {
     expect(paCountiesPart.family).toBe('counties');
     const ids = [...paCountiesPart.schedules, ...paCountiesPart.trackSets];
-    expect(ids).toEqual([PA_COUNTY_MUNICIPAL, PA_COUNTY_PARTISAN]);
+    expect(ids).toEqual([PA_COUNTY_MUNICIPAL, PA_COUNTY_PARTISAN, PA_COUNTY_ELECTION_BOARD]);
     // Each is named by an entry of data/templates/pa/counties.yaml: the fragment's own test
     // (pipeline/stages/pilots/pa.counties.test.ts) checks it, since this package reads no file.
     for (const id of ids) {
@@ -345,6 +346,36 @@ describe('Pennsylvania counties family rules', () => {
     // 1971 Act 113 sec. 10.1: the commissioners fix every county officer's salary.
     expect(paCountiesPart.countyPay).toBeUndefined();
     expect(rules.countyPay({ office: office(BERKS_SHERIFF, 'pay'), year: 2025 })).toBeNull();
+  });
+
+  it('district election boards carry no filing fee and 10 or 5 signatures under Election Code secs. 912.1(33)-(34) and 913(b.2)', () => {
+    const judge: FixtureOffice = {
+      ...BERKS_COMMISSIONERS,
+      templateKey: 'judge-of-elections',
+      officeTypeId: 'county-clerk',
+      trackSet: PA_COUNTY_ELECTION_BOARD,
+    };
+    const inspector: FixtureOffice = {
+      ...judge,
+      templateKey: 'inspector-of-elections',
+    };
+    const judgePrimary = trackOf(judge, PRIMARY_2029, 'party_primary');
+    expect(judgePrimary.fee?.value).toEqual({ kind: 'none' });
+    expect(judgePrimary.fee?.citation.citation).toBe(
+      '25 P.S. § 2873(b.2) (Election Code sec. 913(b.2))',
+    );
+    expect(judgePrimary.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
+    expect(judgePrimary.signatures?.citation.citation).toBe(
+      '25 P.S. § 2872.1(33) (Election Code sec. 912.1(33))',
+    );
+    const inspectorPrimary = trackOf(inspector, PRIMARY_2029, 'party_primary');
+    expect(inspectorPrimary.fee?.value).toEqual({ kind: 'none' });
+    expect(inspectorPrimary.signatures?.value).toEqual({ kind: 'fixed', count: 5 });
+    expect(inspectorPrimary.signatures?.citation.citation).toBe(
+      '25 P.S. § 2872.1(34) (Election Code sec. 912.1(34))',
+    );
+    const judgeInd = trackOf(judge, ELECTION_2029, 'independent');
+    expect(judgeInd.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('answers only its own ids and years', () => {

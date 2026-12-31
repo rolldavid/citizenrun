@@ -434,11 +434,6 @@ statewide:
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_042_0021a.html'
         quote: 'The fifth member shall be the state treasurer.'
         citation: 'K.S.A. 75-4221a(a)'
-      - power: 'pension-investment'
-        relevance: 2
-        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
-        quote: "For purposes of this subsection, retirement system means the Kansas public employees retirement system, the Kansas police and firemen's retirement system and the retirement system for judges; and (3) the state treasurer."
-        citation: 'K.S.A. 74-4905(a)(3)'
     pay:
       kind: 'salary'
       amount_cents: 16095000

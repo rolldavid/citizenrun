@@ -125,3 +125,2145 @@
   source_url: https://dt4647cgvo9o2.cloudfront.net/wp-content/uploads/2026/11/13124040/Official-Candidate-Cumulative-Report-11-10-2026-03-01-00-PM.pdf
   quote: MAYOR - (Vote for One) Choice Party Absentee Mail-In
   read_on: 2026-12-27
+- state: KY
+  unit_key: census:105561
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Adair.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105561
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Adair.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105561
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Adair.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105561
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Adair.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105561
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Adair.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105562
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Anderson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105562
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Anderson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105562
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Anderson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105562
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Anderson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105562
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Anderson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105564
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bath.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105564
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bath.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105564
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bath.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105564
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bath.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105564
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bath.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105565
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105565
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105565
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105565
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105565
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105570
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clay.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105570
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clay.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105570
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clay.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105570
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clay.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105570
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clay.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105571
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Garrard.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105571
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Garrard.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105571
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Garrard.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105571
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Garrard.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105571
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Garrard.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105572
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harlan.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105572
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harlan.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105572
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harlan.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105572
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Harlan.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:105572
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Harlan.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116666
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116666
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyle.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116666
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyle.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116666
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116666
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116668
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bullitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116668
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bullitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116668
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bullitt.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116668
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bullitt.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116668
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bullitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116669
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Campbell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116669
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Campbell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116669
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Campbell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116669
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Campbell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116669
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Campbell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116670
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carroll.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116670
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carroll.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116670
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carroll.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116670
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carroll.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116670
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carroll.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116671
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clark.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116671
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clark.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116671
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clark.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116671
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clark.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116671
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clark.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116672
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Cumberland.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116672
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Cumberland.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116672
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Cumberland.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116672
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Cumberland.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116672
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Cumberland.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116673
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Floyd.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116673
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Floyd.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116673
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Floyd.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116673
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Floyd.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116673
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Floyd.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116675
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Gallatin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116675
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Gallatin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116675
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Gallatin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116675
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Gallatin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116675
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Gallatin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116676
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grayson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116676
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grayson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116676
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grayson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116676
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grayson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:116676
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grayson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127790
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Barren.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127790
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Barren.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127790
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Barren.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127790
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Barren.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127790
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Barren.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127791
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Graves.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127791
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Graves.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127791
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Graves.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127791
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Graves.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:127791
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Graves.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179641
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Allen.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179641
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Allen.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179641
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Allen.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179641
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Allen.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179641
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Allen.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179642
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Ballard.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179642
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Ballard.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179642
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Ballard.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179642
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Ballard.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179645
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boone.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179645
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boone.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179645
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boone.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179645
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boone.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179645
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boone.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179646
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bourbon.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179646
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bourbon.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179646
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bourbon.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179646
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bourbon.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179646
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bourbon.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179648
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bracken.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179648
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bracken.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179648
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bracken.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179648
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bracken.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179648
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Bracken.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179649
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Butler.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179649
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Butler.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179649
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Butler.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179649
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Butler.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179649
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Butler.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179652
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Casey.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179652
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Casey.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179652
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Casey.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179652
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Casey.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179653
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Crittenden.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179653
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Crittenden.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179653
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Crittenden.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179653
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Crittenden.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179653
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Crittenden.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179655
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Franklin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179655
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Franklin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179655
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Franklin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179655
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Franklin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179655
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Franklin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179656
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fulton.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179656
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fulton.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179656
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fulton.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179656
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fulton.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179656
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fulton.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179657
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grant.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179657
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grant.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179657
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grant.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179657
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grant.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179657
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Grant.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179659
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Greenup.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179659
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Greenup.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179659
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Greenup.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179659
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Greenup.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179659
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Greenup.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179663
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Hart.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179663
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hart.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179663
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hart.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179663
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Hart.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:179663
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hart.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:185661
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fleming.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:185661
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fleming.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:185661
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fleming.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:185661
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fleming.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:185661
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Fleming.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188268
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Estill.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188268
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Estill.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188268
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Estill.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188268
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Estill.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188268
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Estill.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188269
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Green.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188269
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Green.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188269
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Green.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188269
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Green.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:188269
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Green.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201851
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Daviess.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201851
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Daviess.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201851
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Daviess.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201851
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Daviess.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201851
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Daviess.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201852
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hancock.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201852
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hancock.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201852
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hancock.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201852
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hancock.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:201852
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hancock.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203213
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breathitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203213
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breathitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203213
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breathitt.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203213
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breathitt.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203213
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breathitt.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203215
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Calloway.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203215
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Calloway.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203215
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Calloway.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203215
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Calloway.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203215
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Calloway.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203217
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carter.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203217
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carter.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203217
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carter.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203217
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carter.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203217
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carter.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203218
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clinton.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203218
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clinton.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203218
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clinton.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203218
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clinton.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203218
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Clinton.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203222
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hardin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203222
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hardin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203222
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hardin.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203222
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hardin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203222
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Hardin.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203223
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harrison.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203223
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harrison.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203223
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harrison.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203223
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harrison.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:203223
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Harrison.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210366
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Boyd.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210366
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Boyd.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210366
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyd.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210366
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Boyd.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210366
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Boyd.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210369
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Caldwell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210369
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Caldwell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210369
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Caldwell.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210369
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Caldwell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210369
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Caldwell.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210371
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carlisle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210371
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carlisle.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210371
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carlisle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210371
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carlisle.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210371
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Carlisle.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210372
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Christian.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210372
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Christian.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210372
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Christian.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210372
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Christian.pdf
+  quote: full term on the ballot of 2024 and not of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210372
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Christian.pdf
+  quote: full term on the ballot of 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210373
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Edmonson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210373
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Edmonson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210373
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Edmonson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210373
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Edmonson.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:210373
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Edmonson.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:212735
+  office_type_id: school-board
+  seat_label: Division 1
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breckinridge.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:212735
+  office_type_id: school-board
+  seat_label: Division 2
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breckinridge.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:212735
+  office_type_id: school-board
+  seat_label: Division 3
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breckinridge.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:212735
+  office_type_id: school-board
+  seat_label: Division 4
+  first: 2030
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breckinridge.pdf
+  quote: three other divisions had the full term in 2024, so this one voted in 2026
+  read_on: '2026-12-26'
+- state: KY
+  unit_key: census:212735
+  office_type_id: school-board
+  seat_label: Division 5
+  first: 2028
+  every: 4
+  source_url: https://elect.ky.gov/results/2020-2029/2024ElectionReports/GeneralRecaps/Breckinridge.pdf
+  quote: full term on the ballot of 2024
+  read_on: '2026-12-26'

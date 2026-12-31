@@ -16,6 +16,7 @@ import {
   CT_SOTS_BASE_URL,
   CT_SOTS_REGISTER,
   CT_SOTS_REGIONAL_URL,
+  ctStaleTownsByWinnerMatch,
   buildCtBallotIndex,
   ctBallotContestsFromTallies,
   extractCtOneSeatOfficialWinners,
@@ -890,5 +891,132 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       ['Harper Member', 'Chair'],
       ['Morgan Member', null],
     ]);
+  });
+
+  it('parses linked strong/b town headings, loose-text towns, br-preceded headings, and boards after Representative Town Meeting', () => {
+    const complexHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <p><a href="#farmington"><strong>FARMINGTON</strong></a>. Hartford County. TOWN OFFICERS. Town Council, Jordan Linked, Morgan Linked.--Board of Education, Taylor School, Casey School.</p>
+      <p><a href="#glastonbury"><b>GLASTONBURY</b></a>. Hartford County. TOWN OFFICERS. Town Council, Avery Bold, Quinn Bold.</p>
+      <p>PLAINVILLE. Hartford County. TOWN OFFICERS. Town Council, Riley Plain.<br>PLYMOUTH. Litchfield County. TOWN OFFICERS. Mayor, Skyler Plymouth.--Town Council, Devon Plymouth, Ellis Plymouth.</p>
+      DARIEN. Fairfield County. TOWN OFFICERS. Board of Selectmen, 1st, Finley Darien, Harper Darien.--Representative Town Meeting, Ignored Rtm One, Ignored Rtm Two.--Board of Finance, Logan Finance, Parker Finance.--Board of Education, Reese Darien, Sawyer Darien.
+      EASTFORD. Windham County. TOWN OFFICERS. Board of Selectmen, 1st, Sidney Eastford, Peyton Eastford.
+      KILLINGWORTH. Middlesex County. TOWN OFFICERS. Board of Selectmen, 1st, Kendall Killing, Hayden Killing.
+      PRESTON. New London County. TOWN OFFICERS. Board of Selectmen, 1st, Drew Preston, Blake Preston.
+      WINCHESTER. (Consolidated Town and City of Winsted) Litchfield County. TOWN OFFICERS. Board of Finance, Jamie Winsted, Toby Winsted.
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(complexHtml, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---f-g`,
+      readOn: '2026-12-29',
+    });
+
+    const summary = parsed.rows.map((r) => [
+      r.unit.kind,
+      r.unit.name,
+      r.officeTitle,
+      r.holder?.full,
+    ]);
+    expect(summary).toContainEqual(['town', 'Farmington', 'Council Member', 'Jordan Linked']);
+    expect(summary).toContainEqual([
+      'school_district',
+      'Farmington School District',
+      'Board of Education Member',
+      'Taylor School',
+    ]);
+    expect(summary).toContainEqual(['town', 'Glastonbury', 'Council Member', 'Avery Bold']);
+    expect(summary).toContainEqual(['town', 'Plainville', 'Council Member', 'Riley Plain']);
+    expect(summary).toContainEqual(['town', 'Plymouth', 'Mayor', 'Skyler Plymouth']);
+    expect(summary).toContainEqual(['town', 'Plymouth', 'Council Member', 'Devon Plymouth']);
+    // Ensure Plymouth did not bleed into Plainville.
+    expect(
+      summary.some((entry) => entry[1] === 'Plainville' && entry[3] === 'Skyler Plymouth'),
+    ).toBe(false);
+    // Loose-text towns + boards listed after Representative Town Meeting in Darien.
+    expect(summary).toContainEqual(['town', 'Darien', 'First Selectman', 'Finley Darien']);
+    expect(summary).toContainEqual(['town', 'Darien', 'Board of Finance Member', 'Logan Finance']);
+    expect(summary).toContainEqual([
+      'school_district',
+      'Darien School District',
+      'Board of Education Member',
+      'Reese Darien',
+    ]);
+    expect(summary).toContainEqual([
+      'town',
+      'Darien',
+      'Representative Town Meeting Member',
+      'Ignored Rtm One',
+    ]);
+    expect(summary).toContainEqual(['town', 'Eastford', 'First Selectman', 'Sidney Eastford']);
+    expect(summary).toContainEqual(['town', 'Killingworth', 'First Selectman', 'Kendall Killing']);
+    expect(summary).toContainEqual(['town', 'Preston', 'First Selectman', 'Drew Preston']);
+    expect(summary).toContainEqual([
+      'town',
+      'Winchester',
+      'Board of Finance Member',
+      'Jamie Winsted',
+    ]);
+  });
+
+  it('flags towns as stale when fewer than 60% of recent ballot winners appear in Register rows', () => {
+    const parsed = parseCtRegisterTownPage(
+      `<!doctype html><html><body><main>
+        <h2>ANDOVER. Tolland County.</h2>
+        <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Jordan Fresh [R]; Morgan Fresh [D]; Taylor Fresh [R].</p>
+        <h2>ASHFORD. Tolland County.</h2>
+        <p>TOWN OFFICERS.--Board of Selectmen.--First Selectman, Old Alpha [R]; Old Beta [D]; Taylor Shared [R].</p>
+      </main></body></html>`,
+      {
+        sourceUrl: `${CT_SOTS_BASE_URL}towns---a-b`,
+        readOn: '2026-12-29',
+      },
+    );
+    const stale = ctStaleTownsByWinnerMatch(
+      parsed.rows,
+      new Map([
+        ['Andover', ['Jordan Fresh', 'Morgan Fresh', 'Taylor Fresh']],
+        ['Ashford', ['New Winner One', 'New Winner Two', 'Taylor Shared']],
+      ]),
+    );
+    expect(stale.has('ashford')).toBe(true);
+    expect(stale.has('andover')).toBe(false);
+  });
+
+  it('parses live Register comma-separated office blocks, strips comma alternates, and classifies all elected town boards', () => {
+    const liveFormatHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <h2>ASHFORD. Tolland County.</h2>
+      <p>TOWN OFFICERS. Town Clerk, Jordan Clerk.--Board of Selectmen, 1st, Morgan First, Taylor Select, Casey Silver-Sample.--Planning &amp; Zoning Commission, Avery Silver-Sample, Quinn Planner, Riley Planner; Alternates, Skip Alternate, Second Alternate.--Zoning Board of Appeals, Alice Parker, Robert Green, Dana White.--Library Board of Directors, Carol Stone, David Reed.--Police Commission, Helen Brooks, Thomas Gray.--Water Pollution Control Authority, Frank Miller, Linda Cole.</p>
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(liveFormatHtml, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---a-b`,
+      readOn: '2026-12-27',
+    });
+
+    const summary = parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.role]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'First Selectman',
+      'Morgan First',
+      'First Selectman',
+    ]);
+    expect(summary).toContainEqual(['Ashford', 'Selectman', 'Taylor Select', null]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Planning and Zoning Commission Member',
+      'Quinn Planner',
+      null,
+    ]);
+    expect(summary).toContainEqual([
+      'Ashford',
+      'Zoning Board of Appeals Member',
+      'Alice Parker',
+      null,
+    ]);
+    expect(summary).toContainEqual(['Ashford', 'Library Trustee', 'Carol Stone', null]);
+    expect(summary).toContainEqual(['Ashford', 'Police Commissioner', 'Helen Brooks', null]);
+    expect(JSON.stringify(parsed.rows)).not.toContain('Skip Alternate');
+    expect(JSON.stringify(parsed.rows)).not.toContain('Second Alternate');
   });
 });

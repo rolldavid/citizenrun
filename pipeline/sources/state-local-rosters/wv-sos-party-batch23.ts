@@ -163,15 +163,22 @@ export const WV_SOS_PARTY_BATCH23_SOURCES: readonly DirectorySource[] = [
 ] as const;
 
 export function wvSosPartyBatch23Period(day: string): boolean {
-  return validIsoDay(day) && day >= '2026-05-20' && day < '2030-06-01';
+  return validIsoDay(day) && day >= '2026-05-20' && day < '2030-07-01';
 }
+
+const WV_TERM_START = '2026-07-01';
+const WV_TERM_END = '2030-06-30';
 
 type ColKey = 'pos' | 'party' | 'county' | 'district' | 'gender' | 'name' | 'selection' | 'date';
 
 type ColSpec = {
   readonly key: ColKey;
-  readonly x: number;
+  readonly cx: number;
 };
+
+function itemCenter(item: PdfItem): number {
+  return item.x + (Number.isFinite(item.width) && item.width > 0 ? item.width / 2 : 0);
+}
 
 function groupPageRows(page: readonly PdfItem[]): PdfItem[][] {
   const rows: { y: number; items: PdfItem[] }[] = [];
@@ -197,19 +204,20 @@ function detectColumns(rows: readonly (readonly PdfItem[])[]): readonly ColSpec[
     const cols: ColSpec[] = [];
     for (const it of row) {
       const s = words(it.str).toUpperCase();
-      if (s === 'PARTY') cols.push({ key: 'party', x: it.x });
-      else if (s === 'COUNTY') cols.push({ key: 'county', x: it.x });
-      else if (s === 'DISTRICT') cols.push({ key: 'district', x: it.x });
-      else if (s === 'GENDER') cols.push({ key: 'gender', x: it.x });
-      else if (s === 'NAME') cols.push({ key: 'name', x: it.x });
-      else if (s.startsWith('ELECTED')) cols.push({ key: 'selection', x: it.x });
-      else if (s === 'DATE') cols.push({ key: 'date', x: it.x });
-      else if (s.includes('POSITION') || cols.length === 0) cols.push({ key: 'pos', x: it.x });
+      const cx = itemCenter(it);
+      if (s === 'PARTY') cols.push({ key: 'party', cx });
+      else if (s === 'COUNTY') cols.push({ key: 'county', cx });
+      else if (s === 'DISTRICT') cols.push({ key: 'district', cx });
+      else if (s === 'GENDER') cols.push({ key: 'gender', cx });
+      else if (s === 'NAME') cols.push({ key: 'name', cx });
+      else if (s.startsWith('ELECTED')) cols.push({ key: 'selection', cx });
+      else if (s === 'DATE') cols.push({ key: 'date', cx });
+      else if (s.includes('POSITION') || cols.length === 0) cols.push({ key: 'pos', cx });
     }
-    if (!cols.some((c) => c.key === 'pos')) cols.unshift({ key: 'pos', x: 60 });
+    if (!cols.some((c) => c.key === 'pos')) cols.unshift({ key: 'pos', cx: 75 });
     const keys = new Set(cols.map((c) => c.key));
     if (keys.has('party') && keys.has('county') && keys.has('district') && keys.has('name')) {
-      return cols.sort((a, b) => a.x - b.x);
+      return cols.sort((a, b) => a.cx - b.cx);
     }
   }
   return null;
@@ -242,11 +250,12 @@ function assignRowCells(row: readonly PdfItem[], cols: readonly ColSpec[]): Reco
         date: '',
       };
     }
-    let bestDist = Math.abs(item.x - best.x);
+    const cx = itemCenter(item);
+    let bestDist = Math.abs(cx - best.cx);
     for (let i = 1; i < cols.length; i++) {
       const cand = cols[i];
       if (!cand) continue;
-      const dist = Math.abs(item.x - cand.x);
+      const dist = Math.abs(cx - cand.cx);
       if (dist < bestDist) {
         best = cand;
         bestDist = dist;
@@ -297,6 +306,7 @@ function extractWvRecords(
   pages: readonly (readonly PdfItem[])[],
   expectedParty: WvParty,
   allowedTypes: readonly WvPositionType[],
+  day: string,
 ): {
   readonly records: readonly ParsedWvRecord[];
   readonly vacant: number;
@@ -323,14 +333,17 @@ function extractWvRecords(
 
       const county = titleCasePlace(cells.county);
       const district = words(cells.district);
-      if (!county || !district) continue;
+      if (!district) continue;
+      if (posType !== 'STATE' && !county) continue;
 
       if (!cells.name || /^VACANT$/iu.test(cells.name)) {
         vacant++;
         continue;
       }
 
-      const isoDate = parseUsDate(cells.date);
+      const rawIso = parseUsDate(cells.date);
+      // Guard against occasional clerical future-year typos on published current rosters.
+      const isoDate = rawIso !== null && rawIso <= day ? rawIso : null;
       if (isoDate && isoDate > maxDate) maxDate = isoDate;
       const selection: 'elected' | 'appointed' = /^appointed$/iu.test(cells.selection)
         ? 'appointed'
@@ -385,7 +398,7 @@ function buildWvRows(input: {
       unitCounty = null;
       officeTitle = `State Executive Committee Member, ${districtLabel}`;
       bodyName = `West Virginia ${partyLabel} State Executive Committee`;
-      seat = `${districtLabel} (${rec.county} County)`;
+      seat = rec.county ? `${districtLabel} (${rec.county} County)` : districtLabel;
     } else {
       const kindLabel =
         rec.posType === 'CONGRESSIONAL'
@@ -404,6 +417,17 @@ function buildWvRows(input: {
     if (seenKey.has(dedupe)) continue;
     seenKey.add(dedupe);
 
+    // W. Va. Code § 3-1-9(f): four-year terms begin July 1 following the May primary
+    // (2026-07-01 through 2030-06-30). Post-July-1 appointments take their appointment date.
+    const termStart =
+      rec.selection === 'appointed' && rec.isoDate !== null && rec.isoDate > WV_TERM_START
+        ? rec.isoDate
+        : WV_TERM_START;
+
+    const posQuote = rec.county
+      ? `${rec.posType} ${rec.county} ${rec.district}`
+      : `${rec.posType} ${rec.district}`;
+
     const row = directoryRow({
       directory: input.key,
       unit: {
@@ -418,15 +442,11 @@ function buildWvRows(input: {
       holder,
       party: input.party,
       selection: rec.selection,
-      termStart: rec.isoDate ?? '2026-05-12',
-      termEnd: '2030-05-14',
+      termStart,
+      termEnd: WV_TERM_END,
       bodyPage: WV_INDEX_URL,
       sourceUrl: input.url,
-      quote: [
-        'West Virginia Secretary of State',
-        `${rec.posType} ${rec.county} ${rec.district}`,
-        holder.full,
-      ].join(PARTY_SEP),
+      quote: ['West Virginia Secretary of State', posQuote, holder.full].join(PARTY_SEP),
       readOn: input.day,
       asOf: input.asOf,
     });
@@ -445,7 +465,7 @@ export function parseWvCountyExecutivePages(
   const url = party === 'democratic' ? WV_DEM_COUNTY_PDF : WV_REP_COUNTY_PDF;
   if (!wvSosPartyBatch23Period(day)) return { kind: 'format', directory: key, url };
 
-  const { records, vacant, maxDate } = extractWvRecords(pages, party, ['COUNTY']);
+  const { records, vacant, maxDate } = extractWvRecords(pages, party, ['COUNTY'], day);
   if (!records.length) return { kind: 'format', directory: key, url };
 
   const rows = buildWvRows({ key, party, url, day, records, asOf: maxDate });
@@ -461,7 +481,7 @@ export function parseWvStateExecutivePages(
   const url = party === 'democratic' ? WV_DEM_STATE_PDF : WV_REP_STATE_PDF;
   if (!wvSosPartyBatch23Period(day)) return { kind: 'format', directory: key, url };
 
-  const { records, vacant, maxDate } = extractWvRecords(pages, party, ['STATE']);
+  const { records, vacant, maxDate } = extractWvRecords(pages, party, ['STATE'], day);
   if (!records.length) return { kind: 'format', directory: key, url };
 
   const rows = buildWvRows({ key, party, url, day, records, asOf: maxDate });
@@ -485,7 +505,7 @@ export function parseWvDistrictExecutiveBundle(
   let documents = 0;
 
   for (const doc of docs) {
-    const { records, vacant, maxDate } = extractWvRecords(doc.pages, party, [doc.type]);
+    const { records, vacant, maxDate } = extractWvRecords(doc.pages, party, [doc.type], day);
     totalVacant += vacant;
     documents++;
     allRows.push(...buildWvRows({ key, party, url: doc.url, day, records, asOf: maxDate }));
