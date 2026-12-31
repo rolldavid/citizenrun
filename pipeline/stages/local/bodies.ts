@@ -2519,7 +2519,7 @@ export async function loadStateBodies(
   const byUnit = new Map(discovered.map((body) => [body.unit_key, body]));
   if (entries === undefined) {
     const excludedHosts = await loadExcludedDiscoveredHosts();
-    for (const extra of discoveredBodiesForState(state, { excludedHosts })) {
+    for (const extra of discoveredBodiesForState(state, { excludedHosts, readOn: ctx.today })) {
       const existing = byUnit.get(extra.unit_key);
       if (existing === undefined) {
         byUnit.set(extra.unit_key, extra);

@@ -89,8 +89,6 @@ const NON_ROSTER_PATH_RE =
 const ROSTER_URL_HINT_RE =
   /(?:council|board|alderm|trustee|select|commission|supervisor|official|elected|mayor|member|director|govern|directory|district|school|about|leadership|town|city|village|borough|township|civicweb|diligent|municode|revize|granicus|legistar|finalsite|apptegy|simbli|boardbook)/iu;
 
-const DEFAULT_READ_ON = '2026-12-30';
-
 function safeHttps(raw: string): string | null {
   try {
     const url = new URL(raw.trim());
@@ -171,6 +169,8 @@ function isUsableRosterUrl(
 export type DiscoveredBodiesOptions = {
   /** Forbidden or link-only hosts from `data/sources.yaml` to skip. */
   readonly excludedHosts?: ReadonlySet<string>;
+  /** ISO calendar date (`YYYY-MM-DD`) stamped as `read_on`; defaults to current UTC day. */
+  readonly readOn?: string;
 };
 
 /**
@@ -183,6 +183,7 @@ export function discoveredBodiesForState(
 ): readonly GoverningBodyRow[] {
   const upper = state.toUpperCase();
   const excludedHosts = options.excludedHosts ?? new Set<string>();
+  const readOn = options.readOn ?? new Date().toISOString().slice(0, 10);
 
   type Acc = {
     readonly unitKey: string;
@@ -333,10 +334,10 @@ export function discoveredBodiesForState(
         role: 'members' as const,
       })),
       found_via: acc.foundVia,
-      read_on: DEFAULT_READ_ON,
+      read_on: readOn,
       terms: {
         url: null,
-        read_on: DEFAULT_READ_ON,
+        read_on: readOn,
         decision: 'no_terms_found' as const,
       },
     });
