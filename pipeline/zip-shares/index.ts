@@ -19,13 +19,13 @@ import {
   createLogger,
 } from '@citizenrun/shared';
 import type { Logger, ZipShare } from '@citizenrun/shared';
-import { loadEnv } from '../../pipeline/env.ts';
-import { bucketKeys, createDataBucket, dataBucketConfig } from '../../pipeline/lib/bucket.ts';
-import type { DataBucket } from '../../pipeline/lib/bucket.ts';
-import { encodeNdjsonGz, readNdjsonGz } from '../../pipeline/lib/ndjson.ts';
-import { scratchServerUrl, withScratchDb } from '../../pipeline/lib/scratch-db.ts';
-import { openZipEntry, toTempFile } from '../../pipeline/lib/zip.ts';
-import { TIGER_DATASET, TIGER_EDITION, readDbfBytes } from '../../pipeline/sources/tiger.ts';
+import { loadEnv } from '../env.ts';
+import { bucketKeys, createDataBucket, dataBucketConfig } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
+import { openZipEntry, toTempFile } from '../lib/zip.ts';
+import { TIGER_DATASET, TIGER_EDITION, readDbfBytes } from '../sources/tiger.ts';
 import { readPolygons } from './shapefile.ts';
 
 const SHARES_SQL = fileURLToPath(new URL('shares.sql', import.meta.url));

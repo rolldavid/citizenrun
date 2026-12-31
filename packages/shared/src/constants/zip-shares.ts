@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// D-1233: how much of the land of a ZIP code's area lies in each district. scripts/zip-shares works it
+// D-1233: how much of the land of a ZIP code's area lies in each district. pipeline/zip-shares works it
 // out and stores one file; J-zip_shares.load reads it.
 
 /** From this share on, a district holds the whole of a ZIP code: lines that should be the same differ by a hair. */

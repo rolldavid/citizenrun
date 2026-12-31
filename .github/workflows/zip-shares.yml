@@ -42,8 +42,8 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-      - run: pnpm exec tsx scripts/zip-shares/index.ts make "$RUNNER_TEMP/zip-shares.ndjson.gz"
-      - run: pnpm exec tsx scripts/zip-shares/index.ts put "$RUNNER_TEMP/zip-shares.ndjson.gz"
+      - run: pnpm exec tsx pipeline/zip-shares/index.ts make "$RUNNER_TEMP/zip-shares.ndjson.gz"
+      - run: pnpm exec tsx pipeline/zip-shares/index.ts put "$RUNNER_TEMP/zip-shares.ndjson.gz"
 
   # Production gets a copy. An outline that differs there makes its rows say nothing.
   copy:
@@ -55,14 +55,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm exec tsx scripts/zip-shares/index.ts get "$RUNNER_TEMP/zip-shares.ndjson.gz"
+      - run: pnpm exec tsx pipeline/zip-shares/index.ts get "$RUNNER_TEMP/zip-shares.ndjson.gz"
         env:
           DATA_BUCKET: ${{ vars.HOME_DATA_BUCKET }}
           DATA_ENDPOINT: ${{ vars.HOME_DATA_ENDPOINT }}
           DATA_REGION: ${{ vars.HOME_DATA_REGION }}
           DATA_ACCESS_KEY_ID: ${{ secrets.HOME_DATA_ACCESS_KEY_ID }}
           DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
-      - run: pnpm exec tsx scripts/zip-shares/index.ts put "$RUNNER_TEMP/zip-shares.ndjson.gz"
+      - run: pnpm exec tsx pipeline/zip-shares/index.ts put "$RUNNER_TEMP/zip-shares.ndjson.gz"
         env:
           DATA_BUCKET: ${{ vars.DATA_BUCKET }}
           DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

@@ -1,4 +1,4 @@
-// scripts/zip-shares over one small archive of ZIP areas and one small geometry edition, invented
+// The shares over one small archive of ZIP areas and one small geometry edition, invented
 // boxes in degrees, on the scratch PostGIS server.
 import {
   BUNDLE_SCHEMA_VERSION,
@@ -8,18 +8,18 @@ import {
 } from '@citizenrun/shared';
 import type { BGeometry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { makeShares } from '../scripts/zip-shares/index.ts';
-import { dbf, shapefile } from '../scripts/zip-shares/shapefile.fixtures.ts';
-import type { Ring } from '../scripts/zip-shares/shapefile.fixtures.ts';
-import { bucketKeys } from './lib/bucket.ts';
-import { encodeNdjsonGz } from './lib/ndjson.ts';
-import { SCRATCH_SERVER_URL } from './lib/scratch-db.ts';
-import { multiPolygonToWkb, toHex } from './lib/wkb.ts';
-import { storedZip } from './lib/zip.fixtures.ts';
-import { TIGER_DATASET, TIGER_EDITION } from './sources/tiger.ts';
-import { createMemoryBucket } from './testing/memory-bucket.ts';
-import type { MemoryBucket } from './testing/memory-bucket.ts';
-import { testRunId, testScratchUrl } from './testing/setup.ts';
+import { makeShares } from './index.ts';
+import { dbf, shapefile } from './shapefile.fixtures.ts';
+import type { Ring } from './shapefile.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { SCRATCH_SERVER_URL } from '../lib/scratch-db.ts';
+import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
+import { TIGER_DATASET, TIGER_EDITION } from '../sources/tiger.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
+import { testRunId, testScratchUrl } from '../testing/setup.ts';
 
 const OPTS = {
   server: testScratchUrl() ?? SCRATCH_SERVER_URL,
