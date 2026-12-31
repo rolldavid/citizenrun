@@ -10,6 +10,7 @@
 //   drawn by the server or by the app; the app has taken over once its own content can be.
 // - The time to save a like: from the press of a heart on Explore until it is drawn filled, and until the
 //   server's answer to the saving is there. The account is read again to see that it was saved.
+// The browser reaches the stack through ./packed.ts, which packs its answers as staging's edge does.
 // Writes tables to GITHUB_STEP_SUMMARY, or to the terminal, and exits 1 when a page did not stand in time.
 // The file of --out also holds when each answer of the API came. Importing this file runs nothing.
 import { appendFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -25,8 +26,10 @@ import { middle } from './explore.ts';
 import { FULL_ACCOUNT, fillAccount } from './full-account.ts';
 import type { AccountSize } from './full-account.ts';
 import { LIGHTHOUSE_THROTTLING } from './lighthouse-record.ts';
+import { startPacked } from './packed.ts';
 
-const ORIGIN = 'http://localhost:8080';
+const STACK_PORT = 8080;
+const ORIGIN = `http://localhost:${String(STACK_PORT)}`;
 const LOAD_LIMIT_MS = 60_000;
 /** A page is loaded once nothing was on its way for so long. */
 const QUIET_MS = 2_000;
@@ -477,9 +480,16 @@ async function measure(args: MemberArgs): Promise<MemberReport> {
   await sleep(FLAG_CACHE_MS);
   const load = createRequire(join(repoRoot(), 'apps', 'mobile', 'package.json'));
   const { chromium } = load('@playwright/test') as {
-    chromium: { launch(options: { headless: boolean }): Promise<Browser> };
+    chromium: { launch(options: { headless: boolean; args: string[] }): Promise<Browser> };
   };
-  const browser = await chromium.launch({ headless: true });
+  const packed = await startPacked(STACK_PORT);
+  // The address stays the stack's own, for its cookies and its checks of where a request comes from.
+  const browser = await chromium.launch({
+    headless: true,
+    args: [
+      `--host-resolver-rules=MAP localhost:${String(STACK_PORT)} 127.0.0.1:${String(packed.port)}`,
+    ],
+  });
   try {
     const targets = targetsOf(officeSlug);
     const pages: PageResult[] = [];
@@ -514,6 +524,7 @@ async function measure(args: MemberArgs): Promise<MemberReport> {
     };
   } finally {
     await browser.close();
+    await packed.close();
   }
 }
 
