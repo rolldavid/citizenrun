@@ -212,7 +212,7 @@ function normalizeMnOffice(raw: string): {
   readonly bodyName: string | null;
   readonly role: string | null;
 } | null {
-  const cleaned = words(raw).replace(/:$/u, '').trim();
+  const cleaned = words(raw.replace(/:/gu, ' ').replace(/\bCHAIRPERS\s+ON\b/u, 'CHAIRPERSON'));
   if (/^(?:Chair(?:man|person)?|CHM)$/iu.test(cleaned)) {
     return { officeTitle: 'Supervisor', bodyName: 'Board of Supervisors', role: 'Chair' };
   }
@@ -545,7 +545,7 @@ export function parseMnBentonTownshipsPdf(
         // Reconstruct split two-line heading (`SAUK RAPIDS` followed by `TOWNSHIP:` on next line).
         const nextLine = lines[i + 1];
         const nextCol0 = nextLine !== undefined ? lineSlice(nextLine, 50, 194) : '';
-        if (/^TOWNSHIP\b:?$/iu.test(nextCol0)) {
+        if (/^TOWNSHIP\b/iu.test(nextCol0)) {
           currentTown = titleCasePlace(col0);
         }
       }

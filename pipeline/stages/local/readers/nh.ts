@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NE_UNION_SCHOOL_BOARDS_NH,
+  readNeUnionSchoolBoards,
+} from '../../../sources/state-local-rosters/ne-union-school-boards.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   NH_DEMOCRATIC_OFFICERS,
@@ -53,6 +57,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NH_DEMOCRATIC_OFFICERS.key, (ctx) => readNhDemocraticOfficers(ctx)],
   [NH_SOS_COUNTY_ROSTER.key, (ctx) => readNhSosCountyRoster(ctx)],
   [NH_TOWN_CANDIDATES.key, (ctx) => readNhTownCandidates(ctx)],
+  [NE_UNION_SCHOOL_BOARDS_NH.key, (ctx) => readNeUnionSchoolBoards(ctx, 'NH')],
   civicPatchVerifiedReader('NH'),
 ];
 

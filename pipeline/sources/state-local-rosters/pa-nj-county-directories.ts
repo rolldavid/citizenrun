@@ -3178,6 +3178,287 @@ export function parseNjCumberlandDirectoryPages(
   return rows;
 }
 
+// --- PA Six-County Township Directories (Warren, Wayne, Potter, Northumberland, Fulton, Luzerne) ---
+
+const PA_TOWNSHIP_ROLE_PATTERNS: readonly {
+  readonly re: RegExp;
+  readonly officeTitle: string;
+}[] = [
+  { re: /\b(?:board\s+of\s+)?supervisors?\b/iu, officeTitle: 'Township Supervisor' },
+  { re: /\b(?:board\s+of\s+)?auditors?\b/iu, officeTitle: 'Township Auditor' },
+  { re: /\btax\s+collector\b/iu, officeTitle: 'Tax Collector' },
+];
+
+function extractPaTownshipHeading(raw: string): string | null {
+  const line = words(raw);
+  if (line === '' || line.length > 70) return null;
+  const m =
+    /^([A-Za-z][A-Za-z.' -]{1,42}?)\s+(?:Township|Twp\.?)(?:\s*\([^)]*\))?(?:\s*[-–—:]\s*)?$/iu.exec(
+      line,
+    );
+  if (m?.[1] === undefined) return null;
+  const candidate = words(m[1]);
+  if (
+    /^(?:board|county|office|municipal|elected|officials|directory|handbook|index|pennsylvania|supervisors?|auditors?|tax\s+collector)$/iu.test(
+      candidate,
+    )
+  ) {
+    return null;
+  }
+  return `${normalizeCase(candidate)} township`;
+}
+
+function matchPaTownshipRole(
+  raw: string,
+): { readonly officeTitle: string; readonly rest: string } | null {
+  const text = words(raw);
+  for (const { re, officeTitle } of PA_TOWNSHIP_ROLE_PATTERNS) {
+    const m = re.exec(text);
+    if (m !== null) {
+      const rest = words(text.slice(m.index + m[0].length).replace(/^[:–—-]+\s*/u, ''));
+      return { officeTitle, rest };
+    }
+  }
+  return null;
+}
+
+/**
+ * Parses Pennsylvania county township directory PDFs (Warren Officials Handbook, Wayne Municipal
+ * Index, and Luzerne LWV second-source directory): detects township headings, collects
+ * Supervisors, Auditors (where printed), and Tax Collector with printed term ends, and strips
+ * all contact PII before emitting rows.
+ */
+export function parsePaTownshipDirectoryPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  let currentUnit: string | null = null;
+  let currentRole: string | null = null;
+
+  for (const page of pages) {
+    for (const line of page) {
+      const lineText = words(line.map((item) => item.str).join(' '));
+      if (lineText === '') continue;
+
+      const heading = extractPaTownshipHeading(lineText);
+      if (heading !== null) {
+        currentUnit = heading;
+        currentRole = null;
+        continue;
+      }
+      if (currentUnit === null) continue;
+
+      const roleHit = matchPaTownshipRole(lineText);
+      if (roleHit !== null) {
+        currentRole = roleHit.officeTitle;
+        if (roleHit.rest !== '') {
+          const termEnd = parseShortTermEnd(roleHit.rest);
+          if (
+            termEnd !== null &&
+            !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)
+          ) {
+            continue;
+          }
+          const namePart = roleHit.rest.replace(
+            /\b20[2-3]\d(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?.*$/u,
+            '',
+          );
+          const holder = cleanPersonName(namePart);
+          if (holder !== null) {
+            rows.push(
+              directoryRow({
+                directory: entry.directory,
+                unit: {
+                  state: 'PA',
+                  name: currentUnit,
+                  kind: 'township',
+                  county: entry.county,
+                },
+                officeTitle: currentRole,
+                holder,
+                party: normalizeParty(roleHit.rest),
+                termEnd,
+                sourceUrl,
+                quote: `${currentUnit} — ${currentRole}: ${holder.full}`,
+                readOn,
+              }),
+            );
+          }
+        }
+        continue;
+      }
+
+      if (currentRole === null) continue;
+      if (
+        /\b(?:secretary|solicitor|engineer|roadmaster|zoning|sewage|police|fire|meeting|office\s+hours|county\s+commissioner)/iu.test(
+          lineText,
+        )
+      ) {
+        currentRole = null;
+        continue;
+      }
+
+      const termEnd = parseShortTermEnd(lineText);
+      if (
+        termEnd !== null &&
+        !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)
+      ) {
+        continue;
+      }
+      const namePart = lineText.replace(/\b20[2-3]\d(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?.*$/u, '');
+      const holder = cleanPersonName(namePart);
+      if (holder !== null) {
+        rows.push(
+          directoryRow({
+            directory: entry.directory,
+            unit: {
+              state: 'PA',
+              name: currentUnit,
+              kind: 'township',
+              county: entry.county,
+            },
+            officeTitle: currentRole,
+            holder,
+            party: normalizeParty(lineText),
+            termEnd,
+            sourceUrl,
+            quote: `${currentUnit} — ${currentRole}: ${holder.full}`,
+            readOn,
+          }),
+        );
+      }
+    }
+  }
+  return rows;
+}
+
+/**
+ * Parses Pennsylvania per-township county HTML pages for Fulton (`municipalities-<name>-township.php`),
+ * Potter (`business_detail_T15_R*.php`), and Northumberland (`/category/municipality/`).
+ * Explicitly skips site-wide header/nav blocks (such as Fulton County's county commissioners header)
+ * before reading Supervisors, Auditors, and Tax Collector rows.
+ */
+export function parsePaCountyTownshipPageHtml(
+  html: string,
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): DirectoryRow[] {
+  const $ = load(html);
+  // Strip global header/nav/footer chrome so Fulton County's commissioners header never leaks into township rows.
+  $('header, nav, footer, script, style').remove();
+
+  const headingCandidates = [
+    ...$('h1, h2, h3, title')
+      .toArray()
+      .map((el) => words($(el).text())),
+  ];
+  let unitName: string | null = null;
+  for (const cand of headingCandidates) {
+    const h = extractPaTownshipHeading(cand);
+    if (h !== null) {
+      unitName = h;
+      break;
+    }
+  }
+  if (unitName === null) {
+    const slugMatch = /municipalities-([a-z-]+)-township\.php/iu.exec(sourceUrl);
+    if (slugMatch?.[1] !== undefined) {
+      unitName = `${normalizeCase(slugMatch[1].replace(/-/g, ' '))} township`;
+    }
+  }
+  if (unitName === null) return [];
+
+  const rows: DirectoryRow[] = [];
+  let currentRole: string | null = null;
+  const blocks = $('main, article, .entry-content, #content, body')
+    .first()
+    .find('h2, h3, h4, p, li, tr')
+    .toArray();
+
+  for (const el of blocks) {
+    const text = words($(el).text());
+    if (text === '') continue;
+    if (/\bcounty\s+commissioners?\b/iu.test(text)) {
+      currentRole = null;
+      continue;
+    }
+    const roleHit = matchPaTownshipRole(text);
+    if (roleHit !== null) {
+      currentRole = roleHit.officeTitle;
+      if (roleHit.rest !== '') {
+        for (const piece of roleHit.rest.split(/[;,]/u)) {
+          const termEnd = parseShortTermEnd(piece);
+          if (
+            termEnd !== null &&
+            !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)
+          ) {
+            continue;
+          }
+          const namePart = piece.replace(/\b20[2-3]\d(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?.*$/u, '');
+          const holder = cleanPersonName(namePart);
+          if (holder !== null) {
+            rows.push(
+              directoryRow({
+                directory: entry.directory,
+                unit: {
+                  state: 'PA',
+                  name: unitName,
+                  kind: 'township',
+                  county: entry.county,
+                },
+                officeTitle: currentRole,
+                holder,
+                party: normalizeParty(piece),
+                termEnd,
+                sourceUrl,
+                quote: `${unitName} — ${currentRole}: ${holder.full}`,
+                readOn,
+              }),
+            );
+          }
+        }
+      }
+      continue;
+    }
+    if (currentRole === null) continue;
+    if (/\b(?:secretary|solicitor|engineer|roadmaster|zoning|sewage|meeting)\b/iu.test(text)) {
+      currentRole = null;
+      continue;
+    }
+    const termEnd = parseShortTermEnd(text);
+    if (termEnd !== null && !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)) {
+      continue;
+    }
+    const namePart = text.replace(/\b20[2-3]\d(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?.*$/u, '');
+    const holder = cleanPersonName(namePart);
+    if (holder !== null) {
+      rows.push(
+        directoryRow({
+          directory: entry.directory,
+          unit: {
+            state: 'PA',
+            name: unitName,
+            kind: 'township',
+            county: entry.county,
+          },
+          officeTitle: currentRole,
+          holder,
+          party: normalizeParty(text),
+          termEnd,
+          sourceUrl,
+          quote: `${unitName} — ${currentRole}: ${holder.full}`,
+          readOn,
+        }),
+      );
+    }
+  }
+  return rows;
+}
+
 // --- Dispatcher for custom PA & NJ directories ---
 
 const PA_NJ_CUSTOM_DIRECTORIES: ReadonlySet<string> = new Set([
@@ -3195,6 +3476,12 @@ const PA_NJ_CUSTOM_DIRECTORIES: ReadonlySet<string> = new Set([
   'pa-wyoming-tax-collectors',
   'pa-venango-tax-collectors',
   'pa-monroe-local-directory',
+  'pa-warren-local-directory',
+  'pa-wayne-local-directory',
+  'pa-potter-local-directory',
+  'pa-northumberland-local-directory',
+  'pa-fulton-local-directory',
+  'pa-luzerne-lwv-directory',
   'nj-ocean-school-directory',
   'nj-ocean-local-directory',
   'nj-bergen-local-directory',
@@ -3260,6 +3547,12 @@ export async function readCustomPaNjCountyDirectory(
       rows = parsePaVenangoTaxCollectorsHtml(html, entry, fetched.finalUrl, readOn);
     } else if (entry.directory === 'pa-monroe-local-directory') {
       rows = parsePaMonroeMunicipalitiesHtml(html, entry, fetched.finalUrl, readOn);
+    } else if (
+      entry.directory === 'pa-potter-local-directory' ||
+      entry.directory === 'pa-northumberland-local-directory' ||
+      entry.directory === 'pa-fulton-local-directory'
+    ) {
+      rows = parsePaCountyTownshipPageHtml(html, entry, fetched.finalUrl, readOn);
     }
     return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, documents, []);
   }
@@ -3300,6 +3593,11 @@ export async function readCustomPaNjCountyDirectory(
       break;
     case 'pa-wyoming-tax-collectors':
       rows = parsePaWyomingTaxCollectorsPages(pages, entry, fetched.finalUrl, readOn);
+      break;
+    case 'pa-warren-local-directory':
+    case 'pa-wayne-local-directory':
+    case 'pa-luzerne-lwv-directory':
+      rows = parsePaTownshipDirectoryPdfPages(pages, entry, fetched.finalUrl, readOn);
       break;
     case 'nj-ocean-school-directory':
       rows = parseNjOceanSchoolPages(pages, entry, fetched.finalUrl, readOn);

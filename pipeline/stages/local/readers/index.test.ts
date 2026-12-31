@@ -142,6 +142,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'az-la-paz-precinct-committeemen',
     'az-greenlee-precinct-committeemen',
     'navajo-chapters',
+    'az-yuma-school-boards',
     ...countyLocalDirectoryReaders('AZ').map(([key]) => key),
   ],
   CA: [
@@ -326,6 +327,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-14cir-judges',
     'fl-15cir-judges',
     'fl-16cir-judges',
+    'fl-17cir-judges',
+    'fl-18cir-judges',
+    'fl-dca-judges',
     'fl-5cir-judges',
     'fl-8cir-judges',
     'fl-20cir-judges',
@@ -740,6 +744,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-milton-town-meeting',
     'ma-early-clerk-windows',
     'ma-somerville-ward-committees',
+    'ne-union-school-boards-ma',
   ],
   MD: [
     'md-manual',
@@ -769,6 +774,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'me-macd-conservation-websites',
     'me-mrda-deeds-websites',
     'me-democratic-state-committee',
+    'ne-union-school-boards-me',
     'me-south-portland-wards',
     'civicpatch-verified-me',
     'me-biddeford-wards',
@@ -841,6 +847,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mi-calhoun-precinct-delegates',
     'mi-treasury-f65',
     'mi-mml-websites',
+    'mi-courts-directory',
     ...countyLocalDirectoryReaders('MI')
       .map(([key]) => key)
       .filter((key) => !MI_TOWNSHIP_REBUILD_READERS.some(([existing]) => existing === key)),
@@ -986,6 +993,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nh-democratic-officers',
     'nh-sos-county-roster',
     'nh-march-town-candidates-2027',
+    'ne-union-school-boards-nh',
     'civicpatch-verified-nh',
   ],
   NJ: [
@@ -1537,6 +1545,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-democratic-state-committee',
     'vt-sos-nov-2026-winners',
     'vt-school-boards',
+    'ne-union-school-boards-vt',
     'vt-sos-town-meetings',
     'vt-march-town-candidates-2027',
     'civicpatch-verified-vt',

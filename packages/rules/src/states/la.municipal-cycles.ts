@@ -332,12 +332,71 @@ export const LA_MUNICIPAL_REGISTER_CYCLES: ReadonlyMap<string, LaMunicipalElecti
   ['census:252760|mayor', { year: 2029, season: 'spring' }],
 ]);
 
-/** Returns the register-verified election for a Louisiana municipal office, or null if held. */
+/**
+ * Louisiana municipalities authorized or required by La. R.S. 33:381(C) to appoint or abolish
+ * their chief of police rather than electing the chief at large under R.S. 33:381(B).
+ * Excluded from automatic mayor-cycle inheritance so appointive chiefs are never scheduled.
+ */
+export const LA_APPOINTED_POLICE_CHIEF_UNITS: ReadonlySet<string> = new Set([
+  'census:105728', // Village of Napoleonville — La. R.S. 33:381(C)(3)
+  'census:105731', // Village of Castor — La. R.S. 33:381(C)(9)
+  'census:105734', // Town of Oil City — La. R.S. 33:381(C)(15)
+  'census:105743', // Town of Logansport — La. R.S. 33:381(C)(2)
+  'census:105751', // Village of Dry Prong — La. R.S. 33:381(C)(27)
+  'census:105790', // Town of Waterproof — La. R.S. 33:381(C)(1)(a)(i)
+  'census:105801', // Village of Sikes — La. R.S. 33:381(C)(25)
+  'census:127806', // Village of Plaucheville — La. R.S. 33:381(C)(5)
+  'census:127819', // Village of Lisbon — La. R.S. 33:381(C)(26)
+  'census:127821', // Village of Longstreet — La. R.S. 33:381(C)(21)
+  'census:127833', // Town of Jean Lafitte — La. R.S. 33:381(C)(30)
+  'census:127839', // Village of Oak Ridge — La. R.S. 33:381(C)(12)
+  'census:127844', // Town of Lecompte — La. R.S. 33:381(C)(18)
+  'census:127845', // Town of Woodworth — La. R.S. 33:381(C)(24)
+  'census:166032', // Town of Simmesport — La. R.S. 33:381(C)(31)
+  'census:166034', // Village of Bienville — La. R.S. 33:381(C)(28)
+  'census:166037', // Village of Jamestown — La. R.S. 33:381(C)(8)
+  'census:166042', // Town of Greenwood — La. R.S. 33:381(C)(22)
+  'census:166044', // Village of Rodessa — La. R.S. 33:381(C)(16)
+  'census:166051', // Village of South Mansfield — La. R.S. 33:381(C)(14)
+  'census:166052', // Town of Stonewall — La. R.S. 33:381(C)(34)
+  'census:166056', // Village of Norwood — La. R.S. 33:381(C)(6)
+  'census:166066', // Village of Loreauville — La. R.S. 33:381(C)(11)
+  'census:166075', // Town of Duson — La. R.S. 33:381(C)(29)
+  'census:166081', // City of Grambling — La. R.S. 33:381(C)(23)
+  'census:166083', // Village of Port Vincent — La. R.S. 33:381(C)(1)(a)(i)
+  'census:166091', // Village of Goldonna — La. R.S. 33:381(C)(32)
+  'census:166095', // Town of Sterlington — La. R.S. 33:381(C)
+  'census:166096', // Town of Richwood — La. R.S. 33:381(C)(4)
+  'census:166100', // Town of Cheneyville — La. R.S. 33:381(C)(19)
+  'census:166103', // Village of McNary — La. R.S. 33:381(C)(20)
+  'census:166105', // Village of Hall Summit — La. R.S. 33:381(C)(37)
+  'census:166109', // Village of Noble — La. R.S. 33:381(C)(35)
+  'census:166146', // Village of Shongaloo — La. R.S. 33:381(C)(13)
+  'census:193417', // Town of Sorrento — La. R.S. 33:381(C)(33)
+  'census:193421', // Village of Grand Cane — La. R.S. 33:381(C)(17)
+  'census:193429', // Town of St. Joseph — La. R.S. 33:381(C)(1)(a)(i)
+  'census:193431', // Town of St. Francisville — La. R.S. 33:381(C)(7)
+  'census:208188', // Village of Moreauville — La. R.S. 33:381(C)(10)
+  'census:208200', // Village of Calvin — La. R.S. 33:381(C)(36)
+]);
+
+/**
+ * Returns the register-verified election for a Louisiana municipal office, or null if held.
+ * Under La. R.S. 33:381(B) and 33:383, an elected municipal chief of police votes with the
+ * municipality's mayor, except in municipalities listed as appointive under R.S. 33:381(C).
+ */
 export function laMunicipalRegisterSchedule(office: OfficeRef): LaMunicipalElection | null {
   if (office.jurisdictionKey == null) {
     return null;
   }
-  return (
-    LA_MUNICIPAL_REGISTER_CYCLES.get(`${office.jurisdictionKey}|${office.officeTypeId}`) ?? null
+  const direct = LA_MUNICIPAL_REGISTER_CYCLES.get(
+    `${office.jurisdictionKey}|${office.officeTypeId}`,
   );
+  if (office.templateKey === 'municipal-chief-of-police') {
+    if (LA_APPOINTED_POLICE_CHIEF_UNITS.has(office.jurisdictionKey)) {
+      return null;
+    }
+    return direct ?? LA_MUNICIPAL_REGISTER_CYCLES.get(`${office.jurisdictionKey}|mayor`) ?? null;
+  }
+  return direct ?? null;
 }

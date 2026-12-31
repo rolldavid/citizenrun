@@ -147,6 +147,18 @@ import {
   readFl16CirJudges,
 } from '../../../sources/state-local-rosters/fl-16cir-judges.ts';
 import {
+  FL_17CIR_JUDGES,
+  readFl17CirJudges,
+} from '../../../sources/state-local-rosters/fl-17cir-judges.ts';
+import {
+  FL_18CIR_JUDGES,
+  readFl18CirJudges,
+} from '../../../sources/state-local-rosters/fl-18cir-judges.ts';
+import {
+  FL_DCA_JUDGES,
+  readFlDcaJudges,
+} from '../../../sources/state-local-rosters/fl-dca-judges.ts';
+import {
   FL_LEE_DEMOCRATIC_COMMITTEE,
   readLeeDemocraticCommittee,
 } from '../../../sources/state-local-rosters/fl-party-batch2.ts';
@@ -193,6 +205,9 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_14CIR_JUDGES.key, readFl14CirJudges],
   [FL_15CIR_JUDGES.key, readFl15CirJudges],
   [FL_16CIR_JUDGES.key, readFl16CirJudges],
+  [FL_17CIR_JUDGES.key, readFl17CirJudges],
+  [FL_18CIR_JUDGES.key, readFl18CirJudges],
+  [FL_DCA_JUDGES.key, readFlDcaJudges],
   [FL_5CIR_JUDGES.key, readFl5CirJudges],
   [FL_8CIR_JUDGES.key, readFl8CirJudges],
   [FL_20CIR_JUDGES.key, readFl20CirJudges],

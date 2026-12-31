@@ -44,6 +44,10 @@
     format: shapefile
     name_field: lgname
     id_field: lgid
+    prev_name_field: prev_name
+    unit_id_prefix: 'co_dola:'
+    boundary_kind: legal_border
+    map_year: 'December 2026'
     type_field: lgtypeid
     type_values:
       - '6'
@@ -459,3 +463,594 @@
   licence_text: No licence stated; published by Virginia Department of Elections on its own portal
   retrieved_on: 2026-11-28
   provides: [district_list, election_calendar]
+- state: IL
+  name: Kane County Fire Districts (layer 1)
+  url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Fire/FeatureServer/1
+  publisher: Kane County GIS
+  licence_text: Published by Kane County GIS as public county tax district boundaries. OutFields restricted to DistrictName and IDOR_Code (Rep_* contact fields excluded).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Fire/FeatureServer/1
+    format: geojson
+    name_field: DistrictName
+    id_field: IDOR_Code
+    boundary_kind: tax_map
+    map_year: '2026'
+    county_geoids: ['17089']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kane County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kane County Library Districts (layer 0)
+  url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Library/FeatureServer/0
+  publisher: Kane County GIS
+  licence_text: Published by Kane County GIS as public county tax district boundaries. OutFields restricted to DistrictName and IDOR_Code (Rep_* contact fields excluded).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Library/FeatureServer/0
+    format: geojson
+    name_field: DistrictName
+    id_field: IDOR_Code
+    boundary_kind: tax_map
+    map_year: '2026'
+    county_geoids: ['17089']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kane County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kane County Park Districts (layer 0)
+  url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Park/FeatureServer/0
+  publisher: Kane County GIS
+  licence_text: Published by Kane County GIS as public county tax district boundaries. OutFields restricted to DistrictName and IDOR_Code (Rep_* contact fields excluded).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Park/FeatureServer/0
+    format: geojson
+    name_field: DistrictName
+    id_field: IDOR_Code
+    boundary_kind: tax_map
+    map_year: '2026'
+    county_geoids: ['17089']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kane County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kane County Sanitary Districts (layer 0)
+  url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Sanitary/FeatureServer/0
+  publisher: Kane County GIS
+  licence_text: Published by Kane County GIS as public county tax district boundaries. OutFields restricted to DistrictName and IDOR_Code (Rep_* contact fields excluded).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Sanitary/FeatureServer/0
+    format: geojson
+    name_field: DistrictName
+    id_field: IDOR_Code
+    boundary_kind: tax_map
+    map_year: '2026'
+    county_geoids: ['17089']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kane County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kankakee County Fire Taxing Districts (layer 10)
+  url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/10
+  publisher: Kankakee County GIS
+  licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/10
+    format: geojson
+    name_field: unit_name
+    id_field: unit_name
+    boundary_kind: tax_map
+    map_year: 'August 2026'
+    county_geoids: ['17091']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kankakee County Library Taxing Districts (layer 3)
+  url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/3
+  publisher: Kankakee County GIS
+  licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/3
+    format: geojson
+    name_field: unit_name
+    id_field: unit_name
+    boundary_kind: tax_map
+    map_year: 'August 2026'
+    county_geoids: ['17091']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Kankakee County Park Taxing Districts (layer 5)
+  url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/5
+  publisher: Kankakee County GIS
+  licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/5
+    format: geojson
+    name_field: unit_name
+    id_field: unit_name
+    boundary_kind: tax_map
+    map_year: 'August 2026'
+    county_geoids: ['17091']
+    type_field: null
+    type_values: null
+    licence_text: Published by Kankakee County GIS as public taxing district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Rock Island County Fire Tax Districts (layer 2)
+  url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/2
+  publisher: Rock Island County GIS
+  licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/2
+    format: geojson
+    name_field: FirePD
+    id_field: FirePD
+    boundary_kind: tax_map
+    map_year: 'January 2022'
+    county_geoids: ['17161']
+    type_field: null
+    type_values: null
+    licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Rock Island County Library Tax Districts (layer 5)
+  url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/5
+  publisher: Rock Island County GIS
+  licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/5
+    format: geojson
+    name_field: library_di
+    id_field: library_di
+    boundary_kind: tax_map
+    map_year: 'January 2022'
+    county_geoids: ['17161']
+    type_field: null
+    type_values: null
+    licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Rock Island County Park Tax Districts (layer 8)
+  url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/8
+  publisher: Rock Island County GIS
+  licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/8
+    format: geojson
+    name_field: park_distr
+    id_field: park_distr
+    boundary_kind: tax_map
+    map_year: 'January 2022'
+    county_geoids: ['17161']
+    type_field: null
+    type_values: null
+    licence_text: Published by Rock Island County GIS as public taxing district boundaries (January 2022).
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Tri-County Regional Park Districts around Peoria (layer 38)
+  url: https://services2.arcgis.com/wPXsncAEM5xyQ0jg/arcgis/rest/services/Park_Districts_Dissolve/FeatureServer/38
+  publisher: Tri-County Regional Planning Commission
+  licence_text: Published by Tri-County Regional Planning Commission as public park district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/wPXsncAEM5xyQ0jg/arcgis/rest/services/Park_Districts_Dissolve/FeatureServer/38
+    format: geojson
+    name_field: District_N
+    id_field: District_N
+    boundary_kind: tax_map
+    map_year: 'October 2026'
+    type_field: null
+    type_values: null
+    licence_text: Published by Tri-County Regional Planning Commission as public park district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Peoria County Tax Districts 2024 (layer 2)
+  url: https://gis.peoriacounty.gov/arcgis/rest/services/DP/TaxDistricts1/MapServer/2
+  publisher: Peoria County GIS
+  licence_text: Published by Peoria County GIS as public 2024 tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://gis.peoriacounty.gov/arcgis/rest/services/DP/TaxDistricts1/MapServer/2
+    format: geojson
+    name_field: FireProtection
+    id_field: FireProtection
+    boundary_kind: tax_map
+    map_year: '2024'
+    dissolve_by_name: true
+    county_geoids: ['17143']
+    type_field: null
+    type_values: null
+    licence_text: Published by Peoria County GIS as public 2024 tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: IL
+  name: Woodford County Tax Code Fire Protection Districts (layer 2)
+  url: https://services1.arcgis.com/iOG1OLysrxLAswZi/arcgis/rest/services/Fire_Protection_Districts/FeatureServer/2
+  publisher: Woodford County GIS
+  licence_text: Published by Woodford County GIS as public tax code boundaries. OutFields strictly limited to Fire_Prote and Tax_Code_1 (owner and address fields excluded).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/iOG1OLysrxLAswZi/arcgis/rest/services/Fire_Protection_Districts/FeatureServer/2
+    format: geojson
+    name_field: Fire_Prote
+    id_field: Tax_Code_1
+    boundary_kind: tax_map
+    map_year: 'February 2026'
+    dissolve_by_name: true
+    county_geoids: ['17203']
+    type_field: null
+    type_values: null
+    licence_text: Published by Woodford County GIS as public tax code boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: St. Louis County Fire Protection Districts (layer 0)
+  url: https://services2.arcgis.com/w657bnjzrjguNyOy/arcgis/rest/services/STLCO_Fire_Dist/FeatureServer/0
+  publisher: St. Louis County GIS
+  licence_text: Published by St. Louis County GIS as public fire protection district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/w657bnjzrjguNyOy/arcgis/rest/services/STLCO_Fire_Dist/FeatureServer/0
+    format: geojson
+    name_field: FIRE_DISTRICT
+    id_field: FIRE_DISTRICT
+    boundary_kind: tax_map
+    map_year: 'June 2024'
+    county_geoids: ['29189']
+    type_field: FD_TYPE
+    type_values: ['FIRE PROTECTION DISTRCT', 'FIRE PROTECTION DISTRICT']
+    licence_text: Published by St. Louis County GIS as public fire protection district boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: Jefferson County MO Fire Tax Districts (layer 1)
+  url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/1
+  publisher: Jefferson County MO GIS
+  licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/1
+    format: geojson
+    name_field: Name
+    id_field: Code
+    boundary_kind: tax_map
+    map_year: 'March 2025'
+    county_geoids: ['29099']
+    type_field: null
+    type_values: null
+    licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: Jefferson County MO Ambulance Tax Districts (layer 2)
+  url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/2
+  publisher: Jefferson County MO GIS
+  licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/2
+    format: geojson
+    name_field: Name
+    id_field: Code
+    boundary_kind: tax_map
+    map_year: 'March 2025'
+    county_geoids: ['29099']
+    type_field: null
+    type_values: null
+    licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: Jefferson County MO Road Tax Districts (layer 4)
+  url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/4
+  publisher: Jefferson County MO GIS
+  licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/Ur3TPhgM56qvxaar/arcgis/rest/services/Tax_Districts/FeatureServer/4
+    format: geojson
+    name_field: Name
+    id_field: Code
+    boundary_kind: tax_map
+    map_year: 'March 2025'
+    county_geoids: ['29099']
+    type_field: null
+    type_values: null
+    licence_text: Published by Jefferson County MO GIS as public tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: Boone County MO Road Districts (layer 3)
+  url: https://services1.arcgis.com/vLIkEstGHRy4RrNF/arcgis/rest/services/Road_Districts/FeatureServer/3
+  publisher: Boone County MO GIS
+  licence_text: Published by Boone County MO GIS as public road district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/vLIkEstGHRy4RrNF/arcgis/rest/services/Road_Districts/FeatureServer/3
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'October 2024'
+    county_geoids: ['29019']
+    type_field: null
+    type_values: null
+    licence_text: Published by Boone County MO GIS as public road district boundaries.
+    retrieved_on: 2026-12-30
+- state: MO
+  name: Jasper County MO Road Districts (layer 0)
+  url: https://services1.arcgis.com/KdC4dUllVMoDugQU/arcgis/rest/services/road_districts/FeatureServer/0
+  publisher: Jasper County MO GIS
+  licence_text: Published by Jasper County MO GIS as public road district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/KdC4dUllVMoDugQU/arcgis/rest/services/road_districts/FeatureServer/0
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'March 2024'
+    county_geoids: ['29097']
+    type_field: null
+    type_values: null
+    licence_text: Published by Jasper County MO GIS as public road district boundaries.
+    retrieved_on: 2026-12-30
+- state: NY
+  name: Westchester County Fire Districts (layer 153)
+  url: https://giswww.westchestergov.com/arcgis/rest/services/Datahub_Boundaries/MapServer/153
+  publisher: Westchester County GIS
+  licence_text: Published by Westchester County GIS on its public Datahub Boundaries map server.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://giswww.westchestergov.com/arcgis/rest/services/Datahub_Boundaries/MapServer/153
+    format: geojson
+    name_field: FIRENAME
+    id_field: FIRENAME
+    boundary_kind: tax_map
+    map_year: null
+    county_geoids: ['36119']
+    type_field: null
+    type_values: null
+    licence_text: Published by Westchester County GIS on its public Datahub Boundaries map server.
+    retrieved_on: 2026-12-30
+- state: NY
+  name: Putnam County NY Fire Protection Districts (layer 0)
+  url: https://services2.arcgis.com/dU6jdOIkCUj2UDe9/arcgis/rest/services/Dist_Fire/FeatureServer/0
+  publisher: Putnam County NY GIS
+  licence_text: Published by Putnam County NY GIS as public fire district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/dU6jdOIkCUj2UDe9/arcgis/rest/services/Dist_Fire/FeatureServer/0
+    format: geojson
+    name_field: FD_NAME
+    id_field: FD_NAME
+    boundary_kind: tax_map
+    map_year: 'October 2026'
+    county_geoids: ['36079']
+    type_field: null
+    type_values: null
+    licence_text: Published by Putnam County NY GIS as public fire district boundaries.
+    retrieved_on: 2026-12-30
+- state: NY
+  name: Saratoga County Fire Response Areas (layer 51)
+  url: https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/Fire_Districts/FeatureServer/51
+  publisher: Saratoga County GIS
+  licence_text: Published by Saratoga County GIS as public fire response area boundaries (content of 2018).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/Fire_Districts/FeatureServer/51
+    format: geojson
+    name_field: Name
+    id_field: Name
+    boundary_kind: service_area
+    map_year: '2018'
+    county_geoids: ['36091']
+    type_field: null
+    type_values: null
+    licence_text: Published by Saratoga County GIS as public fire response area boundaries (content of 2018).
+    retrieved_on: 2026-12-30
+- state: NY
+  name: Ontario and Yates Counties Fire Districts (layer 0)
+  url: https://services1.arcgis.com/4ZdJfkWE583IARCX/arcgis/rest/services/Fire_Districts/FeatureServer/0
+  publisher: Ontario County GIS
+  licence_text: Published by Ontario County GIS as public fire district boundaries for Ontario and Yates counties.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/4ZdJfkWE583IARCX/arcgis/rest/services/Fire_Districts/FeatureServer/0
+    format: geojson
+    name_field: NAME
+    id_field: NAME
+    boundary_kind: tax_map
+    map_year: 'November 2025'
+    county_geoids: ['36069', '36123']
+    type_field: null
+    type_values: null
+    licence_text: Published by Ontario County GIS as public fire district boundaries for Ontario and Yates counties.
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Portland Area Metro Water Districts (layer 0)
+  url: https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Water_Districts/FeatureServer/0
+  publisher: Oregon Metro RLIS
+  licence_text: Published by Oregon Metro RLIS as public regional water district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Water_Districts/FeatureServer/0
+    format: geojson
+    name_field: WATER_DIST
+    id_field: WATER_DIST
+    boundary_kind: tax_map
+    map_year: 'December 2026'
+    type_field: null
+    type_values: null
+    licence_text: Published by Oregon Metro RLIS as public regional water district boundaries.
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Deschutes County Fire Tax Districts (layer 0)
+  url: https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Tax_Districts_Fire/FeatureServer/0
+  publisher: Deschutes County GIS
+  licence_text: Published by Deschutes County GIS as public county tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Tax_Districts_Fire/FeatureServer/0
+    format: geojson
+    name_field: NAME
+    id_field: NAME
+    boundary_kind: tax_map
+    map_year: 'December 2026'
+    county_geoids: ['41017']
+    type_field: null
+    type_values: null
+    licence_text: Published by Deschutes County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Deschutes County Library Tax Districts (layer 0)
+  url: https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Tax_Districts_Library/FeatureServer/0
+  publisher: Deschutes County GIS
+  licence_text: Published by Deschutes County GIS as public county tax district boundaries.
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/znO8Hz1SuVVohYhZ/arcgis/rest/services/Tax_Districts_Library/FeatureServer/0
+    format: geojson
+    name_field: NAME
+    id_field: NAME
+    boundary_kind: tax_map
+    map_year: 'December 2026'
+    county_geoids: ['41017']
+    type_field: null
+    type_values: null
+    licence_text: Published by Deschutes County GIS as public county tax district boundaries.
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Marion County OR Taxing Districts (layer 0)
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/0
+  publisher: Marion County OR GIS
+  licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/0
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'February 2022'
+    county_geoids: ['41047']
+    type_field: null
+    type_values: null
+    licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Marion County OR Taxing Districts (layer 1)
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/1
+  publisher: Marion County OR GIS
+  licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/1
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'February 2022'
+    county_geoids: ['41047']
+    type_field: null
+    type_values: null
+    licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Marion County OR Taxing Districts (layer 4)
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/4
+  publisher: Marion County OR GIS
+  licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/4
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'February 2022'
+    county_geoids: ['41047']
+    type_field: null
+    type_values: null
+    licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+    retrieved_on: 2026-12-30
+- state: OR
+  name: Marion County OR Taxing Districts (layer 5)
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/5
+  publisher: Marion County OR GIS
+  licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/arcgis/rest/services/Taxing_Districts/FeatureServer/5
+    format: geojson
+    name_field: DISTRICT
+    id_field: DISTRICT
+    boundary_kind: tax_map
+    map_year: 'February 2022'
+    county_geoids: ['41047']
+    type_field: null
+    type_values: null
+    licence_text: Published by Marion County OR GIS as public taxing district boundaries (February 2022).
+    retrieved_on: 2026-12-30
+- state: CA
+  name: Ventura County LAFCo Special District Boundaries
+  url: https://maps.venturacounty.gov/arcgis/rest/services/LAFCo/SpecialDistricts_CurrentBoundary/FeatureServer/60
+  publisher: Ventura County LAFCo
+  licence_text: Published by Ventura County Local Agency Formation Commission (LAFCo) as public special district boundary layers. Excludes Fillmore-Piru layer 290 (mislabeled as Santa Paula Library District).
+  retrieved_on: 2026-12-30
+  provides: [boundaries]
+  boundary:
+    url: https://maps.venturacounty.gov/arcgis/rest/services/LAFCo/SpecialDistricts_CurrentBoundary/FeatureServer/60
+    format: geojson
+    name_field: NAME
+    id_field: NAME
+    boundary_kind: legal_border
+    map_year: null
+    county_geoids: ['06111']
+    exclude_names:
+      ['Fillmore-Piru', 'Fillmore-Piru Memorial District', 'Santa Paula Library District']
+    type_field: null
+    type_values: null
+    licence_text: Published by Ventura County Local Agency Formation Commission (LAFCo) as public special district boundary layers.
+    retrieved_on: 2026-12-30

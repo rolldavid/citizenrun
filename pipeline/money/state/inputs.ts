@@ -624,7 +624,12 @@ function stateJurisdictions(state: string, rows: readonly BJurisdiction[]): Juri
       continue;
     }
     seen.add(row.source_key);
-    out.push({ source_key: row.source_key, name: row.name, kind: row.kind });
+    out.push({
+      source_key: row.source_key,
+      name: row.name,
+      kind: row.kind,
+      ...(row.population !== null ? { population: row.population } : {}),
+    });
   }
   return out.sort((a, b) => byteOrder(a.source_key, b.source_key));
 }

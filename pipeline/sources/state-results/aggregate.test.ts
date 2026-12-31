@@ -1900,7 +1900,7 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
     ).toBe(1);
   });
 
-  it('passes state context to filingParty so NY CON maps to conservative, SC CON to constitution, CT/OR/NY Independent Party to named party, and unknown codes to null', () => {
+  it('passes state context to filingParty so NY CON maps to conservative, SC CON to constitution, CT/OR/NY Independent Party to named party, and unmapped COM keeps its raw slug without mapping to communist', () => {
     const ny = row(
       build(
         {
@@ -1918,7 +1918,7 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
     expect(ny.candidates?.map((c) => [c.name, c.party])).toEqual([
       ['Alex Mercer', 'conservative'],
       ['Jordan Hale', 'independence'],
-      ['Casey Quinn', null],
+      ['Casey Quinn', 'com'],
     ]);
 
     const sc = row(

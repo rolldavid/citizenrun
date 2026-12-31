@@ -155,7 +155,7 @@ describe('Minnesota county township registers', () => {
     ]);
     expect(withNonBoard).toHaveLength(5);
     expect(withNonBoard.some((r) => r.name?.includes('Helper'))).toBe(false);
-    // Board-size overflow (4 supervisors > 3 seats) drops the over-full board, keeping Clerk & Treasurer.
+    // Board-size overflow (6 supervisors > 5-seat cap) drops the over-full board, keeping Clerk & Treasurer.
     const overflow = read([
       ...table(),
       ...line(356, {
@@ -163,6 +163,20 @@ describe('Minnesota county township registers', () => {
         165: 'March',
         254: 'Supervisor',
         364: 'Extra Person',
+        786: '2025-2028',
+      }),
+      ...line(344, {
+        36: city,
+        165: 'March',
+        254: 'Supervisor',
+        364: 'Fifth Member',
+        786: '2025-2028',
+      }),
+      ...line(332, {
+        36: city,
+        165: 'March',
+        254: 'Supervisor',
+        364: 'Sixth Member',
         786: '2025-2028',
       }),
     ]);
@@ -454,10 +468,16 @@ describe('Becker County officials table', () => {
     expect(
       readTable(table.replace('>Clerk<', '>Clerk/Treasurer<')).map((r) => r.office_title),
     ).toEqual(['Chairperson', 'Supervisor', 'Supervisor', 'Treasurer']);
-    // 4 supervisors exceed the 3-seat board cap -> drops only the over-full board, keeping Clerk & Treasurer.
+    // 6 supervisors exceed the 5-seat board cap -> drops only the over-full board, keeping Clerk & Treasurer.
     expect(
       readTable(
-        table.replace('</table>', row('Supervisor', 'Drew Test', '2025-2028') + '</table>'),
+        table.replace(
+          '</table>',
+          row('Supervisor', 'Drew Test', '2025-2028') +
+            row('Supervisor', 'Casey Fifth', '2025-2028') +
+            row('Supervisor', 'Jordan Sixth', '2025-2028') +
+            '</table>',
+        ),
       ).map((r) => r.office_title),
     ).toEqual(['Clerk', 'Treasurer']);
     for (const text of [

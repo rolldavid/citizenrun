@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NE_UNION_SCHOOL_BOARDS_MA,
+  readNeUnionSchoolBoards,
+} from '../../../sources/state-local-rosters/ne-union-school-boards.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   MA_BOSTON_COUNCIL,
@@ -123,6 +127,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MA_MILTON_TOWN_MEETING.key, (ctx) => readMiltonTownMeeting(ctx)],
   [MA_EARLY_CLERK_WINDOWS.key, (ctx) => readMaEarlyClerkWindows(ctx)],
   [MA_SOMERVILLE_WARD_COMMITTEES.key, (ctx) => readMaSomervilleWardCommittees(ctx)],
+  [NE_UNION_SCHOOL_BOARDS_MA.key, (ctx) => readNeUnionSchoolBoards(ctx, 'MA')],
 ];
 
 export const GATED_READERS: readonly string[] = [

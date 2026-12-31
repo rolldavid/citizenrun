@@ -60,7 +60,7 @@ import {
   usedLinks,
 } from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
-import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
+import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder, stateOfScope } from './local.ts';
 import {
   DonorTableConflict,
   aggregateCycleFiledReports,
@@ -106,6 +106,7 @@ import {
   topicPages,
 } from './topics.ts';
 import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
+import { loadLocalFundingThresholds, resolveLocalNoReport } from '../thresholds.ts';
 import type { StateNoReport, StateSecondSource } from './scope.ts';
 import type {
   CategoryCents,
@@ -1047,23 +1048,56 @@ async function buildState(
       validMarksByNameCycle.set(k, list);
     }
   }
+  const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
+  const jurisdictionByKey = new Map(jurisdictions.map((jur) => [jur.source_key, jur]));
+  const localThresholds = loadLocalFundingThresholds().filter(
+    (item) => item.state === stateOfScope(state),
+  );
+  const localNoReportFor = (personKey: string): StateNoReport | null => {
+    if (filerById.size === 0 || localThresholds.length === 0) return null;
+    const person = personByKey.get(personKey);
+    if (person?.jurisdictionKey === undefined || person.jurisdictionKey === null) {
+      return null;
+    }
+    const jur = jurisdictionByKey.get(person.jurisdictionKey);
+    if (jur?.kind === undefined) {
+      return null;
+    }
+    return resolveLocalNoReport(
+      {
+        state: stateOfScope(state),
+        officeKind: jur.kind,
+        population: jur.population ?? null,
+        lookedUpInRegister: true,
+      },
+      localThresholds,
+    );
+  };
+  const hasRegisterMarks = rawNoReportMarks.length > 0;
+  const hasLocalThresholds = filerById.size > 0 && localThresholds.length > 0;
   const noReportOf =
-    rawNoReportMarks.length === 0
+    !hasRegisterMarks && !hasLocalThresholds
       ? undefined
       : (personKey: string, cycle: number): StateNoReport | null => {
           const person = personByKey.get(personKey);
           if (person === undefined) return null;
-          const keyName = nameKey(person.firstName, person.lastName) ?? nameKey(person.name, null);
-          if (keyName === null) return null;
-          const k = `${keyName}|${String(cycle)}`;
-          if ((heldMarksByNameCycle.get(k)?.length ?? 0) > 0) {
-            return null;
+          if (hasRegisterMarks) {
+            const keyName =
+              nameKey(person.firstName, person.lastName) ?? nameKey(person.name, null);
+            if (keyName !== null) {
+              const k = `${keyName}|${String(cycle)}`;
+              if ((heldMarksByNameCycle.get(k)?.length ?? 0) > 0) {
+                return null;
+              }
+              const matches = validMarksByNameCycle.get(k) ?? [];
+              if (matches.length === 1) {
+                return resolvePersonNoReport({ registerMark: matches[0] }).noReport;
+              }
+            }
           }
-          const matches = validMarksByNameCycle.get(k) ?? [];
-          if (matches.length !== 1) return null;
-          return resolvePersonNoReport({ registerMark: matches[0] }).noReport;
+          const statutoryFallback = hasLocalThresholds ? localNoReportFor(personKey) : null;
+          return resolvePersonNoReport({ registerMark: null, statutoryFallback }).noReport;
         };
-  const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
   const { personCycles, racesPending } = buildStatePersonCycles({
     state,
     rule,

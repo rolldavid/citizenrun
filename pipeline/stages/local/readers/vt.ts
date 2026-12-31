@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NE_UNION_SCHOOL_BOARDS_VT,
+  readNeUnionSchoolBoards,
+} from '../../../sources/state-local-rosters/ne-union-school-boards.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   VT_CLERKS_TREASURERS,
@@ -47,6 +51,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
   [VT_SCHOOL_BOARDS_ID, readVtSchoolBoards],
+  [NE_UNION_SCHOOL_BOARDS_VT.key, (ctx) => readNeUnionSchoolBoards(ctx, 'VT')],
   [VT_TOWN_MEETINGS.key, readVtTownMeetings],
   [VT_TOWN_CANDIDATES.key, (ctx) => readVtTownCandidates(ctx)],
   civicPatchVerifiedReader('VT'),

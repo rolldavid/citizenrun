@@ -1173,7 +1173,7 @@ describe('mergeCycles', () => {
         ).toBe(false);
       }
     }
-    expect(total).toBe(1065);
+    expect(total).toBe(1186);
 
     // Spot-check all 20 newly covered jurisdictions (51/51 nationwide local-cycles coverage).
     const newStates = [

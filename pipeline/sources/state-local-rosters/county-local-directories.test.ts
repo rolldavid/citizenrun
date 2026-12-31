@@ -124,7 +124,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 540 county lists across 33 states with unique keys and 1-line reader export', () => {
+  it('loads all 546 county lists across 33 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -143,7 +143,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(540);
+    expect(allEntries).toHaveLength(546);
     expect(caEntries).toHaveLength(17);
     expect(wiEntries).toHaveLength(56);
     expect(nyEntries).toHaveLength(33);
@@ -153,7 +153,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ndEntries).toHaveLength(25);
     expect(sdEntries).toHaveLength(17);
     expect(ksEntries).toHaveLength(37);
-    expect(paEntries).toHaveLength(14);
+    expect(paEntries).toHaveLength(20);
     expect(njEntries).toHaveLength(9);
     expect(ohEntries).toHaveLength(32);
     expect(moEntries).toHaveLength(19);
@@ -211,8 +211,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(540);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(540);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(546);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(546);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -225,7 +225,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(wiReaders).toHaveLength(56);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     const paReaders = countyLocalDirectoryReaders('PA');
-    expect(paReaders).toHaveLength(14);
+    expect(paReaders).toHaveLength(20);
     expect(paReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('pa-')));
 
     const njReaders = countyLocalDirectoryReaders('NJ');
