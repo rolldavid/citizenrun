@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { cloneElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -8,7 +8,6 @@ import { loadSealedParts } from '@/features/sealed';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { showPrivateChats } from '@/lib/protected-chats';
-import type { PrivateChats } from '@/lib/protected-chats';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
@@ -20,11 +19,10 @@ import type { ApiStub } from '@/test/api-stub';
 import { authFake } from '@/test/platform/auth';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
+import { resetRouterMock } from '@/test/router-mock';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
-import { LiveInbox } from '../screens/live-chats';
 import { ThreadScreen } from '../screens/thread-screen';
 
 vi.mock('expo-router', async () => {
@@ -50,17 +48,6 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 const ID = '01890000-0000-7000-8000-0000000066a2';
-const TITLE = 'Keep your private chats in this browser?';
-const INBOX = { box: 'inbox', selectedId: null, selectedKind: null, share: false } as const;
-const NO_CHATS = {
-  threads: [],
-  nextCursor: null,
-  asOf: '2026-11-16T12:00:00.000Z',
-  headChanged: false,
-  addedByFollowsAt: null,
-  joinsOpen: true,
-  refreshSeconds: 60,
-};
 let stub: ApiStub;
 
 async function draw(view: ReactElement): Promise<void> {
@@ -72,14 +59,6 @@ async function draw(view: ReactElement): Promise<void> {
   });
 }
 const text = (): string => document.body.textContent;
-function asking(isWanted = false) {
-  const state = { status: 'asking', isWanted, onKeep: vi.fn(), onClose: vi.fn() } as const;
-  act(() => {
-    showPrivateChats(state satisfies PrivateChats);
-  });
-  return state;
-}
-
 beforeAll(async () => {
   await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts()]);
 });
@@ -272,59 +251,4 @@ it('never draws an open chat in place of a private one that is still opening', a
   await draw(<ThreadScreen routeId={ID} />);
   expect(screen.queryByTestId('messages.composer')).toBeNull();
   expect(stub.requests.some(({ path }) => path.startsWith('/v1/conversations'))).toBe(false);
-});
-
-it('asks in a chat before it opens, and closing the question leads back to the chats', async () => {
-  const state = asking();
-  await draw(<ThreadScreen routeId={ID} />);
-  expect(text()).toContain(TITLE);
-  fireEvent.click(screen.getByTestId('sealed.keep-session'));
-  expect(state.onKeep).toHaveBeenCalledExactlyOnceWith('session');
-  fireEvent.click(screen.getByTestId('sealed.keep-sheet-cancel'));
-  expect(state.onClose).toHaveBeenCalledTimes(1);
-  expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
-});
-
-it('closes nothing and leads nowhere when another page opens over the question', async () => {
-  const state = asking();
-  const chat = `/chats/${ID}`;
-  setRoute(chat);
-  await draw(<ThreadScreen routeId={ID} />);
-  act(() => {
-    setRoute('/people/somebody');
-  });
-  await waitFor(() => {
-    expect(screen.queryByTestId('sealed.keep-sheet')).toBeNull();
-  });
-  expect(state.onClose).not.toHaveBeenCalled();
-  expect(routerCalls).toEqual([]);
-  act(() => {
-    setRoute(chat);
-  });
-  expect(await screen.findByTestId('sealed.keep-sheet')).toBeTruthy();
-});
-
-it('stands in front of nobody at the list, as one card that stays away once it is closed', async () => {
-  const state = asking();
-  stub.use([{ method: 'GET', path: '/v1/chats', reply: json(200, NO_CHATS) }]);
-  await draw(<LiveInbox input={INBOX} variant="screen" />);
-  const card = await screen.findByTestId('sealed.card');
-  expect(text()).not.toContain(TITLE);
-  fireEvent.click(within(card).getByRole('button', { name: 'Keep them here' }));
-  expect(state.onKeep).toHaveBeenCalledExactlyOnceWith('trusted');
-  fireEvent.click(within(card).getByRole('button', { name: 'Close' }));
-  expect(screen.queryByTestId('sealed.card')).toBeNull();
-  cleanup();
-  await draw(<LiveInbox input={INBOX} variant="screen" />);
-  expect(screen.queryByTestId('sealed.card')).toBeNull();
-  expect(text()).not.toContain(TITLE);
-});
-
-it('asks over the list where the person wants to go on, unless the chat beside it asks', async () => {
-  asking(true);
-  await draw(<LiveInbox input={INBOX} variant="screen" />);
-  expect(text()).toContain(TITLE);
-  cleanup();
-  await draw(<LiveInbox input={{ ...INBOX, selectedId: ID, selectedKind: 'dm' }} variant="pane" />);
-  expect(text()).not.toContain(TITLE);
 });

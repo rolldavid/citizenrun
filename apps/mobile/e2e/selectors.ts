@@ -383,16 +383,11 @@ export const SELECTORS = {
     deleteConfirm: 'messages.delete-confirm',
   },
   sealed: {
-    // What a browser is to keep of private chats: the card over the list and the sheet before a chat.
+    // The one line over the list.
     card: 'sealed.card',
-    cardKeep: 'sealed.card-keep-trusted',
-    cardSession: 'sealed.card-keep-session',
-    keepSheet: 'sealed.keep-sheet',
     // Where the chats are on another device: the sheet, and its way to begin anew.
     noOther: 'sealed.no-other',
     fresh: 'sealed.fresh',
-    // The question before a sign-out takes them away.
-    signOutConfirm: 'sealed.sign-out-confirm',
     // The one press that tells of an account and blocks it.
     reportConfirm: 'sealed.report-confirm',
   },
@@ -499,6 +494,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    removeChats: 'settings.remove-chats',
+    removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',
     // The settings list beside a page on a wide window, and the question about an unsaved change.
     listPane: 'settings.list-pane',

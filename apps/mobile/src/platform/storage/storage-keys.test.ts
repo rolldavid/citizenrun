@@ -8,7 +8,6 @@ import { createStorageCore } from './core';
 import {
   APP_BAR_RETURN_DAYS,
   isStorageKey,
-  KEEP_RETURN_DAYS,
   NUDGE_DISMISS_DAYS,
   ruleFor,
   STORAGE_KEY_FAMILIES,
@@ -43,7 +42,6 @@ describe('storage keys', () => {
       'draft:post',
       'emoji.recent',
       'nudge:dismissed:<nudge id>',
-      'privateChats.askedAt',
       'privateChats.listSeen',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
@@ -66,7 +64,6 @@ describe('storage keys', () => {
       | `privateChats:of:${string}`
       | 'appBar.closedAt'
       | 'chats.addedSeen'
-      | 'privateChats.askedAt'
       | 'privateChats.listSeen'
       | 'session.epoch'
       | 'session.ending'
@@ -132,15 +129,6 @@ describe('storage keys', () => {
     expect(rule.isValid('2027-03-10T12:00:00.000Z')).toBe(true);
     expect(rule.isValid('2027-03-10')).toBe(false);
     expect(rule.isExpired()).toBe(false);
-  });
-
-  it('the line on private chats stays away from a browser for its days, whoever is there', () => {
-    const rule = STORAGE_KEY_RULES['privateChats.askedAt'];
-    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
-    const daysAgo = (days: number): string =>
-      new Date(NOW.getTime() - days * 86_400_000).toISOString();
-    expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS - 1), NOW)).toBe(false);
-    expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS + 1), NOW)).toBe(true);
   });
 
   it('what was told of the own devices goes with the person', () => {

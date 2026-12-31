@@ -16,9 +16,8 @@ import { ChatsCardRow } from './chats-card';
 import { DetailsSheet } from './details-sheet';
 import { DevicesPage } from './devices-page';
 import { ExportBlock } from './export-block';
-import { KeepQuestion } from './keep-question';
 import { loadSealedParts } from './layers';
-import { SaveFileDialog, SignOutDialog } from './questions';
+import { SaveFileDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
 import { SyncSheet } from './sync-sheet';
 
@@ -164,13 +163,6 @@ describe('linking', () => {
     expect(onConnect).toHaveBeenCalledTimes(1);
   });
 
-  it('offers the browser its choice as it connects, and a phone none', async () => {
-    const onKeep = vi.fn();
-    await draw(<SyncSheet vm={{ ...fixtures.sync.connectedBrowser, onKeep }} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Trust this browser/ }));
-    expect(onKeep).toHaveBeenCalledWith('trusted');
-  });
-
   it('puts staying before starting fresh', async () => {
     const onFresh = vi.fn();
     const onBack = vi.fn();
@@ -225,9 +217,7 @@ describe('DevicesPage', () => {
 });
 
 describe('the small parts', () => {
-  const cards = Object.values(fixtures.over).flatMap(({ card }) =>
-    card === null || card.kind === 'keep' ? [] : [card],
-  );
+  const cards = Object.values(fixtures.over).flatMap(({ card }) => (card === null ? [] : [card]));
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
     const onGo = vi.fn();
@@ -252,55 +242,6 @@ describe('the small parts', () => {
     expect(text()).toContain('photogpj.exe can run on your device.');
     press('sealed.file-save');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks before signing out loses the chats', async () => {
-    const onCancel = vi.fn();
-    await draw(
-      <SignOutDialog open={true} inBrowser={false} onCancel={onCancel} onConfirm={vi.fn()} />,
-    );
-    press('sealed.sign-out-cancel');
-    expect(onCancel).toHaveBeenCalledTimes(1);
-  });
-
-  it('says of a browser that signing out removes them', async () => {
-    const onConfirm = vi.fn();
-    await draw(
-      <SignOutDialog open={true} inBrowser={true} onCancel={vi.fn()} onConfirm={onConfirm} />,
-    );
-    expect(text()).toContain('The private chats in this browser are removed.');
-    press('sealed.sign-out-confirm');
-    expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks on the list in one card, with both answers and a way out', async () => {
-    const [onKeep, onClose] = [vi.fn(), vi.fn()];
-    await draw(<ChatsCardRow card={{ kind: 'keep', onKeep, onClose }} />);
-    expect(text()).toContain('Get private messages in this browser');
-    expect(text()).toContain('only for now');
-    press('sealed.card-keep-trusted');
-    press('sealed.card-keep-session');
-    press('sealed.card-close');
-    expect(onKeep.mock.calls).toEqual([['trusted'], ['session']]);
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks a browser what it keeps, and suggests neither', async () => {
-    const [onKeep, onClose] = [vi.fn(), vi.fn()];
-    await draw(<KeepQuestion open={true} onKeep={onKeep} onClose={onClose} />);
-    for (const said of [
-      'Keep your private chats in this browser?',
-      'Until you sign out.',
-      'Removed when you sign out or close the browser. Some browsers bring closed tabs back.',
-    ]) {
-      expect(text()).toContain(said);
-    }
-    expect(text()).not.toMatch(NEVER);
-    expect(screen.queryAllByRole('radio')).toEqual([]);
-    press('sealed.keep-trusted');
-    press('sealed.keep-session');
-    expect(onKeep.mock.calls).toEqual([['trusted'], ['session']]);
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('says how far the file of an export is', async () => {

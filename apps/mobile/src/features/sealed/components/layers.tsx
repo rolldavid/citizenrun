@@ -18,7 +18,6 @@ import type {
   SyncViewModel,
 } from '../view-models/sealed.types';
 
-import type { KeepQuestionProps } from './keep-question';
 import { useSealedT } from './use-sealed-t';
 
 // The sheets and the page of private chats, whose code loads as one of them is asked for: few people
@@ -27,18 +26,11 @@ import { useSealedT } from './use-sealed-t';
 const detailsCode = onDemand(() => import('./details-sheet'));
 const syncCode = onDemand(() => import('./sync-sheet'));
 const addCode = onDemand(() => import('./scanning-sheet'));
-const keepCode = onDemand(() => import('./keep-question'));
 const pageCode = onDemand(() => import('./devices-page'));
 
 /** Loads all of it, for what draws it at once. */
 export async function loadSealedParts(): Promise<void> {
-  await Promise.all([
-    detailsCode.load(),
-    syncCode.load(),
-    addCode.load(),
-    keepCode.load(),
-    pageCode.load(),
-  ]);
+  await Promise.all([detailsCode.load(), syncCode.load(), addCode.load(), pageCode.load()]);
 }
 
 const FAILED: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };
@@ -65,12 +57,6 @@ export function SyncLayer({ vm }: { vm: SyncViewModel }): JSX.Element | null {
   const load = syncCode.useParts(vm.open);
   useFailure(load, vm.onClose);
   return load.parts === null ? null : <load.parts.SyncSheet vm={vm} />;
-}
-
-export function KeepLayer(props: KeepQuestionProps): JSX.Element | null {
-  const load = keepCode.useParts(props.open);
-  useFailure(load, props.onClose);
-  return load.parts === null ? null : <load.parts.KeepQuestion {...props} />;
 }
 
 export function AddLayer({ vm }: { vm: AddViewModel }): JSX.Element | null {

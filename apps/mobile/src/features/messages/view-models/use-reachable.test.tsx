@@ -1,0 +1,96 @@
+import type { Me } from '@citizenrun/shared';
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { noteOpen, noteSettled } from '@/lib/private-chats-note';
+import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
+import { endSession, nameSession } from '@/lib/session-generation';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { queryClient } from '@/platform/query-client';
+import { linksFake } from '@/test/platform/links';
+import { authFake } from '@/test/platform/auth';
+import { storageFake } from '@/test/platform/storage';
+
+import { useReachable } from './use-reachable';
+
+const openPrivateChats = vi.hoisted(() => vi.fn());
+vi.mock('../data/open-private-chats', () => ({ openPrivateChats }));
+
+const said = fixtureMe();
+const meWith = (enabled: boolean): Me => ({
+  ...said,
+  flags: { ...said.flags, protectedChats: { enabled, message: null } },
+});
+const wait = (ms: number): Promise<void> =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  authFake.reset();
+  storageFake.reset();
+  openPrivateChats.mockClear();
+  nameSession(said.id);
+  noteOpen(said.id);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  endSession();
+});
+
+it('makes this browser reachable for whoever is here, away from Chats, once the page is quiet', async () => {
+  const fetching = vi.spyOn(queryClient.get(), 'isFetching');
+  fetching.mockReturnValue(1);
+  renderHook(() => {
+    useReachable(meWith(true));
+  });
+  linksFake.beQuiet();
+  await wait(5_000);
+  expect(openPrivateChats).not.toHaveBeenCalled();
+  expect(privateChatsNow().status).toBe('closed');
+  fetching.mockReturnValue(0);
+  await wait(5_000);
+  expect(openPrivateChats).toHaveBeenCalledExactlyOnceWith(said.id, false);
+  // Nobody waits for them: what fails is no error on a page of Chats later.
+  expect(heldPrivately().isAhead).toBe(true);
+});
+
+const nothing = (): void => undefined;
+const CLOSED_TO: readonly [string, Me | null, () => void][] = [
+  ['nobody is here', null, nothing],
+  ['private chats are not open', meWith(false), nothing],
+  [
+    'it is settled in this session',
+    meWith(true),
+    () => {
+      noteSettled(said.id);
+    },
+  ],
+  [
+    'the script of a sign-in is in the page',
+    meWith(true),
+    () => {
+      authFake.putScripts();
+    },
+  ],
+  [
+    'a page of Chats has opened them',
+    meWith(true),
+    () => {
+      showPrivateChats({ status: 'opening' });
+    },
+  ],
+];
+it.each(CLOSED_TO)('opens nothing and loads nothing anew where %s', async (_name, me, before) => {
+  before();
+  renderHook(() => {
+    useReachable(me);
+  });
+  linksFake.beQuiet();
+  await wait(5_000);
+  expect(openPrivateChats).not.toHaveBeenCalled();
+  expect(authFake.calls).toEqual([]);
+});

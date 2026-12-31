@@ -3973,6 +3973,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-settings-with-chats',
+    path: '/dev/screens/settings/settingsWithChats',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-support',
     path: '/dev/screens/settings/settingsSupport',
     auth: 'none',
@@ -4012,7 +4017,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings/settingsRowLocationApprox',
     auth: 'none',
   },
-  { id: 'settings-losing', path: '/dev/screens/settings/settingsLosing', auth: 'none' },
   {
     id: 'settings-profile-profile-edit',
     path: '/dev/screens/settings-profile/profileEdit',
@@ -7592,11 +7596,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-inbox-sync-connected',
     path: '/dev/screens/messages/inboxSyncConnected',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-sync-connected-browser',
-    path: '/dev/screens/messages/inboxSyncConnectedBrowser',
     auth: 'none',
   },
   { id: 'messages-inbox-sync-fresh', path: '/dev/screens/messages/inboxSyncFresh', auth: 'none' },

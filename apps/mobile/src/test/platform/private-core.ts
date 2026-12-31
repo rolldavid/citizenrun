@@ -1,11 +1,11 @@
 import { memoryStore, processLocks } from '@citizenrun/messaging/protected/client';
 import { coresThatProtectNothing } from '@citizenrun/messaging/protected/testing';
 
-import type { Keep, PrivateCoreModule } from '@/platform/private-core/types';
+import type { PrivateCoreModule } from '@/platform/private-core/types';
 
-const state: { supported: boolean; kept: Map<string, Keep>; opened: Keep[]; stores: number } = {
+const state: { supported: boolean; kept: Set<string>; opened: string[]; stores: number } = {
   supported: true,
-  kept: new Map(),
+  kept: new Set(),
   opened: [],
   stores: 0,
 };
@@ -14,9 +14,9 @@ export const privateCore: PrivateCoreModule = {
   get supported() {
     return state.supported;
   },
-  kept: (account) => Promise.resolve(state.kept.get(account) ?? null),
-  parts: (account, keep) => {
-    state.opened.push(keep);
+  kept: (account) => Promise.resolve(state.kept.has(account)),
+  parts: (account) => {
+    state.opened.push(account);
     return {
       name: account,
       deviceClass: 'web',
@@ -33,15 +33,15 @@ export const privateCore: PrivateCoreModule = {
 };
 
 export const privateCoreFake = {
-  /** What each opening was to keep. */
-  opened: state.opened as readonly Keep[],
+  /** For whom they were opened, each time. */
+  opened: state.opened as readonly string[],
   /** How many stores were opened. */
   stores: (): number => state.stores,
   setSupported: (value: boolean): void => {
     state.supported = value;
   },
-  keep: (account: string, keep: Keep = 'trusted'): void => {
-    state.kept.set(account, keep);
+  keep: (account: string): void => {
+    state.kept.add(account);
   },
   reset: (): void => {
     state.supported = true;

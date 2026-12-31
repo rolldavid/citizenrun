@@ -2,7 +2,12 @@ import * as shared from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { readSessionPersonWith } from '@/lib/session-generation';
+import {
+  endSession,
+  nameSession,
+  noteEndedHere,
+  readSessionPersonWith,
+} from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
 import { privateStoreName, SESSION_STORE_NAME } from '@/platform/private-core/kept-here';
@@ -103,7 +108,7 @@ describe('session on the web', () => {
     expect(clearProviderState).toHaveBeenCalledTimes(1);
   });
 
-  it('takes the private chats away with a sign-out, and not with a session that ran out', async () => {
+  it('takes the private chats away with the account, and with no other end of the session', async () => {
     const person = { id: 'an-account', signedInAt: '2026-11-16T12:00:00.000Z' };
     const deleteDatabase = vi.fn();
     const announceSession = vi.spyOn(storage, 'announceSession');
@@ -111,11 +116,12 @@ describe('session on the web', () => {
     vi.stubGlobal('navigator', {});
     try {
       readSessionPersonWith(() => person);
-      await session.endLocal('unauthorized');
-      await session.endLocal('replaced');
+      for (const reason of ['unauthorized', 'replaced', 'logout', 'logout_all'] as const) {
+        await session.endLocal(reason);
+      }
       expect(deleteDatabase).not.toHaveBeenCalled();
       announceSession.mockClear();
-      await session.endLocal('logout');
+      await session.endLocal('account_deleted');
       expect(deleteDatabase.mock.calls).toEqual([
         [privateStoreName(person.id)],
         [SESSION_STORE_NAME],
@@ -161,6 +167,29 @@ describe('session on the web', () => {
       expect(deleteDatabase).not.toHaveBeenCalled();
       expect(onUnauthorized).toHaveBeenCalledTimes(4);
     } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps them where this browser itself asked for the end of every session', () => {
+    const deleteDatabase = vi.fn();
+    vi.stubGlobal('indexedDB', { deleteDatabase, open: vi.fn(() => ({})) });
+    vi.stubGlobal('navigator', {});
+    const noted = vi.spyOn(storage, 'privateChatsNotes');
+    session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
+    try {
+      // This page asked, and the answer to another of its requests is here first.
+      noted.mockReturnValue([{ person: 'an-account', until: null }]);
+      noteEndedHere('an-account');
+      client?.onUnauthorized('session_closed');
+      // Another tab asked: its note stands.
+      noteEndedHere(null);
+      noted.mockReturnValue([{ person: 'an-account', until: '9999-12-31T00:00:00.000Z' }]);
+      nameSession('an-account');
+      client?.onUnauthorized('session_closed');
+      expect(deleteDatabase).not.toHaveBeenCalled();
+    } finally {
+      endSession();
       vi.unstubAllGlobals();
     }
   });

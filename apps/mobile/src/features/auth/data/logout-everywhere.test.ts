@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { endSession, isEndedHere, nameSession } from '@/lib/session-generation';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
@@ -43,6 +45,29 @@ afterEach(() => {
 });
 
 describe('logoutEverywhere', () => {
+  it('notes before it asks that the private chats of this browser stay, and takes it back at a no', async () => {
+    const person = '01890000-0000-7000-8000-000000004001';
+    const until = (): string | null | undefined =>
+      storage.privateChatsNotes().find((note) => note.person === person)?.until;
+    nameSession(person);
+    storage.set(`privateChats:of:${person}`, { until: null });
+    const asked: [unknown, boolean][] = [];
+    answer(() => {
+      asked.push([until(), isEndedHere(person)]);
+      return apiError(429, 'rate_limited');
+    });
+    await logoutEverywhere();
+    expect(asked).toEqual([[expect.any(String), true]]);
+    expect([until(), isEndedHere(person)]).toEqual([null, false]);
+
+    // Without an answer the server may have done it: the next one that says so takes nothing away.
+    answer({ kind: 'network_error' });
+    await logoutEverywhere();
+    expect([until(), isEndedHere(person)]).toEqual([null, true]);
+    endSession();
+    expect(isEndedHere(person)).toBe(false);
+  });
+
   it("ends this device's session after the server ends every session", async () => {
     const endedBeforeAnswer: number[] = [];
     answer(() => {
