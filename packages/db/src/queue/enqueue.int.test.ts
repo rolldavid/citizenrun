@@ -2,7 +2,7 @@ import { newId } from '@citizenrun/shared';
 import type { PgBoss } from 'pg-boss';
 import { describe, expect, it } from 'vitest';
 import { createTestBoss, getTestDb } from '../testing/index.ts';
-import { QueueMissingError, createEnqueue } from './enqueue.ts';
+import { QueueMissingError, createEnqueue, createEnqueueEach } from './enqueue.ts';
 
 class RollBack extends Error {
   override readonly name = 'RollBack';
@@ -242,5 +242,49 @@ describe('createEnqueue', () => {
       expect(typeof sent).toBe('string');
       expect(await jobsIn(boss, 'ops.alert')).toBe(0);
     });
+  });
+});
+
+describe('createEnqueueEach', () => {
+  const people = Array.from({ length: 400 }, () => newId());
+  const jobs = people.map((userId) => ({
+    key: `waiting:${userId}`,
+    payload: { kind: 'waiting' as const, userId, sessionIds: null },
+  }));
+  const seconds = 3_600;
+
+  it('sends a job for each of hundreds, once now and once in the next window', async () => {
+    const boss = await createTestBoss();
+    const each = createEnqueueEach(boss);
+    const send = () => getTestDb().transaction((tx) => each('notify.push', jobs, { tx, seconds }));
+    await send();
+    const first = await boss.findJobs('notify.push');
+    expect(first.map((job) => job.singletonKey).sort()).toEqual(jobs.map(({ key }) => key).sort());
+    await send();
+    await send();
+    const all = await boss.findJobs('notify.push');
+    // The same as with `debounce`, which finds the windows taken.
+    expect(all).toHaveLength(2 * jobs.length);
+    const [one] = jobs;
+    if (one === undefined) throw new Error('No job.');
+    const debounce = { seconds, key: one.key };
+    expect(await createEnqueue(boss)('notify.push', one.payload, { debounce })).toBeNull();
+    const late = all.filter(
+      (job) => job.startAfter.getTime() - job.createdOn.getTime() > 1_000_000,
+    );
+    expect(late).toHaveLength(jobs.length);
+  });
+
+  it('is undone with its transaction, and does nothing for nobody', async () => {
+    const boss = await createTestBoss();
+    const each = createEnqueueEach(boss);
+    await expect(
+      getTestDb().transaction(async (tx) => {
+        await each('notify.push', jobs, { tx, seconds });
+        await each('notify.push', [], { tx, seconds });
+        throw new RollBack('roll back');
+      }),
+    ).rejects.toBeInstanceOf(RollBack);
+    expect(await jobsIn(boss, 'notify.push')).toBe(0);
   });
 });

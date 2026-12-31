@@ -1,6 +1,11 @@
 import type { Handler } from 'hono';
-import { ErrorEnvelopeSchema, RoomParamsSchema, SentInvitationsSchema } from '@citizenrun/shared';
-import type { RoomParams } from '@citizenrun/shared';
+import {
+  ChatCursorQuerySchema,
+  ErrorEnvelopeSchema,
+  RoomParamsSchema,
+  SentInvitationsPageSchema,
+} from '@citizenrun/shared';
+import type { ChatCursorQuery, RoomParams } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -15,11 +20,11 @@ export const listSentInvitationsRoute = defineRoute({
   path: '/rooms/{id}/invitations',
   operationId: 'listSentInvitations',
   tags: ['rooms'],
-  request: { params: RoomParamsSchema },
+  request: { params: RoomParamsSchema, query: ChatCursorQuerySchema },
   responses: {
     200: {
       description: 'The invitations as those who run the group see them.',
-      content: { 'application/json': { schema: SentInvitationsSchema } },
+      content: { 'application/json': { schema: SentInvitationsPageSchema } },
     },
     400: {
       description: 'The request is not valid, or the client header is missing.',
@@ -44,6 +49,7 @@ export const listSentInvitationsRoute = defineRoute({
     'client_header_required',
     'unauthenticated',
     'onboarding_incomplete',
+    'invalid_cursor',
     'not_found',
     'upgrade_required',
     'rate_limited',
@@ -52,8 +58,8 @@ export const listSentInvitationsRoute = defineRoute({
 });
 
 type Input = {
-  in: { param: Record<string, string> };
-  out: { param: RoomParams };
+  in: { param: Record<string, string>; query: Record<string, string> };
+  out: { param: RoomParams; query: ChatCursorQuery };
 };
 
 /** The handler of `GET /v1/rooms/{id}/invitations`. */
@@ -66,8 +72,11 @@ export function listSentInvitationsHandler(deps: Deps): Handler<RouterEnv, strin
     const now = deps.clock.now();
     const actor = { userId: viewer.userId, createdAt: viewer.createdAt };
     const { id } = c.req.valid('param');
-    return respond(c, SentInvitationsSchema, {
-      invitations: await listSentInvitations(deps, { actor, id, now }),
-    });
+    const { cursor } = c.req.valid('query');
+    return respond(
+      c,
+      SentInvitationsPageSchema,
+      await listSentInvitations(deps, { actor, id, now, cursor }),
+    );
   };
 }

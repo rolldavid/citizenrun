@@ -4,8 +4,6 @@
 export const GROUP_NAME_MAX = 80;
 /** People invited with one request. */
 export const INVITEES_PER_REQUEST = 50;
-/** Open invitations of one group. */
-export const GROUP_INVITATIONS_MAX = 256;
 /** Groups one person makes in 24 hours. */
 export const GROUPS_PER_DAY = { newAccount: 3, established: 20 } as const;
 /** New names of one group in 24 hours. */

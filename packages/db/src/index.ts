@@ -15,8 +15,8 @@ export {
   KEY_LOG_WRITER,
   keyLogDatabaseUrl,
 } from './key-log.ts';
-export { createEnqueue, QueueMissingError } from './queue/enqueue.ts';
-export type { Enqueue, EnqueueOptions } from './queue/enqueue.ts';
+export { createEnqueue, createEnqueueEach, QueueMissingError } from './queue/enqueue.ts';
+export type { Enqueue, EnqueueEach, EnqueueOptions } from './queue/enqueue.ts';
 export { bytea, citext, geometry, tsvector } from './types.ts';
 export {
   addUsage,

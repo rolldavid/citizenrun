@@ -291,6 +291,7 @@ describe('POST /v1/people/:id/follow', () => {
     const failing: TestApp['deps'] = {
       ...testApp.deps,
       queue: {
+        ...testApp.deps.queue,
         enqueue: async (name, payload, options) => {
           await testApp.deps.queue.enqueue(name, payload, options);
           throw new Error('Fixture failure after the enqueue');

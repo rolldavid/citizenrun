@@ -1,6 +1,5 @@
 import {
   GROUPS_PER_PERSON,
-  GROUP_INVITATIONS_MAX,
   GROUP_MEMBER_LIMIT,
   INVITATION_DECLINES_MAX,
   INVITATION_OPEN_DAYS,
@@ -401,16 +400,26 @@ export type GroupMemberRow = {
  */
 export async function readGroupMembers(
   db: Db,
-  input: { roomId: string; viewerId: string; runsGroup: boolean },
+  input: {
+    roomId: string;
+    viewerId: string;
+    runsGroup: boolean;
+    /** The `ref` of the last one read. */
+    after: string | null;
+    limit: number;
+  },
 ): Promise<GroupMemberRow[]> {
   const shown = visibleUser(input.viewerId, u);
-  // index: room_members_room, users_pkey
+  // index: room_members_room, room_members_ref_key, users_pkey
   return db.execute<GroupMemberRow>(
     sql`select m.ref, case when ${shown} then m.user_id end as "userId", m.role
         from room_members m join ${users} ${u} on u.id = m.user_id
         where m.room_id = ${input.roomId}::uuid and m.status = 'active'
           and (${input.runsGroup}::boolean or ${shown})
-        order by m.role_since, m.user_id limit ${GROUP_MEMBER_LIMIT}`,
+          and (${input.after}::uuid is null
+               or (m.role_since, m.user_id) > (select last.role_since, last.user_id from room_members last
+                                               where last.room_id = m.room_id and last.ref = ${input.after}::uuid))
+        order by m.role_since, m.user_id limit ${input.limit}`,
     'objects',
   );
 }
@@ -433,6 +442,7 @@ export async function countGroupMembers(
 export type SentInvitationRow = {
   id: string;
   inviteeId: string;
+  /** With microseconds, for a list goes on after it. */
   createdAt: string;
   expiresAt: string;
 };
@@ -443,28 +453,68 @@ function shownAsOpen(now: Date): SQL {
 }
 
 const SENT_COLUMNS = sql`i.id, i.invitee_id as "inviteeId",
-  ${isoInstant(sql`i.created_at`)} as "createdAt", ${isoInstant(sql`i.expires_at`)} as "expiresAt"`;
+  to_char(i.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "createdAt",
+  ${isoInstant(sql`i.expires_at`)} as "expiresAt"`;
 
 /** The invitations of a group that look open to those who run it, the newest first. */
 export async function readSentInvitations(
   db: Db | Tx,
-  roomId: string,
-  now: Date,
+  input: {
+    roomId: string;
+    now: Date;
+    before?: { at: string; id: string } | null;
+    limit: number;
+  },
 ): Promise<SentInvitationRow[]> {
+  const { roomId, now, before = null, limit } = input;
   // index: room_invitations_room
   return db.execute<SentInvitationRow>(
     sql`select ${SENT_COLUMNS} from room_invitations i
         where i.room_id = ${roomId}::uuid and ${shownAsOpen(now)}
-        order by i.created_at desc, i.id desc limit ${GROUP_INVITATIONS_MAX}`,
+          and (${before === null}::boolean
+               or (i.created_at, i.id) < (${before?.at ?? null}::timestamptz, ${before?.id ?? null}::uuid))
+        order by i.created_at desc, i.id desc limit ${limit}`,
     'objects',
   );
+}
+
+/** Those of them to these people. */
+export async function readSentTo(
+  db: Db | Tx,
+  input: { roomId: string; userIds: readonly string[]; now: Date },
+): Promise<SentInvitationRow[]> {
+  // index: room_invitations_invitee_all
+  return db.execute<SentInvitationRow>(
+    sql`select ${SENT_COLUMNS} from room_invitations i
+        where i.room_id = ${input.roomId}::uuid and ${shownAsOpen(input.now)}
+          and i.invitee_id = any(${sql.param([...input.userIds])}::uuid[])
+        order by i.created_at desc, i.id desc`,
+    'objects',
+  );
+}
+
+/**
+ * How many more people a held group can invite: those in it and all invitations that look open count
+ * together. One that was declined counts on until it would have run out, or the places would tell of it.
+ * So a yes always finds its place, unless the group was made smaller meanwhile.
+ */
+async function countPlaces(tx: Tx, roomId: string, now: Date): Promise<number> {
+  // index: room_seats_pkey, room_invitations_room
+  const [row] = await tx.execute<{ free: number }>(
+    sql`select s.member_limit - s.active_count
+               - (select count(*)::int from room_invitations i
+                  where i.room_id = s.room_id and ${shownAsOpen(now)}) as free
+        from room_seats s where s.room_id = ${roomId}::uuid`,
+    'objects',
+  );
+  return row?.free ?? 0;
 }
 
 /**
  * Invites people into a group. Who may be invited at all was decided before; this decides whether an
  * invitation reaches the person. One that does not is stored as declined, and the answer is the same.
  * `notify` holds those the invited person is told of. Null when the person does not run the group or it
- * takes nobody; `full` when it has too many open.
+ * takes nobody; `full` when they do not all fit into it any more.
  */
 export async function inviteToGroup(
   tx: Tx,
@@ -515,13 +565,14 @@ export async function inviteToGroup(
     'objects',
   );
   const facts = new Map(known.map((row) => [row.userId, row]));
-  const open = new Map(
-    (await readSentInvitations(tx, roomId, now)).map((row) => [row.inviteeId, row]),
+  const userIds = invitees.map(({ userId }) => userId);
+  const open = new Set(
+    (await readSentTo(tx, { roomId, userIds, now })).map((row) => row.inviteeId),
   );
   const added = invitees.filter(
     ({ userId }) => facts.get(userId)?.active !== true && !open.has(userId),
   );
-  if (open.size + added.length > GROUP_INVITATIONS_MAX) {
+  if (added.length > 0 && added.length > (await countPlaces(tx, roomId, now))) {
     return 'full';
   }
   const expiresAt = new Date(now.getTime() + INVITATION_OPEN_DAYS * DAY_MS);
@@ -546,11 +597,7 @@ export async function inviteToGroup(
       }
     }
   }
-  const wanted = new Set(invitees.map(({ userId }) => userId));
-  const sent = (await readSentInvitations(tx, roomId, now)).filter((row) =>
-    wanted.has(row.inviteeId),
-  );
-  return { sent, notify };
+  return { sent: await readSentTo(tx, { roomId, userIds, now }), notify };
 }
 
 /** Takes an invitation back: who sent it can, and those who run the group. */
