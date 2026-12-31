@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
@@ -42,6 +43,8 @@ const SWITCHED_MS = 45_000;
 const LIVE_MS = 15_000;
 /** The first time a browser makes its keys. */
 const OPENED_MS = 30_000;
+/** An answer of the server that comes late. */
+const SLOW_MS = 1_500;
 /** Whoever a text waits for is looked for every half minute. */
 const LEAVES_MS = 50_000;
 const JOURNEY_MS = 300_000;
@@ -1054,6 +1057,14 @@ async function answerOutlasts(browser: Browser, isHasty: boolean): Promise<void>
   await reachable(a.page);
   await writeTo(a.page, b);
   await say(a.page, HELLO);
+  if (isHasty) {
+    // The press comes while the device is still busy with the request: until then a text that was stored
+    // does not say that it waits.
+    await b.page.route('**/v1/chat-queues/**', async (route) => {
+      if (route.request().method() === 'POST') await sleep(SLOW_MS);
+      await route.continue().catch(() => undefined);
+    });
+  }
   await b.page.goto('/chats');
   await seen(b.page, messages.row).click();
   await expect(seen(b.page, messages.request)).toBeVisible({ timeout: OPENED_MS });
