@@ -890,12 +890,16 @@ export function joinIndianaPartyTable(
 
   return {
     fills,
+    disagreements: exact.disagreements,
     counts: {
       matched,
       filled,
       already_known: alreadyKnown,
       nonpartisan_skipped: nonpartisanSkipped,
+      appointed_skipped: exact.counts.appointed_skipped,
+      term_mismatch_skipped: exact.counts.term_mismatch_skipped,
       ambiguous,
+      disagreements: exact.counts.disagreements,
       personal_skipped: personalSkipped + exact.counts.personal_skipped,
     },
     exactFilled: exact.counts.filled,

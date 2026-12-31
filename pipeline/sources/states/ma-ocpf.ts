@@ -46,16 +46,19 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldFiledReport,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
   StateExpenditureRow,
   StateExpenditureTotal,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
   StateSummaryRow,
@@ -545,6 +548,10 @@ export type MaReport = {
   readonly inKindUnreadable: boolean;
   /** The report's expenditures total, as filed; null when unreadable. */
   readonly expenditureCents: number | null;
+  /** The report's opening cash balance (`Start_Balance`), as filed; null when absent or unreadable. */
+  readonly startBalanceCents?: number | null;
+  /** The report's closing cash balance (`End_Balance`), as filed; null when absent or unreadable. */
+  readonly endBalanceCents?: number | null;
   readonly officeText: string;
   readonly district: string | null;
   /** The candidate's name as the office's filer record gives it: `Last, First`. */
@@ -596,6 +603,12 @@ export function parseMaReport(record: readonly string[], cols: Columns): ReportO
       inKindCents,
       inKindUnreadable: inKind !== '' && inKindCents === null,
       expenditureCents: centsOf(cell(record, cols.at('Expenditures_Total'))),
+      ...(cols.at('Start_Balance') >= 0
+        ? { startBalanceCents: centsOf(cell(record, cols.at('Start_Balance'))) }
+        : {}),
+      ...(cols.at('End_Balance') >= 0
+        ? { endBalanceCents: centsOf(cell(record, cols.at('End_Balance'))) }
+        : {}),
       officeText: seat.officeText,
       district: seat.district,
       candidateName: joinNameColumns({
@@ -1066,6 +1079,51 @@ export function maSummariesOf(
   return { rows, withheld };
 }
 
+/**
+ * Filed four-figure reports for the window's filers (DN-230): opening cash (`Start_Balance`),
+ * raised (`Receipts_Total`), spent (`Expenditures_Total`), and closing cash (`End_Balance`) with
+ * covered period and filing date, excluding superseded amended reports and holding any report
+ * whose four figures do not balance (`opening + raised - spent !== closing`).
+ */
+export function maFiledReportsOf(
+  reports: ReadonlyMap<string, MaReport>,
+  window: StateWindow,
+): {
+  readonly raw: StateFiledReport[];
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly superseded: number;
+} {
+  const wanted = new Set(window.filerIds);
+  const raw: StateFiledReport[] = [];
+  for (const report of reports.values()) {
+    if (!wanted.has(report.filerId)) continue;
+    if (!MA_SPEND_REPORT_TYPES.has(report.type) && !MA_SUMMARY_REPORT_TYPES.has(report.type)) {
+      continue;
+    }
+    if (!inWindow(report.to, window) || report.to === null) continue;
+    if (report.receiptsCents === null || report.expenditureCents === null) continue;
+    const from = report.from !== null && report.from <= report.to ? report.from : report.to;
+    raw.push({
+      filerId: report.filerId,
+      reportId: report.reportId,
+      amendsReportId: report.amendsReportId,
+      periodFrom: from,
+      periodTo: report.to,
+      reportDate: report.filed !== '' ? report.filed : report.to,
+      openingCashCents: report.startBalanceCents ?? null,
+      raisedCents: report.receiptsCents,
+      spentCents: report.expenditureCents,
+      closingCashCents: report.endBalanceCents ?? null,
+      loansIncludedInRaised: true,
+      carryForwardIncludedInRaised: false,
+      sourceUrl: maOcpfProfile.reportUrl(report.reportId, report.filerId),
+    });
+  }
+  const { valid, held, superseded } = validateFiledReports(raw);
+  return { raw, reports: valid, held, superseded };
+}
+
 /** The years whose zips hold the window's items: its own, and the next for receipts deposited late, never after `today`. */
 export function maWindowYears(window: StateWindow, today: string): number[] {
   const first = Number.parseInt(window.from.slice(0, 4), 10);
@@ -1223,6 +1281,8 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
   let filerList: StateFiler[] | null = null;
   /** The summaries a contributions pass read with the items, by window. */
   const summaryCache = new Map<string, StateSummaryRow[]>();
+  /** The filed four-figure reports a contributions pass read, by window. */
+  const filedReportCache = new Map<string, StateFiledReport[]>();
   /** The expenditures and their totals a contributions pass read with the items, by window. */
   const spendCache = new Map<string, SpendRead>();
 
@@ -1405,6 +1465,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
   ): Promise<{
     rows: StateContributionRow[];
     summaries: StateSummaryRow[];
+    filedReports: StateFiledReport[];
     spend: SpendRead;
   }> => {
     await checkRecorded(ctx, MA_REPORTS_MEMBER, MA_REPORT_COLUMNS);
@@ -1601,6 +1662,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
     }
     const summaries = maSummariesOf(reports, notes, window);
     const spendTotals = maExpenditureTotalsOf(reports, spendNotes, window);
+    const filed = maFiledReportsOf(reports, window);
     if (counting) {
       rowsRead += rows;
       duplicatesRemoved += windowDuplicates;
@@ -1640,6 +1702,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
     return {
       rows: [...named, ...sums.rows()],
       summaries: summaries.rows,
+      filedReports: filed.raw,
       spend: {
         rows: spendRows,
         totals: spendTotals.totals,
@@ -1683,10 +1746,25 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
       if (window.rule !== 'two_year_dated') {
         throw new MaOcpfError('window_rule_unsupported');
       }
-      const { rows, summaries, spend } = await readWindow(ctx, window, true);
+      const { rows, summaries, filedReports, spend } = await readWindow(ctx, window, true);
       summaryCache.set(windowKey(window), summaries);
+      filedReportCache.set(windowKey(window), filedReports);
       spendCache.set(windowKey(window), spend);
       yield* rows;
+    },
+
+    async *filedReports(ctx, window) {
+      if (window.rule !== 'two_year_dated') {
+        throw new MaOcpfError('window_rule_unsupported');
+      }
+      const key = windowKey(window);
+      const cached = filedReportCache.get(key);
+      if (cached !== undefined) {
+        filedReportCache.delete(key);
+        yield* cached;
+        return;
+      }
+      yield* (await readWindow(ctx, window, false)).filedReports;
     },
 
     async *expenditures(ctx, window) {

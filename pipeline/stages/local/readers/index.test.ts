@@ -758,6 +758,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'md-msa-circuit-judges',
     'md-msa-court-officers',
     'md-msa-appellate-judges',
+    'md-sbe-municipal-elections-2027',
   ],
   ME: [
     'me-mcca-county-officials',
@@ -977,6 +978,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nh-concord-council',
     'nh-democratic-officers',
     'nh-sos-county-roster',
+    'nh-march-town-candidates-2027',
     'civicpatch-verified-nh',
   ],
   NJ: [
@@ -1527,6 +1529,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-sos-nov-2026-winners',
     'vt-school-boards',
     'vt-sos-town-meetings',
+    'vt-march-town-candidates-2027',
     'civicpatch-verified-vt',
   ],
   WA: [

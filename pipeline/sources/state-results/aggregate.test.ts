@@ -1899,4 +1899,52 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
       }),
     ).toBe(1);
   });
+
+  it('passes state context to filingParty so NY CON maps to conservative, SC CON to constitution, CT/OR/NY Independent Party to named party, and unknown codes to null', () => {
+    const ny = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Alex Mercer', partyText: 'CON', votes: 1200, writeIn: false },
+            { name: 'Jordan Hale', partyText: 'IND', votes: 400, writeIn: false },
+            { name: 'Casey Quinn', partyText: 'COM', votes: 100, writeIn: false },
+          ],
+        },
+        1,
+        { officeSlug: 'ny-albany-county-clerk' },
+      ),
+    );
+    expect(ny.candidates?.map((c) => [c.name, c.party])).toEqual([
+      ['Alex Mercer', 'conservative'],
+      ['Jordan Hale', 'independence'],
+      ['Casey Quinn', null],
+    ]);
+
+    const sc = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [{ name: 'Morgan Ellis', partyText: 'CON', votes: 900, writeIn: false }],
+        },
+        1,
+        { officeSlug: 'sc-richland-county-auditor' },
+      ),
+    );
+    expect(sc.candidates?.[0]?.party).toBe('constitution');
+
+    const ct = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Taylor Brooks', partyText: 'Independent Party', votes: 850, writeIn: false },
+          ],
+        },
+        1,
+        { officeSlug: 'ct-hartford-mayor' },
+      ),
+    );
+    expect(ct.candidates?.[0]?.party).toBe('independent_party_of_connecticut');
+  });
 });

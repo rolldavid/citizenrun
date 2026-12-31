@@ -34,18 +34,23 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
-import { datedCyclesSince } from '../../money/state/scope.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import { datedCyclesSince, validateNoReportMark } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldFiledReport,
+  HeldNoReportMark,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
   StateExpenditureRow,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
+  StateNoReportRegisterMark,
   StateWindow,
 } from '../../money/state/types.ts';
 
@@ -1311,3 +1316,453 @@ export const ncSbeCfEntry: StateAdapterEntry = {
   profile: ncSbeCfProfile,
   create: (classifier) => makeNcSbeCfAdapter({ classifier }),
 };
+
+// ---------------------------------------------------------------------------------------------
+// CFDocLkup filed reports (DN-232) and Certificate of Threshold marks (DN-231)
+// Works standalone without requiring a reviewed donor table.
+
+export const NC_DOC_LKUP_BASE = 'https://cf.ncsbe.gov/CFDocLkup';
+/** Statutory North Carolina threshold certification ceiling in cents ($1,000, G.S. 163-278.10A; DN-231). */
+export const NC_THRESHOLD_CERT_CENTS = 100_000;
+export const NC_DOC_MAX_BYTES = 16 * 1024 * 1024;
+
+export function ncDocListUrl(opts: {
+  readonly reportYear: number;
+  readonly reportKind: string;
+}): string {
+  const params = new URLSearchParams({
+    year: String(opts.reportYear),
+    reportType: opts.reportKind,
+  });
+  return `${NC_DOC_LKUP_BASE}/ReportList?${params.toString()}`;
+}
+
+export function ncDocSummaryUrl(documentId: string): string {
+  return `${NC_DOC_LKUP_BASE}/DocumentResult/?DID=${encodeURIComponent(documentId)}`;
+}
+
+export type NcDocListEntry = {
+  readonly sboeId: string;
+  readonly committeeName: string;
+  readonly reportYear: number;
+  readonly reportKind: string;
+  readonly isAmended: boolean;
+  readonly dateReceived: string;
+  readonly periodFrom: string | null;
+  readonly periodTo: string | null;
+  readonly documentId: string;
+  readonly summaryUrl: string;
+  readonly isThresholdCert: boolean;
+  readonly officeText: string | null;
+  readonly district: string | null;
+};
+
+function ncStripTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/&nbsp;/giu, ' ')
+    .replace(/&amp;/giu, '&')
+    .replace(/&lt;/giu, '<')
+    .replace(/&gt;/giu, '>')
+    .replace(/&quot;/giu, '"')
+    .replace(/&#39;/giu, "'")
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function ncDocCell(
+  row: Readonly<Record<string, string | number | boolean | null | undefined>>,
+  ...keys: readonly string[]
+): string {
+  for (const key of keys) {
+    if (Object.hasOwn(row, key)) {
+      const value = row[key];
+      if (value !== null && value !== undefined) {
+        const text = String(value).trim();
+        if (text !== '') return text;
+      }
+    }
+  }
+  return '';
+}
+
+function ncMoneyCents(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const negParen = /^\(\s*\$?\s*([0-9,]+(?:\.\d{1,2})?)\s*\)$/u.exec(trimmed);
+  const normalized =
+    negParen?.[1] !== undefined ? `-${negParen[1].replaceAll(',', '')}` : cleanAmount(trimmed);
+  try {
+    return parseCents(normalized);
+  } catch (error) {
+    if (error instanceof AmountFormatError) return null;
+    throw error;
+  }
+}
+
+export function isNcThresholdCertificate(reportKind: string): boolean {
+  const norm = reportKind.replace(/\s+/gu, ' ').trim().toUpperCase();
+  return (
+    norm.includes('CERTIFICATE OF THRESHOLD') ||
+    norm.includes('THRESHOLD CERTIFICATION') ||
+    norm.includes('UNDER THRESHOLD') ||
+    norm.includes('CRO-3600')
+  );
+}
+
+function parseNcHtmlTable(html: string): Array<Record<string, string>> {
+  const rows: Array<Record<string, string>> = [];
+  const trMatches = html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/giu);
+  let headers: string[] | null = null;
+  for (const tr of trMatches) {
+    const body = tr[1] ?? '';
+    const thCells = [...body.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/giu)].map((m) =>
+      ncStripTags(m[1] ?? ''),
+    );
+    if (thCells.length > 0 && headers === null) {
+      headers = thCells;
+      continue;
+    }
+    const tdCells = [...body.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/giu)].map((m) =>
+      ncStripTags(m[1] ?? ''),
+    );
+    if (tdCells.length === 0) continue;
+    if (headers !== null && headers.length > 0) {
+      const record: Record<string, string> = {};
+      headers.forEach((h, i) => {
+        if (h !== '') record[h] = tdCells[i] ?? '';
+      });
+      const didMatch = /DID=([A-Za-z0-9_-]+)/iu.exec(body);
+      if (didMatch?.[1] !== undefined && record['Document ID'] === undefined) {
+        record['Document ID'] = didMatch[1];
+      }
+      rows.push(record);
+    }
+  }
+  return rows;
+}
+
+/**
+ * Parses an NC SBE `CFDocLkup` report list (HTML table or structured rows) for a report kind and
+ * year (DN-232). Deduplicates superseded originals when an amended report (`Amended = Y`) exists
+ * for the same committee and report kind/period, keeping the newest received version.
+ */
+export function parseNcDocList(
+  input: string | readonly Readonly<Record<string, string | number | boolean | null | undefined>>[],
+  opts: { readonly defaultYear?: number; readonly defaultReportKind?: string } = {},
+): {
+  readonly entries: NcDocListEntry[];
+  readonly superseded: number;
+} {
+  const rows = typeof input === 'string' ? parseNcHtmlTable(input) : input;
+  const raw: NcDocListEntry[] = [];
+  for (const row of rows) {
+    const sboeId = ncDocCell(row, 'SBoE ID', 'Committee SBoE ID', 'SBOE ID', 'sboeId', 'SID');
+    const committeeName = ncDocCell(row, 'Committee Name', 'Committee', 'Name', 'committeeName');
+    const reportKind =
+      ncDocCell(row, 'Report Type', 'Report Name', 'Document Type', 'reportKind') ||
+      opts.defaultReportKind ||
+      '';
+    const docId = ncDocCell(row, 'Document ID', 'DID', 'Report ID', 'documentId');
+    if (sboeId === '' || committeeName === '' || reportKind === '' || docId === '') continue;
+
+    const yearText = ncDocCell(row, 'Report Year', 'Year', 'Election Year', 'reportYear');
+    const reportYear = /^\d{4}$/u.test(yearText)
+      ? Number.parseInt(yearText, 10)
+      : (opts.defaultYear ?? 0);
+    if (reportYear < 1976 || reportYear > 2100) continue;
+
+    const amendedRaw = ncDocCell(row, 'Amended', 'Is Amended', 'isAmended').toUpperCase();
+    const isAmended =
+      amendedRaw === 'Y' ||
+      amendedRaw === 'YES' ||
+      amendedRaw === 'TRUE' ||
+      reportKind.toUpperCase().includes('AMEND');
+
+    const dateReceived =
+      parseSourceDate(
+        ncDocCell(row, 'Date Received', 'Received Date', 'Filed Date', 'dateReceived'),
+      ) ?? '';
+    const periodFrom = parseSourceDate(ncDocCell(row, 'Period Start', 'Start Date', 'periodFrom'));
+    const periodTo = parseSourceDate(ncDocCell(row, 'Period End', 'End Date', 'periodTo'));
+    const summaryUrlRaw = ncDocCell(row, 'Summary URL', 'URL', 'summaryUrl');
+    const summaryUrl = summaryUrlRaw.startsWith('https://')
+      ? summaryUrlRaw
+      : ncDocSummaryUrl(docId);
+
+    raw.push({
+      sboeId,
+      committeeName,
+      reportYear,
+      reportKind: reportKind.replace(/\s*\(Amendment\)\s*$/iu, '').trim(),
+      isAmended,
+      dateReceived,
+      periodFrom,
+      periodTo,
+      documentId: docId,
+      summaryUrl,
+      isThresholdCert: isNcThresholdCertificate(reportKind),
+      officeText: ncDocCell(row, 'Office', 'Office Sought', 'office') || null,
+      district: ncDocCell(row, 'District', 'County', 'Jurisdiction', 'district') || null,
+    });
+  }
+
+  // Deduplicate superseded original reports for the same committee + year + report kind.
+  const latestByKey = new Map<string, NcDocListEntry>();
+  let superseded = 0;
+  for (const entry of raw) {
+    const key = `${entry.sboeId}|${String(entry.reportYear)}|${entry.reportKind.toUpperCase()}`;
+    const existing = latestByKey.get(key);
+    if (existing === undefined) {
+      latestByKey.set(key, entry);
+      continue;
+    }
+    superseded += 1;
+    const entryNewer =
+      (entry.isAmended && !existing.isAmended) ||
+      (entry.isAmended === existing.isAmended &&
+        (entry.dateReceived > existing.dateReceived ||
+          (entry.dateReceived === existing.dateReceived &&
+            byteOrder(entry.documentId, existing.documentId) > 0)));
+    if (entryNewer) {
+      latestByKey.set(key, entry);
+    }
+  }
+
+  const entries = [...latestByKey.values()].sort(
+    (a, b) => byteOrder(a.sboeId, b.sboeId) || byteOrder(a.documentId, b.documentId),
+  );
+  return { entries, superseded };
+}
+
+function extractLabeledAmount(html: string, patterns: readonly RegExp[]): number | null {
+  for (const pattern of patterns) {
+    const match = pattern.exec(html);
+    if (match?.[1] !== undefined) {
+      const cents = ncMoneyCents(match[1]);
+      if (cents !== null) return cents;
+    }
+  }
+  return null;
+}
+
+function extractLabeledDate(html: string, patterns: readonly RegExp[]): string | null {
+  for (const pattern of patterns) {
+    const match = pattern.exec(html);
+    if (match?.[1] !== undefined) {
+      const parsed = parseSourceDate(match[1]);
+      if (parsed !== null) return parsed;
+    }
+  }
+  return null;
+}
+
+/**
+ * Parses an NC SBE `CFDocLkup` filed report summary page into a four-figure `StateFiledReport`
+ * (DN-232): Cash on Hand at Start, Total Receipts, Total Expenditures, and Cash on Hand at End,
+ * with covered period and report date. Loans stand inside receipts (`loansIncludedInRaised: true`);
+ * opening cash is separate (`carryForwardIncludedInRaised: false`).
+ */
+export function parseNcReportSummary(html: string, meta: NcDocListEntry): StateFiledReport | null {
+  const flat = ncStripTags(html);
+  const AMT = String.raw`(\(?-?\$?\s*[0-9,]+(?:\.\d{1,2})?\)?)`;
+
+  const openingCashCents = extractLabeledAmount(flat, [
+    new RegExp(`Cash on Hand at Start(?:\\s+of\\s+Period)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Beginning Cash(?:\\s+Balance)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Opening Balance[:\\s]+${AMT}`, 'iu'),
+  ]);
+  const raisedCents = extractLabeledAmount(flat, [
+    new RegExp(`Total Receipts(?:\\s+for\\s+Period)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Total Contributions(?:\\s+and\\s+Receipts)?[:\\s]+${AMT}`, 'iu'),
+  ]);
+  const spentCents = extractLabeledAmount(flat, [
+    new RegExp(`Total Expenditures(?:\\s+for\\s+Period)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Total Disbursements[:\\s]+${AMT}`, 'iu'),
+  ]);
+  const closingCashCents = extractLabeledAmount(flat, [
+    new RegExp(`Cash on Hand at End(?:\\s+of\\s+Period)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Ending Cash(?:\\s+Balance)?[:\\s]+${AMT}`, 'iu'),
+    new RegExp(`Closing Balance[:\\s]+${AMT}`, 'iu'),
+  ]);
+
+  if (raisedCents === null || spentCents === null) return null;
+
+  const periodRange =
+    /Period(?:\s+Covered)?[:\s]+(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})\s*(?:to|through|-|–)\s*(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/iu.exec(
+      flat,
+    );
+  const periodFrom =
+    meta.periodFrom ??
+    (periodRange?.[1] !== undefined ? parseSourceDate(periodRange[1]) : null) ??
+    extractLabeledDate(flat, [/Period\s+Start[:\s]+(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/iu]);
+  const periodTo =
+    meta.periodTo ??
+    (periodRange?.[2] !== undefined ? parseSourceDate(periodRange[2]) : null) ??
+    extractLabeledDate(flat, [/Period\s+End[:\s]+(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/iu]);
+
+  const effectiveTo = periodTo ?? (meta.dateReceived !== '' ? meta.dateReceived : null);
+  if (effectiveTo === null) return null;
+  const effectiveFrom = periodFrom !== null && periodFrom <= effectiveTo ? periodFrom : effectiveTo;
+  const reportDate = meta.dateReceived !== '' ? meta.dateReceived : effectiveTo;
+
+  return {
+    filerId: meta.sboeId,
+    reportId: meta.documentId,
+    isAmendment: meta.isAmended,
+    reportName: meta.reportKind,
+    periodFrom: effectiveFrom,
+    periodTo: effectiveTo,
+    reportDate,
+    openingCashCents,
+    raisedCents,
+    spentCents,
+    closingCashCents,
+    loansIncludedInRaised: true,
+    carryForwardIncludedInRaised: false,
+    sourceUrl: meta.summaryUrl,
+  };
+}
+
+/**
+ * Parses North Carolina `Certificate of Threshold` (CRO-3600) rows from `CFDocLkup` into
+ * per-person `no_report` register marks (DN-231, G.S. 163-278.10A, $1,000 threshold).
+ */
+export function parseNcThresholdCertificates(
+  input: string | readonly Readonly<Record<string, string | number | boolean | null | undefined>>[],
+  opts: { readonly asOfDate: string; readonly defaultYear?: number } = { asOfDate: '' },
+): {
+  readonly marks: StateNoReportRegisterMark[];
+  readonly held: HeldNoReportMark[];
+  readonly nonCertificate: number;
+} {
+  const { entries } = parseNcDocList(
+    input,
+    opts.defaultYear !== undefined ? { defaultYear: opts.defaultYear } : {},
+  );
+  const marks: StateNoReportRegisterMark[] = [];
+  const held: HeldNoReportMark[] = [];
+  let nonCertificate = 0;
+
+  for (const entry of entries) {
+    if (!entry.isThresholdCert) {
+      nonCertificate += 1;
+      continue;
+    }
+    const mark: StateNoReportRegisterMark = {
+      state: 'NC',
+      kind: 'nc_sbe_threshold_cert',
+      filerId: entry.sboeId,
+      candidateName: entry.committeeName,
+      officeText: entry.officeText,
+      district: entry.district,
+      cycle: entry.reportYear,
+      reason: 'declared_under',
+      thresholdCents: NC_THRESHOLD_CERT_CENTS,
+      sourceUrl: entry.summaryUrl,
+      markDate: entry.dateReceived !== '' ? entry.dateReceived : opts.asOfDate,
+      printedMark: entry.reportKind,
+      precedence: 'person_register',
+    };
+    const verdict = validateNoReportMark(mark);
+    if (verdict.ok) {
+      marks.push(verdict.mark);
+    } else {
+      held.push(verdict.held);
+    }
+  }
+  return { marks, held, nonCertificate };
+}
+
+async function fetchNcHtml(ctx: RunContext, url: string): Promise<string | null> {
+  let body = '';
+  const result = await ctx.fetcher.stream({ url, class: 'adapter' }, async (stream) => {
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    for await (const chunk of stream) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+      bytes += buf.length;
+      if (bytes > NC_DOC_MAX_BYTES) {
+        stream.destroy();
+        return 'abort';
+      }
+      chunks.push(buf);
+    }
+    body = Buffer.concat(chunks).toString('utf8');
+    return 'done';
+  });
+  return result.kind === 'streamed' && result.status >= 200 && result.status <= 299 ? body : null;
+}
+
+/**
+ * Standalone NC SBE `CFDocLkup` filed-report reader (DN-232): reads report lists by report kind,
+ * fetches each non-superseded report's summary page, validates four-figure balances (holding any
+ * imbalanced report), and extracts `Certificate of Threshold` no-report marks — without requiring
+ * a reviewed donor table to run!
+ */
+export async function readNcFiledReports(
+  ctx: RunContext,
+  opts: {
+    readonly reportYear: number;
+    readonly reportKinds: readonly string[];
+    readonly listUrls?: Readonly<Record<string, string>>;
+  },
+): Promise<{
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly superseded: number;
+  readonly thresholdMarks: StateNoReportRegisterMark[];
+}> {
+  const rawReports: StateFiledReport[] = [];
+  const thresholdMarks: StateNoReportRegisterMark[] = [];
+  let superseded = 0;
+
+  for (const kind of opts.reportKinds) {
+    const url =
+      opts.listUrls?.[kind] ?? ncDocListUrl({ reportYear: opts.reportYear, reportKind: kind });
+    const listHtml = await fetchNcHtml(ctx, url);
+    if (listHtml === null) continue;
+    const parsedList = parseNcDocList(listHtml, {
+      defaultYear: opts.reportYear,
+      defaultReportKind: kind,
+    });
+    superseded += parsedList.superseded;
+
+    for (const entry of parsedList.entries) {
+      if (entry.isThresholdCert) {
+        const mark: StateNoReportRegisterMark = {
+          state: 'NC',
+          kind: 'nc_sbe_threshold_cert',
+          filerId: entry.sboeId,
+          candidateName: entry.committeeName,
+          officeText: entry.officeText,
+          district: entry.district,
+          cycle: entry.reportYear,
+          reason: 'declared_under',
+          thresholdCents: NC_THRESHOLD_CERT_CENTS,
+          sourceUrl: entry.summaryUrl,
+          markDate: entry.dateReceived !== '' ? entry.dateReceived : ctx.today,
+          printedMark: entry.reportKind,
+          precedence: 'person_register',
+        };
+        const verdict = validateNoReportMark(mark);
+        if (verdict.ok) thresholdMarks.push(verdict.mark);
+        continue;
+      }
+      const summaryHtml = await fetchNcHtml(ctx, entry.summaryUrl);
+      if (summaryHtml === null) continue;
+      const summary = parseNcReportSummary(summaryHtml, entry);
+      if (summary !== null) {
+        rawReports.push(summary);
+      }
+    }
+  }
+
+  const validated = validateFiledReports(rawReports);
+  return {
+    reports: validated.valid,
+    held: validated.held,
+    superseded: superseded + validated.superseded,
+    thresholdMarks,
+  };
+}

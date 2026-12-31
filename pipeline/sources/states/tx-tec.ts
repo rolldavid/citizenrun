@@ -48,6 +48,7 @@ import type {
   StateContributionRow,
   StateExpenditureRow,
   StateExpenditureTotal,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -865,6 +866,59 @@ export function parseTxCoverTotal(
   };
 }
 
+/**
+ * Parses a TX TEC `cover.csv` row into a `StateFiledReport` (DN-230):
+ * raised (`totalContribAmount`), spent (`totalExpendAmount`), closing cash
+ * (`contribsMaintainedAmount`), and debts (`loanBalanceAmount`) with period start/end and report
+ * date, skipping superseded `infoOnlyFlag === 'Y'` reports. TX cover sheets do not print an
+ * opening cash balance (`openingCashCents: null`) and exclude loans from contributions
+ * (`loansIncludedInRaised: false`, `carryForwardIncludedInRaised: false`).
+ */
+export function parseTxCoverFiledReport(
+  row: Readonly<Record<string, string>>,
+  window: StateWindow,
+  wanted: ReadonlySet<string>,
+  today: string,
+): StateFiledReport | null {
+  const filerId = (field(row, 'filerIdent') ?? '').trim();
+  if (filerId === '' || !wanted.has(filerId)) return null;
+  if ((field(row, 'infoOnlyFlag') ?? '').trim() === 'Y') return null;
+  const periodEnd = readableDate(field(row, 'periodEndDt') ?? '', today);
+  if (periodEnd === null || periodEnd < window.from || periodEnd > window.to) return null;
+  const reportId = (field(row, 'reportInfoIdent') ?? '').trim();
+  if (!REPORT_ID.test(reportId)) return null;
+  const raisedText = (field(row, 'totalContribAmount') ?? '').trim();
+  const spentText = (field(row, 'totalExpendAmount') ?? '').trim();
+  const raisedCents = raisedText === '' ? null : centsOf(raisedText);
+  const spentCents = spentText === '' ? null : centsOf(spentText);
+  if (raisedCents === null || spentCents === null) return null;
+  const periodStartRaw = readableDate(field(row, 'periodStartDt') ?? '', today);
+  const periodFrom =
+    periodStartRaw !== null && periodStartRaw <= periodEnd ? periodStartRaw : periodEnd;
+  const filedRaw =
+    readableDate(field(row, 'filedDt') ?? '', today) ??
+    readableDate(field(row, 'receivedDt') ?? '', today);
+  const closingText = (field(row, 'contribsMaintainedAmount') ?? '').trim();
+  const closingCashCents = closingText === '' ? null : centsOf(closingText);
+  const loanText = (field(row, 'loanBalanceAmount') ?? '').trim();
+  const loanCents = loanText === '' ? null : centsOf(loanText);
+  return {
+    filerId,
+    reportId,
+    periodFrom,
+    periodTo: periodEnd,
+    reportDate: filedRaw ?? periodEnd,
+    openingCashCents: null,
+    raisedCents,
+    spentCents,
+    closingCashCents,
+    debtsCents: loanCents !== null && loanCents >= 0 ? loanCents : null,
+    loansIncludedInRaised: false,
+    carryForwardIncludedInRaised: false,
+    sourceUrl: null,
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Streaming the zip
 
@@ -1017,6 +1071,7 @@ type Pass = {
 type SpendingRead = {
   readonly rows: StateExpenditureRow[];
   readonly totals: StateExpenditureTotal[];
+  readonly filedReports: StateFiledReport[];
   rowsServed: boolean;
   totalsServed: boolean;
 };
@@ -1059,7 +1114,7 @@ type WindowBatchTarget = {
 
 function newSpendingPass(): SpendingPass {
   return {
-    read: { rows: [], totals: [], rowsServed: false, totalsServed: false },
+    read: { rows: [], totals: [], filedReports: [], rowsServed: false, totalsServed: false },
     blankTotals: [],
     expendEntries: 0,
     coverEntries: 0,
@@ -1099,6 +1154,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
   const contribCache = new Map<string, CachedContributions>();
   /** The expenditures and cover totals a pass read, by window. */
   const spendCache = new Map<string, SpendingRead>();
+  const filedReportCache = new Map<string, StateFiledReport[]>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
     entry ??= loadRegister().then((all) => all.find((item) => item.id === TX_DATASET_ID) ?? null);
@@ -1381,8 +1437,13 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       let idxReport = -1;
       let idxReceived = -1;
       let idxInfoOnly = -1;
+      let idxPeriodStart = -1;
       let idxPeriodEnd = -1;
+      let idxFiled = -1;
+      let idxTotalContrib = -1;
       let idxTotal = -1;
+      let idxMaintained = -1;
+      let idxLoanBalance = -1;
       let requiredIdx: number[] = [];
       const missing = await readEntryRows(
         open(),
@@ -1393,8 +1454,13 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           idxReport = cols.at('reportInfoIdent');
           idxReceived = cols.at('receivedDt');
           idxInfoOnly = cols.at('infoOnlyFlag');
+          idxPeriodStart = cols.at('periodStartDt');
           idxPeriodEnd = cols.at('periodEndDt');
+          idxFiled = cols.at('filedDt');
+          idxTotalContrib = cols.at('totalContribAmount');
           idxTotal = cols.at('totalExpendAmount');
+          idxMaintained = cols.at('contribsMaintainedAmount');
+          idxLoanBalance = cols.at('loanBalanceAmount');
           requiredIdx = [idxFiler, idxReport, idxReceived, idxInfoOnly, idxPeriodEnd, idxTotal];
           return cols.missing;
         },
@@ -1452,7 +1518,46 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
             periodTo: placeDate ?? UNREADABLE_DATE,
             totalCents: totalCents ?? Number.NaN,
           };
+          const raisedText = idxTotalContrib >= 0 ? (record[idxTotalContrib] ?? '').trim() : '';
+          const raisedCents = raisedText === '' ? null : centsOf(raisedText);
+          let filedReport: StateFiledReport | null = null;
+          if (
+            placeDate !== null &&
+            REPORT_ID.test(reportId) &&
+            raisedCents !== null &&
+            totalCents !== null
+          ) {
+            const pStart =
+              idxPeriodStart >= 0 ? readableDate(record[idxPeriodStart] ?? '', runToday) : null;
+            const periodFrom = pStart !== null && pStart <= placeDate ? pStart : placeDate;
+            const filedDt =
+              (idxFiled >= 0 ? readableDate(record[idxFiled] ?? '', runToday) : null) ??
+              readableDate(record[idxReceived] ?? '', runToday) ??
+              placeDate;
+            const closingText = idxMaintained >= 0 ? (record[idxMaintained] ?? '').trim() : '';
+            const closingCashCents = closingText === '' ? null : centsOf(closingText);
+            const loanText = idxLoanBalance >= 0 ? (record[idxLoanBalance] ?? '').trim() : '';
+            const loanCents = loanText === '' ? null : centsOf(loanText);
+            filedReport = {
+              filerId,
+              reportId,
+              periodFrom,
+              periodTo: placeDate,
+              reportDate: filedDt,
+              openingCashCents: null,
+              raisedCents,
+              spentCents: totalCents,
+              closingCashCents,
+              debtsCents: loanCents !== null && loanCents >= 0 ? loanCents : null,
+              loansIncludedInRaised: false,
+              carryForwardIncludedInRaised: false,
+              sourceUrl: null,
+            };
+          }
           for (const target of matched) {
+            if (filedReport !== null) {
+              target.spending.read.filedReports.push(filedReport);
+            }
             if (blank) {
               target.spending.blankTotals.push(total);
             } else {
@@ -1510,6 +1615,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       totals_unreadable: pass.unreadableTotals,
     });
     spendCache.set(windowKey(window), pass.read);
+    filedReportCache.set(windowKey(window), pass.read.filedReports);
     return pass.read;
   };
 
@@ -1960,6 +2066,22 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       read.totalsServed = true;
       release(window, read);
       yield* read.totals;
+    },
+
+    async *filedReports(ctx, window) {
+      if (window.rule !== 'two_year_dated') {
+        throw new TxTecError('window_rule_unsupported');
+      }
+      const key = windowKey(window);
+      const cached = filedReportCache.get(key);
+      if (cached !== undefined) {
+        filedReportCache.delete(key);
+        yield* cached;
+        return;
+      }
+      const read = await spendingOf(ctx, window);
+      filedReportCache.delete(key);
+      yield* read.filedReports;
     },
 
     report() {

@@ -1,0 +1,440 @@
+# Statutory holdover rules by state and canonical office_type_id (DN-27).
+# Loaded by `statutoryHoldoverPolicy` in `pipeline/stages/shared/turnover.ts`.
+# Each rule carries either:
+# - `hold_until_successor`: incumbent remains in office by statute until a successor is elected
+#   or appointed and qualified when no replacement wins (never applied when results are unloaded).
+# - `no_holdover`: statute bars automatic holdover past term end without explicit official action.
+states:
+  GA:
+    city-council:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    city-officer:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    mayor:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    county-commission:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    county-clerk:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    county-treasurer:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    county-assessor:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    sheriff:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    county-row-other:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+    school-board:
+      mode: hold_until_successor
+      citation: O.C.G.A. § 45-2-4
+      source_url: https://law.justia.com/codes/georgia/title-45/chapter-2/article-1/section-45-2-4/
+  IL:
+    township-board:
+      mode: hold_until_successor
+      citation: 60 ILCS 1/50-40
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=777
+    township-officer:
+      mode: hold_until_successor
+      citation: 60 ILCS 1/50-40
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=777
+    city-council:
+      mode: hold_until_successor
+      citation: 65 ILCS 5/3.1-10-50
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=802
+    city-officer:
+      mode: hold_until_successor
+      citation: 65 ILCS 5/3.1-10-50
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=802
+    mayor:
+      mode: hold_until_successor
+      citation: 65 ILCS 5/3.1-10-50
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=802
+    county-commission:
+      mode: hold_until_successor
+      citation: 55 ILCS 5/2-3009
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+    county-clerk:
+      mode: hold_until_successor
+      citation: Ill. Const. art. VII, § 4; 55 ILCS 5/3-2001
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+    county-treasurer:
+      mode: hold_until_successor
+      citation: Ill. Const. art. VII, § 4; 55 ILCS 5/3-10001
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+    county-assessor:
+      mode: hold_until_successor
+      citation: Ill. Const. art. VII, § 4
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+    sheriff:
+      mode: hold_until_successor
+      citation: Ill. Const. art. VII, § 4; 55 ILCS 5/3-6001
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+    county-row-other:
+      mode: hold_until_successor
+      citation: Ill. Const. art. VII, § 4
+      source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=750
+  IN:
+    city-council:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-2-3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/3
+    city-officer:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-6-3(b)
+      source_url: https://iga.in.gov/laws/2025/ic/titles/3
+    mayor:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 36-4-5-2(e)
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    school-board:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 20-23-4-30
+      source_url: https://iga.in.gov/laws/2025/ic/titles/20
+    county-commission:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 36-2-3-3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    county-executive:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 36-2-2-3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    county-clerk:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    county-treasurer:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    county-assessor:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    sheriff:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    county-row-other:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/36
+    trial-judge:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3; IC 33-35-1-3(b)
+      source_url: https://iga.in.gov/laws/2025/ic/titles/33
+    district-attorney:
+      mode: hold_until_successor
+      citation: Ind. Const. art. 15, § 3
+      source_url: https://iga.in.gov/laws/2025/ic/titles/33
+    township-board:
+      mode: no_holdover
+      citation: IC 3-13-10-6.5
+      source_url: https://iga.in.gov/laws/2025/ic/titles/3
+    township-officer:
+      mode: no_holdover
+      citation: IC 3-13-10-6.5
+      source_url: https://iga.in.gov/laws/2025/ic/titles/3
+  KS:
+    township-board:
+      mode: hold_until_successor
+      citation: K.S.A. 80-104
+      source_url: https://ksrevisor.gov/statutes/chapters/ch80/080_001_0004.html
+    township-officer:
+      mode: hold_until_successor
+      citation: K.S.A. 80-104
+      source_url: https://ksrevisor.gov/statutes/chapters/ch80/080_001_0004.html
+    county-commission:
+      mode: hold_until_successor
+      citation: K.S.A. 25-314
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_003_0014.html
+    county-clerk:
+      mode: hold_until_successor
+      citation: K.S.A. 25-314
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_003_0014.html
+    county-treasurer:
+      mode: hold_until_successor
+      citation: K.S.A. 25-314
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_003_0014.html
+    sheriff:
+      mode: hold_until_successor
+      citation: K.S.A. 25-314
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_003_0014.html
+    county-row-other:
+      mode: hold_until_successor
+      citation: K.S.A. 25-314
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_003_0014.html
+    city-council:
+      mode: hold_until_successor
+      citation: K.S.A. 25-2120
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+    mayor:
+      mode: hold_until_successor
+      citation: K.S.A. 25-2120
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_021_0020.html
+    school-board:
+      mode: hold_until_successor
+      citation: K.S.A. 25-2023
+      source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_020_0023.html
+  MI:
+    township-board:
+      mode: no_holdover
+      citation: MCL 168.362
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+    township-officer:
+      mode: no_holdover
+      citation: MCL 168.362
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+    county-commission:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    county-clerk:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    county-treasurer:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    county-assessor:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    sheriff:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    county-row-other:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    district-attorney:
+      mode: hold_until_successor
+      citation: MCL 168.203
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-203
+    city-council:
+      mode: hold_until_successor
+      citation: MCL 168.321
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-321
+    city-officer:
+      mode: hold_until_successor
+      citation: MCL 168.321
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-321
+    mayor:
+      mode: hold_until_successor
+      citation: MCL 168.321
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-321
+    school-board:
+      mode: hold_until_successor
+      citation: MCL 168.310
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-310
+  NJ:
+    township-board:
+      mode: no_holdover
+      citation: N.J.S.A. 40A:63
+      source_url: https://www.njleg.state.nj.us/
+    township-officer:
+      mode: no_holdover
+      citation: N.J.S.A. 40A:63
+      source_url: https://www.njleg.state.nj.us/
+    city-council:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    city-officer:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    mayor:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    school-board:
+      mode: hold_until_successor
+      citation: N.J.S.A. 18A:12-15
+      source_url: https://www.njleg.state.nj.us/
+    county-commission:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    county-executive:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    county-clerk:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    sheriff:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+    county-row-other:
+      mode: hold_until_successor
+      citation: N.J.S.A. 40A:9-12.1
+      source_url: https://www.njleg.state.nj.us/
+  OH:
+    city-council:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    city-officer:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    mayor:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    school-board:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    township-board:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    township-officer:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    county-commission:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    county-clerk:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    county-treasurer:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    county-assessor:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    sheriff:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    county-row-other:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+    district-attorney:
+      mode: hold_until_successor
+      citation: ORC 3.01
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3.01
+  TX:
+    city-council:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    city-officer:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    mayor:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    school-board:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-commission:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-executive:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-clerk:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-treasurer:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-assessor:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    sheriff:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    county-row-other:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+    district-attorney:
+      mode: hold_until_successor
+      citation: Tex. Const. art. XVI, § 17
+      source_url: https://statutes.capitol.texas.gov/Docs/CN/htm/CN.16.htm
+  WI:
+    township-board:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 60.30(4)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/30
+    township-officer:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 60.30(4)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iv/30
+    city-council:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 17.03
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/17/03
+    city-officer:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 17.03
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/17/03
+    mayor:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 17.03
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/17/03
+    county-commission:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 59.10; § 17.03
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/ii/10
+    county-clerk:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 59.20(2)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/20
+    county-treasurer:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 59.20(2)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/20
+    sheriff:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 59.20(2)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/20
+    county-row-other:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 59.20(2)
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/20
+    school-board:
+      mode: hold_until_successor
+      citation: Wis. Stat. § 120.06; § 17.03
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/120/i/06

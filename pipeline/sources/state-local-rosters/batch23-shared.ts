@@ -249,6 +249,40 @@ export function normalizeUnitName(raw: string): string {
 }
 
 /**
+ * Extracts a trailing inline party tag (`(R)`, `(D)`, `(I)`, `(Rep.)`, `(Dem.)`, `(Ind.)`,
+ * `- Rep`, `- Dem`, `- Ind`) from a raw officer name string, normalized via `normalizeParty`.
+ */
+export function extractInlinePartyTag(raw: string): string | null {
+  const text = words(raw);
+  const paren =
+    /\(\s*(R|D|I|L|Rep\.?|Dem\.?|Ind\.?|Lib\.?|Republican|Democratic|Democrat|Independent|Libertarian)\s*\)\s*$/iu.exec(
+      text,
+    );
+  if (paren?.[1] !== undefined) {
+    return normalizeParty(paren[1]);
+  }
+  const dash =
+    /\s+-\s+(Rep\.?|Dem\.?|Ind\.?|Republican|Democratic|Democrat|Independent)\s*$/iu.exec(text);
+  if (dash?.[1] !== undefined) {
+    return normalizeParty(dash[1]);
+  }
+  return null;
+}
+
+/**
+ * Parses a sitting officer's name AND captures any inline party tag (`(R)`/`(D)`/`(Rep)`/`(Dem)`/
+ * `(Ind)`/`- Rep`), keeping `holder.full` clean while preserving the party label for party rows.
+ */
+export function extractHolderAndParty(raw: string): {
+  readonly holder: HolderName;
+  readonly party: string | null;
+} | null {
+  const holder = cleanHolder(raw);
+  if (holder === null) return null;
+  return { holder, party: extractInlinePartyTag(raw) };
+}
+
+/**
  * Parses and validates a sitting officer's name, stripping honorifics, party tags, and inline role
  * notes, normalizing ALL-CAPS names, and rejecting vacancies, organizations, or contact tokens.
  */

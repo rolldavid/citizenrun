@@ -194,6 +194,9 @@ export function parseBallotPartyLines(
   if (WRITE_IN_RE.test(trimmed)) {
     return { kind: 'write_in', lines: [], unknownTokens: [] };
   }
+  if (trimmed.toLowerCase() === 'dar' && state.toUpperCase() === 'PA') {
+    return { kind: 'party', lines: ['democratic', 'republican'], unknownTokens: [] };
+  }
 
   // Split fusion / cross-filing separators (`/`, `,`, `&`, `+`) into individual ballot lines.
   const parts = trimmed
@@ -713,10 +716,25 @@ export function resolveHolderParty(input: {
   };
 }
 
+export type PartyDisagreementRecord = {
+  readonly personKey: string;
+  readonly officeKey: string;
+  readonly parties: readonly string[];
+  readonly sources: readonly string[];
+};
+
+export type ClearedHolderPartyEntry = {
+  readonly personKey: string;
+  readonly officeKeys: readonly string[];
+  readonly previousParty: string;
+  readonly reason: 'nonpartisan' | 'transitioned' | 'unmarked' | 'disagreement';
+};
+
 export type PartyEnforcementSummary = {
   readonly cleared_nonpartisan: number;
   readonly cleared_unmarked: number;
   readonly cleared_transitioned_nonpartisan: number;
+  readonly cleared_disagreement: number;
   readonly preserved_partisan: number;
   readonly preserved_official_appointment: number;
   readonly total_cleared: number;
@@ -724,8 +742,9 @@ export type PartyEnforcementSummary = {
 
 /**
  * Stage 10 enforcement pass: strips any derived party fact or derived person party whose office is
- * not partisan by law on `today` (unless supported by an explicit official appointment proof), and
- * emits a structured summary of every cleared/preserved count for the derive run log.
+ * not partisan by law on `today` (unless supported by an explicit official appointment proof), or
+ * where two official sources disagree (show neither), and emits both summary counts and the list
+ * of holders who lost a previously shown party for the derive run log.
  */
 export function enforcePartisanByLawOnDerivedHolders(input: {
   readonly state: string;
@@ -738,10 +757,12 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
   readonly partyFacts: readonly DerivedFact[];
   readonly partyFusionLines: ReadonlyMap<string, readonly string[]>;
   readonly partisanByLaw: PartisanByLawFile | PartisanByLawIndex;
+  readonly partyDisagreements?: readonly PartyDisagreementRecord[];
 }): {
   readonly people: readonly BPerson[];
   readonly partyFacts: readonly DerivedFact[];
   readonly partyFusionLines: ReadonlyMap<string, readonly string[]>;
+  readonly clearedHolders: readonly ClearedHolderPartyEntry[];
   readonly summary: PartyEnforcementSummary;
 } {
   const index =
@@ -749,6 +770,7 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
       ? input.partisanByLaw
       : indexPartisanByLaw(input.partisanByLaw);
   const officeBySlug = new Map(input.offices.map((o) => [o.slug, o]));
+  const disagreeingPersons = new Set((input.partyDisagreements ?? []).map((d) => d.personKey));
 
   // Map each personKey to the offices they currently hold in this state.
   const officesByPerson = new Map<string, BOffice[]>();
@@ -764,16 +786,22 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
   let clearedNonpartisan = 0;
   let clearedUnmarked = 0;
   let clearedTransitioned = 0;
+  let clearedDisagreement = 0;
   let preservedPartisan = 0;
   let preservedAppointment = 0;
+  const clearedHolders: ClearedHolderPartyEntry[] = [];
 
   const evaluatePersonOffices = (
     personKey: string,
     proof: FieldMetaRow | undefined,
   ): {
     readonly allow: boolean;
-    readonly reason: 'partisan' | 'appointment' | 'nonpartisan' | 'transitioned' | 'unmarked';
+    readonly reason:
+      'partisan' | 'appointment' | 'nonpartisan' | 'transitioned' | 'unmarked' | 'disagreement';
   } => {
+    if (disagreeingPersons.has(personKey)) {
+      return { allow: false, reason: 'disagreement' };
+    }
     const heldOffices = officesByPerson.get(personKey) ?? [];
     if (heldOffices.length === 0) {
       return isOfficialAppointmentPartyProof(proof)
@@ -820,6 +848,21 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
   };
 
   const clearedPersons = new Set<string>();
+  const recordCleared = (
+    personKey: string,
+    previousParty: string,
+    reason: 'nonpartisan' | 'transitioned' | 'unmarked' | 'disagreement',
+  ): void => {
+    if (clearedPersons.has(personKey)) return;
+    clearedPersons.add(personKey);
+    if (reason === 'disagreement') clearedDisagreement += 1;
+    else if (reason === 'transitioned') clearedTransitioned += 1;
+    else if (reason === 'nonpartisan') clearedNonpartisan += 1;
+    else clearedUnmarked += 1;
+    const officeKeys = (officesByPerson.get(personKey) ?? []).map((o) => o.slug).sort();
+    clearedHolders.push({ personKey, officeKeys, previousParty, reason });
+  };
+
   const keptFacts: DerivedFact[] = [];
   for (const fact of input.partyFacts) {
     if (fact.table !== 'people' || fact.field !== 'party') {
@@ -831,11 +874,13 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
       if (decision.reason === 'appointment') preservedAppointment += 1;
       else preservedPartisan += 1;
       keptFacts.push(fact);
-    } else {
-      clearedPersons.add(fact.key);
-      if (decision.reason === 'transitioned') clearedTransitioned += 1;
-      else if (decision.reason === 'nonpartisan') clearedNonpartisan += 1;
-      else clearedUnmarked += 1;
+    } else if (
+      decision.reason === 'disagreement' ||
+      decision.reason === 'transitioned' ||
+      decision.reason === 'nonpartisan' ||
+      decision.reason === 'unmarked'
+    ) {
+      recordCleared(fact.key, String(fact.value), decision.reason);
     }
   }
 
@@ -857,11 +902,13 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
       }
       nextPeople.push(person);
     } else {
-      if (!clearedPersons.has(person.source_key)) {
-        clearedPersons.add(person.source_key);
-        if (decision.reason === 'transitioned') clearedTransitioned += 1;
-        else if (decision.reason === 'nonpartisan') clearedNonpartisan += 1;
-        else clearedUnmarked += 1;
+      if (
+        decision.reason === 'disagreement' ||
+        decision.reason === 'transitioned' ||
+        decision.reason === 'nonpartisan' ||
+        decision.reason === 'unmarked'
+      ) {
+        recordCleared(person.source_key, person.party, decision.reason);
       }
       const nextMeta = { ...(person.field_meta ?? {}) };
       delete nextMeta['party'];
@@ -884,13 +931,16 @@ export function enforcePartisanByLawOnDerivedHolders(input: {
     people: nextPeople,
     partyFacts: keptFacts,
     partyFusionLines: nextFusion,
+    clearedHolders,
     summary: {
       cleared_nonpartisan: clearedNonpartisan,
       cleared_unmarked: clearedUnmarked,
       cleared_transitioned_nonpartisan: clearedTransitioned,
+      cleared_disagreement: clearedDisagreement,
       preserved_partisan: preservedPartisan,
       preserved_official_appointment: preservedAppointment,
-      total_cleared: clearedNonpartisan + clearedUnmarked + clearedTransitioned,
+      total_cleared:
+        clearedNonpartisan + clearedUnmarked + clearedTransitioned + clearedDisagreement,
     },
   };
 }

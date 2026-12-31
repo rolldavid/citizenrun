@@ -19,6 +19,7 @@ import {
   finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
+  normalizeParty,
   pdfPageLines,
   streamTransient,
   type PdfLine,
@@ -310,6 +311,7 @@ function emitIlRow(
     readonly bodyName?: string | null;
     readonly seat?: string | null;
     readonly role?: string | null;
+    readonly party?: string | null;
     readonly holder: HolderName;
     readonly termEnd?: string | null;
   },
@@ -368,6 +370,7 @@ function emitIlRow(
     seat: input.seat ?? null,
     holder: input.holder,
     role: input.role ?? null,
+    party: input.party ?? null,
     termEnd,
     selection: 'elected',
     sourceUrl,
@@ -3341,7 +3344,18 @@ function matchMarshallTownshipPrefix(raw: string): {
   return null;
 }
 
-function cleanMarshallName(raw: string): HolderName | null {
+/**
+ * Extracts a clean Marshall County officer name AND any printed inline party tag
+ * (`(Rep)`, `(Dem)`, `(Ind)` — including PDF-kerned spacing like `(Re p)`) so the person name
+ * stays clean while the party label is preserved on the emitted directory row.
+ */
+export function extractMarshallHolderAndParty(raw: string): {
+  readonly holder: HolderName;
+  readonly party: string | null;
+} | null {
+  const partyMatch = /\(\s*(Re\s*p|De\s*m|In\s*d)\s*\)/iu.exec(raw);
+  const party =
+    partyMatch?.[1] !== undefined ? normalizeParty(partyMatch[1].replace(/\s+/gu, '')) : null;
   // Cut immediately at any party tag or double-space gap (addresses sometimes sit on the same run
   // right after `(Rep)` / `(Dem)` / `(Ind)`).
   const beforeParty = raw
@@ -3358,7 +3372,8 @@ function cleanMarshallName(raw: string): HolderName | null {
       .replace(/\bAppt?\.?\s*(?:\d{1,2}\/(?:\d{1,2}\/)?\d{2,4})?\s*$/iu, '')
       .replace(/\s+App\.?$/iu, ''),
   );
-  return parsePersonName(stripped);
+  const holder = parsePersonName(stripped);
+  return holder === null ? null : { holder, party };
 }
 
 /**
@@ -3520,14 +3535,15 @@ export function parseIlMarshallTownshipsPages(
           nameBand !== '' && !/^(?:Appt?\.?|\d{1,2}\/\d{1,2})/iu.test(nameBand)
             ? nameBand
             : joinMarshallItems(safeItems);
-        const holder = cleanMarshallName(rawCandidate);
-        if (holder !== null) {
+        const extracted = extractMarshallHolderAndParty(rawCandidate);
+        if (extracted !== null) {
           emitIlRow(ctx, {
             unitName: currentTrusteeTownship,
             unitKind: 'township',
             officeTitle: 'Trustee',
             bodyName: 'Township Board',
-            holder,
+            holder: extracted.holder,
+            party: extracted.party,
             termEnd,
           });
         }
@@ -3539,8 +3555,8 @@ export function parseIlMarshallTownshipsPages(
       const twpMatch = matchMarshallTownshipPrefix(fullLeft);
       if (twpMatch === null) continue;
 
-      const holder = cleanMarshallName(twpMatch.rest);
-      if (holder === null) continue;
+      const extracted = extractMarshallHolderAndParty(twpMatch.rest);
+      if (extracted === null) continue;
 
       const officeMeta =
         section === 'supervisor'
@@ -3556,7 +3572,8 @@ export function parseIlMarshallTownshipsPages(
         unitKind: 'township',
         officeTitle: officeMeta.officeTitle,
         bodyName: officeMeta.bodyName,
-        holder,
+        holder: extracted.holder,
+        party: extracted.party,
         termEnd,
       });
     }

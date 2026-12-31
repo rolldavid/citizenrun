@@ -1081,6 +1081,384 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: il-commission-form-commissioners
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Cedar Point village|Leland village|Seneca village|Oglesby city|Ottawa city|South Beloit city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-1.htm
+            quote: Every municipality which has the commission form of municipal government shall be governed by a council, consisting of the mayor and 4 commissioners, as provided in this Article.
+            citation: 65 ILCS 5/4-3-1
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-1.htm
+          quote: Every municipality which has the commission form of municipal government shall be governed by a council, consisting of the mayor and 4 commissioners, as provided in this Article.
+          citation: 65 ILCS 5/4-3-1
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-4.htm
+          quote: Except as otherwise provided in this Article, the mayor and commissioners elected under Section 4-3-1 shall hold their respective offices for the term of 4 years and until their successors are elected and have qualified.
+          citation: 65 ILCS 5/4-3-4
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan:
+          value: false
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-5.htm
+          quote: All candidates for nomination to be voted for at all general municipal elections at which a mayor and 4 commissioners are to be elected under this Article shall be nominated from the municipality at large by a primary election, except that no primary shall be held where the names of not more than 2 persons are entitled to be printed on the primary ballot as a candidate for the nomination for each office to be filled at an election at which no other offices are to be voted on and such persons, having filed the statement of candidacy and petition required by the general election law, shall be the candidates for office at the general municipal election.
+          citation: 65 ILCS 5/4-3-5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: elgin-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Elgin city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+            quote: If a city or village adopts the managerial form of municipal government and also elects to choose alderpersons or trustees, then in cities, the number of councilmen shall be 4 unless the city has adopted the option of electing a larger council.
+            citation: 65 ILCS 5/5-2-12; City of Elgin Council-Manager form (8 councilmembers elected at large)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+          quote: If a city or village adopts the managerial form of municipal government and also elects to choose alderpersons or trustees, then in cities, the number of councilmen shall be 4 unless the city has adopted the option of electing a larger council.
+          citation: 65 ILCS 5/5-2-12; City of Elgin Council-Manager form
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Half of the at-large council seats are elected at each odd-year consolidated election (April 6, 2027 and every two years).
+          citation: 10 ILCS 5/2A-27; 65 ILCS 5/5-2-12
+      - key: streator-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Streator city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+            quote: If a city or village adopts the managerial form of municipal government, the council shall consist of the mayor and 4 councilmen elected at large.
+            citation: 65 ILCS 5/5-2-12; City of Streator Council-Manager form (4 councilmembers elected at large)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+          quote: If a city or village adopts the managerial form of municipal government, the council shall consist of the mayor and 4 councilmen elected at large.
+          citation: 65 ILCS 5/5-2-12; City of Streator Council-Manager form
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Half of the at-large council seats are elected at each odd-year consolidated election (April 6, 2027 and every two years).
+          citation: 10 ILCS 5/2A-27; 65 ILCS 5/5-2-12
+      - key: city-alderpersons-five-ward-a
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Loves Park|Geneva|St\. Charles) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Alderperson, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+            quote: In a city of less than 100,000 inhabitants, a proposition to restrict the number of alderpersons to one-half of the total authorized by Section 3.1-20-10, with one alderperson representing each ward, or to maintain 5 wards (10 alderpersons) by ordinance, may be adopted.
+            citation: 65 ILCS 5/3.1-20-20; Loves Park, Geneva, and St. Charles 5-ward councils
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+          quote: Loves Park, Geneva, and St. Charles each elect 10 alderpersons across 5 wards (2 per ward on staggered 4-year terms).
+          citation: 65 ILCS 5/3.1-20-20; Winnebago and Kane county candidate lists (DN-183)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-five-ward-b
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Loves Park|Geneva|St\. Charles) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Alderperson, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+            quote: In a city of less than 100,000 inhabitants, a proposition to restrict the number of alderpersons to one-half of the total authorized by Section 3.1-20-10, with one alderperson representing each ward, or to maintain 5 wards (10 alderpersons) by ordinance, may be adopted.
+            citation: 65 ILCS 5/3.1-20-20; Loves Park, Geneva, and St. Charles 5-ward councils
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+          quote: Loves Park, Geneva, and St. Charles each elect 10 alderpersons across 5 wards (2 per ward on staggered 4-year terms).
+          citation: 65 ILCS 5/3.1-20-20; Winnebago and Kane county candidate lists (DN-183)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: machesney-park-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Machesney Park village$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Trustee, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-75.htm
+            quote: After a village with a population of 5,000 or more adopts the provisions of this Section in the manner prescribed in Section 3.1-25-80 and 3.1-25-85, the board of trustees by ordinance shall divide and, whenever necessary thereafter, shall redistrict the village into 6 compact and contiguous districts of approximately equal population as required by law.
+            citation: 65 ILCS 5/3.1-25-75(a); Village of Machesney Park 6 trustee districts
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-75.htm
+          quote: After a village with a population of 5,000 or more adopts the provisions of this Section in the manner prescribed in Section 3.1-25-80 and 3.1-25-85, the board of trustees by ordinance shall divide and, whenever necessary thereafter, shall redistrict the village into 6 compact and contiguous districts of approximately equal population as required by law.
+          citation: 65 ILCS 5/3.1-25-75(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm
+          quote: In each village incorporated under this Code, the electors of the village shall elect 6 trustees. The term of office of the trustees shall be 4 years and until their successors are elected and have qualified.
+          citation: 65 ILCS 5/3.1-25-5
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-alderpersons-to-3000-a
         office_type: city-council
         applies_to:
@@ -1320,7 +1698,7 @@ government_types:
       - key: city-alderpersons-to-15000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Oglesby|South Beloit|Streator) city$).* city$'
           population_min: 3001
           population_max: 15000
           exclude_unit_keys:
@@ -1438,7 +1816,7 @@ government_types:
       - key: city-alderpersons-to-15000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Oglesby|South Beloit|Streator) city$).* city$'
           population_min: 3001
           population_max: 15000
           exclude_unit_keys:
@@ -1556,7 +1934,7 @@ government_types:
       - key: city-alderpersons-to-20000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Ottawa city$).* city$'
           population_min: 15001
           population_max: 20000
           exclude_unit_keys:
@@ -1674,7 +2052,7 @@ government_types:
       - key: city-alderpersons-to-20000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Ottawa city$).* city$'
           population_min: 15001
           population_max: 20000
           exclude_unit_keys:
@@ -1792,7 +2170,7 @@ government_types:
       - key: city-alderpersons-to-50000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Loves Park|Geneva|St\. Charles) city$).* city$'
           population_min: 20001
           population_max: 50000
           exclude_unit_keys:
@@ -1910,7 +2288,7 @@ government_types:
       - key: city-alderpersons-to-50000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Loves Park|Geneva|St\. Charles) city$).* city$'
           population_min: 20001
           population_max: 50000
           exclude_unit_keys:
@@ -2500,7 +2878,7 @@ government_types:
       - key: city-alderpersons-to-500000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Elgin city$).* city$'
           population_min: 90001
           population_max: 500000
           exclude_unit_keys:
@@ -2620,7 +2998,7 @@ government_types:
       - key: city-alderpersons-to-500000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Elgin city$).* city$'
           population_min: 90001
           population_max: 500000
           exclude_unit_keys:

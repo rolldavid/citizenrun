@@ -2,6 +2,7 @@ import { formatDate } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { incomingDayText } from '../office/incoming-day.ts';
 import type { OfficeDetail } from '../schemas/index.ts';
+import { partyLabel } from '../text/party-label.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
 import { statesTermEnd, termHasRun } from '../time/term.ts';
 import { partyFactsOf, proofOf } from './depth.ts';
@@ -207,4 +208,59 @@ export function incomingWords(
       line: incomingDayText(day, office.jurisdiction.timezone, ctx.now, t, ctx.locale),
     })),
   );
+}
+
+/**
+ * Formats a holder's term-origin / party provenance line for partisan-by-law seats:
+ * - Appointed holder (no vote began this term): `"Appointed on DAY. No vote for this seat yet."`
+ * - Nonpartisan / unknown partisan mark or disputed party: `null` (never shows a party)
+ * - Stated no party on a partisan ballot: `"Stated no party"`
+ * - Single party line with election year: `"Ran as PARTY, YEAR"`
+ * - Multiple fusion / cross-filed ballot lines with election year: `"Ran on the lines of PARTIES, YEAR"`
+ */
+export function holderTermPartyLine(
+  input: {
+    readonly partisan: boolean | null;
+    readonly appointedOn?: string | null;
+    readonly party?: string | null;
+    readonly ballotLines?: readonly string[];
+    readonly electionYear?: number | string | null;
+    readonly statedNoParty?: boolean;
+    readonly disputed?: boolean;
+  },
+  t: TFunction,
+  locale = 'en',
+): string | null {
+  if (input.appointedOn !== undefined && input.appointedOn !== null && input.appointedOn !== '') {
+    return t('office:holder.appointedNoVote', {
+      date: formatDate(input.appointedOn, locale, 'long'),
+    });
+  }
+  if (input.partisan !== true || input.disputed === true) {
+    return null;
+  }
+  if (input.statedNoParty === true) {
+    return t('office:holder.statedNoParty');
+  }
+  const year =
+    input.electionYear !== undefined && input.electionYear !== null
+      ? String(input.electionYear)
+      : null;
+  const lines = [
+    ...(input.party !== undefined && input.party !== null ? [input.party] : []),
+    ...(input.ballotLines ?? []),
+  ].filter((line, idx, arr) => line !== '' && arr.indexOf(line) === idx);
+  if (lines.length === 0 || year === null) {
+    return null;
+  }
+  if (lines.length === 1) {
+    const [only] = lines;
+    return only === undefined
+      ? null
+      : t('office:holder.ranAs', { party: partyLabel(only, t), year });
+  }
+  return t('office:holder.ranOnLines', {
+    parties: lines.map((line) => partyLabel(line, t)).join(t('common:party.fusionJoin')),
+    year,
+  });
 }

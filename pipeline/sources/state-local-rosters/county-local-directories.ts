@@ -4569,9 +4569,12 @@ export function parseCountyLocalDirectory(
 export type NySupremeCourtDistrictSpec = {
   readonly district: number;
   readonly ordinal: string;
+  readonly templateKey: string;
   readonly officeTitle: string;
   readonly seatsInLaw: number;
 };
+
+const nySupremeTemplateKey = (jd: number): string => `supreme-court-jd-${String(jd)}`;
 
 /**
  * Authoritative county Board of Elections directories that publish the full sitting bench of
@@ -4581,30 +4584,35 @@ export const NY_SUPREME_COURT_BY_DIRECTORY: Readonly<Record<string, NySupremeCou
   'ny-clinton-local-directory': {
     district: 4,
     ordinal: 'Fourth',
+    templateKey: nySupremeTemplateKey(4),
     officeTitle: 'Justice of the Supreme Court, Fourth Judicial District',
     seatsInLaw: 14,
   },
   'ny-oneida-local-directory': {
     district: 5,
     ordinal: 'Fifth',
+    templateKey: nySupremeTemplateKey(5),
     officeTitle: 'Justice of the Supreme Court, Fifth Judicial District',
     seatsInLaw: 19,
   },
   'ny-tioga-local-directory': {
     district: 6,
     ordinal: 'Sixth',
+    templateKey: nySupremeTemplateKey(6),
     officeTitle: 'Justice of the Supreme Court, Sixth Judicial District',
     seatsInLaw: 11,
   },
   'ny-monroe-local-directory': {
     district: 7,
     ordinal: 'Seventh',
+    templateKey: nySupremeTemplateKey(7),
     officeTitle: 'Justice of the Supreme Court, Seventh Judicial District',
     seatsInLaw: 20,
   },
   'ny-erie-local-directory': {
     district: 8,
     ordinal: 'Eighth',
+    templateKey: nySupremeTemplateKey(8),
     officeTitle: 'Justice of the Supreme Court, Eighth Judicial District',
     seatsInLaw: 28,
   },
@@ -4617,16 +4625,43 @@ const NY_SUPREME_STOP_RE =
   /\b(?:appellate\s+division|court\s+of\s+appeals|county\s+court|county\s+judge|family\s+court|surrogate(?:'s)?(?:\s+court)?|district\s+attorney|sheriff|county\s+clerk|county\s+treasurer|county\s+legislat|board\s+of\s+supervisors|coroner|state\s+senat|member\s+of\s+assembly|assembly\s+district|u\.?s\.?\s+(?:senat|rep|congress)|representative\s+in\s+congress|town\s+of\s+|city\s+of\s+|village\s+of\s+|school\s+district|city\s+court|town\s+justice|village\s+justice)\b/iu;
 
 const NY_SUPREME_STREET_RE =
-  /\b(?:\d{1,5}\s+[A-Za-z0-9.'-]+\s+(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\b|p\.?\s*o\.?\s*box\b|\bny\s+\d{5}\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b)/iu;
+  /\b(?:\d{1,5}\s+(?:[A-Za-z0-9.'-]+\s+){1,4}(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\.?|p\.?\s*o\.?\s*box\b|\bny\s+\d{5}\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b)/iu;
 
 function extractNySupremeEndIso(raw: string): string | null {
-  const mdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(raw);
-  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
-    return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+  // Printed end dates already reflect mandatory age-70 retirement; never add 14 years to a start
+  // year. When a line prints a start and end date/year pair, always take the final (end) date.
+  const explicitEnd =
+    /\b(?:term\s+ends?|expires?|exp\.?|ending)\s*[:.-]?\s*(?:(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})|(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])|(20[2-4]\d))\b/iu.exec(
+      raw,
+    );
+  if (explicitEnd !== null) {
+    if (
+      explicitEnd[1] !== undefined &&
+      explicitEnd[2] !== undefined &&
+      explicitEnd[3] !== undefined
+    ) {
+      return `${explicitEnd[3]}-${explicitEnd[1].padStart(2, '0')}-${explicitEnd[2].padStart(2, '0')}`;
+    }
+    if (
+      explicitEnd[4] !== undefined &&
+      explicitEnd[5] !== undefined &&
+      explicitEnd[6] !== undefined
+    ) {
+      return `${explicitEnd[4]}-${explicitEnd[5]}-${explicitEnd[6]}`;
+    }
+    if (explicitEnd[7] !== undefined) {
+      return `${explicitEnd[7]}-12-31`;
+    }
   }
-  const iso = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u.exec(raw);
-  if (iso?.[1] !== undefined && iso[2] !== undefined && iso[3] !== undefined) {
-    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const mdyMatches = [...raw.matchAll(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/gu)];
+  const lastMdy = mdyMatches[mdyMatches.length - 1];
+  if (lastMdy?.[1] !== undefined && lastMdy[2] !== undefined && lastMdy[3] !== undefined) {
+    return `${lastMdy[3]}-${lastMdy[1].padStart(2, '0')}-${lastMdy[2].padStart(2, '0')}`;
+  }
+  const isoMatches = [...raw.matchAll(/\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/gu)];
+  const lastIso = isoMatches[isoMatches.length - 1];
+  if (lastIso?.[1] !== undefined && lastIso[2] !== undefined && lastIso[3] !== undefined) {
+    return `${lastIso[1]}-${lastIso[2]}-${lastIso[3]}`;
   }
   const span = /\b(20\d{2})\s*[-–—]\s*(20\d{2})\b/u.exec(raw);
   if (span?.[2] !== undefined) {
@@ -4644,10 +4679,13 @@ function cleanNySupremeName(raw: string): HolderName | null {
   const stripped = words(
     raw
       .replace(
-        /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'-]+\s+(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\b|p\.?\s*o\.?\s*box\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}).*$/iu,
+        /,?\s*(?:\d{1,5}\s+(?:[A-Za-z0-9.'-]+\s+){1,4}(?:st(?:reet)?|ave(?:nue)?|rd|road|blvd|boulevard|dr(?:ive)?|pl(?:aza)?|ln|lane|way|ct|court|pkwy|parkway|hwy|highway|sq(?:uare)?|cir(?:cle)?)\.?|p\.?\s*o\.?\s*box\b|\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b).*$/iu,
         '',
       )
-      .replace(/\b(?:suite|ste\.?|room|rm\.?|floor|fl\.?|courthouse|office\s+building)\b.*$/iu, '')
+      .replace(
+        /\b(?:suite|ste\.?|room|rm\.?|floor|fl\.?|courthouse|office\s+building|chambers|tel\.?|phone|fax)\b.*$/iu,
+        '',
+      )
       .replace(/^(?:hon\.?|honorable|justice|judge|sup\.?\s*ct\.?\s*justice)\s+/iu, '')
       .replace(/\s*\([^)]*\)\s*/gu, ' ')
       .replace(/\b(?:term\s+ends?|expires?|exp\.?|elected|re-?elected)\b.*$/iu, '')
@@ -4700,26 +4738,26 @@ export function parseNySupremeCourtJustices(options: {
     if (seen.has(key)) return;
     const termEnd = extractNySupremeEndIso(metaText) ?? extractNySupremeEndIso(nameText);
     if (termEnd !== null && isTermEndBeyondReaderFloor(termEnd, readOn)) return;
-    seen.add(key);
     const party = partyText ? normalizeParty(partyText) : null;
     const quote = termEnd
       ? `${spec.officeTitle}: ${holder.full} (term ends ${termEnd.slice(0, 4)})`
       : `${spec.officeTitle}: ${holder.full}`;
-    rows.push(
-      directoryRow({
-        directory,
-        unit: { state: 'NY', name: 'New York', kind: null, county: null },
-        officeTitle: spec.officeTitle,
-        bodyName: 'New York State Supreme Court',
-        holder,
-        party,
-        termEnd,
-        selection: 'elected',
-        sourceUrl,
-        quote,
-        readOn,
-      }),
-    );
+    const row = directoryRow({
+      directory,
+      unit: { state: 'NY', name: 'New York', kind: null, county: null },
+      officeTitle: spec.officeTitle,
+      bodyName: 'New York State Supreme Court',
+      holder,
+      party,
+      termEnd,
+      selection: 'elected',
+      sourceUrl,
+      quote,
+      readOn,
+    });
+    if (rowCarriesContact(row)) return;
+    seen.add(key);
+    rows.push(row);
   };
 
   for (const rawLine of lines) {
@@ -4811,6 +4849,73 @@ export function parseNySupremeCourtJustices(options: {
       accepted,
       countMismatchAlarm,
     },
+  };
+}
+
+export type NySupremeFrozenHolder = {
+  readonly fullName: string;
+  readonly templateKey: string;
+  readonly source: string;
+};
+
+export type NySupremeBenchReconciliation = {
+  readonly templateKey: string;
+  readonly accepted: boolean;
+  readonly activeRows: readonly DirectoryRow[];
+  readonly endedFrozenHolders: readonly NySupremeFrozenHolder[];
+};
+
+/**
+ * Reconciles an accepted NY Supreme Court district bench parsed from a county directory against
+ * prior holders from the frozen national court file. Because one county list holds the entire
+ * sitting bench of its judicial district, any frozen-file holder not present on an accepted
+ * district list is ended; when the county list is refused (for example over statutory seat count)
+ * no prior holder is ended.
+ */
+export function reconcileNySupremeCourtBench(options: {
+  readonly spec: NySupremeCourtDistrictSpec;
+  readonly parsed: {
+    readonly rows: readonly DirectoryRow[];
+    readonly diagnostics: NySupremeCourtDiagnostics;
+  };
+  readonly frozenHolders: readonly NySupremeFrozenHolder[];
+}): NySupremeBenchReconciliation {
+  const { spec, parsed, frozenHolders } = options;
+  if (!parsed.diagnostics.accepted || parsed.rows.length === 0) {
+    return {
+      templateKey: spec.templateKey,
+      accepted: false,
+      activeRows: [],
+      endedFrozenHolders: [],
+    };
+  }
+  const activeKeys = new Set(
+    parsed.rows
+      .map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null))
+      .filter((k): k is string => k !== null),
+  );
+  const endedFrozenHolders = frozenHolders.filter((holder) => {
+    if (holder.templateKey !== spec.templateKey) return false;
+    const cleaned = cleanHolder(holder.fullName);
+    const key =
+      cleaned !== null
+        ? nameKey(cleaned.first, cleaned.last)
+        : (() => {
+            const parts = holder.fullName.trim().split(/\s+/u).filter(Boolean);
+            const first = parts[0];
+            const last = parts[parts.length - 1];
+            return parts.length >= 2 && first !== undefined && last !== undefined
+              ? nameKey(first, last)
+              : null;
+          })();
+    if (key === null) return false;
+    return !activeKeys.has(key);
+  });
+  return {
+    templateKey: spec.templateKey,
+    accepted: true,
+    activeRows: parsed.rows,
+    endedFrozenHolders,
   };
 }
 
@@ -7457,6 +7562,16 @@ export async function readCountyLocalDirectory(
       ? { dropOverSeatBodiesOnly: options.dropOverSeatBodiesOnly }
       : {}),
   });
+
+  if (parsed.diagnostics.nySupremeCourt?.countMismatchAlarm) {
+    ctx.log.warn('county_local_directory_ny_supreme_court_alarm', {
+      directory: entry.directory,
+      district: parsed.diagnostics.nySupremeCourt.district,
+      parsedCount: parsed.diagnostics.nySupremeCourt.parsedCount,
+      seatsInLaw: parsed.diagnostics.nySupremeCourt.seatsInLaw,
+      accepted: parsed.diagnostics.nySupremeCourt.accepted,
+    });
+  }
 
   if (parsed.diagnostics.guardFailed) {
     ctx.log.warn('county_local_directory_stopped', {

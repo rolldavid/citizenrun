@@ -24,6 +24,10 @@ import {
   NH_NHACD_CONSERVATION_WEBSITES,
   readNhNhacdConservationWebsites,
 } from '../../../sources/state-local-rosters/nh-nhacd-conservation-websites.ts';
+import {
+  NH_TOWN_CANDIDATES,
+  readNhTownCandidates,
+} from '../../../sources/nh-vt-town-candidates.ts';
 export {
   NH_PAUSED_TOWNS,
   NH_PAUSED_TOWN_REASONS,
@@ -48,6 +52,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NH_CONCORD_COUNCIL.key, readNhConcordCouncil],
   [NH_DEMOCRATIC_OFFICERS.key, (ctx) => readNhDemocraticOfficers(ctx)],
   [NH_SOS_COUNTY_ROSTER.key, (ctx) => readNhSosCountyRoster(ctx)],
+  [NH_TOWN_CANDIDATES.key, (ctx) => readNhTownCandidates(ctx)],
   civicPatchVerifiedReader('NH'),
 ];
 

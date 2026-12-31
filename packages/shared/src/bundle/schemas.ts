@@ -25,6 +25,7 @@ import {
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
 import { BHolderRoleSchema, HOLDER_ROLES_MAX } from './holder-roles.ts';
+import { BSeatOutcomeSchema, SEAT_OUTCOMES_MAX } from './seat-outcome.ts';
 import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX } from './unnamed-seats.ts';
 import { BNoDateSchema } from './no-date.ts';
 
@@ -328,6 +329,8 @@ export const BOfficeSchema = z
     // From UNNAMED_SEATS_REVISION: why seats have no name. Absent and null both mean that no answer is
     // held; an empty list says nothing and is refused.
     unnamed_seats: z.array(BUnnamedSeatSchema).min(1).max(UNNAMED_SEATS_MAX).nullable().optional(),
+    // DN-27: unified vote outcome and current holder status per seat; optional for backward compatibility.
+    seat_outcomes: z.array(BSeatOutcomeSchema).min(1).max(SEAT_OUTCOMES_MAX).nullable().optional(),
     // From NO_DATE_REVISION: why the next election has no date, with the law or the source that proves
     // it in field_meta. Absent and null both mean that nothing proves a reason.
     no_date: BNoDateSchema.nullable().optional(),

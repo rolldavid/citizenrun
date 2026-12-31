@@ -30,6 +30,10 @@ import {
   VT_TOWN_MEETINGS,
   readVtTownMeetings,
 } from '../../../sources/state-local-rosters/vt-town-meetings-2026.ts';
+import {
+  VT_TOWN_CANDIDATES,
+  readVtTownCandidates,
+} from '../../../sources/nh-vt-town-candidates.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
@@ -44,6 +48,7 @@ export const READERS: readonly DirectoryReader[] = [
   [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
   [VT_SCHOOL_BOARDS_ID, readVtSchoolBoards],
   [VT_TOWN_MEETINGS.key, readVtTownMeetings],
+  [VT_TOWN_CANDIDATES.key, (ctx) => readVtTownCandidates(ctx)],
   civicPatchVerifiedReader('VT'),
 ];
 

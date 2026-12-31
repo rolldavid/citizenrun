@@ -180,6 +180,15 @@ function utCity(
     .trim();
   const stripped = rawNorm.replace(/ (?:city|town)$/u, '').trim();
   if (rawNorm === '') return null;
+  // DN-60 guard: Ogden Valley City is distinct from Ogden City; never let either match the other.
+  const isOgdenValley =
+    /\bogden\s+valley\b/iu.test(rawNorm) || /\bogden\s+valley\b/iu.test(row.office_text);
+  if (isOgdenValley) {
+    const ovFound = parse.jurisdictions.filter(
+      (unit) => unit.kind === 'city' && /\bogden\s+valley\b/iu.test(normaliseOfficeText(unit.name)),
+    );
+    return ovFound.length === 1 ? (ovFound[0] ?? null) : null;
+  }
   const names = new Set([rawNorm, `${rawNorm} city`, `${rawNorm} town`]);
   if (stripped !== '') {
     names.add(stripped);
@@ -187,8 +196,40 @@ function utCity(
     names.add(`${stripped} town`);
   }
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+    (unit) =>
+      unit.kind === 'city' &&
+      !/\bogden\s+valley\b/iu.test(normaliseOfficeText(unit.name)) &&
+      names.has(normaliseOfficeText(unit.name)),
   );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function utSchoolDistrict(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const rawNorm = normaliseOfficeText(raw)
+    .replace(/\b(?:local )?school (?:board|district)\b/gu, '')
+    .replace(/\bboard of education\b/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (rawNorm === '') return null;
+  const names = new Set([
+    rawNorm,
+    `${rawNorm} school district`,
+    `${rawNorm} county school district`,
+  ]);
+  const found = parse.jurisdictions.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const uNorm = normaliseOfficeText(unit.name);
+    const uStripped = uNorm
+      .replace(/\b(?:county )?school district\b/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    return names.has(uNorm) || uStripped === rawNorm;
+  });
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
@@ -476,7 +517,7 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?council(?: member)?(?: (?:district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:city |town )?council(?: member)?(?: (?:district|dist|seat) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const city = utCity(m.groups?.['city'] ?? '', row, parse);
@@ -490,7 +531,40 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
       const n = readNumber(m, row);
       if (n !== null) {
         return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+          seats.filter(
+            (office) =>
+              seatMatches(office, city.key, 'district', n) ||
+              seatMatches(office, city.key, 'seat', n),
+          ),
+          row,
+          parse,
+        );
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'local-school-board',
+    test: rx(
+      String.raw`(?<unit>[a-z .'-]+?) (?:county )?(?:school (?:board|district)|board of education)(?: member)?(?: (?:district|dist|seat|precinct) (?<n>\d{1,2}))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const district = utSchoolDistrict(m.groups?.['unit'] ?? '', row, parse);
+      if (district === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === district.key &&
+          office.officeTypeId === 'school-board',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        return pickOne(
+          seats.filter(
+            (office) =>
+              seatMatches(office, district.key, 'district', n) ||
+              seatMatches(office, district.key, 'seat', n),
+          ),
           row,
           parse,
         );

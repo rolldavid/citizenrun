@@ -3,8 +3,45 @@
 // Evaluates whether a roster or body-page claim remains current across a seat's
 // statutory term start date using the page's printed date or last observed text
 // change rather than the date the page was re-fetched.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import { dataDir } from '../../lib/paths.ts';
+import { parseYamlWith } from '../../lib/yaml.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
+
+export const STATUTORY_HOLDOVER_RULES_FILE = 'statutory-holdover-rules.yaml';
+
+const StatutoryHoldoverRuleEntrySchema = z.strictObject({
+  mode: z.enum(['hold_until_successor', 'no_holdover']),
+  citation: z.string().min(1).max(300),
+  source_url: SafeUrlSchema.optional(),
+});
+
+export const StatutoryHoldoverRulesFileSchema = z.strictObject({
+  states: z.record(
+    StateCodeSchema,
+    z.record(z.string().min(1).max(80), StatutoryHoldoverRuleEntrySchema),
+  ),
+});
+export type StatutoryHoldoverRulesFile = z.infer<typeof StatutoryHoldoverRulesFileSchema>;
+
+let cachedHoldoverRules: StatutoryHoldoverRulesFile | null = null;
+
+/** Loads and caches `data/statutory-holdover-rules.yaml` synchronously with strict schema validation. */
+export function loadStatutoryHoldoverRulesSync(): StatutoryHoldoverRulesFile {
+  if (cachedHoldoverRules === null) {
+    const filePath = join(dataDir(), STATUTORY_HOLDOVER_RULES_FILE);
+    cachedHoldoverRules = parseYamlWith(
+      readFileSync(filePath, 'utf8'),
+      STATUTORY_HOLDOVER_RULES_FILE,
+      StatutoryHoldoverRulesFileSchema,
+    );
+  }
+  return cachedHoldoverRules;
+}
 
 /** Default grace window (days) to retain an unconfirmed incumbent after term turnover. */
 export const UNCONFIRMED_HOLDOVER_DAYS = 90;
@@ -67,22 +104,25 @@ export type StatutoryHoldoverPolicy =
   | { readonly mode: 'default' };
 
 /**
- * Returns the statutory holdover policy for a state and canonical `office_type_id`.
- *
- * Scoped to verified statutory rules: Indiana local/county offices hold over until a successor
- * is elected and qualified when no replacement wins; Michigan and New Jersey townships have no
- * holdover stay past term end.
+ * Returns the statutory holdover policy for a state and canonical `office_type_id`, loaded from
+ * `data/statutory-holdover-rules.yaml` (covering IN, MI, NJ, OH, GA, IL, KS, TX, WI and other
+ * states with verified statutory citations).
  */
 export function statutoryHoldoverPolicy(
   state: string,
   officeTypeId: string,
 ): StatutoryHoldoverPolicy {
   const code = state.trim().toUpperCase();
-  if (code === 'IN') {
-    const citation = IN_STATUTORY_HOLDOVER_CITATIONS[officeTypeId];
-    if (citation !== undefined) {
-      return { mode: 'hold_until_successor', citation };
-    }
+  const rules = loadStatutoryHoldoverRulesSync();
+  const stateRules = Object.hasOwn(rules.states, code) ? rules.states[code] : undefined;
+  const entry =
+    stateRules !== undefined && Object.hasOwn(stateRules, officeTypeId)
+      ? stateRules[officeTypeId]
+      : undefined;
+  if (entry !== undefined) {
+    return entry.mode === 'hold_until_successor'
+      ? { mode: 'hold_until_successor', citation: entry.citation }
+      : { mode: 'no_holdover', citation: entry.citation };
   }
   const noHoldoverCitation = NO_HOLDOVER_CITATIONS[code]?.[officeTypeId];
   if (noHoldoverCitation !== undefined) {
