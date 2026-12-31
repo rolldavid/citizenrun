@@ -52,6 +52,7 @@ export const signInWithPasskeyRoute = defineRoute({
     'identity_token_invalid',
     'nonce_invalid',
     'passkey_unknown',
+    'passkey_removed',
     'rate_limited',
   ],
 });

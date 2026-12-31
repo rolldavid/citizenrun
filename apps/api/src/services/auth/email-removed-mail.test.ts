@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderEmailRemoved } from './email-removed-mail.ts';
 
 describe('renderEmailRemoved', () => {
-  const at = { locale: 'en', now: new Date('2027-03-05T23:30:00Z') };
+  const at = { locale: 'en', now: new Date('2027-03-05T23:30:00Z'), passkeyAddedAt: null };
   const email = renderEmailRemoved({
     ...at,
     contacts: { supportEmail: null, postalAddress: null },
@@ -22,6 +22,16 @@ describe('renderEmailRemoved', () => {
     expect(email.html).toContain(`<title>${email.subject}</title>`);
     expect(email.html).toContain('account on March 5, 2027.</p>');
     expect(email.html).not.toMatch(/<a |<img /);
+  });
+
+  it('names a passkey that was added shortly before', () => {
+    const { text } = renderEmailRemoved({
+      ...at,
+      passkeyAddedAt: new Date('2027-03-04T12:00:00Z'),
+      contacts: { supportEmail: null, postalAddress: null },
+    });
+    expect(text).toContain('\n\nA passkey was added to your account on March 4, 2027.\n');
+    expect(email.text).not.toContain('passkey');
   });
 
   it('names the contacts once there are any', () => {

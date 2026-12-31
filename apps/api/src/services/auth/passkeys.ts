@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { authIdentities, passkeys, users } from '@citizenrun/db';
+import { authIdentities, passkeys, sessions, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PASSKEYS_MAX } from '@citizenrun/shared';
 import type {
@@ -14,7 +14,7 @@ import type {
   SignInWithPasskeyBody,
   SignUpWithPasskeyBody,
 } from '@citizenrun/shared';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull, ne } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -33,6 +33,7 @@ import type { NewPasskey } from './passkey-check.ts';
 import { PASSKEY_MANAGERS } from './passkey-managers.ts';
 import { notePasskeyProof, passkeyProof } from './passkey-proof.ts';
 import type { ProviderSignInResult } from './provider-sign-in.ts';
+import { deleteSession } from './sessions.ts';
 import {
   checkCreationPreconditions,
   createUserWithoutIdentity,
@@ -41,6 +42,7 @@ import {
 import { tellDevices } from './tell-devices.ts';
 
 const HANDLE_BYTES = 32;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The passkeys that sign the user in. */
 const ofUser = (userId: string) => and(eq(passkeys.userId, userId), isNull(passkeys.removedAt));
@@ -249,8 +251,9 @@ async function noteUse(
 }
 
 /**
- * Signs in with a passkey, or confirms with one who is there (`reauth`). One we do not know, or that
- * was removed, is `passkey_unknown`; the challenge is spent by every refusal after its check.
+ * Signs in with a passkey, or confirms with one who is there (`reauth`). One we do not know is
+ * `passkey_unknown`. One that was removed is `passkey_removed`, said only to who can touch it, as its
+ * password manager is to keep it (D-1235). The challenge is spent by every refusal after its check.
  */
 export async function signInWithPasskey(
   deps: Deps,
@@ -272,10 +275,13 @@ export async function signInWithPasskey(
     throw new ApiError(code);
   };
   const stored = await readPasskey(deps.db, credential.id);
-  if (stored === null || stored.removedAt !== null) {
+  if (stored === null) {
     return refuse('passkey_unknown');
   }
   const use = await checkAssertion(env, credential, challenge, stored);
+  if (stored.removedAt !== null) {
+    return refuse('passkey_removed');
+  }
   if (stored.status === 'deleting') {
     return refuse('account_deleting');
   }
@@ -333,7 +339,10 @@ export async function provePasskey(
 }
 
 // Holds the account's row, so that two changes of its ways in follow each other.
-async function lockAccount(tx: Tx, userId: string): Promise<{ email: string | null }> {
+async function lockAccount(
+  tx: Tx,
+  userId: string,
+): Promise<{ email: string | null; address: string | null }> {
   // index: users_pkey
   const [own] = await tx
     .select({ email: users.email, emailStatus: users.emailStatus })
@@ -344,7 +353,7 @@ async function lockAccount(tx: Tx, userId: string): Promise<{ email: string | nu
     throw new ApiError('unauthenticated');
   }
   // An address that takes no mail gets no code, so it is no way in.
-  return { email: own.emailStatus === 'ok' ? own.email : null };
+  return { email: own.emailStatus === 'ok' ? own.email : null, address: own.email };
 }
 
 // Tells the account's address, where it has one, and its other devices.
@@ -410,9 +419,30 @@ async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<string>> {
   return new Set(rows.map((row) => row.provider));
 }
 
+// Ends the sessions opened with a passkey that is no longer the account's, but not the one at hand.
+async function endSessionsOf(
+  tx: Tx,
+  input: { userId: string; credentialId: string; keptSessionId: string },
+): Promise<void> {
+  // index: sessions_user
+  const opened = await tx
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.userId, input.userId),
+        eq(sessions.passkeyCredentialId, input.credentialId),
+        ne(sessions.id, input.keptSessionId),
+      ),
+    );
+  for (const { id } of opened) {
+    await deleteSession(tx, id, { isClosed: true });
+  }
+}
+
 /**
- * Takes a passkey off its account. It signs in no more, and its row stays for a while to open what was
- * sealed to it. Needs the touch of one that still signs in, and another way in (D-1231, D-1232).
+ * Takes a passkey off its account, with the other sessions it opened. It signs in no more, and its row
+ * stays for a while to open what was sealed to it. Needs the touch of one that still signs in, and another way in (D-1231, D-1232).
  */
 export async function removePasskey(
   deps: Deps,
@@ -440,6 +470,7 @@ export async function removePasskey(
     if (email === null && others.size === 0 && (await tx.$count(passkeys, ofUser(userId))) === 0) {
       throw new ApiError('last_sign_in_method');
     }
+    await endSessionsOf(tx, { userId, credentialId, keptSessionId: sessionId });
     await onPasskeyRemoved(tx, { userId, credentialId, now });
     await tellOfPasskey(deps, tx, { userId, added: false });
   });
@@ -454,6 +485,9 @@ async function requireRemovable(
   const identities = await identitiesOf(db, userId);
   const hasPasskey = (await db.$count(passkeys, ofUser(userId))) > 0;
   if (method === 'email') {
+    if (email === null) {
+      throw new ApiError('not_found');
+    }
     if (identities.has('google') || identities.has('apple')) {
       throw new ApiError('invalid_request', { fields: { method: 'not_allowed' } });
     }
@@ -473,7 +507,8 @@ async function requireRemovable(
 /**
  * The last email to an address that is about to leave the account. It goes first, and the address
  * stays when it cannot be sent: nobody loses the address without hearing of it. It is sent from here
- * and not by a job, so the address is written nowhere for it.
+ * and not by a job, so the address is written nowhere for it. It names a passkey of the last day too:
+ * the email about that one finds no address once this one is gone.
  */
 async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
   // index: users_pkey
@@ -485,13 +520,23 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
     throw new ApiError('unauthenticated');
   }
   await requireRemovable(deps.db, { userId, method: 'email', email: own.email });
-  if (own.email !== null && own.emailStatus === 'ok') {
-    await sendEmailRemoved(deps.mailer, {
-      to: own.email,
-      locale: own.locale,
-      now: deps.clock.now(),
-    });
+  if (own.email === null || own.emailStatus !== 'ok') {
+    return;
   }
+  const now = deps.clock.now();
+  // index: passkeys_user
+  const [added] = await deps.db
+    .select({ at: passkeys.createdAt })
+    .from(passkeys)
+    .where(and(ofUser(userId), gt(passkeys.createdAt, new Date(now.getTime() - DAY_MS))))
+    .orderBy(desc(passkeys.createdAt))
+    .limit(1);
+  await sendEmailRemoved(deps.mailer, {
+    to: own.email,
+    locale: own.locale,
+    now,
+    passkeyAddedAt: added?.at ?? null,
+  });
 }
 
 /**
@@ -507,8 +552,8 @@ export async function removeSignInMethod(
     await tellRemovedAddress(deps, userId);
   }
   await deps.db.transaction(async (tx) => {
-    const { email } = await lockAccount(tx, userId);
-    await requireRemovable(tx, { userId, method, email });
+    const { email, address } = await lockAccount(tx, userId);
+    await requireRemovable(tx, { userId, method, email: method === 'email' ? address : email });
     if (method === 'email') {
       // index: users_pkey
       await tx.update(users).set({ email: null, emailStatus: 'ok' }).where(eq(users.id, userId));

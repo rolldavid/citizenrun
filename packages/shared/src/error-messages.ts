@@ -40,6 +40,7 @@ const ERROR_MESSAGES = {
   email_already_set: 'Account already has an email.',
   email_in_use: 'Email belongs to another account.',
   passkey_unknown: 'No account signs in with this passkey.',
+  passkey_removed: 'The passkey was taken off its account.',
   passkey_limit_reached: 'The account has the most passkeys it may have.',
   passkey_touch_required: 'A passkey of the account has to be touched first.',
   last_sign_in_method: 'The last way to sign in cannot be removed.',

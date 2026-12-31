@@ -293,6 +293,18 @@ describe('POST /v1/auth/passkey/sign-in', () => {
     await expectError(await postAs(testApp, SIGN_IN, null, body), 'nonce_invalid');
   });
 
+  it('says that a passkey was removed only to who can touch it', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+    await expectStatus(await remove(auth, key.id), 204);
+    await expectError(await touchToSignIn(testApp, key), 'passkey_removed');
+    // Somebody who knows its id alone learns what they learn of one that is in use.
+    const { challenge } = await passkeyChallenge(testApp, 'sign_in');
+    const credential = { ...newKey().get(challenge), id: key.id };
+    const guess = await postAs(testApp, SIGN_IN, null, { challenge, credential });
+    await expectError(guess, 'identity_token_invalid');
+  });
+
   it('does not sign in an account that is being deleted', async () => {
     const { userId, key } = await passkeyAccount(testApp);
     await testApp.deps.db.update(users).set({ status: 'deleting' }).where(eq(users.id, userId));
@@ -362,7 +374,7 @@ describe('the touch noted in the session', () => {
     await expectStatus(await touchToProve(testApp, auth, key), 204);
     expect(await proofOf(userId)).toEqual({ credentialId: key.id, isRemoved: true });
     await expectError(await remove(auth, second.id), 'passkey_touch_required');
-    await expectError(await touchToSignIn(testApp, key), 'passkey_unknown');
+    await expectError(await touchToSignIn(testApp, key), 'passkey_removed');
   });
 });
 
@@ -468,6 +480,35 @@ describe('the passkeys of an account', () => {
   });
 });
 
+describe('the sessions a removed passkey opened', () => {
+  async function sessionBy(key: FakePasskey): Promise<TestAuth> {
+    const { token } = await (await touchToSignIn(testApp, key)).json<SessionInfo>();
+    return { kind: 'bearer', token: token ?? '' };
+  }
+  const read = async (auth: TestAuth) =>
+    (await testApp.request.get('/v1/me', { auth, ip: passkeyIp() })).status;
+
+  it('end with it, and no others', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    const lost = newKey();
+    await expectStatus(await touchToAdd(testApp, auth, lost), 204);
+    const [byLost, byOwn] = [await sessionBy(lost), await sessionBy(key)];
+    await expectStatus(await touchToProve(testApp, auth, key), 204);
+    await expectStatus(await remove(auth, lost.id), 204);
+    expect(await read(byLost)).toBe(401);
+    expect(await read(byOwn)).toBe(200);
+    expect(await read(auth)).toBe(200);
+  });
+
+  it('leave out the one that removes it', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+    await expectStatus(await touchToProve(testApp, auth, key), 204);
+    await expectStatus(await remove(auth, key.id), 204);
+    expect(await read(auth)).toBe(200);
+  });
+});
+
 describe('an old session of an account with a passkey alone', () => {
   async function verifyEmail(email: string, intent: string, auth: TestAuth | null) {
     const now = testApp.deps.clock.now();
@@ -552,6 +593,31 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
     expect(kept?.email).toBe(email);
     await expectStatus(await removeMethod(auth, 'email'), 204);
     expect(testApp.fakes.mailer.sent).toHaveLength(1);
+  });
+
+  it('has no address to take off, and tells nobody', async () => {
+    const { auth } = await passkeyAccount(testApp);
+    await expectError(await removeMethod(auth, 'email'), 'not_found');
+    expect(testApp.fakes.mailer.sent).toEqual([]);
+    expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
+  });
+
+  it('names a passkey of the last day in that email, and no older one', async () => {
+    for (const [hours, isNamed] of [
+      [0, true],
+      [25, false],
+    ] as const) {
+      const { userId, auth, email } = await emailAccount();
+      const key = newKey();
+      await expectStatus(await touchToAdd(testApp, auth, key), 204);
+      testApp.deps.clock.advance(hours * 60 * MINUTE_MS);
+      const again = await touchToSignIn(testApp, key);
+      const { token, me } = await again.json<SessionInfo>();
+      expect(me.id).toBe(userId);
+      await expectStatus(await removeMethod({ kind: 'bearer', token: token ?? '' }, 'email'), 204);
+      const text = testApp.fakes.mailer.last(email)?.text ?? '';
+      expect(text.includes('A passkey was added to your account on ')).toBe(isNamed);
+    }
   });
 
   it('sends nothing to an address that takes no mail', async () => {

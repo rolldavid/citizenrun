@@ -39,6 +39,7 @@ export const errors = {
   email_already_set: 'Your account already has an email address.',
   email_in_use: 'That email belongs to another account.',
   passkey_unknown: 'That passkey has no account here.',
+  passkey_removed: 'That passkey was removed from its account.',
   passkey_limit_reached: 'You have the most passkeys you can have. Remove one first.',
   passkey_touch_required: 'Use one of your passkeys to continue.',
   last_sign_in_method: 'This is your only way to sign in. Add another one first.',

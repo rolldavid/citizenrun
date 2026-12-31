@@ -4493,6 +4493,7 @@
                   "email_already_set",
                   "email_in_use",
                   "passkey_unknown",
+                  "passkey_removed",
                   "passkey_limit_reached",
                   "passkey_touch_required",
                   "last_sign_in_method",
@@ -32314,6 +32315,7 @@
           "identity_token_invalid",
           "nonce_invalid",
           "passkey_unknown",
+          "passkey_removed",
           "rate_limited"
         ],
         "security": [

@@ -10,7 +10,13 @@ const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 type Contacts = { supportEmail: string | null; postalAddress: string | null };
 
 /** The last email to an address taken off an account (D-1231), in the words of the other sign-in notices. */
-export function renderEmailRemoved(input: { locale: string; now: Date; contacts: Contacts }): {
+export function renderEmailRemoved(input: {
+  locale: string;
+  now: Date;
+  /** When a passkey was added to the account a short while before, or null. */
+  passkeyAddedAt: Date | null;
+  contacts: Contacts;
+}): {
   subject: string;
   text: string;
   html: string;
@@ -19,13 +25,21 @@ export function renderEmailRemoved(input: { locale: string; now: Date; contacts:
   const { supportEmail, postalAddress } = input.contacts;
   const t = translatorFor(locale);
   const subject = t('notifications:emailSigninMethod.removedSubject', PLAIN_TEXT);
-  const date = formatDate(input.now.toISOString().slice(0, 10), locale, 'long');
+  const dayOf = (at: Date): string => formatDate(at.toISOString().slice(0, 10), locale, 'long');
+  const date = dayOf(input.now);
   const blocks: EmailBlock[] = [
     {
       style: 'paragraph',
       text: t('notifications:emailSigninMethod.removedEmail', { date, ...PLAIN_TEXT }),
     },
   ];
+  if (input.passkeyAddedAt !== null) {
+    const addedOn = dayOf(input.passkeyAddedAt);
+    blocks.push({
+      style: 'paragraph',
+      text: t('notifications:emailSigninMethod.bodyPasskey', { date: addedOn, ...PLAIN_TEXT }),
+    });
+  }
   if (supportEmail !== null) {
     blocks.push({
       style: 'paragraph',
@@ -48,13 +62,14 @@ export function renderEmailRemoved(input: { locale: string; now: Date; contacts:
 /** Sends it. The address is in this call alone: no row, no job and no log line holds it. */
 export async function sendEmailRemoved(
   mailer: Mailer,
-  input: { to: string; locale: string; now: Date },
+  input: { to: string; locale: string; now: Date; passkeyAddedAt: Date | null },
 ): Promise<void> {
+  const { to, ...said } = input;
   const contacts: Contacts = BRAND.contacts;
   const { supportEmail } = contacts;
   await mailer.sendEmail({
-    to: input.to,
-    ...renderEmailRemoved({ locale: input.locale, now: input.now, contacts }),
+    to,
+    ...renderEmailRemoved({ ...said, contacts }),
     idempotencyKey: `email-removed:${newId()}`,
     ...(supportEmail === null ? {} : { replyTo: supportEmail }),
   });
