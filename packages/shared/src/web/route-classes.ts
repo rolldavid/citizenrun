@@ -1,8 +1,10 @@
 // The route classes of the web shell and the app's guard (L-route-classes, D-537): one table both read.
 // The public app has no admin route, so `/admin` and the paths under it are `unknown` (D-801).
 
+import { GOOGLE_RETURN } from './google-return.ts';
+
 export type RouteClass =
-  'public' | 'record_page' | 'auth' | 'onboarding' | 'session' | 'dev' | 'unknown';
+  'public' | 'record_page' | 'auth' | 'return' | 'onboarding' | 'session' | 'dev' | 'unknown';
 
 export type RouteClassRow = {
   readonly routeClass: Exclude<RouteClass, 'unknown'>;
@@ -31,6 +33,8 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
     patterns: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
   },
   { routeClass: 'auth', patterns: ['/welcome', '/sign-in'] },
+  // Where Google sends a browser back to: for a visitor, and for a person who signs in again.
+  { routeClass: 'return', patterns: [GOOGLE_RETURN.path] },
   {
     routeClass: 'onboarding',
     patterns: [

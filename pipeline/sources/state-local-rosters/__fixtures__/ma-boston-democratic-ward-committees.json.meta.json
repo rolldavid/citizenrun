@@ -1,0 +1,10 @@
+{
+  "url": "https://www.boston.gov/sites/default/files/file/2024/04/014%20-%202024%20-%2003-05-24%20-%20Democratic%20Ward%20Committee%20-%20All%20wards.pdf",
+  "fetchedAt": "2026-12-27T11:16:03.672Z",
+  "sha256": "297b9ba7899771757b1e67e07a106df0ef582dbc941fd8909bb8d1b3e6d63ebb",
+  "contentType": "application/json",
+  "originalSha256": "61a33c7b70440176007a04d4d6cdd5e22376e197d190b3a434400f660804ab42",
+  "transformations": [
+    "extracted positioned PDF text items from all 22 wards of the official March 5, 2024 Boston Democratic Ward Committee results PDF as JSON"
+  ]
+}

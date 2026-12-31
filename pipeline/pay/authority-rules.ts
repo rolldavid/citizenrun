@@ -289,7 +289,7 @@ export function findPayAuthorityFallback(
   const meta = FieldMetaRowSchema.parse({
     source_url: best.source_url,
     quote: best.quote,
-    confidence: best.verified === 'official_text' ? 'medium' : 'low',
+    confidence: best.verified === 'official_text' && best.quote !== null ? 'medium' : 'low',
     checked_at: now.toISOString(),
     rule_citation: best.citation,
   });

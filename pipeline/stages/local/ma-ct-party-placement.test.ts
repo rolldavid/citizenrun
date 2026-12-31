@@ -81,9 +81,33 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         'MA',
       ),
       makeJurisdiction(
+        'party:MA:ward:100500:w01:democratic',
+        'party',
+        'Fall River Ward 1 Democratic Ward Committee',
+        'MA',
+      ),
+      makeJurisdiction(
         'party:MA:muni:100600:republican',
         'party',
         'Brockton Republican City Committee',
+        'MA',
+      ),
+      makeJurisdiction(
+        'party:MA:ward:100600:w03:republican',
+        'party',
+        'Brockton Ward 3 Republican Ward Committee',
+        'MA',
+      ),
+      makeJurisdiction(
+        'party:MA:ward:109500:wa:democratic',
+        'party',
+        'Lawrence Ward A Democratic Ward Committee',
+        'MA',
+      ),
+      makeJurisdiction(
+        'party:MA:muni:128108:republican',
+        'party',
+        'Boston Republican City Committee',
         'MA',
       ),
       makeJurisdiction(
@@ -191,8 +215,36 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         label: null,
       },
       {
+        slug: 'ma-fall-river-w01-dem-chair',
+        jurisdictionKey: 'party:MA:ward:100500:w01:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
         slug: 'ma-brockton-rep-chair',
         jurisdictionKey: 'party:MA:muni:100600:republican',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ma-brockton-w03-rep-chair',
+        jurisdictionKey: 'party:MA:ward:100600:w03:republican',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ma-lawrence-wa-dem-chair',
+        jurisdictionKey: 'party:MA:ward:109500:wa:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ma-boston-rep-city-chair',
+        jurisdictionKey: 'party:MA:muni:128108:republican',
         officeTypeId: 'party-committee',
         seats: 1,
         label: null,
@@ -354,7 +406,7 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         quote: 'Amesbury (Ward 1) … Eve Harbor … Chair',
         readOn: TODAY,
       }),
-      // Fall River Democratic Ward 1 Chair (no ward unit) -> MUST stay UNPLACED, never land on city chair.
+      // Fall River Democratic Ward 1 Chair -> placed on Fall River Ward 1 unit (never city chair).
       directoryRow({
         directory: 'ma-democratic-local-committee-chairs',
         unit: {
@@ -371,7 +423,7 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         quote: 'Fall River … Fiona River … Ward 1 Chair',
         readOn: TODAY,
       }),
-      // Brockton Republican Ward 3 Chair (no ward unit) -> MUST stay UNPLACED, never land on city chair.
+      // Brockton Republican Ward 3 Chair -> placed on Brockton Ward 3 unit (never city chair).
       directoryRow({
         directory: 'ma-republican-local-committee-chairs',
         unit: {
@@ -386,6 +438,74 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         party: 'republican',
         sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
         quote: 'Brockton (Ward 3) … George Brock … Chair',
+        readOn: TODAY,
+      }),
+      // Brockton City Committee Chair (MassGOP "City Committee" suffix) -> placed on Brockton city chair.
+      directoryRow({
+        directory: 'ma-republican-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Brockton City Committee Republican Committee',
+          county: null,
+        },
+        officeTitle: 'Republican City/Town/Ward Committee Chair',
+        seat: 'Brockton City Committee',
+        holder: holderName('Hannah Brockcity'),
+        party: 'republican',
+        sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
+        quote: 'Brockton City Committee … Hannah Brockcity … Chair',
+        readOn: TODAY,
+      }),
+      // Lawrence lettered ward ("Ward A") -> placed on Lawrence Ward A unit.
+      directoryRow({
+        directory: 'ma-democratic-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Lawrence Democratic Committee',
+          county: null,
+        },
+        officeTitle: 'Democratic Town/Ward Committee Chair',
+        seat: 'Lawrence — Ward A',
+        holder: holderName('Isaac Merrimack'),
+        party: 'democratic',
+        sourceUrl: 'https://www.massdems.org/townandwardcommittees',
+        quote: 'Lawrence … Isaac Merrimack … Ward A Chair',
+        readOn: TODAY,
+      }),
+      // Boston City Committee Chair (MassGOP "(City Committee)" suffix) -> placed on Boston city chair.
+      directoryRow({
+        directory: 'ma-republican-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Boston (City Committee) Republican Committee',
+          county: null,
+        },
+        officeTitle: 'Republican City/Town/Ward Committee Chair',
+        seat: 'Boston (City Committee)',
+        holder: holderName('Julia Hubcity'),
+        party: 'republican',
+        sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
+        quote: 'Boston (City Committee) … Julia Hubcity … Chair',
+        readOn: TODAY,
+      }),
+      // Out-of-range ward (Boston Ward 99) -> MUST stay UNPLACED, never fall onto Boston city chair.
+      directoryRow({
+        directory: 'ma-republican-local-committee-chairs',
+        unit: {
+          state: 'MA',
+          kind: null,
+          name: 'Boston (Ward 99) Republican Committee',
+          county: null,
+        },
+        officeTitle: 'Republican City/Town/Ward Committee Chair',
+        seat: 'Boston (Ward 99)',
+        holder: holderName('Kevin Ghostward'),
+        party: 'republican',
+        sourceUrl: 'https://massgop.com/our-party/rtc-chairs/',
+        quote: 'Boston (Ward 99) … Kevin Ghostward … Chair',
         readOn: TODAY,
       }),
       directoryRow({
@@ -418,6 +538,22 @@ describe('MA and CT party ward and town committee placement and merge guards', (
         party: 'republican',
         sourceUrl: 'https://ct.gop/about-your-party/find-your-local-gop/',
         quote: 'East Haven … Grace Haven … Republican Town Committee Chair',
+        readOn: TODAY,
+      }),
+      directoryRow({
+        directory: 'ct-democratic-town-committee-chairs',
+        unit: {
+          state: 'CT',
+          kind: null,
+          name: 'East Haven Democratic Town Committee',
+          county: null,
+        },
+        officeTitle: 'Democratic Town Committee Chair',
+        seat: 'East Haven',
+        holder: holderName('Laura Shoreline'),
+        party: 'democratic',
+        sourceUrl: 'https://www.ctdems.org/dtcs',
+        quote: 'East Haven … Laura Shoreline … Democratic Town Committee Chair',
         readOn: TODAY,
       }),
       directoryRow({
@@ -461,17 +597,21 @@ describe('MA and CT party ward and town committee placement and merge guards', (
       ['ma-boston-w01-dem-chair', 'Carol Beacon'],
       ['ma-foxborough-rep-chair', 'David Fox'],
       ['ma-amesbury-rep-chair', 'Aaron Citychair'],
+      ['ma-fall-river-w01-dem-chair', 'Fiona River'],
+      ['ma-brockton-w03-rep-chair', 'George Brock'],
+      ['ma-brockton-rep-chair', 'Hannah Brockcity'],
+      ['ma-lawrence-wa-dem-chair', 'Isaac Merrimack'],
+      ['ma-boston-rep-city-chair', 'Julia Hubcity'],
       ['ma-boston-w05-rep-chair', 'Frank Backbay'],
       ['ct-easthaven-rep-chair', 'Grace Haven'],
+      ['ct-easthaven-dem-chair', 'Laura Shoreline'],
       ['ct-easthaven-dem-member', 'Henry Member'],
     ]);
-    // All 3 ward chairs without dedicated ward units (Amesbury Ward 1, Fall River Ward 1, Brockton Ward 3) stay unplaced.
-    expect(placed.counts['unit_unmatched']).toBe(3);
+    // Both non-warded city ward label (Amesbury Ward 1) and out-of-range ward (Boston Ward 99) stay unplaced.
+    expect(placed.counts['unit_unmatched']).toBe(2);
     expect(placed.holdings.some((h) => h.name === 'Eve Harbor')).toBe(false);
-    expect(placed.holdings.some((h) => h.name === 'Fiona River')).toBe(false);
-    expect(placed.holdings.some((h) => h.name === 'George Brock')).toBe(false);
+    expect(placed.holdings.some((h) => h.name === 'Kevin Ghostward')).toBe(false);
     expect(placed.holdings.some((h) => h.officeKey === 'ma-fall-river-dem-chair')).toBe(false);
-    expect(placed.holdings.some((h) => h.officeKey === 'ma-brockton-rep-chair')).toBe(false);
     expect(placed.counts['office_not_body'] ?? 0).toBe(0);
     expect(placed.holdings.some((h) => h.officeKey === 'ma-abington-select-board')).toBe(false);
   });
@@ -598,5 +738,173 @@ describe('MA and CT party ward and town committee placement and merge guards', (
     expect(merged.officeholders.filter((h) => h.office_key === precinctSlug)).toHaveLength(0);
     // The public board with 46 names (> PLACEHOLDER_BODY_MAX_SEATS = 45) stays rejected!
     expect(merged.officeholders.filter((h) => h.office_key === publicSlug)).toHaveLength(0);
+  });
+
+  it('places CT town-site and party-site town committee members onto kind=party Member offices with printed or unknown terms', () => {
+    const units: BJurisdiction[] = [
+      makeJurisdiction('census:183949', 'township', 'Salem town', 'CT'),
+      makeJurisdiction('census:161508', 'township', 'Westport town', 'CT'),
+      makeJurisdiction(
+        'party:CT:town:183949:democratic',
+        'party',
+        'Salem Democratic Town Committee',
+        'CT',
+      ),
+      makeJurisdiction(
+        'party:CT:town:161508:democratic',
+        'party',
+        'Westport Democratic Town Committee',
+        'CT',
+      ),
+    ];
+
+    const offices: BodyOffice[] = [
+      {
+        slug: 'ct-salem-selectmen',
+        jurisdictionKey: 'census:183949',
+        officeTypeId: 'township-board',
+        seats: 5,
+        label: null,
+      },
+      {
+        slug: 'ct-salem-dem-member',
+        jurisdictionKey: 'party:CT:town:183949:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ct-salem-dem-chair',
+        jurisdictionKey: 'party:CT:town:183949:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ct-westport-dem-member',
+        jurisdictionKey: 'party:CT:town:161508:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'ct-westport-dem-chair',
+        jurisdictionKey: 'party:CT:town:161508:democratic',
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+
+    const records = new Map(
+      offices.map((o) => {
+        const unit = units.find((u) => u.source_key === o.jurisdictionKey);
+        const title =
+          o.officeTypeId === 'party-committee'
+            ? `${unit?.name ?? ''} Chair`
+            : o.officeTypeId === 'party-precinct-committee'
+              ? `${unit?.name ?? ''} Member`
+              : 'Salem town Board of Selectmen';
+        return [
+          o.slug,
+          {
+            title,
+            placeholder: o.seats === 1,
+            partisan: o.officeTypeId.startsWith('party-'),
+          },
+        ] as const;
+      }),
+    );
+
+    const rawRows = [
+      directoryRow({
+        directory: 'ct-town-site-party-committees',
+        unit: { state: 'CT', kind: null, name: 'Salem Democratic Town Committee', county: null },
+        officeTitle: 'Town Committee Member',
+        seat: null,
+        holder: holderName('Alice Salem'),
+        party: 'democratic',
+        termStart: '2026-03-09',
+        termEnd: '2028-03-13',
+        sourceUrl: 'https://www.salemct.gov/374/Salem-Democratic-Town-Committee',
+        quote: 'Salem … Democratic Town Committee … Alice Salem … 2026-2028',
+        readOn: TODAY,
+      }),
+      directoryRow({
+        directory: 'ct-town-site-party-committees',
+        unit: { state: 'CT', kind: null, name: 'Salem Democratic Town Committee', county: null },
+        officeTitle: 'Town Committee Member',
+        seat: null,
+        holder: holderName('Bob Undated'),
+        party: 'democratic',
+        termStart: null,
+        termEnd: null,
+        sourceUrl: 'https://www.salemct.gov/374/Salem-Democratic-Town-Committee',
+        quote: 'Salem … Democratic Town Committee … Bob Undated',
+        readOn: TODAY,
+      }),
+      ...Array.from({ length: 60 }, (_, idx) => {
+        const tag = `${String.fromCharCode(65 + Math.floor(idx / 26))}${String.fromCharCode(97 + (idx % 26))}`;
+        const fullName = `Alex${tag} Westport${tag}`;
+        return directoryRow({
+          directory: 'ct-town-committees',
+          unit: {
+            state: 'CT',
+            kind: null,
+            name: 'Westport Democratic Town Committee',
+            county: null,
+          },
+          officeTitle: 'Town Committee Member',
+          seat: `District ${String((idx % 9) + 1)}`,
+          holder: holderName(fullName),
+          party: 'democratic',
+          termStart: '2026-03-09',
+          termEnd: '2028-03-13',
+          sourceUrl: 'https://www.westportdemocrats.org/officers-members-2026-2028/',
+          quote: `Westport … Democratic Town Committee … District ${String((idx % 9) + 1)} … ${fullName} … 2026-2028`,
+          readOn: TODAY,
+        });
+      }),
+    ];
+
+    const holders = rawRows
+      .map((r) => directoryHolderOf(r))
+      .filter((h): h is NonNullable<typeof h> => h !== null);
+    expect(holders).toHaveLength(62);
+
+    const placed = placeDirectoryRows({
+      rows: holders,
+      units,
+      offices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+    expect(placed.holdings).toHaveLength(62);
+    expect(placed.holdings.filter((h) => h.officeKey === 'ct-salem-dem-member')).toHaveLength(2);
+    expect(placed.holdings.filter((h) => h.officeKey === 'ct-westport-dem-member')).toHaveLength(
+      60,
+    );
+    expect(placed.holdings.some((h) => h.officeKey === 'ct-salem-selectmen')).toBe(false);
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placed.holdings,
+      seats: new Map([
+        ['ct-salem-dem-member', 1],
+        ['ct-westport-dem-member', 1],
+      ]),
+      placeholderBodies: new Set(['ct-salem-dem-member', 'ct-westport-dem-member']),
+      placeholderPartyBodies: new Set(['ct-salem-dem-member', 'ct-westport-dem-member']),
+      derived: [],
+    });
+
+    const salemSeated = merged.officeholders.filter((h) => h.office_key === 'ct-salem-dem-member');
+    expect(salemSeated).toHaveLength(2);
+    expect(salemSeated.map((h) => h.term_end).sort()).toEqual(['2028-03-13', null]);
+    expect(
+      merged.officeholders.filter((h) => h.office_key === 'ct-westport-dem-member'),
+    ).toHaveLength(60);
   });
 });

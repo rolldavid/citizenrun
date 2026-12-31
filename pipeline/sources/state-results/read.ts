@@ -188,6 +188,84 @@ export function cleanCell(value: string | undefined): string {
   return out.trim();
 }
 
+// --- Shared Canvass Contest Title Cleaner (OH, IL, OR, Dane WI, Otsego NY) -----------------------
+
+/**
+ * Matches county-clerk certificate lines/clauses that frequently carry the clerk's personal name.
+ * Stripped before titles are stored or logged so clerk names never leak into contest titles or logs.
+ */
+const CLERK_CERTIFICATE_LINE_RE =
+  /\b(?:do\s+hereby\s+certify|hereby\s+certif(?:y|ies)|certificate\s+of\s+(?:canvass|election|results|abstract|the\s+county\s+clerk|county\s+clerk)|witness\s+my\s+hand|in\s+testimony\s+whereof|subscribed\s+and\s+sworn|official\s+seal\s+of\s+my\s+office|duly\s+elected\s+and\s+qualified|canvassing\s+board\s+certif|certified\s+true\s+and\s+correct)\b|^\s*I,\s+[^,]{2,80},\s*(?:the\s+)?(?:duly\s+elected\s+)?(?:county|city|town|village|election)\s+clerk\b|^\s*(?:county|election)\s+clerk\s*:\s*\S+/iu;
+
+const EMBEDDED_CLERK_CERTIFICATE_RE =
+  /(?:state\s+of\s+[a-z]+\s+(?:county\s+of\s+[a-z .'-]+\s+)?)?(?:I,\s+[^,]{2,80},\s*(?:the\s+)?(?:duly\s+elected\s+)?(?:county|city|town|village|election)\s+clerk\b[^.]*(?:\.\s*)?|do\s+hereby\s+certify\b[^.]*(?:\.\s*)?|witness\s+my\s+hand\b[^.]*(?:\.\s*)?|in\s+testimony\s+whereof\b[^.]*(?:\.\s*)?|subscribed\s+and\s+sworn\b[^.]*(?:\.\s*)?|certificate\s+of\s+(?:canvass|election|results|abstract|county\s+clerk)\b[^.]*(?:\.\s*)?|(?:county|election)\s+clerk\s*:\s*[^|;\n]+(?:[|;]\s*)?)/giu;
+
+const LEADING_PERCENT_SUM_RE =
+  /^(?:[\d,]+\s+(?:of|\/)\s+[\d,]+\s*(?:=\s*\d{1,3}(?:\.\d+)?%|\(\s*\d{1,3}(?:\.\d+)?%\s*\)|\d{1,3}(?:\.\d+)?%)\s*[-–—:|]?\s*)+/iu;
+
+const LEADING_UNRESOLVED_WRITEIN_RE =
+  /^(?:unresolved\s+write[- ]?in(?:\s+votes?)?(?:\s*[:–—-]?\s*[\d,]+(?:\s+\d{1,3}(?:\.\d+)?%)?)?\s*[-–—:|]?\s*)+/iu;
+
+const LEADING_STATS_NOISE_RE =
+  /^(?:(?:registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported|counted)|number\s+of\s+precincts|times\s+(?:cast|counted|blanked)|total\s+(?:ballots?|voters|registered))\s*(?::\s*|\s+)(?:[\d,]+\s*(?:(?:of|\/)\s*[\d,]+\s*)?(?:=?\s*\d{1,3}(?:\.\d+)?%|\(\s*\d{1,3}(?:\.\d+)?%\s*\))?)\s*[-–—:|]?\s*)+/iu;
+
+const LEADING_REPORT_BANNER_RE =
+  /^(?:(?:official\s+(?:canvass|results?|abstract|summary|final(?:\s+results?)?|election\s+results?)|certified\s+(?:official\s+)?(?:canvass|results?|abstract|summary|final)|final\s+official(?:\s+results?)?|summary\s+results\s+report|cumulative\s+results\s+report|election\s+summary(?:\s+report)?|statement\s+of\s+votes\s+cast|abstract\s+of\s+votes(?:\s+cast)?|page\s+\d+(?:\s+of\s+\d+)?|run\s+(?:time|date)\s*:?\s*[\d/: -]+(?:am|pm)?|printed\s+(?:on\s+)?:?\s*[\d/: -]+(?:am|pm)?)\s*[-–—:|]?\s*)+/iu;
+
+const TRAILING_STATS_NOISE_RE =
+  /(?:\s*[-–—:|]?\s*(?:(?:registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported|counted)|number\s+of\s+precincts)\s*(?::\s*|\s+)[\d,]+(?:\s*(?:of|\/)\s*[\d,]+)?(?:\s*=?\s*\d{1,3}(?:\.\d+)?%)?|[\d,]+\s+(?:of|\/)\s+[\d,]+\s*=\s*\d{1,3}(?:\.\d+)?%|page\s+\d+(?:\s+of\s+\d+)?))+$/iu;
+
+const PURE_NOISE_LINE_RE =
+  /^(?:[\d,]+\s+(?:of|\/)\s+[\d,]+\s*(?:=\s*\d{1,3}(?:\.\d+)?%|\(\s*\d{1,3}(?:\.\d+)?%\s*\)|\d{1,3}(?:\.\d+)?%)?|unresolved\s+write[- ]?in(?:\s+votes?)?(?:\s*[:–—-]?\s*[\d,.\s%]*)?|(?:registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported|counted)|number\s+of\s+precincts|times\s+(?:cast|counted|blanked))\b.*|page\s+\d+(?:\s+of\s+\d+)?|official\s+(?:canvass|results?|abstract|summary|final(?:\s+results?)?)|certified\s+(?:official\s+)?(?:canvass|results?|abstract|summary)|summary\s+results\s+report|cumulative\s+results\s+report|statement\s+of\s+votes\s+cast)$/iu;
+
+/**
+ * True when a canvass text line is page furniture, percent-sum/turnout statistics, an unresolved
+ * write-in line, or clerk certificate text that must never be folded into a contest title or log.
+ */
+export function isCanvassTitleNoiseLine(line: string): boolean {
+  const cleaned = cleanCell(line).replace(/\s+/gu, ' ').trim();
+  if (cleaned === '') return true;
+  if (CLERK_CERTIFICATE_LINE_RE.test(cleaned)) return true;
+  return PURE_NOISE_LINE_RE.test(cleaned);
+}
+
+/**
+ * Shared contest-title cleaner for county canvass papers (OH, IL, OR, Dane WI, Otsego NY):
+ * strips leading/trailing report headers, percent sums (`5530 of 24471 = 22.60%`), turnout and
+ * precinct statistics, `Unresolved write-in votes` prefixes, and county-clerk certificate clauses
+ * (so clerk names never leak into stored titles or logs). Returns an empty string only when the
+ * entire input is certificate text or report noise; never empties a genuine contest title.
+ */
+export function cleanCanvassContestTitle(rawTitle: string): string {
+  const normalized = cleanCell(rawTitle).replace(/\s+/gu, ' ').trim();
+  if (normalized === '') return '';
+
+  // Remove clerk certificate clauses first so no clerk name can survive under any fallback path.
+  let text = normalized.replace(EMBEDDED_CLERK_CERTIFICATE_RE, ' ').replace(/\s+/gu, ' ').trim();
+  if (text === '' || CLERK_CERTIFICATE_LINE_RE.test(text)) {
+    return '';
+  }
+
+  for (let i = 0; i < 4; i += 1) {
+    const next = text
+      .replace(LEADING_PERCENT_SUM_RE, '')
+      .replace(LEADING_UNRESOLVED_WRITEIN_RE, '')
+      .replace(LEADING_STATS_NOISE_RE, '')
+      .replace(LEADING_REPORT_BANNER_RE, '')
+      .replace(TRAILING_STATS_NOISE_RE, '')
+      .replace(/^[-–—:|,\s]+|[-–—:|,\s]+$/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    if (next === text) break;
+    text = next;
+  }
+
+  if (text === '' || PURE_NOISE_LINE_RE.test(text)) {
+    return '';
+  }
+  return text;
+}
+
 /**
  * The whole number a vote or seat cell holds; an empty cell is null. A precinct row may carry a
  * negative adjustment (North Carolina's one-stop write-in corrections); a contest's sums may not.

@@ -84,6 +84,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -161,6 +165,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -256,6 +264,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -356,6 +368,10 @@ government_types:
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
+          set_by: school_board
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.12'
+          quote: 'The board of education of any city, local, or exempted village school district may provide by resolution for compensation of its members, provided that such compensation shall not exceed one hundred twenty-five dollars per member for meetings attended.'
+          citation: 'ORC 3313.12(B)'
         pay_range: null
         benefits: null
         eligibility:
@@ -395,3 +411,66 @@ government_types:
       quote: nine persons, all of whom shall be residents of the district, shall be appointed as a board of trustees
       citation: R.C. 3354.05(A)
     offices: []
+statewide:
+  - key: state-board-of-education
+    office_type: state-education-board
+    applies_to: null
+    title: 'Ohio State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 11
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.01
+        quote: eleven elected members, one from each of eleven state board of education districts
+        citation: R.C. 3301.01(A); MEDSL 2022/2024 official Ohio election ballots (11 elected districts; 8 additional members appointed by the Governor)
+      label_pattern: 'District {n}'
+    body_size:
+      value: 19
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.01
+      quote: eleven elected members and eight members appointed by the governor with the advice and consent of the senate
+      citation: R.C. 3301.01(A)
+    stagger: []
+    elected_in_part:
+      value: true
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.02
+      quote: elected at the general election in even-numbered years for staggered four-year terms
+      citation: R.C. 3301.02(A)
+    term_years:
+      value: 4
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.02
+      quote: four years beginning on the first day of January immediately following the general election
+      citation: R.C. 3301.02(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.02
+      quote: four years beginning on the first day of January immediately following the general election
+      citation: R.C. 3301.02(A)
+    schedule: oh_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+      quote: null
+      citation: R.C. 3505.04
+      note: Elected members of the Ohio State Board of Education are elected on the nonpartisan ballot in even-numbered years across 11 districts; the 8 governor-appointed members are excluded.
+    powers:
+      - power: state-education-policy
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-3301.07
+        quote: exercise under the acts of the general assembly general supervision of the system of public education in the state
+        citation: R.C. 3301.07
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.ohio.gov/about-us/board-members

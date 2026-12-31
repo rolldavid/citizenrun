@@ -515,11 +515,32 @@ describe('2027 season table windows and calendar check', () => {
         electionDate: '2027-05-18',
       },
       {
+        state: 'MA',
+        jurisdictionKey: 'census:166509',
+        opensOn: '2027-01-07',
+        closesOn: '2027-02-23',
+        electionDate: '2027-04-13',
+      },
+      {
+        state: 'MA',
+        jurisdictionKey: 'census:166418',
+        opensOn: '2026-12-12',
+        closesOn: '2027-03-12',
+        electionDate: '2027-05-01',
+      },
+      {
         state: 'PA',
         jurisdictionKey: null,
         opensOn: '2027-02-16',
         closesOn: '2027-03-09',
         electionDate: '2027-05-18',
+      },
+      {
+        state: 'HI',
+        jurisdictionKey: 'tiger:county:15003',
+        opensOn: '2026-12-18',
+        closesOn: '2027-02-19',
+        electionDate: '2027-05-21',
       },
     ]);
   });
@@ -577,6 +598,18 @@ describe('2027 season table windows and calendar check', () => {
         electionKind: 'general',
       },
       {
+        state: 'MA',
+        authority: 'census:166509',
+        electionDate: '2027-04-13',
+        electionKind: 'general',
+      },
+      {
+        state: 'MA',
+        authority: 'census:166418',
+        electionDate: '2027-05-01',
+        electionKind: 'general',
+      },
+      {
         state: 'PA',
         electionDate: '2027-05-18',
         electionKind: 'primary',
@@ -584,6 +617,12 @@ describe('2027 season table windows and calendar check', () => {
       {
         state: 'PA',
         electionDate: '2027-11-02',
+        electionKind: 'general',
+      },
+      {
+        state: 'HI',
+        authority: 'tiger:county:15003',
+        electionDate: '2027-05-21',
         electionKind: 'general',
       },
     ];
@@ -701,6 +740,7 @@ describe('2027 season table windows and calendar check', () => {
 describe('parallel filing tracks overlapping primaries and write-in deadlines', () => {
   it('keeps write-in tracks open after regular close and keeps general/independent tracks independent of linked primaries', () => {
     const tracks = [
+      // Same-cycle regular close already past while write-in deadline remains open.
       {
         officeSlug: 'il-cedar-village-trustee',
         electionDate: '2027-04-06',
@@ -717,6 +757,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         opensOn: null,
         closesOn: '2027-02-04',
       },
+      // General independent route closing before linked primary in the same year.
       {
         officeSlug: 'mi-oak-city-council',
         electionDate: '2027-08-03',
@@ -733,6 +774,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         opensOn: '2027-02-01',
         closesOn: '2027-07-15',
       },
+      // General route opening (via early petition circulation) before linked primary.
       {
         officeSlug: 'pa-pine-county-commissioner',
         electionDate: '2027-05-18',
@@ -750,6 +792,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         closesOn: '2027-08-02',
         petitionOpens: '2027-02-17',
       },
+      // Special election coexisting with regular contest on the same office.
       {
         officeSlug: 'va-maple-town-council',
         electionDate: '2027-03-09',
@@ -768,6 +811,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
       },
     ];
 
+    // On 2027-01-20: IL regular track is closed, yet IL write-in track stays independently open.
     const openJan20 = openParallelTracks(tracks, '2027-01-20');
     expect(
       openJan20
@@ -775,6 +819,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         .map((w) => [w.track, w.closesOn]),
     ).toEqual([['write_in', '2027-02-04']]);
 
+    // On 2027-06-01: MI primary track is closed, yet MI independent general track stays open before the August primary.
     const openJun01 = openParallelTracks(tracks, '2027-06-01');
     expect(
       openJun01
@@ -782,6 +827,7 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         .map((w) => [w.contestKind, w.track, w.closesOn]),
     ).toEqual([['general', 'independent', '2027-07-15']]);
 
+    // On 2027-02-18: PA independent general track is already open via petition availability alongside primary.
     const openFeb18 = openParallelTracks(tracks, '2027-02-18');
     expect(
       openFeb18
@@ -791,6 +837,18 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
       ['primary', 'party_primary', '2027-02-16'],
       ['general', 'independent', '2027-02-17'],
     ]);
+
+    // On 2027-01-05: VA special and regular tracks are both open simultaneously; on 2027-02-01 special closed, regular stays open.
+    expect(
+      openParallelTracks(tracks, '2027-01-05')
+        .filter((w) => w.officeSlug === 'va-maple-town-council')
+        .map((w) => w.contestKind),
+    ).toEqual(['special', 'general']);
+    expect(
+      openParallelTracks(tracks, '2027-02-01')
+        .filter((w) => w.officeSlug === 'va-maple-town-council')
+        .map((w) => w.contestKind),
+    ).toEqual(['general']);
 
     expect(detectParallelTrackOverlaps(tracks)).toEqual([
       {

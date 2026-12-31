@@ -65,6 +65,7 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00046
             quote: In the event that any ordinance, bylaw, resolution, or vote of the City Council shall contain more than one appropriation, or establish more than one salary, the Mayor shall have the power to veto with respect to each such appropriation or salary, and no item of appropriation or salary so vetoed shall be effective unless adopted by the City Council upon reconsideration by two-thirds vote of the whole number as hereinabove provided.
             citation: 24 V.S.A. App. ch. 3, § 46
+            role: veto
         pay:
           local: true
           set_by: town_meeting
@@ -383,6 +384,7 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00004.06
             quote: If the Mayor approves any vote of the Board of Aldermen the Mayor shall sign the same. If the Mayor does not approve the vote, he or she shall within 10 days veto and return the vote for a revote with his or her objections in writing to the Clerk of the Board of Aldermen. If seven aldermen vote in favor of the same, it shall be valid and take effect notwithstanding the objections of the Mayor.
             citation: 24 V.S.A. App. ch. 9, § 4.6(a)
+            role: veto
           - power: building-energy-codes
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/24/083/03101

@@ -221,9 +221,9 @@ describe('Georgia, the merged template', () => {
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
     ]);
-    // 24 soil and water conservation district blocks (elected) plus 3 appointed authority blocks
-    // (housing, hospital, development).
-    expect(template.special_districts).toHaveLength(27);
+    // 24 soil and water conservation district blocks (elected), 1 elected fire board block, plus
+    // 3 appointed authority blocks (housing, hospital, development).
+    expect(template.special_districts).toHaveLength(28);
     expect(template.special_districts.filter((s) => !s.elected.value).map((s) => s.key)).toEqual([
       'housing-authority',
       'hospital-authority',

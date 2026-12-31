@@ -1,0 +1,6 @@
+District Type,District,Race,Term Type,Term Length,Name,Mailing Address,Email,Phone,Filing Date,Party Preference,Status,Election Status
+PRECINCT,PORT ANGELES 101,Precinct Committee Officer - Republican,Regular,2,Alex Example,101 Redacted St Port Angeles WA 98362,alex@example.test,360-555-0101,05/04/2026,,Active,Elected
+PRECINCT,BELLEVIEW 205,Precinct Committee Officer - Republican,Regular,2,Jordan Sample,205 Redacted Rd Sequim WA 98382,jordan@example.test,360-555-0102,05/04/2026,,Active,Elected
+PRECINCT,SEQUIM 403,Precinct Committee Officer - Republican,Regular,2,Taylor Placeholder,403 Redacted Ave Sequim WA 98382,taylor@example.test,360-555-0103,05/05/2026,,Active,Elected
+PRECINCT,PORT ANGELES 101,Precinct Committee Officer - Democratic,Regular,2,Morgan Demexcluded,999 Redacted Ln Port Angeles WA 98362,morgan@example.test,360-555-0104,05/04/2026,,Active,Elected
+PRECINCT,JOYCE 241,Precinct Committee Officer - Democratic,Regular,2,Casey Demprimary,241 Redacted Way Joyce WA 98343,casey@example.test,360-555-0105,05/04/2026,,Active,In Primary

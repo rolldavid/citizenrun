@@ -37,7 +37,7 @@ import {
 } from './inputs.ts';
 import type { FederalExecutive, FederalFiling } from './inputs.ts';
 import { bulkMetaCycles } from './bulk.ts';
-import { cycleOfDate } from './period.ts';
+import { cycleOfDate, cycleOfYear } from './period.ts';
 import { continueCampaigns } from './window-links.ts';
 import { loadPublishedPeopleKeys } from '../records/inputs.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
@@ -338,8 +338,73 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
     ...pastLegislators.flatMap((member) => member.fecIds),
     ...executives.flatMap((executive) => executive.fecIds),
   ]);
+  // Unambiguous statutory FEC candidate lookup for newly sworn-in members (e.g., mid-term special
+  // election winners) whose `fec_ids` column is still empty in `legislators-current.csv`. Requires
+  // an exact, unique 1-to-1 match in `cn` on cycle, office, state, district, statutory status `C`,
+  // same-cycle election year (including odd-year special elections), and full name tokens.
+  const memberTokensCache = new Map<string, ReadonlySet<string>>();
+  const candidateTokens = (row: CnRow): ReadonlySet<string> => {
+    let set = memberTokensCache.get(row.name);
+    if (set === undefined) {
+      set = new Set(nameTokens(row.name));
+      memberTokensCache.set(row.name, set);
+    }
+    return set;
+  };
+  const missingFecMembers = inputs.legislators.filter((member) => member.fecIds.length === 0);
+  const resolvedSpecialLinks = new Map<string, { candidateId: string; cycle: number }[]>();
+  if (missingFecMembers.length > 0) {
+    const claimedByCycle = new Map<string, number>();
+    const perMemberMatches: { member: Legislator; cycle: number; row: CnRow }[] = [];
+    for (const member of missingFecMembers) {
+      if (member.nameTokens.length < 2) continue;
+      const office = member.chamber === 'house' ? 'H' : 'S';
+      const district =
+        office === 'H' && member.district !== null ? member.district.padStart(2, '0') : null;
+      if (office === 'H' && district === null) continue;
+      for (const cycle of inputs.loadedCycles) {
+        const matches = [...cnOf(cycle).values()].filter((row) => {
+          if (memberIds.has(row.candidateId)) return false;
+          if (row.office !== office || row.officeState !== member.state) return false;
+          if (office === 'H' && (row.district ?? '00') !== district) return false;
+          if (row.status !== 'C') return false;
+          if (row.electionYear === null || cycleOfYear(row.electionYear) !== cycle) return false;
+          const tokens = candidateTokens(row);
+          return member.nameTokens.every((token) => tokens.has(token));
+        });
+        if (matches.length !== 1) continue;
+        const match = matches[0];
+        if (match === undefined) continue;
+        const claimKey = `${String(cycle)}|${match.candidateId}`;
+        claimedByCycle.set(claimKey, (claimedByCycle.get(claimKey) ?? 0) + 1);
+        perMemberMatches.push({ member, cycle, row: match });
+      }
+    }
+    for (const { member, cycle, row } of perMemberMatches) {
+      if (claimedByCycle.get(`${String(cycle)}|${row.candidateId}`) !== 1) continue;
+      mapGet(resolvedSpecialLinks, member.personKey).push({
+        candidateId: row.candidateId,
+        cycle,
+      });
+      memberIds.add(row.candidateId);
+    }
+  }
+
   for (const member of inputs.legislators) {
     if (member.fecIds.length === 0) {
+      const resolved = resolvedSpecialLinks.get(member.personKey);
+      if (resolved !== undefined && resolved.length > 0) {
+        for (const match of resolved) {
+          candidateLinks.push({
+            personKey: member.personKey,
+            candidateId: match.candidateId,
+            cycle: match.cycle,
+            method: 'congress_legislators',
+            reviewedOn: null,
+          });
+        }
+        continue;
+      }
       queue.add({
         kind: 'missing_candidate_id',
         personKey: member.personKey,

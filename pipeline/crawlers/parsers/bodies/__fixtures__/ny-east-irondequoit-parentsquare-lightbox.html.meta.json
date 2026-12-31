@@ -1,0 +1,11 @@
+{
+  "url": "https://www.eastiron.org/board-of-education-home",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "f38e771623382c511b893632609cecb0670eb7471a74b563abfff36027ee8293",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "cb80c183e5a49db33be01168ebcd1920fed94c731e9aa1bd2561b1dd4fe176a0",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and forms.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

@@ -247,6 +247,7 @@ describe('personPositions', () => {
   });
 
   it('records_on off gives null', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const f = await insertRecordFixture(db, { stage: 'listed', auditStatus: 'none' });
     await summary(f, `${f.measures[5]?.rollCallKey ?? ''}|${f.member.key}`);
     const positions = await positionsFor([f.member, f.other, f.candidate], {
@@ -493,6 +494,7 @@ describe('personPositions', () => {
       expect(publicPage).toEqual(loggedOut);
       return { part, positions: publicPage.get(f.member.id) ?? null };
     };
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const hidden = await both();
     expect(hidden.part.status).toBe('not_shown');
     expect(hidden.positions).toBeNull();

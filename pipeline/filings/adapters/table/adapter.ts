@@ -132,6 +132,7 @@ export function makeTableAdapter(
     // A list of a unit below the state; `state:<ST>` is the state's own jurisdiction key (B-jurisdictions).
     coversLocalOffices:
       config.jurisdiction_key !== null && config.jurisdiction_key !== `state:${config.state}`,
+    ...(config.opens_on === undefined ? {} : { opensOn: config.opens_on }),
     fetch: (ctx) => fetchTable(config, ctx, deps.fetcher ?? ctx.run.fetcher),
     parse: (raw, parse) => parseTable(config, raw, parse),
   };

@@ -37,6 +37,16 @@ export type SessionEpoch = {
   person?: string | null; // the id of who signed in then; null after a logout, absent where an earlier version wrote it
 };
 
+/** A sign-in that went to Google's own page: what its answer is checked against, and where it leads on. */
+export type GoogleRedirectRecord = {
+  nonce: string;
+  nonceHash: string;
+  state: string;
+  intent: 'sign_in' | 'reauth';
+  back: string | null; // a path of the app
+  startedAt: string; // ISO 8601 UTC instant of the press
+};
+
 /** Who signed in, and when. */
 export type SignIn = { id: string; signedInAt: string };
 
@@ -110,6 +120,8 @@ export type StorageEntries = {
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
+  'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
+  'google.redirect': GoogleRedirectRecord; // web; visit scope; taken as the page comes back
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {

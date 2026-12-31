@@ -227,11 +227,13 @@ describe('West Virginia party family', () => {
       [KANAWHA_REPUBLICAN, 'Kanawha County Republican Party'],
       [WIRT_DEMOCRATIC, 'Wirt County Democratic Party'],
       [WIRT_REPUBLICAN, 'Wirt County Republican Party'],
+      ['party:WV:state:democratic', 'West Virginia Democratic Party'],
+      ['party:WV:state:republican', 'West Virginia Republican Party'],
     ]);
     // Each county party gets one office of each committee entry, of one seat (the seats per
     // district are counted by districts no entry states), chosen on the primary ballot (§ 3-1-9(a))
     // for four years (§ 3-1-9(f)), on the county party's own district.
-    for (const [key, name] of parties) {
+    for (const [key, name] of parties.filter(([k]) => !(k ?? '').includes(':state:'))) {
       const view = officesOf(run, key ?? '')
         .map((o) => [
           o.title,
@@ -261,7 +263,9 @@ describe('West Virginia party family', () => {
         ],
       ]);
     }
-    const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    const partyRefs = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
     for (const office of run.expand.offices.filter((o) =>
       o.jurisdiction_key.startsWith('party:'),

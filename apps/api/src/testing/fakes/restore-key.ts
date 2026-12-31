@@ -29,7 +29,8 @@ export type RestoreKeyTweaks = {
   signer?: FakeRestoreKey;
 };
 
-type Cbor = number | string | Uint8Array | Map<number | string, Cbor>;
+/** The CBOR values the fakes write. */
+export type Cbor = number | string | Uint8Array | Map<number | string, Cbor>;
 
 const FLAG_USER_PRESENT = 0x01;
 const FLAG_BACKUP_ELIGIBLE = 0x08;
@@ -47,8 +48,8 @@ function cborHead(major: number, value: number): Buffer {
   return Buffer.from([prefix | 25, value >> 8, value & 0xff]);
 }
 
-// The few CBOR forms an attestation object uses.
-function cbor(value: Cbor): Buffer {
+/** The few CBOR forms an attestation object uses. */
+export function cbor(value: Cbor): Buffer {
   if (typeof value === 'number') {
     return value >= 0 ? cborHead(0, value) : cborHead(1, -1 - value);
   }
@@ -63,7 +64,8 @@ function cbor(value: Cbor): Buffer {
   return Buffer.concat([cborHead(5, value.size), ...members]);
 }
 
-function sha256(data: string | Uint8Array): Buffer {
+/** The SHA-256 of `data`. */
+export function sha256(data: string | Uint8Array): Buffer {
   return createHash('sha256').update(data).digest();
 }
 

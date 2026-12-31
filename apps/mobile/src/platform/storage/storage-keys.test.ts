@@ -46,7 +46,9 @@ describe('storage keys', () => {
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
+      'google.redirect',
       'nudge:dismissed:<nudge id>',
+      'passkey.used',
       'privateChats.listSeen',
       'privateChats.places',
       'privateChats:of:<uuid>',
@@ -74,6 +76,8 @@ describe('storage keys', () => {
       | 'privateChats.listSeen'
       | 'privateChats.places'
       | 'reminders.seen'
+      | 'passkey.used'
+      | 'google.redirect'
       | 'session.epoch'
       | 'session.ending'
     >();
@@ -178,6 +182,32 @@ describe('storage keys', () => {
     ]) {
       expect(isValid(value)).toBe(false);
     }
+  });
+
+  it('a sign-in at Google is kept for this tab, for as long as its nonce is good', () => {
+    const rule = STORAGE_KEY_RULES['google.redirect'];
+    const record = {
+      nonce: 'fixture-nonce',
+      nonceHash: 'fixture-hash',
+      state: 'fixture-state',
+      intent: 'reauth',
+      back: '/settings/account',
+      startedAt: '2027-03-10T11:50:00.000Z',
+    };
+    expect(rule).toMatchObject({ scope: 'visit', userData: false });
+    expect(rule.isValid(record)).toBe(true);
+    expect(rule.isValid({ ...record, back: null })).toBe(true);
+    for (const wrong of [
+      { back: '//elsewhere.example.test' },
+      { back: 'https://elsewhere.example.test' },
+      { state: '' },
+      { intent: 'add' },
+      { startedAt: 'now' },
+    ]) {
+      expect(rule.isValid({ ...record, ...wrong })).toBe(false);
+    }
+    expect(rule.isExpired(record, NOW)).toBe(false);
+    expect(rule.isExpired({ ...record, startedAt: '2027-03-10T11:49:59.000Z' }, NOW)).toBe(true);
   });
 
   it('what was told of the filling of Chats goes with the person', () => {

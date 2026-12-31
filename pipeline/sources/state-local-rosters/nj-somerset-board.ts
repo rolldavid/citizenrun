@@ -189,13 +189,14 @@ export function parseSomersetBoardHtmlDetailed(
       if (cells.length === 0) continue;
       // Strictly read ONLY column 0 (District) and column 1 (Name). Never read column 2+ (Address).
       const col0 = words($(cells[0]).text());
+      const col1 = cells.length >= 2 ? words($(cells[1]).text()) : '';
       if (col0 === 'District') continue;
+      if (col0 === '' && col1 === '') continue;
       if (!/^\d{1,3}$/u.test(col0)) {
-        if (col0 !== '' || cells.length >= 2) unread += 1;
+        unread += 1;
         continue;
       }
       const district = Number(col0);
-      const col1 = cells.length >= 2 ? words($(cells[1]).text()) : '';
       const seat = `${caption} District ${String(district)}`;
       towns.add(caption);
       const distStats = districtTotals.get(seat) ?? { filled: 0, vacant: 0 };

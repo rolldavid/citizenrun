@@ -567,7 +567,7 @@ describe('tallyToResult', () => {
       ['Bob', false],
     ]);
 
-    // Two candidates for one seat in a Minnesota nonpartisan primary both advance and are contested.
+    // Two candidates for one seat in a Minnesota nonpartisan primary both advance (2 <= 2 * 1 -> uncontested).
     const twoForOne = row(
       build(
         tally([
@@ -587,7 +587,7 @@ describe('tallyToResult', () => {
       ['Alex Rivera', true],
       ['Jordan Kim', true],
     ]);
-    expect(twoForOne.contested).toBe(true);
+    expect(twoForOne.contested).toBe(false);
     expect(twoForOne.margin_votes).toBeNull();
 
     // One candidate for one seat in a Minnesota nonpartisan primary is not contested.
@@ -603,7 +603,7 @@ describe('tallyToResult', () => {
     expect(oneForOne.contested).toBe(false);
     expect(oneForOne.margin_votes).toBeNull();
 
-    // Three candidates for two seats in a Minnesota nonpartisan primary all advance and are contested.
+    // Three candidates for two seats in a Minnesota nonpartisan primary all advance (3 <= 2 * 2 -> uncontested).
     const threeForTwo = row(
       build(
         tally([
@@ -625,7 +625,7 @@ describe('tallyToResult', () => {
       ['Jordan Kim', true],
       ['Casey Patel', true],
     ]);
-    expect(threeForTwo.contested).toBe(true);
+    expect(threeForTwo.contested).toBe(false);
     expect(threeForTwo.margin_votes).toBeNull();
   });
 
@@ -1853,7 +1853,7 @@ describe('majority winner requirement (runoff hold)', () => {
 });
 
 describe('resultSourceKey and seat-level magnitude handling', () => {
-  it('keeps the exact 4-part key format until the database seat column migration lands', () => {
+  it('keeps the 4-part key format when no seat discriminator applies and appends the 5th part when present', () => {
     expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null)).toBe(
       'zz-mayor|2025-11-04|general|',
     );
@@ -1864,32 +1864,50 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
       'zz-mayor|2025-11-04|primary|democratic',
     );
     expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'seat-3')).toBe(
-      'zz-board|2025-11-04|general|',
+      'zz-board|2025-11-04|general||seat-3',
     );
     expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'district-2')).toBe(
-      'zz-board|2025-11-04|general|',
+      'zz-board|2025-11-04|general||district-2',
     );
-    const built = row(build(tally([['Alice', 50]]), 1, { seatKey: 'district-2' }));
-    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general|');
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'ward-4')).toBe(
+      'zz-board|2025-11-04|general||ward-4',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'at-large')).toBe(
+      'zz-board|2025-11-04|general||at-large',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'short-term')).toBe(
+      'zz-board|2025-11-04|general||short-term',
+    );
+    const built = row(build(tally([['Alice Sample', 50]]), 1, { seatKey: 'district-2' }));
+    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general||district-2');
   });
 
   it('does not apply whole-board seatsUpNext across a single seat-labelled sub-contest', () => {
+    const bare = { contestName: 'Board of Supervisors', magnitude: null };
     expect(
       resolveContestMagnitude({
-        tally: { contestName: 'School Board Position 3', magnitude: null },
+        tally: bare,
         seatsUpNext: 4,
         officeSeats: 7,
-        seatKey: 'position-3',
+        seatKey: 'seat-3',
       }),
     ).toBe(1);
     expect(
       resolveContestMagnitude({
-        tally: { contestName: 'Board of Supervisors', magnitude: null },
+        tally: bare,
         seatsUpNext: 4,
         officeSeats: 7,
         seatKey: 'chancellor',
       }),
     ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: bare,
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: null,
+      }),
+    ).toBe(4);
     expect(
       resolveContestMagnitude({
         tally: { contestName: 'Board of Supervisors', magnitude: 1 },
@@ -1898,5 +1916,53 @@ describe('resultSourceKey and seat-level magnitude handling', () => {
         seatKey: 'chancellor',
       }),
     ).toBe(1);
+  });
+
+  it('passes state context to filingParty so NY CON maps to conservative, SC CON to constitution, CT/OR/NY Independent Party to named party, and unmapped COM keeps its raw slug without mapping to communist', () => {
+    const ny = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Alex Mercer', partyText: 'CON', votes: 1200, writeIn: false },
+            { name: 'Jordan Hale', partyText: 'IND', votes: 400, writeIn: false },
+            { name: 'Casey Quinn', partyText: 'COM', votes: 100, writeIn: false },
+          ],
+        },
+        1,
+        { officeSlug: 'ny-albany-county-clerk' },
+      ),
+    );
+    expect(ny.candidates?.map((c) => [c.name, c.party])).toEqual([
+      ['Alex Mercer', 'conservative'],
+      ['Jordan Hale', 'independence'],
+      ['Casey Quinn', 'com'],
+    ]);
+
+    const sc = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [{ name: 'Morgan Ellis', partyText: 'CON', votes: 900, writeIn: false }],
+        },
+        1,
+        { officeSlug: 'sc-richland-county-auditor' },
+      ),
+    );
+    expect(sc.candidates?.[0]?.party).toBe('constitution');
+
+    const ct = row(
+      build(
+        {
+          ...tally([]),
+          candidates: [
+            { name: 'Taylor Brooks', partyText: 'Independent Party', votes: 850, writeIn: false },
+          ],
+        },
+        1,
+        { officeSlug: 'ct-hartford-mayor' },
+      ),
+    );
+    expect(ct.candidates?.[0]?.party).toBe('independent_party_of_connecticut');
   });
 });

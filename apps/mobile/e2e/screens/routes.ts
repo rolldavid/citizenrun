@@ -3013,6 +3013,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthSheetAtRest,
   },
   {
+    id: 'sign-in-reauth-reauth-passkey-only',
+    path: '/dev/screens/sign-in-reauth/reauthPasskeyOnly',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
     id: 'system-adults-only-adults-only',
     path: '/dev/screens/system-adults-only/adultsOnly',
     auth: 'none',
@@ -4165,6 +4171,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-account-account-long-text',
     path: '/dev/screens/settings-account/accountLongText',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkeys',
+    path: '/dev/screens/settings-account/accountPasskeys',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkey-only',
+    path: '/dev/screens/settings-account/accountPasskeyOnly',
     auth: 'none',
   },
   {
@@ -7334,6 +7350,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-sign-in-methods-no-apple',
     path: '/dev/screens/sign-in/signInMethodsNoApple',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-methods-phone',
+    path: '/dev/screens/sign-in/signInMethodsPhone',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-passkey',
+    path: '/dev/screens/sign-in/signInPasskey',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-passkey-unknown',
+    path: '/dev/screens/sign-in/signInPasskeyUnknown',
     auth: 'none',
   },
   {

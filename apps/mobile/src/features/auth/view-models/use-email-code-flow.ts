@@ -29,7 +29,7 @@ const CODE_REFUSALS: ReadonlySet<string> = new Set([
 export function useEmailCodeFlow(options: {
   intent: 'reauth' | 'add_email';
   onVerified: (info: SessionInfo) => void;
-  /** 'add_email' in a restored session (D-1078): `again` sends the same code once more, which is not spent. */
+  /** 'add_email' where the last sign-in is too long ago: `again` sends the same code once more, which is not spent. */
   onRecentSignInRequired?: (again: () => void) => void;
 }): EmailCodeFlow {
   const { intent, onVerified, onRecentSignInRequired } = options;

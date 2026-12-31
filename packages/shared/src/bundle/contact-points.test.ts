@@ -178,6 +178,9 @@ describe('what proves a contact point', () => {
     expect(from('https://www.townoffixturenc.gov/')).toBe('own');
     expect(from('https://www.sos.nc.gov/divisions')).toBe('government');
     expect(from('https://www.census.gov/governments')).toBe('government');
+    expect(
+      from('https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/39/query'),
+    ).toBe('government');
     const county = { countyWebsite: 'https://www.county.example.test/' };
     expect(from('https://county.example.test/towns', county)).toBe('government');
     expect(from('https://county.example.test/towns')).toBeNull();

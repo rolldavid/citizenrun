@@ -65,11 +65,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -141,11 +136,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -217,11 +207,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -293,11 +278,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -374,11 +354,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -455,11 +430,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -536,11 +506,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -612,11 +577,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -688,11 +648,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -764,11 +719,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -845,11 +795,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -926,11 +871,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -1007,11 +947,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -1088,11 +1023,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -1169,11 +1099,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
           - power: 'zoning-land-use'
             relevance: 2
             source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
@@ -1254,11 +1179,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1330,11 +1250,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1406,11 +1321,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1482,11 +1392,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1558,11 +1463,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1634,11 +1534,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1710,11 +1605,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1790,11 +1680,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1866,11 +1751,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1942,11 +1822,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -2018,11 +1893,6 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
             quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
             citation: 'RSA 30-B:6, I'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null

@@ -114,6 +114,79 @@ export function censusEditionSpec(year: number | string): CensusEditionSpec {
   };
 }
 
+export type CensusGazetteerSpec = {
+  readonly edition: string;
+  readonly placesUrl: string;
+  readonly cousubsUrl: string;
+};
+
+/** Parameterized annual Census Gazetteer place and county-subdivision (township) URLs. */
+export function censusGazetteerSpec(year: number | string): CensusGazetteerSpec {
+  const edition = String(year).trim();
+  if (!/^\d{4}$/u.test(edition) || Number(edition) < 2022 || Number(edition) > 2100) {
+    throw new RangeError(`Invalid Census Gazetteer edition year: ${edition}`);
+  }
+  return {
+    edition,
+    placesUrl: `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/${edition}_Gazetteer/${edition}_Gaz_place_national.zip`,
+    cousubsUrl: `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/${edition}_Gazetteer/${edition}_Gaz_cousubs_national.zip`,
+  };
+}
+
+export type GazetteerRow = {
+  readonly state: string;
+  readonly geoid: string;
+  readonly name: string;
+  readonly kind: 'city' | 'township';
+  /** Census functional status: `A` = active, `I` = inactive, `S` = statistical, `F`/`B`/`N` = non-independent/balance. */
+  readonly funcstat: string;
+};
+
+/**
+ * Parses tab-separated Census Gazetteer place or county-subdivision text into `ComparableUnit`
+ * entries for the fourth unit-completeness comparison alongside GUS, TIGERweb, and state registers.
+ * Keeps `A` (active) and `I` (inactive) rows and maps `I` / `S` to `status: 'inactive'` so
+ * inactive or statistical places (e.g. Callimont PA, South New Castle PA, Rendville OH, Hoot Owl OK)
+ * surface cleanly without confusing balance/statistical units with active governments.
+ */
+export function parseCensusGazetteerTsv(
+  tsv: string,
+  kind: 'city' | 'township',
+): readonly ComparableUnit[] {
+  const lines = tsv.split(/\r?\n/u).filter((l) => l.trim() !== '');
+  if (lines.length < 2) return [];
+  const header = (lines[0] ?? '').split('\t').map((h) => h.trim().toUpperCase());
+  const idxUsps = header.indexOf('USPS');
+  const idxGeoid = header.indexOf('GEOID');
+  const idxName = header.indexOf('NAME');
+  const idxFuncstat = header.indexOf('FUNCSTAT');
+  if (idxUsps < 0 || idxGeoid < 0 || idxName < 0) return [];
+
+  const units: ComparableUnit[] = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const cols = (lines[i] ?? '').split('\t').map((c) => c.trim());
+    const state = cols[idxUsps] ?? '';
+    const geoid = cols[idxGeoid] ?? '';
+    const name = cols[idxName] ?? '';
+    const funcstat = idxFuncstat >= 0 ? (cols[idxFuncstat] ?? 'A') : 'A';
+    if (!/^[A-Z]{2}$/u.test(state) || geoid === '' || name === '') continue;
+    // Skip Census Designated Places (`CDP`) and statistical-only county subdivisions (CCD/UT)
+    if (/\b(?:CDP|CCD|UT)$/u.test(name)) continue;
+    const status: CensusUnitStatus = funcstat === 'A' ? 'active' : 'inactive';
+    units.push({
+      pid6: null,
+      state,
+      kind,
+      name,
+      fipsCode: geoid,
+      status,
+      funcstat,
+      dependentParent: null,
+    });
+  }
+  return units;
+}
+
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }

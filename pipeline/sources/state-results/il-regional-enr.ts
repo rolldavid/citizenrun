@@ -11,7 +11,8 @@
 //   - Hart InterCivic cumulative reports (Iroquois, White), Calhoun PCL printer stream (`.pdf`),
 //     and county canvass PDFs/pages across 80 Illinois counties, gracefully skipping refusing
 //     hosts (Lake, Champaign, Kendall) without failing the batch.
-import { looksPersonal } from '@citizenrun/shared';
+import { createHash } from 'node:crypto';
+import { EMAIL, PHONE, PO_BOX, STREET_ADDRESS, looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -2481,11 +2482,166 @@ function isPdfBytes(raw: Uint8Array): boolean {
 const PLATINUM_PAGE_FOOTER_RE = /^Page\s+\d+\s+of\s+\d+$/iu;
 const PLATINUM_PRECINCTS_NUM_RE = /^Number\s+of\s+Precincts\s*:\s*(\d+)$/iu;
 const PLATINUM_PRECINCTS_REP_RE = /^Precincts\s+Reporting\s*:\s*(\d+)$/iu;
-const PLATINUM_CANDIDATE_LINE_RE =
-  /^(?<left>.+?)\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)\s+\d{1,3}(?:\.\d+)?%$/u;
+const PLATINUM_VOTES_TAIL_RE =
+  /^(?<left>.*?)\s*(?<votes>\d{1,3}(?:,\d{3})*|\d+)\s+(?<pct>\d{1,3}(?:\.\d+)?%)$/u;
 const PLATINUM_NAME_SUFFIX_RE = /^(?:JR|SR|II|III|IV|V|VI|MD|DO|JD|DDS|DVM|ESQ|PHD|RN)$/u;
 const PLATINUM_PARTY_TOKEN_RE = /^[A-Z]{2,4}$/u;
 const PLATINUM_ADAMS_SKIP_RE = /\b(?:TOWNSHIP|TWP\.?|ROAD\s+DISTRICT|VILLAGE\s+OF)\b/iu;
+
+// CR-55: Exact full placeholder expressions (never substring "none" so real surnames survive)
+const PLATINUM_EMPTY_PLACEHOLDER_RE =
+  /^(?:no\s+candidates?(?:\s+filed)?|no\s+cand\.?|none|none\s+filed|no\s+filings?|no\s+one\s+filed|vacant|blank)$/iu;
+
+// CR-55: Geographic & composition rules that must NEVER be emitted as candidate names
+const PLATINUM_COMPOSITION_RULE_RE =
+  /(?:\b(?:at\s+least\s+(?:one|two|three|\d+)|not\s+more\s+than\s+(?:one|two|three|four|\d+)|no\s+more\s+than\s+(?:one|two|three|four|\d+)|maximum\s+of\s+(?:one|two|three|four|\d+)|minimum\s+representation|congressional\s+township|incorporated\s+area|unincorporated\s+area|county\s+of\s+residence|resident(?:s)?\s+of\s+(?:the\s+)?(?:city|village|township|district|county)|from\s+(?:any|each)\s+(?:one\s+)?(?:congressional\s+)?township|outside\s+(?:the\s+)?(?:city|village|township)|within\s+(?:the\s+)?(?:city|village|township)|remaining\s+area|two\s+full\s+terms?|unexpired\s+\d+\s*-?\s*year\s+term\s+rule)\b|\bT\d+[NS]\s*[-,\s]*R\d+[EW]\b)/iu;
+
+const PLATINUM_WRITE_IN_LEGEND_RE =
+  /^(?:(?:total\s+)?write[\s-]*ins?(?:\s+(?:votes?|totals?|candidates?))?|unqualified\s+write[\s-]*ins?|unresolved\s+write[\s-]*ins?|scattered)$/iu;
+
+export type PlatinumChoiceKind = 'person' | 'empty' | 'rule' | 'writein' | 'question';
+
+/**
+ * Classifies a Platinum choice label into `person`, `empty`, `rule`, `writein`, or `question`.
+ * Uses exact full-placeholder matching rather than a substring `"none"` test so real candidate
+ * surnames containing `"none"` are never falsely suppressed.
+ */
+export function classifyPlatinumChoiceLabel(rawLabel: string): PlatinumChoiceKind {
+  const cleaned = stripPlatinumMarkup(rawLabel).trim();
+  if (cleaned === '' || PLATINUM_EMPTY_PLACEHOLDER_RE.test(cleaned)) return 'empty';
+  if (PLATINUM_WRITE_IN_LEGEND_RE.test(cleaned)) return 'writein';
+  if (QUESTION_CHOICE_RE.test(cleaned)) return 'question';
+  if (PLATINUM_COMPOSITION_RULE_RE.test(cleaned)) return 'rule';
+  if (NON_CANDIDATE_ROW.test(cleaned)) return 'empty';
+  return 'person';
+}
+
+export type GuardedPlatinumBodyType =
+  | 'road_district'
+  | 'community_building_board'
+  | 'township'
+  | 'library_district'
+  | 'school_district'
+  | 'municipality';
+
+export type GuardedPlatinumOfficeType =
+  'clerk' | 'commissioner' | 'highway_commissioner' | 'board_member' | 'trustee';
+
+export type GuardedPlatinumOfficeIdentity = {
+  readonly bodyType: GuardedPlatinumBodyType;
+  readonly districtNumber: string | null;
+  readonly officeType: GuardedPlatinumOfficeType;
+  readonly countyName: string | null;
+  readonly canonicalKey: string;
+  /** Safe display label guaranteed to pass `looksPersonal(safeDisplayLabel) === false`. */
+  readonly safeDisplayLabel: string;
+  /** True when the raw concatenated header tripped `STREET_ADDRESS` and was suppressed. */
+  readonly rawHeaderSuppressed: boolean;
+  readonly privacyGuardReason: 'street_pattern_on_concatenated_header' | null;
+};
+
+const GUARDED_ROAD_DISTRICT_RE =
+  /^(?:(?<county>[A-Za-z][A-Za-z.\s-]{1,30}?)\s+County\s+)?(?:(?:(?<numBefore>\d{1,3})\s+Road\s+District)|(?:Road\s+District\s+(?:No\.?\s*|#\s*)?(?<numAfter>\d{1,3}))|(?:District\s+(?:No\.?\s*|#\s*)?(?<numDist>\d{1,3})\s+Road))\s*[-–:,]?\s*(?<office>Highway\s+Commissioner|Commissioner|Clerk|Trustee)\b/iu;
+
+const GUARDED_COMMUNITY_BUILDING_RE =
+  /^(?<unit>[A-Za-z][A-Za-z.\s-]{1,40}?)\s+Community\s+Building\s+Board(?:\s+of\s+Managers)?\s*[-–:,]?\s*(?<office>Board\s+Member|Member|Trustee|Commissioner)?/iu;
+
+/**
+ * Preserves the personal-data guard without weakening `looksPersonal` or `STREET_ADDRESS`:
+ * parses bounded structured components (`bodyType`, `districtNumber`, `officeType`) from an
+ * enumerated government contest header (e.g., Randolph County Road Districts 1–4 Clerk &
+ * Commissioner, or Franklin Community Building Boards), verifies every component and the
+ * assembled label against `looksPersonal`, and suppresses the raw string if its concatenation
+ * tripped `STREET_ADDRESS`. Real contact strings (emails, phones, PO boxes, street addresses)
+ * are always rejected (`null`).
+ */
+export function parseGuardedPlatinumOfficeHeader(
+  rawHeader: string,
+  countyFallback: string | null = null,
+): GuardedPlatinumOfficeIdentity | null {
+  const cleaned = stripPlatinumMarkup(rawHeader);
+  if (cleaned === '') return null;
+  // Never admit true personal contact signals
+  if (EMAIL.test(cleaned) || PHONE.test(cleaned) || PO_BOX.test(cleaned)) return null;
+
+  const roadMatch = GUARDED_ROAD_DISTRICT_RE.exec(cleaned);
+  if (roadMatch?.groups !== undefined) {
+    const districtNumber =
+      roadMatch.groups['numBefore'] ??
+      roadMatch.groups['numAfter'] ??
+      roadMatch.groups['numDist'] ??
+      null;
+    const rawOffice = (roadMatch.groups['office'] ?? '').toLowerCase().replace(/\s+/gu, ' ');
+    const officeType: GuardedPlatinumOfficeType =
+      rawOffice === 'highway commissioner'
+        ? 'highway_commissioner'
+        : rawOffice === 'commissioner'
+          ? 'commissioner'
+          : rawOffice === 'clerk'
+            ? 'clerk'
+            : 'trustee';
+    const countyName = cleanCell(roadMatch.groups['county'] ?? countyFallback ?? '') || null;
+    if (districtNumber === null || !/^\d{1,3}$/u.test(districtNumber)) return null;
+    if (countyName !== null && looksPersonal(countyName)) return null;
+
+    const officeTitle =
+      officeType === 'highway_commissioner'
+        ? 'Highway Commissioner'
+        : officeType === 'commissioner'
+          ? 'Commissioner'
+          : officeType === 'clerk'
+            ? 'Clerk'
+            : 'Trustee';
+    const prefix = countyName !== null ? `${countyName} — ` : '';
+    // Keep district number structurally separated from the word "Road" so the assembled label
+    // never resembles a street address and passes the unmodified `looksPersonal` guard.
+    const safeDisplayLabel = `${prefix}Road District (No. ${districtNumber}) — ${officeTitle}`;
+    if (looksPersonal(safeDisplayLabel)) return null;
+
+    const countySlug = (countyName ?? 'county')
+      .toLowerCase()
+      .replace(/\s+county$/u, '')
+      .replace(/[^a-z0-9]+/gu, '-')
+      .replace(/^-|-$/gu, '');
+    const rawTripped = STREET_ADDRESS.test(cleaned);
+    return {
+      bodyType: 'road_district',
+      districtNumber,
+      officeType,
+      countyName,
+      canonicalKey: `il-${countySlug}-road-district-${districtNumber}-${officeType.replaceAll('_', '-')}`,
+      safeDisplayLabel,
+      rawHeaderSuppressed: rawTripped,
+      privacyGuardReason: rawTripped ? 'street_pattern_on_concatenated_header' : null,
+    };
+  }
+
+  const cbMatch = GUARDED_COMMUNITY_BUILDING_RE.exec(cleaned);
+  if (cbMatch?.groups?.['unit'] !== undefined) {
+    const unitName = cleanCell(cbMatch.groups['unit']);
+    if (unitName === '' || looksPersonal(unitName)) return null;
+    const safeDisplayLabel = `${unitName} Community Building Board — Board Member`;
+    if (looksPersonal(safeDisplayLabel)) return null;
+    const unitSlug = unitName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, '-')
+      .replace(/^-|-$/gu, '');
+    return {
+      bodyType: 'community_building_board',
+      districtNumber: null,
+      officeType: 'board_member',
+      countyName: countyFallback,
+      canonicalKey: `il-${unitSlug}-community-building-board`,
+      safeDisplayLabel,
+      rawHeaderSuppressed: STREET_ADDRESS.test(cleaned),
+      privacyGuardReason: STREET_ADDRESS.test(cleaned)
+        ? 'street_pattern_on_concatenated_header'
+        : null,
+    };
+  }
+
+  return null;
+}
 
 function decodePlatinumEntities(raw: string): string {
   return raw
@@ -2664,45 +2820,68 @@ export async function parsePlatinumSummaryPdf(
     );
   }
 
-  const tallies: ContestTally[] = [];
-  let idx = headerEndIdx;
-
-  while (idx < rawLines.length) {
-    const headingParts: string[] = [];
-    let numPrecincts: number | null = null;
+  // Partition the summary at BOTH precinct markers first so wrapped candidate rows,
+  // page footers, and composition rules never bleed into the next contest's heading.
+  type PlatinumBlockAnchor = {
+    readonly numIdx: number;
+    readonly numPrecincts: number;
+    readonly repIdx: number;
+    readonly reportingPrecincts: number | null;
+  };
+  const anchors: PlatinumBlockAnchor[] = [];
+  for (let i = headerEndIdx; i < rawLines.length; i += 1) {
+    const npMatch = PLATINUM_PRECINCTS_NUM_RE.exec(rawLines[i] ?? '');
+    if (npMatch?.[1] === undefined) continue;
+    let repIdx = i;
     let reportingPrecincts: number | null = null;
+    let look = i + 1;
+    while (look < rawLines.length && PLATINUM_PAGE_FOOTER_RE.test(rawLines[look] ?? '')) {
+      look += 1;
+    }
+    const prMatch = PLATINUM_PRECINCTS_REP_RE.exec(rawLines[look] ?? '');
+    if (prMatch?.[1] !== undefined) {
+      reportingPrecincts = Number(prMatch[1]);
+      repIdx = look;
+    }
+    anchors.push({
+      numIdx: i,
+      numPrecincts: Number(npMatch[1]),
+      repIdx,
+      reportingPrecincts,
+    });
+  }
 
-    while (idx < rawLines.length) {
-      const rawLine = rawLines[idx] ?? '';
-      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) {
-        idx += 1;
-        continue;
-      }
-      const npMatch = PLATINUM_PRECINCTS_NUM_RE.exec(rawLine);
-      if (npMatch?.[1] !== undefined) {
-        numPrecincts = Number(npMatch[1]);
-        idx += 1;
-        // Consume optional Precincts Reporting line directly following
-        while (idx < rawLines.length && PLATINUM_PAGE_FOOTER_RE.test(rawLines[idx] ?? '')) {
-          idx += 1;
-        }
-        const prMatch = PLATINUM_PRECINCTS_REP_RE.exec(rawLines[idx] ?? '');
-        if (prMatch?.[1] !== undefined) {
-          reportingPrecincts = Number(prMatch[1]);
-          idx += 1;
-        }
-        break;
-      }
+  const tallies: ContestTally[] = [];
+  let prevBodyEnd = headerEndIdx;
+
+  for (let b = 0; b < anchors.length; b += 1) {
+    const anchor = anchors[b];
+    if (!anchor) continue;
+    const nextAnchor = anchors[b + 1];
+    const sliceEnd = nextAnchor !== undefined ? nextAnchor.numIdx : rawLines.length;
+
+    // Heading lines for block `b` sit between the end of block `b-1`'s body and `anchor.numIdx`
+    const headingParts: string[] = [];
+    for (let h = prevBodyEnd; h < anchor.numIdx; h += 1) {
+      const rawLine = rawLines[h] ?? '';
+      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) continue;
       const cleaned = stripPlatinumMarkup(rawLine);
-      if (cleaned !== '') {
-        headingParts.push(cleaned);
-      }
-      idx += 1;
+      if (cleaned !== '') headingParts.push(cleaned);
     }
 
-    if (numPrecincts === null) break;
+    // Body region runs from `anchor.repIdx + 1` to the last choice line (votes+pct) before next block
+    const bodyStart = anchor.repIdx + 1;
+    let lastChoiceIdx = bodyStart - 1;
+    for (let k = bodyStart; k < sliceEnd; k += 1) {
+      const rawLine = rawLines[k] ?? '';
+      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) continue;
+      if (PLATINUM_VOTES_TAIL_RE.test(rawLine)) {
+        lastChoiceIdx = k;
+      }
+    }
+    prevBodyEnd = lastChoiceIdx >= bodyStart ? lastChoiceIdx + 1 : bodyStart;
 
-    // Consume candidate lines belonging to this contest block
+    // Consume ordered choices with explicit continuation handling for wrapped candidate labels
     const candRows: {
       readonly choice: string;
       readonly namedWriteIn: string | null;
@@ -2710,25 +2889,43 @@ export async function parsePlatinumSummaryPdf(
       readonly votes: number;
     }[] = [];
     const rawChoices: string[] = [];
+    const wrappedPrefix: string[] = [];
 
-    while (idx < rawLines.length) {
-      const rawLine = rawLines[idx] ?? '';
-      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) {
-        idx += 1;
+    for (let k = bodyStart; k <= lastChoiceIdx; k += 1) {
+      const rawLine = rawLines[k] ?? '';
+      if (PLATINUM_PAGE_FOOTER_RE.test(rawLine)) continue;
+      const trimmedLine = rawLine.trim();
+      if (trimmedLine === '') continue;
+
+      const tailMatch = PLATINUM_VOTES_TAIL_RE.exec(trimmedLine);
+      if (tailMatch?.groups?.['votes'] === undefined) {
+        const cleanedPart = stripPlatinumMarkup(trimmedLine);
+        if (cleanedPart !== '' && classifyPlatinumChoiceLabel(cleanedPart) !== 'rule') {
+          wrappedPrefix.push(cleanedPart);
+        }
         continue;
       }
-      const candMatch = PLATINUM_CANDIDATE_LINE_RE.exec(rawLine);
-      if (candMatch?.groups?.['left'] === undefined || candMatch.groups['votes'] === undefined) {
-        break;
+
+      const leftPart = [...wrappedPrefix, stripPlatinumMarkup(tailMatch.groups['left'] ?? '')]
+        .filter((part) => part !== '')
+        .join(' ')
+        .trim();
+      wrappedPrefix.length = 0;
+
+      const votes = countCell(PLATINUM_SOURCE_ID, tailMatch.groups['votes'].replaceAll(',', ''));
+      if (votes === null || leftPart === '') continue;
+
+      const { name: rawName, partyText } = splitPlatinumCandidateAndParty(leftPart);
+      if (rawName === '') continue;
+
+      const choiceKind = classifyPlatinumChoiceLabel(rawName);
+      if (choiceKind === 'empty' || choiceKind === 'rule') continue;
+      if (choiceKind === 'question') {
+        rawChoices.push(rawName);
+        continue;
       }
-      idx += 1;
-      const votes = countCell(PLATINUM_SOURCE_ID, candMatch.groups['votes'].replaceAll(',', ''));
-      if (votes === null) continue;
 
-      const { name: rawName, partyText } = splitPlatinumCandidateAndParty(candMatch.groups['left']);
-      if (rawName === '' || NON_CANDIDATE_ROW.test(rawName)) continue;
-
-      const isAggregateWi = AGGREGATE_WRITE_IN.test(rawName);
+      const isAggregateWi = choiceKind === 'writein' || AGGREGATE_WRITE_IN.test(rawName);
       const wiMatch = NAMED_WRITE_IN.exec(rawName);
       const namedWriteIn = wiMatch?.[1] !== undefined ? cleanCell(wiMatch[1]) : null;
       if (!isAggregateWi && looksPersonal(namedWriteIn ?? rawName)) continue;
@@ -2766,13 +2963,18 @@ export async function parsePlatinumSummaryPdf(
       if (withoutVf !== '') strippedHeadingParts.push(withoutVf);
     }
 
-    const contestTitle = stripPlatinumMarkup(dedupeRepeatedPlatinumWords(strippedHeadingParts));
-    if (
-      contestTitle === '' ||
-      QUESTION_TITLE_RE.test(contestTitle) ||
-      looksPersonal(contestTitle)
-    ) {
+    let contestTitle = stripPlatinumMarkup(dedupeRepeatedPlatinumWords(strippedHeadingParts));
+    if (contestTitle === '' || QUESTION_TITLE_RE.test(contestTitle)) {
       continue;
+    }
+    if (looksPersonal(contestTitle)) {
+      // Preserve privacy guard: only allow bounded structured office headers (e.g. Randolph Road
+      // Districts) rewritten to a guard-clean display label; reject real contact/street strings.
+      const guarded = parseGuardedPlatinumOfficeHeader(contestTitle, parsedJurisdiction);
+      if (guarded === null || looksPersonal(guarded.safeDisplayLabel)) {
+        continue;
+      }
+      contestTitle = guarded.safeDisplayLabel;
     }
     if (rawChoices.length > 0 && rawChoices.every((choice) => QUESTION_CHOICE_RE.test(choice))) {
       continue;
@@ -2806,10 +3008,13 @@ export async function parsePlatinumSummaryPdf(
     }
     if (acc.candidates.size === 0 && acc.writeInTotal === 0) continue;
 
-    const incompletePrecincts =
-      reportingPrecincts !== null && numPrecincts > 0 && reportingPrecincts < numPrecincts;
+    // Hold winners on BOTH under-reported AND over-reported precincts (`reporting > numPrecincts`)
+    const precinctScopeDiscrepancy =
+      anchor.reportingPrecincts !== null &&
+      anchor.numPrecincts > 0 &&
+      anchor.reportingPrecincts !== anchor.numPrecincts;
     const tally = acc.tally(PLATINUM_SOURCE_ID, parsedJurisdiction);
-    tallies.push(incompletePrecincts ? { ...tally, holdWinner: true } : tally);
+    tallies.push(precinctScopeDiscrepancy ? { ...tally, holdWinner: true } : tally);
   }
 
   if (tallies.length === 0) {
@@ -2852,7 +3057,11 @@ function filterPlatinumCountyTallies(
   county: PlatinumIlCountyConfig | null,
 ): readonly ContestTally[] {
   if (county?.excludeTownshipsAndVillages !== true) return tallies;
-  return tallies.filter((tally) => !PLATINUM_ADAMS_SKIP_RE.test(tally.contestName));
+  return tallies.filter(
+    (tally) =>
+      // Preserve public library districts even if their name contains a township abbreviation (CR-55)
+      /\bLIBRARY\b/iu.test(tally.contestName) || !PLATINUM_ADAMS_SKIP_RE.test(tally.contestName),
+  );
 }
 
 function platinumCountiesForDate(date: string): readonly PlatinumIlCountyConfig[] {
@@ -2958,3 +3167,618 @@ export const ilPlatinumResults: StateResultsSource = {
     }
   },
 };
+
+// ---------------------------------------------------------------------------------------------
+// CR-55: Platinum Public Race Cards, Ordered Field Digest & Parallel Summary Reconciliation
+
+export type PlatinumBannerStatus = 'official' | 'unofficial' | 'unmarked';
+
+export type PlatinumTurnoutIndexPage = {
+  readonly edition: string;
+  readonly countyId: number;
+  readonly bannerStatus: PlatinumBannerStatus;
+  readonly racePageUrls: readonly string[];
+  /** A page banner alone never establishes official certification. */
+  readonly bannerProvesCertification: false;
+};
+
+export type PlatinumRaceCardChoice = {
+  readonly ordinal: number;
+  readonly label: string;
+  readonly normalizedLabel: string;
+  readonly printedCode: string | null;
+  readonly votes: number;
+  readonly percent: string | null;
+  readonly collapsed: boolean;
+  readonly kind: PlatinumChoiceKind;
+};
+
+export type PlatinumRaceCard = {
+  readonly ref: string;
+  readonly edition: string;
+  readonly countyId: number;
+  readonly pageId: number;
+  readonly contestId: string;
+  readonly documentOrdinal: number;
+  readonly unitHeading: string | null;
+  readonly contestTitle: string;
+  readonly voteLimit: number | null;
+  readonly reportingPrecincts: number | null;
+  readonly totalPrecincts: number | null;
+  readonly overReported: boolean;
+  readonly underReported: boolean;
+  readonly holdForScope: boolean;
+  readonly pageBannerStatus: PlatinumBannerStatus;
+  readonly guardedOfficeIdentity: GuardedPlatinumOfficeIdentity | null;
+  readonly choices: readonly PlatinumRaceCardChoice[];
+  /** Candidate records on race cards are never current officeholders. */
+  readonly incumbentCredit: false;
+};
+
+export type PlatinumRacePageResult = {
+  readonly edition: string;
+  readonly countyId: number;
+  readonly pageId: number;
+  readonly electionBanner: string | null;
+  readonly bannerStatus: PlatinumBannerStatus;
+  readonly cards: readonly PlatinumRaceCard[];
+  readonly bannerProvesCertification: false;
+};
+
+function parsePlatinumBannerStatus(text: string): PlatinumBannerStatus {
+  if (/\bunofficial\b/iu.test(text)) return 'unofficial';
+  if (/\bofficial\b/iu.test(text)) return 'official';
+  return 'unmarked';
+}
+
+/** Normalizes a Platinum candidate or choice label to uppercase alphanumerics for exact comparison. */
+export function normalizePlatinumChoiceLabel(raw: string): string {
+  return stripPlatinumMarkup(raw)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Parses a Platinum county turnout index HTML page (`/history/turnouts/county/<edition>/<countyId>`)
+ * to collect its independent status banner and linked race pages (`/history/races/...`).
+ */
+export function parsePlatinumCountyTurnoutIndex(
+  html: string,
+  opts: { readonly edition: string; readonly countyId: number; readonly baseUrl?: string },
+): PlatinumTurnoutIndexPage {
+  const $ = load(html);
+  const baseUrl =
+    opts.baseUrl ??
+    `https://${PLATINUM_HOST}/history/turnouts/county/${encodeURIComponent(opts.edition)}/${String(opts.countyId)}`;
+  const bannerText = $('h1, h2, .banner, .status, .election-status').text();
+  const bannerStatus = parsePlatinumBannerStatus(bannerText);
+  const racePageUrls: string[] = [];
+  const seen = new Set<string>();
+
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '') return;
+    const url = resolveSafeHttpsUrl(href, baseUrl);
+    if (url === null || seen.has(url)) return;
+    if (/\/history\/races\/[^/]+\/\d+\/\d+\b/iu.test(url)) {
+      seen.add(url);
+      racePageUrls.push(url);
+    }
+  });
+
+  return {
+    edition: opts.edition,
+    countyId: opts.countyId,
+    bannerStatus,
+    racePageUrls,
+    bannerProvesCertification: false,
+  };
+}
+
+/**
+ * Parses a Platinum public race page (`/history/races/<edition>/<countyId>/<pageId>`):
+ * - Scopes each card by `(edition, countyId, pageId, contestId)` (document order secondary).
+ * - Reads `h2` election banner and earlier sibling `h1`/paragraph identifying the unit.
+ * - Extracts ONLY the 4 immediate cells per candidate row (including rows inside collapsed
+ *   controls), strictly ignoring nested vote-breakdown sub-tables so votes are never double-counted.
+ * - Flags over-reported cards (`reporting > totalPrecincts`) for scope hold (`holdForScope: true`).
+ * - Protects bounded road-district headers via `parseGuardedPlatinumOfficeHeader` without
+ *   weakening `looksPersonal`.
+ */
+export function parsePlatinumRacePage(
+  html: string,
+  opts: {
+    readonly edition: string;
+    readonly countyId: number;
+    readonly pageId: number;
+    readonly countyName?: string | null;
+  },
+): PlatinumRacePageResult {
+  const $ = load(html);
+  const electionBanner = cleanCell($('h2').first().text()) || null;
+  const bannerStatus = parsePlatinumBannerStatus(electionBanner ?? '');
+  const cards: PlatinumRaceCard[] = [];
+
+  const cardEls = $('.race-card, .card, [data-contest-id], section.contest').toArray();
+  let docOrdinal = 0;
+
+  for (const cardEl of cardEls) {
+    const $card = $(cardEl);
+    const h3Text = cleanCell($card.find('h3').first().text());
+    if (h3Text === '') continue;
+    docOrdinal += 1;
+
+    // Earlier sibling `h1` or `.unit-heading` / `p` identifying the unit
+    const prevUnit = $card.prevAll('h1, .unit-heading, p.unit').first().text();
+    const unitHeading = cleanCell(prevUnit) || null;
+
+    // Numeric contest identifier from data attribute or card footer
+    const footerText = cleanCell($card.find('.card-footer, footer, .contest-id').text());
+    const contestId =
+      $card.attr('data-contest-id')?.trim() ??
+      /\b(?:contest|id)\s*#?\s*:?\s*(\d+)\b/iu.exec(footerText)?.[1] ??
+      String(docOrdinal);
+
+    const headerText = cleanCell($card.find('.card-header, header, h3').text());
+    const vfMatch = VOTE_FOR_PATTERN.exec(headerText) ?? VOTE_FOR_PATTERN.exec(h3Text);
+    const voteLimit =
+      vfMatch?.[1] !== undefined ? parseMagnitude(PLATINUM_SOURCE_ID, vfMatch[1]) : null;
+
+    const reportingMatch =
+      /\b(\d+)\s*(?:of|\/)\s*(\d+)\s*precincts?\b/iu.exec(headerText) ??
+      /\bprecincts?\s+reporting\s*:?\s*(\d+)\s*(?:of|\/)\s*(\d+)\b/iu.exec(headerText);
+    const reportingPrecincts = reportingMatch?.[1] !== undefined ? Number(reportingMatch[1]) : null;
+    const totalPrecincts = reportingMatch?.[2] !== undefined ? Number(reportingMatch[2]) : null;
+
+    const overReported =
+      reportingPrecincts !== null &&
+      totalPrecincts !== null &&
+      totalPrecincts > 0 &&
+      reportingPrecincts > totalPrecincts;
+    const underReported =
+      reportingPrecincts !== null &&
+      totalPrecincts !== null &&
+      totalPrecincts > 0 &&
+      reportingPrecincts < totalPrecincts;
+
+    // Guarded structured office identity if raw header trips personal-data guard
+    const combinedHeader =
+      unitHeading !== null && !h3Text.toLowerCase().includes(unitHeading.toLowerCase())
+        ? `${unitHeading} ${h3Text}`
+        : h3Text;
+    let guardedOfficeIdentity: GuardedPlatinumOfficeIdentity | null = null;
+    let contestTitle = stripPlatinumMarkup(h3Text);
+    if (looksPersonal(combinedHeader) || looksPersonal(contestTitle)) {
+      guardedOfficeIdentity = parseGuardedPlatinumOfficeHeader(
+        combinedHeader,
+        opts.countyName ?? null,
+      );
+      if (guardedOfficeIdentity === null || looksPersonal(guardedOfficeIdentity.safeDisplayLabel)) {
+        continue;
+      }
+      contestTitle = guardedOfficeIdentity.safeDisplayLabel;
+    }
+
+    // Read ONLY top-level table rows (ignoring nested breakdown sub-tables inside `td table`)
+    const choices: PlatinumRaceCardChoice[] = [];
+    const primaryTable = $card.find('table').first();
+    const rowEls = primaryTable
+      .children('tbody, thead')
+      .children('tr')
+      .add(primaryTable.children('tr'))
+      .toArray();
+
+    for (const trEl of rowEls) {
+      const $tr = $(trEl);
+      // Skip nested breakdown rows or pure header rows
+      if ($tr.parents('table').length > 1) continue;
+      if ($tr.hasClass('breakdown') || $tr.hasClass('sub-row')) continue;
+      const directCells = $tr.children('td').toArray();
+      if (directCells.length < 2) continue;
+
+      // Take at most the 4 immediate candidate cells (label, code, votes, percent), stripping nested tables
+      const cellTexts = directCells.slice(0, 4).map((td) => {
+        const $clone = $(td).clone();
+        $clone.find('table').remove();
+        return cleanCell($clone.text());
+      });
+
+      const rawLabel = stripPlatinumMarkup(cellTexts[0] ?? '');
+      if (rawLabel === '') continue;
+
+      let printedCode: string | null = null;
+      let votes: number | null = null;
+      let percent: string | null = null;
+
+      const cell1 = cellTexts[1] ?? '';
+      const cell2 = cellTexts[2] ?? '';
+      const cell3 = cellTexts[3] ?? '';
+      if (cellTexts.length >= 4) {
+        printedCode = cell1 !== '' ? cell1 : null;
+        votes = countCell(PLATINUM_SOURCE_ID, cell2.replaceAll(',', ''));
+        percent = cell3 !== '' ? cell3 : null;
+      } else if (cellTexts.length === 3) {
+        const maybeVotes = countCell(PLATINUM_SOURCE_ID, cell1.replaceAll(',', ''));
+        if (maybeVotes !== null) {
+          votes = maybeVotes;
+          percent = cell2 !== '' ? cell2 : null;
+        } else {
+          printedCode = cell1 !== '' ? cell1 : null;
+          votes = countCell(PLATINUM_SOURCE_ID, cell2.replaceAll(',', ''));
+        }
+      } else {
+        votes = countCell(PLATINUM_SOURCE_ID, cell1.replaceAll(',', ''));
+      }
+      if (votes === null) continue;
+
+      const kind = classifyPlatinumChoiceLabel(rawLabel);
+      if (kind === 'person' && looksPersonal(rawLabel)) continue;
+
+      const collapsed =
+        $tr.hasClass('collapse') ||
+        $tr.hasClass('collapsed') ||
+        $tr.attr('data-collapsed') === 'true' ||
+        $tr.parents('.collapse, [data-collapsed="true"]').length > 0;
+
+      choices.push({
+        ordinal: choices.length + 1,
+        label: rawLabel,
+        normalizedLabel: normalizePlatinumChoiceLabel(rawLabel),
+        printedCode,
+        votes,
+        percent,
+        collapsed,
+        kind,
+      });
+    }
+
+    const shortYear = opts.edition.slice(2, 4);
+    cards.push({
+      ref: `sp${String(opts.countyId)}y${shortYear}idxx${String(opts.pageId)}.${String(docOrdinal)}`,
+      edition: opts.edition,
+      countyId: opts.countyId,
+      pageId: opts.pageId,
+      contestId,
+      documentOrdinal: docOrdinal,
+      unitHeading,
+      contestTitle,
+      voteLimit,
+      reportingPrecincts,
+      totalPrecincts,
+      overReported,
+      underReported,
+      holdForScope: overReported || underReported,
+      pageBannerStatus: bannerStatus,
+      guardedOfficeIdentity,
+      choices,
+      incumbentCredit: false,
+    });
+  }
+
+  return {
+    edition: opts.edition,
+    countyId: opts.countyId,
+    pageId: opts.pageId,
+    electionBanner,
+    bannerStatus,
+    cards,
+    bannerProvesCertification: false,
+  };
+}
+
+/**
+ * Computes a deterministic ordered SHA-256 field digest for change detection across status,
+ * terms/vote limits, totals, precincts, and choices (separate from raw PDF byte hashes).
+ */
+export function computePlatinumFieldDigest(params: {
+  readonly status: PlatinumBannerStatus;
+  readonly cards: readonly Pick<
+    PlatinumRaceCard,
+    'contestId' | 'contestTitle' | 'voteLimit' | 'reportingPrecincts' | 'totalPrecincts' | 'choices'
+  >[];
+}): string {
+  const payload = {
+    status: params.status,
+    cards: params.cards.map((c) => ({
+      id: c.contestId,
+      title: normalizePlatinumChoiceLabel(c.contestTitle),
+      limit: c.voteLimit,
+      rep: c.reportingPrecincts,
+      tot: c.totalPrecincts,
+      choices: c.choices.map((ch) => [ch.kind, ch.normalizedLabel, ch.printedCode ?? '', ch.votes]),
+    })),
+  };
+  return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+}
+
+export type PlatinumReconciliationReport = {
+  readonly totalCardChoices: number;
+  readonly pairedChoiceCount: number;
+  readonly personChoices: {
+    readonly total: number;
+    readonly completeNormalized: number;
+    readonly prefixMatches: number;
+    readonly policyExcludedAdams: number;
+    readonly absent: number;
+    readonly absentPositiveVote: number;
+    readonly absentZeroVote: number;
+    readonly absentInCollapsedRows: number;
+    readonly absentUntitledUnassigned: number;
+  };
+  readonly nonPersonCardChoices: {
+    readonly empty: number;
+    readonly rule: number;
+    readonly writein: number;
+    readonly question: number;
+  };
+  readonly invalidCandidateFields: {
+    readonly total: number;
+    readonly rules: number;
+    readonly writeInLegends: number;
+    readonly placeholders: number;
+  };
+  readonly crossTitleTokenLeaks: number;
+  readonly writeInDiscrepancies: number;
+  readonly overReportedCardCount: number;
+  readonly bannerDisagreementCount: number;
+  readonly duplicateEmptyPairRefs: readonly string[];
+  readonly prefixQualifiersForReview: readonly {
+    readonly cardRef: string;
+    readonly cardLabel: string;
+    readonly readerLabel: string;
+    readonly omittedQualifier: string;
+  }[];
+  /** Neither race cards nor summary tallies prove current officeholder service or certification. */
+  readonly currentHolderCredit: 0;
+  readonly bannerProvesCertification: false;
+};
+
+/**
+ * Reconciles official Platinum race cards against parsed summary tallies:
+ * - Compares complete choice multisets `(normalizedLabel, votes)`, preserving duplicate empty
+ *   cards as distinct pairs.
+ * - Partitions person-like labels into complete normalized matches, prefix matches (retaining
+ *   the dropped qualifier separately for review), explicit Adams policy exclusions, and absent
+ *   labels (tracking zero-vote, collapsed, and untitled counts separately).
+ * - Detects invalid non-candidate fields emitted by a reader (rules, write-in legends, empty
+ *   placeholders), cross-title wrapped-row token leaks, write-in total disagreements,
+ *   over-reported cards (`reporting > totalPrecincts`), and index-vs-page banner disagreements.
+ */
+export function reconcilePlatinumSummaryWithRaceCards(params: {
+  readonly cards: readonly PlatinumRaceCard[];
+  readonly summaryTallies: readonly ContestTally[];
+  readonly indexBannerStatus?: PlatinumBannerStatus;
+  readonly isAdamsPolicyCounty?: boolean;
+}): PlatinumReconciliationReport {
+  const isAdams = params.isAdamsPolicyCounty === true;
+
+  // Build multiset index of reader candidate fields by normalized (label, votes) and by votes
+  type ReaderCandidateEntry = {
+    readonly contestName: string;
+    readonly normContest: string;
+    readonly rawName: string;
+    readonly normName: string;
+    readonly votes: number;
+    used: boolean;
+  };
+  const readerCandidates: ReaderCandidateEntry[] = [];
+  let invalidRules = 0;
+  let invalidWriteInLegends = 0;
+  let invalidPlaceholders = 0;
+
+  for (const tally of params.summaryTallies) {
+    const normContest = normalizePlatinumChoiceLabel(tally.contestName);
+    for (const c of tally.candidates) {
+      const kind = classifyPlatinumChoiceLabel(c.name);
+      if (kind === 'rule') invalidRules += 1;
+      else if (kind === 'writein') invalidWriteInLegends += 1;
+      else if (kind === 'empty') invalidPlaceholders += 1;
+      readerCandidates.push({
+        contestName: tally.contestName,
+        normContest,
+        rawName: c.name,
+        normName: normalizePlatinumChoiceLabel(c.name),
+        votes: c.votes,
+        used: false,
+      });
+    }
+  }
+
+  let totalCardChoices = 0;
+  let pairedChoiceCount = 0;
+  let personTotal = 0;
+  let completeNormalized = 0;
+  let prefixMatches = 0;
+  let policyExcludedAdams = 0;
+  let absent = 0;
+  let absentPositiveVote = 0;
+  let absentZeroVote = 0;
+  let absentInCollapsedRows = 0;
+  let absentUntitledUnassigned = 0;
+  let emptyCount = 0;
+  let ruleCount = 0;
+  let writeinCount = 0;
+  let questionCount = 0;
+  let overReportedCardCount = 0;
+  let bannerDisagreementCount = 0;
+  let writeInDiscrepancies = 0;
+  let crossTitleTokenLeaks = 0;
+
+  const prefixQualifiersForReview: {
+    readonly cardRef: string;
+    readonly cardLabel: string;
+    readonly readerLabel: string;
+    readonly omittedQualifier: string;
+  }[] = [];
+
+  // Track duplicate empty cards so pairs (e.g. Marion 438/439, Williamson 139/140) stay preserved
+  const emptyCardSigToRefs = new Map<string, string[]>();
+
+  // Index reader tallies by normalized contest title for write-in & cross-title checks
+  const readerWriteInsByContest = new Map<string, number>();
+  for (const t of params.summaryTallies) {
+    readerWriteInsByContest.set(normalizePlatinumChoiceLabel(t.contestName), t.writeInTotal);
+  }
+
+  for (const card of params.cards) {
+    if (card.overReported) overReportedCardCount += 1;
+    if (
+      params.indexBannerStatus !== undefined &&
+      card.pageBannerStatus !== params.indexBannerStatus
+    ) {
+      bannerDisagreementCount += 1;
+    }
+
+    const normCardTitle = normalizePlatinumChoiceLabel(card.contestTitle);
+    const isAdamsExcluded =
+      isAdams &&
+      !/\bLIBRARY\b/iu.test(card.contestTitle) &&
+      PLATINUM_ADAMS_SKIP_RE.test(card.contestTitle);
+
+    if (card.choices.every((c) => c.kind === 'empty')) {
+      const sig = `${card.edition}|${String(card.countyId)}|${normCardTitle}|${String(card.choices.length)}`;
+      const refs = emptyCardSigToRefs.get(sig) ?? [];
+      refs.push(card.ref);
+      emptyCardSigToRefs.set(sig, refs);
+    }
+
+    let cardWriteInTotal = 0;
+    let hasCardWriteIn = false;
+
+    for (const ch of card.choices) {
+      totalCardChoices += 1;
+      if (ch.kind === 'empty') {
+        emptyCount += 1;
+        pairedChoiceCount += 1;
+        continue;
+      }
+      if (ch.kind === 'rule') {
+        ruleCount += 1;
+        pairedChoiceCount += 1;
+        continue;
+      }
+      if (ch.kind === 'question') {
+        questionCount += 1;
+        pairedChoiceCount += 1;
+        continue;
+      }
+      if (ch.kind === 'writein') {
+        writeinCount += 1;
+        pairedChoiceCount += 1;
+        hasCardWriteIn = true;
+        cardWriteInTotal += ch.votes;
+        continue;
+      }
+
+      // Person-like label
+      personTotal += 1;
+      if (isAdamsExcluded) {
+        policyExcludedAdams += 1;
+        pairedChoiceCount += 1;
+        continue;
+      }
+
+      // 1. Exact full normalized label + votes match
+      const exactHit = readerCandidates.find(
+        (rc) => !rc.used && rc.normName === ch.normalizedLabel && rc.votes === ch.votes,
+      );
+      if (exactHit !== undefined) {
+        exactHit.used = true;
+        completeNormalized += 1;
+        pairedChoiceCount += 1;
+        continue;
+      }
+
+      // 2. Prefix match (reader truncated trailing county/township qualifier) with equal votes
+      const prefixHit = readerCandidates.find(
+        (rc) =>
+          !rc.used &&
+          rc.votes === ch.votes &&
+          rc.normName.length >= 4 &&
+          ch.normalizedLabel.startsWith(`${rc.normName} `),
+      );
+      if (prefixHit !== undefined) {
+        prefixHit.used = true;
+        prefixMatches += 1;
+        pairedChoiceCount += 1;
+        prefixQualifiersForReview.push({
+          cardRef: card.ref,
+          cardLabel: ch.label,
+          readerLabel: prefixHit.rawName,
+          omittedQualifier: ch.normalizedLabel.slice(prefixHit.normName.length).trim(),
+        });
+        continue;
+      }
+
+      // 3. Absent from reader output — check if wrapped into another returned contest title!
+      absent += 1;
+      if (ch.votes > 0) absentPositiveVote += 1;
+      else absentZeroVote += 1;
+      if (ch.collapsed) absentInCollapsedRows += 1;
+      if (normCardTitle === '' || /^UNTITLED\b/iu.test(normCardTitle)) {
+        absentUntitledUnassigned += 1;
+      }
+      if (
+        ch.normalizedLabel.length >= 6 &&
+        params.summaryTallies.some(
+          (t) =>
+            normalizePlatinumChoiceLabel(t.contestName) !== normCardTitle &&
+            normalizePlatinumChoiceLabel(t.contestName).includes(ch.normalizedLabel),
+        )
+      ) {
+        crossTitleTokenLeaks += 1;
+      }
+    }
+
+    if (hasCardWriteIn && !isAdamsExcluded) {
+      const readerWi = readerWriteInsByContest.get(normCardTitle);
+      if (readerWi === undefined || readerWi !== cardWriteInTotal) {
+        writeInDiscrepancies += 1;
+      }
+    }
+  }
+
+  const duplicateEmptyPairRefs: string[] = [];
+  for (const refs of emptyCardSigToRefs.values()) {
+    if (refs.length >= 2) duplicateEmptyPairRefs.push(...refs);
+  }
+
+  return {
+    totalCardChoices,
+    pairedChoiceCount,
+    personChoices: {
+      total: personTotal,
+      completeNormalized,
+      prefixMatches,
+      policyExcludedAdams,
+      absent,
+      absentPositiveVote,
+      absentZeroVote,
+      absentInCollapsedRows,
+      absentUntitledUnassigned,
+    },
+    nonPersonCardChoices: {
+      empty: emptyCount,
+      rule: ruleCount,
+      writein: writeinCount,
+      question: questionCount,
+    },
+    invalidCandidateFields: {
+      total: invalidRules + invalidWriteInLegends + invalidPlaceholders,
+      rules: invalidRules,
+      writeInLegends: invalidWriteInLegends,
+      placeholders: invalidPlaceholders,
+    },
+    crossTitleTokenLeaks,
+    writeInDiscrepancies,
+    overReportedCardCount,
+    bannerDisagreementCount,
+    duplicateEmptyPairRefs,
+    prefixQualifiersForReview,
+    currentHolderCredit: 0,
+    bannerProvesCertification: false,
+  };
+}

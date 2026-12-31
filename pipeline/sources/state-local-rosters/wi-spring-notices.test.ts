@@ -8,6 +8,7 @@ import {
   loadWiSpringNoticeSites,
   parseWiSpringSiteNoticeText,
   readWiSpringNotices,
+  readWiSpringNoticesWithEvents,
 } from './wi-spring-notices.ts';
 import type { WiSpringNoticeSite } from './wi-spring-notices.ts';
 
@@ -285,5 +286,139 @@ describe('wi-spring-notices registry and parser', () => {
       ['treasurer', 'confirmed_elected', true],
       ['constable', 'not_confirmed_elected', false],
     ]);
+  });
+
+  it('uses daily cadence during active filing window and blocks multi-body county Type A notices from stamping hosting site unit onto foreign governments (CR-68)', () => {
+    expect(WI_TYPE_A_SPRING_NOTICES.cadence).toBe('daily');
+
+    const townHostingCountyPdf: WiSpringNoticeSite = {
+      censusKey: 'census:177001',
+      state: 'WI',
+      county: 'Brown',
+      unitKind: 'town',
+      unitName: 'Lawrence',
+      format: 'pdf',
+      noticeUrl: 'https://lawrence.example.gov/april-2027-brown-county-type-a.pdf',
+      mentionsNoncandidacy: false,
+    };
+
+    const multiBodyCountyText = `
+      NOTICE OF SPRING ELECTION — April 6, 2027
+      To the electors of the towns, villages, cities, wards, and election districts of the County of Brown:
+
+      Town of Lawrence
+      Town Board Chair | Alex Mercer
+      Town Board Supervisor 1 | Jordan Vance
+
+      Town of Green Bay
+      Town Board Chair | Morgan Reed
+
+      City of Green Bay
+      Alderperson District 2 | Casey Quinn
+
+      Peshtigo School District
+      School Board Member Seat 7 | Taylor Brooks
+    `;
+
+    const parsed = parseWiSpringSiteNoticeText(
+      townHostingCountyPdf,
+      multiBodyCountyText,
+      '2026-12-30',
+    );
+    expect(parsed.isMultiBodyCountyNotice).toBe(true);
+    // Foreign governments (Town of Green Bay, City of Green Bay, Peshtigo School District) are BLOCKED!
+    expect(parsed.foreignScopeBlockedCount).toBe(3);
+    // Only Town of Lawrence's own 2 positions land in `rows`, never stamped onto foreign governments!
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Lawrence', 'Town Board Chairperson', 'Alex Mercer'],
+      ['town', 'Lawrence', 'Town Board Supervisor', 'Jordan Vance'],
+    ]);
+    // All 5 scoped positions keep their own governingUnit separate from publishingAuthority & hostingUrl
+    expect(parsed.scopedPositions).toHaveLength(5);
+    expect(
+      parsed.scopedPositions.every((p) => p.hostingUrl === townHostingCountyPdf.noticeUrl),
+    ).toBe(true);
+    expect(parsed.scopedPositions.map((p) => p.governingUnit.unitKey)).toEqual([
+      'wi:town:lawrence:brown',
+      'wi:town:lawrence:brown',
+      'wi:town:green-bay:brown',
+      'wi:city:green-bay:brown',
+      'wi:school:peshtigo-school-district:brown',
+    ]);
+  });
+
+  it('forwards noncandidacy filings and direct school candidate filings out of readWiSpringNotices without emptying sitting incumbents (CR-68/CR-69)', async () => {
+    const schoolSite: WiSpringNoticeSite = {
+      censusKey: 'census:177999',
+      state: 'WI',
+      county: 'Chippewa',
+      unitKind: 'school',
+      unitName: 'Chippewa Falls',
+      format: 'html',
+      noticeUrl: 'https://cfsd.example.k12.wi.us/spring-election-board-candidate-inf',
+      mentionsNoncandidacy: true,
+    };
+
+    const html = `
+      <main>
+        <h1>Chippewa Falls Area Unified School District — April 6, 2027 Spring Election</h1>
+        <h2>Notification of Noncandidacy (Form EL-163)</h2>
+        <table>
+          <tr><th>Incumbent Name</th><th>Office</th><th>Date Filed</th></tr>
+          <tr><td>Alex Mercer</td><td>School Board Member</td><td>12.14.2026</td></tr>
+        </table>
+        <h2>Candidates Who Have Filed Declaration of Candidacy</h2>
+        <table>
+          <tr><th>Date Filed</th><th>Candidate</th><th>Office</th><th>Paperwork</th></tr>
+          <tr><td>12-18-2026</td><td>Jordan Vance</td><td>School Board Member</td><td><a href="/files/vance-decl.pdf">View PDF</a></td></tr>
+        </table>
+      </main>
+    `;
+
+    const ctx = {
+      today: '2026-12-30',
+      fetcher: {
+        stream: async (
+          req: { url: string },
+          handler: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
+        ) => {
+          async function* chunks() {
+            await Promise.resolve();
+            yield Buffer.from(html, 'utf8');
+          }
+          await handler(chunks());
+          return { kind: 'streamed', status: 200, finalUrl: req.url, aborted: false };
+        },
+      },
+    } as unknown as RunContext;
+
+    const result = await readWiSpringNoticesWithEvents(ctx, [schoolSite]);
+    expect(result.read.kind).toBe('ok');
+    // Empty-seat guard: noncandidacy NEVER emits a vacant DirectoryRow!
+    if (result.read.kind === 'ok') {
+      expect(result.read.rows).toEqual([]);
+      expect(result.read.noncandidacyFilings).toHaveLength(1);
+      expect(result.read.candidateFilings).toHaveLength(1);
+    }
+    expect(result.noncandidacyFilings[0]).toMatchObject({
+      censusKey: 'census:177999',
+      incumbent: 'Alex Mercer',
+      office: 'School Board Member',
+      filedDate: '2026-12-14',
+      seekingReelection: false,
+      raceStatus: 'open_next_election',
+      incumbentSeatedUntil: '2027-04-26',
+    });
+    expect(result.candidateFilings[0]).toMatchObject({
+      censusKey: 'census:177999',
+      kind: 'candidate_declaration',
+      candidateName: 'Jordan Vance',
+      office: 'School Board Member',
+      filedDate: '2026-12-18',
+      matchedToIncumbent: false,
+      party: null,
+    });
   });
 });

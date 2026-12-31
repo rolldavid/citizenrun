@@ -327,4 +327,41 @@ describe('filing forms sharding, publisher leases, checkpointing and reconciliat
     expect(finalReconcile.completedForms).toBe(2);
     expect(finalReconcile.missing).toEqual([]);
   });
+
+  it('plans list-page watches from PlannedFormWork entries carrying list_page_url', async () => {
+    const { planFormListWatches } = await import('./plan.ts');
+    const watches = planFormListWatches(
+      [
+        {
+          state: 'WI',
+          nearestOpenOn: '2027-01-10',
+          nearestCloseOn: '2027-01-25',
+          entries: [
+            {
+              id: 'wi-sample-form',
+              kind: 'petition',
+              title: 'Nomination Paper',
+              office_types: ['city-council'],
+              jurisdiction_key: null,
+              ballot_line: null,
+              source_url: 'https://elections.example.gov/forms/el-169.pdf',
+              list_page_url: 'https://elections.example.gov/forms',
+              field_map: null,
+            },
+          ],
+        },
+      ],
+      {
+        today: '2026-12-20',
+        lastCheckedByUrl: new Map([['https://elections.example.gov/forms', '2026-12-19']]),
+      },
+    );
+    expect(watches).toHaveLength(1);
+    expect(watches[0]).toMatchObject({
+      state: 'WI',
+      listPageUrl: 'https://elections.example.gov/forms',
+      cadence: 'daily',
+      due: true,
+    });
+  });
 });

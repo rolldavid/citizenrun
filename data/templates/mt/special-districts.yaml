@@ -601,3 +601,70 @@ special_districts:
         - census:219127
         - census:219234
     offices: []
+  - key: library-district
+    enabling_statute:
+      value: 'MCA Title 22, chapter 1, part 7 (public library districts)'
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0220/chapter_0010/part_0070/section_0060/0220-0010-0070-0060.html'
+      quote: 'After appointment of the initial members of the board of trustees, all members must be elected by the electors of the public library district.'
+      citation: 'MCA 22-1-706(1)'
+    elected:
+      value: true
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0220/chapter_0010/part_0070/section_0060/0220-0010-0070-0060.html'
+      quote: 'After appointment of the initial members of the board of trustees, all members must be elected by the electors of the public library district.'
+      citation: 'MCA 22-1-706(1)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns: []
+      unit_keys:
+        - census:220169
+        - census:236782
+        - census:236794
+    offices:
+      - key: library-district-trustees
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: 'https://mslservices.mt.gov/ASPeN/Positions/'
+            quote: 'North Lake County Public Library (5 trustees), North Valley Public Library (5 trustees, Ravalli County), and Plains Public Library District (5 trustees, Sanders County)'
+            citation: 'Montana State Library ASPeN Positions directory; MCA 22-1-706'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://mslservices.mt.gov/ASPeN/Positions/'
+          quote: 'North Lake County Public Library (5 trustees), North Valley Public Library (5 trustees, Ravalli County), and Plains Public Library District (5 trustees, Sanders County)'
+          citation: 'Montana State Library ASPeN Positions directory; MCA 22-1-706'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0220/chapter_0010/part_0070/section_0060/0220-0010-0070-0060.html'
+          quote: 'After appointment of the initial members of the board of trustees, all members must be elected by the electors of the public library district.'
+          citation: 'MCA 22-1-706'
+        term_limit_terms: null
+        term_start: null
+        schedule: mt_district_may
+        track_set: mt_district_may
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'Special District elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 22-1-706'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resident of the public library district'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0220/chapter_0010/part_0070/section_0060/0220-0010-0070-0060.html'
+            quote: 'After appointment of the initial members of the board of trustees, all members must be elected by the electors of the public library district.'
+            citation: 'MCA 22-1-706'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://mslservices.mt.gov/ASPeN/Positions/'

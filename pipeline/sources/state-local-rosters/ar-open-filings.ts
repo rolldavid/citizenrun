@@ -111,7 +111,12 @@ export const ALLOWED_AR_OPEN_HOSTS: ReadonlySet<string> = new Set([
   'carrollcounty.us',
   'www.sebastiancountyar.gov',
   'craigheadcountyar.gov',
+  'www.votefaulknerar.gov',
 ]);
+
+/** Faulkner County Election Commission two-column municipal & county candidate notice PDF (Sept 2026). */
+export const AR_FAULKNER_CANDIDATES_PDF_URL =
+  'https://www.votefaulknerar.gov/wp-content/uploads/2026/09/Candidates.pdf';
 
 export const AR_OPEN_MUNICIPAL_FILINGS: DirectorySource = {
   key: 'ar-open-municipal-filings',
@@ -130,6 +135,7 @@ export const AR_OPEN_MUNICIPAL_FILINGS: DirectorySource = {
     'hopeprescott.com',
     'www.kvom.com',
     'www.magnoliareporter.com',
+    'www.votefaulknerar.gov',
   ],
   form: 'html',
   cadence: 'weekly',
@@ -1584,3 +1590,188 @@ export {
   arCountyUnopposedTitle,
   readArCountyUnopposedNotices,
 } from './ar-county-unopposed-notices.ts';
+
+const FAULKNER_PLACE_HEADER_RE =
+  /^(?:CITY|TOWN)\s+OF\s+([A-Z][A-Za-z .'-]{1,40})$|^([A-Z][A-Za-z .'-]{1,40})\s+(?:CITY|TOWN)\s+OFFICES?$/iu;
+const FAULKNER_VACANT_RE = /^(?:VACANT|NO\s+CANDIDATE(?:\s+FILED)?|NONE\s+FILED)$/iu;
+const FAULKNER_OFFICE_SPLIT_RE =
+  /^((?:Mayor|City\s+Council|Town\s+Council|Alderm\w+|Council\s+Member|Ward\s+\d+\s*,?\s*Pos(?:ition)?\.?\s*\d+|City\s+Clerk(?:\/Treasurer)?|Recorder(?:\/|-)Treasurer|City\s+Treasurer|City\s+Attorney|Town\s+Attorney)[^|\t]{0,45}?)(?:\s{2,}|\t|\s*[:|]\s*)(.+)$/iu;
+
+export type ArFaulknerCandidateNoticeResult = {
+  readonly rows: readonly ArParsedFilingRow[];
+  readonly vacantSeats: readonly ArParsedFilingRow[];
+  readonly strippedPiiCount: number;
+  readonly unreadLines: readonly string[];
+  readonly snapshotNote: string;
+};
+
+/**
+ * Parses Faulkner County's two-column `Candidates.pdf` text layout where each municipal office
+ * (including seats with zero filers printed as `VACANT`) appears on the left and candidates appear
+ * on the right, with a second candidate standing on a continuation line without a repeated seat
+ * label. Keeps `Recorder/Treasurer` as one combined office and emits `VACANT` rows as explicit
+ * open-to-appointment (`No Candidate Filed`) rows rather than blank unknowns.
+ */
+export function parseArFaulknerCandidatesText(
+  rawText: string,
+  opts?: { readonly snapshotDate?: string },
+): ArFaulknerCandidateNoticeResult {
+  const rows: ArParsedFilingRow[] = [];
+  const vacantSeats: ArParsedFilingRow[] = [];
+  const unreadLines: string[] = [];
+  let strippedPiiCount = 0;
+
+  let currentPlace: string | null = null;
+  let currentOffice: string | null = null;
+
+  for (const rawLine of rawText.replace(/\r\n?/gu, '\n').split('\n')) {
+    const { line, stripped } = scrubArLine(rawLine);
+    strippedPiiCount += stripped;
+    if (line === '') continue;
+
+    // Preserve multi-space/tab column separator from rawLine before collapsing spaces inside cells.
+    const rawScrubbed = scrubPiiText(rawLine).text.trim();
+    if (/^(?:FAULKNER\s+COUNTY|CANDIDATE\s+LIST|OFFICE\s+CANDIDATE|PAGE\s+\d+)/iu.test(line)) {
+      continue;
+    }
+
+    const placeHeader = FAULKNER_PLACE_HEADER_RE.exec(line);
+    if (placeHeader !== null) {
+      const placeName = words(placeHeader[1] ?? placeHeader[2] ?? '');
+      if (placeName !== '') {
+        currentPlace = placeName.toLowerCase().replace(/\b\w/gu, (c) => c.toUpperCase());
+        currentOffice = null;
+        continue;
+      }
+    }
+
+    if (currentPlace === null) continue;
+
+    const split = FAULKNER_OFFICE_SPLIT_RE.exec(rawScrubbed);
+    if (split?.[1] !== undefined && split[2] !== undefined) {
+      const officeCell = words(split[1]);
+      const rightCell = words(split[2]);
+      const seat = buildArSeatDescriptor({
+        county: 'Faulkner',
+        place: currentPlace,
+        rawOffice: officeCell,
+      });
+      if (seat === null) {
+        unreadLines.push(`${currentPlace}|${officeCell}`);
+        currentOffice = null;
+        continue;
+      }
+      currentOffice = officeCell;
+      if (FAULKNER_VACANT_RE.test(rightCell)) {
+        const vacantRow: ArParsedFilingRow = {
+          county: 'Faulkner County',
+          place: currentPlace,
+          rawOffice: officeCell,
+          candidateName: null,
+          party: null,
+          status: 'No Candidate Filed (open to appointment)',
+          seat,
+        };
+        rows.push(vacantRow);
+        vacantSeats.push(vacantRow);
+        continue;
+      }
+      const cand = cleanArCandidateLine(rightCell);
+      if (cand.isEmptySeat) {
+        const vacantRow: ArParsedFilingRow = {
+          county: 'Faulkner County',
+          place: currentPlace,
+          rawOffice: officeCell,
+          candidateName: null,
+          party: null,
+          status: 'No Candidate Filed (open to appointment)',
+          seat,
+        };
+        rows.push(vacantRow);
+        vacantSeats.push(vacantRow);
+      } else if (cand.name !== null) {
+        rows.push({
+          county: 'Faulkner County',
+          place: currentPlace,
+          rawOffice: officeCell,
+          candidateName: cand.name,
+          party: cand.party,
+          status: cand.status,
+          seat,
+        });
+      } else {
+        unreadLines.push(`${currentPlace}|${officeCell}`);
+      }
+      continue;
+    }
+
+    // Continuation line: second (or additional) candidate standing under the active seat without a label.
+    if (currentOffice !== null) {
+      const cand = cleanArCandidateLine(line);
+      if (cand.name !== null) {
+        const seat = buildArSeatDescriptor({
+          county: 'Faulkner',
+          place: currentPlace,
+          rawOffice: currentOffice,
+        });
+        if (seat !== null) {
+          rows.push({
+            county: 'Faulkner County',
+            place: currentPlace,
+            rawOffice: currentOffice,
+            candidateName: cand.name,
+            party: cand.party,
+            status: cand.status,
+            seat,
+          });
+          continue;
+        }
+      }
+    }
+
+    unreadLines.push(`${currentPlace}|${line}`);
+  }
+
+  const snap = opts?.snapshotDate ?? '2026-09';
+  return {
+    rows,
+    vacantSeats,
+    strippedPiiCount,
+    unreadLines: withoutContact(unreadLines),
+    snapshotNote: `Faulkner County candidate notice (${snap}): VACANT seats indicate no candidate filed and are open to council appointment following term start.`,
+  };
+}
+
+export type VerifiedVacancyCoverageSummary = {
+  readonly totalSeats: number;
+  readonly namedSeats: number;
+  readonly verifiedVacantSeats: number;
+  /** Coverage percent counting ONLY seats with a named sitting holder. */
+  readonly namedPct: number;
+  /** Answered percent counting named holders PLUS verified Position Vacant records with paper provenance. */
+  readonly answeredWithVacantPct: number;
+};
+
+/**
+ * Computes transparent coverage percentages both WITH and WITHOUT verified `Position Vacant`
+ * seats so vacant answers are never conflated with named holders.
+ */
+export function summarizeVerifiedVacancyCoverage(input: {
+  readonly totalSeats: number;
+  readonly namedSeats: number;
+  readonly verifiedVacantSeats: number;
+}): VerifiedVacancyCoverageSummary {
+  const total = Math.max(0, input.totalSeats);
+  const named = Math.max(0, Math.min(total, input.namedSeats));
+  const vacant = Math.max(0, Math.min(total - named, input.verifiedVacantSeats));
+  const namedPct = total === 0 ? 0 : Math.round((named / total) * 1000) / 10;
+  const answeredWithVacantPct =
+    total === 0 ? 0 : Math.round(((named + vacant) / total) * 1000) / 10;
+  return {
+    totalSeats: total,
+    namedSeats: named,
+    verifiedVacantSeats: vacant,
+    namedPct,
+    answeredWithVacantPct,
+  };
+}

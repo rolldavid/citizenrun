@@ -42,6 +42,12 @@ export type MembersInput = {
   readonly service: readonly ServiceWindow[];
   /** Person key -> office key: the body's current officeholders. */
   readonly current: ReadonlyMap<string, string>;
+  /**
+   * Person key -> start date of the current officeholding (`officeholder.since`), when known.
+   * Prevents partial-session special-election winners or returning members with a service break
+   * from being measured against roll calls before their current term began.
+   */
+  readonly currentSince?: ReadonlyMap<string, string>;
   /** Person key -> reviewed window in this body (applyPriorOfficeLinks().windows); absent reads as none. */
   readonly priorOffice?: ReadonlyMap<string, { readonly from: string; readonly to: string }>;
 };
@@ -137,7 +143,30 @@ export function buildBodyMembersCounted(i: MembersInput): BodyMembersResult {
         const date = dateOf.get(key);
         return date === undefined ? [] : [date];
       });
-      firstDay = maxDate(service?.firstDay ?? linkedDates.reduce(minDate), i.body.windowFrom);
+      const baseFirstDay = maxDate(
+        service?.firstDay ?? linkedDates.reduce(minDate),
+        i.body.windowFrom,
+      );
+      firstDay = baseFirstDay;
+      const since = i.currentSince?.get(personKey);
+      const sinceFloor = since === undefined ? null : maxDate(since, i.body.windowFrom);
+      if (sinceFloor !== null && sinceFloor > baseFirstDay) {
+        const baseServed = withVotes.filter((rollCall) => rollCall.date >= baseFirstDay);
+        let baseLinked = 0;
+        for (const rollCall of baseServed) {
+          if (rows.has(rollCall.key)) baseLinked += 1;
+        }
+        if (baseLinked * 20 < baseServed.length * 19) {
+          const sinceServed = withVotes.filter((rollCall) => rollCall.date >= sinceFloor);
+          let sinceLinked = 0;
+          for (const rollCall of sinceServed) {
+            if (rows.has(rollCall.key)) sinceLinked += 1;
+          }
+          if (sinceLinked > 0) {
+            firstDay = sinceFloor;
+          }
+        }
+      }
     } else if (link !== undefined) {
       firstDay = maxDate(maxDate(service?.firstDay ?? link.from, link.from), i.body.windowFrom);
       lastDay = minDate(service?.lastDay ?? link.to, link.to);

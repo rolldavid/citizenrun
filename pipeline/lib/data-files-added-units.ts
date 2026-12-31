@@ -111,7 +111,19 @@ export function loadTxWaterDistrictAliasesSync(
 
 // --- data/added-units.yaml ---
 
-export const ADDED_UNIT_STATES = ['TX', 'CO', 'CT', 'OR', 'MO'] as const;
+export const ADDED_UNIT_STATES = [
+  'TX',
+  'CO',
+  'CT',
+  'OR',
+  'MO',
+  'GA',
+  'WA',
+  'NV',
+  'NY',
+  'CA',
+  'KS',
+] as const;
 export type AddedUnitState = (typeof ADDED_UNIT_STATES)[number];
 
 export const ADDED_UNIT_STATUS_BASES = [
@@ -125,6 +137,9 @@ const TX_MANAGEMENT_DISTRICT_RE = /\bmanagement\s+district\b/iu;
 const MO_LANDOWNER_DISTRICT_RE = /\b(?:levee|drainage)\s+district\b/iu;
 const CT_PRIVATE_ASSOCIATION_RE = /\b(?:homeowners?\s+association|property\s+owners?\s+assoc)/iu;
 const OR_ZONE_OR_PART_RE = /\b(?:zone\s+\d+|subdistrict|county\s+part)\b/iu;
+const CA_LANDOWNER_DISTRICT_RE =
+  /\b(?:reclamation\s+district|california\s+water\s+district|water\s+storage\s+district)\b/iu;
+const WA_LANDOWNER_DIKING_RE = /\b(?:diking|drainage)\s+district\b/iu;
 
 const KEY_PREFIX_BY_STATE: Readonly<Record<AddedUnitState, readonly string[]>> = Object.freeze({
   TX: ['tx_water:', 'tx_esd:'],
@@ -132,23 +147,32 @@ const KEY_PREFIX_BY_STATE: Readonly<Record<AddedUnitState, readonly string[]>> =
   CT: ['ct_opm:'],
   OR: ['or_sos:'],
   MO: ['mo_afr:'],
+  GA: ['ga_jackson:'],
+  WA: ['wa_sos:'],
+  NV: ['nv_county:'],
+  NY: ['ny_li:'],
+  CA: ['ca_riv:'],
+  KS: ['ks_census:'],
 });
+
+const GeoidPlaceSchema = z.string().regex(/^\d{7}$/, 'not a seven-digit place GEOID');
 
 export const AddedUnitEntrySchema = z
   .strictObject({
     key: z
       .string()
       .regex(
-        /^(?:tx_water|tx_esd|co_dola|ct_opm|or_sos|mo_afr):[a-z0-9_-]{1,80}$/u,
+        /^(?:tx_water|tx_esd|co_dola|ct_opm|or_sos|mo_afr|ga_jackson|wa_sos|nv_county|ny_li|ca_riv|ks_census):[a-z0-9_-]{1,80}$/u,
         'not a valid added-unit key',
       ),
     state: z.enum(ADDED_UNIT_STATES),
     state_register_id: z.string().trim().min(1).max(80),
     name: text(200),
-    kind: z.literal('special_district'),
+    kind: z.enum(['special_district', 'city']),
     district_type: text(140),
     county_geoid: GeoidCountySchema.nullable().default(null),
     county_name: text(100).nullable().default(null),
+    place_geoid: GeoidPlaceSchema.nullable().optional(),
     board_size: z.int().min(1).max(25),
     selection: z.literal('elected'),
     status_basis: z.enum(ADDED_UNIT_STATUS_BASES),
@@ -199,6 +223,28 @@ export const AddedUnitEntrySchema = z
         code: 'custom',
         path: ['name'],
         message: 'zones, subdistricts, and county parts are not independent Oregon units',
+      });
+    }
+    if (
+      entry.state === 'CA' &&
+      (CA_LANDOWNER_DISTRICT_RE.test(entry.name) ||
+        CA_LANDOWNER_DISTRICT_RE.test(entry.district_type))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['district_type'],
+        message:
+          'California landowner-elected reclamation, California water, and water storage districts are on hold and must not be added',
+      });
+    }
+    if (
+      entry.state === 'WA' &&
+      (WA_LANDOWNER_DIKING_RE.test(entry.name) || WA_LANDOWNER_DIKING_RE.test(entry.district_type))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['district_type'],
+        message: 'Washington RCW 85.38 landowner-voted diking/drainage districts are on hold',
       });
     }
   });

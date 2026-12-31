@@ -79,4 +79,23 @@ describe('winner-free school board line parser', () => {
     expect(normalizeBoardPersonName('Board Meetings')).toBeNull();
     expect(normalizeBoardPersonName('Regular Agenda')).toBeNull();
   });
+
+  it('recombines split Vice + Chairperson and Vice + President lines so Brookfield CT does not fail as two_presidents (CR-46)', () => {
+    const html = `
+      <main>
+        <div class="card"><p>Ann Example</p><p>Chairperson</p></div>
+        <div class="card"><p>Bo Sample</p><p><span>Vice</span><br><span>Chairperson</span></p></div>
+        <div class="card"><p>Cy Test</p><p>Board Member</p></div>
+        <div class="card"><p>Dana Rivera</p><p>Board Member</p></div>
+      </main>
+    `;
+    const parsed = parseSchoolBoardLines(html);
+    expect(parsed.status).toBe('ok');
+    expect(parsed.members).toEqual([
+      { name: 'Ann Example', role: 'Chairperson' },
+      { name: 'Bo Sample', role: 'Vice Chairperson' },
+      { name: 'Cy Test', role: 'Board Member' },
+      { name: 'Dana Rivera', role: 'Board Member' },
+    ]);
+  });
 });

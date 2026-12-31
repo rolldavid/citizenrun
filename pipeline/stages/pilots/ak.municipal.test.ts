@@ -178,6 +178,7 @@ describe('Alaska municipal fragment', () => {
       'second-class-city-council-small-l-z',
       'north-pole-city-council',
       'city-governing-body',
+      'anchorage-community-council-advisory',
     ]);
     const ids = [AK_MUNI_CHARTER, AK_MUNI_KETCHIKAN, AK_MUNI_NORTH_POLE, AK_MUNI_REGULAR].sort();
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(ids);
@@ -202,6 +203,7 @@ describe('Alaska municipal fragment', () => {
       'second-class-city-council-small-l-z',
       'north-pole-city-council',
       'city-governing-body',
+      'anchorage-community-council-advisory',
     ]);
     const homeRuleMayor = municipalOffices().find((o) => o.key === 'home-rule-mayor');
     const homeRuleBody = placeholder.find((o) => o.key === 'city-governing-body');
@@ -614,6 +616,7 @@ describe('Alaska statute pass, municipal', () => {
       'second-class-city-council-small-a-k',
       'second-class-city-council-small-l-z',
       'city-governing-body',
+      'anchorage-community-council-advisory',
     ]);
     for (const entry of municipalOffices()) {
       if (unset.has(entry.key)) {

@@ -1,0 +1,11 @@
+{
+  "url": "https://myschoolinfo.arkansas.gov/Districts/Detail/6001000?FY=36",
+  "fetchedAt": "2026-12-27T10:44:00.000Z",
+  "contentType": "text/html",
+  "sha256": "f7403c30461540e99eecc99e2e4710a42a7ca8dccc82fac82c6b5d162d7803d0",
+  "originalSha256": "09c88abcaf409ff664e2ef7758bffbe408886687e83e869bee3ff959c1254325",
+  "transformations": [
+    "Kept page title, login heading, district heading, FY selector, and information tab tables; stripped scripts, map embed/API key, phone, and street address.",
+    "Normalized line endings from CRLF to LF."
+  ]
+}

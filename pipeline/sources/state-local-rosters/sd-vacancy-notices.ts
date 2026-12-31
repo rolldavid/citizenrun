@@ -32,16 +32,84 @@ import {
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
-export const SOURCE_IDS = ['sd-vacancy-notices'] as const;
+export const SOURCE_IDS = ['sd-vacancy-notices', 'sd-public-notice-minutes'] as const;
 
 export const SD_PUBLIC_NOTICES_URL = 'https://sdpublicnotices.com/';
 
 export const SD_VACANCY_SEARCH_QUERIES = [
   'notice of vacancy',
+  'will become vacant',
   'Currently held by',
   'Presently held by',
   'Incumbent',
 ] as const;
+
+export const SD_MINUTES_SEARCH_QUERIES = [
+  'town of',
+  'town board',
+  'trustees',
+  'members present',
+  'school board members present',
+] as const;
+
+/**
+ * Verified South Dakota 2027 statutory petition-circulation and filing calendar:
+ * - June 8, 2027 vote: municipalities circulate petitions starting Feb 8, school districts
+ *   starting Jan 1; both close March 16 at 5:00 PM.
+ * - November 2, 2027 vote: municipalities circulate petitions starting July 2, school districts
+ *   starting June 1; both close August 17 at 5:00 PM.
+ */
+export const SD_FILING_CALENDAR_2027 = Object.freeze({
+  june: Object.freeze({
+    electionDate: '2027-06-08',
+    municipalityPetitionStart: '2027-02-08',
+    schoolPetitionStart: '2027-01-01',
+    filingDeadlineDate: '2027-03-16',
+    filingDeadlineTime: '17:00',
+  }),
+  november: Object.freeze({
+    electionDate: '2027-11-02',
+    municipalityPetitionStart: '2027-07-02',
+    schoolPetitionStart: '2027-06-01',
+    filingDeadlineDate: '2027-08-17',
+    filingDeadlineTime: '17:00',
+  }),
+});
+
+export type SdFilingCalendarValidation = {
+  readonly electionDate: string;
+  readonly expectedPetitionStart: string;
+  readonly filingDeadlineDate: string;
+  readonly filingDeadlineTime: string;
+  readonly printedPetitionStart: string | null;
+  readonly mismatch: boolean;
+  readonly correctedPetitionStart: string;
+};
+
+/**
+ * Verifies a notice's printed petition circulation start date against `SD_FILING_CALENDAR_2027`
+ * and returns the statutory start date whenever a notice prints an erroneous date (for example,
+ * a school district notice printing Feb 8 instead of Jan 1 on the June 8 cycle).
+ */
+export function validateSdFilingCalendar2027(
+  unitKind: 'city' | 'town' | 'school_district',
+  cycle: 'june' | 'november',
+  printedPetitionStart: string | null = null,
+): SdFilingCalendarValidation {
+  const entry = SD_FILING_CALENDAR_2027[cycle];
+  const expectedPetitionStart =
+    unitKind === 'school_district' ? entry.schoolPetitionStart : entry.municipalityPetitionStart;
+  const mismatch = printedPetitionStart !== null && printedPetitionStart !== expectedPetitionStart;
+  return {
+    electionDate: entry.electionDate,
+    expectedPetitionStart,
+    filingDeadlineDate: entry.filingDeadlineDate,
+    filingDeadlineTime: entry.filingDeadlineTime,
+    printedPetitionStart,
+    mismatch,
+    correctedPetitionStart: expectedPetitionStart,
+  };
+}
 
 export const SD_VACANCY_NOTICES: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -72,6 +140,28 @@ export const SD_VACANCY_NOTICES: DirectorySource = {
   ],
   notes:
     'Searches South Dakota winter Notice of Vacancy previews for sitting incumbents named with Currently held by, Presently held by, Incumbent, or term-line phrasing, enforcing winter cycle notice-date and statutory term-end guards.',
+};
+
+export const SD_PUBLIC_NOTICE_MINUTES: DirectorySource = {
+  key: SOURCE_IDS[1],
+  state: 'SD',
+  name: 'South Dakota Public Notice Meeting Minutes Previews',
+  publisher: 'South Dakota News Media Association / Local Government Auditors',
+  url: SD_PUBLIC_NOTICES_URL,
+  hosts: ['sdpublicnotices.com'],
+  form: 'html',
+  cadence: 'weekly',
+  coverage: 'partial',
+  terms: {
+    decision: 'allow',
+    url: 'https://sdpublicnotices.com/robots.txt',
+    sentence:
+      'Statutory local board meeting minutes published under SDCL §§ 9-18-1 and 13-8-35; reader parses ASPX search grid preview rows only without opening individual notice detail pages.',
+    readOn: '2026-12-30',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role', 'selection', 'asOf'],
+  notes:
+    'Reads South Dakota Public Notices GridView1 search previews for town board, trustee, council, and school board roll calls without opening detail pages, rejecting ellipsis-truncated fragments, single-word surnames, guests/staff, and school/town collisions.',
 };
 
 const ASPX_GRID_PREFIX = 'ctl00$ContentPlaceHolder1$WSExtendedGridNP1$GridView1$ctl01$';
@@ -905,6 +995,509 @@ export async function readSdVacancyNotices(
       a.unit.name.localeCompare(b.unit.name) ||
       (a.officeTitle ?? '').localeCompare(b.officeTitle ?? '') ||
       (a.seat ?? '').localeCompare(b.seat ?? '') ||
+      (a.holder?.full ?? '').localeCompare(b.holder?.full ?? ''),
+  );
+
+  return {
+    kind: 'ok',
+    directory,
+    rows,
+    counts: countsOf(rows, documents, droppedContact, unread),
+    refused,
+    failed,
+    unreadLines: [],
+  };
+}
+
+// --- South Dakota Public Notice Minutes Previews (`sd-public-notice-minutes`) --------------------
+
+const SD_MINUTES_INLINE_EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu;
+const SD_MINUTES_INLINE_PHONE_RE =
+  /(?:\(\s*(?:\+?1[\s.-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[\s.-]?\d{3}[\s.-]?\d{4}\s*\)|(?:\+?1[\s.-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[\s.-]?\d{3}[\s.-]?\d{4}\b)/gu;
+const SD_MINUTES_INLINE_PO_BOX_RE = /\bP\.?\s*O\.?\s*Box\s+\d+[A-Za-z0-9-]*/giu;
+const SD_MINUTES_INLINE_STREET_RE =
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[A-Za-z0-9'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?/giu;
+
+function stripSdInlinePii(text: string): string {
+  return text
+    .replace(SD_MINUTES_INLINE_EMAIL_RE, ' ')
+    .replace(SD_MINUTES_INLINE_PHONE_RE, ' ')
+    .replace(SD_MINUTES_INLINE_PO_BOX_RE, ' ')
+    .replace(SD_MINUTES_INLINE_STREET_RE, ' ');
+}
+
+const SD_MINUTES_STAFF_OR_GUEST_RE =
+  /\b(?:guests?|visitors?|finance\s+officer|deputy\s+finance\s+officer|business\s+manager|superintendent|supt\.?|town\s+clerk|city\s+clerk|deputy\s+clerk|clerk[-\s/]+treasurer|clerk|treasurer|attorney|engineer|principal|assistant\s+principal|maintenance|public\s+works|utilities?\s+superintendent|police\s+chief|fire\s+chief|administrator|manager|secretary|recorder|reporter|staff)\b/iu;
+
+const SD_MINUTES_ROLL_STOP_RE =
+  /\b(?:absent\b|excused\b|others?\s+present|also\s+present|guests?\b|visitors?\b|staff\s+present|finance\s+officer|deputy\s+finance\s+officer|business\s+manager|superintendent|supt\.?|town\s+clerk|city\s+clerk|clerk\b|attorney\b|principal\b|motion\s+(?:by|to|was)|moved\s+by|called\s+(?:the\s+meeting\s+)?to\s+order|pledge\s+of\s+allegiance|approve(?:d)?\s+(?:the\s+)?agenda)\b/iu;
+
+const SD_MINUTES_ROLE_PREFIX_RE =
+  /^(?:(?:mayor|president|vice\s*president|board\s+president|chair(?:man|woman|person)?|vice\s*chair(?:man|woman|person)?|trustees?|council\s*(?:members?|persons?|m[ae]n|wom[ae]n)?|alder(?:m[ae]n|wom[ae]n|persons?)|board\s+members?|members?|commissioners?)\s*[:–—-]?\s*)+/iu;
+
+const SD_MINUTES_ROLE_SUFFIX_RE =
+  /(?:\s*[,(–—-]\s*(?:mayor|president|vice\s*president|board\s+president|chair(?:man|woman|person)?|vice\s*chair(?:man|woman|person)?|trustee|council\s*(?:member|person)?|alder(?:man|woman|person)|member|commissioner)\)?)+$/iu;
+
+const SD_MINUTES_CUE_RE =
+  /\b(?:members?\s+present|trustees?\s+present|board\s+members?\s+present|council\s+members?\s+present|roll\s+call|were\s+present|present\s*:|called\s+(?:the\s+)?(?:regular\s+|special\s+)?meeting\s+to\s+order|board\s+of\s+trustees|town\s+board|school\s+board)\b/iu;
+
+/**
+ * Classifies the local governing unit for a South Dakota public-notice minutes preview.
+ * Strictly disambiguates school districts by their explicit district number (e.g., `49-1`, `06-1`)
+ * so a school district or township never collides with a same-named town.
+ */
+export function parseSdMinutesUnit(rawText: string): SdVacancyUnit | null {
+  const text = words(rawText);
+  if (text === '' || EXCLUDED_BODY_RE.test(text)) return null;
+
+  // 1. School District (check BEFORE Town/City so "Baltic School District 49-1" never becomes Town of Baltic)
+  const schoolExplicit =
+    /\b([A-Z][A-Za-z0-9'.&/-]+(?:\s+[A-Z0-9][A-Za-z0-9'.&/-]+){0,5})\s+School\s+District(?:\s+(?:No\.?\s*|#\s*)?(\d{1,2}-\d{1,2}))\b/iu.exec(
+      text,
+    );
+  if (schoolExplicit?.[1] !== undefined && schoolExplicit[2] !== undefined) {
+    const prefix = words(schoolExplicit[1])
+      .replace(
+        /^.*?\b(?:minutes\s+of(?:\s+the)?|proceedings\s+of(?:\s+the)?|regular\s+meeting\s+of(?:\s+the)?|special\s+meeting\s+of(?:\s+the)?|school\s+board\s+minutes|board\s+of\s+education|unofficial\s+minutes|official\s+minutes|public\s+notice|legal\s+notice|the)\b[:–—,\s-]*/iu,
+        '',
+      )
+      .trim();
+    if (prefix !== '' && !/^(?:the|regular|special|school|board)$/iu.test(prefix)) {
+      return {
+        name: `${titleCaseUnitName(prefix)} School District ${schoolExplicit[2]}`,
+        kind: 'school_district',
+        county: extractCountyName(text),
+      };
+    }
+  }
+
+  // School board notice with explicit district number separated from "School Board"
+  // e.g. "Baltic School Board (49-1)" or "School District #06-1 Brookings"
+  const schoolWithNumber =
+    /\b([A-Z][A-Za-z'.&/-]+(?:\s+[A-Z][A-Za-z'.&/-]+){0,4})\s+School\s+Board(?:\s*(?:District\s*)?(?:No\.?\s*|#\s*|\(\s*)?(\d{1,2}-\d{1,2})\)?)?/iu.exec(
+      text,
+    );
+  if (schoolWithNumber?.[1] !== undefined) {
+    const prefix = words(schoolWithNumber[1])
+      .replace(
+        /^.*?\b(?:minutes\s+of(?:\s+the)?|proceedings\s+of(?:\s+the)?|regular\s+meeting\s+of(?:\s+the)?|special\s+meeting\s+of(?:\s+the)?|unofficial\s+minutes|official\s+minutes|the)\b[:–—,\s-]*/iu,
+        '',
+      )
+      .trim();
+    if (prefix !== '' && !/^(?:the|regular|special|school|board|minutes)$/iu.test(prefix)) {
+      const numMatch =
+        schoolWithNumber[2] ??
+        /\b(?:District\s*(?:No\.?\s*|#\s*)?|#)(\d{1,2}-\d{1,2})\b/iu.exec(text)?.[1];
+      // Require explicit district number for school board previews so they never collide with a town.
+      if (numMatch === undefined) return null;
+      return {
+        name: `${titleCaseUnitName(prefix)} School District ${numMatch}`,
+        kind: 'school_district',
+        county: extractCountyName(text),
+      };
+    }
+  }
+
+  // If the text clearly refers to a school board/district without a disambiguating district number,
+  // do NOT fall through to Town/City classification.
+  if (/\b(?:school\s+board|school\s+district|board\s+of\s+education)\b/iu.test(text)) {
+    return null;
+  }
+
+  // 2. Township
+  const townshipMatch =
+    /\b(?:Township\s+of\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})|([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\s+Township)\b/iu.exec(
+      text,
+    );
+  const rawTownship = townshipMatch?.[1] ?? townshipMatch?.[2];
+  if (rawTownship !== undefined) {
+    const cleaned = words(
+      rawTownship.replace(
+        /^.*?\b(?:minutes\s+of(?:\s+the)?|proceedings\s+of(?:\s+the)?|annual\s+meeting|regular\s+meeting|board\s+of\s+supervisors|the|of)\s+/iu,
+        '',
+      ),
+    );
+    if (
+      cleaned !== '' &&
+      !/^(?:the|annual|organized|civil|notice|township|board)$/iu.test(cleaned)
+    ) {
+      return {
+        name: `${titleCaseUnitName(cleaned)} township`,
+        kind: 'township',
+        county: extractCountyName(text),
+      };
+    }
+  }
+
+  // 3. Town or City ("Town of X", "X Town Board", "City of X", "X City Council")
+  const townOrCityMatch =
+    /\b(Town|City)\s+of\s+([A-Z][A-Za-z'.-]+(?:\s+(?!Town\b|City\b|Board\b|Council\b|Trustees\b|South\b|SD\b|Minutes\b|Regular\b|Special\b|Meeting\b|Commission\b)[A-Za-z'.-]+){0,2})/iu.exec(
+      text,
+    );
+  if (townOrCityMatch?.[1] !== undefined && townOrCityMatch[2] !== undefined) {
+    const kind: 'town' | 'city' = townOrCityMatch[1].toLowerCase() === 'town' ? 'town' : 'city';
+    const base = titleCaseUnitName(townOrCityMatch[2]);
+    if (base !== '' && !/^(?:The|Board|Council|Trustees|South Dakota|Minutes)$/iu.test(base)) {
+      return { name: base, kind, county: extractCountyName(text) };
+    }
+  }
+
+  const townBoardPrefix =
+    /\b([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\s+(Town\s+Board|Board\s+of\s+Trustees|City\s+Council|City\s+Commission)\b/iu.exec(
+      text,
+    );
+  if (townBoardPrefix?.[1] !== undefined && townBoardPrefix[2] !== undefined) {
+    const cleaned = words(townBoardPrefix[1]).replace(
+      /^.*?\b(?:minutes\s+of(?:\s+the)?|proceedings\s+of(?:\s+the)?|regular\s+meeting|special\s+meeting|unofficial|official|the)\b[:–—,\s-]*/iu,
+      '',
+    );
+    if (
+      cleaned !== '' &&
+      !/^(?:the|regular|special|minutes|proceedings|town|city)$/iu.test(cleaned)
+    ) {
+      const kind: 'town' | 'city' = /city/iu.test(townBoardPrefix[2]) ? 'city' : 'town';
+      return { name: titleCaseUnitName(cleaned), kind, county: extractCountyName(text) };
+    }
+  }
+
+  return null;
+}
+
+function inferSdMinutesOfficeAndBody(
+  unitKind: SdVacancyUnitKind,
+  text: string,
+  memberRole: string | null,
+): {
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly role: string | null;
+} {
+  if (unitKind === 'school_district') {
+    return { officeTitle: 'School Board Member', bodyName: 'School Board', role: memberRole };
+  }
+  if (unitKind === 'township') {
+    return {
+      officeTitle: 'Township Supervisor',
+      bodyName: 'Township Board of Supervisors',
+      role: memberRole,
+    };
+  }
+  if (unitKind === 'town') {
+    if (memberRole === 'President') {
+      return { officeTitle: 'Town Trustee', bodyName: 'Board of Trustees', role: 'President' };
+    }
+    return { officeTitle: 'Town Trustee', bodyName: 'Board of Trustees', role: memberRole };
+  }
+  if (memberRole === 'Mayor') {
+    return { officeTitle: 'Mayor', bodyName: null, role: null };
+  }
+  if (/\bcity\s+commission\b/iu.test(text)) {
+    return { officeTitle: 'City Commissioner', bodyName: 'City Commission', role: memberRole };
+  }
+  return { officeTitle: 'Council Member', bodyName: 'City Council', role: memberRole };
+}
+
+function extractSdMinutesMemberRole(raw: string): string | null {
+  if (/\bmayor\b/iu.test(raw)) return 'Mayor';
+  if (/\bvice\s*president\b/iu.test(raw)) return 'Vice President';
+  if (/\bpresident\b/iu.test(raw)) return 'President';
+  if (/\bvice\s*chair(?:man|woman|person)?\b/iu.test(raw)) return 'Vice Chair';
+  if (/\bchair(?:man|woman|person)?\b/iu.test(raw)) return 'Chair';
+  return null;
+}
+
+function parseSdMinutesRollCallMembers(
+  previewText: string,
+): readonly { readonly fullName: string; readonly role: string | null }[] {
+  const rollCallPatterns = [
+    /(?<!others\s)(?<!also\s)(?<!staff\s)\b(?:(?:school\s+)?board\s+|town\s+|city\s+|council\s+)?(?:members?|trustees?|alder(?:m[ae]n|persons?)|commissioners?)\s+present\s*(?:were|was|:|–|—|-)?\s*([^.\n]{4,280})/giu,
+    /(?<!others\s)(?<!also\s)(?<!staff\s)\b(?:roll\s+call|present)\s*:\s*([^.\n]{4,280})/giu,
+    /\b(?:trustees?|council\s*members?|alder(?:m[ae]n|persons?)|board\s+members?|members?)\s+([^.;\n]{6,220}?)\s+were\s+present\b/giu,
+  ];
+
+  const collected: { readonly fullName: string; readonly role: string | null }[] = [];
+  const seen = new Set<string>();
+
+  for (const re of rollCallPatterns) {
+    for (const match of previewText.matchAll(re)) {
+      const clause = match[1] ?? '';
+      const clauseStart = match.index + match[0].length - clause.length;
+      if (clause === '') continue;
+
+      const beforeStop = clause.split(SD_MINUTES_ROLL_STOP_RE)[0] ?? '';
+      const pieces = beforeStop.split(/[;]+|,\s*(?:and\s+)?|\s+and\s+|\s*&\s*/iu);
+      let cursor = 0;
+      let hitStaff = false;
+
+      for (const rawPiece of pieces) {
+        const piece = rawPiece.trim();
+        const relIdx = beforeStop.indexOf(rawPiece, cursor);
+        cursor = relIdx >= 0 ? relIdx + rawPiece.length : cursor + rawPiece.length;
+        if (piece === '') continue;
+
+        // Reject any fragment touching the ASPX 300-char preview ellipsis cutoff (`...` or `…`).
+        const endPos = clauseStart + (relIdx >= 0 ? relIdx : 0) + rawPiece.length;
+        if (/(?:\.{2,}|…)/u.test(piece) || isTruncatedFragment(previewText, endPos)) {
+          continue;
+        }
+
+        if (SD_MINUTES_STAFF_OR_GUEST_RE.test(piece)) {
+          hitStaff = true;
+          continue;
+        }
+        if (hitStaff) continue;
+
+        const role = extractSdMinutesMemberRole(piece);
+        const cleaned = words(
+          piece
+            .replace(/\([^)]*\)/gu, ' ')
+            .replace(SD_MINUTES_ROLE_PREFIX_RE, '')
+            .replace(SD_MINUTES_ROLE_SUFFIX_RE, '')
+            .replace(/^[,;:\-–—\s]+|[,;:\-–—.\s]+$/gu, ''),
+        );
+        if (cleaned === '' || SD_MINUTES_STAFF_OR_GUEST_RE.test(cleaned)) continue;
+        if (!isPlausiblePersonName(cleaned)) continue;
+
+        const holder = holderName(cleaned);
+        if (holder === null || holder.first === null || holder.last === null) continue;
+        const key = holder.full.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        collected.push({ fullName: holder.full, role });
+      }
+    }
+  }
+
+  return collected;
+}
+
+/**
+ * Extracts sitting board members from a single South Dakota Public Notices minutes preview snippet.
+ * Strictly enforces ellipsis truncation rejection, single-word surname rejection, staff/guest
+ * stripping, school-district number disambiguation, and immediate inline PII stripping.
+ */
+export function parseSdMinutesPreviewText(
+  notice: SdVacancyNoticeInput,
+  readOn: string,
+): { readonly rows: readonly DirectoryRow[]; readonly droppedContact: number } {
+  const sanitized = words(stripSdInlinePii(notice.text));
+  if (sanitized === '' || !SD_MINUTES_CUE_RE.test(sanitized)) {
+    return { rows: [], droppedContact: 0 };
+  }
+  if (!ISO_DATE_RE.test(notice.publishedDate) || notice.publishedDate > readOn) {
+    return { rows: [], droppedContact: 0 };
+  }
+
+  const unit = parseSdMinutesUnit(sanitized);
+  if (unit === null) {
+    return { rows: [], droppedContact: 0 };
+  }
+
+  const members = parseSdMinutesRollCallMembers(sanitized);
+  if (members.length === 0) {
+    return { rows: [], droppedContact: 0 };
+  }
+
+  const rawRows: DirectoryRow[] = [];
+  for (const member of members) {
+    const holder = holderName(member.fullName);
+    if (holder === null || holder.first === null || holder.last === null) continue;
+    const { officeTitle, bodyName, role } = inferSdMinutesOfficeAndBody(
+      unit.kind,
+      sanitized,
+      member.role,
+    );
+    const quoteParts = [
+      notice.newspaper ? `${notice.newspaper} (${notice.publishedDate})` : notice.publishedDate,
+      unit.name,
+      officeTitle,
+      holder.full,
+    ].filter((part) => part !== '');
+
+    rawRows.push(
+      directoryRow({
+        directory: SD_PUBLIC_NOTICE_MINUTES.key,
+        unit: {
+          state: 'SD',
+          name: unit.name,
+          kind: unit.kind,
+          county: unit.county,
+        },
+        officeTitle,
+        bodyName,
+        holder,
+        role,
+        selection: 'elected',
+        sourceUrl: notice.sourceUrl,
+        quote: quoteParts.join(' … '),
+        readOn,
+        asOf: notice.publishedDate,
+      }),
+    );
+  }
+
+  return cleanRows(rawRows);
+}
+
+/**
+ * Parses one ASPX `GridView1` search results HTML page from `sdpublicnotices.com` for meeting
+ * minutes roll calls without opening any individual `Details.aspx` notice detail page.
+ */
+export function parseSdMinutesGridHtml(
+  html: string,
+  opts: { readonly sourceUrl: string; readonly readOn: string },
+): {
+  readonly rows: readonly DirectoryRow[];
+  readonly totalPages: number;
+  readonly nextButtonName: string | null;
+  readonly droppedContact: number;
+  readonly noticesRead: number;
+  readonly unread: number;
+} {
+  const spacedHtml = html.replace(/(<br\s*\/?>|<\/(?:div|p|td|tr|li|h[1-6]|span)>)/giu, '$1 ');
+  const grid = parseAspxGridRows(spacedHtml);
+  const nextMatch = /name="([^"]*btnNext[^"]*)"/iu.exec(html);
+  const nextButtonName = nextMatch?.[1] ?? null;
+
+  const rows: DirectoryRow[] = [];
+  let droppedContact = 0;
+  let unread = 0;
+
+  for (const item of grid.rows) {
+    if (item.publishedDate === null) {
+      unread += 1;
+      continue;
+    }
+    const parsed = parseSdMinutesPreviewText(
+      {
+        text: item.previewText,
+        publishedDate: item.publishedDate,
+        sourceUrl: opts.sourceUrl,
+        newspaper: item.newspaper || null,
+        noticeId: item.noticeId,
+      },
+      opts.readOn,
+    );
+    rows.push(...parsed.rows);
+    droppedContact += parsed.droppedContact;
+  }
+
+  return {
+    rows,
+    totalPages: grid.totalPages,
+    nextButtonName,
+    droppedContact,
+    noticesRead: grid.rows.length,
+    unread,
+  };
+}
+
+/**
+ * Searches South Dakota Public Notices (`sdpublicnotices.com`) grid previews ONLY (never opening
+ * individual notice detail pages) for town board, trustee, council, and school board roll calls.
+ */
+export async function readSdPublicNoticeMinutes(
+  ctx: RunContext,
+  opts: {
+    readonly days?: number;
+    readonly maxPagesPerQuery?: number;
+    readonly queries?: readonly string[];
+  } = {},
+): Promise<DirectoryRead> {
+  const directory = SD_PUBLIC_NOTICE_MINUTES.key;
+  const days = opts.days ?? 45;
+  const maxPagesPerQuery = Math.max(1, opts.maxPagesPerQuery ?? 6);
+  const queries = opts.queries ?? SD_MINUTES_SEARCH_QUERIES;
+
+  const deduped = new Map<string, DirectoryRow>();
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+  let unread = 0;
+
+  for (const query of queries) {
+    const landing = await fetchHtml(ctx, SD_PUBLIC_NOTICES_URL);
+    if (landing.kind !== 'ok') {
+      if (landing.outcome.kind === 'deferred' && documents === 0) {
+        return { kind: 'deferred', directory };
+      }
+      if (landing.outcome.kind === 'refused') refused.push(SD_PUBLIC_NOTICES_URL);
+      else failed.push(SD_PUBLIC_NOTICES_URL);
+      continue;
+    }
+
+    const baseFields = extractAspxFormFields(landing.html);
+    const searchForm = buildAspxSearchForm(baseFields, {
+      query,
+      matchType: 'EXACT',
+      days,
+    });
+    const firstResults = await fetchHtml(ctx, landing.finalUrl, searchForm);
+    if (firstResults.kind !== 'ok') {
+      if (firstResults.outcome.kind === 'refused') refused.push(landing.finalUrl);
+      else failed.push(landing.finalUrl);
+      continue;
+    }
+
+    let currentUrl = firstResults.finalUrl;
+    let currentHtml = firstResults.html;
+
+    if (currentHtml.includes('GridView1') && currentHtml.includes('ddlPerPage')) {
+      const perPageForm = buildAspxPerPageForm(extractAspxFormFields(currentHtml), 50);
+      const resized = await fetchHtml(ctx, currentUrl, perPageForm);
+      if (resized.kind === 'ok' && resized.html.includes('GridView1')) {
+        currentUrl = resized.finalUrl;
+        currentHtml = resized.html;
+      }
+    }
+
+    for (let page = 1; page <= maxPagesPerQuery; page += 1) {
+      documents += 1;
+      const parsed = parseSdMinutesGridHtml(currentHtml, {
+        sourceUrl: SD_PUBLIC_NOTICES_URL,
+        readOn: ctx.today,
+      });
+      droppedContact += parsed.droppedContact;
+      unread += parsed.unread;
+
+      for (const row of parsed.rows) {
+        const key = [
+          row.unit.kind ?? '',
+          row.unit.name.toLowerCase(),
+          (row.officeTitle ?? '').toLowerCase(),
+          (row.holder?.full ?? '').toLowerCase(),
+        ].join('|');
+        const prev = deduped.get(key);
+        if (prev === undefined || (row.asOf ?? '') > (prev.asOf ?? '')) {
+          deduped.set(key, row);
+        }
+      }
+
+      if (page >= parsed.totalPages || parsed.nextButtonName === null) break;
+
+      const nextFields = extractAspxFormFields(currentHtml);
+      nextFields[`${ASPX_GRID_PREFIX}ddlPerPage`] = '50';
+      nextFields[`${parsed.nextButtonName}.x`] = '5';
+      nextFields[`${parsed.nextButtonName}.y`] = '5';
+      const nextPage = await fetchHtml(ctx, currentUrl, new URLSearchParams(nextFields));
+      if (nextPage.kind !== 'ok' || !nextPage.html.includes('GridView1')) break;
+      currentUrl = nextPage.finalUrl;
+      currentHtml = nextPage.html;
+    }
+  }
+
+  if (documents === 0) {
+    if (refused.length > 0) {
+      return { kind: 'refused', directory, url: refused[0] ?? SD_PUBLIC_NOTICES_URL, status: null };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? SD_PUBLIC_NOTICES_URL };
+  }
+
+  const rows = [...deduped.values()].sort(
+    (a, b) =>
+      a.unit.name.localeCompare(b.unit.name) ||
+      (a.officeTitle ?? '').localeCompare(b.officeTitle ?? '') ||
       (a.holder?.full ?? '').localeCompare(b.holder?.full ?? ''),
   );
 

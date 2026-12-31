@@ -165,7 +165,6 @@ describe('Illinois pilot expansion', () => {
       [
         ['Kankakee city Clerk', 'city-officer', 1, false] as Row,
         ['Kankakee city Mayor', 'mayor', 1, false] as Row,
-        ['Kankakee city Treasurer', 'city-officer', 1, false] as Row,
         ...wardRows('Kankakee city', 7, 2),
       ].sort(byTitle),
     );
@@ -175,10 +174,10 @@ describe('Illinois pilot expansion', () => {
       ['Somonauk village Clerk', 'city-officer', 1, false],
       ['Somonauk village President', 'mayor', 1, false],
     ]);
-    // An incorporated town: president and clerk (3.1-15-5), and its trustees' placeholder.
+    // An incorporated town: president (3.1-15-5) and its trustees' placeholder; Cortland town's
+    // clerk is appointed.
     expect(rows(run, CORTLAND_TOWN)).toEqual([
       ['Cortland town Board of Trustees', 'city-council', 1, true],
-      ['Cortland town Clerk', 'city-officer', 1, false],
       ['Cortland town President', 'mayor', 1, false],
     ]);
     // A unit school district: the 7-member board of 105 ILCS 5/10-10.
@@ -278,14 +277,16 @@ describe('Illinois pilot expansion', () => {
       .filter((j) => j.kind === 'party')
       .map((j) => j.source_key)
       .sort();
-    // Two counties, the two parties with primaries.
+    // Two counties plus the state party units, for the two parties with primaries.
     expect(parties).toEqual([
       'party:IL:17037:democratic',
       'party:IL:17037:republican',
       'party:IL:17091:democratic',
       'party:IL:17091:republican',
+      'party:IL:state:democratic',
+      'party:IL:state:republican',
     ]);
-    for (const key of parties) {
+    for (const key of parties.filter((k) => !k.includes(':state:'))) {
       const party = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => [o.office_type_id, o.party_selection])).toEqual([

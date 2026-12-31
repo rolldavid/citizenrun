@@ -657,9 +657,24 @@ describe('enforcePartisanByLawOnDerivedHolders', () => {
       cleared_nonpartisan: 1,
       cleared_unmarked: 1,
       cleared_transitioned_nonpartisan: 0,
+      cleared_disagreement: 0,
       preserved_partisan: 1,
       preserved_official_appointment: 1,
       total_cleared: 2,
     });
+    expect(res.clearedHolders).toEqual([
+      {
+        personKey: 'p:nonpartisan',
+        officeKeys: ['or-columbia-commission'],
+        previousParty: 'republican',
+        reason: 'nonpartisan',
+      },
+      {
+        personKey: 'p:unmarked',
+        officeKeys: ['or-baker-commission'],
+        previousParty: 'democratic',
+        reason: 'unmarked',
+      },
+    ]);
   });
 });

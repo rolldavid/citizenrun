@@ -43,7 +43,7 @@ import type {
   CanvassContestRecord,
   WithheldCanvassContest,
 } from './county-canvass-pdf.ts';
-import { cleanCell, sortTallies } from './read.ts';
+import { cleanCanvassContestTitle, cleanCell, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -564,13 +564,15 @@ export function isExcludedOrDistrict(contestName: string, countyFips?: string | 
  * (e.g., Marion County `"Position 14 Year Term"` -> `"Position 1, 4 Year Term"`).
  */
 export function normalizeOrContestHeading(raw: string): string {
-  return cleanCell(raw)
+  const repaired = cleanCell(raw)
     .replace(
       /\b(Position|Pos\.?|Zone|Subdistrict|Seat)\s+([1-9])([24])\s*-?\s*(Year|Yr\.?)\s+Term\b/giu,
       '$1 $2, $3 $4 Term',
     )
     .replace(/\s+/gu, ' ')
     .trim();
+  const cleaned = cleanCanvassContestTitle(repaired);
+  return cleaned !== '' ? cleaned : repaired;
 }
 
 const OR_TWO_YEAR_TERM_RE =
@@ -663,9 +665,7 @@ export function parseOrCountyCanvassLines(
 ): OrCountyParseResult {
   const countyLabel = normalizeCountyLabel(options.county);
   const countyFips = options.countyFips ?? null;
-  const normalizedLines = rawLines.map((line) => normalizeOrContestHeading(line));
-
-  const certification = evaluateCanvassCertification(normalizedLines.join('\n'), {
+  const certification = evaluateCanvassCertification(rawLines.join('\n'), {
     requireExplicitCertification: options.requireExplicitCertification,
   });
   if (!certification.accepted) {
@@ -676,9 +676,11 @@ export function parseOrCountyCanvassLines(
   }
 
   // Strip Oregon-specific official banner lines (e.g. "Official Certified Results",
-  // "Official Cumulative Results") after certification checks so they never prepend onto the
-  // first contest title.
-  const filteredLines = normalizedLines.filter((line) => !OR_REPORT_BANNER_LINE_RE.test(line));
+  // "Official Cumulative Results") after certification checks and BEFORE contest-heading
+  // normalization so they never leave trailing fragments on the first contest title.
+  const filteredLines = rawLines
+    .filter((line) => !OR_REPORT_BANNER_LINE_RE.test(cleanCell(line)))
+    .map((line) => normalizeOrContestHeading(line));
   const linesForParser = certification.certified
     ? ['Official Results', ...filteredLines]
     : filteredLines;

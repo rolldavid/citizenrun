@@ -38,6 +38,7 @@ import {
 } from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
+import { withGoogleReturn } from './google-return.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { exploreFirstSource } from './public-pages/explore-first.ts';
 import { withLightOutlines } from './public-pages/explore-outlines.ts';
@@ -491,7 +492,8 @@ function goOn(c: Context<RouterEnv>, location: string): Response {
  * name as its title. `/` is the landing for a visitor and answers 302 to `/explore` for a person with
  * a session (D-1184); every address whose page has another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
  * never indexed, since the app says there that posting has ended.
- * `/sign-in` and `/welcome` have the form of their first stage for a visitor, and `/campaigns` and
+ * `/sign-in/google` is the plain shell, which first takes Google's answer out of the address.
+ * `/sign-in` and `/welcome` have the buttons of their first stage for a visitor, and `/campaigns` and
  * `/chats` the head of their list for a person with a session.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to E-WEB-18) are filled for
  * the cookie's viewer. The query string never reaches the `next` of a page asked for, and the shell
@@ -558,6 +560,10 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
     }
     if (routeClass === 'auth') {
       return signInShell(c, deps, assets, appName);
+    }
+    if (routeClass === 'return') {
+      const html = fillShell(assets.shell, { title: appName, noindex: true });
+      return shellResponse(c, assets, withGoogleReturn(html), 200, { 'X-Robots-Tag': 'noindex' });
     }
     const list = viewer === null ? null : listShell(c, deps, assets, appName, viewer);
     if (list !== null) {

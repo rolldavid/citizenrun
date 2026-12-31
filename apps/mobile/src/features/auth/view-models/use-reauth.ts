@@ -4,12 +4,15 @@ import { useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
+import { currentPath } from '@/lib/navigation';
 
 import { startSession } from '../data/session-start';
 
 import type { ReauthViewModel } from './reauth.types';
 import { useEmailCodeFlow } from './use-email-code-flow';
+import { usePasskey } from './use-passkey';
 import { useProviders } from './use-providers';
+import type { ProviderAttempt } from './use-providers';
 
 const NO_METHODS: ReauthViewModel['methods'] = [];
 
@@ -45,26 +48,48 @@ export function useReauth(): Reauth {
 
   const flow = useEmailCodeFlow({ intent: 'reauth', onVerified });
 
+  const onStart = (): void => {
+    setProviderNotice(null);
+  };
+  const onAttempt = (attempt: ProviderAttempt): void => {
+    switch (attempt.kind) {
+      case 'session':
+        onVerified(attempt.info);
+        return;
+      case 'refused':
+        setProviderNotice({ code: attempt.code, retryAfterSeconds: attempt.retryAfterSeconds });
+        return;
+      case 'signupRequired':
+        return;
+    }
+  };
+
+  const hasPasskey = (me?.passkeyCount ?? 0) > 0;
+  const [isPasskeyAsked, setPasskeyAsked] = useState(false);
+  const passkeys = usePasskey({
+    intent: 'reauth',
+    enabled: open && hasPasskey,
+    onStart: () => {
+      setPasskeyAsked(true);
+      onStart();
+    },
+    onEnded: () => {
+      setPasskeyAsked(false);
+    },
+    onAttempt,
+    // The window was closed, or another account's passkey was touched.
+    onChoose: setProviderNotice,
+  });
+
   const providers = useProviders({
     intent: 'reauth',
     enabled: open,
-    disabled: flow.email.status === 'sending',
-    onStart: () => {
-      setProviderNotice(null);
-    },
+    disabled: flow.email.status === 'sending' || isPasskeyAsked,
+    // Google's own page leads back to this one, where the person presses again what they wanted.
+    back: currentPath,
+    onStart,
     onEnded: () => undefined,
-    onAttempt: (attempt) => {
-      switch (attempt.kind) {
-        case 'session':
-          onVerified(attempt.info);
-          return;
-        case 'refused':
-          setProviderNotice({ code: attempt.code, retryAfterSeconds: attempt.retryAfterSeconds });
-          return;
-        case 'signupRequired':
-          return;
-      }
-    },
+    onAttempt,
   });
 
   const openFor = (action: () => void): void => {
@@ -100,6 +125,7 @@ export function useReauth(): Reauth {
       open,
       methods,
       emailStatus: flow.email.status,
+      onPasskey: hasPasskey && passkeys.offered ? passkeys.signIn : null,
       onSendCode: () => {
         const email = me?.email ?? null;
         if (email === null) return;
@@ -108,10 +134,11 @@ export function useReauth(): Reauth {
       },
       onClose: () => {
         setOpen(false);
+        passkeys.stop();
         held.current = null;
         flow.close();
       },
-      providersBusy: providers.busy,
+      providersBusy: providers.busy || isPasskeyAsked,
       // D-455: before any other rule
       appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
       googleButton: providers.googleButton,

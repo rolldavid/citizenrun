@@ -599,6 +599,11 @@ government_types:
           name_pattern: '^(Armstrong|Bedford|Bradford|Carbon|Clarion|Clearfield|Clinton|Columbia|Crawford|Elk|Greene|Huntingdon|Indiana|Jefferson) County$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111840
+            - census:173714
+            - census:173719
+            - census:173725
         title: '{jurisdiction} Auditors'
         seats:
           arrangement: 'at_large'
@@ -675,6 +680,8 @@ government_types:
           name_pattern: '^(Juniata|McKean|Mifflin|Perry|Pike|Snyder|Somerset|Susquehanna|Tioga|Union|Venango|Warren|Wayne|Wyoming) County$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:173731
         title: '{jurisdiction} Auditors'
         seats:
           arrangement: 'at_large'
@@ -2432,6 +2439,167 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # District election boards: every election district in Pennsylvania elects one judge of
+      # election and two inspectors of election (majority and minority inspector) at the odd-year
+      # municipal election for four-year terms starting the first Monday of January next after the
+      # election (Pa. Const. art. VII, § 11; Election Code § 401, 25 P.S. § 2671). Vacancies are
+      # filled by the county court of common pleas (Election Code § 405(a), 25 P.S. § 2675(a));
+      # special/vacancy filing follows the next odd-year municipal cycle (May 18, 2027 primary /
+      # Nov 2027 municipal election where vacancies occur). Expanded one per precinct across all
+      # 66 county units; Philadelphia's divisions are covered on the consolidated city unit below.
+      - key: 'judge-of-elections'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Judge of Elections'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_election_board'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered elector of the election district'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Except as provided in subsection (b), election officers shall be qualified registered electors of the district in which they are elected or appointed.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'May not hold or have held within two months any federal, state, city, county, or municipal public office or employment (except magisterial district judge, notary public, or militia), nor be a candidate for any civil office on the ballot other than election officer.'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'No person shall be qualified to serve as an election officer who shall hold, or shall within two months have held, any office, appointment or employment in or under the Government of the United States or of this State or of any city or county or poor district, of any municipal board, commission or trust in any city, save only district justices, notaries public and persons in the militia service of the State; nor shall any election officer be eligible to any civil office to be voted for at a primary or election at which he shall serve, except that of an election officer.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        per_precinct: true
+      - key: 'inspector-of-elections'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Inspector of Elections'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Each elector may vote for one person as judge and for one person as inspector, and the person receiving the highest number of votes for judge shall be declared elected judge of election, the person receiving the highest number of votes for inspector shall be declared elected majority inspector of election, and the person receiving the second highest number of votes for inspector shall be declared elected minority inspector of election.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'District election boards shall consist of a judge and two inspectors, who shall be chosen at municipal elections for such terms as may be provided by law. Each elector shall have the right to vote for the judge and one inspector, and each inspector shall appoint one clerk.'
+          citation: 'Pa. Const. art. VII, § 11; 25 P.S. § 2671 (Election Code sec. 401)'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_election_board'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+            quote: 'District election boards shall consist of a judge and two inspectors, who shall be chosen at municipal elections for such terms as may be provided by law. Each elector shall have the right to vote for the judge and one inspector, and each inspector shall appoint one clerk.'
+            citation: 'Pa. Const. art. VII, § 11'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered elector of the election district'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Except as provided in subsection (b), election officers shall be qualified registered electors of the district in which they are elected or appointed.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'May not hold or have held within two months any federal, state, city, county, or municipal public office or employment (except magisterial district judge, notary public, or militia), nor be a candidate for any civil office on the ballot other than election officer.'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'No person shall be qualified to serve as an election officer who shall hold, or shall within two months have held, any office, appointment or employment in or under the Government of the United States or of this State or of any city or county or poor district, of any municipal board, commission or trust in any city, save only district justices, notaries public and persons in the militia service of the State; nor shall any election officer be eligible to any civil office to be voted for at a primary or election at which he shall serve, except that of an election officer.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        per_precinct: true
   - key: 'city'
     offices:
       - key: 'philadelphia-district-attorney'
@@ -2745,6 +2913,165 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'philadelphia-judge-of-elections'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Philadelphia city$'
+          population_min: null
+          population_max: null
+        title: 'Philadelphia Judge of Elections'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_election_board'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered elector of the election district'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Except as provided in subsection (b), election officers shall be qualified registered electors of the district in which they are elected or appointed.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'May not hold or have held within two months any federal, state, city, county, or municipal public office or employment (except magisterial district judge, notary public, or militia), nor be a candidate for any civil office on the ballot other than election officer.'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'No person shall be qualified to serve as an election officer who shall hold, or shall within two months have held, any office, appointment or employment in or under the Government of the United States or of this State or of any city or county or poor district, of any municipal board, commission or trust in any city, save only district justices, notaries public and persons in the militia service of the State; nor shall any election officer be eligible to any civil office to be voted for at a primary or election at which he shall serve, except that of an election officer.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        per_precinct: true
+      - key: 'philadelphia-inspector-of-elections'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Philadelphia city$'
+          population_min: null
+          population_max: null
+        title: 'Philadelphia Inspector of Elections'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Each elector may vote for one person as judge and for one person as inspector, and the person receiving the highest number of votes for judge shall be declared elected judge of election, the person receiving the highest number of votes for inspector shall be declared elected majority inspector of election, and the person receiving the second highest number of votes for inspector shall be declared elected minority inspector of election.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'District election boards shall consist of a judge and two inspectors, who shall be chosen at municipal elections for such terms as may be provided by law. Each elector shall have the right to vote for the judge and one inspector, and each inspector shall appoint one clerk.'
+          citation: 'Pa. Const. art. VII, § 11; 25 P.S. § 2671 (Election Code sec. 401)'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'The judge and inspectors of election of each election district shall be elected by the electors thereof at the municipal election, and shall hold office for a term of four years from the first Monday of January next succeeding their election.'
+          citation: '25 P.S. § 2671 (Election Code sec. 401)'
+        retention: null
+        schedule: 'pa_county_municipal'
+        track_set: 'pa_county_election_board'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
+          citation: '25 P.S. § 2754 (Election Code sec. 604)'
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'All primaries and elections shall be conducted in each election district by a district election board consisting of a judge of election, a majority inspector of election and a minority inspector of election, assisted by clerks and machine inspectors in certain cases, as hereinafter provided.'
+            citation: '25 P.S. § 2671 (Election Code sec. 401); Pa. Const. art. VII, § 11'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+            quote: 'District election boards shall consist of a judge and two inspectors, who shall be chosen at municipal elections for such terms as may be provided by law. Each elector shall have the right to vote for the judge and one inspector, and each inspector shall appoint one clerk.'
+            citation: 'Pa. Const. art. VII, § 11'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered elector of the election district'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'Except as provided in subsection (b), election officers shall be qualified registered electors of the district in which they are elected or appointed.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'May not hold or have held within two months any federal, state, city, county, or municipal public office or employment (except magisterial district judge, notary public, or militia), nor be a candidate for any civil office on the ballot other than election officer.'
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'No person shall be qualified to serve as an election officer who shall hold, or shall within two months have held, any office, appointment or employment in or under the Government of the United States or of this State or of any city or county or poor district, of any municipal board, commission or trust in any city, save only district justices, notaries public and persons in the militia service of the State; nor shall any election officer be eligible to any civil office to be voted for at a primary or election at which he shall serve, except that of an election officer.'
+            citation: '25 P.S. § 2672(a) (Election Code sec. 402(a))'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        per_precinct: true
       # Constables: a borough elects one, or one in each ward and a high constable when divided
       # into wards (44 Pa.C.S. § 7113); which boroughs have wards, and how many, no loaded source
       # gives, so each city, borough and town takes this entry's placeholder office (08 section 5.6
@@ -2766,6 +3093,19 @@ government_types:
           quote: 'The term of a constable in a city of the second class, city of the second class A, city of the third class, borough, incorporated town or township is six years.'
           citation: '44 Pa.C.S. § 7111'
         term_limit_terms: null
+        # Six-year constable terms begin on the first Monday in January following the municipal
+        # election (e.g., 2028-01-03 after the 2027-11-02 municipal election; 44 Pa.C.S. § 7111).
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: '44 Pa.C.S. § 7111; Pa. Const. art. IX, sec. 4 (first Monday in January following municipal election)'
         schedule: 'pa_county_municipal'
         track_set: 'pa_county_partisan'
         partisan:
@@ -2811,6 +3151,19 @@ government_types:
           quote: 'The term of a constable in a city of the second class, city of the second class A, city of the third class, borough, incorporated town or township is six years.'
           citation: '44 Pa.C.S. § 7111'
         term_limit_terms: null
+        # Six-year constable terms begin on the first Monday in January following the municipal
+        # election (e.g., 2028-01-03 after the 2027-11-02 municipal election; 44 Pa.C.S. § 7111).
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+          quote: 'County officers, except for public defenders who shall be appointed as shall be provided by law, shall be elected at the municipal elections and shall hold their offices for the term of four years, beginning on the first Monday of January next after their election, and until their successors shall be duly qualified; all vacancies shall be filled in such a manner as may be provided by law.'
+          citation: '44 Pa.C.S. § 7111; Pa. Const. art. IX, sec. 4 (first Monday in January following municipal election)'
         schedule: 'pa_county_municipal'
         track_set: 'pa_county_partisan'
         partisan:

@@ -18,7 +18,12 @@ import { notifyVisit, visit } from './visit-state';
 /** Rule 6 (PC6B-36): never on an auth, onboarding or dev route. */
 export function nudgesAllowedOn(pathname: string): boolean {
   const routeClass = routeClassOf(pathname);
-  return routeClass !== 'auth' && routeClass !== 'onboarding' && routeClass !== 'dev';
+  return (
+    routeClass !== 'auth' &&
+    routeClass !== 'return' &&
+    routeClass !== 'onboarding' &&
+    routeClass !== 'dev'
+  );
 }
 
 /** Rule 5: synchronous, no I/O; asks for a nudge that follows an action. */

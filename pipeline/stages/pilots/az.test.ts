@@ -482,6 +482,9 @@ describe('Arizona, the merged template', () => {
       ['agricultural-improvement-district', false],
       ['power-district', false],
       ['flood-control-irrigation-or-drainage-district', false],
+      ['fire-and-medical-authority', false],
+      ['multipurpose-facilities-district', false],
+      ['county-water-authority', false],
     ]);
   });
 

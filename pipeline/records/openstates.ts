@@ -482,6 +482,9 @@ function widenTables(
               subject: row['subject'] ?? null,
               sessionId: row['legislative_session_id'] ?? null,
               fromOrgId: row['from_organization_id'] ?? null,
+              latestActionDescription: row['latest_action_description'] ?? null,
+              latestActionDate: row['latest_action_date'] ?? null,
+              latestPassageDate: row['latest_passage_date'] ?? null,
               abstracts: [],
               versions: [],
               sponsors: [],
@@ -1162,6 +1165,9 @@ async function phaseTwo(
     if (title === '' || identifier === '' || session === undefined || session === '') {
       bump(counts, 'measures_incomplete');
     } else {
+      const latestActionDesc = cleanText(bill.latestActionDescription ?? '');
+      const latestActionDate = fullDate((bill.latestActionDate ?? '').slice(0, 10));
+      const latestPassageDate = fullDate((bill.latestPassageDate ?? '').slice(0, 10));
       measures.push({
         source_key: measureKey,
         scope: state.state,
@@ -1178,6 +1184,11 @@ async function phaseTwo(
           .slice(0, SUBJECTS_MAX),
         summary_source: abstract === null ? null : 'abstract',
         summary_sha256: summarySha,
+        ...(latestActionDesc === ''
+          ? {}
+          : { latest_action_description: cutChars(latestActionDesc, TITLE_MAX) }),
+        ...(latestActionDate === null ? {} : { latest_action_date: latestActionDate }),
+        ...(latestPassageDate === null ? {} : { latest_passage_date: latestPassageDate }),
         checked_at: ctx.checkedAt,
       });
     }

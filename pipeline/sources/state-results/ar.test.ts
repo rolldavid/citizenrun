@@ -41,6 +41,7 @@ import {
   arContestRuleOf,
   parseArCouncilContest,
   resolveOffice,
+  resolveOfficeWithSeat,
 } from './contest-maps/ar.ts';
 import {
   ND_ENR_DECLINE_COOKIES,
@@ -1276,11 +1277,17 @@ describe('ar contest map', () => {
       ),
     ).toBe('fixture-clarksville-d2-p2');
 
-    // NEVER replace the whole multi-seat board!
-    // 1. A ward/position contest for a city that only has a whole-board office returns null.
+    // 1. A ward/position contest for a city whose sole council office is a multi-seat board
+    //    resolves onto that board while carrying its canonical seat label.
     expect(
-      resolveOffice(row('Morrilton City Council Ward 1 Position 1', 'Conway', DATE_2026), PARSE),
-    ).toBeNull();
+      resolveOfficeWithSeat(
+        row('Morrilton City Council Ward 1 Position 1', 'Conway', DATE_2026),
+        PARSE,
+      ),
+    ).toEqual({
+      officeSlug: 'fixture-morrilton-council-board',
+      seatLabel: 'ward-1-position-1',
+    });
     // 2. A board-wide contest with no seat specifier returns null.
     expect(parseArCouncilContest('Morrilton City Council')).toBeNull();
     expect(resolveOffice(row('Morrilton City Council', 'Conway', DATE_2026), PARSE)).toBeNull();

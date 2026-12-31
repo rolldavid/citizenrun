@@ -68,11 +68,13 @@ government_types:
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest'
             citation: 'Ark. Code § 14-43-504(e)(1)(A)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest'
             citation: 'Ark. Code § 14-43-504(e)(1)(A)'
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
@@ -464,11 +466,13 @@ government_types:
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest'
             citation: 'Ark. Code § 14-43-504(e)(1)(A)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest'
             citation: 'Ark. Code § 14-43-504(e)(1)(A)'
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
@@ -851,11 +855,13 @@ government_types:
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(b)(1) The mayor in these cities shall have the power to veto, within five (5) days, Sundays excepted, after the action of the council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest.'
             citation: 'Ark. Code § 14-44-107(b)(1)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(b)(1) The mayor in these cities shall have the power to veto, within five (5) days, Sundays excepted, after the action of the council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest.'
             citation: 'Ark. Code § 14-44-107(b)(1)'
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
@@ -1039,8 +1045,12 @@ government_types:
         roster_url: null
       - key: ar-muni-second-class-attorney
         office_type: city-officer
+        # Optional under Ark. Code § 14-42-112 ("may elect a municipal attorney ... if it is not
+        # established by ordinance that the office ... will be appointed"): do not generate an
+        # elected seat for second-class cities until an official ballot or county list proves one.
+        # First-class cities (e.g., Berryville) remain covered by `ar-muni-first-class-attorney`.
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!.*)$'
           population_min: null
           population_max: 2499
         title: '{jurisdiction} City Attorney'
@@ -1163,11 +1173,13 @@ government_types:
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(b)(1) The mayor in these towns shall have the power to veto, within five (5) days, Sundays excepted, after the action of the council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest.'
             citation: 'Ark. Code § 14-45-105(b)(1)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
             quote: '(b)(1) The mayor in these towns shall have the power to veto, within five (5) days, Sundays excepted, after the action of the council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest.'
             citation: 'Ark. Code § 14-45-105(b)(1)'
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
@@ -1351,8 +1363,10 @@ government_types:
         roster_url: null
       - key: ar-muni-town-attorney
         office_type: city-officer
+        # Optional under Ark. Code § 14-42-112: do not generate an elected town attorney seat
+        # until an official ballot or county list proves the office exists and is elected.
         applies_to:
-          name_pattern: ' town$'
+          name_pattern: '^(?!.*)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Town Attorney'

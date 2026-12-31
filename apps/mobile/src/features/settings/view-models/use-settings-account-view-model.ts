@@ -1,7 +1,8 @@
-import type { SessionInfo } from '@citizenrun/shared';
+import type { Me, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
-import { useEmailCodeFlow, useLogoutEverywhere, useReauth } from '@/features/auth';
+import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
+import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
 import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
 import { usePrivateChats } from '@/lib/protected-chats';
@@ -11,10 +12,45 @@ import { queryClient } from '@/platform/query-client';
 
 import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
+import { removableWays } from './ways-in.build';
 
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
 
-/** SCR-settings-account: E-ME-01; E-AUTH-01 and E-AUTH-02 with intent add_email (D-245); E-AUTH-10. */
+function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
+  const removable = removableWays(me);
+  const { offered, change, errorCode, addPasskey, prepareTouch, removePasskey, removeMethod } =
+    waysIn;
+  return {
+    passkeys: waysIn.passkeys.map(({ id, manager, createdAt }) => ({
+      id,
+      manager,
+      createdAt,
+      // It takes the touch of a passkey, which this browser may not have.
+      onRemove:
+        offered && removable.passkey
+          ? () => {
+              removePasskey(id);
+            }
+          : null,
+    })),
+    onAddPasskey: offered ? addPasskey : null,
+    onAskRemovePasskey: prepareTouch,
+    onRemoveEmail: removable.email
+      ? () => {
+          removeMethod('email');
+        }
+      : null,
+    onRemoveGoogle: removable.google
+      ? () => {
+          removeMethod('google');
+        }
+      : null,
+    change,
+    errorCode,
+  };
+}
+
+/** SCR-settings-account: E-ME-01; E-AUTH-01 and E-AUTH-02 with intent add_email (D-245); E-AUTH-10; the ways in (D-1231). */
 export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const { me, source } = useMe();
   const online = useIsOnline();
@@ -40,6 +76,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const { hasPasskey } = usePasskeyStanding(way);
   const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
   const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
+  const waysIn = useWaysIn(me, reauth);
 
   useEffect(() => {
     closeFlow.current = flow.close;
@@ -55,12 +92,13 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   }, [refusal, close, refetchMe]);
 
   const view = viewStateOf<AccountData | null>(
-    [source],
+    waysIn.source === null ? [source] : [source, waysIn.source],
     () =>
       me === null
         ? null
         : {
             me,
+            ways: waysOf(me, waysIn),
             addEmail: {
               // One sheet at a time: this one comes back, with its code, once the other closes.
               stage: reauth.vm.open ? 'closed' : flow.stage,
@@ -71,7 +109,10 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
             chatsElsewhere: isElsewhere ? leaving : null,
             keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,
-            onOpenAddEmail: flow.open,
+            // Signed in anew before the address is typed, as nobody should be sent a code for nothing.
+            onOpenAddEmail: () => {
+              reauth.run(me.session.sensitiveActionsUntil, flow.open);
+            },
             onCloseAddEmail: flow.close,
             onLogoutAll: logoutAll.run,
           },

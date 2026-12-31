@@ -1,0 +1,10 @@
+{
+  "url": "https://www.salemct.gov/374/Salem-Democratic-Town-Committee",
+  "fetchedAt": "2026-12-27T11:05:00.000Z",
+  "sha256": "5ead21a9db9abbafd6504dec11af64ab7a2ef363809e780f2c856acc81cb442b",
+  "contentType": "text/html",
+  "originalSha256": "beae368cb5122465268521e8a9c6f08952a553c1e97f5811dbb6d21903031e60",
+  "transformations": [
+    "trimmed CivicPlus shell to representative member table and replaced names with synthetic placeholders"
+  ]
+}

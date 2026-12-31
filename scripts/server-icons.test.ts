@@ -37,6 +37,7 @@ const FILE: Record<ServerIcon, string> = {
   chatsFilled: 'chats-filled',
   edit: 'edit',
   activity: 'activity',
+  key: 'key',
   profile: 'profile',
 };
 

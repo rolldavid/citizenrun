@@ -301,7 +301,6 @@ describe('Arkansas, the merged template', () => {
       ['Alexander city Mayor', 'mayor', 1, false, place('0500580')],
     ]);
     expect(rows(capture('municipal'), WRIGHTSVILLE)).toEqual([
-      ['Wrightsville city City Attorney', 'city-officer', 1, false, place('0576970')],
       ['Wrightsville city City Council', 'city-council', 1, false, place('0576970')],
       ['Wrightsville city Mayor', 'mayor', 1, false, place('0576970')],
       [
@@ -315,7 +314,6 @@ describe('Arkansas, the merged template', () => {
     expect(rows(capture('municipal'), POYEN)).toEqual([
       ['Poyen town Mayor', 'mayor', 1, false, place('0557080')],
       ['Poyen town Recorder-Treasurer', 'city-officer', 1, false, place('0557080')],
-      ['Poyen town Town Attorney', 'city-officer', 1, false, place('0557080')],
       ['Poyen town Town Council', 'city-council', 1, false, place('0557080')],
     ]);
 

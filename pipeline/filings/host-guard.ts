@@ -59,6 +59,14 @@ export function classifyFetchFailure(
   readonly detail: string;
 } {
   if (result.kind === 'disallowed') {
+    if (result.reason === 'retry_later') {
+      return {
+        failureClass: 'temporary_backoff',
+        reason: 'fetch_failed',
+        status: null,
+        detail: 'temporary_backoff:retry_later',
+      };
+    }
     return {
       failureClass: 'access_stop',
       reason: 'disallowed',
@@ -138,7 +146,9 @@ export function recordHostFailure(
     host !== null &&
     (classified.failureClass === 'access_stop' ||
       (classified.failureClass === 'temporary_backoff' &&
-        (classified.status === 503 || classified.status === 429)));
+        (classified.status === 503 ||
+          classified.status === 429 ||
+          classified.detail === 'temporary_backoff:retry_later')));
   if (shouldGuardHost) {
     guardMap(run).set(host, {
       host,

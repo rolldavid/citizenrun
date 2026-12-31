@@ -1,0 +1,1606 @@
+# Massachusetts municipal election result papers (67 verified towns, 193 papers 2022-2026,
+# 20 regional school district voting rules, and 97 additional towns with known result addresses).
+schema_version: 1
+state: MA
+rate_limit_ms: 1000
+recount_hold_days: 30
+recount_margin_votes: 5
+recount_margin_ratio: 0.01
+towns:
+  - town: Andover
+    census_key: census:166486
+    papers:
+      2025: https://andoverma.gov/ArchiveCenter/ViewFile/Item/2678
+      2026: https://andoverma.gov/ArchiveCenter/ViewFile/Item/2910
+    unofficial_years: []
+    watch_page: https://www.andoverma.gov/
+    vote_day_2026: '2026-03-24'
+    vote_day_2027_estimated: '2027-03-23'
+    day_rule: fourth Tuesday of March (same in 2 years)
+    trap: null
+  - town: Ashby
+    census_key: census:208266
+    papers:
+      2026: https://ci.ashby.ma.us/2026/04/28/unofficial-results-annual-town-election/
+    unofficial_years:
+      - 2026
+    watch_page: https://ci.ashby.ma.us/tag/election-results/
+    vote_day_2026: '2026-04-27'
+    vote_day_2027_estimated: null
+    day_rule: fourth Monday of April (one year or not the same each year)
+    trap: null
+  - town: Barre
+    census_key: census:128155
+    papers:
+      2022: https://www.townofbarre.com/vertical/sites/%7BBE114F1B-906E-45B0-8413-50FFE8B51C22%7D/uploads/2022-ATE-April_4th_Results-PDF(1).pdf
+      2023: https://www.townofbarre.com/vertical/Sites/%7BBE114F1B-906E-45B0-8413-50FFE8B51C22%7D/uploads/2023-ATE-April_3rd_unofficial-Results-pdf.pdf
+      2024: https://www.townofbarre.com/vertical/sites/%7BBE114F1B-906E-45B0-8413-50FFE8B51C22%7D/uploads/2024-ATE-4-1-UNofficial-election-Results-pdf.pdf
+      2025: https://www.townofbarre.com/vertical/sites/%7BBE114F1B-906E-45B0-8413-50FFE8B51C22%7D/uploads/2025-4-7-ATE-Unofficial_Results-pdf.pdf
+      2026: https://barrema.govoffice3.com/vertical/Sites/%7BBE114F1B-906E-45B0-8413-50FFE8B51C22%7D/uploads/2026-ATE-4-6-Results-8x11-pdf.pdf
+    unofficial_years:
+      - 2023
+      - 2024
+      - 2025
+    watch_page: https://townofbarre.com/index.asp?DE=1707B3CD-D60D-428F-98A7-EF4732C396A9&SEC=227CF36F-CC5B-4428-AE07-F3A7F07F34B0
+    vote_day_2026: '2026-04-06'
+    vote_day_2027_estimated: '2027-04-05'
+    day_rule: first Monday of April (same in 5 years)
+    trap: 'Prints of 2024 and 2025 say unofficial. A special vote on 28 July 2026. Home addresses are printed: do not copy.'
+  - town: Belmont
+    census_key: census:166520
+    papers:
+      2022: https://www.belmont-ma.gov/DocumentCenter/View/1524/April-5-2022-Local-Election-Results-Official-PDF
+      2023: https://www.belmont-ma.gov/DocumentCenter/View/1527/April-4-2023-Local-Election-Results-Official-PDF
+      2024: https://www.belmont-ma.gov/DocumentCenter/View/7646/April-2-2024-Local-Election-Official-Results-Post-Recount-PDF
+      2025: https://www.belmont-ma.gov/DocumentCenter/View/8887/2025-04-01-Local-Election-Results-UPDATED-OFFICIAL-POST-RECOUNT
+      2026: https://www.belmont-ma.gov/DocumentCenter/View/13880/2026-04-07-Local-Election-Results-Official-PDF
+    unofficial_years: []
+    watch_page: https://www.belmont-ma.gov/1461/Election-Results
+    vote_day_2026: '2026-04-07'
+    vote_day_2027_estimated: '2027-04-06'
+    day_rule: first Tuesday of April (same in 5 years)
+    trap: 2024 and 2025 have recount papers. The planning, health and assessor boards are on the paper, two of them are missing in our model.
+  - town: Bourne
+    census_key: census:166457
+    papers:
+      2026: https://www.bourne-ma.gov/m/newsflash/Home/Detail/63
+    unofficial_years: []
+    watch_page: https://www.bourne-ma.gov/m/newsflash/Home/Detail/63
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: null
+    day_rule: third Tuesday of May (one year or not the same each year)
+    trap: Only 421 ballots. The moderator was chosen by write-in with 8 votes to 6.
+  - town: Boylston
+    census_key: census:166556
+    papers:
+      2022: https://www.boylston-ma.gov/Documents/Services/Clerk/Elections%20&%20Voting/Town%20Elections/2022_town_election.pdf?t=202406101021100
+      2026: https://www.boylston-ma.gov/Documents/Government/Town%20Clerk/2026%20ATE%20Official%20Results.pdf?t=202605140835380
+    unofficial_years: []
+    watch_page: https://www.boylston-ma.gov/services/elections___voting/election_results.php
+    vote_day_2026: '2026-05-11'
+    vote_day_2027_estimated: '2027-05-10'
+    day_rule: second Monday of May (same in 2 years)
+    trap: null
+  - town: Canton
+    census_key: census:166535
+    papers:
+      2022: https://www.town.canton.ma.us/DocumentCenter/View/9625/2022-Town-Election-Results
+      2023: https://www.town.canton.ma.us/DocumentCenter/View/10443/2023-Annual-Town-Election-Results
+      2024: https://www.town.canton.ma.us/DocumentCenter/View/11058/2024-Annual-Town-Election-Results
+      2025: https://www.town.canton.ma.us/DocumentCenter/View/11848/2025-Annual-Town-Election-Results
+      2026: https://www.town.canton.ma.us/DocumentCenter/View/13192/2026-Annual-Town-Election-Results
+    unofficial_years: []
+    watch_page: https://www.town.canton.ma.us/259/Town-Clerk
+    vote_day_2026: '2026-04-07'
+    vote_day_2027_estimated: null
+    day_rule: first Tuesday of April (one year or not the same each year)
+    trap: All pages are turned by 90 degrees.
+  - town: Charlemont
+    census_key: census:128125
+    papers:
+      2025: https://charlemont-ma.us/n/20209/June-3-Election-Results
+    unofficial_years: []
+    watch_page: https://charlemont-ma.us/n/20209/June-3-Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: first Tuesday of June (one year or not the same each year)
+    trap: null
+  - town: Charlton
+    census_key: census:185844
+    papers:
+      2024: https://www.townofcharlton.net/DocumentCenter/View/4371/Annual-Town-Election-RECOUNT---May-2024-PDF
+      2025: https://www.townofcharlton.net/DocumentCenter/View/4888/Annual-Town-Election---May-2025-PDF
+      2026: https://www.townofcharlton.net/DocumentCenter/View/5637/Annual-Town-Election---May-2026-PDF
+    unofficial_years: []
+    watch_page: https://www.townofcharlton.net/176/Elections
+    vote_day_2026: '2026-05-02'
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of May (one year or not the same each year)
+    trap: 2024 has a recount paper.
+  - town: Chelmsford
+    census_key: census:166522
+    papers:
+      2022: https://www.chelmsfordma.gov/DocumentCenter/View/14077/OFFICIAL-RESULTS-2022-04-05-ATE
+      2023: https://www.chelmsfordma.gov/DocumentCenter/View/15564/OFFICIAL-RESULTS-Local-Election-2023-04-04
+      2024: https://chelmsfordma.gov/DocumentCenter/View/17381/Official-Results-04-02-2024
+      2025: https://www.chelmsfordma.gov/DocumentCenter/View/19774/OFFICIAL-RESULTS
+      2026: https://www.chelmsfordma.gov/DocumentCenter/View/22323/OFFICIAL-RESULTS
+    unofficial_years: []
+    watch_page: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+    vote_day_2026: '2026-04-07'
+    vote_day_2027_estimated: '2027-04-06'
+    day_rule: first Tuesday of April (same in 5 years)
+    trap: The total line of 2025 counts ballots, not votes. Older papers are turned by 90 degrees.
+  - town: Cheshire
+    census_key: census:208258
+    papers:
+      2026: https://cheshire-ma.gov/news-and-notices/official-results-annual-town-election-542026/
+    unofficial_years: []
+    watch_page: https://cheshire-ma.gov/news-and-notices/official-results-annual-town-election-542026/
+    vote_day_2026: '2026-05-04'
+    vote_day_2027_estimated: null
+    day_rule: first Monday of May (one year or not the same each year)
+    trap: Health 2026 won by 1 vote. The paper also prints the Adams seat of the regional school.
+  - town: Chester
+    census_key: census:193473
+    papers:
+      2025: https://townofchester.net/wp-content/uploads/2025/05/Town-election-results-5-3-25.pdf
+      2026: https://townofchester.net/wp-content/uploads/2026/05/Town-election-results-5-2-26.pdf
+    unofficial_years: []
+    watch_page: https://townofchester.net/2024/12/annual-town-election-and-meeting-schedule-2025-2/
+    vote_day_2026: '2026-05-02'
+    vote_day_2027_estimated: '2027-05-01'
+    day_rule: first Saturday of May (same in 2 years)
+    trap: '2025 water: the winner declined. Select board won by 1 vote. A special vote on 19 September 2026.'
+  - town: Colrain
+    census_key: census:128126
+    papers:
+      2023: https://colrain-ma.gov/files/Town_Election_Results_2023-05-02.pdf
+      2024: https://colrain-ma.gov/files/Town_Election_Results_2024-05-07.pdf
+      2025: https://colrain-ma.gov/files/Town_Election_Results_2025-05-13.pdf
+      2026: https://colrain-ma.gov/news/newsfile_28837_Town_Election_Results_2026-05-12.pdf
+    unofficial_years: []
+    watch_page: https://colrain-ma.gov/f/0/2060/Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: second Tuesday of May (one year or not the same each year)
+    trap: 2026 constable is a tie. The print says failure to elect.
+  - town: Conway
+    census_key: census:201898
+    papers:
+      2026: https://conwayma.gov/n/2235/2026-Local-Election-Results
+    unofficial_years: []
+    watch_page: https://conwayma.gov/n/2235/2026-Local-Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: null
+    trap: 2026 prints vacant for two seats.
+  - town: Cummington
+    census_key: census:166511
+    papers:
+      2026: https://cummington-ma.gov/HTMLDocs/Town%20Election%20Results%205-11-2026.html
+    unofficial_years: []
+    watch_page: https://cummington-ma.gov/HTMLDocs/Town%20Election%20Results%205-11-2026.html
+    vote_day_2026: '2026-05-11'
+    vote_day_2027_estimated: null
+    day_rule: second Monday of May (one year or not the same each year)
+    trap: null
+  - town: Dalton
+    census_key: census:128113
+    papers:
+      2024: https://files.heygov.com/dalton-ma.gov/file_01m0jbv20mvrn83gtdc0fps224/2024%20Annual%20Town%20Election%20Results.pdf
+    unofficial_years: []
+    watch_page: https://dalton-ma.gov/departments/town-clerk/elections-voter-registration
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: second Monday of May (one year or not the same each year)
+    trap: Result stands inside pages of the yearly report. 2025 is behind a script.
+  - town: Deerfield
+    census_key: census:128127
+    papers:
+      2022: https://www.deerfieldma.us/DocumentCenter/View/678/Local-Election-Results-5-2-22-OFFICIAL
+      2023: https://www.deerfieldma.us/DocumentCenter/View/1473
+      2024: https://www.deerfieldma.us/DocumentCenter/View/2132
+      2025: https://www.deerfieldma.us/DocumentCenter/View/2758
+      2026: https://www.deerfieldma.us/DocumentCenter/View/3632
+    unofficial_years: []
+    watch_page: https://www.deerfieldma.us/269/Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: '2027-05-03'
+    day_rule: first Monday of May (same in 4 years)
+    trap: The scan of 2025 is turned and was not read.
+  - town: Dighton
+    census_key: census:106094
+    papers:
+      2022: https://www.dighton-ma.gov/DocumentCenter/View/1858/April-9-2022---Final-Results-Annual-Town-Election-Agenda-PDF
+      2023: https://www.dighton-ma.gov/DocumentCenter/View/2393/Final-Results-ATE-W-Cover-Sheet-4823
+      2024: https://www.dighton-ma.gov/DocumentCenter/View/3113/OFFICIAL-RESULTS-Annual-Town-Election-4624pdf
+      2025: https://www.dighton-ma.gov/DocumentCenter/View/3617/Official-2025-Annual-Town-Election
+      2026: https://www.dighton-ma.gov/DocumentCenter/View/4077/Annual-Town-Election-Results---2026
+    unofficial_years: []
+    watch_page: https://www.dighton-ma.gov/385/Election-Information-Center-Results
+    vote_day_2026: '2026-04-11'
+    vote_day_2027_estimated: null
+    day_rule: second Saturday of April (one year or not the same each year)
+    trap: null
+  - town: Dracut
+    census_key: census:194951
+    papers:
+      2026: https://www.dracutma.gov/DocumentCenter/View/5766/Annual-Town-Election-2026-Official-Election-Results
+    unofficial_years: []
+    watch_page: https://www.dracutma.gov/277/Elections-Information
+    vote_day_2026: '2026-05-02'
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of May (one year or not the same each year)
+    trap: null
+  - town: Dunstable
+    census_key: census:166523
+    papers:
+      2022: https://www.dunstable-ma.gov/Documents/Government/Town%20Elections/Election%20Results/final_election_results_for_2022_ate.pdf?t=202611041457360
+      2024: https://www.dunstable-ma.gov/Documents/Government/Town%20Elections/Election%20Results/2024.05.21_official_results.pdf?t=202611041457470
+      2025: https://www.dunstable-ma.gov/Documents/Government/Town%20Elections/Election%20Results/officialresults2025.05.20.pdf?t=202611041457340
+      2026: https://www.dunstable-ma.gov/Documents/Government/Town%20Elections/Election%20Results/2026.05.19_official_0.pdf?t=202611041457420
+    unofficial_years: []
+    watch_page: https://www.dunstable-ma.gov/government/town_elections.php
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: '2027-05-18'
+    day_rule: third Tuesday of May (same in 4 years)
+    trap:
+      'Select board 2026: 303 to 302 in May, 302 to 302 in the recount of 4 June, 387 to 380 in a special vote on 21 July. The May paper names
+      the winner only by luck.'
+  - town: Florida
+    census_key: census:166465
+    papers:
+      2026: https://cdn.sanity.io/files/hs5p5cc4/production/deaeee9e0e2bcddc38c4b8a35267386e63a0ce88.pdf
+    unofficial_years: []
+    watch_page: https://www.townofflorida.org/announcements.html
+    vote_day_2026: '2026-05-04'
+    vote_day_2027_estimated: null
+    day_rule: first Monday of May (one year or not the same each year)
+    trap: null
+  - town: Georgetown
+    census_key: census:166487
+    papers:
+      2022: https://www.georgetownma.gov/Document%20Center/Departments/Town%20Clerk/Election%20Results/unofficial_results_0592022.xlsx?t=202308070839370
+      2023: https://www.georgetownma.gov/Document%20Center/Departments/Town%20Clerk/Election%20Results/OFFICIAL%20RESULTS%20TALLY%20SHEETS%205_8_23.pdf?t=202607210828270
+      2024: https://www.georgetownma.gov/Document%20Center/Departments/Town%20Clerk/Election%20Results/results_tally_sheet_-_totals_-_may_13_2024_town_election.pdf?t=202409120623360
+      2025: https://www.georgetownma.gov/Document%20Center/Town%20Clerk/FINAL%20OFFICIAL%20Results%20-Annual%20Town%20Election%20-%20May12%202025.pdf?t=202505151127070
+      2026: https://www.georgetownma.gov/Document%20Center/Election/OFFICIAL%20Results%20Town%20Election%20May%2011%202026.pdf?t=202609031219130
+    unofficial_years:
+      - 2022
+    watch_page: https://www.georgetownma.gov/departments/town_clerk/elections/election_results.php
+    vote_day_2026: '2026-05-11'
+    vote_day_2027_estimated: '2027-05-10'
+    day_rule: second Monday of May (same in 5 years)
+    trap: null
+  - town: Gill
+    census_key: census:128128
+    papers:
+      2026: https://gillmass.org/files/GillNews_2026_2SUMMER.pdf
+    unofficial_years: []
+    watch_page: https://gillmass.org/index.cfm?p=p.36
+    vote_day_2026: '2026-05-18'
+    vote_day_2027_estimated: null
+    day_rule: third Monday of May (one year or not the same each year)
+    trap: The result stands in the summer newsletter.
+  - town: Goshen
+    census_key: census:128137
+    papers:
+      2026: https://www.goshen-ma.us/2026-annual-town-election-results/
+    unofficial_years: []
+    watch_page: https://www.goshen-ma.us/
+    vote_day_2026: '2026-06-06'
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of June (one year or not the same each year)
+    trap: The paper names almost no office.
+  - town: Groton
+    census_key: census:128143
+    papers:
+      2022: https://portal.grotonma.gov/storage/Election_Information/2022%20Election%20Results/2022%20Annual_Town_Election_Final_Results.pdf
+      2023: https://portal.grotonma.gov/storage/Election_Information/2023%20Election%20Results/2023_Annual_Town_Election_-_Updated_Results_2023-05-24.pdf
+      2024: https://portal.grotonma.gov/storage/Election_Information/2024%20Election%20Results/2024_Annual_Town_Election_Official_Results.pdf
+      2025: https://portal.grotonma.gov/storage/Election_Information/2025%20Election%20Results/2025_Annual_Town_Election_Official_Results.pdf
+      2026: https://portal.grotonma.gov/storage/Election_Information/2026%20Election%20Results/OFFICIAL_ELECTION_RESULTS_May_19_2026_Final_Corrected.pdf
+    unofficial_years: []
+    watch_page: https://www.grotonma.gov/election-information/
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: null
+    day_rule: third Tuesday of May (one year or not the same each year)
+    trap: Names carry the words Candidate for Re-election. A reader that skips that line gives the seat to the runner-up.
+  - town: Groveland
+    census_key: census:166488
+    papers:
+      2023: https://www.grovelandma.com/Town%20Clerk/2023%20Local%20Election%20Official%20Results%20May%201,%202023.pdf?t=202611181025030
+      2024: https://www.grovelandma.com/Town%20Clerk/2024%20Local%20Election%20Official%20Results.pdf?t=202611181025100
+      2025: https://www.grovelandma.com/Town%20Clerk/2025-MAY%205%20LOCAL%20ELECTON%20OFFICIAL%20RESULTS.pdf?t=202605081155130
+      2026: https://www.grovelandma.com/Town%20Clerk/2026%20LOCAL%20ELECTON%20OFFICIAL%20RESULTS.pdf?t=202611181026220
+    unofficial_years: []
+    watch_page: https://www.grovelandma.com/departments/clerk/elections_voting.php
+    vote_day_2026: '2026-05-04'
+    vote_day_2027_estimated: '2027-05-03'
+    day_rule: first Monday of May (same in 4 years)
+    trap: 2023 is a scan.
+  - town: Hampden
+    census_key: census:166503
+    papers:
+      2025: https://www.hampdenma.gov/DocumentCenter/View/1202/2025-Annual-Election-5-19-25-Results-PDF
+      2026: https://www.hampdenma.gov/DocumentCenter/View/1373/2026-Annual-Town-Election-Results-5-18-26
+    unofficial_years: []
+    watch_page: https://www.hampdenma.gov/274/Town-Meetings-Elections
+    vote_day_2026: '2026-05-18'
+    vote_day_2027_estimated: '2027-05-17'
+    day_rule: third Monday of May (same in 2 years)
+    trap: 'Two contests on one line. Home addresses are printed: do not copy.'
+  - town: Hingham
+    census_key: census:190447
+    papers:
+      2022: https://www.hingham-ma.gov/DocumentCenter/View/14266/2022-Town-Election-Results-PDF
+      2023: https://www.hingham-ma.gov/DocumentCenter/View/18323/2023-Town-Election-Results
+      2024: https://www.hingham-ma.gov/DocumentCenter/View/20235/2024-Town-Election-Results
+      2025: https://www.hingham-ma.gov/DocumentCenter/View/23997/Preliminary-Town-Election-Results-May-03-2025
+      2026: https://www.hingham-ma.gov/DocumentCenter/View/27908/2026-Town-Election-Results
+    unofficial_years:
+      - 2025
+    watch_page: https://www.hingham-ma.gov/413/Ballots-Warrants-Results
+    vote_day_2026: '2026-05-02'
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of May (one year or not the same each year)
+    trap: The 2025 print says preliminary.
+  - town: Hull
+    census_key: census:166549
+    papers:
+      2025: https://www.town.hull.ma.us/DocumentCenter/View/1016/2025-Annual-Town-Election-Official-Results-PDF
+      2026: https://www.town.hull.ma.us/DocumentCenter/View/2877/2026-Annual-Town-Election-Official-Results-PDF
+    unofficial_years:
+      - 2025
+    watch_page: https://www.town.hull.ma.us/169/Town-Clerk
+    vote_day_2026: '2026-05-18'
+    vote_day_2027_estimated: '2027-05-17'
+    day_rule: third Monday of May (same in 2 years)
+    trap: 2022 to 2024 are only in a viewer page. Two seats of 2026 were won by 8 votes.
+  - town: Kingston
+    census_key: census:166550
+    papers:
+      2022: https://kingstonma.gov/DocumentCenter/View/2095/2022-Annual-Town-Election-Results-04-23-2022-PDF
+      2023: https://kingstonma.gov/DocumentCenter/View/3469/2023-Annual-Town-Election-Results-04-22-2023-PDF
+      2024: https://kingstonma.gov/DocumentCenter/View/4862/2024-Annual-Town-Election-Results-05-18-2024-PDF
+      2025: https://kingstonma.gov/DocumentCenter/View/5918/2025-Annual-Town-Election-Results-05-17-2025--PDF
+      2026: https://kingstonma.gov/DocumentCenter/View/7530/2026-Annual-Town-Elections-Results-05-16-2026-PDF
+    unofficial_years:
+      - 2022
+      - 2024
+    watch_page: https://kingstonma.gov/208/Election-Results
+    vote_day_2026: '2026-05-16'
+    vote_day_2027_estimated: null
+    day_rule: third Saturday of May (one year or not the same each year)
+    trap: 2025 prints Unable to Elect, to be appointed, for a planning seat. The 2024 regional school seat was won by 4 votes.
+  - town: Leyden
+    census_key: census:211224
+    papers:
+      2024: https://townofleyden.com/files/2024-06-04_-_Local_Election_Results.pdf
+      2025: https://townofleyden.com/files/2025-06-03_-_Local_Election_Results_-_OFFICIAL.pdf
+      2026: https://townofleyden.com/files/2026_-_ATE_-_Local_Election_Results_-_OFFICIAL.pdf
+    unofficial_years: []
+    watch_page: https://townofleyden.com/p/3145/Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: '2027-06-01'
+    day_rule: first Tuesday of June (same in 2 years)
+    trap: '2025 question: make the assessors appointed.'
+  - town: Littleton
+    census_key: census:208268
+    papers:
+      2022: https://www.littletonma.org/478/Election-May-2022
+      2023: https://www.littletonma.org/462/Elections---2023
+      2024: https://www.littletonma.org/DocumentCenter/View/7641/Results-for-51124
+      2025: https://www.littletonma.org/DocumentCenter/View/9564
+    unofficial_years:
+      - 2024
+    watch_page: https://www.littletonma.org/1140/Elections---2024
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of May (one year or not the same each year)
+    trap: Two contests on one line. 2024 is unofficial. Pages of 2022 and 2023 are empty. Home addresses are printed.
+  - town: Marshfield
+    census_key: census:208271
+    papers:
+      2022: https://www.marshfield-ma.gov/Documents/Departments/Town%20Hall/Town%20Clerk/Elections/Election%20Results/220430tally_sheet_local_election.pdf?t=202407311049430
+      2023: https://www.marshfield-ma.gov/Documents/Departments/Town%20Hall/Town%20Clerk/Elections/Election%20Results/local_election_april_29_2023_final_results_0.pdf?t=202407311049430
+      2024: https://www.marshfield-ma.gov/240427%20Local%20Election%20Results.pdf?t=202501161316370
+      2026: https://www.marshfield-ma.gov/260502%20FINAL%20TALLY%20MARSHFIELD%20LOCAL%20ELECTION%20-%20WEB.pdf?t=202605061224340
+    unofficial_years: []
+    watch_page: https://www.marshfield-ma.gov/departments/town_hall/town_clerk/elections/election_results.php
+    vote_day_2026: '2026-05-02'
+    vote_day_2027_estimated: null
+    day_rule: first Saturday of May (one year or not the same each year)
+    trap: 2026 has the names in the columns.
+  - town: Medway
+    census_key: census:166538
+    papers:
+      2026: https://medwayma.gov/news-and-notices/town-election-results
+    unofficial_years: []
+    watch_page: https://medwayma.gov/news-and-notices/town-election-results
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: null
+    trap: The paper prints few contests in text.
+  - town: Montague
+    census_key: census:128130
+    papers:
+      2024: https://montague-ma.gov/files/2024-05-21_ANNUAL_ELECTION_RESULTS-FINAL.pdf
+      2025: https://montague-ma.gov/files/2025-05-20_ANNUAL_TOWN_ELECTION_RESULTS_-_FINAL.pdf
+      2026: https://montague-ma.gov/files/May_19_2026_Election_Results_-_Official.pdf
+    unofficial_years: []
+    watch_page: null
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: '2027-05-18'
+    day_rule: third Tuesday of May (same in 3 years)
+    trap: null
+  - town: Montgomery
+    census_key: census:128134
+    papers:
+      2025: https://montgomeryma.gov/wp-content/uploads/2025/05/5.5.25-OFFICIAL-RESULTS-ANNUAL-TOWN-ELECTION.pdf
+    unofficial_years: []
+    watch_page: https://montgomeryma.gov/category/elections/
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: first Monday of May (one year or not the same each year)
+    trap: null
+  - town: Norwell
+    census_key: census:166551
+    papers:
+      2026: https://townofnorwell.net/Documents/Departments/Town%20Clerk/Election%20Results/OFFICIAL%20results%20-%20Annual%20Town%20Election%2005-16-26.pdf?t=202605201123290
+    unofficial_years: []
+    watch_page: https://townofnorwell.net/departments/town_clerk/election_information/election_results/index.php
+    vote_day_2026: '2026-05-16'
+    vote_day_2027_estimated: null
+    day_rule: third Saturday of May (one year or not the same each year)
+    trap: The text layer is badly read. Use the picture.
+  - town: Otis
+    census_key: census:106089
+    papers:
+      2022: https://www.townofotisma.com/Documents/Boards%20Commissions/Elections%20Board%20of%20Registrars/Annual-Town-Election-Results-05-24-2022.pdf?t=202509251301510
+      2023: https://www.townofotisma.com/Documents/Boards%20Commissions/Elections%20Board%20of%20Registrars/Annual-Town-Election-Results-05-23-2023.pdf?t=202509251301510
+      2026: https://www.townofotisma.com/Documents/Boards%20Commissions/Elections%20Board%20of%20Registrars/Elections/2026/Annual%20Town%20Election%20Results%2005-26-2026%20UPDATED%20SPELLING%20AND%20FORMATTING.pdf?t=202605270944310
+    unofficial_years: []
+    watch_page: https://www.townofotisma.com/boards_commissions/bor/index.php
+    vote_day_2026: '2026-05-26'
+    vote_day_2027_estimated: '2027-05-25'
+    day_rule: fourth Tuesday of May (same in 3 years)
+    trap: Select board 2026 was 124 to 122, look for the paper of 8 June.
+  - town: Oxford
+    census_key: census:166569
+    papers:
+      2022: https://oxfordma.us/DocumentCenter/View/2372/May-17-2022---Official-Annual-Town-Election-Results
+      2023: https://oxfordma.us/DocumentCenter/View/1752/May-16-2023---Official-Annual-Town-Election-Results
+      2024: https://oxfordma.us/DocumentCenter/View/1624/May-21-2024---Official-Annual-Town-Election-Results-
+      2025: https://oxfordma.us/DocumentCenter/View/2306/May-20-2025---Official-Annual-Town-Election-Results
+      2026: https://oxfordma.us/DocumentCenter/View/2845/May-19-2026---Official-Annual-Town-Election-Results
+    unofficial_years: []
+    watch_page: https://oxfordma.us/547/Election-Results
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: '2027-05-18'
+    day_rule: third Tuesday of May (same in 5 years)
+    trap: 2024 and 2025 are scans.
+  - town: Pelham
+    census_key: census:106127
+    papers:
+      2022: https://pelhamma.gov/files/2022_Annual_Town_Election_Results.pdf
+      2023: https://pelhamma.gov/files/2023_Annual_Town_Election_Results_Unofficial.pdf
+      2024: https://pelhamma.gov/files/2024_Annual_Town__Election_Unofficial_Results.pdf
+      2025: https://pelhamma.gov/files/2025_ATE_Official_Results.pdf
+      2026: https://pelhamma.gov/files/2026_ATE_Official_Results_May_12_2026.pdf
+    unofficial_years:
+      - 2023
+      - 2024
+      - 2025
+    watch_page: https://pelhamma.gov/f/0/11/
+    vote_day_2026: '2026-05-12'
+    vote_day_2027_estimated: null
+    day_rule: second Tuesday of May (one year or not the same each year)
+    trap: Two contests on one line. Ties are printed.
+  - town: Pepperell
+    census_key: census:166527
+    papers:
+      2022: https://town.pepperell.ma.us/DocumentCenter/View/7223/20220425-OFFICIAL-RESULTS---Annual-Town-Election
+      2023: https://town.pepperell.ma.us/DocumentCenter/View/8060/20230424-OFFICIAL-RESULTS---Annual-Town-Election
+      2024: https://town.pepperell.ma.us/DocumentCenter/View/8670/20240422-OFFICIAL-RESULTS---Annual-Town-Election
+      2025: https://town.pepperell.ma.us/DocumentCenter/View/9832/OFFICIAL-RESULTS-20250428
+      2026: https://town.pepperell.ma.us/DocumentCenter/View/12416/Official20260427
+    unofficial_years: []
+    watch_page: https://town.pepperell.ma.us/398/Election-Results
+    vote_day_2026: '2026-04-27'
+    vote_day_2027_estimated: '2027-04-26'
+    day_rule: fourth Monday of April (same in 5 years)
+    trap: Some blanks run into the next line.
+  - town: Peru
+    census_key: census:166471
+    papers:
+      2022: https://files.heygov.com/townofperuma.com/june_11_2022_election_results.jpg
+      2023: https://files.heygov.com/townofperuma.com/annual_town_election_june_10_2023.pdf
+      2024: https://files.heygov.com/townofperuma.com/june_8_2024_annual_town_election_results_voter_turnout_96.jpg
+    unofficial_years: []
+    watch_page: https://townofperuma.com/voting-elections
+    vote_day_2026: null
+    vote_day_2027_estimated: '2027-06-12'
+    day_rule: second Saturday of June (same in 3 years)
+    trap: Pictures (jpg) without blanks and totals. No paper of 2025 and 2026 on the page.
+  - town: Plymouth
+    census_key: census:106157
+    papers:
+      2022: https://www.plymouth-ma.gov/DocumentCenter/View/2863/May-21-2022---Local-Election-Results-PDF
+      2023: https://www.plymouth-ma.gov/DocumentCenter/View/3670/May-20-2023---Local-Election-Results-PDF
+      2024: https://www.plymouth-ma.gov/DocumentCenter/View/5845/May-18-2024---Official-Local-Election-Results-PDF
+      2025: https://www.plymouth-ma.gov/DocumentCenter/View/8348/May-17-2025---Official-Local-Election-Results-PDF
+      2026: https://www.plymouth-ma.gov/DocumentCenter/View/10759/May-16-2026---Official-Local-Election-Results-PDF
+    unofficial_years:
+      - 2023
+    watch_page: https://www.plymouth-ma.gov/685/Election-Results
+    vote_day_2026: '2026-05-16'
+    vote_day_2027_estimated: '2027-05-15'
+    day_rule: third Saturday of May (same in 5 years)
+    trap: 2022 and 2023 are machine summary prints, a third layout.
+  - town: Princeton
+    census_key: census:193481
+    papers:
+      2025: https://storage.googleapis.com/proudcity/princetonma/2025/09/5122025_ate_official_results.pdf
+      2026: https://princetonma.gov/town-election-results-5-11-2026/
+    unofficial_years: []
+    watch_page: https://princetonma.gov/election-results/
+    vote_day_2026: '2026-05-11'
+    vote_day_2027_estimated: '2027-05-10'
+    day_rule: second Monday of May (same in 2 years)
+    trap: null
+  - town: Rockport
+    census_key: census:166491
+    papers:
+      2025: https://rockportma.gov/DocumentCenter/View/4419/OFFICIAL-Rockport-MA-TALLY-SHEET-5-13-2025-PDF
+    unofficial_years: []
+    watch_page: https://www.rockportma.gov/
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: second Tuesday of May (one year or not the same each year)
+    trap: null
+  - town: Rowe
+    census_key: census:166497
+    papers:
+      2022: https://rowe-ma.gov/files/2022-05-14_Local_Election_Results.pdf
+      2023: https://rowe-ma.gov/files/2023-05-13_Local_Election_Results.pdf
+      2026: https://rowe-ma.gov/files/Local_Election_Results_-_2026-05-16_UN_OFFICIAL.pdf
+    unofficial_years: []
+    watch_page: https://rowe-ma.gov/f/0/62/
+    vote_day_2026: '2026-05-16'
+    vote_day_2027_estimated: null
+    day_rule: third Saturday of May (one year or not the same each year)
+    trap: The 2026 print says unofficial. The years 2024 and 2025 are missing.
+  - town: Savoy
+    census_key: census:185826
+    papers:
+      2026: https://storage.googleapis.com/juniper-media-library/394/2026/06/Savoy%20Annual%20Town%20Election.pdf
+    unofficial_years: []
+    watch_page: https://townofsavoy.com/news-and-notices/savoy-midterm-election-results
+    vote_day_2026: '2026-05-20'
+    vote_day_2027_estimated: null
+    day_rule: third Wednesday of May (one year or not the same each year)
+    trap: Two contests on one line. The end year is printed (exp. 29). Blanks carry the winner mark where nobody was elected.
+  - town: Sharon
+    census_key: census:166542
+    papers:
+      2022: https://sharonma.gov/DocumentCenter/View/1313/ANNUAL-TOWN-ELECTION-MAY-2022
+      2023: https://sharonma.gov/DocumentCenter/View/1314/ANNUAL-TOWN-ELECTION-MAY-2023
+      2024: https://sharonma.gov/DocumentCenter/View/1315/ANNUAL-TOWN-ELECTION-MAY-2024
+      2025: https://sharonma.gov/DocumentCenter/View/22209/ANNUAL-TOWN-ELECTION-MAY-2025
+      2026: https://sharonma.gov/DocumentCenter/View/21972/ANNUAL-TOWN-ELECTION-MAY-2026
+    unofficial_years: []
+    watch_page: https://sharonma.gov/1412/Elections-Past-Town
+    vote_day_2026: '2026-05-21'
+    vote_day_2027_estimated: null
+    day_rule: third Thursday of May (one year or not the same each year)
+    trap: null
+  - town: Shelburne
+    census_key: census:106117
+    papers:
+      2026: https://townofshelburnema.gov/p/8123/2026-Town-Election-Results
+    unofficial_years: []
+    watch_page: https://townofshelburnema.gov/
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: null
+    trap: null
+  - town: South Hadley
+    census_key: census:193474
+    papers:
+      2022: https://www.southhadley.org/DocumentCenter/View/9437/Official-Town-Election-Results-April-12-2022-PDF
+      2023: https://www.southhadley.org/DocumentCenter/View/11045/Official_Results_South_Hadley_Election_4_11_2023pdf
+      2024: https://www.southhadley.org/DocumentCenter/View/12606/Official-South-Hadley-2024-Town-Election-Results
+      2025: https://www.southhadley.org/DocumentCenter/View/14001/Official-South-Hadley-2025-Town-Election-Results
+      2026: https://www.southhadley.org/DocumentCenter/View/15042/Official-South-Hadley-2026-Town-Election-Results
+    unofficial_years: []
+    watch_page: https://www.southhadley.org/186/Election-Results
+    vote_day_2026: '2026-04-14'
+    vote_day_2027_estimated: null
+    day_rule: second Tuesday of April (one year or not the same each year)
+    trap: null
+  - town: Swampscott
+    census_key: census:166492
+    papers:
+      2022: https://www.swampscottma.gov/DocumentCenter/View/2299/2022-4-26-Town-Election-results
+      2023: https://www.swampscottma.gov/DocumentCenter/View/2305/2023-4-25-Local-Election-Results
+      2024: https://www.swampscottma.gov/DocumentCenter/View/2302/43024-Official-Local-Election-Results
+      2025: https://www.swampscottma.gov/DocumentCenter/View/2301/42925-Official-Local-Election-Results
+      2026: https://www.swampscottma.gov/DocumentCenter/View/7743
+    unofficial_years:
+      - 2024
+      - 2025
+    watch_page: https://www.swampscottma.gov/1420/Past-Election-Results
+    vote_day_2026: '2026-04-28'
+    vote_day_2027_estimated: null
+    day_rule: fourth Tuesday of April (one year or not the same each year)
+    trap: null
+  - town: Townsend
+    census_key: census:183917
+    papers:
+      2026: https://www.townsendma.gov/Town%20Clerk/Elections/2026/ATE%204-27-26/2026%20ATE%20-%20OFFICIAL%20RESULTS.pdf?t=202604281954460
+    unofficial_years: []
+    watch_page: https://www.townsendma.gov/government/voting_elections_town_meetings.php
+    vote_day_2026: '2026-04-27'
+    vote_day_2027_estimated: null
+    day_rule: fourth Monday of April (one year or not the same each year)
+    trap: Write-in winners with 16 to 31 votes. Two contests were won by 1 vote.
+  - town: Tyngsborough
+    census_key: census:106143
+    papers:
+      2026: https://www.tyngsboroughma.gov/DocumentCenter/View/3361/May-19-2026-Official-Election-Results
+    unofficial_years: []
+    watch_page: https://www.tyngsboroughma.gov/275/Voter-Election-Information
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: null
+    day_rule: third Tuesday of May (one year or not the same each year)
+    trap: null
+  - town: Tyringham
+    census_key: census:128116
+    papers:
+      2026: https://www.tyringham-ma.gov/DocumentCenter/View/1598/Annual-Town-Election-Results-5182026
+    unofficial_years: []
+    watch_page: https://www.tyringham-ma.gov/1261/Annual-Town-Election-InformationResults
+    vote_day_2026: '2026-05-18'
+    vote_day_2027_estimated: null
+    day_rule: third Monday of May (one year or not the same each year)
+    trap: null
+  - town: Warwick
+    census_key: census:166499
+    papers:
+      2024: https://warwickma.org/town-clerk/2024-05-20-annual-town-election/
+      2025: https://warwickma.org/town-clerk/2025-05-19-annual-town-election-results/
+      2026: https://warwickma.org/town-clerk/2026-05-18-annual-town-election-results/
+    unofficial_years: []
+    watch_page: https://warwickma.org/town-clerk/2026-05-18-annual-town-election-results/
+    vote_day_2026: '2026-05-18'
+    vote_day_2027_estimated: '2027-05-17'
+    day_rule: third Monday of May (same in 3 years)
+    trap: null
+  - town: Webster
+    census_key: census:166577
+    papers:
+      2025: https://www.webster-ma.gov/DocumentCenter/View/35494/2025-Annual-Town-Report-
+    unofficial_years: []
+    watch_page: https://www.webster-ma.gov/
+    vote_day_2026: null
+    vote_day_2027_estimated: null
+    day_rule: null
+    trap: The result stands on pages 24 and 25 of the yearly report.
+  - town: Wellesley
+    census_key: census:166543
+    papers:
+      2025: https://www.wellesleyma.gov/ArchiveCenter/ViewFile/Item/880
+      2026: https://wellesleyma.gov/DocumentCenter/View/50094/2026-Annual-Town-Election---OFFICIAL-RESULTS
+    unofficial_years: []
+    watch_page: https://www.wellesleyma.gov/
+    vote_day_2026: '2026-03-03'
+    vote_day_2027_estimated: '2027-03-02'
+    day_rule: first Tuesday of March (same in 2 years)
+    trap: null
+  - town: Wendell
+    census_key: census:166500
+    papers:
+      2025: https://storage.googleapis.com/proudcity/wendellma/2025/05/Official-Wendell-Annual-Election-Results.pdf
+      2026: https://storage.googleapis.com/proudcity/wendellma/2026/05/05d952af-wendell-local-election-may-4-2026-3.pdf
+    unofficial_years: []
+    watch_page: null
+    vote_day_2026: '2026-05-04'
+    vote_day_2027_estimated: '2027-05-03'
+    day_rule: first Monday of May (same in 2 years)
+    trap: null
+  - town: West Brookfield
+    census_key: census:166578
+    papers:
+      2026: https://storage.googleapis.com/juniper-media-library/43/2026/05/2026%20Local%20Election%20-%20Official%20Results%20-%20May%205,%202026.pdf
+    unofficial_years: []
+    watch_page: https://wbrookfield.com/news-and-notices/town-election-unofficial-results/
+    vote_day_2026: '2026-05-05'
+    vote_day_2027_estimated: null
+    day_rule: first Tuesday of May (one year or not the same each year)
+    trap: The paper also names the Warren seat of the regional school. The page is a picture.
+  - town: West Tisbury
+    census_key: census:183903
+    papers:
+      2022: https://www.westtisbury-ma.gov/ballot_tally_west_tisbury_4-14-2022%20(1).pdf?t=202609161451240
+      2023: https://www.westtisbury-ma.gov/ballot_tally_west_tisbury_4-13-2023%20(1).pdf?t=202609161342560
+      2024: https://www.westtisbury-ma.gov/4-11-2024_ballot_tally_%20(1).pdf?t=202609161332440
+      2025: https://www.westtisbury-ma.gov/April%2010%202025%20West%20Tisbury%20Ballot%20Tally%20(PDF).pdf?t=202609161322370
+      2026: https://www.westtisbury-ma.gov/Documents/Government/Town%20Clerk/Ballot%20Tally%204-16-2026-%20West%20Tisbury.pdf?t=202609161303280
+    unofficial_years:
+      - 2022
+    watch_page: https://www.westtisbury-ma.gov/government/town_clerk/town_meeting_minutes___election_results_(local_and_national).php
+    vote_day_2026: '2026-04-16'
+    vote_day_2027_estimated: null
+    day_rule: third Thursday of April (one year or not the same each year)
+    trap: The total stands in the first column. Its own sums are off by 1 to 8 votes.
+  - town: Westborough
+    census_key: census:193482
+    papers:
+      2022: https://www.town.westborough.ma.us/DocumentCenter/View/508/2022-Annual-Town-Election-Results-PDF
+      2023: https://www.town.westborough.ma.us/DocumentCenter/View/503/Annual-Town-Election-Official-Results---March-14-2023-PDF
+      2025: https://www.town.westborough.ma.us/DocumentCenter/View/5801
+      2026: https://town.westborough.ma.us/DocumentCenter/View/6445/Official-Results-ATE-2026
+    unofficial_years: []
+    watch_page: https://www.town.westborough.ma.us/town-clerk/pages/election-information
+    vote_day_2026: '2026-03-10'
+    vote_day_2027_estimated: '2027-03-09'
+    day_rule: second Tuesday of March (same in 4 years)
+    trap: null
+  - town: Westminster
+    census_key: census:208276
+    papers:
+      2022: https://www.westminster-ma.gov/DocumentCenter/View/7325/2022-Annual-Town-Election-Results
+      2023: https://www.westminster-ma.gov/DocumentCenter/View/7326/2023-Annual-Town-Election-Results
+      2024: https://www.westminster-ma.gov/DocumentCenter/View/7327/2024-Annual-Town-Election-Results
+      2025: https://www.westminster-ma.gov/DocumentCenter/View/7328/2025-Annual-Town-Election-Results
+      2026: https://www.westminster-ma.gov/DocumentCenter/View/7329/2026-Annual-Town-Election-Results
+    unofficial_years: []
+    watch_page: https://www.westminster-ma.gov/823/AnnualSpecial-Town-Election-Results
+    vote_day_2026: '2026-04-28'
+    vote_day_2027_estimated: null
+    day_rule: fourth Tuesday of April (one year or not the same each year)
+    trap: The paper also names the Ashburnham seats of the regional school. All towns of the district vote on them.
+  - town: Westport
+    census_key: census:106098
+    papers:
+      2025: https://www.westport-ma.com/Final%20Results%2004.08.2025%20Annual%20Town%20Election.pdf?t=202508080914330
+      2026: https://www.westport-ma.com/Documents/Government/Town%20Clerk/Elections%20and%20Voter%20Information/Official%20Results%2004.14.2026.pdf?t=202605081335470
+    unofficial_years: []
+    watch_page: https://www.westport-ma.com/government/town_clerk/elections_and_voter_information.php
+    vote_day_2026: '2026-04-14'
+    vote_day_2027_estimated: '2027-04-13'
+    day_rule: second Tuesday of April (same in 2 years)
+    trap: null
+  - town: Whately
+    census_key: census:166501
+    papers:
+      2022: https://www.whately.org/Documents/Departments/Town%20Clerk%20or%20Board%20of%20Registrars/Election%20Information/official_election_results_-_06.14.2022.pdf?t=202509250307220
+      2025: https://www.whately.org/Documents/Departments/Town%20Clerk%20or%20Board%20of%20Registrars/2025.06.10%20-%20Excel%20Election%20results%20OFFICIAL.pdf?t=202612161224030
+      2026: https://www.whately.org/Documents/Departments/Town%20Clerk%20or%20Board%20of%20Registrars/Election%20Information/2026%20APRIL%2028%20LOCAL%20ELECTION%20Official%20Results.pdf?t=202605041020410
+    unofficial_years: []
+    watch_page: https://www.whately.org/departments/town_clerk/election_information.php
+    vote_day_2026: null
+    vote_day_2027_estimated: '2027-06-08'
+    day_rule: second Tuesday of June (same in 2 years)
+    trap: Columns of numbers hold the word 2026 as a count in the text layer.
+  - town: Winchendon
+    census_key: census:106182
+    papers:
+      2022: https://www.townofwinchendon.com/Archive.aspx?ADID=51
+      2023: https://www.townofwinchendon.com/Archive.aspx?ADID=55
+      2024: https://www.townofwinchendon.com/Archive.aspx?ADID=2581
+      2025: https://www.townofwinchendon.com/Archive.aspx?ADID=542
+    unofficial_years: []
+    watch_page: https://www.townofwinchendon.com/220/Voting-information-Election-Results
+    vote_day_2026: null
+    vote_day_2027_estimated: '2027-05-03'
+    day_rule: first Monday of May (same in 4 years)
+    trap: Scans. No paper of 2026 found.
+  - town: Winchester
+    census_key: census:106146
+    papers:
+      2022: https://www.winchester.us/DocumentCenter/View/7632/Town-Election-March-19-2022-Final-Results-
+      2023: https://www.winchester.us/DocumentCenter/View/9819/FINAL-RESULTS-MARCH-2023
+      2024: https://www.winchester.us/DocumentCenter/View/11037/Copy-of-Winchester_Results_03-26-24_Final
+      2026: https://www.winchester.us/DocumentCenter/View/13356/Final-Results-03-21-2026
+    unofficial_years: []
+    watch_page: https://www.winchester.us/906/Election-Results
+    vote_day_2026: '2026-03-21'
+    vote_day_2027_estimated: null
+    day_rule: third Saturday of March (one year or not the same each year)
+    trap: null
+  - town: Yarmouth
+    census_key: census:166464
+    papers:
+      2024: https://www.yarmouth.ma.us/DocumentCenter/View/18845/YARMOUTH-MA---ANNUAL-TOWN-ELECTION----05212024-OFFICIAL-FNL
+      2026: https://www.yarmouth.ma.us/DocumentCenter/View/22384/Yarmouth-MA---Annual-Town-Election-May-19-2026---Unofficial-Results---FNL
+    unofficial_years:
+      - 2026
+    watch_page: https://www.yarmouth.ma.us/580/Election-Results
+    vote_day_2026: '2026-05-19'
+    vote_day_2027_estimated: null
+    day_rule: third Tuesday of May (one year or not the same each year)
+    trap: The 2026 print says unofficial.
+regional_school_rules:
+  - town: Ashby
+    census_key: census:208266
+    district: North Middlesex
+    who_votes: 'at large for all member towns: the same seats as on the Pepperell paper'
+    requires_all_member_towns: true
+  - town: Barre
+    census_key: census:128155
+    district: Quabbin
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Charlemont
+    census_key: census:128125
+    district: Mohawk Trail
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Charlton
+    census_key: census:185844
+    district: Dudley-Charlton; Southern Worcester County vocational
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Cheshire
+    census_key: census:208258
+    district: Hoosac Valley
+    who_votes: 'whole district: the paper prints the Cheshire and the Adams seat'
+    requires_all_member_towns: true
+  - town: Colrain
+    census_key: census:128126
+    district: Mohawk Trail
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Cummington
+    census_key: census:166511
+    district: vocational committee, district not printed
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Deerfield
+    census_key: census:128127
+    district: Frontier
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Dighton
+    census_key: census:106094
+    district: Dighton-Rehoboth
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Groton
+    census_key: census:128143
+    district: Groton-Dunstable
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Kingston
+    census_key: census:166550
+    district: Silver Lake
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Montague
+    census_key: census:128130
+    district: Gill-Montague
+    who_votes: 'whole district: the paper prints the Gill seats and the Montague seats'
+    requires_all_member_towns: true
+  - town: Oxford
+    census_key: census:166569
+    district: Southern Worcester County vocational
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Pepperell
+    census_key: census:166527
+    district: North Middlesex
+    who_votes: at large for all member towns
+    requires_all_member_towns: true
+  - town: Princeton
+    census_key: census:193481
+    district: Wachusett
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Webster
+    census_key: census:166577
+    district: Southern Worcester County vocational
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: West Brookfield
+    census_key: census:166578
+    district: Quaboag
+    who_votes: 'whole district: the paper prints the Warren seat too'
+    requires_all_member_towns: true
+  - town: Westminster
+    census_key: census:208276
+    district: Ashburnham-Westminster
+    who_votes: 'whole district: the paper prints the seats of both towns'
+    requires_all_member_towns: true
+  - town: Westport
+    census_key: census:106098
+    district: district not printed
+    who_votes: member of the town
+    requires_all_member_towns: false
+  - town: Yarmouth
+    census_key: census:166464
+    district: Dennis-Yarmouth
+    who_votes: member of the town
+    requires_all_member_towns: false
+known_unopened_towns:
+  - town: Ashburnham
+    census_key: census:208274
+    status: paper_address_known
+    results_page: https://www.ashburnham-ma.gov/DocumentCenter/View/2718/Official-Election-Results-2026
+    paper_2024: https://www.ashburnham-ma.gov/DocumentCenter/View/2027/Annual-Election-Results-2024
+    paper_2025: null
+    paper_2026: null
+  - town: Avon
+    census_key: census:166532
+    status: results_page_known
+    results_page: https://www.avon-ma.gov/2057/Local-State-Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Bedford
+    census_key: census:183905
+    status: paper_address_known
+    results_page: https://bedfordma.gov/282/Elections-Results
+    paper_2024: https://www.bedfordma.gov/DocumentCenter/View/3709/March-9-2024-Annual-Town-Election-Results-
+    paper_2025: https://www.bedfordma.gov/DocumentCenter/View/5132/March-8-2025-Annual-Town-Election-Results-PDF
+    paper_2026: https://www.bedfordma.gov/DocumentCenter/View/6222/March-14-2026-Annual-Town-Election-Results
+  - town: Bellingham
+    census_key: census:166533
+    status: results_page_known
+    results_page: https://www.bellinghamma.org/669/Elections
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Berkley
+    census_key: census:166476
+    status: results_page_known
+    results_page: https://townofberkleyma.gov/document/elections-2026/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Billerica
+    census_key: census:128142
+    status: results_page_known
+    results_page: https://billerica.gov/unofficial-annual-town-election-04-11-2026/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Blandford
+    census_key: census:106119
+    status: results_page_known
+    results_page: https://townofblandford.gov/2026/06/13/2026-annual-town-election-results/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Boxborough
+    census_key: census:166521
+    status: results_page_known
+    results_page: https://www.boxborough-ma.gov/215/Election-Results-from-Previous-Elections
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Brimfield
+    census_key: census:166502
+    status: paper_address_known
+    results_page: https://www.brimfieldma.org/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.brimfieldma.org/sites/g/files/vyhlif4181/f/news/brimfield_local_election_tally_sheet_may_21_2026.pdf
+  - town: Burlington
+    census_key: census:208267
+    status: paper_address_known
+    results_page: https://burlington.org/DocumentCenter/View/20831/Election-411
+    paper_2024: https://www.burlington.org/DocumentCenter/View/14668/Town-Election-2024
+    paper_2025: https://www.burlington.org/DocumentCenter/View/17564/Town-Election-2025
+    paper_2026: null
+  - town: Carlisle
+    census_key: census:106132
+    status: results_page_known
+    results_page: https://carlislema.gov/DocumentCenter/View/8691/ATE_Final_Results_06-02-2026
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Carver
+    census_key: census:128150
+    status: results_page_known
+    results_page: https://www.carverma.gov/sites/g/files/vyhlif4221/f/uploads/4.25.26_official_results_annual_town_election_total_tally_pdf_0.pdf
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Clarksburg
+    census_key: census:208259
+    status: results_page_known
+    results_page: https://clarksburgma.gov/town-elections/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Clinton
+    census_key: census:166557
+    status: results_page_known
+    results_page: https://www.clintonma.gov/304/Election-Information
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Dartmouth
+    census_key: census:166477
+    status: paper_address_known
+    results_page: https://www.dartmouthma.gov/236/Election-Results
+    paper_2024: https://www.dartmouthma.gov/DocumentCenter/View/3541/2024-April-2-Annual-Town-Election-Official-Results
+    paper_2025: https://www.dartmouthma.gov/DocumentCenter/View/4880/2025-April-1-Annual-Town-Election-OFFICIAL-Results
+    paper_2026: https://www.dartmouthma.gov/DocumentCenter/View/6547/2026-April-7-Annual-Town-Election-OFFICIAL-Results
+  - town: Dedham
+    census_key: census:183908
+    status: results_page_known
+    results_page: https://www.dedhamma.gov/town-departments/town-clerk/elections-voting/election-results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Dennis
+    census_key: census:128110
+    status: paper_address_known
+    results_page: https://www.town.dennis.ma.us/381/Election-Results
+    paper_2024: https://www.town.dennis.ma.us/DocumentCenter/View/2502/Annual-Town-Election-5-14-2024-Official-Results
+    paper_2025: https://www.town.dennis.ma.us/DocumentCenter/View/3474/OFFICIAL-Annual-Town-Election-Results-5-13-2025
+    paper_2026: https://www.town.dennis.ma.us/DocumentCenter/View/4984/OFFICIAL-RESULTS-Annual-Town-Election-5-12-2026
+  - town: East Bridgewater
+    census_key: census:166547
+    status: results_page_known
+    results_page: https://eastbridgewaterma.gov/2249/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Essex
+    census_key: census:212031
+    status: results_page_known
+    results_page: https://essexma.org/DocumentCenter/View/2441/May-11-2026-Local-Election-Official-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Fairhaven
+    census_key: census:166478
+    status: results_page_known
+    results_page: https://fairhaven-ma.gov/document/election-results/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Freetown
+    census_key: census:166479
+    status: paper_address_known
+    results_page: https://www.freetownma.gov/1294/Election-Results
+    paper_2024: https://www.freetownma.gov/DocumentCenter/View/1433/Annual-Town-Election-4-1-2024-PDF
+    paper_2025: https://www.freetownma.gov/DocumentCenter/View/1431/Annual-Town-Election-4-7-2025-PDF
+    paper_2026: https://www.freetownma.gov/DocumentCenter/View/8436/Annual-Town-Election-4-6-2026-PDF
+  - town: Grafton
+    census_key: census:183911
+    status: results_page_known
+    results_page: https://www.grafton-ma.gov/295/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Granville
+    census_key: census:185832
+    status: paper_address_known
+    results_page: https://www.granville-ma.gov/471/Election-Results
+    paper_2024: https://www.granville-ma.gov/DocumentCenter/View/1028/2024-Municipal-Election-Results
+    paper_2025: https://www.granville-ma.gov/DocumentCenter/View/1030/2025-Municipal-Election-Results
+    paper_2026: null
+  - town: Halifax
+    census_key: census:183912
+    status: results_page_known
+    results_page: https://www.halifaxma.gov/2086/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Hamilton
+    census_key: census:208262
+    status: paper_address_known
+    results_page: https://www.hamiltonma.gov/1307/Election-Results-Local
+    paper_2024: https://www.hamiltonma.gov/DocumentCenter/View/811/2024-04-11-Annual-Town-Election-Results-PDF
+    paper_2025: https://www.hamiltonma.gov/DocumentCenter/View/813/2025-04-10-Annual-Town-Election-Results-PDF
+    paper_2026: https://www.hamiltonma.gov/DocumentCenter/View/814/2026_04_16-Annual-Town-Election-Results-PDF
+  - town: Hardwick
+    census_key: census:190448
+    status: results_page_known
+    results_page: https://www.hardwick-ma.gov/1216/Election-Files
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Harvard
+    census_key: census:166559
+    status: results_page_known
+    results_page: https://www.harvard-ma.gov/372/Election-Information
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Harwich
+    census_key: census:190440
+    status: results_page_known
+    results_page: https://www.harwich-ma.gov/town-clerk
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Hatfield
+    census_key: census:128138
+    status: paper_address_known
+    results_page: https://www.townofhatfield.org/602/Election-Results-and-Town-Meeting-Votes
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.townofhatfield.org/DocumentCenter/View/3754
+  - town: Holbrook
+    census_key: census:166537
+    status: results_page_known
+    results_page: https://www.holbrookma.gov/228/Elections-Voting
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Holden
+    census_key: census:166560
+    status: paper_address_known
+    results_page: https://www.holdenma.gov/379/Town-Election-Results-Town-Meeting-Proce
+    paper_2024: https://www.holdenma.gov/DocumentCenter/View/624/May-13-Annual-Town-Election---Official-Results
+    paper_2025: https://www.holdenma.gov/DocumentCenter/View/619/May-12-Annual-Town-Election---Official-Results
+    paper_2026: https://www.holdenma.gov/DocumentCenter/View/7058/May-11-2026-Town-Election-Results
+  - town: Holliston
+    census_key: census:193475
+    status: paper_address_known
+    results_page: https://www.townofholliston.us/Archive.aspx?AMID=46
+    paper_2024: https://www.townofholliston.us/DocumentCenter/View/775/Election-Results-PDF
+    paper_2025: null
+    paper_2026: null
+  - town: Hubbardston
+    census_key: census:128157
+    status: paper_address_known
+    results_page: https://hubbardstonma.gov/DocumentCenter/View/1516/Unofficial-Election-Results-Annual-Town-Election-2026
+    paper_2024: null
+    paper_2025: https://www.hubbardstonma.gov/DocumentCenter/View/1130
+    paper_2026: null
+  - town: Hudson
+    census_key: census:106135
+    status: results_page_known
+    results_page: https://www.townofhudson.org/Archive.aspx?AMID=39
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Lancaster
+    census_key: census:106166
+    status: paper_address_known
+    results_page: https://www.ci.lancaster.ma.us/DocumentCenter/View/4008/2026-May-11-Annual-Town-Election-Final-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.ci.lancaster.ma.us/DocumentCenter/View/4008/2026-May-11-Annual-Town-Election-Final-Results
+  - town: Lanesborough
+    census_key: census:106087
+    status: results_page_known
+    results_page: https://www.lanesborough-ma.gov/departments/clerk/elections/town_election_results.php
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Lincoln
+    census_key: census:166525
+    status: paper_address_known
+    results_page: https://www.lincolntown.org/501/Election-Result-History
+    paper_2024: https://www.lincolntown.org/DocumentCenter/View/85811/Annual-Town-Election-Official-Results-3252024-PDF
+    paper_2025: https://www.lincolntown.org/DocumentCenter/View/98361/Annual-Town-Election-3312025-Official-Results
+    paper_2026: https://www.lincolntown.org/DocumentCenter/View/105452/ATE-33026-Official-Election-Results
+  - town: Longmeadow
+    census_key: census:166504
+    status: results_page_known
+    results_page: https://longmeadowma.gov/280/Election-Information
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Ludlow
+    census_key: census:166505
+    status: results_page_known
+    results_page: https://ludlow.ma.us/election-results/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Lunenburg
+    census_key: census:128158
+    status: paper_address_known
+    results_page: https://lunenburgma.gov/821/Election-Results
+    paper_2024: https://www.lunenburgma.gov/DocumentCenter/View/2028/5182024-Annual-Town-Election-Results-PDF
+    paper_2025: null
+    paper_2026: https://www.lunenburgma.gov/DocumentCenter/View/4247/5162026-Annual-Town-Election-Official-Results-PDF
+  - town: Lynnfield
+    census_key: census:183913
+    status: results_page_known
+    results_page: https://www.lynnfieldma.gov/278/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Mansfield
+    census_key: census:211225
+    status: paper_address_known
+    results_page: https://www.mansfieldma.com/744/Election-Results
+    paper_2024: null
+    paper_2025: https://www.mansfieldma.com/DocumentCenter/View/11634/Results-5-13-25-ATE
+    paper_2026: https://www.mansfieldma.com/DocumentCenter/View/14713/Results-5-12-26-ATE-PDF
+  - town: Marion
+    census_key: census:204631
+    status: paper_address_known
+    results_page: https://marionma.gov/902/Past-Town-Meeting-and-Election-Informati
+    paper_2024: https://www.marionma.gov/DocumentCenter/View/1225
+    paper_2025: https://www.marionma.gov/DocumentCenter/View/2650
+    paper_2026: https://www.marionma.gov/DocumentCenter/View/2746
+  - town: Medfield
+    census_key: census:128147
+    status: paper_address_known
+    results_page: https://www.town.medfield.net/2036/Election-Results
+    paper_2024: https://www.town.medfield.net/DocumentCenter/View/7783/OFFICIAL-FINAL-RESULTS---Town-Elections-3-25-2024
+    paper_2025: https://www.town.medfield.net/DocumentCenter/View/8468/Town-Election_Medfield_03_31_25
+    paper_2026: https://www.town.medfield.net/DocumentCenter/View/9513/Town-Election---Medfield-3-30-26--FINAL
+  - town: Mendon
+    census_key: census:166563
+    status: results_page_known
+    results_page: https://www.mendonma.gov/AlertCenter.aspx?CID=Elections-11
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Middleborough
+    census_key: census:128151
+    status: results_page_known
+    results_page: https://www.middleboroughma.gov/852/Annual-Town-Election
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Middlefield
+    census_key: census:166515
+    status: results_page_known
+    results_page: https://middlefield-ma.gov/243/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Milford
+    census_key: census:166564
+    status: results_page_known
+    results_page: https://www.milfordma.gov/475/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Milton
+    census_key: census:166540
+    status: results_page_known
+    results_page: https://miltonma.gov/ArchiveCenter/ViewFile/Item/296
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Monson
+    census_key: census:106122
+    status: paper_address_known
+    results_page: null
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.monson-ma.gov/DocumentCenter/View/3715/Annual-Town-Election-Official-Results-06-09-26
+  - town: Monterey
+    census_key: census:193468
+    status: results_page_known
+    results_page: https://www.montereyma.gov/town-clerk/pages/election-ballots-and-results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Nahant
+    census_key: census:166490
+    status: results_page_known
+    results_page: https://nahant.org/wp-content/uploads/2026/04/ATE-OFFICIAL-RESULTS-2026-1.pdf
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Nantucket
+    census_key: census:183915
+    status: paper_address_known
+    results_page: https://www.nantucket-ma.gov/DocumentCenter/View/55809/2026-Annual-Town-Election-Results-PDF
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.nantucket-ma.gov/DocumentCenter/View/55809/2026-Annual-Town-Election-Results-PDF
+  - town: Natick
+    census_key: census:166526
+    status: paper_address_known
+    results_page: https://www.natickma.gov/970/Election-Results
+    paper_2024: https://www.natickma.gov/DocumentCenter/View/15126/Election-Results-3-28-23
+    paper_2025: https://www.natickma.gov/DocumentCenter/View/19458/Official-Election-Results-3-25-25
+    paper_2026: null
+  - town: Needham
+    census_key: census:204629
+    status: results_page_known
+    results_page: https://needhamma.gov/DocumentCenter/View/61921/Tally-4142026-Annual-Town-Election
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: New Marlborough
+    census_key: census:190441
+    status: results_page_known
+    results_page: https://newmarlboroughma.gov/1348/Election-ResultsTown-Meeting-Minutes
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Norton
+    census_key: census:193470
+    status: paper_address_known
+    results_page: https://nortonma.gov/503/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.nortonma.gov/DocumentCenter/View/1759/2026-Annual-Town-Election-Results-PDF
+  - town: Oak Bluffs
+    census_key: census:166485
+    status: results_page_known
+    results_page: https://oakbluffsma.gov/571/2026-ElectionsTown-Meetings
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Oakham
+    census_key: census:166568
+    status: results_page_known
+    results_page: https://www.oakham-ma.gov/390/Official-Town-Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Orleans
+    census_key: census:166462
+    status: paper_address_known
+    results_page: https://www.orleansma.gov/474/Election-Results
+    paper_2024: https://www.orleansma.gov/DocumentCenter/View/7386/May-21-2024-Final-Annual-Election-Results
+    paper_2025: https://www.orleansma.gov/DocumentCenter/View/9116/Annual-Town-Election-Results---May-20-2025
+    paper_2026: https://www.orleansma.gov/DocumentCenter/View/11135/Offical-Results---Annual-Town-Election---May-19th-2026
+  - town: Paxton
+    census_key: census:106172
+    status: paper_address_known
+    results_page: https://www.paxtonma.gov/DocumentCenter/View/4567/UNOFFICIAL-Results-ATE-5112026
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.paxtonma.gov/DocumentCenter/View/4567/UNOFFICIAL-Results-ATE-5112026
+  - town: Pembroke
+    census_key: census:208272
+    status: paper_address_known
+    results_page: https://www.pembroke-ma.gov/1957/Past-Election-Results
+    paper_2024: https://ma-pembroke.civicplus.com/DocumentCenter/View/662/May-18-2024-Local-Election-Results-PDF
+    paper_2025: https://ma-pembroke.civicplus.com/DocumentCenter/View/661/May-17-2025-Local-Election-Results-PDF
+    paper_2026: https://www.pembroke-ma.gov/DocumentCenter/View/8041
+  - town: Petersham
+    census_key: census:128160
+    status: results_page_known
+    results_page: https://townofpetersham.gov/clerk/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Plympton
+    census_key: census:128152
+    status: results_page_known
+    results_page: https://www.town.plympton.ma.us/201/Town-Meetings-Elections
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Reading
+    census_key: census:128145
+    status: paper_address_known
+    results_page: https://www.readingma.gov/640/Election-Results
+    paper_2024: https://www.readingma.gov/DocumentCenter/View/13273/2024-03-05-Local-Election-Results
+    paper_2025: https://www.readingma.gov/DocumentCenter/View/17101/2025-04-08-Local-Election-Results
+    paper_2026: https://www.readingma.gov/DocumentCenter/View/19689/2026-04-07-Local-Election-Results
+  - town: Rehoboth
+    census_key: census:128118
+    status: results_page_known
+    results_page: https://www.rehobothma.gov/town-clerk/pages/town-meeting-election-information
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Rockland
+    census_key: census:208273
+    status: results_page_known
+    results_page: https://rockland-ma.gov/554/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Rutland
+    census_key: census:183900
+    status: paper_address_known
+    results_page: https://www.townofrutland.org/789/Election-Results
+    paper_2024: https://www.townofrutland.org/DocumentCenter/View/1995
+    paper_2025: null
+    paper_2026: null
+  - town: Salisbury
+    census_key: census:128123
+    status: paper_address_known
+    results_page: https://www.salisburyma.gov/sites/g/files/vyhlif1166/f/uploads/salisbury-official_results_ate_5-12-2026_0.pdf
+    paper_2024: https://www.salisburyma.gov/DocumentCenter/View/3314/Town-Election-5-14-2024
+    paper_2025: null
+    paper_2026: https://www.salisburyma.gov/DocumentCenter/View/5580/Town-Election-5-12-2026
+  - town: Sandwich
+    census_key: census:208257
+    status: results_page_known
+    results_page: https://www.sandwichmass.org/Archive.aspx?AMID=36
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Scituate
+    census_key: census:128153
+    status: results_page_known
+    results_page: https://www.scituatema.gov/town-clerk/urgent-alerts/2026-annual-town-election-official-results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Seekonk
+    census_key: census:166481
+    status: paper_address_known
+    results_page: https://www.seekonk-ma.gov/633/Unofficial-Annual-Town-Election-Results-
+    paper_2024: https://www.seekonk-ma.gov/DocumentCenter/View/4325/April-1-2024-Town-Election-Official-Results
+    paper_2025: https://www.seekonk-ma.gov/DocumentCenter/View/4323/April-7-2025-Town-Election-Official-Results
+    paper_2026: https://www.seekonk-ma.gov/DocumentCenter/View/4320/April-6-2026-Town-Election-Official-Results
+  - town: Sherborn
+    census_key: census:208270
+    status: paper_address_known
+    results_page: null
+    paper_2024: null
+    paper_2025: https://www.sherbornma.org/DocumentCenter/View/4235/2025-Sherborn-Elected-and-Appointed-Positions
+    paper_2026: null
+  - town: Shirley
+    census_key: census:166528
+    status: results_page_known
+    results_page: https://www.shirley-ma.gov/260/Election-Results-from-Current-Previous-Y
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Shutesbury
+    census_key: census:128131
+    status: results_page_known
+    results_page: https://shutesbury.org/may-9-2026-local-election
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Southampton
+    census_key: census:166516
+    status: results_page_known
+    results_page: https://www.townofsouthampton.org/get-connected/news-and-events/~board/southampton-news/post/elected-positions
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Southwick
+    census_key: census:166508
+    status: paper_address_known
+    results_page: https://www.southwickma.gov/257/Elections-Archive
+    paper_2024: https://www.southwickma.gov/DocumentCenter/View/4446/Official-Results-Annual-Town-Election-May-14-2024-PDF
+    paper_2025: https://www.southwickma.gov/DocumentCenter/View/4447/Official-Results-Annual-Town-Election-May-13-2025-PDF
+    paper_2026: https://www.southwickma.gov/DocumentCenter/View/4914/Local-Election-OFFICIAL-RESULTS-May-12-2026
+  - town: Spencer
+    census_key: census:166573
+    status: paper_address_known
+    results_page: https://spencerma.gov/DocumentCenter/View/4014/Results-5-12-2026-Election
+    paper_2024: https://www.spencerma.gov/DocumentCenter/View/1196/May-14th-2024-Annual-Town-Election
+    paper_2025: https://www.spencerma.gov/DocumentCenter/View/1195/May-13th-2025-Annual-Town-Election
+    paper_2026: null
+  - town: Sterling
+    census_key: census:166574
+    status: results_page_known
+    results_page: https://www.sterling-ma.gov/430/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Stoughton
+    census_key: census:106153
+    status: paper_address_known
+    results_page: https://www.stoughton.org/303/Election-Results
+    paper_2024: https://www.stoughton.org/DocumentCenter/View/4130/April-2-2024---Local-Election
+    paper_2025: https://www.stoughton.org/DocumentCenter/View/4554/April-8-2025---Local-Election
+    paper_2026: https://www.stoughton.org/DocumentCenter/View/6210/April-7-2026---Local-Election-
+  - town: Stow
+    census_key: census:183901
+    status: results_page_known
+    results_page: https://www.stow-ma.gov/489/Results-2018---Present
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Sudbury
+    census_key: census:211227
+    status: results_page_known
+    results_page: https://sudbury.ma.us/clerk/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Sutton
+    census_key: census:128162
+    status: paper_address_known
+    results_page: https://www.suttonma.gov/1583/Election-Results
+    paper_2024: https://www.suttonma.gov/DocumentCenter/View/7420/2024-Annual-Town-Election-05282024
+    paper_2025: https://www.suttonma.gov/DocumentCenter/View/7428/2025-Annual-Town-Election-Minutes-05272025
+    paper_2026: https://www.suttonma.gov/DocumentCenter/View/7430/2026-Annual-Town-Election-Minutes-05262026
+  - town: Templeton
+    census_key: census:166575
+    status: results_page_known
+    results_page: https://www.templetonma.gov/DocumentCenter/View/2929/2026-5-18-Annual-Town-Election
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Tewksbury
+    census_key: census:166529
+    status: results_page_known
+    results_page: https://www.tewksbury-ma.gov/380/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Tolland
+    census_key: census:166509
+    status: results_page_known
+    results_page: https://www.tolland-ma.gov/home/news/2026-town-election-results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Topsfield
+    census_key: census:128124
+    status: paper_address_known
+    results_page: https://www.topsfield-ma.gov/DocumentCenter/View/8196/UNOFFICIAL-LOCAL-ELECTION-RESULTS-05072026MF
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://www.topsfield-ma.gov/DocumentCenter/View/8196/UNOFFICIAL-LOCAL-ELECTION-RESULTS-05072026MF
+  - town: Truro
+    census_key: census:106083
+    status: results_page_known
+    results_page: https://truro-ma.gov/843/Election-Results
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Wales
+    census_key: census:128135
+    status: paper_address_known
+    results_page: https://www.townofwales.net/344/Local-Election-Results-2002-to-Present
+    paper_2024: https://www.townofwales.net/DocumentCenter/View/3539/05-22-2024-Election-Results
+    paper_2025: https://www.townofwales.net/DocumentCenter/View/3541/05-28-2025-Election-Results
+    paper_2026: https://www.townofwales.net/DocumentCenter/View/3805/05-27-2026-Election-Results
+  - town: Warren
+    census_key: census:106180
+    status: results_page_known
+    results_page: https://warren-ma.gov/DocumentCenter/View/1956/Annual-Election-Results-May-5-2026-
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Washington
+    census_key: census:193469
+    status: results_page_known
+    results_page: https://www.washington-ma.gov/town-clerk/pages/town-elections
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: West Boylston
+    census_key: census:183919
+    status: results_page_known
+    results_page: https://www.westboylston-ma.gov/town-clerk/pages/202-election-town-meetings
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: West Newbury
+    census_key: census:212880
+    status: paper_address_known
+    results_page: https://www.wnewbury.org/1214/Election-Results
+    paper_2024: https://www.wnewbury.org/DocumentCenter/View/6477/May-6-2024---Local-Election-Results
+    paper_2025: https://www.wnewbury.org/DocumentCenter/View/6468/May-5-2025-Official-Local-Election-Resultspdf
+    paper_2026: https://www.wnewbury.org/DocumentCenter/View/6753/May-4-2026-Annual-Town-Election-Official-Results
+  - town: Westford
+    census_key: census:204628
+    status: paper_address_known
+    results_page: null
+    paper_2024: null
+    paper_2025: null
+    paper_2026: https://westfordma.gov/DocumentCenter/View/18185/5-5-2026-Annual-election-OFFICIAL-results-pm-2
+  - town: Westhampton
+    census_key: census:185834
+    status: results_page_known
+    results_page: https://westhamptonma.gov/departments/town-clerk/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Williamstown
+    census_key: census:183921
+    status: results_page_known
+    results_page: https://williamstownma.gov/department/administration/town-clerk/
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null
+  - town: Wrentham
+    census_key: census:204630
+    status: results_page_known
+    results_page: https://www.wrentham.gov/263/Election-Information
+    paper_2024: null
+    paper_2025: null
+    paper_2026: null

@@ -233,7 +233,7 @@ async function outlined(page: Page): Promise<readonly string[]> {
 test('no frame round what was clicked', async ({ page }) => {
   await page.goto('/welcome');
   // A press that ends elsewhere leaves the button with the focus and sends nothing.
-  const button = page.getByTestId('auth.email-continue');
+  const button = page.getByTestId('auth.email-open');
   await button.hover();
   await page.mouse.down();
   await page.mouse.move(1, 1);

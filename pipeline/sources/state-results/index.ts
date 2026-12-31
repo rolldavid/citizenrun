@@ -43,7 +43,6 @@ import { SOURCE as azSosResults } from './az.ts';
 import { azEnhancedCountyResults } from './az-enhanced-county.ts';
 import {
   arkansasWinnerThreshold,
-  parseContestTermFromTitle,
   resolveContestMagnitude,
   resultSourceKey,
   tallyToResult,
@@ -57,6 +56,7 @@ import { SOURCE as caSosResults } from './ca.ts';
 import { civeraArchivesSource, njGloucesterCiveraResults } from './civera-archives.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { coColoradoSpringsResults } from './co-colorado-springs.ts';
 import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import {
@@ -109,7 +109,9 @@ import {
 } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
+import { maTownResults } from './ma-town-results.ts';
 import { MD_SOURCES } from './md.ts';
+import { mdMunicipalResults } from './md-municipal.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { miCountyPdfResults, miMarquetteArchiveResults } from './mi-county-pdfs.ts';
@@ -133,6 +135,12 @@ import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nyDutchessResults } from './ny-dutchess.ts';
 import { nyGreeneResults } from './ny-greene.ts';
+import { nyMonroeVillagesResults } from './ny-monroe-villages.ts';
+import {
+  nyOswegoResults,
+  nySchoharieResults,
+  nySenecaResults,
+} from './ny-oswego-schoharie-seneca.ts';
 import { nyOtsegoResults } from './ny-otsego.ts';
 import { nyWestchesterCanvassResults } from './ny-westchester-canvass.ts';
 import { nycSource } from './nyc.ts';
@@ -158,7 +166,9 @@ import {
 import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
+import { tnRutherfordResults } from './tn-rutherford.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txMay2026DistrictResults } from './tx-may-2026-districts.ts';
 import { SOURCE as txSosUnopposedResults } from './tx-sos-unopposed.ts';
 import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -174,6 +184,7 @@ import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
 import { wyCountyResults } from './wy-county-results.ts';
+import { wyNovemberCanvass } from './wy-november-canvass.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
@@ -246,7 +257,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AS: [asEoResults],
   AZ: [azSosResults, azEnhancedCountyResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
-  CO: [coSosResults],
+  CO: [coSosResults, coColoradoSpringsResults],
   CT: [ctSotsResults, ctCtemsResults],
   DC: [dcBoeResults],
   DE: [deSosResults],
@@ -269,8 +280,8 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
-  MA: [maSosResults],
-  MD: MD_SOURCES,
+  MA: [maSosResults, maTownResults],
+  MD: [...MD_SOURCES, mdMunicipalResults],
   ME: [meSosResults],
   MI: [miSosResults, miCountyPdfResults, miMarquetteArchiveResults],
   MN: [mnSosResults],
@@ -289,8 +300,12 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     nycSource,
     nyOtsegoResults,
     nyGreeneResults,
+    nyOswegoResults,
+    nySchoharieResults,
+    nySenecaResults,
     nyDutchessResults,
     nyWestchesterCanvassResults,
+    nyMonroeVillagesResults,
   ],
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
@@ -299,15 +314,15 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,
-  TN: [tnSosResults],
-  TX: [txSosResults, txTlcResults, txSosUnopposedResults],
+  TN: [tnSosResults, tnRutherfordResults],
+  TX: [txSosResults, txTlcResults, txSosUnopposedResults, txMay2026DistrictResults],
   UT: [utLtgovResults],
   VA: [vaResults],
   VT: [vtSosResults, vtOpenResults],
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
-  WY: [wySosResults, wyCountyResults],
+  WY: [wySosResults, wyCountyResults, wyNovemberCanvass],
 };
 
 function listed<T extends StateCode>(states: readonly T[], state: StateCode): state is T {
@@ -720,14 +735,46 @@ function bumpVoteDay(voteDays: Map<string, YearTally>, date: string, field: keyo
 }
 
 /**
+ * States where missing statutory certification dates are left empty on purpose and must never be
+ * borrowed from another contest on the same ballot.
+ */
+export const NO_BORROW_CERTIFICATION_STATES: ReadonlySet<string> = new Set([
+  'AK',
+  'AR',
+  'CO',
+  'CT',
+  'ID',
+]);
+
+/** Latest statutory certification date among all contests on the same election `date`, or null. */
+export function latestBallotCertificationDate(
+  date: string,
+  certification: ReadonlyMap<string, string>,
+): string | null {
+  const needle = `|${date}|`;
+  let latest: string | null = null;
+  for (const [key, certifiedOn] of certification.entries()) {
+    if (!key.includes(needle)) continue;
+    if (latest === null || certifiedOn > latest) {
+      latest = certifiedOn;
+    }
+  }
+  return latest;
+}
+
+/**
  * Whether a result row is certified:
- * 1. When a statutory certification date is known (`certifiedOn`), require both `today > certifiedOn`
- *    and that the export itself was fetched after `certifiedOn` (blocking election-night files).
- * 2. When no statutory certification date is recorded, accept an export whose source explicitly
- *    marks it official/certified (`certifiedStated`) provided it was fetched more than two days
- *    after election day.
- * 3. For an archived election without a direct certification row, consult the state rules module
- *    for the election year and require both `today` and the export's fetch date to be past it.
+ * 1. When a stage-4 statutory certification date is known (`certifiedOn`), require both
+ *    `today > certifiedOn` and that the export was fetched/verified strictly after `certifiedOn`.
+ * 2. When no direct stage-4 certification date is recorded, accept an export whose source
+ *    explicitly marks it official/certified (`certifiedStated`) provided it was fetched more than
+ *    two days after election day.
+ * 3. Otherwise, consult the state rules module (`archivedCertification`) immediately — not only
+ *    after the election is archived — and require both `today` and the fetch/verification date to
+ *    be strictly past that statutory day.
+ * 4. When no statutory date is returned for the office, except in `NO_BORROW_CERTIFICATION_STATES`
+ *    where missing dates stay empty on purpose, fall back to the latest statutory certification
+ *    date of the same ballot date.
  */
 export function certifiedOf(input: {
   readonly today: string;
@@ -738,6 +785,8 @@ export function certifiedOf(input: {
   readonly certifiedStated: boolean;
   readonly certification: ReadonlyMap<string, string>;
   readonly archivedCertification: ((contest: ArchivedContest) => string | null) | null;
+  readonly state?: string | null;
+  readonly sameBallotCertifiedOn?: string | null;
 }): boolean {
   const { contest, today } = input;
   const effectiveAt =
@@ -759,7 +808,6 @@ export function certifiedOf(input: {
   if (input.certifiedStated && fetchedDate > addDays(input.date, 2)) {
     return true;
   }
-  if (!isArchivedDate(input.date, today)) return false;
   const directRuled =
     input.archivedCertification?.({
       officeSlug: contest.officeSlug,
@@ -781,7 +829,18 @@ export function certifiedOf(input: {
         }) ?? null)
       : null;
   const ruled = directRuled ?? sameDayGeneral;
-  return ruled !== null && today > ruled && fetchedDate > ruled;
+  if (ruled !== null) {
+    return today > ruled && fetchedDate > ruled;
+  }
+  const stateCode = (input.state ?? contest.officeSlug.slice(0, 2)).toUpperCase();
+  if (NO_BORROW_CERTIFICATION_STATES.has(stateCode)) {
+    return false;
+  }
+  const sameBallot =
+    input.sameBallotCertifiedOn !== undefined
+      ? input.sameBallotCertifiedOn
+      : latestBallotCertificationDate(input.date, input.certification);
+  return sameBallot !== null && today > sameBallot && fetchedDate > sameBallot;
 }
 
 export { isCountyScopedSource } from './contest.ts';
@@ -861,6 +920,64 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
   return (contest: ResolvedResultContest) => repeated.has(key(contest));
 }
 
+/**
+ * When multiple contests on the same office and election date share a key and print different
+ * term lengths (e.g. `(4 Year Term)` beside `(2 Year Term)`), marks the strictly shorter term(s)
+ * with `short-term` so the regular and short-term contests do not collide. A bare 2- or 3-year
+ * term standing alone is never marked short because many local boards use 2- or 3-year full terms.
+ */
+export function disambiguateComparativeShortTerms(
+  date: string,
+  entries: {
+    readonly tally: Pick<ReadExport['tallies'][number], 'contestName'>;
+    contest: ResolvedResultContest;
+  }[],
+): void {
+  const byKey = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const party =
+      entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
+        ? entry.contest.party
+        : null;
+    const k = resultSourceKey(
+      entry.contest.officeSlug,
+      date,
+      entry.contest.kind,
+      party,
+      entry.contest.seatKey,
+    );
+    const list = byKey.get(k) ?? [];
+    list.push(entry);
+    byKey.set(k, list);
+  }
+  for (const group of byKey.values()) {
+    if (group.length < 2) continue;
+    const parsed = group.map((entry) => ({
+      entry,
+      term: parseContestTerm(entry.tally.contestName, { electionDate: date }),
+    }));
+    let maxYears = 0;
+    for (const { term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years > maxYears) {
+        maxYears = term.years;
+      }
+    }
+    if (maxYears <= 0) continue;
+    for (const { entry, term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years < maxYears) {
+        const prev = entry.contest.seatKey ?? null;
+        const nextSeatKey =
+          prev !== null && prev !== ''
+            ? prev.endsWith('short-term')
+              ? prev
+              : `${prev}-short-term`
+            : 'short-term';
+        entry.contest = { ...entry.contest, seatKey: nextSeatKey };
+      }
+    }
+  }
+}
+
 /** Maps normalized multi-county city names to their expected county names from the unit inventory. */
 function expectedCountiesByCityOf(
   inventory: InventoryResolveContext | null,
@@ -893,65 +1010,6 @@ function expectedCountiesByCityOf(
   return byCity.size === 0 ? undefined : byCity;
 }
 
-/**
- * When multiple contests on the same office and election date share a key and print different
- * term lengths (e.g. `(4 Year Term)` beside `(2 Year Term)`), marks the strictly shorter term(s)
- * with `short-term` so the regular and short-term contests do not collide. A bare 2- or 3-year
- * term standing alone is never marked short because many local boards use 2- or 3-year full terms.
- */
-function disambiguateComparativeShortTerms(
-  date: string,
-  entries: {
-    item: ReadExport;
-    tally: ReadExport['tallies'][number];
-    contest: ResolvedResultContest;
-  }[],
-): void {
-  const byKey = new Map<string, typeof entries>();
-  for (const entry of entries) {
-    const party =
-      entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
-        ? entry.contest.party
-        : null;
-    const k = resultSourceKey(
-      entry.contest.officeSlug,
-      date,
-      entry.contest.kind,
-      party,
-      entry.contest.seatKey,
-    );
-    const list = byKey.get(k) ?? [];
-    list.push(entry);
-    byKey.set(k, list);
-  }
-  for (const group of byKey.values()) {
-    if (group.length < 2) continue;
-    const parsed = group.map((entry) => ({
-      entry,
-      term: parseContestTermFromTitle(entry.tally.contestName),
-    }));
-    let maxYears = 0;
-    for (const { term } of parsed) {
-      if (term?.years !== null && term?.years !== undefined && term.years > maxYears) {
-        maxYears = term.years;
-      }
-    }
-    if (maxYears <= 0) continue;
-    for (const { entry, term } of parsed) {
-      if (term?.years !== null && term?.years !== undefined && term.years < maxYears) {
-        const prev = entry.contest.seatKey ?? null;
-        const nextSeatKey =
-          prev !== null && prev !== ''
-            ? prev.endsWith('short-term')
-              ? prev
-              : `${prev}-short-term`
-            : 'short-term';
-        entry.contest = { ...entry.contest, seatKey: nextSeatKey };
-      }
-    }
-  }
-}
-
 function isMnExportFile(stored: StoredExport, fileName: string): boolean {
   const target = fileName.toLowerCase();
   const keyBase = (stored.objectKey.split('/').at(-1) ?? '').toLowerCase();
@@ -962,6 +1020,7 @@ function isMnExportFile(stored: StoredExport, fileName: string): boolean {
 const IN_COMMISSIONER_SHORT_TERM = /\b(?:unexpired|short|partial|vacancy|remainder)\b/iu;
 const IN_COMMISSIONER_DISTRICT = /\b(?:district|dist\.?)\s*0*(\d{1,2})\b/iu;
 const IN_COMMISSIONER_BARE_NUM = /^0*(\d{1,2})$/u;
+const MN_TOWN_SUPERVISOR_SEAT = /\btown(?:ship)?\s+supervisor\s+seat\s+([a-e]|[1-5])\b/iu;
 
 function indianaCommissionerDistrict(
   tally: Pick<ReadExport['tallies'][number], 'contestName' | 'districtText'>,
@@ -975,6 +1034,17 @@ function indianaCommissionerDistrict(
     if (labeled !== undefined) return labeled;
   }
   return IN_COMMISSIONER_DISTRICT.exec(tally.contestName)?.[1] ?? null;
+}
+
+/**
+ * Extracts the distinct seat label (`A`..`E` or `1`..`5`) from a Minnesota township supervisor
+ * contest title (`Town Supervisor Seat A (...)`, `Special Election for Town Supervisor Seat 2`).
+ */
+function mnTownSupervisorSeat(
+  tally: Pick<ReadExport['tallies'][number], 'contestName'>,
+): string | null {
+  const match = MN_TOWN_SUPERVISOR_SEAT.exec(tally.contestName);
+  return match?.[1] === undefined ? null : match[1].toUpperCase();
 }
 
 function mergeDistinctDistrictRows(rows: readonly BResult[]): BResult | null {
@@ -1104,6 +1174,7 @@ function rowsOfDate(input: {
       }
     }
   }
+  disambiguateComparativeShortTerms(date, resolved);
   if (unplacedMnMayors.length > 0) {
     ctx.log.info('results_export.mn_unplaced_mayors', {
       state,
@@ -1113,13 +1184,13 @@ function rowsOfDate(input: {
       contests: unplacedMnMayors,
     });
   }
-  disambiguateComparativeShortTerms(date, resolved);
   const top = concurrentTopOffice(seen);
   const countyScoped = isCountyScopedSource(input.source);
   const unitCountyGeoids = new Map<string, readonly string[]>(
     (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
   );
 
+  const sameBallotCertifiedOn = latestBallotCertificationDate(date, input.certification);
   const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
     input.source.unofficial !== true &&
     input.source.uncertifiedCopy !== true &&
@@ -1133,6 +1204,8 @@ function rowsOfDate(input: {
       certifiedStated: item.certifiedStated,
       certification: input.certification,
       archivedCertification: input.archivedCertification,
+      state,
+      sameBallotCertifiedOn,
     });
 
   const scopedResolved: typeof resolved = [];
@@ -1215,6 +1288,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office.seats,
+      seatKey: contest.seatKey,
       electionDate: date,
       stagger: input.facts.stagger.get(contest.officeSlug),
       seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
@@ -1423,14 +1497,17 @@ function rowsOfDate(input: {
       date,
       contest.kind,
       contest.kind === 'primary' || contest.kind === 'primary_runoff' ? contest.party : null,
+      contest.seatKey,
     );
 
   // Indiana counties elect staggered districts of one whole-board Board of Commissioners
-  // (`county-executive`) on the same day. When one export carries 2–3 distinct district contests
-  // for that board, evaluate each district independently and combine their winners onto one row.
+  // (`county-executive`), and Minnesota November townships elect individual lettered/numbered
+  // supervisor seats (`Seat A`..`Seat E`, `Seat 1`..`Seat 5`) of one whole-board Board of
+  // Supervisors (`township-board`) on the same day. When one export carries distinct seat/district
+  // contests for that board, evaluate each seat independently and combine their winners onto one row.
   const combinedBoardKeys = new Set<string>();
   const combinedBoardGroups: (typeof partition.ordinary)[number][][] = [];
-  if (state === 'IN') {
+  if (state === 'IN' || state === 'MN') {
     const byKey = new Map<string, (typeof partition.ordinary)[number][]>();
     for (const entry of partition.ordinary) {
       const k = keyOfContest(entry.contest);
@@ -1439,18 +1516,24 @@ function rowsOfDate(input: {
       byKey.set(k, list);
     }
     for (const [k, list] of byKey) {
-      if (list.length < 2 || list.length > 3) continue;
+      const maxSeats = state === 'MN' ? 5 : 3;
+      if (list.length < 2 || list.length > maxSeats) continue;
       const first = list[0];
-      if (first === undefined || first.contest.kind === 'special') continue;
+      if (first === undefined) continue;
+      if (state === 'IN' && first.contest.kind === 'special') continue;
       const office = input.offices.get(first.contest.officeSlug);
-      if (office === undefined || office.officeTypeId !== 'county-executive') continue;
+      const expectedType = state === 'MN' ? 'township-board' : 'county-executive';
+      if (office === undefined || office.officeTypeId !== expectedType) continue;
       if (list.some((entry) => entry.item.stored.objectKey !== first.item.stored.objectKey)) {
         continue;
       }
-      const districts = list.map((entry) => indianaCommissionerDistrict(entry.tally));
+      const labels =
+        state === 'MN'
+          ? list.map((entry) => mnTownSupervisorSeat(entry.tally))
+          : list.map((entry) => indianaCommissionerDistrict(entry.tally));
       if (
-        districts.some((d) => d === null) ||
-        new Set(districts).size !== list.length ||
+        labels.some((label) => label === null) ||
+        new Set(labels).size !== list.length ||
         (office.seats !== null && office.seats >= 1 && list.length > office.seats)
       ) {
         continue;
@@ -2278,6 +2361,7 @@ export async function runStateResults(
         tally: group.tally,
         seatsUpNext: shared.facts.seatsUpNext.get(group.contest.officeSlug),
         officeSeats: office?.seats,
+        seatKey: group.contest.seatKey,
         allowOfficeSizeFallback: group.entries.some((e) => e.allowOfficeSizeFallback),
       });
       let turnoutClass: TurnoutClass | null =
@@ -2304,6 +2388,7 @@ export async function runStateResults(
         electionDate: group.date,
         kind: group.contest.kind,
         party: group.contest.party,
+        seatKey: group.contest.seatKey,
         magnitude,
         officeSeats: office?.seats,
         electionKey: group.contest.electionKey,

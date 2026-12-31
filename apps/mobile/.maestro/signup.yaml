@@ -24,10 +24,18 @@ onFlowComplete:
     optional: true
 - extendedWaitUntil:
     visible:
-      id: 'auth.email-field'
+      id: 'auth.sign-in'
     timeout: 30000
 - runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/new-account.js
+# A phone that offers Apple or Google asks for the address on a screen of its own.
+- tapOn:
+    id: 'auth.email-open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'auth.email-field'
+    timeout: 15000
 - tapOn:
     id: 'auth.email-field'
 - inputText: ${output.email}

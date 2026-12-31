@@ -154,11 +154,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -340,6 +335,40 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: los-angeles-neighborhood-council-advisory
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Los Angeles Neighborhood Council Member (Advisory)
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ca_local_general
+        track_set: ca_no_filing
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: san-diego-mayor
         office_type: mayor
         applies_to:
@@ -377,6 +406,7 @@ government_types:
             source_url: https://docs.sandiego.gov/citycharter/Article%20XV.pdf
             quote: 'The Mayor shall have veto power over all resolutions and ordinances passed by Council with the following exceptions:'
             citation: San Diego City Charter art. XV, § 280(a)
+            role: veto
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://docs.sandiego.gov/citycharter/Article%20XV.pdf
@@ -387,6 +417,7 @@ government_types:
             source_url: https://docs.sandiego.gov/citycharter/Article%20XV.pdf
             quote: (a) The Mayor shall, within five business days of receipt of the Salary Ordinance introduced by Council, either approve the ordinance as introduced or veto all or any specific provision within the ordinance.
             citation: San Diego City Charter art. XV, § 290(a)
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -461,11 +492,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -655,11 +681,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -796,11 +817,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1039,16 +1055,19 @@ government_types:
             source_url: https://www.fresno.gov/cityofficials/
             quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
             citation: City of Fresno, City Officials
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.fresno.gov/cityofficials/
             quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
             citation: City of Fresno, City Officials
+            role: veto
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.fresno.gov/cityofficials/
             quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
             citation: City of Fresno, City Officials
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -1123,11 +1142,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1209,11 +1223,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1290,11 +1299,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1416,11 +1420,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1539,11 +1538,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
@@ -1749,11 +1743,6 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
             quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
             citation: Cal. Government Code § 53083(b)
-          - power: local-wage-labor-standards
-            relevance: 3
-            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
-            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
-            citation: Cal. Labor Code § 1205(a) to (c)
           - power: public-health-programs
             relevance: 2
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460

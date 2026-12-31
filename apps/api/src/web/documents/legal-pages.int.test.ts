@@ -204,11 +204,7 @@ describe('the legal pages', () => {
       const policy = response.headers.get('content-security-policy') ?? '';
       const parsed = directives(policy);
       // Inline styles are allowed by 'unsafe-inline', which a hash beside it would switch off.
-      expect(parsed.get('style-src'), page.path).toEqual([
-        "'self'",
-        "'unsafe-inline'",
-        'https://accounts.google.com/gsi/style',
-      ]);
+      expect(parsed.get('style-src'), page.path).toEqual(["'self'", "'unsafe-inline'"]);
       expect(parsed.get('style-src'), page.path).not.toContain(hash);
       expect(parsed.get('script-src'), page.path).not.toContain("'unsafe-inline'");
       expect(parsed.get('frame-ancestors'), page.path).toEqual(["'none'"]);

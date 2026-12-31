@@ -69,6 +69,7 @@ function Harness({ intent }: { intent: SignInIntent }): JSX.Element {
     intent,
     enabled: true,
     disabled: false,
+    back: () => null,
     onStart,
     onEnded,
     onAttempt,

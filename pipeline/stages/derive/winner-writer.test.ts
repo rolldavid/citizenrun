@@ -62,7 +62,7 @@ describe('unified winner writer for Stage 10a', () => {
       state: 'NY',
       offices: [committeeOffice],
       results: [],
-      winners: parsed.partyWinners.map((winner) => ({ winner })),
+      winners: parsed.partyWinners.map((winner) => ({ winner, certified: true })),
       checkedAt: CHECKED_AT,
       jurisdictionNames: new Map([['county:36055', 'Monroe County']]),
     });
@@ -312,10 +312,56 @@ describe('unified winner writer for Stage 10a', () => {
     });
     expect(merged.skipped).toEqual([]);
     expect(merged.added).toHaveLength(1);
+    expect(merged.added[0]?.certified).toBe(false);
     expect(merged.added[0]?.no_vote).toEqual({
       seats: 3,
       law: 'A.R.S. § 16-410',
       law_url: 'https://www.azleg.gov/ars/16/00410.htm',
     });
+  });
+
+  it('defaults unknown/undefined certified to false and caps noVoteSeats to contest width rather than full board size (CR-83)', () => {
+    const boardOffice = office('ok-carter-oak-school-board-seat-2', {
+      title: 'Oak Public Schools Board of Education, Office No. 2',
+      jurisdiction_key: 'school:carter-oak',
+      office_type_id: 'school-board',
+      seats: 1,
+      body_size: 5,
+    });
+    const merged = mergeUnifiedWinnersIntoResults({
+      state: 'OK',
+      offices: [boardOffice],
+      results: [],
+      winners: [
+        {
+          officeSlug: boardOffice.slug,
+          // certified intentionally omitted (undefined) -> MUST default to false!
+          winner: makeWinner({
+            state: 'OK',
+            county: 'Carter County',
+            jurisdiction: 'Oak Public Schools',
+            officeTitle: 'Board of Education',
+            seat: 'Office No. 2',
+            electionDate: '2026-02-10',
+            candidateName: 'Hannah Brooks',
+            magnitude: 1,
+            statusFlag: 'unopposed_sole_filer',
+            statutoryBasis: '26 O.S. § 6-102',
+          }),
+          noVote: {
+            seats: 5, // Full board magnitude mistakenly passed -> capped to contest seat width (1)!
+            law: '26 O.S. § 6-102',
+            lawUrl: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf',
+          },
+        },
+      ],
+      checkedAt: CHECKED_AT,
+      jurisdictionCounties: new Map([['school:carter-oak', 'Carter County']]),
+    });
+
+    expect(merged.skipped).toEqual([]);
+    expect(merged.added).toHaveLength(1);
+    expect(merged.added[0]?.certified).toBe(false);
+    expect(merged.added[0]?.no_vote?.seats).toBe(1);
   });
 });

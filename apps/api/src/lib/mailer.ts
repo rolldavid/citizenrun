@@ -8,7 +8,7 @@ import type { ApiEnv } from '../env.ts';
 export const RESEND_BASE_URL = 'https://api.resend.com';
 /** Messages the capture mailer holds (D-452). */
 export const CAPTURE_KEEP = 50;
-/** Every Resend call settles or is abandoned within this time (CTL-37). */
+/** Every email is with Resend or abandoned within this time, the wait for its turn included (CTL-37). */
 export const RESEND_TIMEOUT_MS = 10_000;
 /** Sends started per second in one process (D-246). */
 export const RESEND_PER_SECOND = 10;
@@ -228,7 +228,6 @@ export function createResendMailer(input: {
 
   return {
     sendEmail: async (message) => {
-      await gate.acquire();
       const controller = new AbortController();
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timedOut = new Promise<never>((_resolve, reject) => {
@@ -237,15 +236,20 @@ export function createResendMailer(input: {
           reject(new ResendTimeoutError());
         }, timeoutMs);
       });
+      const inTurn = async (): Promise<ResendResult> => {
+        await gate.acquire();
+        // Given up while it waited: its caller has said that nothing was sent.
+        if (controller.signal.aborted) {
+          throw new ResendTimeoutError();
+        }
+        return client.emails.send(payloadOf(input.from, message), {
+          idempotencyKey: message.idempotencyKey,
+          signal: controller.signal,
+        });
+      };
       let result: ResendResult;
       try {
-        result = await Promise.race([
-          client.emails.send(payloadOf(input.from, message), {
-            idempotencyKey: message.idempotencyKey,
-            signal: controller.signal,
-          }),
-          timedOut,
-        ]);
+        result = await Promise.race([inTurn(), timedOut]);
       } catch (error) {
         return fail(errorClassOf(error instanceof Error ? error.name : null), null);
       } finally {

@@ -1,0 +1,10 @@
+{
+  "url": "https://co.lancaster.pa.us/AgendaCenter/ViewFile/Agenda/_11022026-3721",
+  "fetchedAt": "2026-12-27T10:53:00.000Z",
+  "contentType": "text/plain",
+  "transformations": [
+    "extracted resolution text and four sample rows as plain text with synthetic placeholder names"
+  ],
+  "sha256": "614d787451597ee91c5bc8a6e5dd95c82a57d9971676f37fa8cac1befdbf87eb",
+  "originalSha256": "8e106ed294971ef793d9467bc34fae68745e2762f9b74021f4c47015ad6628d5"
+}

@@ -288,7 +288,9 @@ export type NotificationView =
         | 'links_approved'
         | 'links_rejected'
         | 'chat_removed'
-        | 'chat_read_only';
+        | 'chat_read_only'
+        | 'way_in_added'
+        | 'way_in_removed';
       subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
       subjectId: string;
     }

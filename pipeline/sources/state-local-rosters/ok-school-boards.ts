@@ -652,7 +652,7 @@ export type OkSettledContest = {
   readonly seatNumber: number | null;
   readonly candidateName: string;
   readonly matchedBoardName: string;
-  readonly electionDate: string;
+  readonly electionDate: string | null;
   readonly electionYear: number;
   readonly termEndDate: string | null;
   readonly unexpired: boolean;
@@ -674,13 +674,17 @@ export type OkConfirmedSoleFiler = {
   readonly seatNumber: number | null;
   readonly candidateName: string;
   readonly matchedBoardName: string;
-  readonly electionDate: string;
+  readonly electionDate: string | null;
   readonly termEndDate: string | null;
   readonly alreadyShownAsPresident: boolean;
 };
 
 export type OkHeldSoleFilerReason =
-  'unexpired_term_replacement_filed' | 'missing_from_full_board_page';
+  | 'unexpired_term_replacement_filed'
+  | 'missing_from_full_board_page'
+  | 'missing_board_roster'
+  | 'partial_board_roster'
+  | 'stale_board_roster';
 
 export type OkHeldSoleFiler = {
   readonly filingCounty: string;
@@ -689,7 +693,8 @@ export type OkHeldSoleFiler = {
   readonly seatLabel: string;
   readonly seatNumber: number | null;
   readonly candidateName: string;
-  readonly electionDate: string;
+  readonly filingDate?: string | null;
+  readonly electionDate: string | null;
   readonly primaryElectionDate?: string | null;
   readonly reason: OkHeldSoleFilerReason;
   readonly note: string;
@@ -718,13 +723,35 @@ function formatBallotDate(isoDate: string): string {
   return `${String(Number(m[3]))} ${monthName} ${m[1] ?? ''}`;
 }
 
-function replacementHeldNote(ballotDate: string): string {
-  return `filled by appointment, on the ballot ${formatBallotDate(ballotDate)}`;
+function replacementHeldNote(ballotDate: string | null, primaryDate?: string | null): string {
+  if (ballotDate !== null) {
+    return `filled by appointment, on the ballot ${formatBallotDate(ballotDate)}`;
+  }
+  if (primaryDate !== undefined && primaryDate !== null) {
+    return `filled by appointment, primary scheduled ${formatBallotDate(primaryDate)}`;
+  }
+  return 'filled by appointment, pending election/certificate';
 }
 
-function missingFromBoardNote(electionDate: string): string {
-  const year = electionDate.slice(0, 4);
-  return `elected in ${year}, no longer on the board page`;
+function missingFromBoardNote(electionDate: string | null, electionYear?: number): string {
+  const year = electionDate !== null ? electionDate.slice(0, 4) : String(electionYear ?? '');
+  return year !== ''
+    ? `elected in ${year}, no longer on the board page`
+    : 'sole filer no longer on the board page';
+}
+
+function unverifiedRosterHoldNote(
+  reason: 'missing_board_roster' | 'partial_board_roster' | 'stale_board_roster',
+  filingDate: string,
+): string {
+  switch (reason) {
+    case 'missing_board_roster':
+      return `sole filer (${filingDate}) held pending official declaration, certificate, or full board roster`;
+    case 'partial_board_roster':
+      return `sole filer (${filingDate}) held: board roster is partial and cannot verify seating without declaration or certificate`;
+    case 'stale_board_roster':
+      return `sole filer (${filingDate}) held: board roster is stale and cannot verify seating without declaration, certificate, or successor roster`;
+  }
 }
 
 function normalizedSeatHoldToken(seatOrDesc: string, seatNumber?: number | null): string {
@@ -754,7 +781,7 @@ export type OkConfirmedUnexpiredReplacement = {
   readonly seatNumber: number | null;
   readonly candidateName: string;
   readonly matchedBoardName: string;
-  readonly unexpiredElectionDate: string;
+  readonly unexpiredElectionDate: string | null;
   readonly priorDepartedName: string | null;
   readonly alreadyShownAsPresident: boolean;
 };
@@ -862,7 +889,7 @@ export function joinOkSchoolBoardWithFilings(
     if (contest.hasReplacedMember) {
       let priorDepartedName: string | null = null;
       const oldHitIndices = new Set<number>();
-      const ballotDate = contest.pendingUnexpired?.electionDate ?? completed?.electionDate ?? '';
+      const ballotDate = contest.pendingUnexpired?.electionDate ?? completed?.electionDate ?? null;
       const primaryDate = contest.pendingUnexpired?.primaryElectionDate ?? null;
       if (completed !== null && !completed.contested && completed.filers[0] !== undefined) {
         priorDepartedName = completed.filers[0];
@@ -873,10 +900,11 @@ export function joinOkSchoolBoardWithFilings(
           seatLabel: contest.seatLabel,
           seatNumber: contest.seatNumber,
           candidateName: priorDepartedName,
+          filingDate: completed.filingDate,
           electionDate: completed.electionDate,
           primaryElectionDate: primaryDate,
           reason: 'unexpired_term_replacement_filed',
-          note: replacementHeldNote(ballotDate),
+          note: replacementHeldNote(ballotDate, primaryDate),
         });
         if (extracted.status === 'ok') {
           const oldHits = findBoardMatches(priorDepartedName);
@@ -1075,10 +1103,11 @@ export function joinOkSchoolBoardWithFilings(
           seatLabel: contest.seatLabel,
           seatNumber: contest.seatNumber,
           candidateName: soleFiler,
+          filingDate: completed.filingDate,
           electionDate: completed.electionDate,
           primaryElectionDate: completed.primaryElectionDate,
           reason: 'missing_from_full_board_page',
-          note: missingFromBoardNote(completed.electionDate),
+          note: missingFromBoardNote(completed.electionDate, completed.electionYear),
         });
       } else {
         unverifiedSoleFilers.push(contest);
@@ -1214,10 +1243,11 @@ export function guardOkUnopposedWithBoardPages(
       seatLabel: held.officeDescription,
       seatNumber: null,
       candidateName: held.priorCandidateName,
-      electionDate: held.priorFilingDate,
+      filingDate: held.priorFilingDate,
+      electionDate: null,
       primaryElectionDate: held.primaryElectionDate,
       reason: 'unexpired_term_replacement_filed',
-      note: replacementHeldNote(held.generalElectionDate),
+      note: replacementHeldNote(held.generalElectionDate, held.primaryElectionDate),
     });
   }
 
@@ -1285,6 +1315,8 @@ export type OkSchoolBoardPageTarget = {
 export type OkDistrictBoardRoster = {
   readonly members: readonly string[];
   readonly isFullBoard: boolean;
+  /** True when the board roster is known to be stale (prior school year / archived). */
+  readonly isStale?: boolean;
   readonly sourceUrl?: string | null;
 };
 
@@ -1296,13 +1328,14 @@ export type OkVerifiedSoleFilersResult = {
 
 /**
  * Verifies Oklahoma sole filers against already-extracted district board rosters (for example,
- * from stage 9 school-board readers):
+ * from stage 9 school-board readers), failing closed when roster verification is unavailable:
  * - Always holds prior sole filers whose chair has an unexpired-term replacement filing.
- * - Confirms a pending unexpired-term filer only when the district's board roster prints the name
- *   (allowing a renamed/hyphenated surname on the same slot while rejecting outdated rosters).
- * - Holds any school sole filer missing from a verified full board roster (the current board page
- *   wins when it lists a full board).
- * - Retains sole filers with their election date when no board roster is available or incomplete.
+ * - Confirms a pending unexpired-term filer only when a non-stale district board roster prints
+ *   the name (allowing a renamed/hyphenated surname on the same slot while rejecting outdated rosters).
+ * - Holds any school sole filer when the district board roster is missing, partial
+ *   (`!roster.isFullBoard`), or stale (`roster.isStale === true`) — never retaining unverified
+ *   filing-subtraction sole filers as confirmed seated officials.
+ * - Holds any school sole filer absent from a verified full board roster (contradictory full roster).
  */
 export function verifyOkSoleFilersWithBoardRoster(
   filingsRaw: Uint8Array,
@@ -1354,10 +1387,11 @@ export function verifyOkSoleFilersWithBoardRoster(
       seatLabel: held.officeDescription,
       seatNumber: null,
       candidateName: held.priorCandidateName,
-      electionDate: held.priorFilingDate,
+      filingDate: held.priorFilingDate,
+      electionDate: null,
       primaryElectionDate: held.primaryElectionDate,
       reason: 'unexpired_term_replacement_filed',
-      note: replacementHeldNote(held.generalElectionDate),
+      note: replacementHeldNote(held.generalElectionDate, held.primaryElectionDate),
     });
   }
 
@@ -1368,7 +1402,7 @@ export function verifyOkSoleFilersWithBoardRoster(
     if (contest.hasReplacedMember) {
       const priorDepartedName =
         completed !== null && !completed.contested ? (completed.filers[0] ?? null) : null;
-      if (roster !== undefined && contest.pendingUnexpired !== null) {
+      if (roster !== undefined && roster.isStale !== true && contest.pendingUnexpired !== null) {
         const oldIndices = new Set<number>();
         if (priorDepartedName !== null) {
           for (let i = 0; i < roster.members.length; i += 1) {
@@ -1424,7 +1458,43 @@ export function verifyOkSoleFilersWithBoardRoster(
 
     if (completed === null || completed.contested) continue;
     const soleFiler = completed.filers[0];
-    if (soleFiler === undefined || roster === undefined || !roster.isFullBoard) continue;
+    if (soleFiler === undefined) continue;
+
+    // Fail closed: when the sole evidence is filing subtraction and the board roster is missing,
+    // stale, or partial, hold the sole filer for review instead of retaining as confirmed seated.
+    if (roster === undefined || roster.isStale === true || !roster.isFullBoard) {
+      const reason: 'missing_board_roster' | 'partial_board_roster' | 'stale_board_roster' =
+        roster === undefined
+          ? 'missing_board_roster'
+          : roster.isStale === true
+            ? 'stale_board_roster'
+            : 'partial_board_roster';
+      const key = seatHoldKey(
+        contest.filingCounty,
+        contest.entityName,
+        contest.seatLabel,
+        soleFiler,
+        contest.seatNumber,
+      );
+      if (!heldKeySet.has(key)) {
+        heldKeySet.add(key);
+        heldSoleFilers.push({
+          filingCounty: contest.filingCounty,
+          entityName: contest.entityName,
+          officeType: contest.officeType,
+          seatLabel: contest.seatLabel,
+          seatNumber: contest.seatNumber,
+          candidateName: soleFiler,
+          filingDate: completed.filingDate,
+          electionDate: completed.electionDate,
+          primaryElectionDate: completed.primaryElectionDate,
+          reason,
+          note: unverifiedRosterHoldNote(reason, completed.filingDate),
+        });
+      }
+      continue;
+    }
+
     const listedOnBoard = roster.members.some((name) => okBoardPersonMatches(soleFiler, name));
     if (!listedOnBoard) {
       const key = seatHoldKey(
@@ -1443,10 +1513,11 @@ export function verifyOkSoleFilersWithBoardRoster(
           seatLabel: contest.seatLabel,
           seatNumber: contest.seatNumber,
           candidateName: soleFiler,
+          filingDate: completed.filingDate,
           electionDate: completed.electionDate,
           primaryElectionDate: completed.primaryElectionDate,
           reason: 'missing_from_full_board_page',
-          note: missingFromBoardNote(completed.electionDate),
+          note: missingFromBoardNote(completed.electionDate, completed.electionYear),
         });
       }
     }

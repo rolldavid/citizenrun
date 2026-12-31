@@ -18,6 +18,7 @@ import type { ThemeColors } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
 
 import { useLargerText } from './crowded-beside';
+import { GoogleMark } from './google-mark';
 import { Icon } from './icon';
 import { MeasureRuns, wordsOf } from './measure-runs';
 import { Pressable } from './pressable';
@@ -33,6 +34,8 @@ type ButtonBase = {
    * only on one that leaves the app or asks before it does.
    */
   trailingIcon?: 'chevronRight' | 'external';
+  /** A mark in its own colors before the label, in the icon's place: Google's, on its way in. */
+  mark?: 'google';
   /** Draws the check before the label; used with 'primary' for Running and Following. */
   done?: boolean;
   onPress?: () => void;
@@ -263,6 +266,7 @@ export function Button({
   size: sizeName = 'md',
   label,
   icon,
+  mark,
   trailingIcon,
   done = false,
   onPress,
@@ -301,7 +305,7 @@ export function Button({
   const [labelWidth, setLabelWidth] = useState<number | null>(null);
   const [wordWidths, setWordWidths] = useState<Readonly<Partial<Record<string, number>>>>({});
   const iconsOf = (withLeading: boolean): number =>
-    (withLeading ? 1 : 0) + (trailingIcon === undefined ? 0 : 1);
+    (withLeading ? 1 : 0) + (mark === undefined ? 0 : 1) + (trailingIcon === undefined ? 0 : 1);
   const baseLeading: IconName | undefined = done ? 'check' : icon;
   const short =
     shortLabel !== undefined &&
@@ -336,6 +340,7 @@ export function Button({
   };
   const parts = (
     <>
+      {mark === undefined ? null : <GoogleMark size={size.icon.medium} />}
       {leading === undefined ? null : iconOf(leading)}
       {/* Lets a long label wrap beside an icon. */}
       <View style={{ flexShrink: 1 }}>

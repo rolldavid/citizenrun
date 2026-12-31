@@ -33,6 +33,7 @@ import {
   insertFundedPerson,
   insertGiver,
   insertWorkedExamples,
+  turnFundingOff,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
@@ -182,6 +183,7 @@ describe('GET /v1/people/:id/money', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnFundingOff(testApp);
     const off = await get(w.people.gottheimer.person.id);
     expect(off.status).toBe(404);
     const offText = await off.text();
@@ -191,6 +193,7 @@ describe('GET /v1/people/:id/money', () => {
   });
 
   it('no-store', async () => {
+    await turnFundingOff(testApp);
     await expectEnvelope(await get(w.people.gottheimer.person.id), 'not_found');
     await turnFundingOn(testApp);
     expect((await get(w.people.gottheimer.person.id)).headers.get('cache-control')).toBe(

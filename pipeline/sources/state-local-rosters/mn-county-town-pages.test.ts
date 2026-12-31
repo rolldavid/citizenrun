@@ -6,6 +6,7 @@ import {
   getMnCountyTownPageProfile,
   isMnNovemberTown,
   parseMnCountyTownPage,
+  resolveMnTownshipUnit,
 } from './mn-county-town-pages.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -22,7 +23,7 @@ function mnTownUnit(sourceKey: string, name: string, countyGeoid: string): BJuri
 }
 
 describe('Minnesota multi-page county township directory profiles', () => {
-  it('registers all six county page profiles with March 9, 2027 turnover holds', () => {
+  it('registers all seven county page profiles (including Wadena County) with March 9, 2027 turnover holds', () => {
     const keys = Object.keys(MN_COUNTY_TOWN_PAGE_PROFILES);
     expect(keys).toEqual([
       'mn-otter-tail-townships-directory',
@@ -31,6 +32,8 @@ describe('Minnesota multi-page county township directory profiles', () => {
       'mn-grant-townships-directory',
       'mn-todd-townships-directory',
       'mn-stearns-townships-directory',
+      'mn-wadena-townships-directory',
+      'mn-cottonwood-townships-directory',
     ]);
     for (const profile of Object.values(MN_COUNTY_TOWN_PAGE_PROFILES)) {
       expect(profile.turnoverHoldOn).toBe('2027-03-09');
@@ -312,5 +315,155 @@ describe('Minnesota multi-page county township directory profiles', () => {
     );
     expect(afterMarch.heldTurnoverRows).toBe(1);
     expect(afterMarch.rows.map((r) => r.holder?.full)).toEqual(['Alex Mercer']);
+  });
+
+  it('discovers all 15 Wadena County townships, supports Name-before-Role and inline Name Role, guards Ave-prefix surnames, enforces township unit context, and keeps Chair as 1 of 3 supervisors (CR-54)', () => {
+    const wadena = getMnCountyTownPageProfile('mn-wadena-townships-directory');
+    expect(wadena).not.toBeNull();
+    if (!wadena) return;
+    expect(wadena.countyGeoid).toBe('27159');
+    expect(wadena.indexUrl).toBe('https://www.wadenacounty.gov/273/Wadena-County-Townships');
+
+    const wadenaTowns = [
+      'Aldrich',
+      'Blueberry',
+      'Bullard',
+      'Huntersville',
+      'Leaf River',
+      'Lyons',
+      'Meadow',
+      'North Germany',
+      'Orton',
+      'Red Eye',
+      'Rockwood',
+      'Shell River',
+      'Thomastown',
+      'Wadena',
+      'Wing River',
+    ];
+    const indexHtml = `
+      <main>
+        <a href="/273/Wadena-County-Townships">Wadena County Townships</a>
+        <a href="/301/City-of-Wadena">City of Wadena</a>
+        <a href="/302/City-of-Aldrich">City of Aldrich</a>
+        <ul>
+          ${wadenaTowns
+            .map(
+              (t, idx) =>
+                `<li><a href="/${String(274 + idx)}/${t.replaceAll(' ', '-')}-Township">${t} Township</a></li>`,
+            )
+            .join('\n')}
+        </ul>
+      </main>
+    `;
+    const discovered = discoverMnCountyTownLinks(wadena, indexHtml, wadena.indexUrl);
+    expect(discovered.links.map((l) => l.townName)).toEqual(wadenaTowns);
+
+    // Township unit context prevents Aldrich/Wadena townships from colliding with same-named cities.
+    const mixedUnits: BJurisdiction[] = [
+      {
+        source_key: 'census:city-aldrich',
+        state: 'MN',
+        kind: 'city',
+        name: 'Aldrich',
+        parent_key: 'county:27159',
+        census_active: true,
+        website: null,
+      } as BJurisdiction,
+      mnTownUnit('census:twp-aldrich', 'Aldrich', '27159'),
+      {
+        source_key: 'census:city-wadena',
+        state: 'MN',
+        kind: 'city',
+        name: 'Wadena',
+        parent_key: 'county:27159',
+        census_active: true,
+        website: null,
+      } as BJurisdiction,
+      mnTownUnit('census:twp-wadena', 'Wadena', '27159'),
+    ];
+    expect(resolveMnTownshipUnit(mixedUnits, wadena, 'Aldrich')?.source_key).toBe(
+      'census:twp-aldrich',
+    );
+    expect(resolveMnTownshipUnit(mixedUnits, wadena, 'Wadena')?.source_key).toBe(
+      'census:twp-wadena',
+    );
+
+    // Orton Township: Name-before-Role, inline Name Role, Ave-prefix surname preserved (NOT truncated!),
+    // and Chairperson counted as 1 of the 3 board supervisors (never creating a 4th seat).
+    const ortonHtml = `
+      <main>
+        <h1>Orton Township</h1>
+        <p>Jordan Averill</p>
+        <p>Chairperson</p>
+        <p>Jordan Averill Supervisor</p>
+        <p>Casey Aven Supervisor</p>
+        <p>Taylor Avery Supervisor</p>
+        <p>Morgan Extra Supervisor</p>
+        <p>Clerk: Riley Brooks 123 Example Ave, Sebeka MN 56477</p>
+        <p>Treasurer: Quinn Parker PO Box 91, Sample MN 56477</p>
+      </main>
+    `;
+    const parsed = parseMnCountyTownPage(
+      wadena,
+      'Orton',
+      ortonHtml,
+      'https://www.wadenacounty.gov/282/Orton-Township',
+      '2026-12-30',
+    );
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    const boardRows = parsed.rows.filter((r) => r.bodyName === 'Town Board');
+    expect(boardRows).toHaveLength(3);
+    expect(boardRows.map((r) => [r.officeTitle, r.role, r.holder?.full])).toEqual([
+      ['Town Board Chair', 'Chair', 'Jordan Averill'],
+      ['Supervisor', null, 'Casey Aven'],
+      ['Supervisor', null, 'Taylor Avery'],
+    ]);
+    expect(parsed.rows.find((r) => r.officeTitle === 'Clerk')?.holder?.full).toBe('Riley Brooks');
+    expect(parsed.rows.find((r) => r.officeTitle === 'Treasurer')?.holder?.full).toBe(
+      'Quinn Parker',
+    );
+    expect(JSON.stringify(parsed.rows)).not.toMatch(/1420 Oak|56477|PO Box/i);
+  });
+
+  it('discovers Cottonwood County township pages and parses glued LabelName / Label:Name lines with zero PII', () => {
+    const cottonwood = getMnCountyTownPageProfile('mn-cottonwood-townships-directory');
+    if (cottonwood === null) throw new Error('missing Cottonwood profile');
+
+    const indexHtml = `
+      <ul>
+        <li><a href="/government/township_officials/carson.php">Carson Township</a></li>
+        <li><a href="/government/township_officials/delton.php">Delton Township</a></li>
+        <li><a href="/government/township_officials/index.php">Township Officials</a></li>
+      </ul>
+    `;
+    const discovered = discoverMnCountyTownLinks(cottonwood, indexHtml, cottonwood.indexUrl);
+    expect(discovered.links.map((l) => l.townName)).toEqual(['Carson', 'Delton']);
+
+    const townHtml = `
+      <div>
+        <p>ChairAlex Meadow 123 Main St 507-555-0101</p>
+        <p>SupervisorBailey Brook</p>
+        <p>Supervisor:Casey Ridge</p>
+        <p>ClerkDevin Valley clerk@example.org</p>
+        <p>TreasurerEli Prairie</p>
+      </div>
+    `;
+    const parsed = parseMnCountyTownPage(
+      cottonwood,
+      'Carson',
+      townHtml,
+      'https://www.cottonwoodcountymn.gov/government/township_officials/carson.php',
+      '2026-12-29',
+      null,
+    );
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Carson', 'Town Board Chair', 'Alex Meadow'],
+      ['Carson', 'Supervisor', 'Bailey Brook'],
+      ['Carson', 'Supervisor', 'Casey Ridge'],
+      ['Carson', 'Clerk', 'Devin Valley'],
+      ['Carson', 'Treasurer', 'Eli Prairie'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

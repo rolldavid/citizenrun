@@ -4,9 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
+import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
 import { joinsOpenKnown, joinsOpenNow } from '@/lib/joins-open';
 import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
+import { notePasskeyOwner } from '@/lib/passkey-name';
 import { chosenSignUpMethod, forgetSignUpMethod } from '@/lib/sign-up-request';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
@@ -19,6 +21,7 @@ import {
   postAppleHandoff,
   postAppleToken,
   postGoogleToken,
+  postNewPasskey,
   requestEmailCode,
   retryAfterOf,
   verifyEmailCode,
@@ -30,7 +33,9 @@ import type { AgeCheckedEvent, PendingCredential, SignInEvent } from './sign-in.
 import type { SignInViewModel } from './sign-in.types';
 import { signInReasonOf } from './sign-in-reason';
 import { buildSignupDetails } from './signup-details';
+import { notePasskeyUsed, usePasskey } from './use-passkey';
 import { useProviders } from './use-providers';
+import type { ProviderAttempt } from './use-providers';
 
 const CODE_REFUSALS: ReadonlySet<string> = new Set([
   'code_invalid',
@@ -94,6 +99,13 @@ function repeatWithSignup(
         intent: 'sign_in',
         signup,
       });
+    case 'passkey':
+      return postNewPasskey({
+        challenge: pending.challenge,
+        credential: pending.credential,
+        givesSecret: pending.givesSecret,
+        signup,
+      });
   }
 }
 
@@ -127,10 +139,15 @@ function useJoinsOpen(asks: boolean): boolean | null {
 
 /** SCR-sign-in. The route file passes the `next` parameter. */
 export function useSignInViewModel(input: { next: string | null }): SignInViewModel {
-  const [state, dispatch] = useReducer(signInReducer, INITIAL_SIGN_IN_STATE);
   // Read once, as the screen opens: the prompt that asked has already offered every way in.
   const [chosenMethod] = useState(chosenSignUpMethod);
   useEffect(forgetSignUpMethod, []);
+  const [state, dispatch] = useReducer(signInReducer, INITIAL_SIGN_IN_STATE, (initial) =>
+    chosenMethod === 'email' ? { ...initial, stage: 'email' as const } : initial,
+  );
+  // Read once as well: the answer Google's own page gave, where the person comes from there.
+  const [googleAnswer] = useState(handedToSignIn);
+  const [isFinishingGoogle, setFinishingGoogle] = useState(googleAnswer?.result.kind === 'token');
   // Read once too: the press is taken by whoever finishes it, and the words stay as they were.
   const [reason] = useState(() =>
     signInReasonOf(input.next, storage.get('action.pending')?.action.kind ?? null),
@@ -175,6 +192,11 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     const outcome = await repeatWithSignup(pending, buildSignupDetails(answers));
     inFlight.current = false;
     if (outcome.ok) {
+      if (pending.kind === 'passkey') {
+        pending.onAnswer(null);
+        notePasskeyUsed();
+        notePasskeyOwner(outcome.value.me.id, pending.owner);
+      }
       await finishSignIn(outcome.value);
       return;
     }
@@ -187,6 +209,8 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
       code: failureCode(outcome.failure),
       retryAfterSeconds: retryAfterOf(outcome.failure),
     });
+    // Behind it, as what goes on by itself begins on the screen of the two buttons.
+    if (pending.kind === 'passkey') pending.onAnswer(outcome.failure);
   };
 
   // A new person: the account is made at once, with nothing asked in between (D-1220).
@@ -202,34 +226,68 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     })();
   };
 
+  const onStart = (): void => {
+    dispatch({ type: 'providerStarted' });
+  };
+  const onAttempt = (attempt: ProviderAttempt): void => {
+    switch (attempt.kind) {
+      case 'session':
+        void finishSignIn(attempt.info);
+        return;
+      case 'signupRequired':
+        startSignup(attempt.pending);
+        return;
+      case 'refused':
+        dispatch({
+          type: 'providerNotice',
+          code: attempt.code,
+          retryAfterSeconds: attempt.retryAfterSeconds,
+        });
+        return;
+    }
+  };
+
+  const [isPasskeyAsked, setPasskeyAsked] = useState(false);
+  const passkeys = usePasskey({
+    intent: 'sign_in',
+    enabled: true,
+    onStart: () => {
+      setPasskeyAsked(true);
+      onStart();
+    },
+    onEnded: () => {
+      setPasskeyAsked(false);
+      dispatch({ type: 'providerEnded' });
+    },
+    onAttempt,
+    onChoose: (notice) => {
+      dispatch({ type: 'passkeyOpened', notice });
+    },
+  });
+
   const providers = useProviders({
     intent: 'sign_in',
     enabled: true,
-    disabled: emailCode.email.status === 'sending' || offline,
-    onStart: () => {
-      dispatch({ type: 'providerStarted' });
-    },
+    disabled: isPasskeyAsked || offline,
+    back: () => input.next,
+    onStart,
     onEnded: () => {
+      setFinishingGoogle(false);
       dispatch({ type: 'providerEnded' });
     },
-    onAttempt: (attempt) => {
-      switch (attempt.kind) {
-        case 'session':
-          void finishSignIn(attempt.info);
-          return;
-        case 'signupRequired':
-          startSignup(attempt.pending);
-          return;
-        case 'refused':
-          dispatch({
-            type: 'providerNotice',
-            code: attempt.code,
-            retryAfterSeconds: attempt.retryAfterSeconds,
-          });
-          return;
-      }
-    },
+    onAttempt,
   });
+  const { goToGoogle, finishGoogle } = providers;
+
+  // What was chosen in the prompt begins here, with no second press where the way in allows it.
+  const { press } = passkeys;
+  useEffect(() => {
+    if (googleAnswer !== null) {
+      handToSignIn(null);
+      finishGoogle(googleAnswer);
+    } else if (chosenMethod === 'passkey') press();
+    else if (chosenMethod === 'google') goToGoogle();
+  }, [googleAnswer, chosenMethod, press, goToGoogle, finishGoogle]);
 
   const onSubmitEmail = (typed: string): void => {
     if (offline || state.providersBusy || inFlight.current) return;
@@ -338,29 +396,39 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
       dispatch({ type: 'back' });
       return;
     }
-    if (state.stage === 'methods') {
+    if (state.stage === 'methods' || (state.stage === 'email' && startsAtEmail)) {
       goBack(START_PATH);
       return;
     }
+    passkeys.stop();
     dispatch({ type: 'back' });
   };
 
   // Before any other rule: a build that calls another variant's API offers no Apple sign-in.
   const hidesApple = hidesAppleSignIn(buildVariants);
+  // Where the address is all there is to give, the first screen asks for it.
+  const onlyEmail = providers.none && !passkeys.offered;
+  const startsAtEmail = chosenMethod === 'email' || onlyEmail;
+  const stage = onlyEmail && state.stage === 'methods' ? 'email' : state.stage;
   return {
-    stage: state.stage,
+    stage: isFinishingGoogle ? 'finishing' : stage,
     reason,
     joinsOpen,
     signingUp: isSigningUp(state),
     chosenMethod,
     providersBusy: state.providersBusy,
+    passkey: passkeys.offered
+      ? { onPress: passkeys.press, onCreate: passkeys.create, onSignIn: passkeys.signIn }
+      : null,
     appleButton: hidesApple ? null : providers.appleButton,
     googleButton: providers.googleButton,
     providersDrawn: providers.drawn,
     providersRoom: hidesApple ? { ...providers.room, apple: 0 } : providers.room,
-    onlyEmail: providers.none,
     notice: state.notice,
     legalLinks: { terms: publicPageUrl('/terms'), privacyPolicy: publicPageUrl('/privacy') },
+    onOpenEmail: () => {
+      dispatch({ type: 'emailOpened' });
+    },
     email: { ...emailCode.email, onSubmit: onSubmitEmail },
     code:
       state.stage === 'code' && challenge !== null
@@ -381,6 +449,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     blocked: state.blocked,
     offline,
     canLeave,
+    canLeaveEmail: canLeave || !startsAtEmail,
     onBack,
   };
 }

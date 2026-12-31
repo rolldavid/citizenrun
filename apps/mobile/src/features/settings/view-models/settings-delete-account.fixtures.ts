@@ -13,6 +13,7 @@ const REAUTH_CLOSED = {
   open: false,
   methods: ['email'],
   emailStatus: 'idle',
+  onPasskey: null,
   onSendCode: noop,
   onClose: noop,
   providersBusy: false,

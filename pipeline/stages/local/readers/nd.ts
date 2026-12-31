@@ -32,6 +32,14 @@ import {
   ND_NDACO_COUNTY_WEBSITES,
   readNdNdacoCountyWebsites,
 } from '../../../sources/state-local-rosters/nd-ndaco-county-websites.ts';
+import {
+  ND_NEWSPAPER_NOTICES,
+  readNdNewspaperNotices,
+} from '../../../sources/state-local-rosters/nd-newspaper-notices.ts';
+import {
+  ND_DPI_SCHOOL_PRESIDENTS,
+  readNdDpiSchoolPresidents,
+} from '../../../sources/state-local-rosters/nd-dpi-school-presidents.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
@@ -42,6 +50,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ND_COUNTY_AUDITORS.key, (ctx) => readNdCountyAuditors(ctx)],
   [ND_NDACO_COMMISSIONERS.key, readNdNdacoCommissioners],
   [ND_NDACO_COUNTY_WEBSITES.key, readNdNdacoCountyWebsites],
+  [ND_DPI_SCHOOL_PRESIDENTS.key, readNdDpiSchoolPresidents],
   [
     ND_REPUBLICAN_EXECUTIVE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'nd-republican-executive-committee'),
@@ -49,6 +58,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...ND_BATCH23_READERS,
   ...countyLocalDirectoryReaders('ND'),
   civicPatchVerifiedReader('ND'),
+  [ND_NEWSPAPER_NOTICES.key, (ctx) => readNdNewspaperNotices(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

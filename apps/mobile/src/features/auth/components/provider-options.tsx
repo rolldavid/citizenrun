@@ -17,9 +17,11 @@ export type ProviderOptionsProps = {
   appleButton: SignInViewModel['appleButton'];
   /** Null where Google sign-in is not offered. */
   googleButton: SignInViewModel['googleButton'];
-  /** The email option, which is always offered. */
-  email: { label: string; onPress: () => void; testID: string; busy?: boolean };
-  /** A sign-in is under way: the email option takes no press. */
+  /** Null where the account has no passkey this browser can use. */
+  onPasskey: (() => void) | null;
+  /** Null where the account has no address. */
+  email: { label: string; onPress: () => void; testID: string; busy?: boolean } | null;
+  /** A sign-in is under way: no other option takes a press. */
   busy: boolean;
 };
 
@@ -33,12 +35,13 @@ const COLUMN: ViewStyle = {
 };
 
 /**
- * The ways to sign in, one above the other: Apple's button, Google's button, then email. The two
+ * The ways to sign in, one above the other: a passkey, Apple's button, Google's button, then email. The two
  * providers draw their own buttons at their own look, and nothing here styles or wraps them.
  */
 export function ProviderOptions({
   appleButton: AppleButton,
   googleButton: GoogleButton,
+  onPasskey,
   email,
   busy,
 }: ProviderOptionsProps): JSX.Element {
@@ -47,7 +50,7 @@ export function ProviderOptions({
   // The width the column will take, until it is measured.
   const expected = Math.max(0, Math.min(layout.width, size.feedColumn) - 2 * layout.gutter);
   const [measured, setMeasured] = useState<number | null>(null);
-  const appearance = useProviderAppearance(measured ?? expected);
+  const appearance = useProviderAppearance(measured ?? expected, size.target);
 
   return (
     <View
@@ -56,6 +59,17 @@ export function ProviderOptions({
         setMeasured(event.nativeEvent.layout.width);
       }}
     >
+      {onPasskey === null ? null : (
+        <Button
+          variant="primary"
+          fullWidth={true}
+          icon="key"
+          label={t('auth:methods.passkey')}
+          onPress={onPasskey}
+          disabled={busy}
+          testID="auth.passkey-button"
+        />
+      )}
       {AppleButton === null ? null : (
         <AppleButton
           appearance={appearance}
@@ -70,15 +84,17 @@ export function ProviderOptions({
           accessibilityLabel={t('auth:methods.google')}
         />
       )}
-      <Button
-        variant="secondary"
-        fullWidth={true}
-        label={email.label}
-        onPress={email.onPress}
-        disabled={busy}
-        busy={email.busy === true}
-        testID={email.testID}
-      />
+      {email === null ? null : (
+        <Button
+          variant="secondary"
+          fullWidth={true}
+          label={email.label}
+          onPress={email.onPress}
+          disabled={busy}
+          busy={email.busy === true}
+          testID={email.testID}
+        />
+      )}
     </View>
   );
 }

@@ -68,6 +68,20 @@ async function switchFundingOff(): Promise<void> {
   app.deps.clock.advance(FLAG_CACHE_MS);
 }
 
+async function switchRecordsOff(): Promise<void> {
+  await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
+  resetRecordContextCache();
+  app.deps.clock.advance(FLAG_CACHE_MS);
+}
+
+async function switchBothOff(): Promise<void> {
+  await app.deps.db.execute(
+    sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+  );
+  resetRecordContextCache();
+  app.deps.clock.advance(FLAG_CACHE_MS);
+}
+
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
 
 /** The parsed page-data block of a record page's HTML. */
@@ -368,7 +382,10 @@ describe('GET /how-we-count and /corrections', () => {
   it("the data block holds the page's values and nothing held", async () => {
     const count = pageData(await okPage(await get('/how-we-count')));
     expect(count.route).toBe('how_we_count');
-    expect(count.data).toEqual({ money: await logOut('/v1/money/method'), rubric: null });
+    expect(count.data).toEqual({
+      money: await logOut('/v1/money/method'),
+      rubric: await logOut('/v1/rubric'),
+    });
     const corrections = pageData(await okPage(await get('/corrections')));
     expect(corrections.route).toBe('corrections');
     expect(corrections.data).toEqual(await logOut('/v1/corrections'));
@@ -388,7 +405,7 @@ describe('GET /how-we-count and /corrections', () => {
   });
 
   it('the switch off is 404', async () => {
-    await switchFundingOff();
+    await switchBothOff();
     await notFoundPage(await get('/how-we-count'));
     await notFoundPage(await get('/corrections'));
   });
@@ -424,6 +441,7 @@ describe('GET /c/:slug/record, /c/:slug/record/:issueId and /measures/:slug', ()
   }
 
   it('records off is 404', async () => {
+    await switchRecordsOff();
     for (const path of paths()) {
       await notFoundPage(await get(path));
     }
@@ -602,6 +620,7 @@ describe('GET /c/:slug/record/actions', () => {
   }
 
   it('records off is 404', async () => {
+    await switchRecordsOff();
     await notFoundPage(await get(actionsPath()));
   });
 
@@ -664,6 +683,7 @@ describe('GET /c/:slug/record/votes', () => {
   }
 
   it('records off is 404', async () => {
+    await switchRecordsOff();
     await notFoundPage(await get(votesPath()));
   });
 
@@ -718,7 +738,7 @@ describe('the method pages with records on', () => {
   });
 
   it('corrections answers while only records is on', async () => {
-    await switchFundingOff();
+    await switchBothOff();
     await notFoundPage(await get('/corrections'));
     await turnRecordSwitches(app.deps.db, app.deps.clock, { records: true });
     const corrections = pageData(await okPage(await get('/corrections')));
@@ -727,7 +747,7 @@ describe('the method pages with records on', () => {
   });
 
   it('how-we-count answers while only records is on', async () => {
-    await switchFundingOff();
+    await switchBothOff();
     await notFoundPage(await get('/how-we-count'));
     await turnRecordSwitches(app.deps.db, app.deps.clock, { records: true });
     const count = pageData(await okPage(await get('/how-we-count')));
@@ -736,7 +756,7 @@ describe('the method pages with records on', () => {
   });
 
   it('both are 404 with both switches off', async () => {
-    await switchFundingOff();
+    await switchBothOff();
     await notFoundPage(await get('/how-we-count'));
     await notFoundPage(await get('/corrections'));
   });
@@ -744,7 +764,7 @@ describe('the method pages with records on', () => {
 
 describe('the web_page limit', () => {
   it('the 241st request in a minute is 429', async () => {
-    await switchFundingOff();
+    await switchBothOff();
     // Each replica holds half of the 240 a minute in memory (D-240).
     for (let i = 0; i < PAGES_PER_REPLICA; i += 1) {
       const response = await get('/how-we-count', '203.0.113.61');

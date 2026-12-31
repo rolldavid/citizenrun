@@ -1,0 +1,68 @@
+# Verified Colorado fire protection district seven-seat boards and Grand Valley
+# Drainage District three-division resident-elected board size.
+schema_version: 1
+sources:
+  - url: https://www.southmetro.org/board-of-directors-election-information
+    quote: >-
+      South Metro Fire Rescue is governed by a seven-member Board of Directors representing seven
+      numbered director districts; Districts 1, 3, 4, and 5 are up for election on May 4, 2027.
+  - url: https://www.southmetro.org/board-of-directors
+    quote: 'Seven numbered director districts (Districts 1 through 7), one director per district.'
+  - url: https://www.monumentfire.org/board-and-finances
+    quote: >-
+      Monument Fire Protection District (Census Tri-Lakes Fire Protection District, following
+      the 2025 Wescott inclusion) lists seven sitting directors on its governing board.
+  - url: https://olls.info/crs/crs2026-title-37.htm
+    quote: >-
+      C.R.S. 37-31-104 and 37-31-109: Grand Valley Drainage District elects three resident
+      directors, one from each of three divisions, rotating annually in May for three-year terms.
+sizes:
+  - state: CO
+    unit_key: census:183658
+    office_type_id: fire-district-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    seat_plan_source: 1
+    derived_from:
+      'South Metro Fire Rescue Protection District official board and election pages: 7 director
+      districts (4 up in May 2027, 3 up in May 2029)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+  - state: CO
+    unit_key: census:236598
+    office_type_id: fire-district-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 2
+    derived_from:
+      'Monument Fire Protection District (Census Tri-Lakes Fire Protection District) official
+      board page following 2025 Wescott inclusion: 7 directors'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:143878
+    office_type_id: special-district-other
+    seats: 3
+    basis: statute_fixed
+    source: 3
+    derived_from:
+      'C.R.S. 37-31-104 and 37-31-109 (Grand Valley Drainage District): 3 resident-elected
+      division directors'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    term_years: 3
+removals: []

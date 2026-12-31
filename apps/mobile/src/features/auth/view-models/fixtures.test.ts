@@ -11,6 +11,9 @@ describe('the auth fixtures', () => {
     expect(Object.keys(signInFixtures).sort()).toEqual(
       [
         'signInMethods',
+        'signInMethodsPhone',
+        'signInPasskey',
+        'signInPasskeyUnknown',
         'signInForCampaigns',
         'signInForDiscussion',
         'signInForDiscuss',
@@ -41,7 +44,15 @@ describe('the auth fixtures', () => {
       ].sort(),
     );
     const f = signInFixtures;
-    expect(f.signInMethods.appleButton).toBe(FIXTURE_APPLE_BUTTON);
+    // Apple's button is the iPhone app's, and passkeys are the web's for now.
+    expect(f.signInMethods.appleButton).toBeNull();
+    expect(f.signInMethods.passkey).not.toBeNull();
+    expect(f.signInMethodsPhone).toMatchObject({
+      passkey: null,
+      appleButton: FIXTURE_APPLE_BUTTON,
+    });
+    expect(f.signInPasskey).toMatchObject({ stage: 'passkey', notice: null });
+    expect(f.signInPasskeyUnknown.notice.code).toBe('passkey_unknown');
     expect(f.signInMethods.googleButton).toBe(FIXTURE_GOOGLE_BUTTON);
     expect(f.signInMethodsEmailOnly).toMatchObject({ appleButton: null, googleButton: null });
     expect(f.signInMethodsBusy.providersBusy).toBe(true);
@@ -101,7 +112,7 @@ describe('the auth fixtures', () => {
     expect(welcomeFixtures).toHaveProperty('welcomeDefault', signInFixtures.signInMethods);
   });
 
-  it('re-authentication fixtures are its six states', () => {
+  it('re-authentication fixtures are its seven states', () => {
     expect(Object.keys(reauthFixtures).sort()).toEqual(
       [
         'reauthMethods',
@@ -110,6 +121,7 @@ describe('the auth fixtures', () => {
         'reauthCodeWrong',
         'reauthMismatch',
         'reauthBusy',
+        'reauthPasskeyOnly',
       ].sort(),
     );
     expect(reauthFixtures.reauthMethods).toMatchObject({

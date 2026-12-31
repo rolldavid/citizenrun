@@ -459,19 +459,45 @@ function isEmptyOrWhitespace(bytes: Uint8Array): boolean {
 }
 
 /**
- * The challenge a 2xx body under CHALLENGE_SCAN_BYTES is, or null: Incapsula serves
- * its interstitial with a 200, and a challenge body is never stored.
+ * True when a response looks like an HTML document by Content-Type or opening markup.
+ */
+function isHtmlResponse(headers: Headers, body: Uint8Array): boolean {
+  const media = (headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  if (media === 'text/html' || media === 'application/xhtml+xml') {
+    return true;
+  }
+  const head = Buffer.from(body.subarray(0, 1024))
+    .toString('utf8')
+    .replace(/^\uFEFF/u, '')
+    .trimStart();
+  return /^(?:<!doctype\s+html\b|<html\b|<head\b|<body\b|<title\b|<meta\b|<script\b)/iu.test(head);
+}
+
+/**
+ * The challenge a 2xx body is, or null: scans small bodies via `classifyChallenge`, and ALWAYS
+ * runs `detectDisguisedBlockPage()` on HTTP 200 HTML responses (even when `expectedKind` is
+ * undefined or `Content-Length` is missing/chunked), so disguised 200-status challenge pages are
+ * refused rather than stored.
  */
 function scanSmallBody(status: number, headers: Headers, body: Uint8Array): ChallengeMarker | null {
-  if (body.byteLength >= CHALLENGE_SCAN_BYTES) {
-    return null;
+  if (body.byteLength < CHALLENGE_SCAN_BYTES) {
+    const classified = classifyChallenge({
+      status,
+      bodyHead: Buffer.from(body).toString('utf8'),
+      bodyBytes: body.byteLength,
+      setCookies: headers.getSetCookie(),
+    });
+    if (classified !== null) {
+      return classified;
+    }
   }
-  return classifyChallenge({
-    status,
-    bodyHead: Buffer.from(body).toString('utf8'),
-    bodyBytes: body.byteLength,
-    setCookies: headers.getSetCookie(),
-  });
+  if (status === 200 && isHtmlResponse(headers, body)) {
+    const disguised = detectDisguisedBlockPage(body, 'html');
+    if (disguised !== null && isSoftBlockVendor(disguised.vendor)) {
+      return disguised.vendor;
+    }
+  }
+  return null;
 }
 
 /** A 202 answer to a page read with fewer bytes than this is a waiting page, not the document. */
@@ -819,6 +845,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       const hopHost = url.hostname.toLowerCase();
       if (isForbidden(hopHost)) {
         throw new ForbiddenHostError(hopHost);
+      }
+      if (
+        stopped.has(hopHost) ||
+        (deps.isCi && (await registry()).isBlocked(hopHost, clock.now()))
+      ) {
+        return { fetched_at: isoAt(clock.now()), status: null, body: '' };
       }
       const release = await limiter.acquire(hopHost, utcDate(clock.now()));
       let answer: { status: number | null; body: string; location: string | null };
@@ -1246,7 +1278,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     let iterator: AsyncIterator<Uint8Array> | null = null;
     let streamDone = source === null;
 
-    if (expectedKind !== undefined && source !== null) {
+    const shouldProbeHead = source !== null && (expectedKind !== undefined || status === 200);
+    if (shouldProbeHead) {
       iterator = source[Symbol.asyncIterator]();
       const probeLimit = Math.min(CHALLENGE_SCAN_BYTES, mode.maxBytes);
       resetIdle();
@@ -1275,7 +1308,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       if (streamDone) {
         const marker = scanSmallBody(status, response.headers, headBytes);
         if (marker !== null) {
+          controller.abort();
           return { kind: 'block', status, reason: 'challenge', marker };
+        }
+      } else if (status === 200 && isHtmlResponse(response.headers, headBytes)) {
+        const disguised = detectDisguisedBlockPage(headBytes, 'html');
+        if (disguised !== null && isSoftBlockVendor(disguised.vendor)) {
+          controller.abort();
+          return { kind: 'block', status, reason: 'challenge', marker: disguised.vendor };
         }
       }
       const guarded = guardExpectedPayload(status, headBytes, expectedKind);

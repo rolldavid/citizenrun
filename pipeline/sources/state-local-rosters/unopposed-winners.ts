@@ -44,7 +44,15 @@ export type ExplicitUnopposedFormat =
   'ca-cfmr009' | 'ca-san-diego' | 'fl-unopposed' | 'la-unopposed';
 
 export type CancellationNoticeFormat =
-  'ut-pmn' | 'de-canceled' | 'az-cancellation' | 'tx-form-13' | 'id-nez-perce-unopposed';
+  | 'ut-pmn'
+  | 'de-canceled'
+  | 'az-cancellation'
+  | 'tx-form-13'
+  | 'co-cancellation'
+  | 'ok-unopposed'
+  | 'md-municipal-cancellation'
+  | 'id-nez-perce-unopposed'
+  | 'mo-st-charles-non-election';
 
 export type UnopposedSourceFormat =
   ExplicitUnopposedFormat | 'set-subtraction' | CancellationNoticeFormat;
@@ -432,6 +440,16 @@ export type UnopposedRuleLookupInput = {
   readonly officeTypeId?: string | null;
   readonly officeTitle?: string | null;
   readonly partisan?: boolean | null;
+  /**
+   * Contest notice metadata: true ONLY when an official municipal election notice explicitly
+   * designates a municipal vacancy election (e.g. Connecticut C.G.S. § 9-224a).
+   */
+  readonly isMunicipalVacancyElection?: boolean | null;
+  /**
+   * Contest notice metadata: true when the administering authority is confirmed to be a
+   * municipality (required alongside `isMunicipalVacancyElection` for CT C.G.S. § 9-224a).
+   */
+  readonly isMunicipalAuthority?: boolean | null;
 };
 
 export type ResolvedUnopposedRule = {
@@ -441,12 +459,58 @@ export type ResolvedUnopposedRule = {
   readonly matchedRule: UnopposedRuleRow | null;
 };
 
-/** Maps a canonical `office_type_id` into the rule-table's office-level taxonomy. */
+const COUNTY_FUNCTION_TYPE_RE =
+  /(?:^|-)(?:sheriff|prosecut(?:or|ing-attorney)|district-attorney|states-attorney|commonwealth-attorney|county-attorney|coroner|medical-examiner|assessor|property-appraiser|constable|circuit-clerk|court-clerk|clerk-of-court|register-of-deeds|public-administrator)(?:$|-)/u;
+
+const CONSOLIDATED_CITY_COUNTY_RE =
+  /\b(?:city\s+and\s+county|consolidated\s+(?:city|government)|metropolitan\s+government|city-county)\b/iu;
+
+const COUNTY_FUNCTION_TITLE_RE =
+  /\b(?:sheriff|district\s+attorney|prosecuting\s+attorney|prosecutor|state(?:'s)?\s+attorney|commonwealth(?:'s)?\s+attorney|coroner|medical\s+examiner|assessor|property\s+appraiser|constable|circuit\s+clerk|clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?court|register\s+of\s+deeds|public\s+defender|public\s+administrator)\b/iu;
+
+const CONSOLIDATED_COUNTY_OFFICE_TITLE_RE =
+  /\b(?:sheriff|clerk(?:\s+and\s+recorder)?|recorder|treasurer|assessor|auditor|prosecutor|district\s+attorney|prosecuting\s+attorney|coroner|constable|register\s+of\s+deeds|public\s+defender)\b/iu;
+
+const SPECIAL_DISTRICT_TYPE_RE =
+  /(?:public-power|public-utility|(?:^|-)pud(?:$|-)|power-district|district-board|special-district|fire-|water-|sanitary-|sanitation-|sewer-|hospital-|healthcare-|library-|park-|conservation-|cemetery-|utility-|transit-|port-|irrigation-|reclamation-|drainage-|mosquito-|levee-|community-services|airport-)/u;
+
+const SPECIAL_DISTRICT_TITLE_RE =
+  /\b(?:public\s+utility\s+district|public\s+power\s+(?:district|board)|utility\s+district|p\.?u\.?d\.?|community\s+services\s+district|special\s+district|(?:fire(?:\s+protection)?|water|sanitary|sanitation|sewer|hospital|healthcare|library|park(?:\s+and\s+recreation)?|cemetery|conservation|improvement|irrigation|reclamation|drainage|levee|mosquito|transit|port|power|utility|public\s+utility|metro(?:politan)?)\s+dist(?:rict|\.?))\b/iu;
+
+const NON_SPECIAL_DISTRICT_TITLE_RE =
+  /\b(?:school|unified|elementary|high\s+school|college|city\s+council|town\s+council|county\s+commission|commissioner|supervisor|mayor|alderman|senate|senator|house|representative|assembly|congress|legislative|judicial|court|judge|precinct|election\s+district|assembly\s+district)\b/iu;
+
+/** True when an office represents a township board/officer (never blindly folded into county). */
+export function isTownshipOffice(
+  officeTypeId: string | null | undefined,
+  officeTitle?: string | null,
+): boolean {
+  const id = (officeTypeId ?? '').trim().toLowerCase();
+  if (id === 'township-trustee' || id.startsWith('township-')) {
+    return true;
+  }
+  const title = (officeTitle ?? '').toLowerCase();
+  if (id !== '' && (id.startsWith('county-') || COUNTY_FUNCTION_TYPE_RE.test(id))) {
+    return false;
+  }
+  return /\btownship\b/iu.test(title) && !/\bcounty\b/iu.test(title);
+}
+
+/**
+ * Maps a canonical `office_type_id` (and optional title/state) into the rule-table's office-level
+ * taxonomy. Preserves county-level capacity for county-function offices inside consolidated
+ * city-counties, maps special/utility/power districts (including PUDs and `Dist.`) ahead of
+ * municipal fallback, and routes townships by state instead of unconditionally mapping to county.
+ */
 export function officeLevelFromTypeId(
   officeTypeId: string | null | undefined,
   officeTitle?: string | null,
+  state?: string | null,
 ): UnopposedRuleOfficeLevel {
   const id = (officeTypeId ?? '').trim().toLowerCase();
+  const title = (officeTitle ?? '').toLowerCase();
+  const st = (state ?? '').trim().toUpperCase();
+
   if (id !== '') {
     if (
       id === 'party-committee' ||
@@ -455,6 +519,35 @@ export function officeLevelFromTypeId(
       id.includes('precinct-committee')
     ) {
       return 'party_committee';
+    }
+    if (SPECIAL_DISTRICT_TYPE_RE.test(id)) {
+      return 'special_district';
+    }
+    if (id === 'school-board' || id.includes('school') || id.includes('college')) {
+      return 'school';
+    }
+    // Preserve county-level capacity for county-function offices (sheriff, clerk, prosecutor,
+    // assessor, coroner, etc.), including when nested inside a consolidated city-county.
+    if (
+      id.startsWith('county-') ||
+      id === 'treasurer' ||
+      COUNTY_FUNCTION_TYPE_RE.test(id) ||
+      (CONSOLIDATED_CITY_COUNTY_RE.test(title) && CONSOLIDATED_COUNTY_OFFICE_TITLE_RE.test(title))
+    ) {
+      return 'county';
+    }
+    if (id === 'township-trustee' || id.startsWith('township-')) {
+      // Indiana places townships with county offices on Row 29 (Class B on_ballot); other states
+      // do not unconditionally inherit county rules for townships.
+      return st === 'IN' ? 'county' : 'municipal';
+    }
+    if (
+      id.includes('judge') ||
+      id.includes('court') ||
+      id.includes('magistrate') ||
+      id.includes('justice-of-the-peace')
+    ) {
+      return id === 'justice-of-the-peace' ? 'county' : 'judicial';
     }
     if (
       id === 'mayor' ||
@@ -466,49 +559,10 @@ export function officeLevelFromTypeId(
       id.startsWith('borough-') ||
       id.includes('municipal')
     ) {
+      if (SPECIAL_DISTRICT_TITLE_RE.test(title)) {
+        return 'special_district';
+      }
       return 'municipal';
-    }
-    if (id === 'school-board' || id.includes('school') || id.includes('college')) {
-      return 'school';
-    }
-    if (
-      id.includes('district-board') ||
-      id.includes('special-district') ||
-      id.includes('fire-') ||
-      id.includes('water-') ||
-      id.includes('sanitary-') ||
-      id.includes('hospital-') ||
-      id.includes('library-') ||
-      id.includes('park-') ||
-      id.includes('conservation-') ||
-      id.includes('cemetery-') ||
-      id.includes('utility-') ||
-      id.includes('transit-') ||
-      id.includes('port-')
-    ) {
-      return 'special_district';
-    }
-    if (
-      id.includes('judge') ||
-      id.includes('court') ||
-      id.includes('magistrate') ||
-      id.includes('justice-of-the-peace')
-    ) {
-      return id === 'justice-of-the-peace' ? 'county' : 'judicial';
-    }
-    if (
-      id.startsWith('county-') ||
-      id === 'sheriff' ||
-      id === 'constable' ||
-      id === 'coroner' ||
-      id === 'assessor' ||
-      id === 'treasurer' ||
-      id === 'prosecuting-attorney' ||
-      id === 'district-attorney' ||
-      id === 'township-trustee' ||
-      id.startsWith('township-')
-    ) {
-      return 'county';
     }
     if (
       id === 'governor' ||
@@ -521,7 +575,6 @@ export function officeLevelFromTypeId(
     }
   }
 
-  const title = (officeTitle ?? '').toLowerCase();
   if (/\b(?:party|committee\s*m[ae]n|central\s+committee|precinct\s+committee)\b/u.test(title)) {
     return 'party_committee';
   }
@@ -532,12 +585,27 @@ export function officeLevelFromTypeId(
   ) {
     return 'school';
   }
+  // Map public-power / PUD / utility district / abbreviated `Dist.` to special_district BEFORE
+  // municipal fallback (so e.g. Tahoe City PUD / Truckee Donner PUD routes to CA special districts).
   if (
-    /\b(?:fire|water|sanitary|hospital|library|park|cemetery|conservation|improvement)\s+district\b/u.test(
+    SPECIAL_DISTRICT_TITLE_RE.test(title) ||
+    /\b(?:fire(?:\s+protection)?|water|sanitary|hospital|library|park|cemetery|conservation|improvement|metro(?:politan)?|community\s+services|irrigation|recreation|utility)\s+district\b/u.test(
       title,
-    )
+    ) ||
+    (/\bdist\.?\b/iu.test(title) &&
+      !NON_SPECIAL_DISTRICT_TITLE_RE.test(title) &&
+      !/\bdist\.?\s*#?\s*\d+\b/iu.test(title))
   ) {
     return 'special_district';
+  }
+  if (
+    (CONSOLIDATED_CITY_COUNTY_RE.test(title) && CONSOLIDATED_COUNTY_OFFICE_TITLE_RE.test(title)) ||
+    COUNTY_FUNCTION_TITLE_RE.test(title)
+  ) {
+    return 'county';
+  }
+  if (/\btownship\b/iu.test(title) && !/\bcounty\b/iu.test(title)) {
+    return st === 'IN' ? 'county' : 'municipal';
   }
   if (
     /\b(?:mayor|city\s+council|town\s+council|alderman|village|selectboard|town\s+clerk|city\s+clerk|recorder)\b/u.test(
@@ -546,11 +614,7 @@ export function officeLevelFromTypeId(
   ) {
     return 'municipal';
   }
-  if (
-    /\b(?:county|sheriff|assessor|coroner|justice\s+of\s+the\s+peace|constable|supervisor)\b/u.test(
-      title,
-    )
-  ) {
+  if (/\b(?:county|justice\s+of\s+the\s+peace|supervisor)\b/u.test(title)) {
     return 'county';
   }
   return 'municipal';
@@ -560,25 +624,54 @@ export function officeLevelFromTypeId(
  * Resolves the governing statutory unopposed/write-in policy from `data/unopposed-rules.csv`
  * for a `(state, officeLevel)` query.
  *
- * Safety invariant: a municipal/town office NEVER inherits a state's `party_committee`,
- * `county`, or partisan-only rule. When a state allows any write-in to win in municipal races
- * (Class C), sole town candidates are always held with `writein_can_beat` until the canvass.
- * Unknown states or uncovered scopes fail closed to Class D (`writein_can_beat`).
+ * Safety invariant: a municipal/town/township office NEVER inherits a state's `party_committee`,
+ * `county` (except where statute explicitly groups them, such as IN townships), or partisan-only
+ * rule. When a state allows any write-in to win in municipal/township races (Class C) or requires
+ * statutory gating (e.g. MO townships under RSMo §§115.013/115.124), sole candidates are held
+ * with `writein_can_beat` until the canvass/verification. Unknown states or uncovered scopes fail
+ * closed to Class D (`writein_can_beat`).
  */
 export function resolveUnopposedRule(
   rules: readonly UnopposedRuleRow[],
   input: UnopposedRuleLookupInput,
 ): ResolvedUnopposedRule {
   const state = input.state.trim().toUpperCase();
-  const level: UnopposedRuleOfficeLevel =
-    input.officeLevel ?? officeLevelFromTypeId(input.officeTypeId, input.officeTitle);
+  const township = isTownshipOffice(input.officeTypeId, input.officeTitle);
+  let level: UnopposedRuleOfficeLevel =
+    input.officeLevel ?? officeLevelFromTypeId(input.officeTypeId, input.officeTitle, state);
+
+  // State-specific township level scoping (even if caller omitted state when computing officeLevel).
+  if (township) {
+    if (state === 'IN') {
+      level = 'county';
+    } else if (state === 'MN' || state === 'KS' || state === 'ME' || state === 'MO') {
+      level = 'municipal';
+    }
+  }
+
   const stateRules = rules.filter((row) => row.state === state);
 
   const exactLevelMatches = stateRules.filter((row) => row.office_levels.includes(level));
-  const candidates =
+  const rawCandidates =
     exactLevelMatches.length > 0
       ? exactLevelMatches
       : stateRules.filter((row) => row.office_levels.includes('all'));
+
+  // Exclude township-only rows (e.g. KS townships, MO townships) for non-township offices,
+  // and restrict township queries to township-specific rows when the state defines one.
+  const hasTownshipSpecificRow = rawCandidates.some(
+    (row) => row.scope.trim().toLowerCase() === 'townships',
+  );
+  const candidates = rawCandidates.filter((row) => {
+    const scopeLower = row.scope.trim().toLowerCase();
+    if (scopeLower === 'townships') {
+      return township;
+    }
+    if (township && hasTownshipSpecificRow) {
+      return false;
+    }
+    return true;
+  });
 
   if (candidates.length === 0) {
     return {
@@ -590,7 +683,8 @@ export function resolveUnopposedRule(
   }
 
   // Prefer office-specific exceptions (e.g. AR mayor/circuit clerk stays on ballot while other
-  // AR county/council/JP/constable seats are off-ballot; CT regular municipal vs vacancy).
+  // AR county/council/JP/constable seats are off-ballot; CT regular municipal vs § 9-224a vacancy
+  // detected strictly from contest notice metadata under municipal authority).
   const titleLower = (input.officeTitle ?? '').toLowerCase();
   const typeLower = (input.officeTypeId ?? '').toLowerCase();
   const picked =
@@ -605,8 +699,13 @@ export function resolveUnopposedRule(
         return isMayorOrCircuitClerk ? isExceptionRow : !isExceptionRow;
       }
       if (state === 'CT' && level === 'municipal') {
-        const isVacancy = /\bvacancy\b/u.test(titleLower);
-        return isVacancy ? scopeLower.includes('vacancy') : scopeLower.includes('regular');
+        // Require confirmed municipal authority AND explicit contest notice metadata for C.G.S.
+        // § 9-224a vacancy elections — never infer from `/\bvacancy\b/` in the office title.
+        const isConfirmedMunicipalVacancy =
+          input.isMunicipalVacancyElection === true && input.isMunicipalAuthority === true;
+        return isConfirmedMunicipalVacancy
+          ? scopeLower.includes('vacancy')
+          : scopeLower.includes('regular');
       }
       if (
         input.partisan === true &&
@@ -2138,6 +2237,27 @@ const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
     triggerPattern:
       /\b(?:form\s*13-[12]|order\s+of\s+cancel(?:ed|lation)|certification\s+of\s+unopposed\s+candidates|2\.05[123])\b/iu,
   },
+  'co-cancellation': {
+    state: 'CO',
+    format: 'co-cancellation',
+    statutoryBasis: 'C.R.S. 1-5-208(1.5) / 1-13.5-513 / 31-10-507 (Notice of Cancellation)',
+    triggerPattern:
+      /\b(?:1-5-208|1-13\.5-513|31-10-507|notice\s+of\s+cancel(?:ed|lation)\s+of\s+(?:regular\s+)?election|election\s+(?:has\s+been\s+|is\s+hereby\s+|is\s+)?cancel(?:ed|led)|deemed\s+elected\s+by\s+acclamation)\b/iu,
+  },
+  'ok-unopposed': {
+    state: 'OK',
+    format: 'ok-unopposed',
+    statutoryBasis: '26 O.S. 6-102 (Unopposed Candidate Certificate of Election)',
+    triggerPattern:
+      /\b(?:26\s+o\.?s\.?\s*§?\s*6-102|certificate\s+of\s+election\s*[-–—]?\s*unopposed|elected\s+unopposed|unopposed\s+candidates?\s+declared\s+elected)\b/iu,
+  },
+  'md-municipal-cancellation': {
+    state: 'MD',
+    format: 'md-municipal-cancellation',
+    statutoryBasis: 'MD Municipal Charter (Cancelled Unopposed Municipal Election)',
+    triggerPattern:
+      /\b(?:municipal\s+election\s+(?:has\s+been\s+|is\s+)?cancel(?:ed|led)|notice\s+of\s+cancel(?:ed|lation)\s+of\s+(?:the\s+)?(?:town|city|municipal)\s+election|no\s+(?:town|city|municipal)\s+election\s+(?:will|shall)\s+be\s+held)\b/iu,
+  },
   'id-nez-perce-unopposed': {
     state: 'ID',
     format: 'id-nez-perce-unopposed',
@@ -2145,13 +2265,19 @@ const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
     triggerPattern:
       /\b(?:nez\s+perce|unopposed|elected\s+without\s+(?:an?\s+)?election|no\s+election\s+(?:required|held)|non[-\s]?election|declared\s+elected)\b/iu,
   },
+  'mo-st-charles-non-election': {
+    state: 'MO',
+    format: 'mo-st-charles-non-election',
+    statutoryBasis: 'RSMo 115.124 (Filing-Stage Non-Election Notice)',
+    triggerPattern: /\b(?:non[-\s]?election|no\s+election|115\.124)\b/iu,
+  },
 };
 
 const NOTICE_HEADER_SKIP =
   /^(?:office|contest|position|title)\s*[\t|:]\s*(?:candidate|name|unopposed)/iu;
 
 const NOTICE_OFFICE_CANDIDATE_LINE =
-  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag1>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:(?:Candidate|Winner|Appointed|Declared\s+Elected|Unopposed\s+Candidate)\s*:\s*)?(?<cand>[A-Za-z][A-Za-z.'’ -]{2,90}?)(?:\s*\((?<party>Democrat(?:ic)?|Republican|Libertarian|Independent|Nonpartisan|DEM|REP|LIB|IND|NP|D|R)\))?(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag2>\d+)\))?(?:\s*[-–—]\s*(?:declared\s+elected|elected|appointed|unopposed))?\.?$/iu;
+  /^(?:[-*•]\s*)?(?:(?:Office|Position|Contest)\s*:\s*)?(?<office>[A-Za-z0-9][^|:—–\n]{2,110}?)(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag1>\d+)\))?\s*(?:\||—|–|:|\s-\s)\s*(?:(?:Candidate|Winner|Appointed|Declared\s+Elected|Unopposed\s+Candidate)\s*:\s*)?(?<cand>[A-Za-z][A-Za-z.'’; -]{2,140}?)(?:\s*\((?<party>Democrat(?:ic)?|Republican|Libertarian|Independent|Nonpartisan|DEM|REP|LIB|IND|NP|D|R)\))?(?:\s*\((?:Vote\s+For|Seats?)\s*:?\s*(?<mag2>\d+)\))?(?:\s*[-–—]\s*(?:declared\s+elected|elected|appointed|unopposed))?\.?$/iu;
 
 const NOTICE_PROSE_DECLARED =
   /\b(?<cand>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s+(?:is\s+hereby\s+|has\s+been\s+|is\s+)?(?:declared\s+elected|appointed(?:\s+in\s+lieu\s+of\s+election)?|deemed\s+elected)\s+(?:to\s+(?:the\s+office\s+of\s+)?|as\s+)(?<office>[A-Za-z0-9][A-Za-z0-9 ,.'#/-]{2,90}?)(?:\.|;|$)/gu;
@@ -3309,6 +3435,446 @@ function parseGrahamCancellationLayouts(
   return null;
 }
 
+function parseCochiseSchoolResolutionLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout A (Cochise 2024/2026 school cancellation resolutions & Mohave 2026 school cancellations):
+  // District heading with `#N` / `No. N` (or Technology District), followed by `Last, First` or
+  // `First Last [\t 4 Year Term]` lines, and optional `N positions remain` / `No candidates` lines.
+  const hasDistrictNumberLine =
+    /^(?:[A-Z][A-Za-z .'-]+?\s+(?:Unified|Elementary|Union\s+High(?:\s+School)?|School|Technology)\s+(?:School\s+)?District(?:\s*(?:#|No\.?)\s*\d{1,3})?|[A-Z][A-Za-z .'-]+?\s+(?:USD|ESD|UHSD)\s*(?:#|No\.?)?\s*\d{1,3})\s*$/imu.test(
+      text,
+    );
+  const hasCochiseOrSchoolMarker =
+    /\b(?:Cochise\s+County|Resolution\s+2[46]-(?:16|30)|positions?\s+remain|seats?\s+remain|School\s+Board\s+Elections?)\b/iu.test(
+      text,
+    );
+  if (!hasDistrictNumberLine || !hasCochiseOrSchoolMarker) return null;
+
+  const entries = new Map<
+    string,
+    {
+      officeTitle: string;
+      seat: string | null;
+      candidates: { readonly name: string; readonly termYears: number | null }[];
+      vacancies: number;
+    }
+  >();
+
+  const ensureEntry = (district: string) => {
+    const cleanDist = words(
+      district
+        .replace(/\s*(?:#|No\.?)\s*\d{1,3}\s*$/iu, '')
+        .replace(/\bHS\b/gu, 'High School')
+        .replace(/:+$/u, ''),
+    );
+    const key = normalizeContestKey(cleanDist);
+    const existing = entries.get(key);
+    if (existing !== undefined) return existing;
+    const created = { officeTitle: cleanDist, seat: null, candidates: [], vacancies: 0 };
+    entries.set(key, created);
+    return created;
+  };
+
+  let currentDistrict: string | null = null;
+  let inOpenSection = false;
+
+  const districtHeaderRe =
+    /^(?<dist>[A-Za-z][A-Za-z .'-]{2,70}?(?:\s+(?:Unified|Elementary|Union\s+High(?:\s+School)?|High\s+School|Technology|Vocational\s+Education)\s+(?:School\s+)?District|\s+(?:USD|ESD|UHSD|HS\s+District))(?:\s*(?:#|No\.?)\s*\d{1,3})?)\s*:?$/iu;
+
+  const remainInlineRe =
+    /^(?<dist>.+?)\s*(?:[-–—:]|\s+)\s*(?<count>\d{1,2}|one|two|three|four|five)\s+(?:positions?|seats?)\s+(?:remain|open|vacant|unfilled)/iu;
+
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (line === '') continue;
+    const flat = words(line);
+    if (/^===\s*PAGE\b/iu.test(flat)) continue;
+    if (/^(?:PASSED|APPROVED|ATTEST|BOARD\s+OF\s+SUPERVISORS\s+OF\s+COCHISE)/iu.test(flat)) {
+      if (entries.size > 0 && /^PASSED|^APPROVED\s+AND\s+ADOPTED|^ATTEST/iu.test(flat)) break;
+      continue;
+    }
+    if (
+      /^(?:WHEREAS|NOW,?\s*THEREFORE|BE\s+IT\s+RESOLVED|A\s+RESOLUTION|RESOLUTION\s+NO\.|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+    if (
+      /\b(?:positions?\s+remain|no\s+candidates?\s+filed|unfilled\s+positions?|vacancies?\s+remaining)\b/iu.test(
+        flat,
+      ) &&
+      !/\d/.test(flat) &&
+      !districtHeaderRe.test(flat)
+    ) {
+      inOpenSection = true;
+      currentDistrict = null;
+      continue;
+    }
+
+    // Inline remaining-positions line: `Bisbee Unified District #2 - 1 position remains` or `Apache Elementary District: 2 positions remain`
+    const remInline = remainInlineRe.exec(flat);
+    if (remInline?.groups?.['dist'] && remInline.groups['count']) {
+      const count = parseAzWordOrDigitCount(remInline.groups['count']);
+      if (count !== null && count > 0) {
+        const entry = ensureEntry(remInline.groups['dist']);
+        entry.vacancies += count;
+        currentDistrict = entry.officeTitle;
+        continue;
+      }
+    }
+
+    // Standalone remaining-positions line under current district: `2 positions remain` / `1 seat open`
+    const remSolo =
+      /^(?<count>\d{1,2}|one|two|three|four|five)\s+(?:positions?|seats?)\s+(?:remain|open|vacant|unfilled)/iu.exec(
+        flat,
+      );
+    if (remSolo?.groups?.['count'] && currentDistrict !== null) {
+      const count = parseAzWordOrDigitCount(remSolo.groups['count']);
+      if (count !== null && count > 0) {
+        const entry = ensureEntry(currentDistrict);
+        entry.vacancies += count;
+      }
+      continue;
+    }
+
+    // District heading line
+    const dMatch = districtHeaderRe.exec(flat);
+    if (dMatch?.groups?.['dist'] !== undefined) {
+      currentDistrict = dMatch.groups['dist'];
+      ensureEntry(currentDistrict);
+      continue;
+    }
+
+    if (currentDistrict === null) continue;
+
+    // No candidate / vacant line
+    if (/^(?:no\s+(?:candidates?|filings?|filers?)|vacant|vacancy|none)\b/iu.test(flat)) {
+      const entry = ensureEntry(currentDistrict);
+      entry.vacancies += 1;
+      continue;
+    }
+
+    if (inOpenSection) continue;
+
+    // Candidate line: optional trailing tab/space + `4 Year Term` / `2-Year Term`, optional `write in`
+    const termMatch = /(?:\t+|\s*[-–—]?\s*)(\d)\s*[-\s]?\s*(?:yr\.?|year)\s*term\s*$/iu.exec(line);
+    const termYears = termMatch?.[1] !== undefined ? Number(termMatch[1]) : 4;
+    const rawName = words(
+      line
+        .replace(/(?:\t+|\s*[-–—]?\s*)\d\s*[-\s]?\s*(?:yr\.?|year)\s*term\s*$/iu, '')
+        .replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''),
+    );
+    const cleaned = normalizeAzCandidateName(rawName);
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      const entry = ensureEntry(currentDistrict);
+      entry.candidates.push({ name: cleaned, termYears });
+    }
+  }
+
+  if (entries.size === 0) return null;
+  const structured: AzStructuredEntry[] = [...entries.values()].map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(1, e.candidates.length + e.vacancies),
+    strictMagnitude: false,
+    candidates: e.candidates,
+    explicitVacancies: e.vacancies,
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
+function parseCochiseDistrictResolutionLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout B (Cochise 2024 & 2026 special taxing district cancellation resolutions):
+  // Heading: `District Name (N Seats)` or `District Name (N)` or `District Name [N Seats]`,
+  // followed by one candidate name per line or `No Candidates Filed`.
+  const bracketHeaderRe =
+    /^(?<dist>[A-Za-z][A-Za-z0-9 .&/'-]{2,80}?)\s*[([]\s*(?<count>\d{1,2})(?:\s+(?:Seats?|Positions?|Members?|Open\s+Seats?))?\s*[)\]]\s*:?$/iu;
+
+  const lines = text.split('\n').map((l) => words(l));
+  const headerHits = lines.filter((l) => {
+    const m = bracketHeaderRe.exec(l);
+    return (
+      m?.groups?.['dist'] !== undefined &&
+      /\b(?:Fire|Water|Sanitary|Hospital|College|Road|RIMD|REMD|Irrigation|Flood|District|Precinct)\b/iu.test(
+        m.groups['dist'],
+      )
+    );
+  }).length;
+  if (headerHits === 0) return null;
+
+  const entries: {
+    officeTitle: string;
+    seat: string | null;
+    magnitude: number;
+    candidates: { readonly name: string; readonly termYears: number | null }[];
+    vacancies: number;
+  }[] = [];
+
+  let current: (typeof entries)[number] | null = null;
+
+  for (const flat of lines) {
+    if (flat === '' || /^===\s*PAGE\b/iu.test(flat)) continue;
+    if (/^(?:PASSED|APPROVED\s+AND\s+ADOPTED|ATTEST)/iu.test(flat) && entries.length > 0) {
+      break;
+    }
+    if (
+      /^(?:WHEREAS|NOW,?\s*THEREFORE|BE\s+IT\s+RESOLVED|A\s+RESOLUTION|RESOLUTION\s+NO\.|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+
+    const hMatch = bracketHeaderRe.exec(flat);
+    if (
+      hMatch?.groups?.['dist'] !== undefined &&
+      hMatch.groups['count'] !== undefined &&
+      /\b(?:Fire|Water|Sanitary|Hospital|College|Road|RIMD|REMD|Irrigation|Flood|District|Precinct)\b/iu.test(
+        hMatch.groups['dist'],
+      )
+    ) {
+      const rawDist = words(hMatch.groups['dist']);
+      const mag = Number(hMatch.groups['count']);
+      const { officeTitle, seat } = splitOfficeAndSeat(rawDist);
+      current = {
+        officeTitle,
+        seat,
+        magnitude: mag,
+        candidates: [],
+        vacancies: 0,
+      };
+      entries.push(current);
+      continue;
+    }
+
+    if (current === null) continue;
+
+    if (
+      /^(?:no\s+(?:candidates?|filings?|filers?|one\s+filed)|none|vacant|vacancy)\b/iu.test(flat)
+    ) {
+      continue;
+    }
+
+    const inlineTerm = /\b(\d)\s*[-\s]?\s*(?:yr\.?|year)\s*term\b/iu.exec(flat);
+    const defaultYears = /\bCollege\b/iu.test(current.officeTitle) ? 6 : 4;
+    const termYears = inlineTerm?.[1] !== undefined ? Number(inlineTerm[1]) : defaultYears;
+    const withoutTerm = words(
+      flat
+        .replace(/\s*\(?\d\s*[-\s]?\s*(?:yr\.?|year)\s*term\)?\s*$/iu, '')
+        .replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''),
+    );
+    const cleaned = normalizeAzCandidateName(withoutTerm);
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      current.candidates.push({ name: cleaned, termYears });
+    }
+  }
+
+  if (entries.length === 0) return null;
+  const structured: AzStructuredEntry[] = entries.map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(e.magnitude, e.candidates.length),
+    strictMagnitude: e.magnitude > 0,
+    candidates: e.candidates,
+    explicitVacancies: Math.max(0, e.magnitude - e.candidates.length),
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
+function parseYumaGridLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout C (Yuma 2024 & 2026 two-column grid): left column = full term (4-year, or 6-year for
+  // Arizona Western College), right column = 2-year term. Supports explicit `[FULL]` / `[2-YEAR]`
+  // column tags emitted by `extractAzPdfLines` as well as tab-separated grid lines.
+  const hasYumaGridHeader =
+    /(?:full|4[\s-]*year|6[\s-]*year)\s+term.*2[\s-]*year\s+term/iu.test(text) ||
+    /\[2-YEAR\]/u.test(text);
+  if (!hasYumaGridHeader) return null;
+
+  const entries = new Map<
+    string,
+    {
+      officeTitle: string;
+      seat: string | null;
+      candidates: { readonly name: string; readonly termYears: number | null }[];
+      vacancies: number;
+    }
+  >();
+
+  const ensureEntry = (rawDist: string) => {
+    const cleanedDist = words(
+      rawDist
+        .replace(/\s*\(\d+\s*(?:seats?|positions?)\)\s*$/iu, '')
+        .replace(/\s*[-–—]\s*\d+\s*(?:seats?|positions?)\s*$/iu, '')
+        .replace(/\s*(?:#|No\.?)\s*\d{1,3}\s*$/iu, '')
+        .replace(/:+$/u, ''),
+    );
+    const { officeTitle, seat } = splitOfficeAndSeat(cleanedDist);
+    const key = `${normalizeContestKey(officeTitle)}::${normalizeContestKey(seat ?? '')}`;
+    const existing = entries.get(key);
+    if (existing !== undefined) return existing;
+    const created = { officeTitle, seat, candidates: [], vacancies: 0 };
+    entries.set(key, created);
+    return created;
+  };
+
+  let current: ReturnType<typeof ensureEntry> | null = null;
+  const distLineRe =
+    /\b(?:Elementary|Unified|Union\s+High|School\s+District|Technical\s+Education|College|Fire\s+District|Pest\s+Abatement|Water\s+District|Sanitary\s+District|Improvement\s+District|ESD|USD|UHSD|STEDY)\b/iu;
+
+  const pushCell = (
+    target: ReturnType<typeof ensureEntry>,
+    rawCell: string,
+    termYears: number,
+  ): void => {
+    const cell = words(rawCell);
+    if (cell === '' || /^[-–—]+$/u.test(cell) || /^n\/a$/iu.test(cell)) return;
+    const vacCount =
+      /^(?:no\s+(?:candidates?|filers?|filings?)\s*(?:[-–—:(]\s*(\d{1,2})\s*(?:seats?|positions?|open)?)?|(\d{1,2})\s*(?:seats?|positions?)\s*[-–—:]?\s*(?:no\s+(?:candidates?|filers?)|vacant|open)|vacant|vacancy|open\s+seat)/iu.exec(
+        cell,
+      );
+    if (vacCount !== null) {
+      const explicitN = vacCount[1] ?? vacCount[2];
+      target.vacancies += explicitN !== undefined ? Number(explicitN) : 1;
+      return;
+    }
+    const cleaned = normalizeAzCandidateName(cell.replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''));
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      target.candidates.push({ name: cleaned, termYears });
+    }
+  };
+
+  for (const raw of text.split('\n')) {
+    const trimmed = raw.trim();
+    if (trimmed === '') continue;
+    const flat = words(trimmed);
+    if (
+      /^===\s*PAGE\b/iu.test(flat) ||
+      /(?:full|4[\s-]*year|6[\s-]*year)\s+term.*2[\s-]*year\s+term/iu.test(flat) ||
+      /^(?:District|School\s+District|Special\s+District)\s+(?:Full|4[\s-]*Year)/iu.test(flat) ||
+      /^(?:EXHIBIT\s+[AB]|YUMA\s+COUNTY|CANCELLATION\s+OF|GENERAL\s+ELECTION|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+
+    // Explicit `[FULL]` / `[2-YEAR]` tagged row emitted by positioned PDF extractor or test fixture.
+    if (trimmed.includes('[FULL]') || trimmed.includes('[2-YEAR]')) {
+      const fullIdx = trimmed.indexOf('[FULL]');
+      const twoIdx = trimmed.indexOf('[2-YEAR]');
+      const leadEnd =
+        fullIdx >= 0 && twoIdx >= 0 ? Math.min(fullIdx, twoIdx) : fullIdx >= 0 ? fullIdx : twoIdx;
+      const lead = words(trimmed.slice(0, leadEnd));
+      if (lead !== '' && distLineRe.test(lead)) {
+        current = ensureEntry(lead);
+      }
+      if (current === null) continue;
+      const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+        ? 6
+        : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+          ? 2
+          : 4;
+      if (fullIdx >= 0) {
+        const afterFull = trimmed.slice(fullIdx + '[FULL]'.length);
+        const fullCell =
+          twoIdx > fullIdx ? afterFull.slice(0, twoIdx - fullIdx - '[FULL]'.length) : afterFull;
+        pushCell(current, fullCell, fullYears);
+      }
+      if (twoIdx >= 0) {
+        const twoCell = trimmed.slice(twoIdx + '[2-YEAR]'.length);
+        pushCell(current, twoCell, 2);
+      }
+      continue;
+    }
+
+    // Tab-separated row: `District\tFullTermCandidate\tTwoYearCandidate` or `\tFullTerm\tTwoYear`
+    if (trimmed.includes('\t')) {
+      const cols = trimmed.split('\t').map((c) => words(c));
+      if (cols[0] !== undefined && cols[0] !== '' && distLineRe.test(cols[0])) {
+        current = ensureEntry(cols[0]);
+        const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+          ? 6
+          : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+            ? 2
+            : 4;
+        if (cols[1] !== undefined) pushCell(current, cols[1], fullYears);
+        if (cols[2] !== undefined) pushCell(current, cols[2], 2);
+        continue;
+      }
+      if (current !== null) {
+        const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+          ? 6
+          : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+            ? 2
+            : 4;
+        if (cols.length >= 2) {
+          pushCell(current, cols[0] ?? '', fullYears);
+          pushCell(current, cols[1] ?? '', 2);
+        }
+      }
+      continue;
+    }
+
+    // Standalone district heading line
+    if (distLineRe.test(flat)) {
+      current = ensureEntry(flat);
+      const seatHint =
+        /\((\d{1,2})\s*(?:seats?|positions?)[^)]*no\s+(?:candidates?|filers?)\)/iu.exec(flat);
+      if (seatHint?.[1] !== undefined) {
+        current.vacancies += Number(seatHint[1]);
+      }
+      continue;
+    }
+
+    if (current !== null) {
+      const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+        ? 6
+        : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+          ? 2
+          : 4;
+      pushCell(current, flat, fullYears);
+    }
+  }
+
+  if (entries.size === 0) return null;
+  const structured: AzStructuredEntry[] = [...entries.values()].map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(1, e.candidates.length + e.vacancies),
+    strictMagnitude: false,
+    candidates: e.candidates,
+    explicitVacancies: e.vacancies,
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
 function parseAzStructuredCancellation(
   scrubbedText: string,
   meta: {
@@ -3338,7 +3904,10 @@ function parseAzStructuredCancellation(
     parseNavajoSpecialDistrictExhibitA(azText, nextMeta) ??
     parseNavajoSchoolExhibitA(azText, nextMeta) ??
     parsePinalResolutionLayout(azText, nextMeta) ??
-    parseGrahamCancellationLayouts(azText, nextMeta)
+    parseGrahamCancellationLayouts(azText, nextMeta) ??
+    parseYumaGridLayout(azText, nextMeta) ??
+    parseCochiseDistrictResolutionLayout(azText, nextMeta) ??
+    parseCochiseSchoolResolutionLayout(azText, nextMeta)
   );
 }
 
@@ -4398,4 +4967,535 @@ export function mergeNezPerceUnopposedPapers(
   }
 
   return { winners, vacancies, rejected, strippedPiiCount };
+}
+
+// --- Missouri St. Charles Non-Election & Callaway Historical Access Hold (`CR-96`) --------------
+
+export type MoHeldHostEntry = {
+  readonly host: string;
+  readonly county: string;
+  readonly reason: string;
+  readonly allowLiveFetch: false;
+  readonly allowAlternateRoute: false;
+};
+
+/**
+ * Normalized hostname registry for Missouri election hosts placed on access hold.
+ * Keyed strictly by normalized hostname (independent of the county label field) so nonstandard
+ * labels like `"Callaway County, results page"` can NEVER bypass a historical warning.
+ */
+export const MO_HELD_ELECTION_HOSTS: Readonly<Record<string, MoHeldHostEntry>> = Object.freeze({
+  'callawaycountyclerk.com': {
+    host: 'callawaycountyclerk.com',
+    county: 'Callaway',
+    reason:
+      'Historical Part 9 access warning on results index (suspected challenge/parked host); block all live fetches and alternate routes pending review.',
+    allowLiveFetch: false,
+    allowAlternateRoute: false,
+  },
+});
+
+/** Normalizes a URL or host string to bare lowercase hostname without `www.` for access-hold checks. */
+export function normalizeMoElectionHost(urlOrHost: string): string {
+  const trimmed = urlOrHost.trim();
+  if (trimmed === '') return '';
+  try {
+    const parsed = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`);
+    return parsed.hostname.toLowerCase().replace(/^www\./u, '');
+  } catch {
+    return trimmed
+      .toLowerCase()
+      .replace(/^https?:\/\//u, '')
+      .replace(/\/.*$/u, '')
+      .replace(/:\d+$/u, '')
+      .replace(/^www\./u, '');
+  }
+}
+
+/**
+ * Returns the active Missouri access-hold record when a URL or hostname is blocked (for example
+ * ANY request targeting `callawaycountyclerk.com`), regardless of county label formatting.
+ */
+export function getMoHeldElectionHost(urlOrHost: string): MoHeldHostEntry | null {
+  const host = normalizeMoElectionHost(urlOrHost);
+  if (host === '') return null;
+  if (host in MO_HELD_ELECTION_HOSTS) {
+    return MO_HELD_ELECTION_HOSTS[host] ?? null;
+  }
+  for (const [heldHost, entry] of Object.entries(MO_HELD_ELECTION_HOSTS)) {
+    if (host.endsWith(`.${heldHost}`)) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+/** True when live retrieval against the Missouri election URL or hostname is hard-blocked. */
+export function isMoElectionHostHeld(urlOrHost: string): boolean {
+  return getMoHeldElectionHost(urlOrHost) !== null;
+}
+
+export type MoStCharlesBoundSchoolRow = UnopposedWinnerRecord & {
+  readonly targetSlug: string;
+  readonly unitKey: string;
+  readonly locator: string;
+  /** Printed listing order on page 17; NEVER a permanent seat number. */
+  readonly printedOrder: number;
+  readonly permanentSeatNumber: null;
+  readonly verificationPending: readonly string[];
+};
+
+export type MoBlockedNonElectionRow = {
+  readonly jurisdiction: string;
+  readonly officeTitle: string;
+  readonly candidateName: string | null;
+  readonly locator: string;
+  readonly printedOrder: number;
+  readonly termYears: number | null;
+  readonly blockReason:
+    | 'electorate_and_subdistrict_unresolved_owner_hold'
+    | 'rsmo_115_124_post_withdrawal_ineligible'
+    | 'held_host_blocked';
+  readonly detail: string;
+};
+
+export type MoStCharlesNonElectionResult = UnopposedEngineResult & {
+  readonly boundSchoolPositions: readonly MoStCharlesBoundSchoolRow[];
+  readonly blockedRows: readonly MoBlockedNonElectionRow[];
+};
+
+const MO_NON_ELECTION_SECTION_RE =
+  /^\s*(?:non[-\s]?election(?:\s+section|\s+notices?)?|no\s+election\s+required)\b/iu;
+const MO_WENTZVILLE_RE = /\bwentzville\s+r[-\s]?iv\b/iu;
+const MO_PWSD_WATER_RE = /\b(?:public\s+water\s+supply\s+district|pwsd)\b/iu;
+const MO_TERM_YEARS_RE = /\b(\d+|one|two|three|four|five|six)[-\s]?year(?:\s+term)?\b/iu;
+const MO_TERM_WORDS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+};
+
+function parseMoTermYears(text: string): number | null {
+  const m = MO_TERM_YEARS_RE.exec(text);
+  if (m?.[1] === undefined) return null;
+  const tok = m[1].toLowerCase();
+  if (tok in MO_TERM_WORDS) return MO_TERM_WORDS[tok] ?? null;
+  const n = Number(tok);
+  return Number.isInteger(n) && n >= 1 && n <= 6 ? n : null;
+}
+
+/**
+ * Parses the dedicated St. Charles County filing packet Non-Election section (e.g. page 17) under
+ * RSMo § 115.124:
+ * - Blocks immediately if `opts.sourceUrl` targets a held Missouri host (e.g. `callawaycountyclerk.com`).
+ * - Binds verified school-district non-election rows (such as the 3 Wentzville R-IV School District
+ *   three-year positions) to their canonical school slug with exact page/line locators and printed
+ *   order (`permanentSeatNumber: null`), flagging final notice / oath / seating verification.
+ * - HARD-BLOCKS Public Water Supply District rows (e.g. PWSD #2 director) from promotion because
+ *   electorate and subdistrict remain unconfirmed (`CR-33` / `DN-87` owner-only hold).
+ * - Enforces RSMo § 115.124: if `initialQualifiedCountsByDistrict` shows more candidates originally
+ *   filed than open seats (a later withdrawal reduced the list), rejects off-ballot declaration.
+ * - Strips all personal contact data in memory.
+ */
+export function parseMoStCharlesNonElectionSection(
+  rawText: string,
+  opts: {
+    readonly electionDate: string;
+    readonly sourceUrl: string;
+    readonly pageNumber?: number;
+    /** Optional original-filer counts before any later withdrawal (RSMo § 115.124 guard). */
+    readonly initialQualifiedCountsByDistrict?: Readonly<Record<string, number>>;
+  },
+): MoStCharlesNonElectionResult {
+  const heldHost = getMoHeldElectionHost(opts.sourceUrl);
+  if (heldHost !== null) {
+    return {
+      winners: [],
+      vacancies: [],
+      rejected: [
+        {
+          contestKey: normalizeContestKey(heldHost.host),
+          officeTitle: `${heldHost.county} County`,
+          reason: 'policy_blocked_on_ballot',
+          detail: heldHost.reason,
+        },
+      ],
+      strippedPiiCount: 0,
+      boundSchoolPositions: [],
+      blockedRows: [
+        {
+          jurisdiction: `${heldHost.county} County`,
+          officeTitle: 'All contests',
+          candidateName: null,
+          locator: 'host-check',
+          printedOrder: 0,
+          termYears: null,
+          blockReason: 'held_host_blocked',
+          detail: heldHost.reason,
+        },
+      ],
+    };
+  }
+
+  const scrubbed = scrubPiiText(rawText);
+  let strippedPiiCount = scrubbed.strippedCount;
+  const page = opts.pageNumber ?? 17;
+  const electionDate = isValidIsoDate(opts.electionDate) ? opts.electionDate : null;
+  const statutoryBasis = NOTICE_SPECS['mo-st-charles-non-election'].statutoryBasis;
+
+  const lines = scrubbed.text.split(/\r?\n/u);
+  let inNonElectionSection = false;
+  let currentJurisdiction: string | null = null;
+  let currentKind: 'school' | 'water' | 'other' | null = null;
+  let currentTermYears: number | null = null;
+  let currentMagnitude = 1;
+  let currentOrder = 0;
+
+  type PendingCandidate = {
+    readonly jurisdiction: string;
+    readonly kind: 'school' | 'water' | 'other';
+    readonly termYears: number | null;
+    readonly magnitude: number;
+    readonly name: string;
+    readonly locator: string;
+    readonly printedOrder: number;
+  };
+  const pending: PendingCandidate[] = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = words(lines[i] ?? '');
+    if (line === '') continue;
+
+    if (!inNonElectionSection) {
+      if (MO_NON_ELECTION_SECTION_RE.test(line)) {
+        inNonElectionSection = true;
+      }
+      continue;
+    }
+
+    // Detect district heading inside the Non-Election section
+    if (MO_WENTZVILLE_RE.test(line) || /\bschool\s+district\b/iu.test(line)) {
+      currentJurisdiction = line
+        .replace(/\s*\([^)]*\)\s*/gu, ' ')
+        .replace(/\s*[-–—:]\s*.*$/u, '')
+        .trim();
+      if (MO_WENTZVILLE_RE.test(line)) {
+        currentJurisdiction = 'Wentzville R-IV School District';
+      }
+      currentKind = 'school';
+      currentTermYears = parseMoTermYears(line);
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      currentMagnitude = voteFor?.[1] !== undefined ? Number(voteFor[1]) : 3;
+      currentOrder = 0;
+      continue;
+    }
+
+    if (MO_PWSD_WATER_RE.test(line)) {
+      currentJurisdiction = line
+        .replace(/\s*\([^)]*\)\s*/gu, ' ')
+        .replace(/\s*[-–—:]\s*.*$/u, '')
+        .trim();
+      currentKind = 'water';
+      currentTermYears = parseMoTermYears(line);
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      currentMagnitude = voteFor?.[1] !== undefined ? Number(voteFor[1]) : 1;
+      currentOrder = 0;
+      continue;
+    }
+
+    if (currentJurisdiction === null || currentKind === null) continue;
+
+    // Sub-header specifying term or role only (e.g. "Board Member - 3 Year Term (Vote for 3)")
+    if (/^(?:board\s+(?:of\s+education|member|of\s+directors)|director|trustee)\b/iu.test(line)) {
+      const years = parseMoTermYears(line);
+      if (years !== null) currentTermYears = years;
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      if (voteFor?.[1] !== undefined) currentMagnitude = Number(voteFor[1]);
+      continue;
+    }
+
+    if (isExcludedFilerStatus(line)) continue;
+    if (containsPii(line)) {
+      strippedPiiCount += 1;
+      continue;
+    }
+
+    const cleanedName = words(
+      line
+        .replace(/^\d+[.)]\s*/u, '')
+        .replace(/\s*[-–—|]\s*(?:3|three|2|two|1|one)[-\s]?year(?:\s+term)?.*$/iu, '')
+        .replace(/\s*\((?:incumbent|non-?election|unopposed|3[-\s]?year(?:\s+term)?)\)\s*$/iu, ''),
+    );
+    const parsedHolder = holderName(cleanedName);
+    if (parsedHolder === null) continue;
+
+    currentOrder += 1;
+    pending.push({
+      jurisdiction: currentJurisdiction,
+      kind: currentKind,
+      termYears: parseMoTermYears(line) ?? currentTermYears,
+      magnitude: currentMagnitude,
+      name: parsedHolder.full,
+      locator: `p${String(page)} L${String(i + 1)}`,
+      printedOrder: currentOrder,
+    });
+  }
+
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+  const boundSchoolPositions: MoStCharlesBoundSchoolRow[] = [];
+  const blockedRows: MoBlockedNonElectionRow[] = [];
+
+  for (const item of pending) {
+    // Hard-block PWSD / water rows under CR-33 / DN-87 owner-only & subdistrict hold
+    if (item.kind === 'water') {
+      blockedRows.push({
+        jurisdiction: item.jurisdiction,
+        officeTitle: `${item.jurisdiction} Board of Directors`,
+        candidateName: item.name,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        termYears: item.termYears,
+        blockReason: 'electorate_and_subdistrict_unresolved_owner_hold',
+        detail:
+          'Public Water Supply District non-election row blocked: electorate and subdistrict unresolved (owner-only hold).',
+      });
+      rejected.push({
+        contestKey: normalizeContestKey(item.jurisdiction),
+        officeTitle: `${item.jurisdiction} Board of Directors`,
+        reason: 'policy_blocked_on_ballot',
+        detail:
+          'Water district non-election row blocked pending electorate and subdistrict verification.',
+      });
+      continue;
+    }
+
+    // RSMo § 115.124 withdrawal guard: if initial qualified count exceeded open seats, a later
+    // withdrawal cannot qualify the race for non-election cancellation.
+    const distKey = normalizeContestKey(item.jurisdiction);
+    const initialCount =
+      opts.initialQualifiedCountsByDistrict?.[item.jurisdiction] ??
+      opts.initialQualifiedCountsByDistrict?.[distKey];
+    if (initialCount !== undefined && initialCount > item.magnitude) {
+      blockedRows.push({
+        jurisdiction: item.jurisdiction,
+        officeTitle: `${item.jurisdiction} Board of Education`,
+        candidateName: item.name,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        termYears: item.termYears,
+        blockReason: 'rsmo_115_124_post_withdrawal_ineligible',
+        detail: `RSMo 115.124 bars non-election after ${String(initialCount)} initial filers exceeded ${String(item.magnitude)} open seats.`,
+      });
+      rejected.push({
+        contestKey: distKey,
+        officeTitle: `${item.jurisdiction} Board of Education`,
+        reason: 'contested_exceeds_magnitude',
+        detail: `Initial filer count (${String(initialCount)}) exceeded magnitude (${String(item.magnitude)}); later withdrawal cannot trigger RSMo 115.124.`,
+      });
+      continue;
+    }
+
+    const isWentzville = MO_WENTZVILLE_RE.test(item.jurisdiction);
+    const targetSlug = isWentzville
+      ? 'mo-wentzville-r-iv-school-district-board-of-education'
+      : `mo-${distKey.replace(/\s+/gu, '-')}-board-of-education`;
+    const unitKey = isWentzville ? 'census:203375' : 'unknown';
+
+    const record = buildWinnerRecord({
+      path: 'cancellation_notice',
+      state: 'MO',
+      county: 'St. Charles County',
+      jurisdiction: item.jurisdiction,
+      officeTitle: `${item.jurisdiction} Board of Education`,
+      seat: null,
+      electionDate,
+      candidateName: item.name,
+      party: null,
+      magnitude: item.magnitude,
+      termYears: item.termYears,
+      districtCategory: 'school',
+      statusFlag: 'Non-Election - Filing Stage (Verify Final Notice & Qualification)',
+      sourceFormat: 'mo-st-charles-non-election',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    });
+    if (record !== null) {
+      winners.push(record);
+      boundSchoolPositions.push({
+        ...record,
+        targetSlug,
+        unitKey,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        permanentSeatNumber: null,
+        verificationPending: ['final_notice_by_april_1', 'oath_and_seating', 'organizing_meeting'],
+      });
+    }
+  }
+
+  return {
+    winners,
+    vacancies,
+    rejected,
+    strippedPiiCount,
+    boundSchoolPositions,
+    blockedRows,
+  };
+}
+
+export type MoCallawayOcrPageInput = {
+  readonly physicalPage: number;
+  readonly logicalReportPage: number;
+  readonly side: 'left' | 'right';
+  readonly contestTitle: string;
+  readonly termYears: number | null;
+  readonly magnitude: number | null;
+  readonly candidateNames: readonly string[];
+};
+
+export type MoCallawayOcrDeduplicatedContest = {
+  readonly contestKey: string;
+  readonly electionDate: string | null;
+  readonly logicalReportPage: number;
+  readonly side: 'left' | 'right';
+  readonly contestTitle: string;
+  readonly termYears: number | null;
+  readonly magnitude: number | null;
+  readonly candidates: readonly string[];
+  readonly duplicatePhysicalPagesSkipped: readonly number[];
+  readonly needsVisualReview: boolean;
+  /** County subtotal slice only: never establishes multi-county vacancies or winners. */
+  readonly countySliceOnly: true;
+  readonly promotableToWinner: false;
+  readonly createsPermanentExtraBoardSeats: false;
+};
+
+const EVENT_HEADING_DATE_RE =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d{2})\b/iu;
+
+const MO_MONTHS: Readonly<Record<string, string>> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+/**
+ * Offline historical OCR deduplication control for Callaway County two-column scans (`CR-96`):
+ * - Parses election date ONLY from the clerk event heading/link text (ignoring printer filename
+ *   timestamps like `BP-70C31_20250411_152941.pdf` and upload path folders like `/2025/03/`).
+ * - Deduplicates repeated physical pages (e.g. 2025 physical pages 1–2 recurring as pages 3–4)
+ *   by `(logicalReportPage, side, normalizedContestTitle, termYears)` so repeated names are read once.
+ * - Preserves separate full vs partial term contests (e.g. South Callaway FPD 6-year vs 2-year;
+ *   Fulton 58 School Board 3-year vs 1-year) without creating extra permanent board seats.
+ * - Flags empty OCR blocks as `needsVisualReview: true` (never zero filers) and keeps every row
+ *   `countySliceOnly: true`, `promotableToWinner: false`.
+ */
+export function deduplicateMoCallawayHistoricalOcr(input: {
+  readonly eventHeadingText: string;
+  readonly filename: string;
+  readonly blocks: readonly MoCallawayOcrPageInput[];
+}): {
+  readonly electionDate: string | null;
+  readonly ignoredPrinterTimestamp: boolean;
+  readonly contests: readonly MoCallawayOcrDeduplicatedContest[];
+  readonly skippedDuplicateBlockCount: number;
+  readonly emptyBlocksNeedingVisualReview: number;
+} {
+  const headingMatch = EVENT_HEADING_DATE_RE.exec(input.eventHeadingText);
+  let electionDate: string | null = null;
+  if (
+    headingMatch?.[1] !== undefined &&
+    headingMatch[2] !== undefined &&
+    headingMatch[3] !== undefined
+  ) {
+    const mm = MO_MONTHS[headingMatch[1].toLowerCase()];
+    if (mm !== undefined) {
+      electionDate = `${headingMatch[3]}-${mm}-${headingMatch[2].padStart(2, '0')}`;
+    }
+  }
+  const ignoredPrinterTimestamp = /\d{8}_\d{6}/u.test(input.filename);
+
+  const byKey = new Map<
+    string,
+    {
+      readonly block: MoCallawayOcrPageInput;
+      readonly candidates: string[];
+      readonly skippedPages: number[];
+    }
+  >();
+
+  let skippedDuplicateBlockCount = 0;
+
+  for (const block of input.blocks) {
+    const normTitle = normalizeContestKey(block.contestTitle);
+    const key = `${String(block.logicalReportPage)}|${block.side}|${normTitle}|${String(block.termYears ?? '')}`;
+    const existing = byKey.get(key);
+    if (existing !== undefined) {
+      skippedDuplicateBlockCount += 1;
+      existing.skippedPages.push(block.physicalPage);
+      continue;
+    }
+
+    const cleanNames: string[] = [];
+    const seenNames = new Set<string>();
+    for (const rawName of block.candidateNames) {
+      const cleaned = cleanCandidateName(rawName);
+      if (cleaned === null) continue;
+      const lower = cleaned.toLowerCase();
+      if (seenNames.has(lower)) continue;
+      seenNames.add(lower);
+      cleanNames.push(cleaned);
+    }
+
+    byKey.set(key, {
+      block,
+      candidates: cleanNames,
+      skippedPages: [],
+    });
+  }
+
+  const contests: MoCallawayOcrDeduplicatedContest[] = [];
+  let emptyBlocksNeedingVisualReview = 0;
+
+  for (const [contestKey, entry] of byKey) {
+    const needsVisualReview = entry.candidates.length === 0;
+    if (needsVisualReview) emptyBlocksNeedingVisualReview += 1;
+    contests.push({
+      contestKey,
+      electionDate,
+      logicalReportPage: entry.block.logicalReportPage,
+      side: entry.block.side,
+      contestTitle: words(entry.block.contestTitle),
+      termYears: entry.block.termYears,
+      magnitude: entry.block.magnitude,
+      candidates: entry.candidates,
+      duplicatePhysicalPagesSkipped: entry.skippedPages,
+      needsVisualReview,
+      countySliceOnly: true,
+      promotableToWinner: false,
+      createsPermanentExtraBoardSeats: false,
+    });
+  }
+
+  return {
+    electionDate,
+    ignoredPrinterTimestamp,
+    contests,
+    skippedDuplicateBlockCount,
+    emptyBlocksNeedingVisualReview,
+  };
 }

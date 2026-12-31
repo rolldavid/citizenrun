@@ -92,8 +92,9 @@ export const KEPT_PRESS_KEY = 's1:action.pending';
 
 /** The controls of the first view of sign-in. Its links are links and need no name here. */
 export const SIGN_IN_CONTROLS = {
-  email: 'auth.email-field',
-  go: 'auth.email-continue',
+  passkey: 'auth.passkey-button',
+  google: 'auth.google-button',
+  email: 'auth.email-open',
 } as const;
 
 /** The controls of the first view of a person's page; a closed part is `part` with `-<id>` behind. */

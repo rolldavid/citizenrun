@@ -334,6 +334,34 @@ const PARSE: ParseContext = {
       DES_MOINES,
     ),
     office(
+      'ia-des-moines-hospital',
+      'city-officer',
+      'Des Moines city Hospital Board of Trustees',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+    office(
+      'ia-des-moines-park',
+      'city-officer',
+      'Des Moines city Park Board',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+    office(
+      'ia-des-moines-treasurer',
+      'city-officer',
+      'Des Moines city Treasurer',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+    office(
+      'ia-des-moines-library',
+      'city-officer',
+      'Des Moines city Library Board of Trustees',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+    office(
       'ia-polk-washington-twp-trustees',
       'township-board',
       'Washington township Board of Trustees',
@@ -463,6 +491,26 @@ const CASES: readonly {
     rule: 'municipal-council',
     office: 'Des Moines City Council Ward 3',
     slug: 'ia-des-moines-council-ward-3',
+  },
+  {
+    rule: 'municipal-hospital-trustees',
+    office: 'Des Moines - Hospital Trustees',
+    slug: 'ia-des-moines-hospital',
+  },
+  {
+    rule: 'municipal-park-board',
+    office: 'Des Moines - Park Board Member',
+    slug: 'ia-des-moines-park',
+  },
+  {
+    rule: 'municipal-treasurer',
+    office: 'Des Moines - City Treasurer',
+    slug: 'ia-des-moines-treasurer',
+  },
+  {
+    rule: 'municipal-library-trustees',
+    office: 'Des Moines - Library Trustees',
+    slug: 'ia-des-moines-library',
   },
   {
     rule: 'township-trustee',
@@ -808,5 +856,64 @@ describe('ia results contest map', () => {
         extended,
       ),
     ).toBe('ia-dm-school-board');
+  });
+
+  it('resolves named Iowa city hospital, park, treasurer, and library trustee contests', () => {
+    const cityCtx: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:ia-if', name: 'Iowa Falls city', kind: 'city', parentKey: null },
+        { key: 'census:ia-hw', name: 'Hartwick city', kind: 'city', parentKey: null },
+        { key: 'census:ia-rb', name: 'Reinbeck city', kind: 'city', parentKey: null },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'ia-iowa-falls-hospital',
+          title: 'Iowa Falls city Hospital Board of Trustees',
+          jurisdictionKey: 'census:ia-if',
+          districtKey: 'tiger:place:1938640',
+          officeTypeId: 'city-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-iowa-falls-park',
+          title: 'Iowa Falls city Park Board',
+          jurisdictionKey: 'census:ia-if',
+          districtKey: 'tiger:place:1938640',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-hartwick-treasurer',
+          title: 'Hartwick city Treasurer',
+          jurisdictionKey: 'census:ia-hw',
+          districtKey: 'tiger:place:1934950',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ia-reinbeck-library',
+          title: 'Reinbeck city Library Board of Trustees',
+          jurisdictionKey: 'census:ia-rb',
+          districtKey: 'tiger:place:1966270',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Iowa Falls - Hospital Trustees'), cityCtx)).toBe(
+      'ia-iowa-falls-hospital',
+    );
+    expect(resolveOffice(row('Iowa Falls - Park Commissioner'), cityCtx)).toBe(
+      'ia-iowa-falls-park',
+    );
+    expect(resolveOffice(row('Hartwick - City Treasurer'), cityCtx)).toBe('ia-hartwick-treasurer');
+    expect(resolveOffice(row('Reinbeck - Library Trustees'), cityCtx)).toBe('ia-reinbeck-library');
   });
 });

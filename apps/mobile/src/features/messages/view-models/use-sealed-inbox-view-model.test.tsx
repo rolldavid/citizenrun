@@ -75,8 +75,11 @@ function ready(vm: InboxViewModel): InboxReady {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
   return vm.data;
 }
+/** Whoever has one passkey and no other way in. */
+const ONE_PASSKEY = fixtureMe({ email: null, signInMethods: [], passkeyCount: 1 });
+let me = fixtureMe();
 async function mount(open: ReturnType<typeof privateChats>, input = INBOX, way?: ChatsPasskey) {
-  writeMeToCache(queryClient.get(), fixtureMe());
+  writeMeToCache(queryClient.get(), me);
   const hook = renderHookWithClient(() => useSealedInboxViewModel(input, open, FRESH, way));
   await flush();
   return hook;
@@ -87,6 +90,7 @@ async function render(...given: Parameters<typeof mount>) {
 }
 
 beforeEach(() => {
+  me = fixtureMe();
   forgetFilterForTests();
   resetShareHandoff();
   installApiStub([
@@ -282,6 +286,36 @@ describe('the reminder to keep private chats', () => {
       expect(await cardOf({ chats: [WRITTEN] }, INBOX, chatsPasskey(standing))).toBeNull();
     }
     expect(await cardOf({ chats: [WRITTEN] })).toBeNull();
+  });
+
+  it('reminds of an email with one passkey and no other way in, and leads to the settings', async () => {
+    me = ONE_PASSKEY;
+    const data = await render(privateChats(FIXTURE_USER_ID, { chats: [KNOWN] }));
+    expect(data().seal?.card?.kind).toBe('email');
+    act(() => {
+      data().seal?.card?.onGo();
+    });
+    expect(routerCalls).toContainEqual({ op: 'push', path: '/settings/account' });
+    expect(data().seal?.card).toBeNull();
+    // It rests like the other one, and stands beside no open chat.
+    expect(await cardOf({ chats: [KNOWN] })).toBeNull();
+    storageFake.reset();
+    const beside = { ...INBOX, selectedId: CHAT_ID, selectedKind: 'dm' } as const;
+    expect(await cardOf({ chats: [KNOWN] }, beside)).toBeNull();
+  });
+
+  it('comes for the chats first, and for the email not on the same day', async () => {
+    me = ONE_PASSKEY;
+    const data = await render(
+      privateChats(FIXTURE_USER_ID, { chats: [WRITTEN] }),
+      INBOX,
+      chatsPasskey(),
+    );
+    expect(data().seal?.card?.kind).toBe('chats');
+    act(() => {
+      data().seal?.card?.onClose();
+    });
+    expect(data().seal?.card).toBeNull();
   });
 
   it('is not there without a message, nor beside an open chat', async () => {

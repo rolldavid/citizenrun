@@ -1,5 +1,6 @@
 // The windows of a state funding run (PIPE-money-state step 3), and its person cycles with the
 // race rule, finance links and scope row (steps 5 and 7). Pure: no clock, bucket or request.
+import { IsoDateSchema } from '@citizenrun/shared';
 import type { NoReportReason } from '@citizenrun/shared/kinds';
 import {
   financeLinkKey,
@@ -23,9 +24,13 @@ import { EMPTY_STATE_GIFT_FIGURES } from './rows-individuals.ts';
 import type { StateGiftFigures } from './rows-individuals.ts';
 import type {
   Chamber,
+  HeldNoReportMark,
+  PersonCycleFigures,
   SeatGroup,
   StateAdapterProfile,
   StateFiler,
+  StateNoReportMarkKind,
+  StateNoReportRegisterMark,
   StateScopeEntry,
   StateWindow,
   StateWindowRule,
@@ -248,7 +253,122 @@ export type StateNoReport = {
   readonly reason: NoReportReason;
   readonly thresholdCents: number | null;
   readonly url: string;
+  /** Official date the state register recorded or published this person-specific mark (YYYY-MM-DD). */
+  readonly asOfDate?: string | null;
+  /**
+   * Precedence of the reason: `'person_register'` (candidate-specific official register mark from
+   * KY, MT, WA, NC, FL) always beats `'statutory_law'` (generic statutory-law sentence).
+   */
+  readonly precedence?: 'person_register' | 'statutory_law';
+  /** Which state register emitted a per-person mark, when applicable (DN-231). */
+  readonly markKind?: StateNoReportMarkKind | null;
+  /** Raw printed register status label (no personal data). */
+  readonly printedMark?: string | null;
 };
+
+/**
+ * Kentucky KRS 121.180 exemption ceiling in cents ($5,000): any candidate marked exempt in KREF
+ * whose reported total exceeds this amount is held (quarantined), never emitted as `no_report`.
+ */
+export const KY_EXEMPTION_HOLD_THRESHOLD_CENTS = 500_000;
+
+function isRealIsoDate(date: string): boolean {
+  if (!IsoDateSchema.safeParse(date).success) return false;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+/**
+ * Validates a per-person no-report register mark (DN-231):
+ * - Requires a real ISO date (`markDate`) and an `https://` `sourceUrl`.
+ * - Enforces the Kentucky KREF trap: any `ky_kref_exemption` mark whose `reportedAmountCents`
+ *   exceeds $5,000 (`> 500_000` cents) is HELD and never emitted as exempt/`no_report`.
+ */
+export function validateNoReportMark(
+  mark: StateNoReportRegisterMark,
+):
+  | { readonly ok: true; readonly mark: StateNoReportRegisterMark }
+  | { readonly ok: false; readonly held: HeldNoReportMark } {
+  if (!isRealIsoDate(mark.markDate)) {
+    return {
+      ok: false,
+      held: {
+        mark,
+        reason: 'invalid_mark_date',
+        detail: `invalid markDate: ${mark.markDate}`,
+      },
+    };
+  }
+  if (!mark.sourceUrl.startsWith('https://')) {
+    return {
+      ok: false,
+      held: {
+        mark,
+        reason: 'invalid_source_url',
+        detail: 'sourceUrl must use https://',
+      },
+    };
+  }
+  if (
+    mark.kind === 'ky_kref_exemption' &&
+    mark.reportedAmountCents !== undefined &&
+    mark.reportedAmountCents !== null &&
+    mark.reportedAmountCents > KY_EXEMPTION_HOLD_THRESHOLD_CENTS
+  ) {
+    return {
+      ok: false,
+      held: {
+        mark,
+        reason: 'ky_exempt_over_threshold',
+        detail: `KY exempt candidate reported ${String(mark.reportedAmountCents)} cents (> ${String(KY_EXEMPTION_HOLD_THRESHOLD_CENTS)})`,
+      },
+    };
+  }
+  return { ok: true, mark };
+}
+
+/** Converts a validated per-person register mark into a `StateNoReport` record with source and date. */
+export function noReportFromRegisterMark(mark: StateNoReportRegisterMark): StateNoReport {
+  return {
+    reason: mark.reason,
+    thresholdCents: mark.thresholdCents,
+    url: mark.sourceUrl,
+    asOfDate: mark.markDate,
+    precedence: 'person_register',
+    markKind: mark.kind,
+    printedMark: mark.printedMark,
+  };
+}
+
+/**
+ * Resolves a person's no-report explanation, giving strict precedence to a valid per-person
+ * register mark over a generic statutory-law sentence (DN-231). If the per-person register mark
+ * is held (for example, a KY exempt candidate over $5,000), returns `null` and surfaces the held
+ * record — never silently falling back to a generic statutory exemption for a held candidate!
+ */
+export function resolvePersonNoReport(input: {
+  readonly registerMark: StateNoReportRegisterMark | null | undefined;
+  readonly statutoryFallback?: StateNoReport | null;
+}): { readonly noReport: StateNoReport | null; readonly held: HeldNoReportMark | null } {
+  if (input.registerMark !== null && input.registerMark !== undefined) {
+    const verdict = validateNoReportMark(input.registerMark);
+    if (!verdict.ok) {
+      return { noReport: null, held: verdict.held };
+    }
+    return { noReport: noReportFromRegisterMark(verdict.mark), held: null };
+  }
+  const fallback = input.statutoryFallback ?? null;
+  if (fallback === null) {
+    return { noReport: null, held: null };
+  }
+  return {
+    noReport: {
+      ...fallback,
+      precedence: fallback.precedence ?? 'statutory_law',
+    },
+    held: null,
+  };
+}
 
 function sanitizeStateGiftFigures(raw: StateGiftFigures | null | undefined): StateGiftFigures {
   if (raw === null || raw === undefined) {
@@ -327,6 +447,10 @@ export function buildStatePersonCycles(input: {
   giftFiguresOf?: (personKey: string, cycle: number) => StateGiftFigures | null;
   /** Statutory itemisation threshold in cents (only set when the scope also sets itemisation_rule_url). */
   itemisationThresholdCents?: number | null;
+  /** Optional balanced filed-report figures (opening, raised, spent, closing cash + period) per person cycle (DN-230). */
+  cycleFiguresOf?: (personKey: string, cycle: number) => PersonCycleFigures | null;
+  /** Optional fallback total spent in cents (e.g. from expenditureTotals) when `cycleFiguresOf` gives none. */
+  totalSpentCentsOf?: (personKey: string, cycle: number) => number | null;
   /** Optional no-report explanation for an unlinked person cycle. */
   noReportOf?: (personKey: string, cycle: number) => StateNoReport | null;
   now: string;
@@ -358,14 +482,52 @@ export function buildStatePersonCycles(input: {
       continue;
     }
     const totals = input.totalsOf(personKey, cycle);
+    const figures = input.cycleFiguresOf?.(personKey, cycle) ?? null;
     const known = totals.totalCents !== null;
     // Money the state filed with no class leaves no share it did not file (D-414 rule 1).
     const shares = known && (totals.unclassifiedCents ?? 0) <= 0;
+    const effectiveFirst = totals.firstDate ?? figures?.coveredFrom ?? null;
+    const effectiveLast = totals.lastDate ?? figures?.periodTo ?? null;
     const dated = personWindow(rule, cycle, person, termYears, statewideTermYears);
     const window =
-      rule === 'latest_campaign' && totals.firstDate !== null && totals.lastDate !== null
-        ? { from: totals.firstDate, to: totals.lastDate }
+      rule === 'latest_campaign' && effectiveFirst !== null && effectiveLast !== null
+        ? { from: effectiveFirst, to: effectiveLast }
         : dated;
+    const rawSpent = figures?.spentCents ?? input.totalSpentCentsOf?.(personKey, cycle) ?? null;
+    const totalSpentCents =
+      rawSpent !== null && Number.isSafeInteger(rawSpent) && rawSpent >= 0 ? rawSpent : null;
+    const rawCash = figures?.closingCashCents ?? null;
+    const rawDebts = figures?.debtsCents ?? null;
+    const balancesAsOf =
+      rawCash !== null || rawDebts !== null
+        ? (figures?.periodTo ?? figures?.reportDate ?? null)
+        : null;
+    const cashOnHandCents = balancesAsOf === null ? null : rawCash;
+    const debtsCents = balancesAsOf === null ? null : rawDebts;
+    const effectiveThrough =
+      totals.lastDate !== null && figures?.periodTo !== null && figures?.periodTo !== undefined
+        ? totals.lastDate >= figures.periodTo
+          ? totals.lastDate
+          : figures.periodTo
+        : (totals.lastDate ?? figures?.periodTo ?? null);
+    const rawCoveredFrom = figures?.coveredFrom ?? null;
+    const coveredFrom =
+      rawCoveredFrom !== null && (effectiveThrough === null || rawCoveredFrom <= effectiveThrough)
+        ? rawCoveredFrom
+        : null;
+    const totalReceiptsCents = totals.totalCents ?? figures?.raisedCents ?? null;
+    const campaignReportFiled =
+      totals.rows > 0 || (figures !== null && figures.reportIds.length > 0);
+    const campaignFigureFields =
+      input.cycleFiguresOf !== undefined || input.totalSpentCentsOf !== undefined
+        ? {
+            total_spent_cents: totalSpentCents,
+            cash_on_hand_cents: cashOnHandCents,
+            debts_cents: debtsCents,
+            balances_as_of: balancesAsOf,
+            covered_from: coveredFrom,
+          }
+        : {};
     const sourceKey = personCycleKey({ personKey, scope: state, cycle });
     cycles.set(sourceKey, {
       source_key: sourceKey,
@@ -386,9 +548,9 @@ export function buildStatePersonCycles(input: {
         .map((filerId) => ({ filer_id: filerId, link_kind: 'campaign' as const })),
       candidate_ids: [],
       candidate_ids_checked: true,
-      campaign_report_filed: totals.rows > 0,
+      campaign_report_filed: campaignReportFiled,
       elections_in_cycle: null,
-      total_receipts_cents: totals.totalCents,
+      total_receipts_cents: totalReceiptsCents,
       committee_money_cents:
         shares && totals.organisationCents !== null && totals.partyCaucusCents !== null
           ? totals.organisationCents + totals.partyCaucusCents
@@ -410,8 +572,9 @@ export function buildStatePersonCycles(input: {
       ...sanitizeStateGiftFigures(input.giftFiguresOf?.(personKey, cycle)),
       itemisation_threshold_cents: input.itemisationThresholdCents ?? null,
       ...CLEARED_NO_REPORT_FIELDS,
+      ...campaignFigureFields,
       coverage: 'covered',
-      through: totals.lastDate,
+      through: effectiveThrough,
       checked_at: now,
     });
   }
@@ -468,7 +631,7 @@ export function buildStatePersonCycles(input: {
         no_report_threshold_cents: noReport.thresholdCents,
         no_report_url: noReport.url,
         coverage: 'no_report',
-        through: null,
+        through: noReport.asOfDate ?? null,
         checked_at: now,
       });
     }

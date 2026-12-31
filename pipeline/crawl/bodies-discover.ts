@@ -13,6 +13,7 @@ import {
   directoryPathForKind,
   directorySiteKey,
   directorySiteRoot,
+  isVerifiedOfficialBodyPath,
   matchesProofWords,
 } from '../lib/body-paths.ts';
 import { load } from 'cheerio';
@@ -1860,7 +1861,7 @@ async function walkSite(
     budget.remaining >= 1 &&
     !attempted.has(directory) &&
     !pages.some((p) => p.url === directory || classifyPage(p, unitKind)?.role === 'members') &&
-    directoryPathForKind(directory, unitKind) &&
+    (directoryPathForKind(directory, unitKind) || isVerifiedOfficialBodyPath(directory)) &&
     follow(directory) &&
     (new URL(directory).origin === new URL(home.url).origin ||
       (prefetchedDirectory !== undefined &&
@@ -2692,7 +2693,8 @@ function pendingDirectory(
     kept.found_via !== site.found_via ||
     kept.url !== site.url ||
     owners.get(schoolHost(site.url)) !== unit.key ||
-    !directoryPathForKind(site.directory, unit.kind) ||
+    (!directoryPathForKind(site.directory, unit.kind) &&
+      !isVerifiedOfficialBodyPath(site.directory)) ||
     new URL(site.directory).origin !== new URL(site.url).origin ||
     urlIdentity(site.directory) === urlIdentity(site.url)
   )

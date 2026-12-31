@@ -26,7 +26,7 @@ vi.mock('@/features/auth/view-models/use-sign-in-view-model', () => ({
 
 /** The box round the form that is still to come in: it starts unseen. */
 function entering(): Element | null {
-  return screen.getByTestId('auth.email-field').closest('[style*="opacity: 0"]');
+  return screen.getByTestId('auth.email-open').closest('[style*="opacity: 0"]');
 }
 
 describe('sign-in under the view the server drew', () => {

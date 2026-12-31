@@ -454,13 +454,13 @@ describe('ok-school-boards', () => {
       }),
     ]);
 
-    // Seat 4 new unexpired replacement confirmed on current board page as appointed until 2027-04-06.
+    // Seat 4 new unexpired replacement confirmed on current board page without fabricating April date.
     expect(joined.confirmedUnexpiredReplacements).toEqual([
       expect.objectContaining({
         seatLabel: 'Office No. 4',
         candidateName: 'Mercer, Dana',
         matchedBoardName: 'Dana Mercer',
-        unexpiredElectionDate: '2027-04-06',
+        unexpiredElectionDate: null,
         priorDepartedName: 'Hale, Jordan',
       }),
     ]);
@@ -863,14 +863,14 @@ describe('ok-school-boards', () => {
         candidateName: 'Smith, Jane',
         reason: 'unexpired_term_replacement_filed',
         primaryElectionDate: '2027-02-09',
-        note: 'filled by appointment, on the ballot 6 April 2027',
+        note: 'filled by appointment, primary scheduled 9 February 2027',
       }),
     ]);
     expect(joinedHyphen.confirmedUnexpiredReplacements).toEqual([
       expect.objectContaining({
         candidateName: 'Johnson, Jane',
         matchedBoardName: 'Jane Smith-Johnson',
-        unexpiredElectionDate: '2027-04-06',
+        unexpiredElectionDate: null,
       }),
     ]);
 
@@ -891,7 +891,7 @@ describe('ok-school-boards', () => {
     expect(rosterCheck.retainedOfficials).toEqual([]);
     expect(rosterCheck.confirmedUnexpiredReplacements).toEqual([]);
     expect(rosterCheck.heldSoleFilers[0]?.note).toBe(
-      'filled by appointment, on the ballot 6 April 2027',
+      'filled by appointment, primary scheduled 9 February 2027',
     );
 
     // Live reader wiring: derives targets from Stage 1 OK school units and reads snapshot from bucket.
@@ -942,5 +942,151 @@ describe('ok-school-boards', () => {
     if (liveRead.kind !== 'ok') throw new Error('expected ok');
     expect(liveRead.rows.some((r) => r.holder?.full === 'Jane Smith-Johnson')).toBe(true);
     expect(liveRead.rows.some((r) => r.holder?.full === 'Jane Smith')).toBe(false);
+  });
+
+  it('fails closed in verifyOkSoleFilersWithBoardRoster when board roster is missing, partial, stale, or contradictory (CR-83)', () => {
+    const filings = makeCsvBytes([
+      // District 1: missing roster -> MUST hold (missing_board_roster)
+      [
+        'Carter',
+        '01',
+        '12/04/2023',
+        'Regular',
+        'SBI',
+        'REP',
+        'Office No. 1',
+        'Maple Ridge Public Schools',
+        '',
+        '',
+        'Avery',
+        '',
+        'Quinn',
+        '',
+        '',
+        '',
+        '',
+      ],
+      // District 2: partial roster (isFullBoard: false) -> MUST hold (partial_board_roster)
+      [
+        'Carter',
+        '02',
+        '12/04/2023',
+        'Regular',
+        'SBI',
+        'DEM',
+        'Office No. 2',
+        'Cedar Creek Public Schools',
+        '',
+        '',
+        'Morgan',
+        '',
+        'Ellis',
+        '',
+        '',
+        '',
+        '',
+      ],
+      // District 3: stale roster (isStale: true) -> MUST hold (stale_board_roster)
+      [
+        'Carter',
+        '03',
+        '12/04/2023',
+        'Regular',
+        'SBI',
+        'IND',
+        'Office No. 3',
+        'Pine Valley Public Schools',
+        '',
+        '',
+        'Jordan',
+        '',
+        'Reeves',
+        '',
+        '',
+        '',
+        '',
+      ],
+      // District 4: contradictory full roster (filer absent) -> MUST hold (missing_from_full_board_page)
+      [
+        'Carter',
+        '04',
+        '12/04/2023',
+        'Regular',
+        'SBI',
+        'REP',
+        'Office No. 4',
+        'Birch Hollow Public Schools',
+        '',
+        '',
+        'Taylor',
+        '',
+        'Vance',
+        '',
+        '',
+        '',
+        '',
+      ],
+      // District 5: confirmed on full non-stale roster -> RETAINED
+      [
+        'Carter',
+        '05',
+        '12/04/2023',
+        'Regular',
+        'SBI',
+        'DEM',
+        'Office No. 5',
+        'Oak Grove Public Schools',
+        '',
+        '',
+        'Casey',
+        '',
+        'Sutton',
+        '',
+        '',
+        '',
+        '',
+      ],
+    ]);
+
+    const verified = verifyOkSoleFilersWithBoardRoster(
+      filings,
+      new Map([
+        [
+          okDistrictCountyKey('Carter', 'Cedar Creek Public Schools'),
+          { members: ['Morgan Ellis', 'Robin Park'], isFullBoard: false },
+        ],
+        [
+          okDistrictCountyKey('Carter', 'Pine Valley Public Schools'),
+          {
+            members: ['Jordan Reeves', 'Robin Park', 'Dana Lin', 'Pat Cole', 'Sam Ortiz'],
+            isFullBoard: true,
+            isStale: true,
+          },
+        ],
+        [
+          okDistrictCountyKey('Carter', 'Birch Hollow Public Schools'),
+          {
+            members: ['Robin Park', 'Dana Lin', 'Pat Cole', 'Sam Ortiz', 'Alex Grant'],
+            isFullBoard: true,
+          },
+        ],
+        [
+          okDistrictCountyKey('Carter', 'Oak Grove Public Schools'),
+          {
+            members: ['Casey Sutton', 'Robin Park', 'Dana Lin', 'Pat Cole', 'Sam Ortiz'],
+            isFullBoard: true,
+          },
+        ],
+      ]),
+      { asOf: '2027-01-15' },
+    );
+
+    expect(verified.retainedOfficials.map((o) => o.candidateName)).toEqual(['Sutton, Casey']);
+    expect(verified.heldSoleFilers.map((h) => [h.entityName, h.reason])).toEqual([
+      ['Birch Hollow Public Schools', 'missing_from_full_board_page'],
+      ['Cedar Creek Public Schools', 'partial_board_roster'],
+      ['Maple Ridge Public Schools', 'missing_board_roster'],
+      ['Pine Valley Public Schools', 'stale_board_roster'],
+    ]);
   });
 });

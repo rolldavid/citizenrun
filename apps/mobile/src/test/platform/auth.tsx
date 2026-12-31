@@ -7,6 +7,7 @@ import type {
   AppleSignInResult,
   Auth,
   GoogleSignInButtonProps,
+  GoogleRedirect,
   GoogleSignInResult,
   ProviderAvailability,
 } from '@/platform/auth/types';
@@ -15,7 +16,8 @@ export type AuthFakeCall =
   | { op: 'mount'; provider: 'apple'; nonceHash: string; state: string }
   | { op: 'mount'; provider: 'google'; nonceHash: string }
   | { op: 'clearProviderState' }
-  | { op: 'leaveScripts' };
+  | { op: 'leaveScripts' }
+  | { op: 'openGoogle'; request: GoogleRedirect };
 
 const DEFAULT_AVAILABILITY: ProviderAvailability = { apple: true, google: true };
 
@@ -27,12 +29,20 @@ const state: {
   hasScripts: boolean;
   apple: AppleSignInButtonProps | null;
   google: GoogleSignInButtonProps | null;
+  /** Web: Google asks on a page of its own. */
+  redirects: boolean;
+  /** Web: runs where the browser shows the page again that was left for Google. */
+  onBack: (() => void) | null;
+  googleReturn: GoogleSignInResult | null;
 } = {
   availability: DEFAULT_AVAILABILITY,
   answered: Promise.resolve(),
   hasScripts: false,
   apple: null,
   google: null,
+  redirects: false,
+  onBack: null,
+  googleReturn: null,
 };
 
 function AppleSignInButton(props: AppleSignInButtonProps): ReactElement {
@@ -90,6 +100,18 @@ export const auth: Auth = {
   }),
   AppleSignInButton,
   GoogleSignInButton,
+  get openGoogle() {
+    if (!state.redirects) return null;
+    return ({ nonceHash, state: sent }: GoogleRedirect, onBack: () => void) => {
+      calls.push({ op: 'openGoogle', request: { nonceHash, state: sent } });
+      state.onBack = onBack;
+    };
+  },
+  takeGoogleReturn: () => {
+    const answer = state.googleReturn;
+    state.googleReturn = null;
+    return answer;
+  },
   hasScripts: () => state.hasScripts,
   leaveScripts: () => {
     if (state.hasScripts) calls.push({ op: 'leaveScripts' });
@@ -105,6 +127,23 @@ export const authFake = {
   calls: calls as readonly AuthFakeCall[],
   scriptAvailability: (availability: ProviderAvailability): void => {
     state.availability = availability;
+  },
+  /** The web: Google asks on a page of its own, and Apple is not offered. */
+  redirectGoogle: (): void => {
+    state.redirects = true;
+    state.availability = { apple: false, google: true };
+  },
+  /** What the page was opened with as Google led back to it. */
+  scriptGoogleReturn: (answer: GoogleSignInResult): void => {
+    state.googleReturn = answer;
+  },
+  /** The person comes back from Google's page with the browser's own button. */
+  comeBack: (): void => {
+    state.onBack?.();
+  },
+  /** Presses the mounted Google button; what it answers comes later, or from Google's own page. */
+  pressGoogle: (): void => {
+    state.google?.onStart();
   },
   /** A provider's script is in the page. */
   putScripts: (): void => {
@@ -137,5 +176,8 @@ export const authFake = {
     state.hasScripts = false;
     state.apple = null;
     state.google = null;
+    state.redirects = false;
+    state.onBack = null;
+    state.googleReturn = null;
   },
 };

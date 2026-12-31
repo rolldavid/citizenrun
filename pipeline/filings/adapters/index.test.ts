@@ -75,6 +75,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'NH',
   'NJ',
   'NM',
+  'NV',
   'NY',
   'OH',
   'OK',
@@ -128,8 +129,10 @@ describe('the filing adapter registry', () => {
       'hi-csc-finance',
       'ia-ecdb-finance',
       'id-sos',
+      'id-sunshine-candidates',
       'il-county-2027',
       'il-sbe-finance',
+      'in-can17',
       'in-sos',
       'ks-sos',
       'ky-sos',
@@ -142,6 +145,8 @@ describe('the filing adapter registry', () => {
       'me-ethics-finance',
       'mn-cfb-finance',
       'mo-sos',
+      'mo-st-louis-2027',
+      'mt-school-2027',
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'nd-sos',
@@ -149,15 +154,21 @@ describe('the filing adapter registry', () => {
       'nh-sos',
       'nj-sos',
       'nm-sos',
+      'nv-clark-candidates',
+      'nv-washoe',
       'ny-boe-finance',
+      'ny-onondaga-petitions',
       'nyc-cfb-candidates',
+      'oh-cnm',
       'ok-filings',
       'ok-sbe',
+      'pa-phila-boe-candidates',
       'ri-cf-finance',
       'sc-ec',
       'sd-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
+      'tx-county-local',
       // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
       // would give each registration two rows).
       'tx-finance',
@@ -168,6 +179,7 @@ describe('the filing adapter registry', () => {
       'vt-sos-primary-election',
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
+      'wi-local-2027',
       'wv-sos',
       'wy-sos',
       'wy-sos-primary-election',
@@ -304,8 +316,9 @@ describe('the filing adapter registry', () => {
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);
     }
-    // The notice adapters of these states read stage 6's candidates, never the refused lists.
-    expect(listIds.some((id) => id.startsWith('oh-'))).toBe(false);
+    // County adapters read county boards, never the refused statewide SOS lists.
+    expect(listIds).not.toContain('oh-sos');
+    expect(listIds).not.toContain('nv-sos');
     // MA, NY, AL, HI, ME, and RI now read open campaign-finance registrations, never the refused SOS lists.
     expect(listIds).not.toContain('ma-sos');
     expect(listIds).not.toContain('ny-sbe');
@@ -328,7 +341,9 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of ['nv-', 'az-', 'or-', 'wi-', 'mi-']) {
+    expect(listIds).not.toContain('nv-sos');
+    expect(listIds).not.toContain('wi-elections');
+    for (const prefix of ['az-', 'or-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -345,13 +360,16 @@ describe('the filing adapter registry', () => {
       'fec-f2': 'single_file',
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
+      'il-county-2027': 'fragmented',
       'il-sbe-finance': 'single_file',
       'al-fcpa-finance': 'single_file',
       'hi-csc-finance': 'single_file',
       'ma-ocpf-finance': 'single_file',
       'me-ethics-finance': 'single_file',
       'ny-boe-finance': 'single_file',
+      'ny-onondaga-petitions': 'single_file',
       'nyc-cfb-candidates': 'single_file',
+      'nv-washoe': 'single_file',
       'ri-cf-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-parish': 'form_driven',
@@ -369,12 +387,19 @@ describe('the filing adapter registry', () => {
       'dc-boe-general': 'single_file',
       'wv-sos': 'form_driven',
       'id-sos': 'fragmented',
+      'id-sunshine-candidates': 'form_driven',
       'md-sbe-local': 'single_file',
       'md-sbe-statewide': 'single_file',
       'mo-sos': 'fragmented',
+      'mo-st-louis-2027': 'single_file',
+      'mt-school-2027': 'single_file',
       'nm-sos': 'fragmented',
+      'nv-clark-candidates': 'form_driven',
       'nj-sos': 'fragmented',
+      'oh-cnm': 'single_file',
+      'pa-phila-boe-candidates': 'single_file',
       'sc-ec': 'fragmented',
+      'tx-county-local': 'single_file',
       'ky-sos': 'form_driven',
       'ky-sos-statewide': 'form_driven',
       'ok-sbe': 'fragmented',
@@ -397,6 +422,7 @@ describe('the filing adapter registry', () => {
       'de-elections-general': 'fragmented',
       'de-elections-primary': 'fragmented',
       'de-elections-school-board': 'fragmented',
+      'wi-local-2027': 'fragmented',
       ...Object.fromEntries(NOTICE_IDS.map((id) => [id, 'fragmented'])),
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
@@ -446,6 +472,7 @@ describe('the filing adapter registry', () => {
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
     expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
     expect(adapterById('ga-fulton-qualifying')?.coversLocalOffices).toBe(true);
+    expect(adapterById('wi-local-2027')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',
@@ -500,12 +527,14 @@ describe('the finance registration sources', () => {
       'ct-seec-finance',
       'hi-csc-finance',
       'ia-ecdb-finance',
+      'id-sunshine-candidates',
       'il-sbe-finance',
       'ma-ocpf-finance',
       'me-ethics-finance',
       'mn-cfb-finance',
       'ny-boe-finance',
       'nyc-cfb-candidates',
+      'pa-phila-boe-candidates',
       'ri-cf-finance',
       'tx-finance',
       'wa-finance',
@@ -601,13 +630,7 @@ describe('scheduled adapter live-fetch guard', () => {
         sources.some((s) => s.id === adapter.id && s.mode !== 'browser'),
     );
     expect(scheduledHttpAdapters.map((a) => a.id)).toEqual(
-      expect.arrayContaining([
-        'co-sos',
-        'co-tracer-candidates',
-        'il-county-2027',
-        'in-sos',
-        'ne-sos',
-      ]),
+      expect.arrayContaining(['co-tracer-candidates', 'il-county-2027', 'in-sos', 'ne-sos']),
     );
     for (const adapter of scheduledHttpAdapters) {
       let requests = 0;

@@ -582,27 +582,54 @@ const MARCH_TERM_END_BY_YEAR: Readonly<Record<number, string>> = Object.freeze({
 });
 
 type ParsedRole = {
-  readonly officeTitle: 'Supervisor' | 'Clerk' | 'Treasurer';
+  readonly officeTitle: 'Supervisor' | 'Clerk' | 'Treasurer' | 'Clerk-Treasurer';
   readonly role: 'Chair' | 'Vice Chair' | null;
+  readonly seat: string | null;
 };
+
+const BOARD_SEAT_RE =
+  /\b(?:(?:supervisor|seat|position|pos\.?|district)\s+(?:seat\s+)?([A-E]|[1-5])|(?:seat|position|pos\.?)\s*#?\s*([A-E]|[1-5]))\b/iu;
+
+const EXCLUDED_SECTION_HEADING_RE =
+  /\b(?:committees?|subcommittees?|planning|zoning|deput(?:y|ies)|road\s+(?:supervis\w*|maintenance|department|overseer|committee)|staff|employees?|hall\s+rental|cemetery|fire\s+department|assessor|weed\s+inspector)\b/iu;
+
+const BOARD_SECTION_HEADING_RE =
+  /\b(?:town(?:ship)?\s+board|board\s+of\s+supervisors|supervisors?|elected\s+officials?|town(?:ship)?\s+officers?|town(?:ship)?\s+officials?)\b/iu;
+
+const GENERIC_IMAGE_ALT_RE =
+  /^(?:board\s+photo|town(?:ship)?\s+board(?:\s+photo)?|board\s+of\s+supervisors(?:\s+photo)?|group\s+photo|town\s+hall|logo|banner|header|photo|image|picture|seal|emblem|map|building)$/iu;
+
+function extractSeatLabel(cleaned: string): string | null {
+  const m = BOARD_SEAT_RE.exec(cleaned);
+  const raw = m?.[1] ?? m?.[2];
+  if (raw === undefined) return null;
+  return `Seat ${raw.toUpperCase()}`;
+}
 
 function classifyBoardPageRole(rawRole: string): ParsedRole | null {
   const cleaned = words(rawRole);
   if (cleaned === '' || SKIP_ROLE_RE.test(cleaned)) return null;
+  const seat = extractSeatLabel(cleaned);
   if (/\bvice\s*chair(?:man|woman|person)?\b/iu.test(cleaned)) {
-    return { officeTitle: 'Supervisor', role: 'Vice Chair' };
+    return { officeTitle: 'Supervisor', role: 'Vice Chair', seat };
   }
   if (/\bchair(?:man|woman|person)?\b/iu.test(cleaned)) {
-    return { officeTitle: 'Supervisor', role: 'Chair' };
+    return { officeTitle: 'Supervisor', role: 'Chair', seat };
   }
   if (/\bsupervisor\b/iu.test(cleaned)) {
-    return { officeTitle: 'Supervisor', role: null };
+    return { officeTitle: 'Supervisor', role: null, seat };
+  }
+  if (
+    /\bclerk\s*(?:[-/&]|and)\s*treasurer\b/iu.test(cleaned) ||
+    /\btreasurer\s*(?:[-/&]|and)\s*clerk\b/iu.test(cleaned)
+  ) {
+    return { officeTitle: 'Clerk-Treasurer', role: null, seat: null };
   }
   if (/\bclerk\b/iu.test(cleaned) && !/\btreasurer\b/iu.test(cleaned)) {
-    return { officeTitle: 'Clerk', role: null };
+    return { officeTitle: 'Clerk', role: null, seat: null };
   }
   if (/\btreasurer\b/iu.test(cleaned) && !/\bclerk\b/iu.test(cleaned)) {
-    return { officeTitle: 'Treasurer', role: null };
+    return { officeTitle: 'Treasurer', role: null, seat: null };
   }
   return null;
 }
@@ -694,8 +721,68 @@ export function parseMnTownBoardPage(
   };
   const entries: RawEntry[] = [];
 
-  // 1. Table rows (`<td>Supervisor</td><td>Jane Doe</td><td>2027</td>` or Name | Role)
+  const ROLE_TOKEN_PATTERN = String.raw`(?:town(?:ship)?\s+)?(?:vice\s*chair(?:man|woman|person)?|chair(?:man|woman|person)?(?:\s*(?:[-–—,/]\s*)?(?:seat\s+)?[A-E1-5])?|supervisor(?:\s*(?:[-–—,/]\s*)?(?:seat\s+|position\s+)?[A-E1-5])?|clerk\s*(?:[-/&]|and)\s*treasurer|treasurer\s*(?:[-/&]|and)\s*clerk|clerk|treasurer)(?:\s*\/\s*(?:chair(?:man|woman|person)?|vice\s*chair(?:man|woman|person)?|supervisor))?`;
+  const ROLE_FIRST_RE = new RegExp(`^(${ROLE_TOKEN_PATTERN})\\s*[:\\-–—,]\\s*(.+)$`, 'iu');
+  const NAME_FIRST_RE = new RegExp(
+    `^([A-Z][A-Za-z'.-]+(?:\\s+[A-Z]\\.?)?(?:\\s+[A-Z][A-Za-z'.-]+){1,3})\\s*[:\\-–—,]\\s*(${ROLE_TOKEN_PATTERN}.*)$`,
+    'iu',
+  );
+  const ROLE_SPACE_NAME_RE = new RegExp(
+    `^(${ROLE_TOKEN_PATTERN})\\s+([A-Z][A-Za-z'.-]+(?:\\s+[A-Z]\\.?)?(?:\\s+[A-Z][A-Za-z'.-]+){1,3})$`,
+    'iu',
+  );
+
+  // Track section headings in DOM order so committees, deputies, road supervision, and staff
+  // sections are excluded while board sections are tracked for scoped `<img alt>` fallback.
+  const excludedEls = new Set<unknown>();
+  const boardSectionImgs: { readonly alt: string }[] = [];
+  let inExcludedSection = false;
+  let inBoardSection =
+    BOARD_SECTION_HEADING_RE.test(words($('title').first().text())) ||
+    BOARD_SECTION_HEADING_RE.test(pageHeadingText);
+
+  $('h1, h2, h3, h4, h5, table, dl, p, li, div.official, div.member, img[alt]').each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    if (/^h[1-5]$/.test(tag)) {
+      const heading = words($(el).text());
+      if (EXCLUDED_SECTION_HEADING_RE.test(heading)) {
+        inExcludedSection = true;
+        inBoardSection = false;
+      } else if (BOARD_SECTION_HEADING_RE.test(heading)) {
+        inExcludedSection = false;
+        inBoardSection = true;
+      } else if (tag === 'h1' || tag === 'h2') {
+        inExcludedSection = false;
+      }
+      return;
+    }
+    if (inExcludedSection) {
+      excludedEls.add(el);
+      return;
+    }
+    if (tag === 'img' && inBoardSection) {
+      const alt = words($(el).attr('alt') ?? '');
+      if (alt !== '' && !GENERIC_IMAGE_ALT_RE.test(alt)) {
+        boardSectionImgs.push({ alt });
+      }
+    }
+  });
+
+  const isInExcludedSection = (el: unknown): boolean => {
+    if (excludedEls.has(el)) return true;
+    const $el = $(el as Parameters<typeof $>[0]);
+    for (const anc of $el.parents().toArray()) {
+      if (excludedEls.has(anc)) return true;
+    }
+    const secHeading = words(
+      $el.closest('section, article, div.section').children('h2, h3, h4').first().text(),
+    );
+    return secHeading !== '' && EXCLUDED_SECTION_HEADING_RE.test(secHeading);
+  };
+
+  // 1. Table rows (`<td>Supervisor Seat A</td><td>Jane Doe</td><td>2027</td>` or Name | Role)
   $('tr').each((_, tr) => {
+    if (isInExcludedSection(tr)) return;
     const cells = $(tr)
       .children('td, th')
       .toArray()
@@ -712,8 +799,9 @@ export function parseMnTownBoardPage(
     }
   });
 
-  // 2. Definition lists (`<dt>Supervisor</dt><dd>Jane Doe (2024-2027)</dd>`)
+  // 2. Definition lists (`<dt>Supervisor Seat B</dt><dd>Jane Doe (2024-2027)</dd>`)
   $('dt').each((_, dt) => {
+    if (isInExcludedSection(dt)) return;
     const term = words($(dt).text());
     const dd = words($(dt).next('dd').text());
     if (term === '' || dd === '') return;
@@ -725,32 +813,50 @@ export function parseMnTownBoardPage(
     }
   });
 
-  // 3. Paragraph / list-item lines (`Supervisor: Jane Doe (Term ends 2027)` or `Jane Doe - Clerk`)
+  // 3. Paragraph / list-item lines (`Supervisor Seat A: Jane Doe (Term ends 2027)` or `Jane Doe - Clerk/Treasurer`)
   $('p, li, div.official, div.member').each((_, el) => {
+    if (isInExcludedSection(el)) return;
     if ($(el).find('tr, dt, p, li').length > 0) return;
     const line = words($(el).text());
     if (line === '' || line.length > 240) return;
 
-    const roleFirst =
-      /^((?:town(?:ship)?\s+)?(?:vice\s*chair(?:man|woman|person)?|chair(?:man|woman|person)?|supervisor(?:\s+(?:seat\s+)?[A-E1-5])?|clerk|treasurer)(?:\s*\/\s*(?:chair(?:man|woman|person)?|vice\s*chair(?:man|woman|person)?|supervisor))?)\s*[:\-–—,]\s*(.+)$/iu.exec(
-        line,
-      );
+    const roleFirst = ROLE_FIRST_RE.exec(line);
     if (roleFirst?.[1] !== undefined && roleFirst[2] !== undefined) {
       entries.push({ roleText: roleFirst[1], nameText: roleFirst[2], fullLine: line });
       return;
     }
 
-    const nameFirst =
-      /^([A-Z][A-Za-z'.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'.-]+){1,3})\s*[:\-–—,]\s*((?:town(?:ship)?\s+)?(?:vice\s*chair(?:man|woman|person)?|chair(?:man|woman|person)?|supervisor(?:\s+(?:seat\s+)?[A-E1-5])?|clerk|treasurer).*)$/iu.exec(
-        line,
-      );
+    const nameFirst = NAME_FIRST_RE.exec(line);
     if (nameFirst?.[1] !== undefined && nameFirst[2] !== undefined) {
       entries.push({ roleText: nameFirst[2], nameText: nameFirst[1], fullLine: line });
     }
   });
 
+  // 4. Scoped `<img alt="...">` fallback ONLY inside board sections when visible text yielded
+  //    zero candidate names and explicit role text appears in `alt` (e.g. Miltona Township).
+  //    Never fetches image bytes; ignores generic captions like "Board photo".
+  if (entries.length === 0 && boardSectionImgs.length > 0) {
+    for (const { alt } of boardSectionImgs) {
+      const roleFirst = ROLE_FIRST_RE.exec(alt);
+      if (roleFirst?.[1] !== undefined && roleFirst[2] !== undefined) {
+        entries.push({ roleText: roleFirst[1], nameText: roleFirst[2], fullLine: alt });
+        continue;
+      }
+      const nameFirst = NAME_FIRST_RE.exec(alt);
+      if (nameFirst?.[1] !== undefined && nameFirst[2] !== undefined) {
+        entries.push({ roleText: nameFirst[2], nameText: nameFirst[1], fullLine: alt });
+        continue;
+      }
+      const roleSpace = ROLE_SPACE_NAME_RE.exec(alt);
+      if (roleSpace?.[1] !== undefined && roleSpace[2] !== undefined) {
+        entries.push({ roleText: roleSpace[1], nameText: roleSpace[2], fullLine: alt });
+      }
+    }
+  }
+
   const rows: DirectoryRow[] = [];
   const seenPersonOffice = new Set<string>();
+  const seenCombinedClerkTreasurer = new Set<string>();
   let supervisorCount = 0;
 
   for (const entry of entries) {
@@ -765,6 +871,12 @@ export function parseMnTownBoardPage(
 
     if (classified.officeTitle === 'Clerk' && (!page.electedClerk || staleClerkHeading)) continue;
     if (classified.officeTitle === 'Treasurer' && !page.electedTreasurer) continue;
+    if (
+      classified.officeTitle === 'Clerk-Treasurer' &&
+      ((!page.electedClerk && !page.electedTreasurer) || staleClerkHeading)
+    ) {
+      continue;
+    }
 
     const holder = cleanPagePerson(entry.nameText);
     if (holder === null) continue;
@@ -773,7 +885,15 @@ export function parseMnTownBoardPage(
     if (parsedTerm.kind === 'skip') continue;
     const termEnd = parsedTerm.value;
 
-    const dedupeKey = `${classified.officeTitle}|${holder.full.toLowerCase()}`;
+    const personKey = holder.full.toLowerCase();
+    // Never double-count a combined Clerk/Treasurer into separate obsolete Clerk / Treasurer rows.
+    if (
+      (classified.officeTitle === 'Clerk' || classified.officeTitle === 'Treasurer') &&
+      seenCombinedClerkTreasurer.has(personKey)
+    ) {
+      continue;
+    }
+    const dedupeKey = `${classified.officeTitle}|${personKey}`;
     if (seenPersonOffice.has(dedupeKey)) continue;
 
     if (classified.officeTitle === 'Supervisor') {
@@ -782,6 +902,9 @@ export function parseMnTownBoardPage(
     }
 
     seenPersonOffice.add(dedupeKey);
+    if (classified.officeTitle === 'Clerk-Treasurer') {
+      seenCombinedClerkTreasurer.add(personKey);
+    }
     rows.push(
       directoryRow({
         directory: SOURCE_IDS[0],
@@ -793,13 +916,14 @@ export function parseMnTownBoardPage(
         },
         officeTitle: classified.officeTitle,
         bodyName: classified.officeTitle === 'Supervisor' ? 'Board of Supervisors' : null,
+        seat: classified.seat,
         holder,
         role: classified.role,
         termEnd,
         selection: 'elected',
         readOn,
         sourceUrl: page.url,
-        quote: `${page.town} Township (${page.county} County) | ${classified.officeTitle} | ${holder.full}${termEnd ? ` | term to ${termEnd}` : ''}`,
+        quote: `${page.town} Township (${page.county} County) | ${classified.officeTitle}${classified.seat ? ` (${classified.seat})` : ''} | ${holder.full}${termEnd ? ` | term to ${termEnd}` : ''}`,
       }),
     );
   }

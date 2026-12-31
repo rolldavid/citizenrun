@@ -1,0 +1,52 @@
+[
+  {
+    "id": 22764,
+    "link": "https://carbonmt.gov/2026-precinct-16-republican-committeewoman-candidates/",
+    "title": {
+      "rendered": "2026 Precinct 16 Republican Committeewoman Candidates"
+    },
+    "content": {
+      "rendered": "<ul>\n<li>\n<h3><a href=\"https://carbonmt.gov/wp-content/uploads/2026/02/example.pdf\">Example, Carla</a></h3>\n</li>\n</ul>"
+    }
+  },
+  {
+    "id": 22710,
+    "link": "https://carbonmt.gov/2026-precinct-3-republican-committeeman-candidates/",
+    "title": {
+      "rendered": "2026 Precinct 3 Republican Committeeman Candidates"
+    },
+    "content": {
+      "rendered": "<ul>\n<li>\n<h3><a href=\"https://carbonmt.gov/wp-content/uploads/2026/03/sample.pdf\">Sample II, William L</a></h3>\n</li>\n</ul>"
+    }
+  },
+  {
+    "id": 22726,
+    "link": "https://carbonmt.gov/2026-precinct-11-republican-committeeman-candidates/",
+    "title": {
+      "rendered": "2026 Precinct 11 Republican Committeeman Candidates"
+    },
+    "content": {
+      "rendered": "<ul>\n<li><h3><a><strong>Contested, Alex</strong></a></h3></li>\n<li><h3><a>Withdrawn, Jordan</a></h3><ul><li><a>Withdrawal</a></li></ul></li>\n<li><h3><a>Contested, Riley</a></h3></li>\n</ul>"
+    }
+  },
+  {
+    "id": 22758,
+    "link": "https://carbonmt.gov/2026-precinct-10-republican-committeewoman-candidates/",
+    "title": {
+      "rendered": "2026 Precinct 10 Republican Committeewoman Candidates"
+    },
+    "content": {
+      "rendered": ""
+    }
+  },
+  {
+    "id": 22720,
+    "link": "https://carbonmt.gov/2026-precinct-8-republican-committeeman-candidates/",
+    "title": {
+      "rendered": "2026 Precinct 8 Republican Committeeman Candidates"
+    },
+    "content": {
+      "rendered": "<ul>\n<li><h3><a>Soleafter, Taylor</a></h3></li>\n<li><h3><a>Dropped, Morgan</a></h3><ul><li><a>Withdrawal</a></li></ul></li>\n</ul>"
+    }
+  }
+]

@@ -40,6 +40,8 @@ const RecordSchema = z.strictObject({
   officeState: z.string().max(2),
   office: z.string().max(1),
   district: z.string().max(2),
+  status: z.string().max(1).nullable().optional(),
+  principalCommitteeId: z.string().max(20).nullable().optional(),
 });
 
 const ElectionSchema = z.strictObject({

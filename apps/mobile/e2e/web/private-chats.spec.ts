@@ -120,6 +120,7 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
 /** Signs in as a person does, on the way to the chats or to another page. */
 async function signIn(page: Page, email: string, next = '/chats'): Promise<void> {
   await page.goto(`/sign-in?next=${next}`);
+  await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

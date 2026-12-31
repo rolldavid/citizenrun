@@ -23,7 +23,6 @@ const LOADER_EXPORT_RE =
 const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // Standalone top-level / sub-package source modules awaiting live runner or target registration
   'sources/acs-demographics.ts': 'offline demographics enrichment loader',
-  'sources/bond-official-statements.ts': 'municipal bond OS parser awaiting portal target runner',
   'sources/boston-roll-calls.ts': 'Boston roll-call vote parser awaiting records runner hook',
   'sources/ca-local-votes.ts': 'California local vote parser awaiting records runner hook',
   'sources/chicago-clerk.ts': 'Chicago clerk vote parser awaiting records runner hook',
@@ -44,11 +43,11 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/pay/senate-salaries.ts': 'state senate salary table parser',
   'sources/registers/or-voting-districts.ts':
     'Oregon voting districts register loader awaiting base-stage hook',
+  'sources/registration/nc-vip.ts':
+    'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
   'sources/state-local-rosters/az-pima-schools.ts':
     'AZ Pima County school board roster parser awaiting live runner hook',
-  'sources/state-local-rosters/fl-cdd-sites.ts':
-    'FL CDD site parser awaiting verified district URL catalog',
   'sources/state-local-rosters/fl-soil-reviews.ts':
     'FL soil conservation review parser awaiting live runner hook',
   'sources/state-local-rosters/il-county-party-lookup.ts':
@@ -59,12 +58,12 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
     'IN Gateway 100R township roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
-  'sources/state-local-rosters/ma-town-meeting-natick-chelmsford.ts':
-    'MA Natick and Chelmsford town meeting roster parser awaiting live runner hook',
   'sources/state-local-rosters/ne-omaha-schools.ts':
     'NE Omaha school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/ny-uncontested.ts':
     'NY Election Law 6-160(2) parser awaiting county board lists',
+  'sources/state-local-rosters/oh-franklin-2027-schedule.ts':
+    'OH Franklin County 2027 office schedule parser awaiting live schedule hook',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
   'sources/state-local-rosters/pa-election-board-acceptance.ts':
     'PA election board acceptance parser awaiting live runner hook',
@@ -75,11 +74,15 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/mp-cec.ts':
     'MP CEC results HTML parser awaiting StateResultsSource wrapper',
+  'sources/state-results/oh-no-candidates.ts':
+    'OH no-candidate vacancy helper awaiting StateResultsSource integration',
   'sources/state-results/party-precinct-shared.ts':
     'Shared party precinct canvass parser awaiting state-results runner hook',
   'sources/state-results/pr-cee.ts': 'PR CEE results parser awaiting StateResultsSource wrapper',
   'sources/state-results/tn-county-canvass.ts':
     'TN county canvass PDF parser awaiting live runner hook',
+  'sources/state-results/tx-az-2024-county-canvass.ts':
+    'TX/AZ 2024 county canvass parser awaiting StateResultsSource registration',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',
@@ -229,6 +232,17 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/state-local-rosters/pr-municipal-legislatures.ts',
       'sources/state-local-rosters/tx-esd-gcd-rosters.ts',
       'sources/state-results/pa-writein-acceptance.ts',
+      'sources/bond-official-statements.ts',
+      'sources/state-local-rosters/nd-newspaper-notices.ts',
+      'sources/state-local-rosters/mn-dotgov-town-pages.ts',
+      'sources/state-local-rosters/ok-swoda-directory.ts',
+      'sources/state-local-rosters/wi-psc-utility-reports.ts',
+      'sources/state-local-rosters/wv-municipal-vote-articles.ts',
+      'sources/audit-rosters/fl-auditor-municipal.ts',
+      'sources/state-local-rosters/ca-cdiac-bond-statements.ts',
+      'sources/state-local-rosters/mo-oath-news.ts',
+      'sources/state-local-rosters/sc-scsba-board-facts.ts',
+      'sources/state-local-rosters/small-public-rosters.ts',
       'sources/boardbook.ts',
       'sources/state-local-rosters/ks-budget-files.ts',
       'sources/audit-rosters/ok-school-audits.ts',

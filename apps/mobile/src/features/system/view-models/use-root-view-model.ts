@@ -8,6 +8,7 @@ import { noteStorageHydrated, useAppBarPlace } from '@/features/nudges/root';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
+import { followGoogleAnswer } from '@/lib/google-answer';
 import {
   clearRememberedNext,
   currentPath,
@@ -24,6 +25,7 @@ import {
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
+import { followPasskeyName } from '@/lib/passkey-name';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { followPrivateStanding, isStranger, privateStandingOf } from '@/lib/protected-chats';
 import { holdSession } from '@/lib/session-generation';
@@ -83,6 +85,7 @@ export function useRootViewModel(): RootViewModel {
     const tab = tabItemOf(path);
     if (tab !== null) rememberTabItem(tab);
     followVisitorPath(path, routeClass);
+    followGoogleAnswer(path);
   }, [path, routeClass]);
 
   // A loaded Me means a session exists.
@@ -100,6 +103,10 @@ export function useRootViewModel(): RootViewModel {
   // Once private chats have begun for somebody, this device knows it whatever a later Me says.
   useEffect(() => {
     if (me !== null) followPrivateStanding(me);
+  }, [me]);
+
+  useEffect(() => {
+    if (me !== null) followPasskeyName(me);
   }, [me]);
 
   const { checkFailed } = g;
@@ -120,7 +127,10 @@ export function useRootViewModel(): RootViewModel {
 
   // Rule N3: the person has landed.
   const landed =
-    me?.onboardingStep === 'done' && routeClass !== 'auth' && routeClass !== 'onboarding';
+    me?.onboardingStep === 'done' &&
+    routeClass !== 'auth' &&
+    routeClass !== 'return' &&
+    routeClass !== 'onboarding';
   useEffect(() => {
     if (landed) clearRememberedNext();
   }, [landed, path]);
@@ -135,7 +145,9 @@ export function useRootViewModel(): RootViewModel {
 
   // Its code comes while they sign in, so that a release that goes out meanwhile does not take it away.
   useEffect(() => {
-    if (routeClass === 'auth' || routeClass === 'onboarding') prepareKeptAction();
+    if (routeClass === 'auth' || routeClass === 'return' || routeClass === 'onboarding') {
+      prepareKeptAction();
+    }
   }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).

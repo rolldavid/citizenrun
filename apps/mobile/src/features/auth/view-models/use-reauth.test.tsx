@@ -10,6 +10,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
+import { passkeyFake } from '@/test/platform/passkey';
 import { renderHookWithClient } from '@/test/render-hook';
 
 import { useReauth } from './use-reauth';
@@ -272,5 +273,54 @@ describe('useReauth', () => {
       stub.requests.filter((request) => request.path === '/v1/auth/email/verify'),
     ).toHaveLength(1);
     expect(action).not.toHaveBeenCalled();
+  });
+
+  it('offers a passkey to whoever has one in a browser that has them, and signs in again with it', async () => {
+    const withPasskey = fixtureMe({ signInMethods: [], email: null, passkeyCount: 1 });
+    expect(render(withPasskey).result.current.vm.onPasskey).toBeNull();
+    passkeyFake.support();
+    expect(render(fixtureMe({ passkeyCount: 0 })).result.current.vm.onPasskey).toBeNull();
+    stub.use([
+      { method: 'POST', path: '/v1/auth/nonce', reply: json(200, {}) },
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/challenge',
+        reply: json(200, {
+          challenge: 'c'.repeat(43),
+          rpId: 'app.example.test',
+          userHandle: null,
+          passkeys: [],
+          expiresAt: minutesFromNow(5),
+        }),
+      },
+      { method: 'POST', path: '/v1/auth/passkey/sign-in', reply: json(200, RENEWED) },
+    ]);
+    const hook = render(withPasskey);
+    act(() => {
+      hook.result.current.openFor(action);
+    });
+    await settle();
+    // The window that was closed says nothing, and can be opened again.
+    passkeyFake.scriptTouches({ kind: 'closed' });
+    act(() => {
+      hook.result.current.vm.onPasskey?.();
+    });
+    await settle();
+    expect(hook.result.current.vm).toMatchObject({
+      notice: null,
+      providersBusy: false,
+      open: true,
+    });
+    act(() => {
+      hook.result.current.vm.onPasskey?.();
+    });
+    await settle();
+    expect(
+      stub.requests
+        .filter(({ path }) => path === '/v1/auth/passkey/sign-in')
+        .map(({ body }) => body),
+    ).toMatchObject([{ intent: 'reauth' }]);
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.vm.open).toBe(false);
   });
 });

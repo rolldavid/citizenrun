@@ -34,20 +34,27 @@ const PARTY_CODES: Readonly<Record<string, string | null>> = {
   DEM: 'DEM',
   R: 'REP',
   REP: 'REP',
-  C: 'CON',
-  CON: 'CON',
+  C: 'Conservative',
+  CON: 'Conservative',
+  CRV: 'Conservative',
+  CONSERVATIVE: 'Conservative',
   WOR: 'WFP',
+  WF: 'WFP',
   WFP: 'WFP',
   L: 'LIB',
   LIB: 'LIB',
   G: 'GRN',
   GRN: 'GRN',
   GRE: 'GRN',
-  I: 'IND',
-  IND: 'IND',
+  I: 'Independence',
+  IND: 'Independence',
+  IDP: 'Independence',
+  INDEPENDENCE: 'Independence',
   NP: null,
   NPA: null,
   NON: null,
+  NA: null,
+  INC: null,
 };
 
 const MAJOR_PARTIES: ReadonlySet<string> = new Set(['DEM', 'REP']);
@@ -116,7 +123,6 @@ function normalizePartyCode(tag: string): string | null {
   if (Object.hasOwn(PARTY_CODES, upper)) {
     return PARTY_CODES[upper] ?? null;
   }
-  if (/^[A-Z]{2,6}$/u.test(upper)) return upper;
   return null;
 }
 

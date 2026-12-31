@@ -149,6 +149,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'accountWithPasskey',
         'accountKeepFirst',
         'accountLongText',
+        'accountPasskeys',
+        'accountPasskeyOnly',
         'accountNoEmail',
         'accountEmailBounced',
         'accountAddEmailCode',

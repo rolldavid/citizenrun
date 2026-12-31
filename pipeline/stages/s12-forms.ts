@@ -25,6 +25,8 @@ import {
 import type { FormEntry, FormStateRecord, FormsRefusals } from '../forms/collect.ts';
 import { checkFieldMap, loadFieldMap, toRowFieldMap } from '../forms/field-map.ts';
 import type { FieldMapFile } from '../forms/field-map.ts';
+import { evaluateFormEditionGuardFromPdf } from '../forms/edition-guard.ts';
+import type { FormEditionAlarm } from '../forms/edition-guard.ts';
 import { accessOf, formAccess, FORM_CHECKS_FILE } from '../forms/recovery.ts';
 import type { Access, FormAccess } from '../forms/recovery.ts';
 import { fillableEligible, inspectPdf } from '../forms/inspect.ts';
@@ -174,6 +176,18 @@ export type RunFormsOptions = Pick<StageOptions, 'dryRun' | 'out'> & {
   readonly formIds?: ReadonlySet<string>;
   /** Optional per-form filing close date map (YYYY-MM-DD) for nearest-close-first ordering. */
   readonly closeByFormId?: ReadonlyMap<string, string | null>;
+  /** Optional next election year per form id for stale-edition detection. */
+  readonly nextElectionYearByFormId?: ReadonlyMap<string, number>;
+  /** Optional default next election year for forms not listed in `nextElectionYearByFormId`. */
+  readonly defaultNextElectionYear?: number;
+  /** Optional expected county name keyed by `jurisdiction_key` for foreign-county guard checks. */
+  readonly expectedCountyByJurisdiction?: ReadonlyMap<string, string>;
+  /** Optional list-page anchor/line text keyed by form id for edition & scope guard checks. */
+  readonly listPageTextByFormId?: ReadonlyMap<string, string>;
+  /** Optional callback invoked when the edition guard holds a stale or wrong-scope paper. */
+  readonly onEditionAlarm?: (alarm: FormEditionAlarm) => void | Promise<void>;
+  /** Optional sink array collecting all emitted `FormEditionAlarm` records for this run. */
+  readonly editionAlarmsOut?: FormEditionAlarm[];
   /** Optional callback invoked immediately after each form's checkpoint is persisted. */
   readonly onFormCheckpoint?: (formId: string) => void | Promise<void>;
 };
@@ -350,6 +364,37 @@ export async function runForms(
       checks.push(accessRow);
       await persistCheckpoint(entry, record, accessRow, [], wasRefused, false, 0);
       ctx.log.info('forms.edition_held', { state, formId: entry.id, changed });
+      continue;
+    }
+    const nextElectionYear =
+      opts.nextElectionYearByFormId?.get(entry.id) ?? opts.defaultNextElectionYear ?? null;
+    const expectedCountyName =
+      entry.jurisdiction_key !== null
+        ? (opts.expectedCountyByJurisdiction?.get(entry.jurisdiction_key) ?? null)
+        : null;
+    const editionGuard = await evaluateFormEditionGuardFromPdf({
+      state,
+      entry,
+      pdfBytes: bytes,
+      nextElectionYear,
+      listPageText: opts.listPageTextByFormId?.get(entry.id) ?? null,
+      expectedCountyName,
+    });
+    if (editionGuard.hold) {
+      for (const alarm of editionGuard.alarms) {
+        opts.editionAlarmsOut?.push(alarm);
+        await opts.onEditionAlarm?.(alarm);
+        ctx.log.warn('forms.edition_guard_held', {
+          state,
+          formId: entry.id,
+          reason: alarm.reason,
+          detectedYear: alarm.detectedYear,
+          nextElectionYear: alarm.nextElectionYear,
+        });
+      }
+      const accessRow = receipt(false, false, true);
+      checks.push(accessRow);
+      await persistCheckpoint(entry, record, accessRow, [], wasRefused, false, 0);
       continue;
     }
     if (

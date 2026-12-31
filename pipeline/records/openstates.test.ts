@@ -1737,13 +1737,13 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'pipeline-state/records/version-map/tx-senate.ndjson.gz':
     '5a87c4588db9f836691468aeb4d4758b10f25cd21e594df22b6f66095e825d83',
   'stage-out/s13-records-openstates/NC/_meta.json':
-    '92df921fe83d1369388f99746785a1b322031b0384004df3b4e6305a0e73269e',
+    'eb660d608cc4df7d12047d18aa6ff01b86da5414d067a1581743252550c7fe76',
   'stage-out/s13-records-openstates/NC/measure_sponsors.ndjson.gz':
     'e7e02395d7e946623f6a74e3d83c1e56dee720e9b7b95d0fdc101c1d618e2b84',
   'stage-out/s13-records-openstates/NC/measure_versions.ndjson.gz':
     '353c5e095750b96b81232e8ab40bdba255f61ad079bf387bcea84478cf763dc7',
   'stage-out/s13-records-openstates/NC/measures.ndjson.gz':
-    '34d2d78ed964d77281802f8bb54c9a2dfa53d0e9196c6c715185f5422b8eb090',
+    '5029bc6ecb6861706e5bd753c00a1130d8f075074d7182a82daece3ea1339ddc',
   'stage-out/s13-records-openstates/NC/member_votes.ndjson.gz':
     '42d836e79ca25bf638cf8b0c053ff7f12ce186240e053c4766a821aa5fa089b5',
   'stage-out/s13-records-openstates/NC/members.ndjson.gz':
@@ -1755,13 +1755,13 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'stage-out/s13-records-openstates/NC/selection.ndjson.gz':
     'e5272b58e834affdcf49178322d45dacc3862831d9be744066e095e3896e4094',
   'stage-out/s13-records-openstates/TX/_meta.json':
-    'df406d222bccb37f16634660b5ce6667c53d9f8f037f36184ffd6358092a66cd',
+    '807c9e4a2d64b16a959bf29eadeecaf4fe2d1c3ca35599d3b3842d7141330c61',
   'stage-out/s13-records-openstates/TX/measure_sponsors.ndjson.gz':
     'd58c6e8b8b371dea56b7ac35995aa3b9b5bd28a1761ed1e8d2ace50d66c18055',
   'stage-out/s13-records-openstates/TX/measure_versions.ndjson.gz':
     'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
   'stage-out/s13-records-openstates/TX/measures.ndjson.gz':
-    '7c04fda5ddeafa9e717aa45ac3bb3ef50751549edfb14b06f9183334eaba4bc9',
+    'ba79aca84981f07a8c73841f43aef2dcfd1e6adb8c3f32cf55bd45c53a7efb5e',
   'stage-out/s13-records-openstates/TX/member_votes.ndjson.gz':
     'c5369a8d61de94af8a9a3a8a8e29f00bdf5e1fd0fb0d7eae52f60f0aa52abc8a',
   'stage-out/s13-records-openstates/TX/members.ndjson.gz':

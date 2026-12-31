@@ -72,6 +72,9 @@ export type RawBill = {
   readonly subject: string | null;
   readonly sessionId: string | null;
   readonly fromOrgId: string | null;
+  readonly latestActionDescription?: string | null;
+  readonly latestActionDate?: string | null;
+  readonly latestPassageDate?: string | null;
   readonly abstracts: { readonly id: string; readonly text: string }[];
   readonly versions: { readonly date: string | null; readonly note: string | null }[];
   readonly sponsors: { readonly primary: boolean; readonly personId: string | null }[];

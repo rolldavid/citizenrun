@@ -1197,3 +1197,630 @@ export function createHeldDiscoveredAddressLookup(
     return found === undefined ? [] : [...found];
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// CR-97: Deterministic Discovery Unit-Key Reconciliation, Pre-Schedule Read Gate & Receipt Funnel
+
+export type DiscoveredUnitKind =
+  'county' | 'city' | 'township' | 'school_district' | 'special_district' | 'state';
+
+export type DiscoveredSchoolSeries = 'unsd' | 'elsd' | 'scsd';
+
+export type DiscoveredInventoryUnit = {
+  readonly unitKey: string;
+  readonly state: string;
+  readonly name: string;
+  readonly kind: DiscoveredUnitKind;
+  readonly priorSlugs?: readonly string[];
+  readonly compactName?: string;
+  readonly ncesId?: string;
+  readonly schoolSeries?: DiscoveredSchoolSeries;
+};
+
+export type DiscoveredInventoryIndex = {
+  readonly byUnitKey: ReadonlyMap<string, DiscoveredInventoryUnit>;
+  readonly byStateCountyLabel: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+  readonly byStateMnSlug: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+  readonly byStateMunicipalName: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+  readonly byStateCompactMuni: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+  readonly byStateNcesId: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+  readonly byStateAnyLabel: ReadonlyMap<string, readonly DiscoveredInventoryUnit[]>;
+};
+
+/** Normalizes a geographic unit label by folding case, diacritics, and punctuation. */
+export function normalizeDiscoveredUnitLabel(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+/** Compact alphanumeric key used for Massachusetts municipality matching (`ma:<compact>`). */
+export function compactDiscoveredMunicipalityLabel(raw: string): string {
+  return normalizeDiscoveredUnitLabel(raw)
+    .replace(/\b(?:town|city|council|municipality)\b/gu, ' ')
+    .replace(/[^a-z0-9]+/gu, '');
+}
+
+function appendIndexEntry(
+  map: Map<string, DiscoveredInventoryUnit[]>,
+  key: string,
+  unit: DiscoveredInventoryUnit,
+): void {
+  const existing = map.get(key);
+  if (existing === undefined) {
+    map.set(key, [unit]);
+  } else if (!existing.some((u) => u.unitKey === unit.unitKey)) {
+    existing.push(unit);
+  }
+}
+
+/** Builds a deterministic in-memory inventory index for recomputing discovery unit-key joins. */
+export function buildDiscoveredInventoryIndex(
+  units: readonly DiscoveredInventoryUnit[],
+): DiscoveredInventoryIndex {
+  const byUnitKey = new Map<string, DiscoveredInventoryUnit>();
+  const byStateCountyLabel = new Map<string, DiscoveredInventoryUnit[]>();
+  const byStateMnSlug = new Map<string, DiscoveredInventoryUnit[]>();
+  const byStateMunicipalName = new Map<string, DiscoveredInventoryUnit[]>();
+  const byStateCompactMuni = new Map<string, DiscoveredInventoryUnit[]>();
+  const byStateNcesId = new Map<string, DiscoveredInventoryUnit[]>();
+  const byStateAnyLabel = new Map<string, DiscoveredInventoryUnit[]>();
+
+  for (const unit of units) {
+    const state = unit.state.toUpperCase();
+    byUnitKey.set(unit.unitKey, unit);
+    const normName = normalizeDiscoveredUnitLabel(unit.name);
+    if (normName !== '') {
+      appendIndexEntry(byStateAnyLabel, `${state}|${normName}`, unit);
+    }
+    if (unit.kind === 'county') {
+      if (normName !== '') {
+        appendIndexEntry(byStateCountyLabel, `${state}|${normName}`, unit);
+        const withoutSuffix = normName.replace(/\s+(?:county|parish|borough)$/u, '').trim();
+        if (withoutSuffix !== '' && withoutSuffix !== normName) {
+          appendIndexEntry(byStateCountyLabel, `${state}|${withoutSuffix}`, unit);
+        }
+      }
+    }
+    if (unit.kind === 'city' || unit.kind === 'township') {
+      if (normName !== '') {
+        appendIndexEntry(byStateMunicipalName, `${state}|${normName}`, unit);
+        const stripped = normName.replace(/\s+(?:city|town|township|village|borough)$/u, '').trim();
+        if (stripped !== '') {
+          appendIndexEntry(byStateMunicipalName, `${state}|${stripped}`, unit);
+        }
+      }
+      const compact = unit.compactName ?? compactDiscoveredMunicipalityLabel(unit.name);
+      if (compact !== '') {
+        appendIndexEntry(byStateCompactMuni, `${state}|${compact}`, unit);
+      }
+    }
+    if (unit.priorSlugs !== undefined) {
+      for (const slug of unit.priorSlugs) {
+        const key = slug.trim().toLowerCase();
+        if (key !== '') appendIndexEntry(byStateMnSlug, `${state}|${key}`, unit);
+      }
+    }
+    if (unit.kind === 'school_district' && unit.ncesId !== undefined) {
+      const digits = unit.ncesId.replace(/\D+/gu, '');
+      if (digits !== '') {
+        appendIndexEntry(byStateNcesId, `${state}|${digits}`, unit);
+      }
+    }
+  }
+
+  return {
+    byUnitKey,
+    byStateCountyLabel,
+    byStateMnSlug,
+    byStateMunicipalName,
+    byStateCompactMuni,
+    byStateNcesId,
+    byStateAnyLabel,
+  };
+}
+
+export type DiscoveredUnitKeyReconciliationStatus =
+  'exact' | 'review_candidate' | 'blocked' | 'no_unit_key';
+
+export type DiscoveredUnitKeyReconciliationResult = {
+  readonly status: DiscoveredUnitKeyReconciliationStatus;
+  readonly state: string;
+  readonly originalUnitKey: string | null;
+  readonly candidateUnitKey: string | null;
+  readonly reason: 'exact_inventory_match' | DiscoveredUnitKeyReason | null;
+  readonly schoolSeries: DiscoveredSchoolSeries | null;
+  /** True when the pre-assigned key disagreed with recomputation and must be quarantined. */
+  readonly quarantinedAssignmentChange: boolean;
+  /** A review candidate is only a routing lead; unit confirmation is still required. */
+  readonly reviewLeadOnly: boolean;
+  /** Unit-key resolution never proves a person or current officeholder. */
+  readonly provesPerson: false;
+};
+
+const SCHOOL_BUCKET_RE = /school/iu;
+const STATE_LABEL_KEY_RE = /^([A-Z]{2})\|(.+)$/u;
+const COUNTY_LABEL_HINT_RE = /\b(?:county|parish|borough)\b/iu;
+
+function uniqueMatch(
+  candidates: readonly DiscoveredInventoryUnit[] | undefined,
+): DiscoveredInventoryUnit | null {
+  return candidates !== undefined && candidates.length === 1 ? (candidates[0] ?? null) : null;
+}
+
+/**
+ * Deterministically reconciles a single discovery entry's unit key against an inventory index.
+ * - Preserves `originalUnitKey` on every candidate conversion.
+ * - Verifies state, unit kind/family, and exact official body rules.
+ * - Searches all NCES school series (`unsd`, `elsd`, `scsd`) by exact digits in the same state
+ *   (never matches a school district to a school by name alone).
+ * - Quarantines changed or ambiguous assignments; never substitutes the nearest or first hit.
+ */
+export function reconcileDiscoveredUnitKey(
+  entry: Pick<DiscoveredAddressEntry, 'state' | 'unitKey' | 'originalUnitKey' | 'name' | 'bucket'>,
+  inventory: DiscoveredInventoryIndex,
+): DiscoveredUnitKeyReconciliationResult {
+  const state = entry.state.toUpperCase();
+  const rawKey = entry.originalUnitKey ?? entry.unitKey;
+  if (rawKey === undefined || rawKey.trim() === '') {
+    return {
+      status: 'no_unit_key',
+      state,
+      originalUnitKey: null,
+      candidateUnitKey: null,
+      reason: null,
+      schoolSeries: null,
+      quarantinedAssignmentChange: false,
+      reviewLeadOnly: false,
+      provesPerson: false,
+    };
+  }
+
+  const trimmedKey = rawKey.trim();
+  const existingCanonical =
+    entry.originalUnitKey !== undefined &&
+    entry.unitKey !== undefined &&
+    CANONICAL_CENSUS_KEY_RE.test(entry.unitKey)
+      ? entry.unitKey
+      : null;
+
+  const makeCandidate = (
+    unit: DiscoveredInventoryUnit,
+    reason: DiscoveredUnitKeyResolvedReason,
+  ): DiscoveredUnitKeyReconciliationResult => ({
+    status: 'review_candidate',
+    state,
+    originalUnitKey: trimmedKey,
+    candidateUnitKey: unit.unitKey,
+    reason,
+    schoolSeries: unit.schoolSeries ?? null,
+    quarantinedAssignmentChange: existingCanonical !== null && existingCanonical !== unit.unitKey,
+    reviewLeadOnly: true,
+    provesPerson: false,
+  });
+
+  const makeBlocked = (
+    reason: DiscoveredUnitKeyBlockedReason,
+  ): DiscoveredUnitKeyReconciliationResult => ({
+    status: 'blocked',
+    state,
+    originalUnitKey: trimmedKey,
+    candidateUnitKey: null,
+    reason,
+    schoolSeries: null,
+    quarantinedAssignmentChange: existingCanonical !== null,
+    reviewLeadOnly: false,
+    provesPerson: false,
+  });
+
+  // 1. Canonical census:<PID6> check against inventory key + state + family compatibility
+  if (CANONICAL_CENSUS_KEY_RE.test(trimmedKey)) {
+    const exactUnit = inventory.byUnitKey.get(trimmedKey);
+    if (exactUnit === undefined) {
+      return makeBlocked('no_unique_key');
+    }
+    if (exactUnit.state.toUpperCase() !== state) {
+      return makeBlocked('state_mismatch');
+    }
+    if (SCHOOL_BUCKET_RE.test(entry.bucket) && exactUnit.kind !== 'school_district') {
+      return makeBlocked('unnormalized');
+    }
+    return {
+      status: 'exact',
+      state,
+      originalUnitKey: trimmedKey,
+      candidateUnitKey: exactUnit.unitKey,
+      reason: 'exact_inventory_match',
+      schoolSeries: exactUnit.schoolSeries ?? null,
+      quarantinedAssignmentChange: false,
+      reviewLeadOnly: false,
+      provesPerson: false,
+    };
+  }
+
+  // 2. Malformed / unnormalized census:* keys (never guess padding)
+  if (/^census:/iu.test(trimmedKey)) {
+    return makeBlocked('unnormalized');
+  }
+
+  // 3. New York / state NCES school district keys: exact digits across all school series in same state
+  const ncesMatch = /^nces:(\d+)$/iu.exec(trimmedKey);
+  if (ncesMatch?.[1] !== undefined) {
+    const found = uniqueMatch(inventory.byStateNcesId.get(`${state}|${ncesMatch[1]}`));
+    return found !== null
+      ? makeCandidate(found, 'nces_school_series_match')
+      : makeBlocked('no_unique_key');
+  }
+
+  // 4. Massachusetts municipality keys (`ma:<compact>`)
+  const maMatch = /^ma:(.+)$/iu.exec(trimmedKey);
+  if (maMatch?.[1] !== undefined) {
+    if (state !== 'MA') return makeBlocked('state_mismatch');
+    const compact = compactDiscoveredMunicipalityLabel(maMatch[1]);
+    const fromKey =
+      compact !== '' ? uniqueMatch(inventory.byStateCompactMuni.get(`MA|${compact}`)) : null;
+    if (fromKey !== null) return makeCandidate(fromKey, 'ma_municipality_match');
+    const fromName =
+      entry.name !== undefined
+        ? uniqueMatch(
+            inventory.byStateCompactMuni.get(
+              `MA|${compactDiscoveredMunicipalityLabel(entry.name)}`,
+            ),
+          )
+        : null;
+    return fromName !== null
+      ? makeCandidate(fromName, 'ma_municipality_match')
+      : makeBlocked('no_unique_key');
+  }
+
+  // 5. Minnesota prior slug / same-state unit name keys (`mn-...`)
+  if (state === 'MN' && /^mn-/iu.test(trimmedKey)) {
+    const slugMatch = uniqueMatch(inventory.byStateMnSlug.get(`MN|${trimmedKey.toLowerCase()}`));
+    if (slugMatch !== null) return makeCandidate(slugMatch, 'mn_slug_match');
+    if (entry.name !== undefined) {
+      const nameNorm = normalizeDiscoveredUnitLabel(entry.name);
+      const nameMatch = uniqueMatch(inventory.byStateMunicipalName.get(`MN|${nameNorm}`));
+      if (nameMatch !== null) return makeCandidate(nameMatch, 'mn_slug_match');
+    }
+    return makeBlocked('no_unique_key');
+  }
+
+  // 6. `<ST>|<Label>` keys: county labels vs generic town-list keys
+  const pipeMatch = STATE_LABEL_KEY_RE.exec(trimmedKey);
+  if (pipeMatch?.[1] !== undefined && pipeMatch[2] !== undefined) {
+    const keyState = pipeMatch[1].toUpperCase();
+    const label = pipeMatch[2];
+    if (keyState !== state) return makeBlocked('state_mismatch');
+    const normLabel = normalizeDiscoveredUnitLabel(label);
+    if (normLabel === '') return makeBlocked('no_unique_key');
+
+    const isCountyKey =
+      COUNTY_LABEL_HINT_RE.test(label) || entry.bucket.toLowerCase().includes('county');
+    if (isCountyKey) {
+      const countyHit = uniqueMatch(inventory.byStateCountyLabel.get(`${state}|${normLabel}`));
+      if (countyHit !== null) return makeCandidate(countyHit, 'county_label_match');
+      return makeBlocked('no_unique_key');
+    }
+
+    // Generic town-list key: must match a municipal/town unit; unique match in wrong family is blocked
+    const muniHit = uniqueMatch(inventory.byStateMunicipalName.get(`${state}|${normLabel}`));
+    if (muniHit !== null) {
+      return state === 'MA'
+        ? makeCandidate(muniHit, 'ma_municipality_match')
+        : makeBlocked('wrong_family');
+    }
+    const anyMatches = inventory.byStateAnyLabel.get(`${state}|${normLabel}`) ?? [];
+    if (
+      anyMatches.length === 1 &&
+      anyMatches[0] !== undefined &&
+      anyMatches[0].kind !== 'city' &&
+      anyMatches[0].kind !== 'township'
+    ) {
+      return makeBlocked('wrong_family');
+    }
+    return makeBlocked('no_unique_key');
+  }
+
+  return makeBlocked('no_unique_key');
+}
+
+export type ReconciledDiscoveryException = {
+  readonly registry: string;
+  readonly ordinal: number;
+  readonly url: string;
+  readonly result: DiscoveredUnitKeyReconciliationResult;
+};
+
+export type ReconciledDiscoveryRegistriesReport = {
+  readonly totalEntries: number;
+  readonly entriesWithUnitKey: number;
+  readonly exactMatches: number;
+  readonly exceptionCount: number;
+  readonly reviewCandidateCount: number;
+  readonly blockedCount: number;
+  readonly quarantinedCount: number;
+  readonly resolvedByReason: Readonly<Record<DiscoveredUnitKeyResolvedReason, number>>;
+  readonly blockedByReason: Readonly<Record<DiscoveredUnitKeyBlockedReason, number>>;
+  readonly exceptions: readonly ReconciledDiscoveryException[];
+};
+
+/**
+ * Recomputes discovery unit-key exceptions across address-bearing registries against a fixed
+ * inventory snapshot, retaining every failed join with its reason and never triggering paid calls.
+ */
+export function reconcileDiscoveredRegistries(
+  registries: Pick<
+    AllDiscoveredRegistries,
+    | 'countyDirectories'
+    | 'electionNotices'
+    | 'municipalCouncils'
+    | 'schoolAndSpecialDistricts'
+    | 'civicLanes'
+  >,
+  inventoryUnits: readonly DiscoveredInventoryUnit[],
+): ReconciledDiscoveryRegistriesReport {
+  const index = buildDiscoveredInventoryIndex(inventoryUnits);
+  const resolvedByReason: Record<DiscoveredUnitKeyResolvedReason, number> = {
+    county_label_match: 0,
+    mn_slug_match: 0,
+    ma_municipality_match: 0,
+    nces_school_series_match: 0,
+  };
+  const blockedByReason: Record<DiscoveredUnitKeyBlockedReason, number> = {
+    wrong_family: 0,
+    no_unique_key: 0,
+    unnormalized: 0,
+    state_mismatch: 0,
+  };
+  const exceptions: ReconciledDiscoveryException[] = [];
+  let totalEntries = 0;
+  let entriesWithUnitKey = 0;
+  let exactMatches = 0;
+  let reviewCandidateCount = 0;
+  let blockedCount = 0;
+  let quarantinedCount = 0;
+
+  const lists: readonly (readonly [string, readonly DiscoveredAddressEntry[]])[] = [
+    ['county-directories', registries.countyDirectories],
+    ['county-elections-and-cancellations', registries.electionNotices],
+    ['municipal-councils-and-towns', registries.municipalCouncils],
+    ['school-and-special-districts', registries.schoolAndSpecialDistricts],
+    ['civic-lanes', registries.civicLanes],
+  ];
+
+  for (const [registry, list] of lists) {
+    for (let i = 0; i < list.length; i += 1) {
+      const row = list[i];
+      if (row === undefined) continue;
+      totalEntries += 1;
+      const result = reconcileDiscoveredUnitKey(row, index);
+      if (result.status === 'no_unit_key') continue;
+      entriesWithUnitKey += 1;
+      if (result.quarantinedAssignmentChange) quarantinedCount += 1;
+      if (result.status === 'exact') {
+        exactMatches += 1;
+      } else if (result.status === 'review_candidate') {
+        reviewCandidateCount += 1;
+        if (result.reason !== null && result.reason in resolvedByReason) {
+          resolvedByReason[result.reason as DiscoveredUnitKeyResolvedReason] += 1;
+        }
+        exceptions.push({ registry, ordinal: i + 1, url: row.url, result });
+      } else {
+        blockedCount += 1;
+        if (result.reason !== null && result.reason in blockedByReason) {
+          blockedByReason[result.reason as DiscoveredUnitKeyBlockedReason] += 1;
+        }
+        exceptions.push({ registry, ordinal: i + 1, url: row.url, result });
+      }
+    }
+  }
+
+  return {
+    totalEntries,
+    entriesWithUnitKey,
+    exactMatches,
+    exceptionCount: reviewCandidateCount + blockedCount,
+    reviewCandidateCount,
+    blockedCount,
+    quarantinedCount,
+    resolvedByReason,
+    blockedByReason,
+    exceptions,
+  };
+}
+
+export type DiscoveredReadScheduleDecision = {
+  readonly schedulable: boolean;
+  readonly resolvedUnitKey: string | null;
+  readonly blockReason:
+    | 'unofficial_or_forbidden_host'
+    | 'excluded_host'
+    | 'blocked_unit_key'
+    | 'unconfirmed_review_candidate'
+    | 'quarantined_assignment_change'
+    | 'missing_canonical_unit_key'
+    | null;
+  /** A URL check or unit match never renews current officeholder service. */
+  readonly renewsCurrentService: false;
+  /** A candidate unit match never proves a person. */
+  readonly provesPerson: false;
+};
+
+/**
+ * Resolves a discovery entry's key and access policy BEFORE scheduling any HTTP read.
+ * Blocks unofficial/forbidden/excluded hosts, blocked unit-key joins, quarantined assignment
+ * changes, and unconfirmed review leads.
+ */
+export function evaluateDiscoveredReadScheduleGate(
+  entry: Pick<
+    DiscoveredAddressEntry,
+    | 'state'
+    | 'unitKey'
+    | 'originalUnitKey'
+    | 'unitKeyStatus'
+    | 'name'
+    | 'bucket'
+    | 'host'
+    | 'official'
+  >,
+  opts: {
+    readonly inventory?: DiscoveredInventoryIndex;
+    readonly excludedHosts?: ReadonlySet<string>;
+    readonly unitConfirmed?: boolean;
+  } = {},
+): DiscoveredReadScheduleDecision {
+  const base = { renewsCurrentService: false as const, provesPerson: false as const };
+  const lowerHost = entry.host.toLowerCase();
+  if (opts.excludedHosts?.has(lowerHost) === true) {
+    return { ...base, schedulable: false, resolvedUnitKey: null, blockReason: 'excluded_host' };
+  }
+  if (
+    !isOfficialDiscoveredEntry(entry) ||
+    isForbiddenDiscoveredHost(lowerHost, { allowParty: entry.bucket === 'party_precinct' })
+  ) {
+    return {
+      ...base,
+      schedulable: false,
+      resolvedUnitKey: null,
+      blockReason: 'unofficial_or_forbidden_host',
+    };
+  }
+  if (isBlockedDiscoveredUnitKey(entry)) {
+    return { ...base, schedulable: false, resolvedUnitKey: null, blockReason: 'blocked_unit_key' };
+  }
+
+  if (opts.inventory !== undefined) {
+    const rec = reconcileDiscoveredUnitKey(entry, opts.inventory);
+    if (rec.status === 'blocked') {
+      return {
+        ...base,
+        schedulable: false,
+        resolvedUnitKey: null,
+        blockReason: 'blocked_unit_key',
+      };
+    }
+    if (rec.quarantinedAssignmentChange) {
+      return {
+        ...base,
+        schedulable: false,
+        resolvedUnitKey: null,
+        blockReason: 'quarantined_assignment_change',
+      };
+    }
+    if (rec.status === 'review_candidate' && opts.unitConfirmed !== true) {
+      return {
+        ...base,
+        schedulable: false,
+        resolvedUnitKey: rec.candidateUnitKey,
+        blockReason: 'unconfirmed_review_candidate',
+      };
+    }
+    if (rec.candidateUnitKey !== null) {
+      return {
+        ...base,
+        schedulable: true,
+        resolvedUnitKey: rec.candidateUnitKey,
+        blockReason: null,
+      };
+    }
+  }
+
+  const canonical = canonicalDiscoveredUnitKey(entry);
+  if (canonical === null) {
+    return {
+      ...base,
+      schedulable: false,
+      resolvedUnitKey: null,
+      blockReason: 'missing_canonical_unit_key',
+    };
+  }
+  if (entry.unitKeyStatus === 'resolved' && opts.unitConfirmed !== true) {
+    return {
+      ...base,
+      schedulable: false,
+      resolvedUnitKey: canonical,
+      blockReason: 'unconfirmed_review_candidate',
+    };
+  }
+  return { ...base, schedulable: true, resolvedUnitKey: canonical, blockReason: null };
+}
+
+export type DiscoveredReadReceipt = {
+  readonly url: string;
+  readonly addressEligible: boolean;
+  readonly unitConfirmed: boolean;
+  readonly responseAccepted: boolean;
+  readonly fieldExtracted: boolean;
+  readonly validated: boolean;
+  readonly published: boolean;
+  readonly sameEditionReadback: boolean;
+  readonly fieldFreshnessRecorded?: boolean;
+  /** URL-only checks must never be used to renew current service. */
+  readonly urlCheckOnly?: boolean;
+};
+
+export type DiscoveredReadFunnelSummary = {
+  readonly total: number;
+  readonly addressEligible: number;
+  readonly unitConfirmed: number;
+  readonly responseAccepted: number;
+  readonly fieldExtracted: number;
+  readonly validated: number;
+  readonly published: number;
+  readonly sameEditionReadback: number;
+  readonly serviceRenewalsFromUrlCheck: 0;
+  readonly rejectedUrlOnlyServiceAttempts: number;
+};
+
+/**
+ * Counts every step from address eligible through same-edition readback while enforcing that
+ * downstream steps cannot be credited without earlier gates and URL-only checks never renew service.
+ */
+export function summarizeDiscoveredReadFunnel(
+  receipts: readonly DiscoveredReadReceipt[],
+): DiscoveredReadFunnelSummary {
+  let addressEligible = 0;
+  let unitConfirmed = 0;
+  let responseAccepted = 0;
+  let fieldExtracted = 0;
+  let validated = 0;
+  let published = 0;
+  let sameEditionReadback = 0;
+  let rejectedUrlOnlyServiceAttempts = 0;
+
+  for (const r of receipts) {
+    if (r.urlCheckOnly === true && (r.fieldExtracted || r.published)) {
+      rejectedUrlOnlyServiceAttempts += 1;
+    }
+    if (!r.addressEligible) continue;
+    addressEligible += 1;
+    if (!r.unitConfirmed) continue;
+    unitConfirmed += 1;
+    if (!r.responseAccepted) continue;
+    responseAccepted += 1;
+    if (r.urlCheckOnly === true || !r.fieldExtracted) continue;
+    fieldExtracted += 1;
+    if (!r.validated) continue;
+    validated += 1;
+    if (!r.published) continue;
+    published += 1;
+    if (r.sameEditionReadback) sameEditionReadback += 1;
+  }
+
+  return {
+    total: receipts.length,
+    addressEligible,
+    unitConfirmed,
+    responseAccepted,
+    fieldExtracted,
+    validated,
+    published,
+    sameEditionReadback,
+    serviceRenewalsFromUrlCheck: 0,
+    rejectedUrlOnlyServiceAttempts,
+  };
+}

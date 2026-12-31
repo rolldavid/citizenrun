@@ -1,0 +1,26 @@
+District Type,District,Race,Term Type,Term Length,Name,Mailing Address,Email,Phone,Filing Date,Party Preference,Status,Election Status
+PRECINCT,0164,Precinct Committee Officer – Democratic,Regular,2,YakimaAab SampleAab,"101 Redacted Rd, Yakima WA 98901",redacted1@example.test,555-0101,05/04/2026,,Active,Elected
+PRECINCT,0502,Precinct Committee Officer – Democratic,Regular,2,YakimaAac SampleAac,"102 Redacted Rd, Yakima WA 98901",redacted2@example.test,555-0102,05/04/2026,,Active,Elected
+PRECINCT,0502,Precinct Committee Officer – Republican,Regular,2,YakimaAad SampleAad,"103 Redacted Rd, Yakima WA 98901",redacted3@example.test,555-0103,05/04/2026,,Active,Elected
+PRECINCT,1506,Precinct Committee Officer – Republican,Regular,2,YakimaAae SampleAae,"104 Redacted Rd, Yakima WA 98901",redacted4@example.test,555-0104,05/04/2026,,Active,Elected
+PRECINCT,1507,Precinct Committee Officer – Republican,Regular,2,YakimaAaf SampleAaf,"105 Redacted Rd, Yakima WA 98901",redacted5@example.test,555-0105,05/04/2026,,Active,Elected
+PRECINCT,1718,Precinct Committee Officer – Democratic,Regular,2,YakimaAag SampleAag,"106 Redacted Rd, Yakima WA 98901",redacted6@example.test,555-0106,05/04/2026,,Active,Elected
+PRECINCT,0102,Precinct Committee Officer - Democratic,Regular,2,YakimaAah SampleAah,"107 Redacted Rd, Yakima WA 98901",redacted7@example.test,555-0107,05/04/2026,,Active,Elected
+PRECINCT,0104,Precinct Committee Officer - Democratic,Regular,2,YakimaAai SampleAai,"108 Redacted Rd, Yakima WA 98901",redacted8@example.test,555-0108,05/04/2026,,Active,Elected
+PRECINCT,0111,Precinct Committee Officer - Democratic,Regular,2,YakimaAaj SampleAaj,"109 Redacted Rd, Yakima WA 98901",redacted9@example.test,555-0109,05/04/2026,,Active,Elected
+PRECINCT,0113,Precinct Committee Officer - Democratic,Regular,2,YakimaAak SampleAak,"110 Redacted Rd, Yakima WA 98901",redacted10@example.test,555-0110,05/04/2026,,Active,Elected
+PRECINCT,0120,Precinct Committee Officer - Democratic,Regular,2,YakimaAal SampleAal,"111 Redacted Rd, Yakima WA 98901",redacted11@example.test,555-0111,05/04/2026,,Active,Elected
+PRECINCT,0126,Precinct Committee Officer - Democratic,Regular,2,YakimaAam SampleAam,"112 Redacted Rd, Yakima WA 98901",redacted12@example.test,555-0112,05/04/2026,,Active,Elected
+PRECINCT,0102,Precinct Committee Officer - Republican,Regular,2,YakimaAan SampleAan,"113 Redacted Rd, Yakima WA 98901",redacted13@example.test,555-0113,05/04/2026,,Active,Elected
+PRECINCT,0103,Precinct Committee Officer - Republican,Regular,2,YakimaAao SampleAao,"114 Redacted Rd, Yakima WA 98901",redacted14@example.test,555-0114,05/04/2026,,Active,Elected
+PRECINCT,0110,Precinct Committee Officer - Republican,Regular,2,YakimaAap SampleAap,"115 Redacted Rd, Yakima WA 98901",redacted15@example.test,555-0115,05/04/2026,,Active,Elected
+PRECINCT,0115,Precinct Committee Officer - Republican,Regular,2,YakimaAaq SampleAaq,"116 Redacted Rd, Yakima WA 98901",redacted16@example.test,555-0116,05/04/2026,,Active,Elected
+PRECINCT,0116,Precinct Committee Officer - Republican,Regular,2,YakimaAar SampleAar,"117 Redacted Rd, Yakima WA 98901",redacted17@example.test,555-0117,05/04/2026,,Active,Elected
+PRECINCT,0118,Precinct Committee Officer - Republican,Regular,2,YakimaAas SampleAas,"118 Redacted Rd, Yakima WA 98901",redacted18@example.test,555-0118,05/04/2026,,Active,Elected
+PRECINCT,0115,Precinct Committee Officer - Democratic,Regular,2,YakimaAat SampleAat,"119 Redacted Rd, Yakima WA 98901",redacted19@example.test,555-0119,05/04/2026,,Active,In Primary
+PRECINCT,0115,Precinct Committee Officer - Democratic,Regular,2,YakimaAau SampleAau,"120 Redacted Rd, Yakima WA 98901",redacted20@example.test,555-0120,05/04/2026,,Active,In Primary
+PRECINCT,0140,Precinct Committee Officer - Democratic,Regular,2,YakimaAav SampleAav,"121 Redacted Rd, Yakima WA 98901",redacted21@example.test,555-0121,05/04/2026,,Active,In Primary
+PRECINCT,0115,Precinct Committee Officer - Democratic,Regular,2,YakimaAaw SampleAaw,"122 Redacted Rd, Yakima WA 98901",redacted22@example.test,555-0122,05/04/2026,,Withdrawn,
+PRECINCT,0130,Precinct Committee Officer - Democratic,Regular,2,YakimaAax SampleAax,"123 Redacted Rd, Yakima WA 98901",redacted23@example.test,555-0123,05/04/2026,,Withdrawn,
+Congressional,Congressional District 4,U.S. Representative,Regular,2,YakimaAay SampleAay,"124 Redacted Rd, Yakima WA 98901",redacted24@example.test,555-0124,05/04/2026,STATES NO PARTY PREFERENCE,Active,In Primary
+Congressional,Congressional District 4,U.S. Representative,Regular,2,YakimaAaz SampleAaz,"125 Redacted Rd, Yakima WA 98901",redacted25@example.test,555-0125,05/04/2026,REPUBLICAN,Active,In Primary

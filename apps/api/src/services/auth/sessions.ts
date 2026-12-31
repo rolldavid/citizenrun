@@ -1,5 +1,5 @@
 import { emitEvent, endSessions, sessions, users } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
   SESSION_ABSOLUTE_MAX_MS,
@@ -63,19 +63,6 @@ export async function createSession(
     await emitEvent(tx, { u: input.userId, t: 'session_ended', s: row.id });
   }
   return { sessionId, token, expiresAt, authenticatedAt };
-}
-
-/**
- * Whether the session was made from a restore key (E-AUTH-13): only then is its proof of identity
- * older than the session itself. False when the session has ended.
- */
-export async function isRestoredSession(db: Db | Tx, sessionId: string): Promise<boolean> {
-  // index: sessions_pkey
-  const [row] = await db
-    .select({ authenticatedAt: sessions.authenticatedAt, createdAt: sessions.createdAt })
-    .from(sessions)
-    .where(eq(sessions.id, sessionId));
-  return row !== undefined && row.authenticatedAt.getTime() < row.createdAt.getTime();
 }
 
 /**

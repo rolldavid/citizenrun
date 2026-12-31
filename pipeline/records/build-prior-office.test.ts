@@ -7,10 +7,12 @@ import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   applyBodyLinks,
+  buildVerifiedCrossIds,
   earlierOfficeInputs,
   earlierOfficeQueue,
   formerMemberships,
   isVerifiedPriorId,
+  verifiedCrossIdPriorOfficeLinks,
   verifiedPriorOfficeWindows,
 } from './build-prior-office.ts';
 import { buildBodyMembers } from './claims-members.ts';
@@ -281,5 +283,217 @@ describe('the earlier-office record in records-build', () => {
       votes_cast: 2,
     });
     expect(members.some((m) => m.person_key === unverifiedLocal)).toBe(false);
+  });
+
+  it('builds strict 1-to-1 verified cross-IDs from direct bioguide/openstates IDs and Wikidata QIDs while dropping ambiguities', () => {
+    const osDirect = 'ocd-person/00000000-0000-4000-8000-000000000607';
+    const osWikidata = 'ocd-person/00000000-0000-4000-8000-000000000608';
+    const osAmbiguous1 = 'ocd-person/00000000-0000-4000-8000-000000000609';
+    const osAmbiguous2 = 'ocd-person/00000000-0000-4000-8000-000000000610';
+    const osQidCollision1 = 'ocd-person/00000000-0000-4000-8000-000000000611';
+    const osQidCollision2 = 'ocd-person/00000000-0000-4000-8000-000000000612';
+
+    const crossIds = buildVerifiedCrossIds({
+      openstates: [
+        { id: osDirect, bioguideId: 'Z000607' },
+        { id: osWikidata, wikidataQid: 'Q99000608' },
+        // Two different Open States people claiming the same bioguide ID -> both rejected.
+        { id: osAmbiguous1, bioguideId: 'Z000609' },
+        { id: osAmbiguous2, bioguideId: 'Z000609' },
+        // Two different Open States people sharing one Wikidata QID -> both rejected.
+        { id: osQidCollision1, wikidataQid: 'Q99000611' },
+        { id: osQidCollision2, wikidataQid: 'Q99000611' },
+      ],
+      congress: [
+        { bioguide: 'Z000607' },
+        { bioguide: 'Z000608', wikidata: 'Q99000608' },
+        { bioguide: 'Z000609' },
+        { bioguide: 'Z000611', wikidata: 'Q99000611' },
+      ],
+    });
+    expect(crossIds).toEqual([
+      {
+        openstatesKey: `openstates:${osDirect}`,
+        bioguideKey: 'bioguide:Z000607',
+        basis: 'openstates_bioguide',
+      },
+      {
+        openstatesKey: `openstates:${osWikidata}`,
+        bioguideKey: 'bioguide:Z000608',
+        basis: 'wikidata_qid',
+      },
+    ]);
+  });
+
+  it('auto-links state legislative votes as prior_office for a mid-term special-election U.S. Representative via verified cross-ID', () => {
+    const stateOcd = 'ocd-person/00000000-0000-4000-8000-000000000607';
+    const stateKey = `openstates:${stateOcd}`;
+    const congressKey = 'bioguide:Z000607';
+    const otherCurrent = 'openstates:ocd-person/00000000-0000-4000-8000-000000000001';
+
+    const rollDates = new Map([
+      [RC(1), '2025-03-15'],
+      [RC(2), '2026-04-20'],
+      [RC(3), '2026-06-05'],
+      [RC(4), '2026-06-18'],
+    ]);
+    const rawVotes = [
+      {
+        source_key: `${RC(1)}|${stateKey}`,
+        roll_call_key: RC(1),
+        person_key: stateKey,
+        option: 'yes' as const,
+      },
+      {
+        source_key: `${RC(2)}|${stateKey}`,
+        roll_call_key: RC(2),
+        person_key: stateKey,
+        option: 'no' as const,
+      },
+      {
+        source_key: `${RC(3)}|${stateKey}`,
+        roll_call_key: RC(3),
+        person_key: stateKey,
+        option: 'yes' as const,
+      },
+      ...[RC(1), RC(2), RC(3), RC(4)].map((rc) => ({
+        source_key: `${rc}|${otherCurrent}`,
+        roll_call_key: rc,
+        person_key: otherCurrent,
+        option: 'yes' as const,
+      })),
+    ];
+    const crossIds = buildVerifiedCrossIds({
+      openstates: [{ id: stateOcd, bioguideId: 'Z000607' }],
+      congress: [{ bioguide: 'Z000607' }],
+    });
+    const known = new Set([congressKey, otherCurrent]);
+    const currentInState = new Map([[otherCurrent, 'zz-house-1']]);
+    const currentHolders = [
+      { personKey: congressKey, bodyKey: 'us-house', state: null, since: '2026-06-10' },
+      { personKey: otherCurrent, bodyKey: 'zz-house', state: 'ZZ', since: '2025-01-06' },
+    ];
+    const service = [
+      { personKey: stateKey, firstDay: '2025-01-06', lastDay: '2026-06-09' },
+      { personKey: otherCurrent, firstDay: '2025-01-06', lastDay: null },
+    ];
+
+    const autoLinks = verifiedCrossIdPriorOfficeLinks({
+      bodyKey: 'zz-house',
+      crossIds,
+      votes: rawVotes,
+      rollCallDates: rollDates,
+      service,
+      known,
+      currentInBody: currentInState,
+      currentHolders,
+      reviewed: [],
+    });
+    expect(autoLinks).toEqual([
+      {
+        person: congressKey,
+        earlierPerson: stateKey,
+        body: 'zz-house',
+        from: '2025-01-06',
+        to: '2026-06-09',
+        reviewedOn: '2026-06-09',
+      },
+    ]);
+
+    const applied = applyBodyLinks({
+      bodyKey: 'zz-house',
+      links: autoLinks,
+      votes: rawVotes,
+      rollCallDates: rollDates,
+      service,
+      known,
+    });
+    expect(applied.counts).toEqual({ links_applied: 1, person_unknown: 0, moved: 3 });
+    const keptVotes = applied.votes.filter((v) => known.has(v.person_key));
+    const priorOffice = verifiedPriorOfficeWindows({
+      known,
+      current: currentInState,
+      votes: keptVotes,
+      rollCallDates: rollDates,
+      service: applied.service,
+      reviewed: applied.windows,
+    });
+    const chamberRollCalls = [...rollDates.entries()].map(([key, date]) => ({
+      key,
+      date,
+      hasMemberVotes: true,
+    }));
+    const members = buildBodyMembers({
+      body: { key: 'zz-house', windowFrom: '2025-01-06' },
+      chamberRollCalls,
+      votes: keptVotes.map((v) => ({
+        rollCallKey: v.roll_call_key,
+        personKey: v.person_key,
+        option: v.option,
+      })),
+      service: applied.service,
+      current: currentInState,
+      priorOffice,
+    });
+    expect(members.find((m) => m.person_key === congressKey)).toEqual({
+      source_key: `zz-house|${congressKey}`,
+      body_key: 'zz-house',
+      person_key: congressKey,
+      office_key: null,
+      first_day: '2025-01-06',
+      last_day: '2026-06-09',
+      is_current: false,
+      roll_calls_in_service: 3,
+      roll_calls_linked: 3,
+      complete: true,
+      votes_cast: 3,
+    });
+
+    // Reviewed prior-office.yaml entry takes precedence over auto cross-ID link.
+    const reviewedOverride: PriorOfficeLink = {
+      person: congressKey,
+      earlierPerson: stateKey,
+      body: 'zz-house',
+      from: '2026-01-01',
+      to: '2026-06-09',
+      reviewedOn: '2026-07-01',
+    };
+    expect(
+      verifiedCrossIdPriorOfficeLinks({
+        bodyKey: 'zz-house',
+        crossIds,
+        votes: rawVotes,
+        rollCallDates: rollDates,
+        service,
+        known,
+        currentInBody: currentInState,
+        currentHolders,
+        reviewed: [reviewedOverride],
+      }),
+    ).toEqual([]);
+
+    // Overlapping actual vote after the federal swear-in date is never auto-linked.
+    const overlappingVotes = [
+      ...rawVotes,
+      {
+        source_key: `${RC(4)}|${stateKey}`,
+        roll_call_key: RC(4),
+        person_key: stateKey,
+        option: 'yes' as const,
+      },
+    ];
+    expect(
+      verifiedCrossIdPriorOfficeLinks({
+        bodyKey: 'zz-house',
+        crossIds,
+        votes: overlappingVotes,
+        rollCallDates: rollDates,
+        service: [{ personKey: stateKey, firstDay: '2025-01-06', lastDay: null }],
+        known,
+        currentInBody: currentInState,
+        currentHolders,
+        reviewed: [],
+      }),
+    ).toEqual([]);
   });
 });

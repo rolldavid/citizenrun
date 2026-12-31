@@ -1,0 +1,11 @@
+{
+  "url": "https://www.schohariecounty-ny.gov/Documents/Departments/Board%20of%20Elections/2026%20Election%20Documents/Contest%20Overview%20Data_OfficialGE26.HTML",
+  "fetchedAt": "2026-12-27T10:37:07.000Z",
+  "sha256": "d4c798d9fe7a9f1de2ad449f22a6eba7b11adf094d93952cb4ea32611cb5d59c",
+  "contentType": "text/html",
+  "originalSha256": "668896d7ed89bf4d252b548e452f90843f8e8d55e4ba242d7054e1d8b8b43981",
+  "transformations": [
+    "retained official banner and 10 representative contests from 54 total contests",
+    "normalized CRLF line endings to LF"
+  ]
+}

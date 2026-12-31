@@ -568,6 +568,7 @@ describe('the registered sources', () => {
       'md-sbe-results-dem',
       'md-sbe-results-rep',
       'md-sbe-results-np',
+      'md-municipal-results',
     ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
@@ -578,6 +579,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
       'wy-sos-results',
       'wy-county-results',
+      'wy-november-canvass',
     ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual([
       'pa-dos-results',
@@ -603,8 +605,12 @@ describe('the registered sources', () => {
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-greene-results',
+      'ny-oswego-results',
+      'ny-schoharie-results',
+      'ny-seneca-results',
       'ny-dutchess-results',
       'ny-westchester-canvass',
+      'ny-monroe-villages',
       'county-local-vote-papers',
       'enhanced-voting',
       'county-archive-official',
@@ -621,6 +627,7 @@ describe('the registered sources', () => {
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
+          s.id === 'ma-town-results' ||
           s.id === 'me-sos-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||
@@ -629,6 +636,7 @@ describe('the registered sources', () => {
           s.id === 'nj-gloucester-civera' ||
           s.id === 'ny-nyc-boe-results' ||
           s.id === 'sc-results' ||
+          s.id === 'tx-may-2026-districts' ||
           s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
           s.id === 'wv-sos-results' ||
@@ -639,6 +647,8 @@ describe('the registered sources', () => {
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||
+          s.id === 'md-municipal-results' ||
+          s.id === 'wy-november-canvass' ||
           s.id === 'civera-archives' ||
           s.id === 'ca-county-files' ||
           s.id.endsWith('-county-results');
@@ -769,6 +779,135 @@ describe('certifiedOf', () => {
         certifiedStated: false,
         certification,
         archivedCertification: null,
+      }),
+    ).toBe(true);
+  });
+
+  it('consults state rules immediately for a 2026-11-03 NC county contest without a stage-4 election row', () => {
+    const ncContest = {
+      officeSlug: 'nc-cumberland-county-clerk-of-superior-court',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    const ncCountyCanvass = () => '2026-11-13';
+    // Before canvass day: not certified.
+    expect(
+      certifiedOf({
+        today: '2026-11-13',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-13T18:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // Export fetched before canvass day: still not certified even once today > canvass day.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-04T06:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // Export fetched after canvass day: certified immediately without waiting 400 days.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncContest,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-25T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: ncCountyCanvass,
+        state: 'NC',
+      }),
+    ).toBe(true);
+  });
+
+  it('falls back to the latest statutory certification date of the same ballot except in AK, AR, CO, CT, and ID', () => {
+    const ballotCertification = new Map([
+      ['nc-wake-county-sheriff|2026-11-03|general|', '2026-11-13'],
+      ['nc-governor|2026-11-03|general|', '2026-11-24'],
+      ['nc-other-date|2026-03-03|primary|', '2026-03-13'],
+    ]);
+    const ncUnruled = {
+      officeSlug: 'nc-unscheduled-board',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    // Before the latest same-ballot statutory date (2026-11-24): not certified.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncUnruled,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-15T12:00:00.000Z',
+        certifiedStated: false,
+        certification: ballotCertification,
+        archivedCertification: () => null,
+        state: 'NC',
+      }),
+    ).toBe(false);
+    // After the latest same-ballot statutory date (2026-11-24): certified.
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: ncUnruled,
+        date: '2026-11-03',
+        fetchedAt: '2026-11-25T12:00:00.000Z',
+        certifiedStated: false,
+        certification: ballotCertification,
+        archivedCertification: () => null,
+        state: 'NC',
+      }),
+    ).toBe(true);
+    // Never borrows another contest's certification day in AK, AR, CO, CT, or ID.
+    for (const excluded of ['AK', 'AR', 'CO', 'CT', 'ID']) {
+      const slug = `${excluded.toLowerCase()}-unruled-office`;
+      const stateCerts = new Map([
+        [`${excluded.toLowerCase()}-other|2026-11-03|general|`, '2026-11-13'],
+      ]);
+      expect(
+        certifiedOf({
+          today: '2026-12-29',
+          contest: { officeSlug: slug, kind: 'general', party: null, electionKey: null },
+          date: '2026-11-03',
+          fetchedAt: '2026-12-01T12:00:00.000Z',
+          certifiedStated: false,
+          certification: stateCerts,
+          archivedCertification: () => null,
+          state: excluded,
+        }),
+        excluded,
+      ).toBe(false);
+    }
+    // Colorado 7 April 2026 municipal winners certify via Colorado's own municipal rule (2026-04-22)
+    // both with and without a stage-4 election row, without borrowing another contest's day.
+    const coTown = {
+      officeSlug: 'co-silverthorne-town-council',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest: coTown,
+        date: '2026-04-07',
+        fetchedAt: '2026-08-31T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: () => '2026-04-22',
+        state: 'CO',
       }),
     ).toBe(true);
   });
@@ -3742,259 +3881,115 @@ describe('results stage winner guard and shared-district guard', () => {
     expect(fetchedDates).toEqual(['2022-11-08', '2023-11-07', '2024-11-05']);
   });
 
-  it('holds colliding same-office same-date contests as sharedKey while the database key is 4-part', async () => {
+  it('delivers all winners when a Minnesota township has separate supervisor seat contests on one day', async () => {
     const bucket = createMemoryBucket();
-    const date = '2023-11-07';
-    const boardSlug = 'va-spotsylvania-county-board-of-supervisors';
-    const councilSlug = 'va-fixtureville-city-council';
-    const spotsylvaniaKey = 'census:114530';
-    const cityKey = 'census:114540';
-    const sourceUrl = 'https://historical.elections.virginia.gov/download_search.csv';
-    const objectKey = exportKey(
-      { id: 'va-results', state: 'VA' },
-      date,
-      '2024-01-10',
-      'download_search.csv',
-    );
-    const written = await bucket.putBytes(objectKey, Buffer.from('fixture', 'utf8'), 'text/csv');
-    await bucket.putJson(
-      `${objectKey}.json`,
-      {
-        url: sourceUrl,
-        fetched_at: '2024-01-10T12:00:00.000Z',
-        sha256: written.sha256,
-        bytes: written.bytes,
-        etag: null,
-        last_modified: null,
-      },
-      ExportSidecarSchema,
-    );
-
-    const districts = [
-      ['Battlefield', 'Alice Mercer'],
-      ['Berkeley', 'Brian Carter'],
-      ['Chancellor', 'Carla Hayes'],
-      ['Courtland', 'David Morales'],
-      ['Lee Hill', 'Elena Brooks'],
-      ['Livingston', 'Frank Foster'],
-      ['Salem', 'Grace Kim'],
-    ] as const;
-
-    const vaMockSource: StateResultsSource = {
-      id: 'va-results',
-      state: 'VA',
+    const countyKey = 'census:270001';
+    const townKey = 'census:270010';
+    const boardSlug = 'mn-demo-township-board';
+    const mnSource: StateResultsSource = {
+      id: 'mn-sos-results',
+      state: 'MN',
       status: 'export',
-      resolver: 'inventory',
+      resolver: 'filing_map',
       certifiedLabel: null,
       parserVersion: 1,
       listDates: () => Promise.resolve([]),
       fetchDate: () => Promise.resolve(null),
       parse: () =>
         Promise.resolve([
-          // Seven distinct Spotsylvania districts on one board & date -> all 7 kept.
-          ...districts.map(([district, winner]) => ({
-            contestName: 'Board of Supervisors',
-            jurisdictionText: 'Spotsylvania County',
-            districtText: district,
+          {
+            contestName: 'Town Supervisor Seat A (Demo Township)',
+            jurisdictionText: 'Demo Township, Demo County',
+            districtText: null,
             partyText: null,
-            electionLabel: 'General',
+            electionLabel: '2026 General Election',
             magnitude: 1,
             candidates: [
-              { name: winner, partyText: null, votes: 4200, writeIn: false },
-              { name: `${winner} Opponent`, partyText: null, votes: 3100, writeIn: false },
+              { name: 'Hannah Lind', partyText: null, votes: 210, writeIn: false },
+              { name: 'Peter Solberg', partyText: null, votes: 145, writeIn: false },
             ],
-            writeInTotal: 15,
-          })),
-          // Regular (4 Year Term) + comparative short (2 Year Term) on one board & date -> both kept.
-          {
-            contestName: 'City Council (4 Year Term)',
-            jurisdictionText: 'Fixtureville',
-            districtText: null,
-            partyText: null,
-            electionLabel: 'General',
-            magnitude: 2,
-            candidates: [
-              { name: 'Hannah Price', partyText: null, votes: 1800, writeIn: false },
-              { name: 'Ian Shaw', partyText: null, votes: 1650, writeIn: false },
-              { name: 'Jules Reed', partyText: null, votes: 900, writeIn: false },
-            ],
-            writeInTotal: 5,
+            writeInTotal: 2,
           },
           {
-            contestName: 'City Council (2 Year Term)',
-            jurisdictionText: 'Fixtureville',
+            contestName: 'Town Supervisor Seat B (Demo Township)',
+            jurisdictionText: 'Demo Township, Demo County',
             districtText: null,
             partyText: null,
-            electionLabel: 'General',
+            electionLabel: '2026 General Election',
             magnitude: 1,
             candidates: [
-              { name: 'Kara Bell', partyText: null, votes: 1500, writeIn: false },
-              { name: 'Liam West', partyText: null, votes: 1200, writeIn: false },
+              { name: 'Nora Bergstrom', partyText: null, votes: 225, writeIn: false },
+              { name: 'Owen Halvorsen', partyText: null, votes: 130, writeIn: false },
             ],
-            writeInTotal: 3,
-          },
-          // Two unlabelled same-term contests on a second board -> both still dropped.
-          {
-            contestName: 'Town Council',
-            jurisdictionText: 'Twinville',
-            districtText: null,
-            partyText: null,
-            electionLabel: 'General',
-            magnitude: 1,
-            candidates: [{ name: 'Mia Cole', partyText: null, votes: 500, writeIn: false }],
-            writeInTotal: 0,
-          },
-          {
-            contestName: 'Town Council',
-            jurisdictionText: 'Twinville',
-            districtText: null,
-            partyText: null,
-            electionLabel: 'General',
-            magnitude: 1,
-            candidates: [{ name: 'Noah Grant', partyText: null, votes: 450, writeIn: false }],
-            writeInTotal: 0,
+            writeInTotal: 1,
           },
         ]),
     };
 
-    const twinKey = 'census:114541';
-    const twinSlug = 'va-twinville-town-council';
-    const vaParse: ParseContext = {
-      state: 'VA',
-      today: '2026-12-14',
-      checkedAt: NOW,
-      jurisdictions: [],
+    const key = exportKey(mnSource, NOV_2026, '2026-12-05', 'localprct.txt');
+    const written = await bucket.putBytes(key, Buffer.from('', 'utf8'), 'text/plain');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
+        fetched_at: '2026-12-05T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: ctx.today,
+      checkedAt: ctx.now.toISOString(),
+      jurisdictions: [
+        { key: countyKey, kind: 'county', name: 'Demo County', parentKey: 'state:MN' },
+        { key: townKey, kind: 'township', name: 'Demo Township', parentKey: countyKey },
+      ],
       districts: [],
       offices: [
         {
           slug: boardSlug,
-          title: 'Spotsylvania County Board of Supervisors',
-          jurisdictionKey: spotsylvaniaKey,
-          districtKey: 'tiger:county:51177',
-          officeTypeId: 'county-commission',
-          seats: 7,
-          placeholder: false,
-        },
-        {
-          slug: councilSlug,
-          title: 'Fixtureville city Council',
-          jurisdictionKey: cityKey,
-          districtKey: 'tiger:place:5199001',
-          officeTypeId: 'city-council',
-          seats: 5,
-          placeholder: false,
-        },
-        {
-          slug: twinSlug,
-          title: 'Twinville town Council',
-          jurisdictionKey: twinKey,
-          districtKey: 'tiger:place:5199002',
-          officeTypeId: 'city-council',
-          seats: 5,
+          title: 'Demo Township Board of Supervisors',
+          jurisdictionKey: townKey,
+          districtKey: townKey,
+          officeTypeId: 'township-board',
+          seats: 3,
           placeholder: false,
         },
       ],
-      elections: [],
+      elections: [
+        {
+          key: `${boardSlug}|${NOV_2026}|general|`,
+          officeSlug: boardSlug,
+          date: NOV_2026,
+          kind: 'general',
+          party: null,
+        },
+      ],
       tracks: [],
       officeholders: [],
     };
-    const vaInventory: InventoryResolveContext = {
-      rules: [
-        {
-          state: 'VA',
-          source: 'va-results',
-          office_pattern: '^Board of Supervisors$',
-          office_type_id: 'county-commission',
-          unit_kind: 'county',
-          unit_from: 'jurisdiction_name',
-          strip_words: ['county'],
-          district_from: 'none',
-          title: 'Board of Supervisors',
-        },
-        {
-          state: 'VA',
-          source: 'va-results',
-          office_pattern: '^(?:City|Town) Council$',
-          office_type_id: 'city-council',
-          unit_kind: 'city',
-          unit_from: 'jurisdiction_name',
-          strip_words: ['city', 'town'],
-          district_from: 'none',
-          title: 'Council',
-        },
-      ],
-      units: [
-        {
-          key: spotsylvaniaKey,
-          kind: 'county',
-          name: 'Spotsylvania County',
-          folded: foldUnitName('Spotsylvania County', []),
-          countyGeoids: ['51177'],
-          active: true,
-        },
-        {
-          key: cityKey,
-          kind: 'city',
-          name: 'Fixtureville city',
-          folded: foldUnitName('Fixtureville city', []),
-          countyGeoids: ['51177'],
-          active: true,
-        },
-        {
-          key: twinKey,
-          kind: 'city',
-          name: 'Twinville town',
-          folded: foldUnitName('Twinville town', []),
-          countyGeoids: ['51177'],
-          active: true,
-        },
-      ],
-      offices: [
-        {
-          slug: boardSlug,
-          identity: `${spotsylvaniaKey}|board-of-supervisors|tiger:county:51177`,
-          jurisdiction_key: spotsylvaniaKey,
-          office_type_id: 'county-commission',
-          district_key: 'tiger:county:51177',
-          title: 'Spotsylvania County Board of Supervisors',
-          seats: 7,
-        },
-        {
-          slug: councilSlug,
-          identity: `${cityKey}|council|tiger:place:5199001`,
-          jurisdiction_key: cityKey,
-          office_type_id: 'city-council',
-          district_key: 'tiger:place:5199001',
-          title: 'Fixtureville city Council',
-          seats: 5,
-        },
-        {
-          slug: twinSlug,
-          identity: `${twinKey}|council|tiger:place:5199002`,
-          jurisdiction_key: twinKey,
-          office_type_id: 'city-council',
-          district_key: 'tiger:place:5199002',
-          title: 'Twinville town Council',
-          seats: 5,
-        },
-      ],
-    };
-
-    const { ctx } = runOf(bucket, NO_FETCHER);
-    const outcome = await runStateResults(ctx, 'VA', {
-      parseContext: vaParse,
-      certificationByElectionKey: new Map(),
-      archivedCertification: () => '2023-12-04',
-      inventory: vaInventory,
-      sources: [vaMockSource],
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map([[`${boardSlug}|${NOV_2026}|general|`, '2026-12-01']]),
+      inventory: { rules: [], units: [], offices: [] },
+      sources: [mnSource],
     });
-
-    // Every contest on the same (office, date, kind, party) shares the 4-part database contest key
-    // and is held back as sharedKey until a seat column is added to the results table.
-    expect(outcome.rows).toEqual([]);
-    const checkDetail = JSON.parse(outcome.checks?.[0]?.detail ?? '{}') as {
-      reasons?: { sharedKey?: number };
-    };
-    expect(checkDetail.reasons?.sharedKey).toBe(11);
+    expect(outcome.rows).toHaveLength(1);
+    const boardRow = outcome.rows[0];
+    expect(boardRow?.office_key).toBe(boardSlug);
+    expect(boardRow?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Nora Bergstrom',
+      'Hannah Lind',
+    ]);
+    expect(boardRow?.candidates?.filter((c) => !c.winner).map((c) => c.name)).toEqual([
+      'Peter Solberg',
+      'Owen Halvorsen',
+    ]);
   });
 });

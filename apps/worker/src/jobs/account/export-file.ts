@@ -1,6 +1,7 @@
 import type { FileHandle } from 'node:fs/promises';
 import {
   authIdentities,
+  passkeys,
   claims,
   copyrightStrikes,
   declarations,
@@ -465,14 +466,24 @@ export async function writeExportFile(
     .from(authIdentities)
     .where(eq(authIdentities.userId, userId))
     .orderBy(asc(authIdentities.createdAt), asc(authIdentities.provider));
-  await out.section(
-    'signInMethods',
-    methods.map((method) => ({
+  // index: passkeys_user. Never the key, its id or the handle.
+  const keys = await db
+    .select({ createdAt: passkeys.createdAt, removedAt: passkeys.removedAt })
+    .from(passkeys)
+    .where(eq(passkeys.userId, userId))
+    .orderBy(asc(passkeys.createdAt));
+  await out.section('signInMethods', [
+    ...methods.map((method) => ({
       provider: method.provider,
       email: method.email,
       createdAt: method.createdAt.toISOString(),
     })),
-  );
+    ...keys.map((key) => ({
+      provider: key.removedAt === null ? 'passkey' : 'removed_passkey',
+      email: null,
+      createdAt: key.createdAt.toISOString(),
+    })),
+  ]);
 
   // index: user_consents_user
   const consents = await db
