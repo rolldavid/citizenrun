@@ -280,11 +280,7 @@ describe('what the count costs a read', () => {
     async () => {
       const testApp = await createTestApp();
       const { clock } = testApp.deps;
-      // The reads below move this clock by seven minutes, and the count is one of a day.
-      const nextDay = windowStart('1d', clock.now()).getTime() + DAY_MS;
-      if (nextDay - clock.now().getTime() < 10 * 60_000) {
-        clock.set(new Date(nextDay));
-      }
+      clock.leaveOfDay(7 * 60_000); // the reads move it by almost that
       const user = await insertUser(testApp.deps.db);
       const auth = await signIn(testApp.deps.db, user, 'bearer');
       const post = await insertPost(testApp.deps.db, { authorId: user.id });
