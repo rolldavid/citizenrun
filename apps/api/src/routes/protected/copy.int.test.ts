@@ -9,6 +9,7 @@ import {
 import { onPasskeyRemoved } from '../../services/protected/on-passkey-removed.ts';
 import { passkeyProof } from '../../services/protected/passkey-proof.ts';
 import type { ProtectedCopies, ProtectedCopyPieces } from '../../services/protected/wire.ts';
+import { flagsOf } from '../../deps.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { FakeEntry } from '../../testing/fakes/signature-checks.ts';
@@ -37,7 +38,9 @@ const turnRecovery = (enabled: boolean) =>
   );
 /** This session has just proved the passkey, or nothing. */
 const proves = (credentialId: string | null, isRemoved = false) => {
-  vi.mocked(passkeyProof).mockResolvedValue(credentialId && { credentialId, isRemoved });
+  vi.mocked(passkeyProof).mockResolvedValue(
+    credentialId === null ? null : { credentialId, isRemoved },
+  );
 };
 
 /** The list of a person as a test goes on with it. */
@@ -74,6 +77,8 @@ const piece = (number: number, revision: number, key = 1, bytes = 40) => ({
   ...{ number, revision, key },
   data: some(bytes),
 });
+/** The front piece as it comes beside another change. */
+const frontOf = (revision: number, key = 1) => ({ revision, key, data: some() });
 const copiesOf = async (phone: TestPhone) =>
   (await phone.took<ProtectedCopies>(await phone.get('/chat-copy'))).copies;
 const toldOf = async () =>
@@ -91,6 +96,15 @@ async function withCopy() {
   const pieces = [piece(1, 1), piece(0, 1)];
   await ann.took(await ann.post('/chat-copy/pieces', { pieces }));
   return { ann, list, passkey, credential, signingKey, copy, pieces };
+}
+
+/** Another device of the same person, let in by the passkey and with the key of the copy. */
+async function letsIn(ann: TestPhone, list: Signer, passkey: string): Promise<TestPhone> {
+  const tablet = await ann.another();
+  const add = { action: 'add', device: tablet.device, by: passkey } as const;
+  const copy = { version: 1, from: 1, keys: keysFor(tablet.device) };
+  await tablet.took(await list.sign(add, { copy }, tablet));
+  return tablet;
 }
 
 describe('the sealed copy', () => {
@@ -127,24 +141,21 @@ describe('the sealed copy', () => {
   });
 
   it('is closed with its switch, and what a person deletes goes all the same', async () => {
-    const { ann, list } = await withCopy();
+    const { ann, list, passkey } = await withCopy();
+    const tablet = await letsIn(ann, list, passkey);
     await turnRecovery(false);
-    testApp = await createTestApp();
-    const closed = [
-      ann.get('/chat-copy'),
-      ann.post('/chat-copy/pieces', { pieces: [piece(2, 1), piece(0, 2)] }),
-      ann.post('/chat-copy/pieces/1', { revision: 2, key: 1, bytes: 300_000 }),
-    ];
-    for (const answer of closed) {
-      await refused(await answer, 'protected_paused');
-    }
-    const gone = { numbers: [1], front: piece(0, 2) };
+    flagsOf(testApp.deps).invalidate();
+    const pieces = [piece(2, 1), piece(0, 2)];
+    await refused(await ann.get('/chat-copy'), 'protected_paused');
+    await refused(await ann.post('/chat-copy/pieces', { pieces }), 'protected_paused');
+    const large = { revision: 2, key: 1, bytes: 300_000 };
+    await refused(await ann.post('/chat-copy/pieces/1', large), 'protected_paused');
+    const gone = { numbers: [1], front: frontOf(2) };
     expect((await ann.post('/chat-copy/pieces/removed', gone)).status).toBe(204);
     // The list goes on, and the key with it.
-    const tablet = await ann.another();
-    const add = { action: 'add', device: tablet.device, by: ann.device } as const;
-    const copy = { version: 1, from: 1, keys: keysFor(tablet.device) };
-    expect((await list.sign(add, { copy })).status).toBe(200);
+    const off = { action: 'remove', device: tablet.device } as const;
+    const copy = newKey(2, ann.device, passkey);
+    expect((await list.sign(off, { copy })).status).toBe(200);
   });
 
   it('says where the other devices are, when one of them was faster or the key is due', async () => {
@@ -155,9 +166,8 @@ describe('the sealed copy', () => {
       error: { code: 'copy_moved', copy: { version: 1, highest: 1, isDue: false } },
     });
 
-    const tablet = randomUUID();
-    await ann.took(await list.sign({ action: 'add', device: tablet }));
-    await ann.took(await list.sign({ action: 'remove', device: tablet }));
+    const tablet = await letsIn(ann, list, passkey);
+    await ann.took(await list.sign({ action: 'remove', device: tablet.device }));
     const next = { pieces: [piece(1, 2, 1), piece(0, 2, 1)] };
     const due = await ann.post('/chat-copy/pieces', next);
     expect([due.status, await due.json()]).toMatchObject([
@@ -177,7 +187,7 @@ describe('the sealed copy', () => {
     const { upload } = await ann.took<{ upload: Parameters<typeof uploadWithPolicy>[0] }>(
       await ann.post('/chat-copy/pieces/2', ask),
     );
-    const arrived = { revision: 1, front: piece(0, 2) };
+    const arrived = { revision: 1, front: frontOf(2) };
     await refused(await ann.post('/chat-copy/pieces/2/arrived', arrived), 'upload_invalid');
     const sent = await uploadWithPolicy(upload, bytes, 'application/octet-stream');
     expect(sent.status).toBeLessThan(300);
@@ -187,7 +197,32 @@ describe('the sealed copy', () => {
     const { pieces, more } = await ann.took<ProtectedCopyPieces>(await ann.get(path));
     expect([pieces.length, pieces[0]?.number, pieces[0]?.data, more]).toEqual([1, 2, null, true]);
     const file = await fetchPresignedGet(pieces[0]?.url ?? '');
-    expect(Buffer.from(await file.arrayBuffer()).equals(bytes)).toBe(true);
+    expect(Buffer.from(file.body).equals(bytes)).toBe(true);
+  });
+});
+
+describe('the secret of a passkey', () => {
+  it('is taken by no route, and stands in no log and no answer', async () => {
+    const { ann, list, passkey, credential } = await withCopy();
+    const secret = some(32);
+    const clientExtensionResults = { prf: { results: { first: secret } } };
+    const add = { action: 'recovery_add', device: randomUUID() } as const;
+    const beside = { credential, sealed: some(), clientExtensionResults };
+    const key = { to: passkey, sealed: some(), clientExtensionResults };
+    const answers = [
+      await list.sign(add, { passkey: beside }),
+      await list.sign(add, { clientExtensionResults }),
+      await ann.post('/chat-copy', { version: 2, from: 1, keys: [key] }),
+      await ann.post('/chat-copy/pieces', { pieces: [piece(0, 2)], clientExtensionResults }),
+      await ann.post('/chat-devices/reset', { entry: some(), clientExtensionResults }),
+      await ann.get(`/chat-copy/keys?copy=${randomUUID()}&before=2&prf=${secret}`),
+    ];
+    for (const answer of answers) {
+      expect(answer.status).toBe(400);
+      expect(await answer.text()).not.toContain(secret);
+    }
+    expect(testApp.logs.length).toBeGreaterThan(0);
+    expect(JSON.stringify(testApp.logs)).not.toContain(secret);
   });
 });
 
@@ -244,7 +279,7 @@ describe('a passkey that goes', () => {
     const [aside] = await copiesOf(await ann.another());
     expect(aside?.asideUntil).not.toBeNull();
     // The list it was written under is given with it, for the server gives it nowhere else.
-    expect(aside?.entries).toHaveLength(2);
+    expect(aside?.entries).toHaveLength(3);
   });
 
   it('is given the copy of before after a fresh start, told once as a fresh start', async () => {
@@ -267,6 +302,7 @@ describe('what a day allows', () => {
     const { ann, passkey } = await withCopy();
     const turn = (version: number) => ann.post('/chat-copy', newKey(version, ann.device, passkey));
     for (let version = 2; version <= COPY_TURNS_PER_DAY + 1; version += 1) {
+      testApp.deps.clock.advance(60_000);
       expect((await turn(version)).status).toBe(204);
       await refused(await turn(version), 'copy_moved');
     }
@@ -297,7 +333,7 @@ describe('what a day allows', () => {
     await ann.took(await ann.post('/chat-copy/pieces', change(2)));
     await count('copy_');
     await refused(await ann.post('/chat-copy/pieces', change(3)), 'daily_limit_reached');
-    const gone = { numbers: [1], front: piece(0, 3) };
+    const gone = { numbers: [1], front: frontOf(3) };
     expect((await ann.post('/chat-copy/pieces/removed', gone)).status).toBe(204);
   });
 });
