@@ -190,7 +190,7 @@ describe('Oklahoma, the merged template', () => {
       ]),
     ).toEqual([
       ['county', 'county', true, 21, []],
-      ['municipality', 'city', true, 15, []],
+      ['municipality', 'city', true, 17, []],
       ['independent-school-district', 'school_district', true, 1, []],
       ['elementary-school-district', 'school_district', true, 1, []],
       ['technology-center-school-district', 'school_district', true, 1, []],
@@ -748,28 +748,23 @@ describe('Oklahoma statute pass, merged', () => {
     expect(ward.map((r) => [r[0], r[1], r[3]])).toEqual([
       ['building-energy-codes', 2, `${TITLES}os11.pdf`],
       ['local-transport-funding', 2, `${TITLES}os11.pdf`],
-      ['public-employee-bargaining', 2, `${TITLES}os11.pdf`],
       ['public-health-programs', 2, `${TITLES}os11.pdf`],
       ['water-supply-rates', 3, `${TITLES}os11.pdf`],
       ['zoning-land-use', 3, `${TITLES}os11.pdf`],
     ]);
-    expect([ward[4]?.[2], ward[5]?.[2]]).toEqual([
+    expect([ward[3]?.[2], ward[4]?.[2]]).toEqual([
       'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.',
       ZONING,
     ]);
     expect(
       powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City Mayor').map((r) => [r[0], r[1]]),
-    ).toEqual([
-      ['public-employee-bargaining', 2],
-      ['zoning-land-use', 3],
-    ]);
+    ).toEqual([['zoning-land-use', 3]]);
     // Councils and town boards with seat_count_known: false expand their statutory powers.
     expect(
       powersOf('municipal', MIDWEST_CITY, 'Midwest City City Council').map((r) => [r[0], r[1]]),
     ).toEqual([
       ['building-energy-codes', 2],
       ['local-transport-funding', 2],
-      ['public-employee-bargaining', 2],
       ['public-health-programs', 2],
       ['water-supply-rates', 2],
       ['zoning-land-use', 2],

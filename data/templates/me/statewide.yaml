@@ -106,11 +106,6 @@ statewide:
         source_url: 'https://legislature.maine.gov/statutes/5/title5sec17102.html'
         quote: 'Four persons appointed by the Governor and subject to review by the joint standing committee of the Legislature having jurisdiction over retirement matters and to confirmation by the Legislature'
         citation: '5 M.R.S. § 17102(1)(D)'
-      - power: 'public-employee-bargaining'
-        relevance: 2
-        source_url: 'https://legislature.maine.gov/statutes/26/title26sec979-A.html'
-        quote: '"Public employer" means, with respect to the executive branch, all the departments, agencies and commissions of the executive branch of the State of Maine, represented by the Governor or the Governor''s designee.'
-        citation: '26 M.R.S. § 979-A(5)'
     pay:
       kind: 'salary'
       amount_cents: 7000000

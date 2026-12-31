@@ -1,0 +1,11 @@
+{
+  "url": "https://www.hilton.k12.ny.us/board-members",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "ca7c21a4528002e4fdbfc55b185d079ff01eed560abe53f06bace9e269a37df5",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "6f527f07bf106063158d1be7845a2a4c611d96c7f77c6015bfb3eee2f9e02bb3",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and forms.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

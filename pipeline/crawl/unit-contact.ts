@@ -6,7 +6,13 @@
 // preserved line breaks, plain hours, clean own-site contact/meeting links without `?` or
 // vendors, verified own-site social accounts carrying the unit name in the handle, and zero
 // contacts for withheld judicial/prosecutorial roles.
+import { buffer } from 'node:stream/consumers';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { readPageIndex } from '../crawlers/page-index.ts';
+import { decodeHtml } from '../crawlers/text-decode.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
 import type { PhoneObservation } from '../contacts/confirm.ts';
 import {
   buildContactPoint,
@@ -802,7 +808,15 @@ export function extractUnitHomePageContacts(input: UnitHomePageInput): UnitHomeP
     contactCandidates.length > 0
       ? ([...contactCandidates].sort((a, b) => a.length - b.length || (a < b ? -1 : 1))[0] ?? null)
       : null;
-  const meetingsUrl = sameHostMeetingLinks[0] ?? null;
+  const meetingsUrl =
+    sameHostMeetingLinks.length > 0
+      ? ([...new Set(sameHostMeetingLinks)].sort((a, b) => {
+          const aAgenda = /agendas?/i.test(a) ? 0 : 1;
+          const bAgenda = /agendas?/i.test(b) ? 0 : 1;
+          if (aAgenda !== bAgenda) return aAgenda - bAgenda;
+          return a.length - b.length || (a < b ? -1 : 1);
+        })[0] ?? null)
+      : null;
   const facebookUrl = socialLinks.facebook ?? null;
   const bestMailbox = mailboxCandidates[0] ?? null;
 
@@ -949,5 +963,200 @@ export function extractUnitHomePageContacts(input: UnitHomePageInput): UnitHomeP
     officeHours,
     phoneObservation,
     contactPoints,
+  };
+}
+
+/** An already-stored unit home page loaded from the pipeline page index and raw cache. */
+export type StoredUnitHomePage = {
+  readonly jurisdiction: Pick<
+    BJurisdiction,
+    'source_key' | 'name' | 'state' | 'kind' | 'website' | 'population' | 'census_active'
+  >;
+  readonly pageUrl: string;
+  readonly html: string;
+  readonly checkedAt: string;
+};
+
+function homePageIdentity(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const host = stripWww(parsed.hostname);
+    const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    return `${host}${pathname}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sorts active units with official websites largest population first (so the 300 largest places
+ * are always processed first) with a deterministic key tie-break.
+ */
+export function sortUnitsByPopulationDesc<
+  T extends Pick<BJurisdiction, 'source_key' | 'population'>,
+>(units: readonly T[]): T[] {
+  return [...units].sort((a, b) => {
+    const popDiff = (b.population ?? -1) - (a.population ?? -1);
+    if (popDiff !== 0) return popDiff;
+    return a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0;
+  });
+}
+
+/**
+ * Loads already-stored unit home-page HTML from the state's page index and raw cache with zero
+ * network requests, ordered largest places first.
+ */
+export async function loadStoredUnitHomePages(
+  ctx: RunContext,
+  state: string,
+  jurisdictions: readonly StoredUnitHomePage['jurisdiction'][],
+): Promise<readonly StoredUnitHomePage[]> {
+  const candidates = sortUnitsByPopulationDesc(
+    jurisdictions.filter(
+      (j) =>
+        j.website !== null &&
+        j.website.trim() !== '' &&
+        j.census_active !== false &&
+        j.kind !== 'nation' &&
+        j.kind !== 'party',
+    ),
+  );
+  if (candidates.length === 0) return [];
+
+  const index = await readPageIndex(ctx.bucket, state);
+  if (index.size === 0) return [];
+
+  const indexByIdentity = new Map<
+    string,
+    { readonly url: string; readonly raw_sha256: string; readonly checked_at: string }
+  >();
+  for (const row of index.values()) {
+    if (row.kind !== 'html' || row.raw_sha256 === null || row.checked_at === null) continue;
+    const id = homePageIdentity(row.url);
+    if (id === null) continue;
+    const existing = indexByIdentity.get(id);
+    if (existing === undefined || row.checked_at > existing.checked_at) {
+      indexByIdentity.set(id, {
+        url: row.url,
+        raw_sha256: row.raw_sha256,
+        checked_at: row.checked_at,
+      });
+    }
+  }
+
+  const matched: {
+    readonly jurisdiction: StoredUnitHomePage['jurisdiction'];
+    readonly pageUrl: string;
+    readonly sha: string;
+    readonly checkedAt: string;
+  }[] = [];
+
+  for (const unit of candidates) {
+    const website = unit.website;
+    if (website === null) continue;
+    const direct = index.get(website);
+    const hit =
+      direct !== undefined &&
+      direct.kind === 'html' &&
+      direct.raw_sha256 !== null &&
+      direct.checked_at !== null
+        ? { url: direct.url, raw_sha256: direct.raw_sha256, checked_at: direct.checked_at }
+        : (() => {
+            const id = homePageIdentity(website);
+            return id === null ? undefined : indexByIdentity.get(id);
+          })();
+    if (hit === undefined) continue;
+    matched.push({
+      jurisdiction: unit,
+      pageUrl: website,
+      sha: hit.raw_sha256,
+      checkedAt: hit.checked_at,
+    });
+  }
+  if (matched.length === 0) return [];
+
+  const htmlBySha = new Map<string, string>();
+  const hashes = [...new Set(matched.map((item) => item.sha))];
+  const width = 8;
+  for (let i = 0; i < hashes.length; i += width) {
+    const batch = await Promise.allSettled(
+      hashes.slice(i, i + width).map(async (sha) => {
+        const found =
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'html'))) ??
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'bin')));
+        if (found !== null) {
+          htmlBySha.set(sha, decodeHtml(await buffer(found.body), found.contentType));
+        }
+      }),
+    );
+    for (const result of batch) {
+      if (result.status === 'rejected') throw result.reason;
+    }
+  }
+
+  const out: StoredUnitHomePage[] = [];
+  for (const item of matched) {
+    const html = htmlBySha.get(item.sha);
+    if (html !== undefined) {
+      out.push({
+        jurisdiction: item.jurisdiction,
+        pageUrl: item.pageUrl,
+        html,
+        checkedAt: item.checkedAt,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Runs `extractUnitHomePageContacts` across stored unit home pages (largest places first), passing
+ * each unit's known person names so personal or holder contacts are never emitted.
+ */
+export function extractStateUnitHomePageContacts(input: {
+  readonly pages: readonly StoredUnitHomePage[];
+  readonly peopleByUnit?: ReadonlyMap<string, readonly string[]>;
+  readonly sourceId?: string;
+}): {
+  readonly contactPoints: readonly ContactPoint[];
+  readonly scanned: number;
+  readonly hijacked: number;
+} {
+  const ordered = [...input.pages].sort((a, b) => {
+    const popDiff = (b.jurisdiction.population ?? -1) - (a.jurisdiction.population ?? -1);
+    if (popDiff !== 0) return popDiff;
+    return a.jurisdiction.source_key < b.jurisdiction.source_key
+      ? -1
+      : a.jurisdiction.source_key > b.jurisdiction.source_key
+        ? 1
+        : 0;
+  });
+
+  const contactPoints: ContactPoint[] = [];
+  let hijacked = 0;
+  for (const page of ordered) {
+    const people = input.peopleByUnit?.get(page.jurisdiction.source_key) ?? [];
+    const checkedDate = page.checkedAt.slice(0, 10);
+    const extracted = extractUnitHomePageContacts({
+      html: page.html,
+      pageUrl: page.pageUrl,
+      ownerKey: page.jurisdiction.source_key,
+      unitName: page.jurisdiction.name,
+      unitState: page.jurisdiction.state,
+      checkedAt: checkedDate,
+      people,
+      ...(input.sourceId !== undefined ? { sourceId: input.sourceId } : {}),
+    });
+    if (extracted.hijacked) {
+      hijacked += 1;
+      continue;
+    }
+    contactPoints.push(...extracted.contactPoints);
+  }
+  return {
+    contactPoints,
+    scanned: ordered.length,
+    hijacked,
   };
 }

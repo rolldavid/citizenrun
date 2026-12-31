@@ -143,6 +143,8 @@ describe('the filing adapter registry', () => {
       'me-ethics-finance',
       'mn-cfb-finance',
       'mo-sos',
+      'mo-st-louis-2027',
+      'mt-school-2027',
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'nd-sos',
@@ -171,6 +173,7 @@ describe('the filing adapter registry', () => {
       'vt-sos-primary-election',
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
+      'wi-local-2027',
       'wv-sos',
       'wy-sos',
       'wy-sos-primary-election',
@@ -332,7 +335,8 @@ describe('the filing adapter registry', () => {
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
     expect(listIds).not.toContain('nv-sos');
-    for (const prefix of ['az-', 'or-', 'wi-', 'mi-']) {
+    expect(listIds).not.toContain('wi-elections');
+    for (const prefix of ['az-', 'or-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -349,6 +353,8 @@ describe('the filing adapter registry', () => {
       'fec-f2': 'single_file',
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
+      'wi-local-2027': 'single_file',
+      'il-county-2027': 'fragmented',
       'il-sbe-finance': 'single_file',
       'al-fcpa-finance': 'single_file',
       'hi-csc-finance': 'single_file',
@@ -378,6 +384,8 @@ describe('the filing adapter registry', () => {
       'md-sbe-local': 'single_file',
       'md-sbe-statewide': 'single_file',
       'mo-sos': 'fragmented',
+      'mo-st-louis-2027': 'single_file',
+      'mt-school-2027': 'single_file',
       'nm-sos': 'fragmented',
       'nj-sos': 'fragmented',
       'sc-ec': 'fragmented',

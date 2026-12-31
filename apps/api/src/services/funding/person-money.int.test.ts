@@ -24,6 +24,7 @@ import {
   insertFederalScope,
   insertFundedPerson,
   insertOfficial,
+  turnFundingOff,
   turnFundingOn,
 } from './testing/worked-examples.ts';
 
@@ -249,6 +250,7 @@ describe("a person's state lobbying lines", () => {
   });
 
   it('nothing is sent while funding is off, with the lobbying switch on', async () => {
+    await turnFundingOff(testApp);
     const db = testApp.deps.db;
     const person = await official();
     await lobbyingRow(person.id, 'WA', 'wa');
@@ -357,6 +359,7 @@ describe("a period's sources", () => {
     await insertMoneyCategoryBreakdown(db, { person, scope: STATE });
 
     // Funding off: nothing is sent.
+    await turnFundingOff(testApp);
     await expectEnvelope(await testApp.request.get(`/v1/people/${person.id}/money`), 'not_found');
 
     await turnFundingOn(testApp);

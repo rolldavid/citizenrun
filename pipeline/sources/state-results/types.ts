@@ -1,6 +1,6 @@
 // The state results exports (PIPE-results-state, D-322): sources per state, each a fetch into the
 // export store and a pure parse of a stored export into contest tallies.
-import type { StateCode } from '@citizenrun/shared';
+import type { BResultNoVote, StateCode } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 
 /** The states with a statewide results source. */
@@ -61,6 +61,8 @@ export type ContestTally = {
   readonly retentionCandidate?: string | null | undefined;
   /** True when the contest is a verified unopposed winner with no published vote total. */
   readonly unopposedNoVotes?: boolean | undefined;
+  /** Optional statutory no-vote proof (`{ seats, law, law_url }`) for cancelled / off-ballot contests. */
+  readonly noVote?: BResultNoVote | null | undefined;
   /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
   readonly jointContestKey?: string | null | undefined;
   /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */
@@ -71,6 +73,8 @@ export type ContestTally = {
   readonly noBallotCandidate?: boolean | undefined;
   /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
   readonly unitCode?: string | null | undefined;
+  /** Optional contest group heading from the source export (e.g. town heading on county ballots). */
+  readonly contestGroupText?: string | null | undefined;
   /** Optional certification note (e.g. county-declared local results while statewide mark is pending). */
   readonly certificationNote?: string | undefined;
   /** Statutory appointing-authority annotation when one or more seats on the ballot had no candidate. */
@@ -124,8 +128,11 @@ export type ResultsSourceId =
   | 'ny-greene-results'
   | 'ca-county-files'
   | 'ny-nyc-boe-results'
+  | 'ny-oswego-results'
   | 'ny-otsego-results'
   | 'ny-sboe-results'
+  | 'ny-schoharie-results'
+  | 'ny-seneca-results'
   | 'ny-westchester-canvass'
   | 'ks-local-results'
   | 'ks-sos-results'
@@ -156,6 +163,8 @@ export type ResultsSourceId =
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
+  | 'ma-town-results'
+  | 'md-municipal-results'
   | 'md-sbe-results'
   | 'md-sbe-results-dem'
   | 'md-sbe-results-rep'
@@ -181,6 +190,7 @@ export type ResultsSourceId =
   | 'sd-sos-results'
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
+  | 'tx-may-2026-districts'
   | 'tx-sos-results'
   | 'tx-sos-unopposed'
   | 'tx-tlc-results'
@@ -191,6 +201,7 @@ export type ResultsSourceId =
   | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
+  | 'wy-november-canvass'
   | 'wy-sos-results'
   | 'enhanced-voting'
   | `${Lowercase<StateCode>}-county-results`;

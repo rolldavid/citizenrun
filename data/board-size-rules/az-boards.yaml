@@ -1,0 +1,629 @@
+# Verified Arizona governing board sizes for 41 fire districts (A.R.S. § 48-803) and
+# 21 five-member elementary school districts (A.R.S. § 15-425) proved by county
+# Board of Supervisors election-cancellation resolutions, county election feeds,
+# county superintendent directories, and official district board pages.
+schema_version: 1
+sources:
+  - url: https://public.destinyhosted.com/cochidocs/2026/BOS/20260825_3410/9732_9732_Resolution_26-30_Cancelling%20School%20Board%20Elections%202026.pdf.pdf
+    quote: 'Cochise County Board of Supervisors Resolutions 24-16 (2024) and 26-30 (2026): five-member elementary school district governing boards proved by active members and seats up across 2024 and 2026.'
+  - url: https://public.destinyhosted.com/yumacdocs/2026/BOSREG/20260909_1736/14584_2026_School_Board_cancellations.pdf
+    quote: 'Yuma County Board of Supervisors 2024 and 2026 cancelled school board lists: five-member elementary school district boards proved by active members and seats up.'
+  - url: https://public.destinyhosted.com/pinaldocs/2026/BOS/20260826_233/2300_RESOLUTION%20NO%20082626-ED-01.pdf
+    quote: 'Pinal County Board of Supervisors Resolution 082626-ED-01 (August 26, 2026): four seats filled in one election cycle proving five-member elementary boards.'
+  - url: https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php
+    quote: 'Gila County School Superintendent governing board roster: five sitting members listed for Pine Strawberry Elementary and Young Elementary.'
+  - url: https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/
+    quote: 'Mohave County School Superintendent governing board members roster and 2026 cancellation list: five-member elementary boards for Hackberry, Bullhead City, and Mohave Valley.'
+  - url: https://continentalesd.org/91345_2
+    quote: Continental Elementary School District governing board page lists five sitting board members.
+  - url: https://www.littletonaz.org/governing-board
+    quote: Littleton Elementary School District governing board page lists five sitting board members.
+  - url: https://www.aguilaschool.org/governing-board
+    quote: Aguila Elementary School District governing board page lists five sitting board members.
+  - url: https://www.gesd32.org/apps/pages/index.jsp?uREC_ID=226856&type=d&pREC_ID=510770
+    quote: Gadsden Elementary School District governing board page lists five sitting board members.
+  - url: https://public.destinyhosted.com/cochidocs/2026/BOS/20260811_3404/9692_9692_Resolution_26-29_Cancelling_Special_Taxing_District_Elections.pdf
+    quote: 'Cochise County Board of Supervisors Resolutions 24-22 (2024) and 26-29 (2026): fire district board sizes (3 or 5) proved by adding seats across both staggered election cycles.'
+  - url: https://app.enhancedvoting.com/results/public/api/elections/cochise-county-az/General11032026/data
+    quote: 'Cochise County November 3, 2026 official election feed: Vote for 3 fire district seats in a single staggered cycle under A.R.S. § 48-803 proves a 5-member board.'
+  - url: https://public.destinyhosted.com/gilacdocs/2026/WORKSESS/20260929_753/10524_10524_9056_Cancel%20SD%20elections%20%281%29.pdf
+    quote: Gila County special district board directory and September 29, 2026 cancellation order print explicit 5 Member Board and 3 Member Board counts for county fire districts.
+  - url: https://www.mohave.gov/departments/elections/election-dates/
+    quote: 'Mohave County 2026 special district ballot/election list: 3 seats up in one staggered cycle proves a 5-member fire board; 1 seat up in one staggered cycle proves a 3-member fire board under A.R.S. § 48-803.'
+  - url: https://public.destinyhosted.com/yavapdocs/2026/BOS/20260819_2027/20727_Resolution_No._2178_-_Cancel_Election_Fire_Districts.pdf
+    quote: 'Yavapai County Board of Supervisors Resolution No. 2178 (2026): 3 seats up in one cycle proves a 5-member fire board; 1 seat up in one cycle proves a 3-member fire board under A.R.S. § 48-803.'
+  - url: https://www.yavcofire.org/board-members-df6e76e
+    quote: Mayer Fire District official board page on Yavapai County Fire Portal lists 5 members with staggered terms (corroborating Resolution 2178).
+  - url: https://www.yavcofire.org/board-members-47e7455
+    quote: Congress Fire District official board page on Yavapai County Fire Portal lists 5 members with staggered terms.
+  - url: https://www.yavcofire.org/board-members-b1e24bc
+    quote: Yarnell Fire District official board page on Yavapai County Fire Portal lists 5 members with staggered terms.
+  - url: https://app.enhancedvoting.com/results/public/api/elections/coconino-county-az/General11032026/data
+    quote: 'Coconino County November 3, 2026 official election feed: Vote for 3 seats in one staggered cycle proves 5-member fire boards for Blue Ridge and Sedona Fire Districts.'
+  - url: https://www.avfire.org/avfd-governing-board
+    quote: Avra Valley Fire District official governing board page lists five sitting board members (corroborated by Pinal Resolution 082626-ED-01).
+  - url: https://www.summitfiredepartment.org/summit-fire-board-members
+    quote: Summit Fire District official board members page lists five sitting board members.
+  - url: https://gcifd.com/current-board-members/
+    quote: Gilbert County Island Fire District official board page lists five sitting board members (matching A.R.S. § 48-852).
+sizes:
+  - state: AZ
+    unit_key: census:100306
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Apache Elementary: 3 seats up in 2024 and 2 in 2026 across Cochise Resolutions 24-16 and 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:100318
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Hackberry Elementary: 5 members listed across Mohave roster and 2026 cancellation list'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:100331
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'Gadsden Elementary: 5 members listed on official district governing board page'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115656
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pomerene Elementary: 4 live names across Cochise Resolutions 24-16 and 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115664
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Aguila Elementary: 5 members listed on official district governing board page'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115688
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Toltec Elementary: 4 names in one election year in Pinal Resolution 082626-ED-01'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115698
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Crane Elementary: 5 live names / vote for 4 across Yuma 2024 and 2026 lists'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115699
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Hyder Elementary: 5 live names across Yuma 2024 and 2026 lists'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:115700
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Wellton Elementary: 5 live names across Yuma 2024 and 2026 lists'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:177950
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'Littleton Elementary: 5 members listed on official district governing board page'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:177966
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Mohave Valley Elementary: 5 members listed across Mohave roster and 2026 cancellation list'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:177996
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Mohawk Valley Elementary: 5 live names across Yuma 2024 and 2026 lists'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:201338
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Palominas Elementary: 4 live names across Cochise Resolutions 24-16 and 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:202898
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pearce Elementary: 4 live names and 5 seats up in 2026 Cochise Resolution 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:202901
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'Pine Strawberry Elementary: 5 members listed on Gila County School Superintendent roster'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:202909
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Stanfield Elementary: 4 names in one election year in Pinal Resolution 082626-ED-01'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:209945
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'Young Elementary: 5 members listed on Gila County School Superintendent roster'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:209959
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ash Creek Elementary: 5 names with live terms across Cochise Resolutions 24-16 and 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:209961
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Elfrida Elementary: 4 live names and 8 seats across 2024/2026 Cochise Resolutions 24-16 and 26-30'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:209967
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Bullhead City Elementary: 5 members listed across Mohave roster and 2026 cancellation list'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:209973
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'Continental Elementary: 5 members listed on official district governing board page'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: AZ
+    unit_key: census:100261
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'Pirtleville Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:100267
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Hellsgate Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:100268
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Houston Mesa Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:100294
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 13
+    derived_from: 'Crown King Fire District: 1 seat in one staggered cycle in Yavapai Resolution 2178'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:100295
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 15
+    derived_from: 'Congress Fire District: 5 members with staggered terms on official board page and Res 2178'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:122759
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Christopher-Kohls Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:122761
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Pleasant Valley Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:122783
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 12
+    derived_from: 'Oatman Volunteer Fire District: 1 seat in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:122806
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 16
+    derived_from: 'Yarnell Fire District: 5 members with staggered terms on official board page'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:137168
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'San Jose Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:137170
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from: 'Blue Ridge Fire District: vote for 3 in one cycle on Coconino 2026 official feed'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141321
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'St. David Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141322
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 9
+    derived_from: 'Elfrida Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 5'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141323
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'Naco Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141324
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Palominas Fire District: 2 seats in 2024 Res 24-22 plus vote for 3 in 2026 Cochise feed'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141325
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'Pomerene Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141327
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'Sunsites-Pearce Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141339
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from: 'Sedona Fire District: vote for 3 in one cycle on Coconino 2026 official feed'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141341
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'East Verde Park Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141342
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Tonto Basin Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141345
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Pine-Strawberry Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141346
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Tri-City Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141347
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Water Wheel Fire & Medical District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141396
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'Beaver Dam-Littlefield Fire District: 3 seats in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141399
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'Colorado City Fire District: 3 seats in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141421
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from: 'Avra Valley Fire District: 5 members listed on official governing board page'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141448
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from: 'Copper Canyon Fire & Medical District: 3 seats in one cycle in Yavapai Resolution 2178'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141450
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from: 'Groom Creek Fire District: 3 seats in one cycle in Yavapai Resolution 2178'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:141451
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 14
+    derived_from: 'Mayer Fire District: 3 seats in Yavapai Resolution 2178 and 5 members on official board page'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:183867
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 9
+    derived_from: 'Fry Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 5'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:183872
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from: 'Peeples Valley Fire District: 3 seats in one cycle in Yavapai Resolution 2178'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:192364
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 12
+    derived_from: 'Pinion Pine Fire District: 1 seat in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:194446
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'Bowie Fire District: seats of Cochise 2024 Res 24-22 and 2026 Res 26-29 sum to 3'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:195426
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 11
+    derived_from: 'Round Valley-Oxbow Estates Fire District: printed 3 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:197157
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 19
+    derived_from: 'Summit Fire District: 5 members listed on official board members page'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:203936
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from: 'Gisela Valley Fire District: printed 5 Member Board on Gila County district boards list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:205791
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'Lake Mohave Ranchos Fire District: 3 seats in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:205792
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'Desert Hills Fire District: 3 seats in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:205794
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 12
+    derived_from: 'Pine Lake Fire District: 1 seat in one cycle on Mohave 2026 district list'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:224343
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Mescal-J6 Fire District: vote for 3 in one staggered cycle on 2026 Cochise feed'
+    arrangement: at_large
+    grade: A
+  - state: AZ
+    unit_key: census:224346
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 20
+    derived_from: 'Gilbert County Island Fire District: 5 members listed on official board page'
+    arrangement: at_large
+    grade: A
+removals: []

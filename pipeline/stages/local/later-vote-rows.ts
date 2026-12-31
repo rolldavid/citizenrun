@@ -47,6 +47,21 @@ export const LaterVoteRowSchema = z.strictObject({
 });
 export type LaterVoteRow = z.infer<typeof LaterVoteRowSchema>;
 
+/**
+ * One line of the stage's `wanted_results` queue: an office whose list was filed or dated before
+ * a past election and has no certified result on file yet. Carries no person names.
+ */
+export const WantedResultRowSchema = z.strictObject({
+  office_key: SlugSchema,
+  /** The most recent election day on or before `today` that lacks a certified result on file. */
+  election_date: IsoDateSchema,
+  /** The newest stated filing or edition date of the list naming this board. */
+  list_date: IsoDateSchema,
+  /** Source directory or dataset key (for example `tx-spdpid` or a county directory key). */
+  list_source: z.string().min(1).max(200),
+});
+export type WantedResultRow = z.infer<typeof WantedResultRowSchema>;
+
 /** Reason in `listed_holders`: the term of the officer a list still names is over. */
 export const TERM_OVER = 'term_over';
 /** Reason in `listed_holders`: somebody else was elected in the officer's place and has begun. */

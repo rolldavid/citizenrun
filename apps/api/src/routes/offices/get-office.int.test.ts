@@ -35,6 +35,7 @@ import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/lo
 import {
   insertCoveredCycle,
   insertFederalScope,
+  turnFundingOff,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import {
@@ -1500,6 +1501,8 @@ describe('GET /v1/offices/:idOrSlug positions', () => {
   it('every holder and candidate carries positions, no-store when they are sent', async () => {
     resetRecordContextCache();
     const f = await insertRecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
+    await turnFundingOff(testApp);
     const hidden = await get(f.officeSlug);
     expect(hidden.headers.get('cache-control')).toBe('private, no-cache');
     const off = OfficeDetailSchema.parse(await hidden.json());
@@ -1603,6 +1606,8 @@ describe('GET /v1/offices/:idOrSlug win path', () => {
 
   it('the stubs leave money and record not_shown', async () => {
     const { db } = testApp.deps;
+    await turnRecordSwitches(db, testApp.fakes.clock, { records: false });
+    await turnFundingOff(testApp);
     const office = await cityOffice();
     const holder = await insertPerson(db, { name: 'Fixture Holder' });
     await insertOfficeholder(db, { officeId: office.id, personId: holder.id });

@@ -226,41 +226,34 @@ describe('Mississippi statute pass, municipal', () => {
   }
 
   it('statute powers carry their quotes', () => {
-    // The mayor: the veto of 21-3-15(2)(b) shares every ordinance, zoning among them; 21-3-5 gives the
-    // mayor and board together the employees' pay. The rent default is not carried: 21-17-5(2)(h)
-    // bars a municipality from regulating rent without the Legislature's approval.
+    // Mixed-form Mississippi municipalities omit Code-Charter-only quotes (Miss. Code Ann.
+    // 21-3-15(2)(b) and 21-3-5) while preserving both mayor powers in unquoted_powers.
     const mayorEntry = entry('municipal-mayor');
-    expect(mayorEntry?.powers.map((p) => [p.power, p.relevance])).toEqual([
+    expect(mayorEntry?.powers).toEqual([]);
+    expect(mayorEntry?.unquoted_powers?.map((p) => [p.power, p.relevance])).toEqual([
       ['zoning-land-use', 2],
       ['public-employee-bargaining', 2],
     ]);
     for (const key of [JACKSON, CLINTON, EDWARDS, LEARNED]) {
       const mayor = mergedOffice(key, 'mayor');
-      expect(powersOf(mayor?.slug ?? ''), key).toEqual(
-        (mayorEntry?.powers ?? [])
-          .map((p): PowerRow => [p.power, p.relevance, p.quote, p.source_url])
-          .sort(byPower),
-      );
+      expect(powersOf(mayor?.slug ?? ''), key).toEqual([
+        ['public-employee-bargaining', 2, null, null],
+        ['zoning-land-use', 2, null, null],
+      ]);
     }
-    const zoning = powersOf(mergedOffice(JACKSON, 'mayor')?.slug ?? '').find(
-      (p) => p[0] === 'zoning-land-use',
-    );
-    expect(zoning?.[3]).toBe(
-      'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2735PS.htm',
-    );
 
-    // The board: 17-1-3(1) zoning, 21-19-25(1) codes, 21-33-45 the levy, 27-31-101(1) exemptions,
-    // 21-35-5 the budget of the municipal expenses, and 21-3-5 the employees' pay. Its office is the
-    // body's placeholder, which carries no powers (PIPE-expand step 2), so the list stays in the
-    // template.
+    // The board keeps its five general municipal statute powers in `powers` and holds the
+    // Code-Charter-only bargaining power in `unquoted_powers`.
     expect(entry('municipal-governing-board')?.powers.map((p) => [p.power, p.relevance])).toEqual([
       ['zoning-land-use', 3],
       ['building-energy-codes', 3],
       ['property-tax-levy', 3],
       ['tax-abatements', 3],
       ['police-jail-budget', 2],
-      ['public-employee-bargaining', 2],
     ]);
+    expect(
+      entry('municipal-governing-board')?.unquoted_powers?.map((p) => [p.power, p.relevance]),
+    ).toEqual([['public-employee-bargaining', 2]]);
     const board = mergedOffice(JACKSON, 'city-council');
     expect(board?.placeholder).toBe(true);
     expect(powersOf(board?.slug ?? '')).toEqual([]);

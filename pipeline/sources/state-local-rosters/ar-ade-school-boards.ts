@@ -197,12 +197,16 @@ export function arCurrentFiscalYear(todayIso: string): number {
 
 /**
  * Maps an Arkansas ADE fiscal-year index (`FY=36` → 2025-26 school year, `FY=37` → 2026-27)
- * to its conservative school-year end ISO date (`2026-06-30` for FY=36, `2027-06-30` for FY=37).
+ * to its conservative school-year end ISO date (`2026-06-30` for FY=36). When `readOn` is
+ * provided and the fiscal year's end date is still in the future relative to `readOn`, returns
+ * `null` so active-year listings use the read date instead of a future `asOf`.
  */
-export function arFiscalYearAsOf(fiscalYear: number): string | null {
+export function arFiscalYearAsOf(fiscalYear: number, readOn?: string): string | null {
   if (!Number.isInteger(fiscalYear) || fiscalYear < 20 || fiscalYear > 60) return null;
   const endYear = 1990 + fiscalYear;
-  return `${String(endYear)}-06-30`;
+  const endDate = `${String(endYear)}-06-30`;
+  if (readOn !== undefined && endDate > readOn) return null;
+  return endDate;
 }
 
 /**
@@ -471,7 +475,7 @@ export function parseArSchoolBoardDetail(html: string, opts: ParseArDetailOption
   }
 
   const statutorySize = byPerson.size === 5 || byPerson.size === 7 ? byPerson.size : null;
-  const asOf = arFiscalYearAsOf(opts.fiscalYear);
+  const asOf = arFiscalYearAsOf(opts.fiscalYear, opts.readOn);
 
   const sorted = [...byPerson.values()].sort((a, b) => byteOrder(a.full, b.full));
   const rows: DirectoryRow[] = [];

@@ -1,4 +1,238 @@
-# Verified statutory local election cycles for MN (Minn. Stat. §§ 205.07, 205.075, 382.01).
+# Verified local election cycles for MN from official statutes, election calendars, and results.
+- state: MN
+  unit_key: census:149845
+  office_type_id: soil-water-conservation-board
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149845
+  office_type_id: soil-water-conservation-board
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149845
+  office_type_id: soil-water-conservation-board
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149845
+  office_type_id: soil-water-conservation-board
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149845
+  office_type_id: soil-water-conservation-board
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149868
+  office_type_id: soil-water-conservation-board
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149868
+  office_type_id: soil-water-conservation-board
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149868
+  office_type_id: soil-water-conservation-board
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149868
+  office_type_id: soil-water-conservation-board
+  seat_label: District 4
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:149868
+  office_type_id: soil-water-conservation-board
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:150009
+  office_type_id: soil-water-conservation-board
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:150009
+  office_type_id: soil-water-conservation-board
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:150009
+  office_type_id: soil-water-conservation-board
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:150009
+  office_type_id: soil-water-conservation-board
+  seat_label: District 4
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:150009
+  office_type_id: soil-water-conservation-board
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:195014
+  office_type_id: soil-water-conservation-board
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:195014
+  office_type_id: soil-water-conservation-board
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:195014
+  office_type_id: soil-water-conservation-board
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:195014
+  office_type_id: soil-water-conservation-board
+  seat_label: District 4
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:195014
+  office_type_id: soil-water-conservation-board
+  seat_label: District 5
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:204749
+  office_type_id: mayor
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:206679
+  office_type_id: soil-water-conservation-board
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:206679
+  office_type_id: soil-water-conservation-board
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:206679
+  office_type_id: soil-water-conservation-board
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2026-11-03, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:206679
+  office_type_id: soil-water-conservation-board
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
+- state: MN
+  unit_key: census:206679
+  office_type_id: soil-water-conservation-board
+  seat_label: District 5
+  first: 2028
+  every: 4
+  source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
+  quote: winner of 2024-11-05, term printed or by law
+  read_on: '2026-12-26'
 - state: MN
   unit_key: census:128651
   office_type_id: city-council

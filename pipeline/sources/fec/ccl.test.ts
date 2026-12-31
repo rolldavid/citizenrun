@@ -8,7 +8,7 @@ import {
   streetAddressesIn,
   withShortFirstLine,
 } from '../../money/bulk-test-support.ts';
-import { parseCcl } from './ccl.ts';
+import { parseCcl, reconcileCclAcrossPeriods } from './ccl.ts';
 
 describe('the ccl reader', () => {
   it('the saved excerpt parses with the expected fields', async () => {
@@ -53,5 +53,93 @@ describe('the ccl reader', () => {
       parseCcl(linesOf(await fixtureText('ccl26.txt')), 2026, await fieldsOf('fec-ccl')),
     );
     expect(streetAddressesIn(rows)).toEqual([]);
+  });
+
+  it('recovers forward-year 2028/2030 principal committee links across periods, routes unmatched links for review, and never upgrades status N to statutory C', () => {
+    const result = reconcileCclAcrossPeriods({
+      currentCcl: [
+        // 2028 candidate with principal committee in 2026 ccl, but status N in cn26.
+        {
+          cycle: 2026,
+          candidateId: 'S8VA00999',
+          candidateElectionYear: 2028,
+          fecElectionYear: 2026,
+          committeeId: 'C00999001',
+          committeeType: 'S',
+          designation: 'P',
+          linkageId: '300001',
+        },
+        // 2028 principal link in ccl26 with no same-year row in cn26 or cn24 -> statement review.
+        {
+          cycle: 2026,
+          candidateId: 'H8MI04777',
+          candidateElectionYear: 2028,
+          fecElectionYear: 2026,
+          committeeId: 'C00777003',
+          committeeType: 'H',
+          designation: 'P',
+          linkageId: '300002',
+        },
+      ],
+      priorCcl: [
+        // 2030 Senate principal committee link present only in ccl24 -> recovered, never dropped.
+        {
+          cycle: 2024,
+          candidateId: 'S0NC00888',
+          candidateElectionYear: 2030,
+          fecElectionYear: 2024,
+          committeeId: 'C00888002',
+          committeeType: 'S',
+          designation: 'P',
+          linkageId: '200009',
+        },
+      ],
+      currentCn: [
+        {
+          cycle: 2026,
+          candidateId: 'S8VA00999',
+          name: 'RIVER, JORDAN',
+          electionYear: 2028,
+          officeState: 'VA',
+          office: 'S',
+          district: '00',
+          incumbentChallenger: 'C',
+          status: 'N',
+          principalCommitteeId: 'C00999001',
+        },
+      ],
+      priorCn: [
+        {
+          cycle: 2024,
+          candidateId: 'S0NC00888',
+          name: 'VALE, MORGAN',
+          electionYear: 2030,
+          officeState: 'NC',
+          office: 'S',
+          district: '00',
+          incumbentChallenger: 'I',
+          status: 'C',
+          principalCommitteeId: 'C00888002',
+        },
+      ],
+    });
+
+    expect(result.recoveredCount).toBe(1);
+    expect(result.linkages).toHaveLength(3);
+
+    const statusNWithPcc = result.linkages.find((item) => item.linkage.candidateId === 'S8VA00999');
+    expect(statusNWithPcc?.linkage.designation).toBe('P');
+    expect(statusNWithPcc?.statutoryCandidate).toBe(false);
+    expect(statusNWithPcc?.needsStatementReview).toBe(false);
+
+    const recovered2030 = result.linkages.find((item) => item.linkage.candidateId === 'S0NC00888');
+    expect(recovered2030?.recoveredFromPriorPeriod).toBe(true);
+    expect(recovered2030?.linkage.candidateElectionYear).toBe(2030);
+    expect(recovered2030?.statutoryCandidate).toBe(true);
+
+    expect(result.unmatchedForReview.map((item) => item.linkage.candidateId)).toEqual([
+      'H8MI04777',
+    ]);
+    expect(result.unmatchedForReview[0]?.statutoryCandidate).toBe(false);
   });
 });

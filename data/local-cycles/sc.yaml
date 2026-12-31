@@ -99,3 +99,822 @@
   source_url: https://hiltonheadislandsc.gov/government/town_council/election.php
   quote: The Mayor and Town Council members serve four-year terms.
   read_on: 2026-12-27
+- state: SC
+  unit_key: census:112833
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:112843
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:112845
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:112848
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:112849
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:112854
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134409
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134410
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134411
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134412
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134413
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 10
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 11
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 8
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-commission
+  seat_label: District 9
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134414
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134415
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:134416
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174848
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174849
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174850
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-commission
+  seat_label: District 8
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174851
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 8
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-commission
+  seat_label: District 9
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174852
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174853
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174854
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174855
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174856
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174857
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174858
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174860
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174861
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174862
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174863
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174864
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174865
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 10
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 11
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 8
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-commission
+  seat_label: District 9
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174866
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:174867
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 8
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-commission
+  seat_label: District 9
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183796
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:183797
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:187443
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:187448
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:191477
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:194035
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:194036
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:209436
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:209437
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:211206
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'
+- state: SC
+  unit_key: census:212105
+  office_type_id: county-treasurer
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://vrems.scvotes.sc.gov/Candidate/CandidateSearch
+  quote: state candidate search 2018 to 2026
+  read_on: '2026-12-26'

@@ -20,7 +20,9 @@ import {
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 
 // Selected VoteWA option, county FIPS, published label. Exclude stand-ins
-// and the counties served by the Clark and Clallam rosters.
+// and Clark County (served by direct rosters for both parties). Clallam is
+// restricted to Republican PCOs because Clallam Democrats publish a direct
+// sitting roster separately.
 const counties = [
   ['17', '53033', 'King'],
   ['34', '53061', 'Snohomish'],
@@ -36,6 +38,7 @@ const counties = [
   ['11', '53021', 'Franklin'],
   ['21', '53041', 'Lewis'],
   ['04', '53007', 'Chelan'],
+  ['05', '53009', 'Clallam'],
   ['13', '53025', 'Grant'],
   ['08', '53015', 'Cowlitz'],
   ['14', '53027', 'Grays Harbor'],
@@ -60,10 +63,13 @@ const counties = [
   ['12', '53023', 'Garfield'],
   ['35', '53069', 'Wahkiakum'],
 ] as const;
+const clallamParties: readonly ('democratic' | 'republican')[] = ['republican'];
+const bothParties: readonly ('democratic' | 'republican')[] = ['democratic', 'republican'];
 export const waElectedSources = counties.map(([id, fips, county]) => ({
   id,
   fips,
   county,
+  parties: county === 'Clallam' ? clallamParties : bothParties,
   key: 'wa-' + county.toLowerCase().replaceAll(' ', '-') + '-elected-pcos',
   url: WA_LIST_URL + '?c=' + id + '&e=898',
 }));
@@ -136,6 +142,7 @@ export function waElectedMember(
 ) {
   const holder = holderName(full);
   if (
+    !s.parties.includes(party) ||
     !waElectedPeriod(day) ||
     !holder ||
     holder.full !== full ||
@@ -311,7 +318,7 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
     const full = words(rawFull ?? '');
     if (!seat || !race) return null;
     const party = matchWaPartyTitle(s, race);
-    if (!party) continue;
+    if (!party || !s.parties.includes(party)) continue;
     const key = party + '|' + seat.toUpperCase();
     if (status === 'Withdrawn' && outcome === '') continue;
     if (status === 'Active' && outcome === 'In Primary') continue;

@@ -1,0 +1,225 @@
+# Verified Virginia county board of supervisors stagger halves, schedule, and term lengths
+# from the Virginia Department of Elections County Board of Supervisors schedule.
+schema_version: 1
+sources:
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf
+    quote: Virginia Department of Elections, County Board of Supervisors Elections (2027,
+      2029, 2031).
+sizes:
+  - state: VA
+    unit_key: census:114501
+    office_type_id: county-commission
+    seats: 9
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 9
+        every: 4
+        first: 2027
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176667
+    office_type_id: county-commission
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136002
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176668
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194523
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:211885
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194170
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:209688
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:191747
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114537
+    office_type_id: county-commission
+    seats: 8
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176704
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136019
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+removals: []

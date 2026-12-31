@@ -12,6 +12,7 @@ import {
   parseIlBondHtml,
   parseIlCarrollBookPages,
   parseIlCassBookPages,
+  parseIlCountyBookSpecialDistrictsPages,
   parseIlCumberlandItems,
   parseIlHancockHtml,
   parseIlHenryBookPages,
@@ -815,6 +816,343 @@ describe('Quad Cities / Bi-State Regional Commission parser (Rock Island and Mer
       'Clara Nguyen',
       'Frank Miller',
     ]);
+  });
+
+  it('extracts library and park boards across all 8 Illinois county yearbooks with county-specific traps', () => {
+    const byDir = new Map(countyLocalDirectories().map((e) => [e.directory, e]));
+    const requireEntry = (id: string) => {
+      const found = byDir.get(id);
+      if (found === undefined) throw new Error(`missing directory ${id}`);
+      return found;
+    };
+
+    // 1. Logan: 2-column layout, strips home addresses, caps library boards at 7 seats
+    const logan = requireEntry('il-logan-local-directory');
+    const loganRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [
+            [40, 'Lincoln Public Library District'],
+            [340, 'Lincoln Park District'],
+          ]),
+          pdfRow(720, [
+            [40, 'Alice Grant'],
+            [340, 'Victor Hale'],
+          ]),
+          pdfRow(705, [
+            [40, '123 Main St, Lincoln, IL 62656'],
+            [340, '123 Main St'],
+          ]),
+          pdfRow(690, [
+            [40, 'Brian Cole'],
+            [340, 'Clara Reed'],
+          ]),
+          pdfRow(675, [[40, 'David Park']]),
+          pdfRow(660, [[40, 'Elena Shaw']]),
+          pdfRow(645, [[40, 'Frank Bell']]),
+          pdfRow(630, [[40, 'Grace West']]),
+          pdfRow(615, [[40, 'Henry Ford']]),
+          pdfRow(600, [[40, 'Irene Eighth']]),
+        ],
+      ],
+      logan,
+      logan.landing_url,
+      '2026-12-29',
+    );
+    expect(
+      loganRes.rows.filter((r) => r.unit.name === 'Lincoln Public Library District'),
+    ).toHaveLength(7);
+    expect(loganRes.rows.filter((r) => r.unit.name === 'Lincoln Park District')).toHaveLength(2);
+    expect(loganRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // 2. Jo Daviess: left/right dashes, skips Director & Vacant, assigns Stephenson neighbour county
+    const jd = requireEntry('il-jo-daviess-local-directory');
+    const jdRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Lena Community District Library']]),
+          pdfRow(720, [[40, 'Martha Lane, President ----- Owen Ross, Trustee']]),
+          pdfRow(700, [[40, 'Vacant ----- Pat Staff, Library Director']]),
+          pdfRow(680, [[40, 'Galena Park District']]),
+          pdfRow(660, [[40, 'Ruth Mills, Commissioner ----- Paul Davis, Commissioner']]),
+        ],
+      ],
+      jd,
+      jd.landing_url,
+      '2026-12-29',
+    );
+    expect(jdRes.rows).toHaveLength(4);
+    expect(
+      jdRes.rows
+        .filter((r) => r.unit.name === 'Lena Community District Library')
+        .every((r) => r.unit.county === 'Stephenson'),
+    ).toBe(true);
+    expect(jdRes.rows.some((r) => r.holder?.full === 'Pat Staff')).toBe(false);
+
+    // 3. Effingham: keeps end years, skips non-commissioner Secretary
+    const eff = requireEntry('il-effingham-local-directory');
+    const effRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Mason Park District']]),
+          pdfRow(720, [[40, 'Arthur Lane - President 2029']]),
+          pdfRow(700, [[40, 'Susan Staff - Secretary']]),
+          pdfRow(680, [[40, 'Laura Moss - Commissioner 2027']]),
+        ],
+      ],
+      eff,
+      eff.landing_url,
+      '2026-12-29',
+    );
+    expect(effRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Arthur Lane', '2029-05-07'],
+      ['Laura Moss', '2027-05-03'],
+    ]);
+
+    // 4. Grundy: ALL-CAPS names + end year, skips Will County, assigns Livingston & LaSalle
+    const grundy = requireEntry('il-grundy-local-directory');
+    const grundyRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Fossil Ridge Public Library District']]),
+          pdfRow(720, [[40, 'SKIP WILL 2029']]),
+          pdfRow(700, [[40, 'Prairie Creek Public Library District']]),
+          pdfRow(680, [[40, 'CAROL WEST 2029']]),
+          pdfRow(660, [[40, 'Seneca Public Library District']]),
+          pdfRow(640, [[40, 'MARK TODD 2027']]),
+        ],
+      ],
+      grundy,
+      grundy.landing_url,
+      '2026-12-29',
+    );
+    expect(grundyRes.rows.map((r) => [r.unit.county, r.holder?.full, r.termEnd])).toEqual([
+      ['Livingston', 'Carol West', '2029-05-07'],
+      ['LaSalle', 'Mark Todd', '2027-05-03'],
+    ]);
+
+    // 5. Boone: keeps end year, skips Director staff
+    const boone = requireEntry('il-boone-local-directory');
+    const booneRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Belvidere Park District']]),
+          pdfRow(720, [[40, 'Sarah Reed 2029']]),
+          pdfRow(700, [[40, 'Executive Director: Skip Director']]),
+        ],
+      ],
+      boone,
+      boone.landing_url,
+      '2026-12-29',
+    );
+    expect(booneRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Sarah Reed', '2029-05-07'],
+    ]);
+
+    // 6. Stark: parses "2027-6yr" term format
+    const stark = requireEntry('il-stark-local-directory');
+    const starkRes = parseIlCountyBookSpecialDistrictsPages(
+      [[pdfRow(740, [[40, 'Toulon Park District']]), pdfRow(720, [[40, 'Linda Hale 2027-6yr']])]],
+      stark,
+      stark.landing_url,
+      '2026-12-29',
+    );
+    expect(starkRes.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Linda Hale', '2027-05-03'],
+    ]);
+
+    // 7. Washington: holds park board when >5 names printed for 5 seats
+    const wash = requireEntry('il-washington-local-directory');
+    const washRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Nashville Park District']]),
+          pdfRow(720, [[40, 'Member One']]),
+          pdfRow(705, [[40, 'Member Two']]),
+          pdfRow(690, [[40, 'Member Three']]),
+          pdfRow(675, [[40, 'Member Four']]),
+          pdfRow(660, [[40, 'Member Five']]),
+          pdfRow(645, [[40, 'Member Six']]),
+          pdfRow(630, [[40, 'Member Seven']]),
+        ],
+      ],
+      wash,
+      wash.landing_url,
+      '2026-12-29',
+    );
+    expect(washRes.rows).toHaveLength(0);
+    expect(washRes.unreadLines.some((l) => l.includes('held over-seat board'))).toBe(true);
+
+    // 8. Woodford: emits park presidents only, strips phones, skips director-only library blocks
+    const wood = requireEntry('il-woodford-local-directory');
+    const woodRes = parseIlCountyBookSpecialDistrictsPages(
+      [
+        [
+          pdfRow(740, [[40, 'Metamora Park District - President: Donna Gray 555-0144']]),
+          pdfRow(720, [[40, 'Metamora Public Library']]),
+          pdfRow(700, [[40, 'Library Director: Skip Librarian 555-0145']]),
+        ],
+      ],
+      wood,
+      wood.landing_url,
+      '2026-12-29',
+    );
+    expect(woodRes.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Metamora Park District', 'President', 'Donna Gray'],
+    ]);
+    expect(woodRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+});
+
+describe('Marshall County township list and Iroquois County highway commissioners', () => {
+  it('discovers the latest Marshall County Township Elected Officials PDF from the county elections page', () => {
+    const entry = getIlEntry('il-marshall-townships-directory');
+    const html = `
+      <ul>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2025/06/Township-Elected-Officials-2025-2029-2.pdf">Older</a></li>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Township-Elected-Officials-2025-2029-4.pdf">Current</a></li>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Other-Document.pdf">Ignore</a></li>
+      </ul>`;
+    expect(discoverIlEditionUrl(html, entry.landing_url, entry)).toBe(
+      'https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Township-Elected-Officials-2025-2029-4.pdf',
+    );
+  });
+
+  it('parses Marshall County townships, strips home addresses and phones, handles Appt markers and multi-township assessors', () => {
+    const entry = getIlEntry('il-marshall-townships-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(681, [[243, 'MARSHALL COUNTY']]),
+        pdfRow(667, [[193, 'TOWNSHIP ELECTED OFFICERS – 2025']]),
+        pdfRow(654, [[220, '4 YEAR TERM - EXPIRES 2029']]),
+        pdfRow(614, [[72, 'TOWNSHIP SUPERVISORS']]),
+        pdfRow(591, [
+          [72, 'Bell Plain'],
+          [144, 'Alice Carter (Rep)'],
+          [288, '123 Main St, Example, IL 61369'],
+          [468, '309-555-0101'],
+        ]),
+        pdfRow(579, [
+          [72, 'La Prairi'],
+          [107, 'e'],
+          [146, 'Brian Lopez App (Rep)'],
+          [289, '456 Oak Rd, Example, IL 61565'],
+          [468, '309-555-0102'],
+        ]),
+        pdfRow(441, [[72, 'TOWNSHIP CLERKS']]),
+        pdfRow(361, [
+          [72, 'Lacon'],
+          [99, 'Appt 6/17/2025'],
+          [165, 'Clara Nguyen (Rep)'],
+          [290, '789 Pine Ln, Example, IL 61540'],
+          [468, '309-555-0103'],
+        ]),
+        pdfRow(257, [[72, 'HIGHWAY COMMISSIONERS']]),
+        pdfRow(234, [
+          [72, 'Bell Plain'],
+          [144, 'David Patel (Ind)'],
+          [288, '321 Elm Ave, Example, IL 61369'],
+        ]),
+      ],
+      [
+        pdfRow(664, [[251, 'TOWNSHIP TRUSTEES']]),
+        pdfRow(630, [[72, 'HOPEWELL']]),
+        pdfRow(618, [
+          [144, 'Elena Rivera (Rep)      100 Cedar St, Example, IL 61540'],
+          [468, '309-555-0104'],
+        ]),
+        pdfRow(607, [
+          [72, '5/12/2025 Appt'],
+          [144, 'Frank Miller (Rep)'],
+          [288, '200 Birch Dr, Example, IL 61540'],
+        ]),
+        pdfRow(400, [
+          [72, 'TOWNS'],
+          [109, 'HIP ASSESSORS'],
+        ]),
+        pdfRow(377, [
+          [72, 'Bell Plain'],
+          [111, '- Appt'],
+          [144, 'Grace Brooks (Rep)'],
+          [288, '300 Maple St, Example, IL 61354'],
+          [468, 'Unlisted'],
+        ]),
+        pdfRow(365, [
+          [72, 'LaPrairie'],
+          [144, 'Grace Brooks (Rep)'],
+          [288, '300 Maple St, Example, IL 61354'],
+          [468, 'Unlisted'],
+        ]),
+      ],
+    ];
+
+    const parsed = parseIlMarshallTownshipsPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2026-12-29',
+    );
+    expect(parsed.rows).toHaveLength(8);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(parsed.rows.every((r) => r.termEnd === '2029-05-21')).toBe(true);
+    // Multi-township assessor appears once per township with normalized township name.
+    const assessors = parsed.rows.filter((r) => r.officeTitle === 'Assessor');
+    expect(assessors.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['Bell Plain', 'Grace Brooks'],
+      ['La Prairie', 'Grace Brooks'],
+    ]);
+    // Appt markers stripped from names cleanly.
+    expect(parsed.rows.find((r) => r.officeTitle === 'Clerk')?.holder?.full).toBe('Clara Nguyen');
+    expect(
+      parsed.rows.filter((r) => r.officeTitle === 'Trustee').map((r) => r.holder?.full),
+    ).toEqual(['Elena Rivera', 'Frank Miller']);
+    // Zero street addresses or phone numbers in quotes.
+    for (const row of parsed.rows) {
+      expect(row.quote).not.toMatch(/555-01|Main St|Oak Rd|Pine Ln|Cedar St|Maple St/);
+    }
+  });
+
+  it('parses Iroquois County three-column highway commissioner PDF by column and ignores county staff', () => {
+    const entry = getIlEntry('il-iroquois-highway-commissioners');
+    const items: PdfItem[] = [
+      { str: 'Effective: May 2025', x: 432, y: 759, width: 0 },
+      { str: 'Artesia      Danforth     Milks Grove', x: 36, y: 731, width: 0 },
+      { str: 'Alice Carter     Brian Lopez    Clara Nguyen', x: 36, y: 722, width: 0 },
+      { str: '123 Main St     456 Oak Rd    789 Pine Ave', x: 36, y: 713, width: 0 },
+      {
+        str: 'Twp. 815-555-0101    Cell 815-555-0102   Cell 815-555-0103',
+        x: 36,
+        y: 694,
+        width: 0,
+      },
+      { str: 'Chebanse     Martinton    Sheldon', x: 35, y: 226, width: 0 },
+      { str: 'David Patel     Elena Rivera    Frank Miller', x: 35, y: 217, width: 0 },
+      { str: 'Concord      Middleport    Stockland', x: 35, y: 215, width: 0 },
+      { str: 'Grace Brooks     Henry Walsh     Irene Stone', x: 35, y: 207, width: 0 },
+      { str: 'Crescent      Milford     Iroquois County - Co. Cells', x: 35, y: 142, width: 0 },
+      { str: 'Jack Foster      Karen Reed', x: 35, y: 133, width: 0 },
+      { str: '100 River Rd, IL 60928    Liam Hayes    815-555-0199', x: 35, y: 115, width: 0 },
+    ];
+
+    const rows = parseIlIroquoisHighwayItems(
+      [items],
+      entry,
+      entry.edition_link.direct_url,
+      '2026-12-29',
+    );
+    expect(rows).toHaveLength(11);
+    expect(rows.every((r) => r.officeTitle === 'Highway Commissioner')).toBe(true);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    // Verify column-aligned pairing (not mixed across rows) and county staff excluded.
+    const byTownship = new Map(rows.map((r) => [r.unit.name, r.holder?.full]));
+    expect(byTownship.get('Artesia')).toBe('Alice Carter');
+    expect(byTownship.get('Danforth')).toBe('Brian Lopez');
+    expect(byTownship.get('Milks Grove')).toBe('Clara Nguyen');
+    expect(byTownship.get('Chebanse')).toBe('David Patel');
+    expect(byTownship.get('Concord')).toBe('Grace Brooks');
+    expect(byTownship.get('Crescent')).toBe('Jack Foster');
+    expect(byTownship.get('Milford')).toBe('Karen Reed');
+    expect(rows.some((r) => r.holder?.full === 'Liam Hayes')).toBe(false);
   });
 
   it('reads Rock Island, Mercer, and Henry Illinois townships tagged by each township county and skips contracted/vacant rows', () => {

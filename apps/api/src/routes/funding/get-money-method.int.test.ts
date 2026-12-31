@@ -30,6 +30,7 @@ import {
 } from '../../services/funding/testing/topics.ts';
 import {
   insertWorkedExamples,
+  turnFundingOff,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
@@ -89,6 +90,7 @@ describe('GET /v1/money/method', () => {
   });
 
   it('envelope on every error', async () => {
+    await turnFundingOff(testApp);
     await expectEnvelope(await get(), 'not_found');
   });
 
@@ -110,6 +112,7 @@ describe('GET /v1/money/method', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnFundingOff(testApp);
     const off = await get();
     expect(off.status).toBe(404);
     const offText = await off.text();
@@ -122,6 +125,7 @@ describe('GET /v1/money/method', () => {
   });
 
   it('no-store', async () => {
+    await turnFundingOff(testApp);
     await expectEnvelope(await get(), 'not_found');
     await turnFundingOn(testApp);
     await okBody(await get());

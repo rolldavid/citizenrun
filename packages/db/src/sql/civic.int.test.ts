@@ -364,6 +364,7 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
     const db = getTestDb();
     await insertRecordBody(db, { congress: 'us-house', ...LISTED });
     const officeId = await heldHouseOffice(db);
+    await switchOn(db, false);
     expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
     await switchOn(db, true);
     const row = await featuredOf(db, officeId);
@@ -377,6 +378,7 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
     const db = getTestDb();
     await insertRecordBody(db, { congress: 'us-house', ...LISTED });
     const officeId = await heldHouseOffice(db);
+    await switchOn(db, false);
     const before = await featuredOf(db, officeId);
     expect(before.featuredPersonId).not.toBeNull();
     expect(before.winLineHolder).toEqual({

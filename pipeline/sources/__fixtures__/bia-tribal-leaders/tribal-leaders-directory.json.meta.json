@@ -1,0 +1,11 @@
+{
+  "url": "https://services1.arcgis.com/UxqqIfhng71wUT9x/arcgis/rest/services/TribalLeadership_Directory/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+  "fetchedAt": "2026-12-27T10:33:56.000Z",
+  "sha256": "534f9b609bcad2c6ddfc15597e7bb2214f11ea6907f28d55cd492bc90e0be12d",
+  "contentType": "application/json",
+  "originalSha256": "8669bfac8e1d14bef0b65a6b7ab940a37484c08cd377f5ce9d9233ebbe0bf39b",
+  "transformations": [
+    "Retained only the 18 non-PII leadership columns (dropped phone, email, fax, physical/mailing addresses, city, zip, and coordinates).",
+    "Nulled 2 notes values containing a phone number or email address so the fixture carries zero personal contact data."
+  ]
+}

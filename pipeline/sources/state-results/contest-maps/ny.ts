@@ -63,13 +63,13 @@ const VOTE_FOR_PAREN = /\s*\(\s*(?:vote\s+for(?:\s+up\s+to)?|elect)\s+[^)]+\)/gu
 const VOTE_FOR_TAIL =
   /(?:\s*(?:-|\u2013|\u2014|,)?\s*(?:vote\s+for(?:\s+up\s+to)?|elect)\s+(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b[^$]*)$/u;
 const TERM_OR_VACANCY_PAREN =
-  /\s*\(\s*(?:(?:to fill )?(?:a )?(?:(?:unexpired\s+)?(?:\d+|one|two|three|four)[- ]?(?:year|yr)s?\s+)?(?:unexpired(?: term)?|rest of term|balance of term|remainder(?: of term)?|vacancy|partial term|short term|term)|special(?: election)?|unexpired(?: term)?|full term|(?:\d+|one|two|three|four)[- ]?(?:year|yr)s?(?:\s+(?:full|unexpired|short|partial))?(?:\s+term)?|tfv|ut)\s*\)/gu;
+  /\s*\(\s*(?:(?:to fill )?(?:a )?(?:(?:unexpired\s+)?(?:\d+|one|two|three|four)[- ]?(?:year|yr\.?)s?\s+)?(?:unexpired(?: term)?|rest of term|balance of term|remainder(?: of term)?|fill vac(?:an(?:cy|y))?|vacancy|partial term|short term|term|full term)|(?:\d+|one|two|three|four)[- ]?(?:y|yr\.?|year)s? (?:fv|tfv|fill vac(?:an(?:cy|y))?)|special(?: election)?|unexpired(?: term)?|full term|(?:\d+|one|two|three|four)[- ]?(?:year|yr\.?)s?(?:\s+(?:full|unexpired|short|partial))?(?:\s+term)?|vote for (?:any )?(?:\d+|one|two|three|four|five)|(?:\d+|one|two|three|four) seats?|tfv|ut)\s*\)/gu;
 const DISTRICT_PAREN =
   /\s*\(\s*(\d{1,2}(?:st|nd|rd|th)?(?:\s+(?:legislative|county|council))?\s+(?:district|ward)|(?:district|ward)\s+\d{1,2})\s*\)/gu;
 const INLINE_VACANCY =
-  /\b(?:(?:(?:\d+|one|two|three|four)[- ]?(?:year|yr)s? )?(?:unexpired(?: term)?|rest of term|balance of term|remainder of term|partial term|short term)|to fill (?:a |the )?(?:(?:\d+|one|two|three|four)[- ]?(?:year|yr)s? )?vacancy|(?:\d+|one|two|three|four)[- ]?(?:year|yr)s?(?:\s+(?:full|regular))?\s+term|full term|tfv)\b/gu;
+  /\b(?:(?:(?:\d+|one|two|three|four)[- ]?(?:y|yr\.?|year)s? )?(?:unexpired(?: term)?|rest of term|balance of term|remainder of term|partial term|short term|fill vac(?:an(?:cy|y))?|fv)|to fill (?:a |the )?(?:(?:\d+|one|two|three|four)[- ]?(?:year|yr\.?)s? )?vacancy|(?:\d+|one|two|three|four)[- ]?(?:year|yr\.?)s?(?:\s+(?:full|regular))?\s+term|full term|vote for (?:any )?(?:\d+|one|two|three|four|five)|tfv)\b/gu;
 const SPECIAL_TAIL =
-  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired(?: term)?|rest of term|balance of term|remainder of term|to fill (?:a |the )?vacancy|(?:\d+|one|two|three|four)[- ]?(?:year|yr)s?|full term|short term|partial term|tfv))+$/u;
+  /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired(?: term)?|rest of term|balance of term|remainder of term|to fill (?:a |the )?vacancy|(?:\d+|one|two|three|four)[- ]?(?:year|yr\.?)s?|full term|short term|partial term|tfv))+$/u;
 
 export type NyContestMeta = {
   /** Seat count from an inline Vote For / Elect clause when printed, else null. */
@@ -119,10 +119,16 @@ export function parseNyContestMeta(raw: string, electionDate?: string | null): N
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(/^for\s+/u, '')
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/\bsupt\b\.?/gu, 'superintendent')
+    .replace(/\bsuperintendnet\b/gu, 'superintendent')
+    .replace(/\bhwy\b\.?/gu, 'highway')
     .replace(/,\s*/gu, ' ')
+    .replace(/:\s*/gu, ' ')
     .replace(/\s*\/\s*/gu, '/')
     .replace(VOTE_FOR_PAREN, ' ')
+    .replace(/\s*\(\s*((?:town|village|city)\s+of\s+[a-z .'-]+)\s*\)/gu, ' $1 ')
     .replace(TERM_OR_VACANCY_PAREN, ' ')
     .replace(DISTRICT_PAREN, ' $1 ')
     .replace(/\s+/gu, ' ')
@@ -238,7 +244,29 @@ function nyCounty(
 
 const NY_TOWN_SPELLING_ALIASES: Readonly<Record<string, string>> = {
   forestburg: 'forestburgh',
+  'n greenbush': 'north greenbush',
+  'e greenbush': 'east greenbush',
+  's bristol': 'south bristol',
+  'e bloomfield': 'east bloomfield',
+  'w bloomfield': 'west bloomfield',
+  'n dansville': 'north dansville',
+  'w seneca': 'west seneca',
+  'n collins': 'north collins',
+  'mt morris': 'mount morris',
+  'mt pleasant': 'mount pleasant',
+  'mt hope': 'mount hope',
+  'st johnsville': 'st. johnsville',
 };
+
+function expandNyPlaceAbbreviations(norm: string): string {
+  return norm
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bn\.?\s+/gu, 'north ')
+    .replace(/\bs\.?\s+/gu, 'south ')
+    .replace(/\be\.?\s+/gu, 'east ')
+    .replace(/\bw\.?\s+/gu, 'west ');
+}
 
 function narrowByCounty(
   found: readonly ContestJurisdiction[],
@@ -262,7 +290,7 @@ function nyCity(
   parse: ParseContext,
   kindHint: 'city' | 'village' | null = null,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const raw = named !== '' ? named : (row.district_text ?? row.jurisdiction_text ?? '');
   const lower = normaliseOfficeText(raw);
   const effectiveHint =
     kindHint ??
@@ -299,7 +327,7 @@ function nyTown(
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const raw = named !== '' ? named : (row.district_text ?? row.jurisdiction_text ?? '');
   let norm = normaliseOfficeText(raw)
     .replace(/^town of /u, '')
     .replace(/ town$/u, '')
@@ -309,21 +337,29 @@ function nyTown(
   if (countyName !== '' && norm.endsWith(countySuffix)) {
     norm = norm.slice(0, -countySuffix.length).trim();
   }
-  norm = NY_TOWN_SPELLING_ALIASES[norm] ?? norm;
+  norm =
+    NY_TOWN_SPELLING_ALIASES[norm.replace(/\./gu, '')] ?? NY_TOWN_SPELLING_ALIASES[norm] ?? norm;
   if (norm === '' || /\b(?:village|city|ward|wards|county)\b/u.test(norm)) return null;
-  const names = new Set([norm, `${norm} town`]);
+  const expanded = expandNyPlaceAbbreviations(norm);
+  const names = new Set([norm, `${norm} town`, expanded, `${expanded} town`]);
   const exact = parse.jurisdictions.filter(
     (unit) => unit.kind === 'township' && names.has(normaliseOfficeText(unit.name)),
   );
   if (exact.length > 0) return narrowByCounty(exact, row, parse);
-  const compact = norm.replace(/\s+/gu, '');
-  const collapsed = parse.jurisdictions.filter(
-    (unit) =>
-      unit.kind === 'township' &&
-      normaliseOfficeText(unit.name)
-        .replace(/ town$/u, '')
-        .replace(/\s+/gu, '') === compact,
-  );
+  const compact = norm.replace(/[\s.'-]+/gu, '');
+  const compactExpanded = expanded.replace(/[\s.'-]+/gu, '');
+  const collapsed = parse.jurisdictions.filter((unit) => {
+    if (unit.kind !== 'township') return false;
+    const uNorm = normaliseOfficeText(unit.name).replace(/ town$/u, '');
+    const uCompact = uNorm.replace(/[\s.'-]+/gu, '');
+    const uExpanded = expandNyPlaceAbbreviations(uNorm).replace(/[\s.'-]+/gu, '');
+    return (
+      uCompact === compact ||
+      uCompact === compactExpanded ||
+      uExpanded === compact ||
+      uExpanded === compactExpanded
+    );
+  });
   return narrowByCounty(collapsed, row, parse);
 }
 
@@ -346,43 +382,58 @@ type TownRoleKind = 'supervisor' | 'clerk' | 'highway' | 'council' | 'justice' |
 
 const TOWN_WARD_SUFFIX = String.raw`(?: (?:ward|district|dist) (?<wardNum>\d{1,2})| (?<wardOrd>\d{1,2})(?:st|nd|rd|th) (?:ward|district))?`;
 
-const TOWN_ROLE_RX = String.raw`(?:member of (?:the )?(?:town )?(?:council|board)|(?:town )?(?:supervisor|clerk(?:/(?:tax )?collector| (?:tax )?collector)?|highway superintendent|superinten?dent of highways|council(?: ?member|person|man|woman)?|board(?: member)?|justice|receiver of taxes(?: and assessments)?|tax collector|collector of taxes))`;
+const TOWN_ROLE_RX = String.raw`(?:members? of (?:the )?(?:town )?(?:council|board)|(?:town )?(?:supervisor|clerk(?:\s*(?:\/|and|&|-)\s*(?:tax |receiver of )?(?:collector|taxes)| (?:tax )?collector)?|highway superintendent|superinten?dent of highways?|council(?: ?members?|persons?|m[ae]n|wom[ae]n)?|(?:members? of (?:the )?)?town board(?: members?)?|board(?: members?)?|justices?|receiver of taxes(?: and assessments)?|tax collector|collector of taxes))`;
 
 function canonicalTownRole(raw: string): TownRoleKind | null {
   const r = raw
-    .replace(/^member of (?:the )?/u, '')
+    .replace(/^members? of (?:the )?/u, '')
     .replace(/^town /u, '')
+    .replace(/\s+/gu, ' ')
     .trim();
   if (r === 'supervisor') return 'supervisor';
   if (
     r === 'clerk' ||
-    r === 'clerk/collector' ||
-    r === 'clerk collector' ||
-    r === 'clerk/tax collector' ||
-    r === 'clerk tax collector'
+    /^clerk(?:\s*(?:\/|and|&|-)\s*(?:tax |receiver of )?(?:collector|taxes)| (?:tax )?collector)$/u.test(
+      r,
+    )
   ) {
     return 'clerk';
   }
   if (
     r === 'highway superintendent' ||
     r === 'superintendent of highways' ||
-    r === 'superintedent of highways'
+    r === 'superintendent of highway' ||
+    r === 'superintedent of highways' ||
+    r === 'superintedent of highway'
   ) {
     return 'highway';
   }
   if (
     r === 'council' ||
     r === 'council member' ||
+    r === 'council members' ||
     r === 'councilmember' ||
+    r === 'councilmembers' ||
     r === 'councilperson' ||
+    r === 'councilpersons' ||
     r === 'councilman' ||
+    r === 'councilmen' ||
     r === 'councilwoman' ||
+    r === 'councilwomen' ||
     r === 'board' ||
-    r === 'board member'
+    r === 'board member' ||
+    r === 'board members' ||
+    r === 'town board' ||
+    r === 'town board member' ||
+    r === 'town board members' ||
+    r === 'member of town board' ||
+    r === 'members of town board' ||
+    r === 'member of the town board' ||
+    r === 'members of the town board'
   ) {
     return 'council';
   }
-  if (r === 'justice') return 'justice';
+  if (r === 'justice' || r === 'justices') return 'justice';
   if (
     r === 'receiver of taxes' ||
     r === 'receiver of taxes and assessments' ||
@@ -746,10 +797,10 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
   {
     id: 'county-legislature',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:(?:member of (?:the )?)?(?:county )?(?:legislature|legislator|board of legislators|board of representatives|representative))(?: (?<ord>\d{1,2})(?:st|nd|rd|th)(?: legislative| county)?(?: district| dist)| (?:legislative |county |representative )?(?:district|dist) (?<n>\d{1,2})| d(?<d>\d{1,2})| (?<bare>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:(?:member of (?:the )?)?(?:county )?(?:legislature|legislator|board of legislators|board of representatives|representative))(?: (?<ord>\d{1,2})(?:st|nd|rd|th)(?: legislative| county)?(?: district| dist)| (?:legislative |county |representative )?(?:district|dist) (?<n>\d{1,2})| d(?<d>\d{1,2})| (?<bare>\d{1,2}))?|(?:(?<county2>[a-z .]+?) )?(?:county )?legislative district (?<ld>\d{1,2})`,
     ),
     resolve: (m, row, parse) => {
-      const county = nyCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = nyCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);
       if (county === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -760,7 +811,13 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
       if (seats.length === 0) return null;
       const merged = Object.assign([], m, {
         groups: {
-          n: m.groups?.['ord'] || m.groups?.['n'] || m.groups?.['d'] || m.groups?.['bare'] || '',
+          n:
+            m.groups?.['ord'] ||
+            m.groups?.['n'] ||
+            m.groups?.['d'] ||
+            m.groups?.['bare'] ||
+            m.groups?.['ld'] ||
+            '',
         },
       }) as RegExpExecArray;
       const dist = readNumber(merged, row);
@@ -914,13 +971,66 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
     },
   },
   {
+    id: 'town-office-from-group',
+    test: rx(String.raw`(?<role>${TOWN_ROLE_RX})`),
+    resolve: (m, row, parse) => {
+      // Resolves bare town titles (e.g. Ontario 2023 Enhanced Voting where the town name stands
+      // only in the contest group heading / `district_text` or `jurisdiction_text`).
+      const fromDistrict = row.district_text ?? '';
+      if (fromDistrict !== '') {
+        const placed = resolveTownOffice(fromDistrict, m.groups?.['role'] ?? '', row, parse);
+        if (placed !== null) return placed;
+      }
+      const fromJurisdiction = row.jurisdiction_text ?? '';
+      if (fromJurisdiction !== '' && !/\bcounty\b/iu.test(fromJurisdiction)) {
+        return resolveTownOffice(fromJurisdiction, m.groups?.['role'] ?? '', row, parse);
+      }
+      return null;
+    },
+  },
+  {
+    id: 'city-council-or-alder',
+    test: rx(
+      String.raw`(?:(?:city of )?(?<c1>[a-z .'-]+?) (?:common |city )?(?:council(?: ?members?|persons?|m[ae]n|wom[ae]n)?|alder(?:m[ae]n|wom[ae]n|persons?)?)|(?:common |city )?(?:council(?: ?members?|persons?|m[ae]n|wom[ae]n)?|alder(?:m[ae]n|wom[ae]n|persons?)?) (?:(?:for|of) )?(?:city of )?(?<c2>[a-z .'-]+?))(?: (?:(?:ward|district|dist) (?<w1>\d{1,2})|(?<w2>\d{1,2})(?:st|nd|rd|th) (?:ward|district)|at[- ]large))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = nyCity(m.groups?.['c1'] || m.groups?.['c2'] || '', row, parse, 'city');
+      if (city === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
+      if (seats.length === 0) return null;
+      const wardRaw = m.groups?.['w1'] || m.groups?.['w2'] || '';
+      if (wardRaw !== '') {
+        const ward = Number(wardRaw);
+        const byWard = seats.filter((office) => {
+          const normTitle = normaliseOfficeText(office.title);
+          return (
+            office.districtKey.endsWith(`:ward-${String(ward)}`) ||
+            office.districtKey.endsWith(`:district-${String(ward)}`) ||
+            normTitle.endsWith(` ward ${String(ward)}`) ||
+            normTitle.endsWith(`, ward ${String(ward)}`) ||
+            normTitle.endsWith(` district ${String(ward)}`) ||
+            normTitle.endsWith(`, district ${String(ward)}`)
+          );
+        });
+        return pickOne(byWard, row, parse);
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
     id: 'village-trustee',
     test: rx(
-      String.raw`(?:village of )?(?<v1>[a-z .'-]+?) (?:village )?(?:board of )?trustees?|village of (?<v2>[a-z .'-]+?) (?:board of )?trustees?|(?:village )?(?:board of )?trustees? (?:(?:for|of) )?(?:the )?village(?: of)? (?<v3>[a-z .'-]+)|village (?:board of )?trustees? (?:for|of) (?<v4>[a-z .'-]+)`,
+      String.raw`(?:(?:village of )?(?<v1>[a-z .'-]+?) (?:village )?(?:board of )?trustees?|village of (?<v2>[a-z .'-]+?) (?:board of )?trustees?|(?:village )?(?:board of )?trustees? (?:(?:for|of) )?(?:the )?village(?: of)? (?<v3>[a-z .'-]+)|village (?:board of )?trustees? (?:for|of) (?<v4>[a-z .'-]+)|(?:village )?(?:board of )?trustees?)`,
     ),
     resolve: (m, row, parse) => {
       const named =
         m.groups?.['v1'] || m.groups?.['v2'] || m.groups?.['v3'] || m.groups?.['v4'] || '';
+      if (named === '' && (row.district_text === null || row.district_text === '')) return null;
       const village = nyCity(named, row, parse, 'village');
       if (village === null) return null;
       const wanted = `${normaliseOfficeText(village.name)} trustee`;
@@ -938,9 +1048,45 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
     },
   },
   {
+    id: 'city-council',
+    test: rx(
+      String.raw`(?:city of )?(?<city1>[a-z .'-]+?) city (?:common )?council(?:or| ?member|person|man|woman)?(?: (?:ward|district|dist) (?<w1>\d{1,2}))?|(?:city )?(?:common )?council(?:or| ?member|person|man|woman)?(?: (?:ward|district|dist) (?<w2>\d{1,2}))? (?:for|of) (?:city of )?(?<city2>[a-z .'-]+)`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = nyCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse, 'city');
+      if (city === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
+      if (seats.length === 0) return null;
+      const wardRaw = m.groups?.['w1'] || m.groups?.['w2'] || '';
+      if (wardRaw !== '') {
+        const w = Number(wardRaw);
+        const byWard = seats.filter((office) => {
+          const normTitle = normaliseOfficeText(office.title);
+          return (
+            office.districtKey.endsWith(`:ward-${String(w)}`) ||
+            office.districtKey.endsWith(`:district-${String(w)}`) ||
+            normTitle.endsWith(` ward ${String(w)}`) ||
+            normTitle.endsWith(`, ward ${String(w)}`) ||
+            normTitle.endsWith(` district ${String(w)}`) ||
+            normTitle.endsWith(`, district ${String(w)}`) ||
+            office.slug.endsWith(`-ward-${String(w)}`) ||
+            office.slug.endsWith(`-district-${String(w)}`)
+          );
+        });
+        if (byWard.length > 0) return pickOne(byWard, row, parse);
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
     id: 'city-or-village-mayor',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?<hint1>village|city) )?mayor(?: (?:(?:for|of) )?(?<hint2>city|village) of (?<city2>[a-z .'-]+))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?<hint1>village|city) )?mayor(?: (?:(?:for|of) )?(?<hint2>city|village)(?: of)? (?<city2>[a-z .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const hint = (m.groups?.['hint1'] || m.groups?.['hint2'] || null) as

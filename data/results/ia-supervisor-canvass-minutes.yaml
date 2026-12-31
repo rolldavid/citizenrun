@@ -1,0 +1,340 @@
+# Verified Iowa county board of supervisors canvass minutes declaring write-in winners
+# (or declaring that no person was elected) for odd-year city and school elections.
+# Tier 1 city canvasses meet in the second week of November; Tier 2 school canvasses meet
+# November 18-21. Counties that print raw tallies without declaring winners are held explicitly.
+schema_version: 1
+state: 'IA'
+canvass_windows:
+  city_tier1: 'second_week_of_november'
+  school_tier2: 'november_18_to_21'
+counties:
+  - county: 'Benton'
+    county_fips: '19011'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 2
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://www.bentoncountyia.gov/files/meetings/2025-11-12_minutes_2293.pdf'
+        format: 'pdf'
+    notes: 'also a results file with (WI) names, and full lists of officers with end years that no row reads: https://elections.bentoncountyia.gov/elected_officials/city/'
+  - county: 'Buena Vista'
+    county_fips: '19021'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 0
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://buenavistacounty.iowa.gov/wp-content/uploads/2025/11/MIN-11-12-2025.pdf'
+        format: 'pdf'
+    notes: 'minutes, word elected'
+  - county: 'Clarke'
+    county_fips: '19039'
+    declares_winners: true
+    declaration_style: 'canvass_paper'
+    nameless_council_2025: 0
+    nameless_council_2023: 1
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://clarkecounty.iowa.gov/wp-content/uploads/2025/11/11-12-25-1st-Tier-Canvass-.pdf'
+        format: 'pdf'
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://clarkecounty.iowa.gov/wp-content/uploads/2025/11/11-18-25-2nd-Tier.pdf'
+        format: 'pdf'
+      - election_year: 2023
+        tier: 'tier1_city'
+        meeting_date: '2023-11-14'
+        url: 'https://clarkecounty.iowa.gov/wp-content/uploads/2023/12/11-14-23-1st-Tier-Canvass-City-School-Election.pdf'
+        format: 'pdf'
+    notes: 'canvass papers; also 11-18-25-2nd-Tier.pdf and 2023/12/11-14-23-1st-Tier-Canvass-City-School-Election.pdf'
+  - county: 'Des Moines'
+    county_fips: '19057'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 1
+    nameless_council_2023: 1
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://desmoinescounty.iowa.gov/files/meetings/2025-11-12_minutes_5284.pdf'
+        format: 'pdf'
+    notes: 'minutes, two write-in winners named'
+  - county: 'Ida'
+    county_fips: '19093'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 1
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://idacounty.iowa.gov/wp-content/uploads/2025/11/PMIN11122025.pdf'
+        format: 'pdf'
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://idacounty.iowa.gov/wp-content/uploads/2025/11/PMIN11182025.pdf'
+        format: 'pdf'
+    notes: 'minutes, declared winners; second tier PMIN11182025.pdf'
+  - county: 'Kossuth'
+    county_fips: '19109'
+    declares_winners: true
+    declaration_style: 'star_marker'
+    nameless_council_2025: 10
+    nameless_council_2023: 5
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'combined'
+        meeting_date: '2025-11-18'
+        url: 'https://www.kossuthcounty.iowa.gov/wp-content/uploads/2025/11/20251118_November_BoardMinutes_Canvass.pdf'
+        format: 'pdf'
+    notes: 'minutes with votes, star is elected; one person wins two seats in Algona; the minutes of 2023 name nobody'
+  - county: 'Marshall'
+    county_fips: '19127'
+    declares_winners: true
+    declaration_style: 'canvass_paper'
+    nameless_council_2025: 8
+    nameless_council_2023: 3
+    nameless_mayors: 2
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'combined'
+        meeting_date: '2025-11-04'
+        url: 'https://elections.marshallcountyia.gov/files/election_results/2025_city_school_election_2025_11_04_12994.pdf'
+        format: 'pdf_scan'
+      - election_year: 2023
+        tier: 'combined'
+        meeting_date: '2023-11-07'
+        url: 'https://elections.marshallcountyia.gov/files/election_results/2023_cityschool_election_2023_11_07_92117.pdf'
+        format: 'pdf_scan'
+    notes: 'abstract of votes, scan of 131 pages; write-in winners marked in 2025, not in 2023; 2023 file .../2023_cityschool_election_2023_11_07_92117.pdf'
+  - county: 'Monona'
+    county_fips: '19133'
+    declares_winners: true
+    declaration_style: 'duly_elected'
+    nameless_council_2025: 0
+    nameless_council_2023: 2
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://mononacountyiowa.gov/files/meetings/2025-11-12_minutes_3217.pdf'
+        format: 'pdf'
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://mononacountyiowa.gov/files/meetings/2025-11-18_minutes_6272.pdf'
+        format: 'pdf'
+    notes: 'minutes, duly elected; second tier 2025-11-18_minutes_6272.pdf'
+  - county: 'Muscatine'
+    county_fips: '19139'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 3
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://www.muscatinecountyiowa.gov/files/meetings/2025-11-18_minutes_board_of_supervisors_26092.pdf'
+        format: 'pdf'
+    notes: 'minutes'
+  - county: 'Pocahontas'
+    county_fips: '19151'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 1
+    nameless_council_2023: 4
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2023
+        tier: 'tier1_city'
+        meeting_date: '2023-11-14'
+        url: 'https://pocahontascounty.iowa.gov/wp-content/uploads/BOS-11-14-2023.pdf'
+        format: 'pdf'
+    notes: 'minutes'
+  - county: 'Sac'
+    county_fips: '19161'
+    declares_winners: true
+    declaration_style: 'star_marker'
+    nameless_council_2025: 0
+    nameless_council_2023: 0
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://www.saccountyiowa.gov/supervisors/meetings/minutes/2025-11-12/'
+        format: 'html'
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://www.saccountyiowa.gov/supervisors/meetings/minutes/2025-11-18/'
+        format: 'html'
+    notes: 'web page, star is elected; second tier page of 2025-11-18'
+  - county: 'Shelby'
+    county_fips: '19165'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 7
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://shelbycounty.iowa.gov/files/meetings/2025-11-12_minutes_9208.pdf'
+        format: 'pdf'
+    notes: 'minutes'
+  - county: 'Tama'
+    county_fips: '19171'
+    declares_winners: true
+    declaration_style: 'star_marker'
+    nameless_council_2025: 11
+    nameless_council_2023: 1
+    nameless_mayors: 3
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://www.tamacounty.iowa.gov/files/meetings/2025-11-12_minutes_5974.pdf'
+        format: 'pdf'
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://www.tamacounty.iowa.gov/files/meetings/2025-11-18_minutes_4625.pdf'
+        format: 'pdf'
+      - election_year: 2023
+        tier: 'tier1_city'
+        meeting_date: '2023-11-14'
+        url: 'https://www.tamacounty.iowa.gov/files/meetings/2023-11-14_minutes_3676.pdf'
+        format: 'pdf'
+      - election_year: 2023
+        tier: 'tier2_school'
+        meeting_date: '2023-11-21'
+        url: 'https://www.tamacounty.iowa.gov/files/meetings/2023-11-21_minutes_2569.pdf'
+        format: 'pdf'
+    notes: 'star is a write-in winner; second tier 2025-11-18_minutes_4625.pdf, 2023-11-14_minutes_3676.pdf, 2023-11-21_minutes_2569.pdf'
+  - county: 'Taylor'
+    county_fips: '19173'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 4
+    nameless_mayors: 1
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://taylorcounty.iowa.gov/meetings/november-12-2025-meeting-minutes/'
+        format: 'html'
+    notes: 'web page, declares winners'
+  - county: 'Union'
+    county_fips: '19175'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 2
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier2_school'
+        meeting_date: '2025-11-18'
+        url: 'https://unioncountyiowa.gov/wp-content/uploads/2025/11/2025-11-18-1.pdf'
+        format: 'pdf'
+    notes: 'minutes with the first day of the term and ties drawn'
+  - county: 'Woodbury'
+    county_fips: '19193'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 2
+    nameless_mayors: 0
+    nameless_other: 0
+    documents:
+      - election_year: 2023
+        tier: 'tier1_city'
+        meeting_date: '2023-11-21'
+        url: 'https://www.woodburycountyiowa.gov/files/meeting_assets/approved_minutes_111423_2023-11-21_46652.pdf'
+        format: 'pdf'
+    notes: 'minutes of 2023; 2025 not looked for'
+  - county: 'Worth'
+    county_fips: '19195'
+    declares_winners: true
+    declaration_style: 'elected_keyword'
+    nameless_council_2025: 0
+    nameless_council_2023: 0
+    nameless_mayors: 1
+    nameless_other: 0
+    documents:
+      - election_year: 2025
+        tier: 'tier1_city'
+        meeting_date: '2025-11-12'
+        url: 'https://www.worthcountyiowa.gov/files/meetings/2025-11-12_minutes_5697.pdf'
+        format: 'pdf'
+    notes: 'minutes; those of 18 November name nobody'
+held_results_only_counties:
+  - county: 'Crawford'
+    county_fips: '19047'
+    declares_winners: false
+    reason: 'state form Election Canvass Summary, scan, no name of a write-in'
+  - county: 'Davis'
+    county_fips: '19051'
+    declares_winners: false
+    reason: 'canvass summary, scan'
+  - county: 'Johnson'
+    county_fips: '19103'
+    declares_winners: false
+    reason: 'page of write-in names, unofficial'
+  - county: 'Mahaska'
+    county_fips: '19123'
+    declares_winners: false
+    reason: 'full lists of city, school and township officers with end years, read by no row for city and school; minutes of 2023 name nobody'
+  - county: 'Poweshiek'
+    county_fips: '19157'
+    declares_winners: false
+    reason: 'unofficial list of write-in names .../2025_cityschool_election_2025_11_04_72686_.pdf'
+  - county: 'Van Buren'
+    county_fips: '19177'
+    declares_winners: false
+    reason: 'results, no word on winners'
+  - county: 'Wapello'
+    county_fips: '19179'
+    declares_winners: false
+    reason: '2023 results; 2025 page links the state'
+declarations: []

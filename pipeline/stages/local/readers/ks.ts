@@ -46,6 +46,10 @@ import {
   readKsEvenYearCities,
 } from '../../../sources/state-local-rosters/ks-even-year-cities.ts';
 import {
+  KS_TOWNSHIP_CLERKS_2026,
+  readKs2026TownshipClerks,
+} from '../../../sources/state-local-rosters/ks-township-clerks-2026.ts';
+import {
   KS_KSA_SHERIFFS,
   readKsKsaSheriffs,
 } from '../../../sources/state-local-rosters/ks-ksa-sheriffs.ts';
@@ -177,6 +181,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_IKELAB_PRECINCT_COMMITTEE.key, (ctx) => readKsIkeLabPrecinctCommittee(ctx)],
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
+  [KS_TOWNSHIP_CLERKS_2026.key, (ctx) => readKs2026TownshipClerks(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],

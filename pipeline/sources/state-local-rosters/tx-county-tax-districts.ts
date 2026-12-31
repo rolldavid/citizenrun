@@ -37,6 +37,7 @@ export const SOURCE_IDS = [
   'tx-dallas-tax-districts',
   'tx-montgomery-tax-districts',
   'tx-census-district-sites',
+  'tx-open-district-sites',
 ] as const;
 
 const MAX_BYTES = 10_000_000;
@@ -1325,6 +1326,8 @@ export const EXCLUDED_TX_CENSUS_DISTRICT_SITES: ReadonlySet<string> = new Set([
   'census:253193', // Medina County FWSD 5: URL belongs to a water supply corporation
   'census:158311', // Tom Green County WCID 1: page from 2013
   'census:135677', // Nueces County WCID 4: expired 2022/2024 terms
+  'census:158004', // Fort Clark MUD: fortclark.com is a private owners' association, not the MUD
+  'census:157201', // Mackenzie Municipal Water Authority: board selection method unproven
 ]);
 
 export const TX_CENSUS_OPEN_DISTRICT_SITES: readonly TxCensusDistrictSiteTarget[] = Object.freeze([
@@ -1391,6 +1394,46 @@ export const TX_CENSUS_OPEN_DISTRICT_SITES: readonly TxCensusDistrictSiteTarget[
     seats: 5,
     url: 'https://ocesd3.net/meet-our-team/',
     officeTitle: 'Board of Commissioners',
+  },
+  {
+    unitName: 'Gainesville Hospital District',
+    unitKey: 'census:157300',
+    county: 'Cooke County',
+    seats: 9,
+    url: 'https://sites.google.com/ghdtx.com/home/board-members',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Laguna Madre Water District',
+    unitKey: 'census:135347',
+    county: 'Cameron County',
+    seats: 5,
+    url: 'https://www.lmwd.org/board-of-directors',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Athens Municipal Water Authority',
+    unitKey: 'census:157888',
+    county: 'Henderson County',
+    seats: 5,
+    url: 'https://www.athenstxwater.org/who-we-are',
+    officeTitle: 'Board of Directors',
+  },
+  {
+    unitName: 'Willacy County Navigation District',
+    unitKey: 'census:135759',
+    county: 'Willacy County',
+    seats: 5,
+    url: 'https://www.willacynavigation.gov/about-the-port/board-directory',
+    officeTitle: 'Board of Commissioners',
+  },
+  {
+    unitName: 'El Paso County Water Improvement District 1',
+    unitKey: 'census:113831',
+    county: 'El Paso County',
+    seats: 5,
+    url: 'https://www.epcwid1.org/organization/board-of-directors',
+    officeTitle: 'Board of Directors',
   },
 ]);
 

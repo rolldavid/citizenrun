@@ -526,11 +526,20 @@ describe('New Jersey, the merged template', () => {
             true,
             `county_approx:${key}`,
           ],
+          [
+            `${name} County ${label} Party State Committee Member`,
+            'party-committee',
+            1,
+            true,
+            `county_approx:${key}`,
+          ],
         ]);
-        // N.J.S.A. 19:5-3: the primary elects the committee, whose annual meeting elects its chair.
+        // N.J.S.A. 19:5-3 and 19:5-4b: the primary elects the county committee, whose annual
+        // meeting elects its chair, alongside the county's state committee member.
         expect(officesOf(capture('party'), key).map((o) => o.party_selection)).toEqual([
           'party_meeting',
           'primary_ballot',
+          'party_meeting',
         ]);
       }
     }

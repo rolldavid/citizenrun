@@ -36,6 +36,10 @@ import {
   ME_SOUTH_PORTLAND_WARDS,
   readMeSouthPortlandWards,
 } from '../../../sources/state-local-rosters/me-ward-officials.ts';
+import {
+  ME_TOWN_REPORTS,
+  readMeTownReports,
+} from '../../../sources/state-local-rosters/new-england-town-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
@@ -43,6 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
   [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
   [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
+  [ME_TOWN_REPORTS.key, (ctx) => readMeTownReports(ctx)],
   [NE_UNION_SCHOOL_BOARDS_ME.key, (ctx) => readNeUnionSchoolBoards(ctx, 'ME')],
   [ME_SOUTH_PORTLAND_WARDS.key, (ctx) => readMeSouthPortlandWards(ctx)],
   civicPatchVerifiedReader('ME'),

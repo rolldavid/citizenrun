@@ -1,0 +1,1044 @@
+# Verified November 3, 2026 Kansas township clerk county canvass papers (K.S.A. 25-1601, 25-313(a)).
+# Clerks elected on November 3, 2026 take office on January 11, 2027 (second Monday in January).
+# Covers all 49 verified county canvass papers (42 official/final, 7 unofficial/not marked final)
+# plus weekly discovery on https://www.ike-lab.com/ for the statewide 2026 township results list.
+schema_version: 1
+state: 'KS'
+election_date: '2026-11-03'
+effective_date: '2027-01-11'
+term_end: '2031-01-13'
+ike_lab_discovery:
+  home_url: 'https://www.ike-lab.com/'
+  index_url: 'https://www.ike-lab.com/electionresults.html'
+  cadence: 'weekly'
+county_papers:
+  - county: 'Anderson'
+    county_fips: '20003'
+    url: 'https://www.livevoterturnout.com/ENR/andersonksenr/13/en/Index_13.html'
+    official: true
+    status_label: 'official results page'
+    layout: 'livevoterturnout'
+    townships_in_census: 11
+    contests_on_paper: 13
+    printed_candidate_won: 2
+    named_write_in_leads: 11
+    tie: 0
+    no_name: 0
+    missing_townships: 2
+    new_named: 7
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'one name with 1 to 8 votes stands beside a larger write-in total'
+  - county: 'Atchison'
+    county_fips: '20005'
+    url: 'https://www.atchisoncountyks.org/DocumentCenter/View/3900/2026-General-Election-Official-Results'
+    official: true
+    status_label: 'official, certified'
+    layout: 'pdf_scan'
+    townships_in_census: 7
+    contests_on_paper: 8
+    printed_candidate_won: 4
+    named_write_in_leads: 4
+    tie: 0
+    no_name: 0
+    missing_townships: 1
+    new_named: 5
+    parse_rules:
+      split_township_parts: true
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'Benton is printed as two contests: add them'
+  - county: 'Barber'
+    county_fips: '20007'
+    url: 'https://barber.ks.gov/uploads/5/6/1/9/56198487/2026_general_township_clerk_results.pdf'
+    official: true
+    status_label: 'township clerk results'
+    layout: 'pdf_scan'
+    townships_in_census: 16
+    contests_on_paper: 16
+    printed_candidate_won: 15
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'McAdoo: none'
+  - county: 'Bourbon'
+    county_fips: '20011'
+    url: 'https://www.bourboncountyks.org/wp-content/uploads/2026/11/11.12.26-Bourbon-County-Kansas-2026-General-Election-Official-Count-1.xlsx'
+    official: true
+    status_label: 'official count'
+    layout: 'xlsx'
+    townships_in_census: 11
+    contests_on_paper: 10
+    printed_candidate_won: 4
+    named_write_in_leads: 5
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 9
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'no mark for write-in winners'
+  - county: 'Brown'
+    county_fips: '20013'
+    url: 'https://www.brcoks.org/DocumentCenter/View/2288/Write-in-Names-Report-11092026'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 10
+    contests_on_paper: 10
+    printed_candidate_won: 9
+    named_write_in_leads: 1
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, summary and a report of write-in names (official)'
+  - county: 'Cherokee'
+    county_fips: '20021'
+    url: 'https://www.cherokeecountyks.gov/main/images/documents/County-Clerk/Voting-Elections/2026/Official_Results_11-3-26_by_Contest.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 14
+    contests_on_paper: 14
+    printed_candidate_won: 7
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 7
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Cheyenne'
+    county_fips: '20023'
+    url: 'https://cncoks.us/download/2026-general-election-results/'
+    official: true
+    status_label: '2026 general results'
+    layout: 'pdf_scan'
+    townships_in_census: 7
+    contests_on_paper: 7
+    printed_candidate_won: 1
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 6
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: true
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total; Wano stands as two precinct contests'
+  - county: 'Coffey'
+    county_fips: '20031'
+    url: 'https://www.coffeycountyks.org/DocumentCenter/View/1724'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 13
+    contests_on_paper: 14
+    printed_candidate_won: 12
+    named_write_in_leads: 0
+    tie: 2
+    no_name: 0
+    missing_townships: 1
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, Electionware summary with write-in names (official)'
+  - county: 'Comanche'
+    county_fips: '20033'
+    url: 'https://www.comanchecoks.org/uploads/1/3/0/4/130494452/2026_official_general_election_results.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 4
+    contests_on_paper: 4
+    printed_candidate_won: 3
+    named_write_in_leads: 1
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, county table (official)'
+  - county: 'Cowley'
+    county_fips: '20035'
+    url: 'https://www.cowleycountyks.gov/DocumentCenter/View/3752/Official-General-Election-2026'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 25
+    contests_on_paper: 25
+    printed_candidate_won: 21
+    named_write_in_leads: 4
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 4
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'star marks a write-in; coin toss winner printed'
+  - county: 'Crawford'
+    county_fips: '20037'
+    url: 'https://www.crawfordcountykansas.org/uploads/6/2/7/8/62784259/20261113_official_summary.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 8
+    contests_on_paper: 9
+    printed_candidate_won: 6
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 3
+    missing_townships: 1
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, summary by voting method (official)'
+  - county: 'Doniphan'
+    county_fips: '20043'
+    url: 'https://dpcountyks.com/wp-content/uploads/2026/10/2026-General-Election-Official-Result-1.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 9
+    contests_on_paper: 9
+    printed_candidate_won: 6
+    named_write_in_leads: 1
+    tie: 2
+    no_name: 0
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, Electionware summary with write-in names (official)'
+  - county: 'Ellsworth'
+    county_fips: '20053'
+    url: 'https://www.ellsworthcounty.org/residents/elections/election_results.php'
+    official: true
+    status_label: 'run 16 November'
+    layout: 'pdf_scan'
+    townships_in_census: 19
+    contests_on_paper: 19
+    printed_candidate_won: 13
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 6
+    missing_townships: 0
+    new_named: 7
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Finney'
+    county_fips: '20055'
+    url: 'https://www.finneycountyks.gov/DocumentCenter/View/8219/2026-11-03-General-Election-Summary-Results---OFFICIAL'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 7
+    contests_on_paper: 7
+    printed_candidate_won: 3
+    named_write_in_leads: 3
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 3
+    parse_rules:
+      split_township_parts: true
+      strip_polling_place_prefix: false
+      filter_joke_names: true
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'a contest runs over four pages: add them; skip Invalid or Fictitious'
+  - county: 'Ford'
+    county_fips: '20057'
+    url: 'https://www.fordcounty.net/DocumentCenter/View/25295/Official-Results-Nov-3-2026-General-Election'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 14
+    contests_on_paper: 14
+    printed_candidate_won: 12
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 2
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Franklin'
+    county_fips: '20059'
+    url: 'https://www.franklincoks.org/DocumentCenter/View/36384/Election-Results-2026-General_6'
+    official: false
+    status_label: 'UNOFFICIAL'
+    layout: 'pdf_scan'
+    townships_in_census: 16
+    contests_on_paper: 16
+    printed_candidate_won: 15
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text with drawn numbers, needs a picture reader (UNOFFICIAL)'
+  - county: 'Geary'
+    county_fips: '20061'
+    url: 'https://gearycounty.gov/DocumentCenter/View/3258/Final-Results-2026-General-Election'
+    official: true
+    status_label: 'final results'
+    layout: 'pdf_scan'
+    townships_in_census: 5
+    contests_on_paper: 8
+    printed_candidate_won: 4
+    named_write_in_leads: 2
+    tie: 2
+    no_name: 0
+    missing_townships: 3
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, Electionware group detail (final results)'
+  - county: 'Greenwood'
+    county_fips: '20073'
+    url: 'https://www.greenwoodcounty.org/wp-content/uploads/2026/11/Official-Results-11232026151838.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 15
+    contests_on_paper: 14
+    printed_candidate_won: 10
+    named_write_in_leads: 3
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 13
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'Salem: nobody voted for'
+  - county: 'Harper'
+    county_fips: '20077'
+    url: 'https://www.harpercountyks.gov/_files/ugd/e0b4f1_be977596cf7c46c2b4b19b829f29e079.pdf'
+    official: true
+    status_label: 'run 12 November'
+    layout: 'pdf_text'
+    townships_in_census: 6
+    contests_on_paper: 6
+    printed_candidate_won: 4
+    named_write_in_leads: 1
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 5
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, Verity summary, two columns (run 12 November)'
+  - county: 'Jefferson'
+    county_fips: '20087'
+    url: 'https://www.jfcountyks.com/DocumentCenter/View/7295/Nov-3-2026-General-Election-Official-Canvass-Results'
+    official: true
+    status_label: 'official canvass'
+    layout: 'pdf_text'
+    townships_in_census: 12
+    contests_on_paper: 12
+    printed_candidate_won: 11
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 11
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Jewell'
+    county_fips: '20089'
+    url: 'https://img1.wsimg.com/blobby/go/0c8232ba-c2a0-4b4f-bd0f-03491768fee0/downloads/087a79bb-0282-41be-95e3-a0b0892d52c6/OFFICAL%20RESULTS.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 25
+    contests_on_paper: 24
+    printed_candidate_won: 4
+    named_write_in_leads: 18
+    tie: 0
+    no_name: 2
+    missing_townships: 0
+    new_named: 22
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'two seats printed OPEN'
+  - county: 'Johnson'
+    county_fips: '20091'
+    url: 'https://www.jocoelection.org/sites/default/files/2026-11/Winner%20By%20Write-in%20%28website%29.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 6
+    contests_on_paper: 7
+    printed_candidate_won: 5
+    named_write_in_leads: 2
+    tie: 0
+    no_name: 0
+    missing_townships: 1
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'tie decided by coin toss, winner printed'
+  - county: 'Leavenworth'
+    county_fips: '20103'
+    url: 'https://www.livevoterturnout.com/ENR/leavenworthksenr/3/en/Index_3.html'
+    official: false
+    status_label: 'not marked official'
+    layout: 'livevoterturnout'
+    townships_in_census: 10
+    contests_on_paper: 10
+    printed_candidate_won: 9
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 1
+    missing_townships: 0
+    new_named: 8
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: true
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'the name of the polling place stands before the name of the township; one contest has only write-ins'
+  - county: 'Lincoln'
+    county_fips: '20105'
+    url: 'https://lincoln-county.cichosting.com/main/images/documents/Election/November_2026_Offiical_Election_Abstract.pdf'
+    official: true
+    status_label: 'official, certified'
+    layout: 'pdf_scan'
+    townships_in_census: 8
+    contests_on_paper: 20
+    printed_candidate_won: 5
+    named_write_in_leads: 8
+    tie: 4
+    no_name: 3
+    missing_townships: 12
+    new_named: 7
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'no mark for printed candidates: split 5 and 8 judged by votes'
+  - county: 'Linn'
+    county_fips: '20107'
+    url: 'https://www.linncountyks.gov/DocumentCenter/View/449/Final-Results'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 11
+    contests_on_paper: 11
+    printed_candidate_won: 4
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 7
+    missing_townships: 0
+    new_named: 4
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Lyon'
+    county_fips: '20111'
+    url: 'https://www.lyoncountyks.gov/DocumentCenter/View/2432'
+    official: false
+    status_label: 'UNOFFICIAL final, 10 November'
+    layout: 'pdf_scan'
+    townships_in_census: 11
+    contests_on_paper: 11
+    printed_candidate_won: 7
+    named_write_in_leads: 3
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 4
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: true
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, Electionware summary with write-in names (UNOFFICIAL final, 10 November)'
+  - county: 'Marion'
+    county_fips: '20115'
+    url: 'https://www.marioncoks.net/DocumentCenter/View/2286'
+    official: true
+    status_label: 'final results'
+    layout: 'pdf_text'
+    townships_in_census: 17
+    contests_on_paper: 24
+    printed_candidate_won: 13
+    named_write_in_leads: 4
+    tie: 7
+    no_name: 0
+    missing_townships: 7
+    new_named: 14
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: '7 ties marked tie breaker, winner of the draw not proven'
+  - county: 'McPherson'
+    county_fips: '20113'
+    url: 'https://www.mcphersoncountyks.us/DocumentCenter/View/11420/Township-Clerk-Final-Results'
+    official: true
+    status_label: 'final canvass'
+    layout: 'pdf_scan'
+    townships_in_census: 25
+    contests_on_paper: 25
+    printed_candidate_won: 25
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, county table (final canvass)'
+  - county: 'Mitchell'
+    county_fips: '20123'
+    url: 'https://www.mitchellcountykansas.com/uploads/8/0/0/9/80093484/official_election_results_11-16-26_v2.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 17
+    contests_on_paper: 14
+    printed_candidate_won: 10
+    named_write_in_leads: 2
+    tie: 2
+    no_name: 0
+    missing_townships: 0
+    new_named: 12
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'Custer: seven names, votes not all read'
+  - county: 'Montgomery'
+    county_fips: '20125'
+    url: 'https://www.mgcountyks.org/DocumentCenter/View/1549/Report-1162026-312pm'
+    official: false
+    status_label: 'counted 6 November, not final'
+    layout: 'pdf_scan'
+    townships_in_census: 12
+    contests_on_paper: 10
+    printed_candidate_won: 1
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 9
+    missing_townships: 0
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Morton'
+    county_fips: '20129'
+    url: 'https://mtcoks.com/DocumentCenter/View/843/2026-General-Election-Abstract'
+    official: true
+    status_label: 'official, canvassed 9 November'
+    layout: 'pdf_scan'
+    townships_in_census: 0
+    contests_on_paper: 6
+    printed_candidate_won: 1
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 5
+    missing_townships: 6
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 3
+      write_in_total_only: false
+    notes: 'the paper says: takes 3 votes to win'
+  - county: 'Neosho'
+    county_fips: '20133'
+    url: 'https://www.neoshocountyks.org/DocumentCenter/View/683'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 12
+    contests_on_paper: 12
+    printed_candidate_won: 6
+    named_write_in_leads: 3
+    tie: 3
+    no_name: 0
+    missing_townships: 0
+    new_named: 9
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'a second file holds only the votes added at the canvass'
+  - county: 'Ness'
+    county_fips: '20135'
+    url: 'https://cdn.prod.website-files.com/6284fab1d49cbdf152219e2e/6b0ddf2857c5708c9312c154_2026%20November%20General%20Election.pdf'
+    official: true
+    status_label: 'abstract'
+    layout: 'pdf_text'
+    townships_in_census: 10
+    contests_on_paper: 10
+    printed_candidate_won: 5
+    named_write_in_leads: 2
+    tie: 2
+    no_name: 1
+    missing_townships: 0
+    new_named: 7
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'Highpoint: nobody voted for'
+  - county: 'Pawnee'
+    county_fips: '20145'
+    url: 'https://www.pawneecountykansas.com/DocumentCenter/View/2142/2026-OFFICIAL-Pawnee-CO-KS-General-Election-Results'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 21
+    contests_on_paper: 21
+    printed_candidate_won: 14
+    named_write_in_leads: 6
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 20
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: true
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, Electionware summary with write-in names (official)'
+  - county: 'Phillips'
+    county_fips: '20147'
+    url: 'https://www.phillipscountyks.org/media/Clerk/2026%20Elections/Unofficial%20GN2026%20Results%20as%20of%2011082026%20805%20PM.pdf'
+    official: false
+    status_label: 'UNOFFICIAL 8 November'
+    layout: 'pdf_text'
+    townships_in_census: 22
+    contests_on_paper: 25
+    printed_candidate_won: 9
+    named_write_in_leads: 11
+    tie: 5
+    no_name: 0
+    missing_townships: 3
+    new_named: 19
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'ask the page for the official file'
+  - county: 'Pottawatomie'
+    county_fips: '20149'
+    url: 'https://www.pottcounty.org/DocumentCenter/View/8115'
+    official: false
+    status_label: 'UNOFFICIAL final'
+    layout: 'pdf_text'
+    townships_in_census: 17
+    contests_on_paper: 23
+    printed_candidate_won: 14
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 9
+    missing_townships: 6
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'nine contests print 0 votes'
+  - county: 'Pratt'
+    county_fips: '20151'
+    url: 'https://www.prattcounty.org/363/Election-Results'
+    official: true
+    status_label: 'official, 12 November'
+    layout: 'pdf_scan'
+    townships_in_census: 7
+    contests_on_paper: 7
+    printed_candidate_won: 7
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 7
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'picture files, Verity summary, two columns (official, 12 November)'
+  - county: 'Republic'
+    county_fips: '20157'
+    url: 'https://republic-county.cichosting.com/main/images/Election/Publications/2026_General_Election_Official_Results_with_Write-Ins_11-4-2026.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 17
+    contests_on_paper: 20
+    printed_candidate_won: 10
+    named_write_in_leads: 10
+    tie: 0
+    no_name: 0
+    missing_townships: 3
+    new_named: 17
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'hand-written names read by eye'
+  - county: 'Riley'
+    county_fips: '20161'
+    url: 'https://www.rileycountyks.gov/DocumentCenter/View/27743'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 14
+    contests_on_paper: 14
+    printed_candidate_won: 12
+    named_write_in_leads: 2
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 2
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, summary and a report of write-in names (official)'
+  - county: 'Rush'
+    county_fips: '20165'
+    url: 'https://rushcountykansas.org/documents/clerk/election_results/2026_General_Local.pdf'
+    official: true
+    status_label: 'final'
+    layout: 'pdf_text'
+    townships_in_census: 12
+    contests_on_paper: 12
+    printed_candidate_won: 9
+    named_write_in_leads: 1
+    tie: 2
+    no_name: 0
+    missing_townships: 0
+    new_named: 10
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, county table (final)'
+  - county: 'Russell'
+    county_fips: '20167'
+    url: 'https://www.russellcountykansas.com/DocumentCenter/View/2367'
+    official: true
+    status_label: 'official, 16 November'
+    layout: 'pdf_scan'
+    townships_in_census: 12
+    contests_on_paper: 12
+    printed_candidate_won: 9
+    named_write_in_leads: 3
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 3
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, Verity summary with qualified write-ins, two columns (official, 16 November)'
+  - county: 'Scott'
+    county_fips: '20171'
+    url: 'https://scottcountyks.com/assets/2026%20General%20Election/2026%20General%20Election%20Results%20-%20OFFICIAL.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 3
+    contests_on_paper: 3
+    printed_candidate_won: 1
+    named_write_in_leads: 1
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 2
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, county table (official)'
+  - county: 'Sedgwick'
+    county_fips: '20173'
+    url: 'https://www.sedgwickcounty.org/media/74728/2026-general-election-write-in-winners.docx'
+    official: true
+    status_label: 'official'
+    layout: 'docx'
+    townships_in_census: 26
+    contests_on_paper: 26
+    printed_candidate_won: 24
+    named_write_in_leads: 2
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 2
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, Electionware summary; write-in winners in a Word file (official)'
+  - county: 'Seward'
+    county_fips: '20175'
+    url: 'https://sewardcountyks.org/DocumentCenter/View/6416'
+    official: true
+    status_label: 'canvass'
+    layout: 'pdf_text'
+    townships_in_census: 2
+    contests_on_paper: 3
+    printed_candidate_won: 1
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 2
+    missing_townships: 1
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Thomas'
+    county_fips: '20193'
+    url: 'https://www.thomascountyks.gov/DocumentCenter/View/1582/Results-per-Precinct_-WITH-Write-Ins---OFFICIAL-Nov-3-2026'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_text'
+    townships_in_census: 13
+    contests_on_paper: 13
+    printed_candidate_won: 13
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 0
+    missing_townships: 0
+    new_named: 0
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'text, ElectionSource tables (official)'
+  - county: 'Wabaunsee'
+    county_fips: '20197'
+    url: 'https://www.wbcounty.org/DocumentCenter/View/989/2026-Nov-3rd-General-Election-Results-Final-Official'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 13
+    contests_on_paper: 13
+    printed_candidate_won: 10
+    named_write_in_leads: 2
+    tie: 1
+    no_name: 0
+    missing_townships: 0
+    new_named: 12
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'tie: a note tells the draw'
+  - county: 'Wallace'
+    county_fips: '20199'
+    url: 'https://wallacecountyks.gov/DocumentCenter/View/533/2026-General-Election-Results'
+    official: true
+    status_label: 'run 19 November'
+    layout: 'pdf_scan'
+    townships_in_census: 4
+    contests_on_paper: 4
+    printed_candidate_won: 1
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 3
+    missing_townships: 0
+    new_named: 1
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: true
+    notes: 'write-ins only as a total'
+  - county: 'Washington'
+    county_fips: '20201'
+    url: 'https://washingtoncountyks.gov/wp-content/uploads/2026/11/RESULTS.SUMMARY-2.pdf'
+    official: false
+    status_label: 'not marked official'
+    layout: 'pdf_scan'
+    townships_in_census: 25
+    contests_on_paper: 24
+    printed_candidate_won: 16
+    named_write_in_leads: 0
+    tie: 0
+    no_name: 8
+    missing_townships: 0
+    new_named: 16
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'prints run date 11/25/16 and 0 precincts'
+  - county: 'Woodson'
+    county_fips: '20207'
+    url: 'https://woodson-county.cichosting.com/main/images/clerk/Election/2026Election/General%2026%20Official%20Signed%20Results.pdf'
+    official: true
+    status_label: 'official'
+    layout: 'pdf_scan'
+    townships_in_census: 6
+    contests_on_paper: 6
+    printed_candidate_won: 2
+    named_write_in_leads: 2
+    tie: 2
+    no_name: 0
+    missing_townships: 0
+    new_named: 4
+    parse_rules:
+      split_township_parts: false
+      strip_polling_place_prefix: false
+      filter_joke_names: false
+      min_votes_to_win: 1
+      write_in_total_only: false
+    notes: 'scan, county table (official)'
+clerks: []

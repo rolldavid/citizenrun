@@ -34,7 +34,9 @@ import {
   parseTnCrockettCities,
   parseTnCrockettSchoolBoards,
   parseTnDyerLocalDirectory,
+  parseTnScottOneidaSchoolBoard,
   parseTnScottSchoolBoard,
+  parseTnScottTownDirectory,
   parseTnSullivanLocalDirectory,
   parseTnTiptonLocalDirectoryPdf,
   parseTnUnicoiLocalDirectoryPdf,
@@ -606,6 +608,85 @@ describe('Kentucky and Tennessee South directory parsers', () => {
     expect(scottBoeRows.map((r) => [r.seat, r.holder?.full, r.termEnd])).toEqual([
       ['District 1', 'Rhonda Marlow Davis', '2030-08-31'],
     ]);
+
+    // Scott County TN sister town pages (Huntsville, Oneida, Winfield — undated) and Oneida SSD
+    // (excludes Superintendent standing above the school board).
+    const townHtml = `
+      <h2>Town of Huntsville</h2>
+      <h3>Mayor</h3>
+      <p>Alex Sample</p>
+      <p>123 Main St, Huntsville, TN 37756 (423) 555-0101</p>
+      <h3>Board of Aldermen</h3>
+      <p>Morgan Example - Vice Mayor</p>
+      <p>Casey Fiction</p>
+      <p>Jordan Mock</p>
+      <p>Taylor Test</p>
+      <h3>Town Recorder</h3>
+      <p>Pat Clerk</p>
+    `;
+    const huntsvilleRows = parseTnScottTownDirectory(
+      townHtml,
+      makeCtx('tn-scott-town-of-huntsville', 'TN', 'Scott'),
+      'Huntsville',
+    );
+    expect(
+      huntsvilleRows.map((r) => [
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.holder?.full,
+        r.role,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['Huntsville', 'town', 'Mayor', 'Alex Sample', 'Mayor', null],
+      ['Huntsville', 'town', 'Board of Aldermen', 'Morgan Example', 'Vice Mayor', null],
+      ['Huntsville', 'town', 'Board of Aldermen', 'Casey Fiction', null, null],
+      ['Huntsville', 'town', 'Board of Aldermen', 'Jordan Mock', null, null],
+      ['Huntsville', 'town', 'Board of Aldermen', 'Taylor Test', null, null],
+    ]);
+    expect(JSON.stringify(huntsvilleRows)).not.toMatch(/Pat Clerk|123 Main|555-0101/i);
+
+    const oneidaSsdHtml = `
+      <h2>Oneida Special School District</h2>
+      <h3>Superintendent</h3>
+      <p>Dr. Robin Superintendent</p>
+      <h3>Board of Education</h3>
+      <p>(4 year terms; next election: August 2028)</p>
+      <p>Drew Example, Chairman</p>
+      <p>Quinn Fiction, Vice Chairman</p>
+      <p>Avery Sample</p>
+      <p>Riley Mock</p>
+      <p>Jamie Test</p>
+      <p>Sam Member</p>
+    `;
+    const oneidaSsdRows = parseTnScottOneidaSchoolBoard(
+      oneidaSsdHtml,
+      makeCtx('tn-scott-oneida-special-school-district', 'TN', 'Scott'),
+    );
+    expect(
+      oneidaSsdRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.role, r.termEnd]),
+    ).toEqual([
+      [
+        'Oneida Special School District',
+        'Board of Education',
+        'Drew Example',
+        'Chairman',
+        '2028-08-31',
+      ],
+      [
+        'Oneida Special School District',
+        'Board of Education',
+        'Quinn Fiction',
+        'Vice Chairman',
+        '2028-08-31',
+      ],
+      ['Oneida Special School District', 'Board of Education', 'Avery Sample', null, '2028-08-31'],
+      ['Oneida Special School District', 'Board of Education', 'Riley Mock', null, '2028-08-31'],
+      ['Oneida Special School District', 'Board of Education', 'Jamie Test', null, '2028-08-31'],
+      ['Oneida Special School District', 'Board of Education', 'Sam Member', null, '2028-08-31'],
+    ]);
+    expect(JSON.stringify(oneidaSsdRows)).not.toContain('Superintendent');
   });
 
   it('keeps Coastal GA Rocky Ford, Midway, and Port Wentworth while still holding Kingsland 2026', () => {

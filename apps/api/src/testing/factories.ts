@@ -202,7 +202,8 @@ export async function insertSession(
         tokenHash: sha256Hex(token),
         platform: input.platform ?? 'ios',
         authenticatedAt: input.authenticatedAt ?? sql`now()`,
-        lastSeenAt: input.lastSeenAt === undefined ? sql`now()` : input.lastSeenAt,
+        lastSeenAt:
+          input.lastSeenAt === undefined ? (input.authenticatedAt ?? sql`now()`) : input.lastSeenAt,
         expiresAt: input.expiresAt ?? NINETY_DAYS_AHEAD,
         createdAt: input.createdAt ?? sql`now()`,
       })

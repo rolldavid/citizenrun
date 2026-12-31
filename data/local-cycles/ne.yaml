@@ -79,3 +79,1453 @@
   quote: Mayor of Grand Island (Vote for one) 4-Year Term
   citation: Neb. Rev. Stat. 32-534
   read_on: 2026-12-27
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108356
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108359
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108361
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:108364
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130171
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130171
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130171
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130171
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130171
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130174
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130184
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130186
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:130189
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169485
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169486
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169489
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169493
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169494
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169496
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:169520
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:184117
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:190786
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193665
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:193668
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 6
+  first: 2028
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'
+- state: NE
+  unit_key: census:208684
+  office_type_id: county-commission
+  seat_label: District 7
+  first: 2030
+  every: 4
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-529
+  quote: 'law: odd districts and even districts two years apart; exactly the odd ones
+    on the 2026 ballot in 13 of 14 counties read'
+  read_on: '2026-12-26'

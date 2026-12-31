@@ -5,7 +5,9 @@ import type { BodyOffice } from '../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../stages/s09-local.ts';
 import {
   MUNIBIT_DIRECTORY_KEY,
+  WI_APR20_ROLLOVER_DATE,
   isNyDec31RolloverBlocked,
+  isWiApr20RolloverBlocked,
   loadMuniBitSites,
   munibitOfficeTitle,
   parseMuniBitDirectoryPayloads,
@@ -427,5 +429,262 @@ describe('munibit-directory', () => {
         ['Kathy Hahn', 'Trustee', null],
       ]);
     }
+  });
+
+  it('loads all 9 verified Wisconsin MuniBit sites from data/munibit-sites.json', async () => {
+    const sites = await loadMuniBitSites();
+    const wiSites = sites.filter((s) => s.state === 'WI');
+    expect(wiSites).toHaveLength(9);
+    expect(new Set(wiSites.map((s) => s.censusPid6)).size).toBe(9);
+    expect(wiSites.map((s) => s.unit).sort()).toEqual([
+      'Cadiz town',
+      'Caledonia village',
+      'Harmony town',
+      'Milton town',
+      'Omro town',
+      'Plymouth town',
+      'Rock town',
+      'Turtle town',
+      'Unity village',
+    ]);
+  });
+
+  it('classifies Wisconsin town and village MuniBit titles after stripping numbers, brackets, and term text', () => {
+    // WI town: Chair/Chairman/Chairperson + Supervisor with numbers, brackets, unit prefix, and term text -> Board Supervisor
+    const townPayload = mwjs(
+      [
+        { catId: 'tb', name: 'Town Board' },
+        { catId: 'tc', name: 'Town Contacts' },
+      ],
+      [
+        {
+          personName: 'Alex Mercer',
+          personAddress: '123 Main St',
+          cats: [{ eItemId: 'tb', ItemText: 'Omro Town Board Chairman Term Expires April 2027' }],
+        },
+        {
+          personName: 'Jamie Novak',
+          cats: [{ eItemId: 'tb', ItemText: 'Supervisor (Ordinance Officer)' }],
+        },
+        {
+          personName: 'Morgan Reid',
+          cats: [{ eItemId: 'tb', ItemText: 'Supervisor 2 | Term Expires 4/2028' }],
+        },
+        {
+          personName: 'Pat Jordan',
+          cats: [{ eItemId: 'tb', ItemText: 'Clerk' }],
+        },
+        {
+          personName: 'Robin Dale',
+          cats: [{ eItemId: 'tc', ItemText: 'Road Supervisor' }],
+        },
+      ],
+    );
+    const townParsed = parseMuniBitDirectoryPayloads([townPayload], {
+      sourceUrl: 'https://www.townofomro.gov/townboard',
+      readOn: '2026-12-28',
+      today: '2026-12-28',
+      unit: { state: 'WI', name: 'Omro town', kind: 'township', county: 'Winnebago County' },
+      allowedCategories: ['Town Board'],
+    });
+    expect(townParsed.rows.map((r) => [r.holder?.full, r.officeTitle, r.role, r.termEnd])).toEqual([
+      ['Alex Mercer', 'Board Supervisor', 'Chairperson', '2027-04'],
+      ['Jamie Novak', 'Board Supervisor', null, null],
+      ['Morgan Reid', 'Board Supervisor', null, '2028-04'],
+    ]);
+    expect(JSON.stringify(townParsed.rows)).not.toContain('123 Main St');
+
+    // WI village: President -> President; Vice President & Trustee #N -> Trustee
+    const villagePayload = mwjs(
+      [{ catId: 'vb', name: 'Village Board' }],
+      [
+        { personName: 'Casey Quinn', cats: [{ eItemId: 'vb', ItemText: 'Village President' }] },
+        {
+          personName: 'Taylor Brooks',
+          cats: [{ eItemId: 'vb', ItemText: 'Village Vice President' }],
+        },
+        { personName: 'Jordan Ellis', cats: [{ eItemId: 'vb', ItemText: 'Trustee #2' }] },
+        { personName: 'Avery Shaw', cats: [{ eItemId: 'vb', ItemText: 'Trustee 3' }] },
+      ],
+    );
+    const villageParsed = parseMuniBitDirectoryPayloads([villagePayload], {
+      sourceUrl: 'https://www.caledonia-wi.gov/board',
+      readOn: '2026-12-28',
+      today: '2026-12-28',
+      unit: { state: 'WI', name: 'Caledonia village', kind: 'village', county: 'Racine County' },
+      allowedCategories: ['Village Board'],
+    });
+    expect(villageParsed.rows.map((r) => [r.holder?.full, r.officeTitle, r.role])).toEqual([
+      ['Casey Quinn', 'President', 'President'],
+      ['Taylor Brooks', 'Trustee', 'Vice President'],
+      ['Jordan Ellis', 'Trustee', null],
+      ['Avery Shaw', 'Trustee', null],
+    ]);
+
+    expect(munibitOfficeTitle('Caledonia village', 'President')).toBe(
+      'Caledonia village President',
+    );
+    expect(munibitOfficeTitle('Omro town', 'Board Supervisor')).toBe('Omro town Board Supervisor');
+  });
+
+  it('enforces the Wisconsin April 20, 2027 two-year rollover guard and places all 9 WI sites cleanly', () => {
+    expect(WI_APR20_ROLLOVER_DATE).toBe('2027-04-20');
+    // Through April 19, 2027 -> kept
+    expect(
+      isWiApr20RolloverBlocked({
+        state: 'WI',
+        readOn: '2026-12-28',
+        today: '2027-04-19',
+        termEnd: null,
+      }),
+    ).toBe(false);
+    // On April 20, 2027, older undated or April-2027 term -> cleared until page is read again
+    expect(
+      isWiApr20RolloverBlocked({
+        state: 'WI',
+        readOn: '2026-12-28',
+        today: '2027-04-20',
+        termEnd: '2027-04',
+      }),
+    ).toBe(true);
+    // Term explicitly ending in 2028 -> kept
+    expect(
+      isWiApr20RolloverBlocked({
+        state: 'WI',
+        readOn: '2026-12-28',
+        today: '2027-04-20',
+        termEnd: '2028-04',
+      }),
+    ).toBe(false);
+    // Fresh read on April 20, 2027 -> kept
+    expect(
+      isWiApr20RolloverBlocked({
+        state: 'WI',
+        readOn: '2027-04-20',
+        today: '2027-04-20',
+        termEnd: null,
+      }),
+    ).toBe(false);
+
+    // End-to-end placement check in s09-local for a 5-seat WI town + WI village
+    const townPayload = mwjs(
+      [{ catId: 'tb', name: 'Town Board' }],
+      [
+        { personName: 'Alex Mercer', cats: [{ eItemId: 'tb', ItemText: 'Town Board Chair' }] },
+        { personName: 'Jamie Novak', cats: [{ eItemId: 'tb', ItemText: 'Town Board Supervisor' }] },
+        { personName: 'Morgan Reid', cats: [{ eItemId: 'tb', ItemText: 'Town Board Supervisor' }] },
+        { personName: 'Casey Quinn', cats: [{ eItemId: 'tb', ItemText: 'Town Board Supervisor' }] },
+        {
+          personName: 'Taylor Brooks',
+          cats: [{ eItemId: 'tb', ItemText: 'Town Board Supervisor' }],
+        },
+      ],
+    );
+    const villagePayload = mwjs(
+      [{ catId: 'vb', name: 'Village Board' }],
+      [
+        { personName: 'Jordan Ellis', cats: [{ eItemId: 'vb', ItemText: 'Village President' }] },
+        { personName: 'Avery Shaw', cats: [{ eItemId: 'vb', ItemText: 'Trustee 1' }] },
+        { personName: 'Riley Parker', cats: [{ eItemId: 'vb', ItemText: 'Trustee #2' }] },
+      ],
+    );
+    const townRows = parseMuniBitDirectoryPayloads([townPayload], {
+      sourceUrl: 'https://townofharmonyrc.gov/board',
+      readOn: '2026-12-28',
+      today: '2026-12-28',
+      unit: { state: 'WI', name: 'Harmony town', kind: 'township', county: null },
+    }).rows;
+    const villageRows = parseMuniBitDirectoryPayloads([villagePayload], {
+      sourceUrl: 'https://www.caledonia-wi.gov/board',
+      readOn: '2026-12-28',
+      today: '2026-12-28',
+      unit: { state: 'WI', name: 'Caledonia village', kind: 'village', county: null },
+    }).rows;
+    const holders = [...townRows, ...villageRows]
+      .map((r) => directoryHolderOf(r))
+      .filter((h): h is NonNullable<typeof h> => h !== null);
+
+    const units: readonly BJurisdiction[] = [
+      {
+        source_key: 'census:209912',
+        state: 'WI',
+        kind: 'township',
+        name: 'Harmony town',
+        census_id: '209912',
+        parent_key: 'tiger:county:55105',
+        population: 2500,
+        website: 'https://townofharmonyrc.gov/',
+        timezone: null,
+        budget_cents: null,
+        budget_year: null,
+        census_active: true,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+      {
+        source_key: 'census:217659',
+        state: 'WI',
+        kind: 'city',
+        name: 'Caledonia village',
+        census_id: '217659',
+        parent_key: 'tiger:county:55101',
+        population: 25000,
+        website: 'https://www.caledonia-wi.gov/',
+        timezone: null,
+        budget_cents: null,
+        budget_year: null,
+        census_active: true,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      },
+    ];
+    const offices: readonly BodyOffice[] = [
+      {
+        slug: 'wi-harmony-town-board-supervisor',
+        title: 'Harmony town Board Supervisor',
+        jurisdictionKey: 'census:209912',
+        officeTypeId: 'township-board',
+        seats: 5,
+        label: null,
+      },
+      {
+        slug: 'wi-caledonia-village-president',
+        title: 'Caledonia village President',
+        jurisdictionKey: 'census:217659',
+        officeTypeId: 'mayor',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'wi-caledonia-village-board-of-trustees',
+        title: 'Caledonia village Board of Trustees',
+        jurisdictionKey: 'census:217659',
+        officeTypeId: 'city-council',
+        seats: 6,
+        label: null,
+      },
+    ];
+    const records = new Map(
+      offices.map((o) => [o.slug, { title: o.title ?? '', placeholder: false }]),
+    );
+    const placed = placeDirectoryRows({
+      rows: holders,
+      units,
+      offices,
+      records,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      today: '2026-12-28',
+    });
+    expect(
+      placed.holdings.filter((h) => h.officeKey === 'wi-harmony-town-board-supervisor'),
+    ).toHaveLength(5);
+    expect(
+      placed.holdings.filter((h) => h.officeKey === 'wi-caledonia-village-president'),
+    ).toHaveLength(1);
+    expect(
+      placed.holdings.filter((h) => h.officeKey === 'wi-caledonia-village-board-of-trustees'),
+    ).toHaveLength(2);
   });
 });

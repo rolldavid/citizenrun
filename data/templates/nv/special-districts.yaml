@@ -212,6 +212,24 @@ special_districts:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
           quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
           citation: 'NRS 548.285(1)'
+  - key: 'general-improvement-district-ex-officio'
+    enabling_statute:
+      value: 'NRS 318.0953 (general improvement district governed ex officio by county commissioners)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec0953'
+      quote: 'in counties whose population is less than 700,000 the board of county commissioners may be, ex officio the board of trustees of each district organized or reorganized pursuant to this chapter'
+      citation: 'NRS 318.0953(1)'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec0953'
+      quote: 'in counties whose population is less than 700,000 the board of county commissioners may be, ex officio the board of trustees of each district organized or reorganized pursuant to this chapter'
+      citation: 'NRS 318.0953(1)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns: []
+      unit_keys:
+        - census:220014
+    offices: []
   - key: 'general-improvement-district'
     enabling_statute:
       value: 'NRS chapter 318 (general improvement districts)'

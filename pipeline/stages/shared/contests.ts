@@ -285,7 +285,7 @@ function resolveSchedule(
     state === 'WY' && isPartyOffice && ref.schedule === 'wy_party_primary'
       ? (ref.party ?? undefined)
       : undefined;
-  const contestsOf = rulesByYear(rules, office, firstYear, lastYear, primaryParty);
+  const baseContestsOf = rulesByYear(rules, office, firstYear, lastYear, primaryParty);
 
   const groups = staggerGroupsOf(ref);
   if (ref.stagger.length > 0 && groups.length === 0) {
@@ -293,6 +293,35 @@ function resolveSchedule(
   }
   const inGroups = (date: string) =>
     groups.filter((g) => mod(yearOf(date) - g.first, g.every) === 0);
+
+  // When an at-large office carries explicit verified stagger groups (e.g. from board-size rules
+  // or official state election schedules) and the state rules module withholds contests for
+  // unkeyed offices lacking a stagger group, pass the matching group label so the module dates
+  // each scheduled stagger year without requiring a separate derived cycle.
+  const contestsOf: YearContests =
+    groups.length > 0 && office.staggerGroup === null && office.derivedCycle === null
+      ? (() => {
+          const fallbackByGroup = new Map<string, YearContests>();
+          return (year: number): readonly ContestOut[] => {
+            const direct = baseContestsOf(year);
+            if (direct.length > 0) return direct;
+            const matched = groups.find((g) => mod(year - g.first, g.every) === 0);
+            if (matched === undefined) return direct;
+            let probe = fallbackByGroup.get(matched.group);
+            if (probe === undefined) {
+              probe = rulesByYear(
+                rules,
+                { ...office, staggerGroup: matched.group },
+                firstYear,
+                lastYear,
+                primaryParty,
+              );
+              fallbackByGroup.set(matched.group, probe);
+            }
+            return probe(year);
+          };
+        })()
+      : baseContestsOf;
 
   // A body elected in part at each regular election with no stated split, or an unsized statutory
   // board (`seat_count_known: false`), keeps each regular election of its schedule with seatsUp null.

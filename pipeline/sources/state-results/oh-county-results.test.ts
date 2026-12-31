@@ -11,6 +11,14 @@ import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES, runStateResults } from './index.ts';
 import {
+  OH_CLOSED_RESULT_COUNTIES,
+  OH_COUNTY_RESULT_CATALOG,
+  OH_PUBLISHABLE_COUNTY_CATALOG,
+  OH_SCANNED_COUNTY_CATALOG,
+  OH_XML_COUNTY_CATALOG,
+  isOhCatalogEntryPublishable,
+} from './oh-county-catalog.ts';
+import {
   OH_2023_ACTIVE_COUNTY_SOURCES,
   OH_2023_COUNTY_SOURCES,
   OH_2023_ELECTION_DATE,
@@ -22,6 +30,7 @@ import {
   oh2023CountyFileName,
   oh2023LocalTermWindow,
   ohCountyResults,
+  parseOhCountyPdf,
   parseOhCountyPdfLines,
   parseOhCountySmartResultsXml,
   resolveOhCounty,
@@ -861,5 +870,128 @@ describe('oh-county-results county-scoped placement, tie/write-in guards, and cr
       { name: 'Jordan Hayes', party: null, votes: 220, winner: true },
       { name: 'Morgan Ellis', party: null, votes: 170, winner: false },
     ]);
+  });
+
+  it('preserves office titles above table headers, ignores precinct stats, reconciles over/under votes, and logs dropped contests', () => {
+    const logged: { contestName: string; reason: string }[] = [];
+    const lines = [
+      'OFFICIAL RESULTS',
+      'November 7, 2023 General Election',
+      // Gallia/Shelby style: table header lines appear after Vote For N before candidates.
+      'Crown City Mayor Registered Voters 412 Turnout 48.5%',
+      'Vote For 1',
+      '1 precincts reported out of 1 total',
+      'Day',
+      'Candidate Total Vote %',
+      'Morgan Ellis 112 56.0%',
+      'Jordan Hayes 88 44.0%',
+      'Total Votes Cast 200',
+      // Ashland/Washington/Meigs style: Number of Precincts & Precincts Reporting must NOT be read as candidates.
+      'Green Township Trustee',
+      'Vote For 2',
+      'Number of Precincts 4',
+      'Precincts Reporting 4',
+      'Alex Mercer 310 52.5%',
+      'Taylor Quinn 280 47.5%',
+      'Total Votes Cast 590',
+      // Logan style: Contest Totals includes overvotes + undervotes.
+      'Trustee - Township of Jefferson',
+      'Vote For 1',
+      'Casey Brooks 420',
+      'Robin Vance 380',
+      'Overvotes 2',
+      'Undervotes 18',
+      'Contest Totals 820',
+      // Delaware style: duplicated heading on one line.
+      'Mayor - City of Powell Mayor - City of Powell',
+      'Vote For 1',
+      'Devon Carter 650',
+      'Total Votes Cast 650',
+      // Mismatched total must be dropped and logged clearly.
+      'Broken Total Township Trustee',
+      'Vote For 1',
+      'Avery Lane 100',
+      'Total Votes Cast 999',
+    ];
+
+    const parsed = parseOhCountyPdfLines(lines, {
+      county: 'Logan County',
+      onDroppedContest: (d) => logged.push({ contestName: d.contestName, reason: d.reason }),
+    });
+
+    expect(parsed.official).toBe(true);
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'Crown City Mayor',
+      'Green Township Trustee',
+      'Mayor - City of Powell',
+      'Trustee - Township of Jefferson',
+    ]);
+    expect(parsed.failedTotalCheck).toBe(1);
+    expect(parsed.droppedContests).toEqual([
+      {
+        contestName: 'Broken Total Township Trustee',
+        reason: 'total_mismatch',
+        printedTotal: 999,
+        sumVotes: 100,
+        residual: 0,
+      },
+    ]);
+    expect(logged).toEqual([
+      { contestName: 'Broken Total Township Trustee', reason: 'total_mismatch' },
+    ]);
+  });
+
+  it('uses OCR fallback on scanned PDFs with strict printed-total verification', async () => {
+    // Minimal valid empty-page PDF (0 text glyphs) triggers OCR fallback.
+    const emptyPdfBytes = new TextEncoder().encode(
+      '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000054 00000 n \n0000000105 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n171\n%%EOF',
+    );
+    const ocrLines = [
+      'OFFICIAL CANVASS SUMMARY',
+      'November 7, 2023 General Election',
+      'Verified Township Trustee',
+      'Vote For 1',
+      'Morgan Ellis 240',
+      'Jordan Hayes 160',
+      'Total Votes Cast 400',
+      'Missing Total Mayor',
+      'Vote For 1',
+      'Casey Brooks 120',
+    ];
+
+    const parsed = await parseOhCountyPdf(emptyPdfBytes, {
+      county: 'Champaign County',
+      ocrFallback: true,
+      ocrOptions: { runner: () => Promise.resolve(ocrLines) },
+    });
+
+    expect(parsed.usedOcr).toBe(true);
+    expect(parsed.official).toBe(true);
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual(['Verified Township Trustee']);
+    expect(parsed.failedTotalCheck).toBe(1);
+    expect(parsed.droppedContests[0]).toMatchObject({
+      contestName: 'Missing Total Mayor',
+      reason: 'missing_printed_total',
+    });
+  });
+
+  it('tracks all 164 verified 2023/2025 Ohio county files while gating Lorain unofficial and unmarked files', () => {
+    expect(OH_COUNTY_RESULT_CATALOG).toHaveLength(164);
+    expect(new Set(OH_COUNTY_RESULT_CATALOG.map((e) => e.slug)).size).toBe(83);
+    expect(OH_CLOSED_RESULT_COUNTIES).toEqual(['allen', 'clermont', 'mercer', 'morrow', 'portage']);
+    expect(OH_SCANNED_COUNTY_CATALOG).toHaveLength(38);
+    expect(OH_XML_COUNTY_CATALOG).toHaveLength(13);
+
+    const lorain = OH_COUNTY_RESULT_CATALOG.filter((e) => e.slug === 'lorain');
+    expect(lorain).toHaveLength(2);
+    expect(lorain.every((e) => e.holdReason === 'marked_unofficial')).toBe(true);
+    expect(lorain.some(isOhCatalogEntryPublishable)).toBe(false);
+
+    const unmarked = OH_COUNTY_RESULT_CATALOG.filter((e) => e.certificationMark === 'unmarked');
+    expect(unmarked).toHaveLength(59);
+    expect(unmarked.every((e) => e.holdReason !== undefined)).toBe(true);
+    expect(unmarked.some(isOhCatalogEntryPublishable)).toBe(false);
+
+    expect(OH_PUBLISHABLE_COUNTY_CATALOG.every((e) => e.holdReason === undefined)).toBe(true);
   });
 });

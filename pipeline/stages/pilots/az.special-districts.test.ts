@@ -215,6 +215,9 @@ describe('Arizona special districts', () => {
       ['agricultural-improvement-district', false, []],
       ['power-district', false, []],
       ['flood-control-irrigation-or-drainage-district', false, []],
+      ['fire-and-medical-authority', false, []],
+      ['multipurpose-facilities-district', false, []],
+      ['county-water-authority', false, []],
     ]);
     for (const block of template.special_districts) {
       for (const office of block.offices) {
@@ -234,14 +237,17 @@ describe('Arizona special districts', () => {
     }
     expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
       'agricultural-improvement-district active': 1,
+      'county-water-authority active': 1,
       'electrical-district active': 6,
+      'fire-and-medical-authority active': 2,
       'fire-district active': 143,
       'flood-control-irrigation-or-drainage-district active': 11,
       'hospital-district active': 10,
       'irrigation-district active': 36,
       'irrigation-district inactive': 1,
       'irrigation-water-delivery-district active': 87,
-      'none active': 46,
+      'multipurpose-facilities-district active': 1,
+      'none active': 42,
       'power-district active': 1,
       'regional-transportation-authority active': 1,
       'special-health-care-district active': 3,

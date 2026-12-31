@@ -170,9 +170,11 @@ describe('Tennessee party family', () => {
       [DAVIDSON_REPUBLICAN, 'Davidson County Republican Party'],
       [MOORE_DEMOCRATIC, 'Moore County Democratic Party'],
       [MOORE_REPUBLICAN, 'Moore County Republican Party'],
+      ['party:TN:state:democratic', 'Tennessee Democratic Party'],
+      ['party:TN:state:republican', 'Tennessee Republican Party'],
     ]);
     // An entry with no count gives each county party one office of one seat (PIPE-expand step 6).
-    for (const [key, name] of parties) {
+    for (const [key, name] of parties.filter(([k]) => !(k ?? '').includes(':state:'))) {
       const view = officesOf(run, key ?? '').map((o) => [
         o.title,
         o.office_type_id,
@@ -208,8 +210,10 @@ describe('Tennessee party family', () => {
         ],
       ]);
     }
-    // The family's offices only, with no pay and no filing value on the office itself.
-    const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    // The family's county-party offices only, with no pay and no filing value on the office itself.
+    const partyRefs = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual([
       'county-chair',
       ...PARTY_KEYS,

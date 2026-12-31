@@ -200,7 +200,7 @@ describe('OH school and education boards', () => {
       });
       expect(moved?.partisan?.value).toBe(false);
       expect(moved?.partisan?.citation).toBe('R.C. 3505.04');
-      expect(moved?.pay).toEqual({ local: true });
+      expect(moved?.pay).toMatchObject({ local: true, set_by: 'school_board' });
     });
     expect(after.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['residency', 'R.C. 3313.01'],
@@ -433,7 +433,10 @@ describe('Ohio statute pass, school', () => {
     // R.C. 3313.12(B) caps a member's pay ($125 a meeting attended, $5,000 a year) and leaves the
     // amount to the board's resolution: the template's pay stays local, so no pay and no ceiling
     // is stored as pay (D-317, O-C).
-    expect(entries.get('board-of-education')?.pay).toEqual({ local: true });
+    expect(entries.get('board-of-education')?.pay).toMatchObject({
+      local: true,
+      set_by: 'school_board',
+    });
     for (const title of BOARDS) {
       const office = mergedOffice(title);
       expect(

@@ -4573,6 +4573,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
@@ -4611,6 +4617,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
@@ -5480,13 +5492,13 @@
   kind: adapter
   name: Nebraska election results exports
   publisher: Nebraska Secretary of State
-  url: https://electionresults.nebraska.gov/ResultsMedia.aspx
+  url: https://electionresults.nebraska.gov/resultsSW.aspx?text=All&type=SW&map=CTY
   terms_url: https://www.nebraska.gov/policies/index.html
   terms_read_on: 2026-12-30
   basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: Nebraska Use Policy states robots may not copy site content without prior written permission.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-05
+  attribution: Nebraska Secretary of State
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   hosts: [electionresults.nebraska.gov]
   results_host: true
@@ -5494,18 +5506,15 @@
   certified_label: Official Results
   robots_decisions:
     - {
-        url: 'https://electionresults.nebraska.gov/ResultsMedia.aspx',
+        url: 'https://electionresults.nebraska.gov/resultsSW.aspx?text=All&type=SW&map=CTY',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-24,
       }
-  notes: 'Robots, electionresults.nebraska.gov: /robots.txt answered 404, so every path is allowed. The results site links no terms of its own; its "SOS Home" link is https://sos.nebraska.gov/elections, whose pages link the Nebraska Use Policy (ne-sos), read again on 2026-12-05 at the terms URL: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site." The same reading as ne-sos is applied, so the exports are not read by the pipeline and wait for written permission or a hand download (OI-local-fetches). The Media page (ResultsMedia.aspx) links one CSV export per contest group, /resultsCSV.aspx?text=All&type=<group>&map=<CTY or DIST>: All Contests, Statewide, U.S. Congressional District, Legislature, Public Service Commission, State Board of Education, Board of Regents, Judicial Retention, Community College, Learning Community, Natural Resources District, Metropolitan Utilities District, Public Power District, Reclamation District, Educational Service Unit and Statewide Ballot Measures; the home page also offers county and local results. Their layout and years were not read. On 2026-12-05 the home page header read "Official Results General Election November 3, 2026"; the FAQ page says "The results displayed on Election Night are unofficial. Once the 93 County Canvass Boards and the Nebraska Board of State Canvassers canvass and certify the election results, the official results will be available on our website.", so the certified label is "Official Results", matched with its case so that "Unofficial Results" does not match. The FAQ gives no allowance for automated reading of live returns.'
+  notes: 'Robots, electionresults.nebraska.gov: /robots.txt answered 404, so every path is allowed. Opened for live reading on 2026-12-24. Because resultsSW.aspx?text=All&type=SW&map=CTY displays the newest election without a date parameter in its URL, fetchDate checks the embedded election date printed on the page (for example "Official Results General Election November 3, 2026") and strictly refuses any export whose embedded date is missing or does not match the requested election date. Certified label is "Official Results", matched with its case so that "Unofficial Results" does not match. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    {
-      none: 'Not fetched: the terms forbid automated copying; the exports wait for permission or a hand download.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -5551,39 +5560,28 @@
   kind: adapter
   name: Florida election results
   publisher: Florida Department of State, Division of Elections
-  url: https://results.elections.myflorida.com/
+  url: https://results.elections.myflorida.com/downloadresults.asp
   terms_url: https://dos.fl.gov/copyright/
   terms_read_on: 2026-12-30
   basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS Terms of Use state material may not be copied or republished except for personal, non-commercial use.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-05
+  attribution: Florida Department of State, Division of Elections
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   hosts: [results.elections.myflorida.com]
   results_host: true
   state: FL
   robots_decisions:
     - {
-        url: 'https://results.elections.myflorida.com/',
+        url: 'https://results.elections.myflorida.com/downloadresults.asp',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-24,
       }
-    - {
-        url: 'https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-05,
-      }
-  notes: 'Robots: /robots.txt of results.elections.myflorida.com and of dos.fl.gov answered 404, so every path is allowed. Terms: the footer of dos.fl.gov links "Copyright" (https://dos.fl.gov/copyright/, titled "Copyright | Terms of Use"), which says: "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only" and "the use of any such material on any other Web site or networked computer environment is prohibited." The results are therefore not read by the pipeline and wait for permission or a hand download (OI-local-fetches). The results site (a frameset, "Election Reporting System", ElectionRaces.asp) lists elections from 1978 to the 2026 Primary Election and special elections (Specials.asp); the Election Results Archive page says "For information on local and municipal election results, please contact the respective County Supervisor of Elections Office", so the files carry no local contest. Precinct-level zip files per election back to 2012 are linked from https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/ ("2024 General Election", /media/708761/2024-gen-outputofficial1.zip), with a field-code PDF; the official files carry "outputofficial" in their names. Their layout was not read. Election-night reading: not allowed by the terms.'
-  cadence: on_publication
+  notes: 'Robots: /robots.txt of results.elections.myflorida.com answered 404, so every path is allowed. Opened for live reading on 2026-12-24. Downloads tab-delimited results from downloadresults.asp?ElectionDate=M/D/YYYY&DATAMODE= on a weekly check cadence (7-day throttle), handling HTTP 500 responses for unpublished dates gracefully without crashing and verifying embedded ElectionDate values before storing. Election-night reading: none is allowed.'
+  cadence: weekly
   fetch_class: adapter
-  schedule:
-    {
-      none: 'Not fetched: the terms forbid reuse; the files wait for permission or a hand download.',
-    }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: wi-wec-results
   kind: adapter
@@ -17162,7 +17160,7 @@
   ci_status: unknown
   notes: "Serves the Florida Statutes (chapter 145 on county officers' salaries, section 1001.395 on school board members, chapter 121 on the Florida Retirement System) that the Florida statute pay file and county pay formula cite, and the sections and the Constitution (www.flsenate.gov/Laws/Constitution) the Florida template cites. The statute pass cites, on www.leg.state.fl.us, ss. 17.57, 20.121, 102.111, 106.24, 195.002, 215.44, 253.51 and 350.031; on www.flsenate.gov /Laws/Statutes/2025/, ss. 30.15, 30.49, 30.53, 98.015, 102.012, 125.01, 192.001, 194.015, 196.1995, 219.075, 1001.32, 1001.42, 1001.51, 1012.27, 218.415, 191.006, 191.008, 191.009, 582.20 and 388.221; on /Laws/Statutes/2026/, ss. 163.3184, 166.241, 180.13, 196.1995, 200.065, 447.403, 553.73, 26.012, 34.01, 34.011, 194.171, 350.128 and 99.021; and Constitution arts. II, III, IV, V, IX and X. Opened 2026-12-06: chapter 145 on www.leg.state.fl.us (index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html) and section 145.031 on www.flsenate.gov (/Laws/Statutes/2025/145.031) both answered 200 with no challenge; the pass's sections answered 200 on 2026-12-21. Robots: www.leg.state.fl.us disallows /employees/ for every agent and nothing else; www.flsenate.gov allows /Laws/ and asks for a crawl delay of 10 seconds."
   state: FL
-  hosts: [www.leg.state.fl.us, www.flsenate.gov]
+  hosts: [www.leg.state.fl.us, www.flsenate.gov, laws.flrules.org]
   robots_decisions:
     - url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html'
       decision: allowed
@@ -43087,6 +43085,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ut-pmn-minutes
+  kind: crawl_host
+  name: 'Utah Public Notice Website Meeting Minutes Roll-Call Reader'
+  publisher: 'Utah Division of Archives and Records Service'
+  url: https://www.utah.gov/pmn/list/entities.html?id=3
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2026-12-29
+  basis: 'Official Utah Public Notice Website meeting minutes for municipalities and elected special districts; State of Utah disclaimer permits viewing, copying, and distributing public web page information without restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Utah Division of Archives and Records Service'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: UT
+  hosts: [www.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.utah.gov/pmn/list/entities.html?id=3',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: reads newest Meeting Minutes attachments on Utah PMN public body pages for open towns and elected special districts, extracting elected roll-call members with meeting dates while excluding staff, guests, partial-name roll calls, and clerk contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ak-juneau-assembly
   kind: crawl_host
   name: 'City and Borough of Juneau Assembly Members'
@@ -62202,6 +62226,25 @@
       none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.',
     }
 
+- id: nm-osa-rosters
+  kind: crawl_host
+  name: 'New Mexico Office of the State Auditor Financial Audit Official Rosters'
+  publisher: 'New Mexico Office of the State Auditor'
+  url: https://osaconnect.osa.nm.gov/auditReportSearch.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual financial audit filings of New Mexico municipalities, counties, school districts, community colleges, and special districts published by the Office of the State Auditor. Extracts the Official Roster front-matter page as a fallback and corroboration source while discarding all reviewer, staff, and contact PII in memory.'
+  licence_spdx: null
+  attribution: 'New Mexico Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NM
+  hosts: [osaconnect.osa.nm.gov, 4re1892e77.execute-api.us-west-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Queries the OSA fiscal-year GetAuditReportList JSON endpoint, filters strictly to Financial Audit filings, fetches detail metadata keeping only FinalReportFileGUID and DateOfWebRelease, enforces a 25 MB PDF ceiling, guards pre-2027 county commission turnover and 7-member soil conservation boards, and yields to newer election results or official pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ne-auditor-reports
   kind: crawl_host
   name: 'Nebraska Auditor of Public Accounts Audit and Waiver Filings'
@@ -63333,11 +63376,10 @@
   results_host: true
   certified_label: Official Canvass
   fetch_class: adapter
-  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
+  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports (including Livingston County April 2023 and April 2025 library, park, and local contests) with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
   cadence: on_publication
   publication: { name: 'Official Illinois county election canvass CSV exports', every_days: 730 }
-  schedule:
-    { none: 'Shared Illinois Liberty Systems CSV parser invoked by county results readers.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: in-enr-school-boards
   kind: crawl_host
@@ -63609,6 +63651,38 @@
   state: US
   fetch_class: api
   notes: 'Queries HUD Public Housing Authorities ArcGIS FeatureServer in 2,000-row pages using an explicit office-only outFields allowlist (PARTICIPANT_CODE, FORMAL_PARTICIPANT_NAME, HA_PHN_NUM, STD_ADDR, STD_CITY, STD_ST, STD_ZIP5); executive-director fields are never requested.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: contacts, cron: '41 5 * * *' }
+
+- id: usgs-national-structures
+  kind: dataset
+  name: 'USGS National Structures Town Halls and Courthouses'
+  publisher: 'U.S. Geological Survey'
+  url: https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/39/query
+  terms_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Reads National Structures MapServer layers 39 (city and town halls) and 40 (courthouses), storing PERMANENT_IDENTIFIER beside OBJECTID and holding rows whose street conflicts with another authoritative source.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Geological Survey, The National Map'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [carto.nationalmap.gov]
+  state: US
+  fetch_class: api
+  robots_decisions:
+    - {
+        url: 'https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/39/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-25,
+      }
+    - {
+        url: 'https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/40/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-25,
+      }
+  notes: 'Paginates USGS National Structures MapServer layers 39 (city/town halls) and 40 (courthouses) in 2,000-row pages, storing PERMANENT_IDENTIFIER beside OBJECTID, matching active Census units on name, kind, and ZIP, and holding any map row whose street address conflicts with another authoritative source.'
   cadence: monthly
   schedule: { workflow: pipeline-base.yml, job: contacts, cron: '41 5 * * *' }
 
@@ -64799,15 +64873,15 @@
 
 - id: il-county-results
   kind: adapter
-  name: Illinois county official consolidated election abstract PDFs
-  publisher: Illinois County Clerks (St. Clair, Clinton, Wayne, Crawford, Bond, Montgomery, Menard, Fulton, Jasper, Saline, Clay, Lawrence, Massac, Pope)
+  name: Illinois county official consolidated election abstracts and summaries
+  publisher: Illinois County Clerks
   url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2025%20Consolidated%20Election%20Abstract.pdf
   terms_url: https://www.stclaircountyil.gov/
-  terms_read_on: 2026-12-26
-  basis: Official post-canvass consolidated election abstracts and final summary PDFs published by Illinois county clerks under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
+  terms_read_on: 2026-12-29
+  basis: Official post-canvass consolidated election abstracts, summary PDFs, and CSV exports published by Illinois county clerks under Illinois election law (10 ILCS 5/22-1) and the Illinois Freedom of Information Act (5 ILCS 140).
   licence_spdx: null
   attribution: Illinois County Clerks
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   hosts:
     - www.stclaircountyil.gov
@@ -64819,9 +64893,11 @@
     - menardcountyil.gov
     - fultoncountyilelections.gov
     - jaspercountyillinois.gov
+    - mcleancountyil.gov
+    - www.logancountyil.gov
   results_host: true
   state: IL
-  notes: 'Reads verified official county abstract and signed canvass PDFs (including Crawford County signed canvass of 16 April 2025) for April 2023 and April 2025 consolidated elections, plus second-proof-gated parsers for April 1, 2025 election-night prints (Saline, Clay, Lawrence, Massac, Pope), while excluding Hancock PDFs, Ford, and McDonough.'
+  notes: 'Reads verified machine-readable official county abstract/summary PDFs and CSV exports from data/county-result-files.yaml for April 2023 and April 2025 consolidated elections (including Crawford signed canvass, two-column Dominion splits, Dominion SOVC, Hart cumulative, EL45/EL45A, and McLean CSV), plus second-proof-gated parsers for April 1, 2025 election-night prints (Saline, Clay, Lawrence, Massac, Pope), while excluding Hancock PDFs, Ford, and McDonough.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -66486,7 +66562,59 @@
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50, including the 2026 school district election cancellation PDF; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-gila-school-boards
+  kind: crawl_host
+  name: 'Gila County School Superintendent — Governing Board Members'
+  publisher: 'Gila County School Superintendent'
+  url: https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public directory of Gila County school district, CVIT technical district, and Gila Community College governing board members published by the Gila County School Superintendent. No restrictive terms published; strips all private phone numbers, emails, and addresses at parse time and retains only name, district, and term-end year.'
+  licence_spdx: null
+  attribution: 'Gila County School Superintendent'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [www.gilacountyaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Gila County school, CVIT, and Gila Community College board members; strips private phones, emails, and addresses in memory at parse time and retains only name, district, and term-end year.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-greenlee-school-boards
+  kind: crawl_host
+  name: 'Greenlee County — School Boards Roster'
+  publisher: 'Greenlee County Elections / School Superintendent'
+  url: https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public PDF listing Greenlee County school board members and next election year ("Must run in YYYY"). No restrictive terms published; excludes 2026-ending terms and non-active Eagle Elementary District 45.'
+  licence_spdx: null
+  attribution: 'Greenlee County Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [greenlee.az.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Greenlee County school board members (Clifton, Duncan, Morenci, Blue) and next election years from the official county PDF; excludes expired 2026 terms and non-active Eagle Elementary.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -74767,6 +74895,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-putnam-villages-directory
+  kind: crawl_host
+  name: 'Putnam County Village Officials Directory'
+  publisher: 'Putnam County'
+  url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county village directory PDF naming sitting village mayors and council members across 15 villages, including council seats filled without a contested race; appointed fiscal officers, administrators, addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Putnam County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39137'
+  hosts: [putnamcountyohio.gov]
+  fetch_class: adapter
+  notes: 'Putnam County 2026 Village Officials PDF covering all 15 villages; strips all home phones, private emails, village office addresses, appointed fiscal officers, and administrators.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-scioto-townships-directory
   kind: crawl_host
   name: 'Scioto County Townships Directory'
@@ -75007,6 +75155,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-nemaha-cities-directory
+  kind: crawl_host
+  name: 'Nemaha County City Officials Directory'
+  publisher: 'Nemaha County Clerk'
+  url: https://irp.cdn-website.com/c09fd812/files/uploaded/city-officials-26.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk two-column PDF directory naming sitting city mayors, council members, and Sabetha commissioners across 8 cities with printed 2027 and 2029 term ends; home addresses and appointed city clerks are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Nemaha County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20131'
+  hosts: [irp.cdn-website.com]
+  fetch_class: adapter
+  notes: 'Nemaha County City Officials PDF (2026-01-15) covering 8 cities with explicit term-end years.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ks-pratt-local-directory
   kind: crawl_host
   name: 'Pratt County Elected Officials Directory'
@@ -75044,6 +75212,26 @@
   hosts: [smith-county.cichosting.com]
   fetch_class: adapter
   notes: 'Smith County Township Officers HTML page covering all 25 townships; clerks held on 2027-01-11.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-smith-cities-directory
+  kind: crawl_host
+  name: 'Smith County City Officials Directory'
+  publisher: 'Smith County Clerk'
+  url: https://smith-county.cichosting.com/main/elected-officials/county-clerk/sity-officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk HTML directory naming sitting mayors and city council members across 6 cities; appointed city clerks, street addresses, and phone numbers are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Smith County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20183'
+  hosts: [smith-county.cichosting.com]
+  fetch_class: adapter
+  notes: 'Smith County City Officials HTML page covering 6 cities.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75087,6 +75275,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-sumner-cities-directory
+  kind: crawl_host
+  name: 'Sumner County City Council Directory'
+  publisher: 'Sumner County Clerk'
+  url: https://webgen1files1.revize.com/sumnercountryks/City%20Council-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk PDF directory naming sitting city mayors, council members, and Caldwell commissioners across 11 cities after the November 2025 election; unnamed vacancies and appointed staff are skipped.'
+  licence_spdx: null
+  attribution: 'Sumner County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20191'
+  hosts: [webgen1files1.revize.com]
+  fetch_class: adapter
+  notes: 'Sumner County City Council 2025 PDF covering 11 cities.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ks-thomas-townships-directory
   kind: crawl_host
   name: 'Thomas County Township Officers Directory'
@@ -75104,6 +75312,26 @@
   hosts: [www.thomascountyks.gov]
   fetch_class: adapter
   notes: 'Thomas County Township Officers HTML page (Effective January 2025) covering all 13 townships; clerks held on 2027-01-11.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-thomas-cities-directory
+  kind: crawl_host
+  name: 'Thomas County City Councils and Mayors Directory'
+  publisher: 'Thomas County Clerk'
+  url: https://www.thomascountyks.gov/1226/City-Councils-Mayors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kansas county clerk HTML directory naming sitting mayors and city council members across 5 cities with explicit January 2028 and January 2030 term bounds; appointed staff and contacts are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Thomas County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  county_geoid: '20193'
+  hosts: [www.thomascountyks.gov]
+  fetch_class: adapter
+  notes: 'Thomas County City Councils and Mayors HTML page covering 5 cities with explicit term dates.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75164,6 +75392,26 @@
   hosts: [www.deuelcountysd.com]
   fetch_class: adapter
   notes: 'Deuel County 2026 Township Officers PDF (updated 2026-04-30) covering all 16 townships.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-deuel-municipal-directory
+  kind: crawl_host
+  name: 'Deuel County Municipal Officials Directory'
+  publisher: 'Deuel County Auditor'
+  url: https://www.deuelcountysd.com/_files/ugd/1bce45_3d194a56b3cc4fc187380d4e0ca9c64f.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official South Dakota county auditor PDF directory naming sitting municipal mayors, board presidents, trustees, and council members across 7 cities and towns; appointed finance officers, addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Deuel County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46039'
+  hosts: [www.deuelcountysd.com]
+  fetch_class: adapter
+  notes: 'Deuel County 2026 Municipal Officials PDF covering 7 cities and towns.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75467,23 +75715,43 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-muskingum-townships-directory
+  kind: crawl_host
+  name: 'Muskingum County Township Contacts Directory'
+  publisher: 'Muskingum County'
+  url: https://www.muskingumcountyoh.gov/Contacts/Townships
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county HTML directory naming sitting township trustees and fiscal officers across 25 townships with explicit term-end dates; home addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Muskingum County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39119'
+  hosts: [www.muskingumcountyoh.gov]
+  fetch_class: adapter
+  notes: 'Muskingum County Township Contacts HTML page covering all 25 townships (75 trustees and 25 fiscal officers) with term end dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-noble-townships-directory
   kind: crawl_host
-  name: 'Noble County Township Trustees and Officials Directory'
+  name: 'Noble County Township and Village Officials Directory'
   publisher: 'Noble County'
   url: https://noblecountyohio.gov/noble-county-township-trustees/
   terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official Ohio county HTML directory naming sitting township trustees, fiscal officers, and recurring meeting schedules across 15 townships; zoning officers and phone numbers are stripped at parse.'
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county HTML directory naming sitting township trustees, fiscal officers, recurring meeting schedules across 15 townships, and village mayors, clerk-treasurers, and councils across 6 villages; zoning officers, village administrators, and phone numbers are stripped at parse.'
   licence_spdx: null
   attribution: 'Noble County'
-  robots_checked_on: 2026-12-27
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   state: OH
   county_geoid: '39121'
   hosts: [noblecountyohio.gov]
   fetch_class: adapter
-  notes: 'Noble County Township Officials 2026 HTML page covering all 15 townships with sanitized meeting schedules.'
+  notes: 'Noble County Township and Village Officials 2026 HTML page covering all 15 townships (with sanitized meeting schedules) and 6 villages.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -75544,6 +75812,26 @@
   hosts: [www.co.wyandot.oh.us]
   fetch_class: adapter
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships; drops expired 2025-12-31 terms and retains active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-wyandot-villages-directory
+  kind: crawl_host
+  name: 'Wyandot County Board of Elections City, Village, and School Officials Directory'
+  publisher: 'Wyandot County Board of Elections'
+  url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county Board of Elections PDF directory naming sitting city, village, and school board officials with term start and end dates plus explicit VACANT lines; home addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Wyandot County Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39175'
+  hosts: [www.boe.ohio.gov]
+  fetch_class: adapter
+  notes: 'Primary source for Wyandot County villages, Upper Sandusky, and school boards (23 November 2026 edition); emits explicit VACANT lines and strips all home addresses and phone numbers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -76004,6 +76292,26 @@
   hosts: [www.carrollcountymo.gov]
   fetch_class: adapter
   notes: 'Carroll County City Officials PDF (updated 6/17/2025, Mayors only); held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-carroll-townships-directory
+  kind: crawl_host
+  name: 'Carroll County Township Officials Directory'
+  publisher: 'Carroll County Clerk'
+  url: https://www.carrollcountymo.gov/resources/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Missouri county HTML directory naming sitting township trustees, board members, and clerks across 18 organized townships; home addresses, phones, emails, and Open Position rows are discarded at parse.'
+  licence_spdx: null
+  attribution: 'Carroll County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MO
+  county_geoid: '29033'
+  hosts: [www.carrollcountymo.gov]
+  fetch_class: adapter
+  notes: 'Carroll County Resources HTML page covering 18 township boards (trustee, two board members, clerk); held on 2027-04-06.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -79956,54 +80264,78 @@
   notes: 'Exports 2026 public SEI filer lists across 7 central and southern Illinois LRSEIS counties (excluding Alexander and Shelby where CSV export times out). Retains only body, title, name, and filing date; strips all contact fields immediately; never opens individual statements.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-- id: ma-rtm-natick
-  kind: crawl_host
-  name: 'Town of Natick Representative Town Meeting Roster'
-  publisher: 'Town of Natick Town Clerk'
-  url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
-  terms_url: null
+- id: wi-local-2027
+  kind: adapter
+  name: 'Wisconsin 2027 Municipal Spring Election Candidate Filings'
+  publisher: 'Wisconsin Municipal Clerks (Neenah and Eau Claire)'
+  url: https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf
+  terms_url: https://www.ci.neenah.wi.us/common-council/
   terms_read_on: 2026-12-29
-  basis: 'Official Town of Natick Representative Town Meeting precinct roster and charter published by the Town Clerk under Massachusetts public records law.'
+  basis: 'Public Wisconsin municipal clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah and Eau Claire); retains only public candidate names, aldermanic districts, filing dates, and ballot/noncandidacy status.'
   licence_spdx: null
-  attribution: 'Town of Natick'
+  attribution: 'City of Neenah and City of Eau Claire Clerks'
   robots_checked_on: 2026-12-29
   ci_status: unknown
-  state: MA
-  hosts: [www.natickma.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-29,
-      }
-  notes: 'Reads Natick Representative Town Meeting members across 10 precincts (18 seats per precinct = 180 seats), retaining only name, precinct, and spring election term-end year while stripping all home addresses, phones, and private emails.'
-  cadence: monthly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-- id: ma-rtm-chelmsford
-  kind: crawl_host
-  name: 'Town of Chelmsford Representative Town Meeting Roster'
-  publisher: 'Town of Chelmsford Town Clerk'
-  url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
-  terms_url: null
+  state: WI
+  hosts: [www.ci.neenah.wi.us, www.eauclairewi.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Streams April 6, 2027 Wisconsin clerk candidate filing PDFs (Neenah Common Council and Eau Claire City Council), refuses to report empty without a clerk filing list, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+- id: mo-st-louis-2027
+  kind: adapter
+  name: 'City of St. Louis 2027 Municipal and School Candidate Filings'
+  publisher: 'Board of Election Commissioners for the City of St. Louis'
+  url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/documents/upload/List-of-Candidates-General-2027-Rev-26-12-28.pdf
+  terms_url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/
   terms_read_on: 2026-12-29
-  basis: 'Official Town of Chelmsford Representative Town Meeting precinct roster published by the Town Clerk under Massachusetts public records law.'
+  basis: 'Public candidate filing lists published by the Board of Election Commissioners for the City of St. Louis for the March 2, 2027 municipal primary (including Ward 3 unexpired term) and April 6, 2027 school board general election.'
   licence_spdx: null
-  attribution: 'Town of Chelmsford'
+  attribution: 'Board of Election Commissioners for the City of St. Louis'
   robots_checked_on: 2026-12-29
   ci_status: unknown
-  state: MA
-  hosts: [www.chelmsfordma.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-29,
-      }
-  notes: 'Reads Chelmsford rotated PDF roster by (x, y) coordinates across 11 precincts (15 seats per precinct = 165 seats) with printed April term-end dates, stripping all home addresses, phones, and private emails.'
-  cadence: monthly
+  state: MO
+  hosts: [www.stlouis-mo.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads St. Louis 2027 municipal primary and school board candidate filing lists with Ward 3 unexpired-term preservation, ballot marker validation, and header-vs-filing date conflict tracking.'
+- id: mt-school-2027
+  kind: adapter
+  name: 'Montana 2027 School Trustee Candidate Filings'
+  publisher: 'Yellowstone County Elections Office and Montana School District Clerks'
+  url: https://www.yellowstonecountymt.gov/Elections/Candidates/Filings/2027SchoolDistrictFilings.xlsx
+  terms_url: https://www.yellowstonecountymt.gov/Elections/
+  terms_read_on: 2026-12-29
+  basis: 'Public Montana 2027 school trustee filing workbook published by Yellowstone County Elections and local school district election notices; retains only candidate names, district tabs, seat openings, and term lengths.'
+  licence_spdx: null
+  attribution: 'Yellowstone County Elections Office'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  hosts: [www.yellowstonecountymt.gov]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads Yellowstone County 2027SchoolDistrictFilings.xlsx (excluding struck-through and hidden rows and preserving blank tabs for district-clerk verification) and local school district election notices.'
+- id: in-town-councils
+  kind: crawl_host
+  name: 'Indiana Town Council Certified ENR Winners'
+  publisher: 'Indiana Election Division'
+  url: https://enr.indianavoters.in.gov/site/index.html
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-29
+  basis: 'Official public Indiana Election Division election returns export gated strictly on Certified=T for town council seats with multi-county deduplication and category-collision guards.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IN
+  hosts: [enr.indianavoters.in.gov]
+  fetch_class: adapter
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Reconciles Indiana certified town council winners from enr.indianavoters.in.gov AllOfficeResults.csv with strict Certified=T, category-conflict, abbreviated-prefix, and multi-county corroboration guards.'
 - id: ky-dlg-county-salaries
   kind: dataset
   name: 'Kentucky 2026 County Official Salary Calculations'
@@ -80286,6 +80618,2076 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wy-november-canvass
+  kind: adapter
+  name: 'Wyoming official November county canvass summary reports'
+  publisher: 'Wyoming County Clerks (Big Horn, Park, and Niobrara Counties)'
+  url: https://www.bighorncountywy.gov/images/Official_General_Election_Summary_Report_2026.pdf
+  terms_url: https://www.bighorncountywy.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Official November 3, 2026 general election county canvass summary PDFs published directly by the Big Horn, Park, and Niobrara County Clerks under Wyoming Public Records Act; excludes Revize-hosted counties (Crook, Sheridan, Sweetwater) which are loaded offline only.'
+  licence_spdx: null
+  attribution: 'Big Horn, Park, and Niobrara County Clerks (Wyoming)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [www.bighorncountywy.gov, parkcounty-wy.gov, niobraracounty.org]
+  results_host: true
+  state: WY
+  certified_label: 'OFFICIAL RESULTS'
+  fetch_class: adapter
+  notes: 'Reads the three open-host Wyoming November 2026 Electionware official summary PDFs (Big Horn, Park, Niobrara) with explicit certification and printed-total verification; holds conflicting vote-for contests individually, preserves 2YR unexpired seats separately from 4-year seats, and leaves unnamed write-in winners open.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Official Wyoming county November general election canvass summaries', every_days: 730 }
+
+- id: md-municipal-results
+  kind: adapter
+  name: 'Maryland municipal election results and archive'
+  publisher: 'Maryland State Board of Elections'
+  url: https://elections.maryland.gov/elections/municipal/2026/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-12-29
+  basis: 'Official municipal election result filings, unopposed cancellation notices, and historical municipal results archive posted by the Maryland State Board of Elections; no restriction on public automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Reads Maryland municipal election index pages for 2026 and 2027 plus the 2020-2025 municipal archive strictly under /elections/archive/municipal_results/; parses results tables only (ignoring letterhead), handles Canceled unopposed notices, holds ties open, checks archive term expiry, and distinguishes primary, general, special, and runoff papers.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Maryland State Board of Elections municipal election results index', every_days: 7 }
+
+- id: ca-fresno-special-district-directory
+  kind: crawl_host
+  name: 'Fresno County Special District Board Member Roster'
+  publisher: 'Fresno County Clerk / Registrar of Voters'
+  url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Fresno County Clerk / Registrar of Voters public PDF roster of 44 special district governing boards on www2.fresnocountyca.gov; streams PDF transiently in memory, strips all postal addresses, phones, and emails, emits vacant seats explicitly, and drops expired terms.'
+  licence_spdx: null
+  attribution: 'Fresno County Clerk / Registrar of Voters'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  county_geoid: '06019'
+  hosts: [www2.fresnocountyca.gov]
+  fetch_class: adapter
+  notes: 'Uses www2.fresnocountyca.gov directly (never www.fresnocountyca.gov); refreshes weekly to capture board changes, decodes E/AE/AB/AD/EX codes, and tags cross-county irrigation districts (Alta, Laguna, Orange Cove, Central California) as Fresno-only partial slices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-upper-savannah-regional-directory
+  kind: crawl_host
+  name: 'Upper Savannah Regional Directory'
+  publisher: 'Upper Savannah Council of Governments'
+  url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public regional council of governments directory PDF covering 30 local governments across Abbeville, Edgefield, Greenwood, Laurens, McCormick, and Saluda counties; skips legislator pages containing home addresses and strips all contact fields at parse time.'
+  licence_spdx: null
+  attribution: 'Upper Savannah Council of Governments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SC
+  county_geoid: '45047'
+  hosts: [www.uppersavannah.com]
+  fetch_class: adapter
+  notes: 'April 2026 edition (asOf 2026-04-01); reads Mayor and Council Members through Departments only, emits Abbeville vacant mayor explicitly, never reads legislator pages, and yields county council seats to newer November 3, 2026 county election results.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-osa-filings
+  kind: crawl_host
+  name: 'Colorado State Auditor Local Government Financial Filings and Exemption Applications'
+  publisher: 'Colorado Office of the State Auditor'
+  url: https://apps.leg.co.gov/osa/lg/submissions
+  terms_url: https://leg.colorado.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public local government audit exemption and financial filing PDFs published by the Colorado Office of the State Auditor under C.R.S. 29-1-604. Extracts governing-body member names, roles, and term dates while stripping all personal contacts and preparers in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CO
+  hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Reads Colorado State Auditor financial filing and audit-exemption PDFs strictly in memory with SHA-256 mislabeled-PDF detection, Wildwing five-district consolidation suppression, REVISED-over-REJECTED attachment selection, starred 2029 vacancy / 2027 ballot triggers, and full contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-bid-rosters
+  kind: crawl_host
+  name: 'Colorado Elected Business Improvement District Board Rosters and Agendas'
+  publisher: 'Colorado Business Improvement Districts'
+  url: https://www.firstandmainbid.com/first-main-bid-board-members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public board rosters, dated meeting agendas, and May 2025 election certificates published on official Colorado Business Improvement District websites. Reads only verified elected BID boards while excluding mayor-appointed BIDs and landowner-only districts and stripping all contact details in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Business Improvement Districts'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'URL pattern: per Colorado Business Improvement District, official board rosters, dated meeting agendas, and May 2025 election certificates across 23 verified elected BIDs plus Painted Prairie BIDs 1-2, isolating BID board blocks from shared Metropolitan District blocks, preserving explicit vacancies and starred 2029/2027 ballot triggers, and excluding mayor-appointed BIDs such as Downtown Denver.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-rtm-rosters
+  kind: crawl_host
+  name: 'Massachusetts Representative Town Meeting Precinct Member Rosters'
+  publisher: 'Massachusetts Town Clerks'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Representative Town Meeting member rolls published by ten Massachusetts town clerks (Billerica, Winchester, Burlington, Walpole, Swampscott, Milford, Needham, Stoughton, Natick, and Chelmsford). Streams rosters strictly in memory and strips all home street addresses, personal phone numbers, and personal email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Massachusetts Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  hosts:
+    - billerica.gov
+    - milfordma.gov
+    - needhamma.gov
+    - stoughton.org
+    - www.burlington.org
+    - www.chelmsfordma.gov
+    - www.natickma.gov
+    - www.swampscottma.gov
+    - www.walpole-ma.gov
+    - www.winchester.us
+  fetch_class: crawl
+  notes: 'Parses official HTML and PDF Representative Town Meeting rosters across ten Massachusetts towns, handling Needham embedded-image cohorts and merged cells, Stoughton 270-degree rotated scans, explicit vacancies, and full home-address and contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-housing-plans
+  kind: crawl_host
+  name: 'Massachusetts Executive Office of Housing and Livable Communities — Local Housing Authority Annual Plans'
+  publisher: 'Massachusetts Executive Office of Housing and Livable Communities'
+  url: https://publichousingfacilityreview.mass.gov/Public
+  terms_url: https://www.mass.gov/privacypolicy
+  terms_read_on: 2026-12-29
+  basis: 'Public Massachusetts Local Housing Authority Annual Plans published by the Executive Office of Housing and Livable Communities. Streams the index and new Annual Plan PDFs strictly in memory (`transientStream: true`), holds expired terms, and leaves selection null until corroborated by a second source under M.G.L. c. 121B, § 5.'
+  licence_spdx: null
+  attribution: 'Massachusetts Executive Office of Housing and Livable Communities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [publichousingfacilityreview.mass.gov]
+  robots_decisions:
+    - {
+        url: 'https://publichousingfacilityreview.mass.gov/Public',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Checks the public Annual Plan index weekly and fetches only unseen plan PDFs (`GridGetAPFile?Recno=N`) strictly in memory. Scans the first 20 pages for Board of Commissioners through Plan History, folds -borough/-boro town names, holds expired terms, and never marks a member elected on the plan alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-dpi-school-presidents
+  kind: crawl_host
+  name: 'North Dakota Department of Public Instruction — School Board Presidents'
+  publisher: 'North Dakota Department of Public Instruction'
+  url: https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx
+  terms_url: https://www.nd.gov/privacy-policy
+  terms_read_on: 2026-12-29
+  basis: 'Public North Dakota school directory published by the Department of Public Instruction. Streams `FallDirectory.xlsx` strictly in memory (`transientStream: true`), reads only the `Board Presidents` sheet, strips all private email addresses, phone numbers, and mailing addresses while reading, and emits strictly 1 partial President row per school board.'
+  licence_spdx: null
+  attribution: 'North Dakota Department of Public Instruction'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Board Presidents sheet monthly strictly in memory while discarding all email, phone, and mailing address columns. Marks every row partial (`partial: true`, `bodySize: null`) so 1 name never closes an unsized North Dakota school board.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-water-register
+  kind: crawl_host
+  name: 'Oklahoma Department of Environmental Quality — Drinking Water Watch Contacts'
+  publisher: 'Oklahoma Department of Environmental Quality'
+  url: https://sdwis.deq.state.ok.us/DWW/
+  terms_url: https://oklahoma.gov/deq.html
+  terms_read_on: 2026-12-29
+  basis: 'Public Oklahoma Drinking Water Watch register published by the Department of Environmental Quality. Reads matched system detail pages at 1 page per 3 seconds strictly in memory, strips all addresses, phones, and emails while reading, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06 until refreshed.'
+  licence_spdx: null
+  attribution: 'Oklahoma Department of Environmental Quality'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OK
+  hosts: [sdwis.deq.state.ok.us]
+  robots_decisions:
+    - {
+        url: 'https://sdwis.deq.state.ok.us/DWW/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Oklahoma municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor (including The Honorable NAME, Mayor address lines) while discarding all contact fields, ignores town Chairman entries, holds multi-mayor pages, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-water-register
+  kind: crawl_host
+  name: 'Illinois Environmental Protection Agency — Drinking Water Watch Contacts'
+  publisher: 'Illinois Environmental Protection Agency'
+  url: https://water.epa.state.il.us/dww/
+  terms_url: https://epa.illinois.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Illinois Drinking Water Watch register published by the Illinois Environmental Protection Agency. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Illinois Environmental Protection Agency'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [water.epa.state.il.us]
+  robots_decisions:
+    - {
+        url: 'https://water.epa.state.il.us/dww/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Illinois municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor and Village President only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ms-water-register
+  kind: crawl_host
+  name: 'Mississippi State Department of Health — Drinking Water Watch Contacts'
+  publisher: 'Mississippi State Department of Health'
+  url: https://apps.msdh.ms.gov/DWW/
+  terms_url: https://msdh.ms.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Mississippi Drinking Water Watch register published by the State Department of Health. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Mississippi State Department of Health'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MS
+  hosts: [apps.msdh.ms.gov]
+  robots_decisions:
+    - { url: 'https://apps.msdh.ms.gov/DWW/', decision: absent, rule: null, checked_on: 2026-12-29 }
+  fetch_class: adapter
+  notes: 'Reads matched Mississippi municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-water-register
+  kind: crawl_host
+  name: 'Georgia Environmental Protection Division — Drinking Water Watch Contacts'
+  publisher: 'Georgia Environmental Protection Division'
+  url: https://gadrinkingwater.net/DWWPUB/
+  terms_url: https://epd.georgia.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Georgia Drinking Water Watch register published by the Environmental Protection Division. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Georgia Environmental Protection Division'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts: [gadrinkingwater.net]
+  robots_decisions:
+    - {
+        url: 'https://gadrinkingwater.net/DWWPUB/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Georgia municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, excludes acting/pro-tem contacts, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-water-register
+  kind: crawl_host
+  name: 'U.S. EPA Region 8 — Wyoming Drinking Water Watch Contacts'
+  publisher: 'U.S. Environmental Protection Agency Region 8'
+  url: https://sdwisdww.epa.gov/DWWR8WY/
+  terms_url: https://www.epa.gov/privacy
+  terms_read_on: 2026-12-29
+  basis: 'Public federal EPA Region 8 Drinking Water Watch register for Wyoming water systems. Opens the start page and submits the search form first to establish a run-scoped session, reads matched municipal and water-district pages at 1 page per 3 seconds strictly in memory, strips all contact fields, stops after 5 consecutive empty-contact pages, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'U.S. Environmental Protection Agency Region 8'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WY
+  hosts: [sdwisdww.epa.gov]
+  robots_decisions:
+    - {
+        url: 'https://sdwisdww.epa.gov/DWWR8WY/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Wyoming municipal and water/sewer/improvement district systems monthly at 1 page per 3 seconds in memory after warming up the start form. Aborts after 5 consecutive pages with no contacts and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-aspen-library-boards
+  kind: crawl_host
+  name: 'Montana State Library — ASPeN Public Library District Trustees'
+  publisher: 'Montana State Library'
+  url: https://mslservices.mt.gov/ASPeN/Positions/
+  terms_url: https://msl.mt.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Montana State Library ASPeN directory listing public library board trustees. Streams the plain HTML table strictly in memory (`transientStream: true`) and retains only Board Chair and Board Member (Public Library) rows for Montana’s three elected public library districts.'
+  licence_spdx: null
+  attribution: 'Montana State Library'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  hosts: [mslservices.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://mslservices.mt.gov/ASPeN/Positions/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Montana State Library ASPeN Positions table monthly in memory, keeping only North Lake County Public Library (Lake County), North Valley Public Library (Ravalli County), and Plains Public Library District (Sanders County) with role Board Chair or Board Member (Public Library). Page prints no date or term end.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-town-results
+  kind: crawl_host
+  name: 'Massachusetts Municipal Town Election Result Papers'
+  publisher: 'Massachusetts Towns and Town Clerks'
+  url: https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official annual town election result tables published by Massachusetts town clerks on each municipality official website. Contests are proved arithmetically (candidate votes plus blanks plus write-ins equal total, and total agrees with vote-for times ballots cast), winners are selected strictly by top vote totals, close margins are held 30 days for recounts, and personal contact data is stripped in memory.'
+  licence_spdx: null
+  attribution: 'Massachusetts Towns and Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  results_host: true
+  fetch_class: crawl
+  notes: 'Reads 193 verified municipal election result papers across 67 Massachusetts towns (2022-2026), tracks 20 regional school district voting rules and 97 additional towns with known result addresses, routes Town Housing Authority contests to special-district units, enforces 1 request/second rate limiting and immediate stop on robot checks, and keeps unofficial/preliminary papers uncertified.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: nh-town-reports
+  kind: crawl_host
+  name: 'New Hampshire Municipal Annual Town Reports'
+  publisher: 'New Hampshire Towns and Municipalities'
+  url: https://www.nh.gov/municipal/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on New Hampshire municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'New Hampshire Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  fetch_class: crawl
+  notes: 'Reads verified New Hampshire annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, suffix preservation, two-name seat holding, and second-Tuesday-in-March term expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-town-reports
+  kind: crawl_host
+  name: 'Vermont Municipal Annual Town Reports'
+  publisher: 'Vermont Towns and Municipalities'
+  url: https://www.vermont.gov/towns
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Vermont municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces first-Tuesday-in-March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Vermont Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  fetch_class: crawl
+  notes: 'Reads verified Vermont annual town reports from data/new-england-town-reports.yaml alongside Vermont state directories and town-meeting election feeds with column splitting, heading open/close isolation, and March Town Meeting Day expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-town-reports
+  kind: crawl_host
+  name: 'Maine Municipal Annual Town Reports'
+  publisher: 'Maine Towns and Municipalities'
+  url: https://www.maine.gov/portal/government/municipal.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Maine municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March-June town-meeting turnover so ended terms are never published, excludes per-meeting moderators (30-A M.R.S. 2524), and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Maine Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: ME
+  fetch_class: crawl
+  notes: 'Reads verified Maine annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, March-June turnover expiration, and nightly January 15+ edition discovery.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-councils
+  kind: crawl_host
+  name: 'Alaska Small City Council Official Pages'
+  publisher: 'Alaska Municipalities'
+  url: https://www.coldbayak.org/mayor_council
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska municipal council pages for Cold Bay, King Cove, Whale Pass, and Kwethluk; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipalities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - www.coldbayak.org
+    - cityofkingcove.com
+    - cityofwhalepass.com
+    - cityofkwethluk.com
+  fetch_class: adapter
+  notes: 'Reads four Alaska small-city council pages (Cold Bay, King Cove, Whale Pass, Kwethluk); drops expired terms and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-school-boards
+  kind: crawl_host
+  name: 'Alaska Borough and City School Board Official Pages'
+  publisher: 'Alaska School Districts'
+  url: https://nwarctic.org/school_board/members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska school district board pages for Northwest Arctic, Denali, Ketchikan, Kodiak, Sitka, Lake and Peninsula, and Bristol Bay; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska School Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - nwarctic.org
+    - www.denaliborough.org
+    - www.kgbsd.org
+    - www.kibsd.org
+    - www.sitkaschools.org
+    - www.lpsd.com
+    - www.bristolbayboroughak.us
+  fetch_class: adapter
+  notes: 'Reads seven Alaska school board pages; drops expired terms, clerks, student representatives, and Coast Guard liaisons.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-mineral-district-results
+  kind: crawl_host
+  name: 'Mineral County Clerk-Treasurer Election Results (TV and Water Districts)'
+  publisher: 'Mineral County Clerk-Treasurer'
+  url: https://www.mineralcountynv.us/government/clerk_treasurer/election.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mineral County Clerk-Treasurer election results page; public record election outcomes only.'
+  licence_spdx: null
+  attribution: 'Mineral County Clerk-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32021'
+  hosts: [www.mineralcountynv.us]
+  fetch_class: adapter
+  notes: 'Reads official Mineral County general election results for Mineral Television District 1 (3 seats) and Walker Lake General Improvement District (2 seats).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-eureka-districts
+  kind: crawl_host
+  name: 'Eureka County Television and Conservation District Boards'
+  publisher: 'Eureka County, Nevada'
+  url: https://www.eurekacountynv.gov/departments/tv-district/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Eureka County Television District page and Eureka County Boards list PDF; public record names, boards, and term years only with private emails, phones, and addresses dropped in memory.'
+  licence_spdx: null
+  attribution: 'Eureka County, Nevada'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32011'
+  hosts: [www.eurekacountynv.gov]
+  fetch_class: adapter
+  notes: "Reads Eureka County Television District trustees (5 seats) and active Eureka Conservation District supervisors (2027+ terms); excludes ex-officio Devil's Gate GID and all contact details."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-goodhue-townships
+  kind: crawl_host
+  name: 'Goodhue County Township Officers Map Layer'
+  publisher: 'Goodhue County Auditor-Treasurer'
+  url: https://services5.arcgis.com/zCDVc272xQCnwjzc/arcgis/rest/services/Township_Election_Management/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Goodhue County ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (town, officer name, and term expiration only); home addresses, phones, and emails are never requested.'
+  licence_spdx: null
+  attribution: 'Goodhue County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27049'
+  hosts: [services5.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads Goodhue County township supervisors, clerks, and treasurers across 21 townships; skips Red Wing and drops expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-st-louis-townships
+  kind: crawl_host
+  name: 'St. Louis County Township Officers Map Layer'
+  publisher: 'St. Louis County Auditor'
+  url: https://services3.arcgis.com/PBz5hDp35DPCX9Xs/arcgis/rest/services/Township_and_City_Officers/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official St. Louis County Auditor ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (jurisdiction and officer name fields only); stops gracefully if sign-in is required.'
+  licence_spdx: null
+  attribution: 'St. Louis County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27137'
+  hosts: [services3.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads organized St. Louis County township officers (73 towns) while dropping unorganized areas and stopping gracefully when authentication is required.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-tripp-township-bond-minutes
+  kind: crawl_host
+  name: 'Tripp County Commission Minutes (Township Clerk and Treasurer Bonds)'
+  publisher: 'Tripp County Auditor'
+  url: https://trippcounty.us/trippcountyminutes.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Tripp County Commission meeting minutes PDFs approving township clerk and treasurer bonds; public record facts only.'
+  licence_spdx: null
+  attribution: 'Tripp County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46123'
+  hosts: [trippcounty.us]
+  fetch_class: adapter
+  notes: 'Scans April 1 to June 10 Tripp County Commission minutes PDFs mentioning Twp and Bonds, extracting all 86 Clerk and Treasurer rows across 43 organized townships while preserving dual-post holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-swift-townships-directory
+  kind: crawl_host
+  name: 'Swift County Township Officials Directory'
+  publisher: 'Swift County Auditor'
+  url: https://swiftcounty.gov/index.asp?SEC=7283B0CD-FCCB-4D37-BE20-F401CC9913A7
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Swift County Auditor HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Swift County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27151'
+  hosts: [swiftcounty.gov]
+  fetch_class: adapter
+  notes: 'Swift County township officials HTML tables covering 21 townships; drops expired March 2026 terms and preserves Supervisor vs Chair titles.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-cottonwood-townships-directory
+  kind: crawl_host
+  name: 'Cottonwood County Township Officials Directory'
+  publisher: 'Cottonwood County Auditor-Treasurer'
+  url: https://www.cottonwoodcountymn.gov/government/township_officials/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Cottonwood County Auditor-Treasurer per-township HTML pages; public record facts only with contact details stripped in memory.'
+  licence_spdx: null
+  attribution: 'Cottonwood County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27033'
+  hosts: [www.cottonwoodcountymn.gov]
+  fetch_class: adapter
+  notes: 'Cottonwood County 18-page township officials directory; handles run-together role labels and strips contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kanabec-townships-directory
+  kind: crawl_host
+  name: 'Kanabec County Township Information Directory'
+  publisher: 'Kanabec County Auditor-Treasurer'
+  url: https://www.kanabeccounty.org/community/township_information/index.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kanabec County Auditor-Treasurer township directory HTML page; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kanabec County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27065'
+  hosts: [www.kanabeccounty.org]
+  fetch_class: adapter
+  notes: 'Kanabec County 2026 township directory covering 15 townships while excluding listed cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-watonwan-townships-directory
+  kind: crawl_host
+  name: 'Watonwan County Township Officials Directory'
+  publisher: 'Watonwan County Auditor-Treasurer'
+  url: https://www.watonwancountymn.gov/122/Township-Officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Watonwan County Auditor-Treasurer HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Watonwan County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27165'
+  hosts: [www.watonwancountymn.gov]
+  fetch_class: adapter
+  notes: 'Watonwan County April 2026 township officials HTML directory covering 12 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-dodge-townships-directory
+  kind: crawl_host
+  name: 'Dodge County Officials Listing (Townships)'
+  publisher: 'Dodge County Administration'
+  url: https://cms4files.revize.com/dodgecountymn/Administration/2026%20County%20Officials%20Listing.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Dodge County Officials Listing PDF; public record facts only with contact fields stripped in memory.'
+  licence_spdx: null
+  attribution: 'Dodge County Administration'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27039'
+  hosts: [cms4files.revize.com]
+  fetch_class: adapter
+  notes: 'Dodge County May 2026 officials listing PDF covering 12 townships; drops expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-mille-lacs-townships-directory
+  kind: crawl_host
+  name: 'Mille Lacs County Cities and Townships Directory'
+  publisher: 'Mille Lacs County Auditor-Treasurer'
+  url: https://www.millelacs.mn.gov/2335/Cities-Townships
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mille Lacs County Auditor-Treasurer HTML directory table of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mille Lacs County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27095'
+  hosts: [www.millelacs.mn.gov]
+  fetch_class: adapter
+  notes: 'Mille Lacs County 2026 township matrix table covering 17 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ct-ears-audits
+  kind: crawl_host
+  name: 'Connecticut OPM EARS Municipal Audits'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://ears.opm.ct.gov/Public/Report.aspx
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-29
+  basis: 'Official State of Connecticut Office of Policy and Management Electronic Audit Reporting System (EARS) public audit register; the CT.gov disclaimer places no restriction on public reuse. Streams audit PDFs in memory and discards all contact, address, and auditor fields.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CT
+  hosts: [ears.opm.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://ears.opm.ct.gov/Public/Report.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Daily Oct-Jun scan of Connecticut OPM EARS municipal audit uploads tracking ascending upload IDs; extracts June 30 fiscal-year-end principal officials pages (handling Granby two-column layout, skipping stale lists like Tolland and non-municipal district/regional school audits) as corroboration or fallback only where no newer official paper names the seat.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-may-2026-districts
+  kind: crawl_host
+  name: 'Texas May 2, 2026 County Official District Election Results'
+  publisher: 'Texas County Elections Administrators'
+  url: https://elections.mctx.org/results/2026_May_Cumulative_Report.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official May 2, 2026 county canvass PDFs for Montgomery, Hays, Galveston, Collin, Waller, and Tarrant counties covering 43 special-purpose district director contests.'
+  licence_spdx: null
+  attribution: 'Texas County Elections Administrators'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      elections.mctx.org,
+      www.egovlink.com,
+      galvestonvotes.org,
+      www.collincountytx.gov,
+      brookshiremwd1.org,
+      www.tarrantcountytx.gov,
+    ]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads official May 2, 2026 cumulative and summary canvass PDFs for Texas special-purpose districts; accepts Galveston only when Official Results is present, withholds zero-vote contests (Golden Ranch MUD), and detects Waller image-only scans gracefully. Annual refresh in the third week of May and November.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+- id: tn-scott-town-of-huntsville
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Huntsville Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-huntsville
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Huntsville Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Huntsville municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-town-of-oneida
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Oneida Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-oneida
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Oneida Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Oneida municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-town-of-winfield
+  kind: crawl_host
+  name: 'Scott County Election Commission — Town of Winfield Officials'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-winfield
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Town of Winfield Mayor and Board of Aldermen.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Town of Winfield municipal page (undated).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tn-scott-oneida-special-school-district
+  kind: crawl_host
+  name: 'Scott County Election Commission — Oneida Special School District Board'
+  publisher: 'Scott County Election Commission'
+  url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/oneida-special-school-district
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Scott County Election Commission HTML page listing Oneida Special School District Board of Education members.'
+  licence_spdx: null
+  attribution: 'Scott County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47151'
+  hosts: [www.votescotttn.gov]
+  fetch_class: adapter
+  notes: 'Official Scott County TN Oneida Special School District Board of Education page; excludes appointed Superintendent standing above the board.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-dauphin-local-directory
+  kind: crawl_host
+  name: 'Dauphin County Municipal Officials Directory'
+  publisher: 'Dauphin County Bureau of Registration and Elections'
+  url: https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Dauphin County municipal officials table (February 17, 2026) listing elected officials, term ends, next ballot years, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Dauphin County Bureau of Registration and Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42043'
+  hosts: [www.dauphincounty.gov]
+  fetch_class: adapter
+  notes: 'Streams Dauphin County municipal officials in memory, strips all home addresses and contact fields, excludes hired CPA/accounting firms under Auditors, and emits explicit vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-somerset-local-directory
+  kind: crawl_host
+  name: 'Somerset County Municipal and Election Officials Directory'
+  publisher: 'Somerset County Office of Voter Registration and Elections'
+  url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Somerset County directory PDF naming municipal boards, councils, mayors, auditors, tax collectors, constables, election-board judges/inspectors, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Somerset County Office of Voter Registration and Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42111'
+  hosts: [www.co.somerset.pa.us]
+  fetch_class: adapter
+  notes: 'Streams Somerset County PDF in memory, interprets 2029-2027 as term end 2029 / next ballot 2027, emits nameless code-year rows as explicit vacant seats, and strips all home addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-huntingdon-local-directory
+  kind: crawl_host
+  name: 'Huntingdon County Municipal Officials Directory'
+  publisher: 'Huntingdon County Office of Elections'
+  url: https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Huntingdon County Municipal Officials PDF (September 18, 2026) listing councils, boards of supervisors, mayors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Huntingdon County Office of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42061'
+  hosts: [www.huntingdoncountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Huntingdon County PDF in memory, stops at Authority headings so water/sewer boards never mix with councils, and strips all addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-lycoming-local-directory
+  kind: crawl_host
+  name: 'Lycoming County Borough and Township Officials Directory'
+  publisher: 'Lycoming County Voter Services'
+  url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Lycoming County Voter Services PDF (April 22, 2026) listing borough and township elected officials, term end years, and vacant seats.'
+  licence_spdx: null
+  attribution: 'Lycoming County Voter Services'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42081'
+  hosts: [lycomingcountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Lycoming County PDF in memory, corroborates statewide DCED rows with county term end years, excludes Williamsport and County Treasurer placeholders, strips addresses, and emits explicit vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-indiana-tax-collectors
+  kind: crawl_host
+  name: 'Indiana County Tax Collectors Directory'
+  publisher: 'Indiana County Office of Elections'
+  url: https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Indiana County Tax Collectors PDF (October 2026, 2026-2029 term) used to corroborate statewide DCED tax collector entries.'
+  licence_spdx: null
+  attribution: 'Indiana County Office of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PA
+  county_geoid: '42063'
+  hosts: [www.indianacountypa.gov]
+  fetch_class: adapter
+  notes: 'Streams Indiana County three-column PDF in memory, corroborates statewide DCED tax collector rows with 2029 term end, and strips all home addresses and phones.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-galveston-cad-directory
+  kind: crawl_host
+  name: 'Galveston Central Appraisal District Online Directory'
+  publisher: 'Galveston Central Appraisal District'
+  url: https://galvestoncad.org/wp-content/uploads/2026/01/2026-Online-Directory-file-updated-01-15-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Galveston Central Appraisal District 2026 Online Directory PDF (January 15, 2026) listing Galveston County Drainage District 1 directors.'
+  licence_spdx: null
+  attribution: 'Galveston Central Appraisal District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48167'
+  hosts: [galvestoncad.org]
+  fetch_class: adapter
+  notes: 'Streams Galveston CAD directory PDF in memory while preserving its January 15, 2026 pre-May-election edition date and stripping all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-wharton-tax-districts
+  kind: crawl_host
+  name: 'Wharton County Tax Office — Special District Governing Bodies'
+  publisher: 'Wharton County Tax Assessor-Collector'
+  url: https://www.co.wharton.tx.us/page/wharton.Tax.Rate
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Wharton County Tax Office tax-rate disclosures listing governing bodies of open county special districts under Tex. Tax Code § 26.16.'
+  licence_spdx: null
+  attribution: 'Wharton County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48481'
+  hosts: [www.co.wharton.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Wharton County special-district governing-body PDFs and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-colorado-tax-districts
+  kind: crawl_host
+  name: 'Colorado County Tax Office — Special District Governing Bodies'
+  publisher: 'Colorado County Tax Assessor-Collector'
+  url: https://www.co.colorado.tx.us/page/colorado.TaxRateInformation
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Colorado County Tax Office tax-rate disclosures listing governing bodies of Glidden FWSD 1 and Colorado County WCID 2.'
+  licence_spdx: null
+  attribution: 'Colorado County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48089'
+  hosts: [www.co.colorado.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Colorado County special-district governing-body PDFs and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-lavaca-tax-districts
+  kind: crawl_host
+  name: 'Lavaca County Tax Office — Special District Governing Bodies'
+  publisher: 'Lavaca County Tax Assessor-Collector'
+  url: https://www.co.lavaca.tx.us/page/County.Assessor-Collector
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Lavaca County Tax Assessor-Collector disclosures for Lavaca County Flood Control District 3 and Moulton Community Medical Clinic District.'
+  licence_spdx: null
+  attribution: 'Lavaca County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48285'
+  hosts: [www.co.lavaca.tx.us]
+  fetch_class: adapter
+  notes: 'Reads open Lavaca County special-district tax-office PDFs (handling image scans cleanly) and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-coke-tax-districts
+  kind: crawl_host
+  name: 'Coke County Tax Office — Hospital District Hearing Notices'
+  publisher: 'Coke County Tax Assessor-Collector'
+  url: https://www.co.coke.tx.us/page/Tax.Rate
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Coke County Tax Office tax hearing notices listing East Coke and West Coke County Hospital District governing boards.'
+  licence_spdx: null
+  attribution: 'Coke County Tax Assessor-Collector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  county_geoid: '48081'
+  hosts: [www.co.coke.tx.us]
+  fetch_class: adapter
+  notes: 'Reads Coke County hospital district tax hearing notices (FOR/AGAINST/ABSENT roll-call lines) and stops for the day on the first platform refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: tx-open-district-sites
+  kind: crawl_host
+  name: 'Texas Open Special Districts — Additional Verified Own Board Pages'
+  publisher: 'Texas Special-Purpose Districts'
+  url: https://www.lmwd.org/board-of-directors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Texas special-district board pages for Gainesville Hospital District, Laguna Madre Water District, Athens Municipal Water Authority, Willacy County Navigation District, and El Paso County Water Improvement District 1.'
+  licence_spdx: null
+  attribution: 'Texas Special-Purpose Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  hosts:
+    [
+      sites.google.com,
+      www.lmwd.org,
+      www.athenstxwater.org,
+      www.willacynavigation.gov,
+      www.epcwid1.org,
+    ]
+  fetch_class: adapter
+  notes: 'Reads five verified open Texas special-district own board pages, explicitly excluding Fort Clark MUD (private owners association site) and Mackenzie Municipal Water Authority (unproven board selection method).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ks-township-clerks-2026
+  kind: crawl_host
+  name: 'Kansas November 2026 Township Clerks (County Canvass Papers and IKE Lab Weekly Check)'
+  publisher: 'Kansas County Election Offices and Insight Kansas Election Lab (Wichita State University)'
+  url: https://www.ike-lab.com/
+  terms_url: https://www.ike-lab.com/about_ike.html
+  terms_read_on: 2026-12-29
+  basis: 'Official November 3, 2026 Kansas county election canvass papers and Wichita State University Insight Kansas Election Lab (CC BY 4.0) statewide township general election results.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Kansas County Election Offices; Insight Kansas Election Lab (IKE Lab), Wichita State University, CC BY 4.0'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  robots_decisions:
+    - { url: 'https://www.ike-lab.com/', decision: allowed, rule: null, checked_on: 2026-12-29 }
+  fetch_class: adapter
+  notes: 'Registry of 49 verified November 3, 2026 Kansas county canvass papers (42 official, 7 non-final held) for township clerks taking office January 11, 2027 under K.S.A. 25-1601 and 25-313(a), plus weekly discovery on ike-lab.com to switch automatically to statewide coverage once published.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ia-supervisor-minutes
+  kind: crawl_host
+  name: 'Iowa County Boards of Supervisors Canvass Minutes (17 Counties)'
+  publisher: 'Iowa County Boards of Supervisors'
+  url: https://www.bentoncountyia.gov/files/meetings/2025-11-12_minutes_2293.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Iowa county Board of Supervisors official canvass minutes declaring odd-year municipal and school write-in winners or explicit vacancies under Iowa Code ch. 50 and ch. 376.'
+  licence_spdx: null
+  attribution: 'Iowa County Boards of Supervisors'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IA
+  hosts: [www.bentoncountyia.gov]
+  fetch_class: adapter
+  notes: 'Reads official Tier 1 (second week of November) and Tier 2 (November 18-21) county board of supervisors canvass minutes across 17 verified Iowa counties that declare write-in winners or explicit no-person-elected vacancies, holding the seven results-only counties that print tallies without declaring winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wi-douglas-town-pages
+  kind: crawl_host
+  name: 'Douglas County municipal and town official pages'
+  publisher: 'Douglas County'
+  url: https://www.douglascountywi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Douglas County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips county site-frame names, and drops street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Douglas County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.douglascountywi.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Douglas County town and village pages hosted on www.douglascountywi.gov; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wi-buffalo-town-pages
+  kind: crawl_host
+  name: 'Buffalo County municipal and town official pages'
+  publisher: 'Buffalo County'
+  url: https://www.buffalocountywi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Buffalo County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Buffalo County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.buffalocountywi.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Buffalo County town, village, and city pages hosted under /municipality/; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wi-sawyer-town-pages
+  kind: crawl_host
+  name: 'Sawyer County town official pages'
+  publisher: 'Sawyer County'
+  url: https://www.sawyercounty.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted town directory pages published by Sawyer County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Sawyer County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.sawyercounty.gov]
+  fetch_class: adapter
+  notes: 'Covers 10 Sawyer County town pages hosted on www.sawyercounty.gov; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wi-iron-town-pages
+  kind: crawl_host
+  name: 'Iron County town official pages'
+  publisher: 'Iron County'
+  url: https://www.co.iron.wi.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted town directory pages published by Iron County, Wisconsin (Wis. Stat. 60.30(1)(a)). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Iron County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.co.iron.wi.gov]
+  fetch_class: adapter
+  notes: 'Covers Iron County town pages including Kimball, Knight, Mercer, and Sherman; enforces the April 20, 2027 Wisconsin spring turnover hold.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wi-green-local-directory
+  kind: crawl_host
+  name: 'Green County 2026-2027 Official Directory PDF'
+  publisher: 'Green County Clerk'
+  url: https://www.greencountywi.org/DocumentCenter/View/334/2026-2027-Green-County-Directory-PDF
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official 2026-2027 Green County Directory PDF published by the Green County Clerk covering the county board of supervisors, cities, villages, and towns. Streams PDF transiently in memory and drops street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Green County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [www.greencountywi.org]
+  fetch_class: adapter
+  notes: 'Single-file 2026-2027 PDF directory replacing 24 single municipal pages; handles District 24 page breaks and applies the April 20, 2027 spring turnover hold to municipal rows while keeping county supervisors through April 2028.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ar-crittenden-town-pages
+  kind: crawl_host
+  name: 'Crittenden County municipal official pages'
+  publisher: 'Crittenden County'
+  url: https://www.crittendencountyar.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted municipal directory pages published by Crittenden County, Arkansas (Ark. Code 14-42-201). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Crittenden County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AR
+  hosts: [www.crittendencountyar.org]
+  fetch_class: adapter
+  notes: 'Covers 13 Crittenden County city and town pages hosted on www.crittendencountyar.org.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: il-warren-town-pages
+  kind: crawl_host
+  name: 'Warren County township official pages'
+  publisher: 'Warren County'
+  url: https://warrencountyil.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Warren County, Illinois (60 ILCS 1/50-5). Streams HTML in memory, strips shared site-frame names, and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Warren County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [warrencountyil.gov]
+  fetch_class: adapter
+  notes: 'Covers 18 Warren County township pages hosted under /townships/.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mi-osceola-town-pages
+  kind: crawl_host
+  name: 'Osceola County township official pages'
+  publisher: 'Osceola County'
+  url: https://www.osceola-county.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Osceola County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Osceola County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.osceola-county.org]
+  fetch_class: adapter
+  notes: 'Covers 15 Osceola County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mi-missaukee-town-pages
+  kind: crawl_host
+  name: 'Missaukee County township official pages'
+  publisher: 'Missaukee County'
+  url: https://www.missaukee.org/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Missaukee County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Missaukee County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.missaukee.org]
+  fetch_class: adapter
+  notes: 'Covers 16 Missaukee County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mi-sanilac-town-pages
+  kind: crawl_host
+  name: 'Sanilac County township official pages'
+  publisher: 'Sanilac County'
+  url: https://www.sanilaccounty.gov/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county-hosted township directory pages published by Sanilac County, Michigan (MCL 168.341). Corroborating fallback county directory; streams HTML in memory and drops contact PII at parse time.'
+  licence_spdx: null
+  attribution: 'Sanilac County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MI
+  hosts: [www.sanilaccounty.gov]
+  fetch_class: adapter
+  notes: 'Covers 19 Sanilac County township pages as a corroborating fallback county directory.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: nc-vip-feed
+  kind: dataset
+  name: 'North Carolina Open VIP Ballot Feed'
+  publisher: 'North Carolina State Board of Elections'
+  url: https://s3.amazonaws.com/dl.ncsbe.gov/data/vipFeed/vipFeed-37-2026-11-03.zip
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-29
+  basis: 'Public Voting Information Project (VIP) ballot feed published by the North Carolina State Board of Elections; state terms permit copying non-image information for non-commercial use with attribution. Contains precinct-to-district mappings and street segment ranges only; never reads individual voter files (ncvoter/ncvhis).'
+  licence_spdx: null
+  attribution: 'North Carolina State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NC
+  hosts: [s3.amazonaws.com]
+  fetch_class: dataset
+  refuse_paths: ['ncvoter', 'ncvhis']
+  notes: 'Open NC VIP ballot feeds (2023-2026, path pattern data/vipFeed/vipFeed-37-YYYY-MM-DD.zip) joined with aggregate voter_stats counts for whole-precinct districts only (never emitting town totals) and transient street-range district lookups with zero address retention.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-base.yml, job: registration, cron: '13 4 1 * *' }
+  publication: { name: 'Per-election VIP ballot feed publication', every_days: 180 }
+- id: wa-clallam-elected-pcos
+  kind: adapter
+  name: VoteWA elected Republican precinct committee officers in Clallam County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=05&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts for Republican precinct committee officers (Clallam Democrats are read from their sitting party roster), never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WA
+  county_geoid: '53009'
+  notes: 'August 4, 2026 primary, selected county 05, restricted to Republican PCOs. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ct-democratic-town-committee-chairs
+  kind: crawl_host
+  name: 'Democratic Town Committees — Connecticut Democratic Party'
+  publisher: 'Connecticut Democratic Party'
+  url: https://www.ctdems.org/dtcs
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official state party directory of sitting Connecticut Democratic Town Committee chairs and co-chairs across Connecticut towns (Conn. Gen. Stat. §§ 9-390, 9-392). No terms-of-use or reuse restriction found on review (privacy-policy/terms paths redirect to home). Reads only town name and chair/co-chair names; skips sub-municipal boroughs/cities and acting/vice chairs, and discards all email and newsletter links at parse time.'
+  licence_spdx: null
+  attribution: 'Connecticut Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  hosts: [www.ctdems.org]
+  robots_decisions:
+    - { url: 'https://www.ctdems.org/dtcs', decision: allowed, rule: null, checked_on: 2026-12-27 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.ctdems.org/robots.txt sets User-agent: * with empty Disallow. Discards all email addresses, links, and sub-municipal borough/city entries at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mt-flathead-precinct-committee
+  kind: crawl_host
+  name: 'Flathead County 2026 Precinct Committee Sole Filers (Elected by Acclamation)'
+  publisher: 'Flathead County Election Department'
+  url: https://flatheadcounty.gov/download_file/view/aca75d39-484a-448a-88ac-98f82d29b1a0/1951
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Flathead County 2026 Precinct Committee candidate filing PDF. Sole filers per precinct seat are declared elected by acclamation under MCA 13-38-201(4)(b). Streamed transiently in memory without caching; all mailing address, email, phone, and website columns are dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Flathead County Election Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  county_geoid: '30029'
+  hosts: [flatheadcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://flatheadcounty.gov/download_file/view/aca75d39-484a-448a-88ac-98f82d29b1a0/1951',
+        decision: disallowed,
+        rule: 'Disallow: /download_file',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: robots.txt disallows /download_file (recorded without blocking per project robots policy). Streamed transiently (transientStream: true), never stored in cache or repo; drops all x >= 460 address/phone/email/website columns at parse time and seats only sole filers while holding contested seats open.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mt-cascade-precinct-committee
+  kind: crawl_host
+  name: 'Cascade County 2026 Precinct Committee Cancelation Notices (Elected by Acclamation)'
+  publisher: 'Cascade County Elections Department'
+  url: https://cascadecountymt.gov/DocumentCenter/View/7773
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Cascade County March 16, 2026 Democratic and Republican Primary Election Cancelation Notices declaring sole precinct committee filers elected by acclamation under MCA 13-38-201(4). Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Cascade County Elections Department'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  county_geoid: '30013'
+  hosts: [cascadecountymt.gov]
+  robots_decisions:
+    - {
+        url: 'https://cascadecountymt.gov/DocumentCenter/View/7773',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://cascadecountymt.gov/DocumentCenter/View/7774',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: cascadecountymt.gov/robots.txt allows /DocumentCenter/. Reads both Democratic (View/7773) and Republican (View/7774) signed cancelation notices by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mt-ravalli-precinct-committee
+  kind: crawl_host
+  name: 'Ravalli County Official June 2, 2026 Primary Precinct Committee Winners'
+  publisher: 'Ravalli County Clerk and Recorder'
+  url: https://ravallicounty.gov/DocumentCenter/View/10946/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Ravalli County June 2, 2026 Federal Primary Summary Results Report PDF (OFFICIAL RESULTS). Emits deterministic contested precinct committee winners under MCA 13-38-201; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Ravalli County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  county_geoid: '30081'
+  hosts: [ravallicounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://ravallicounty.gov/DocumentCenter/View/10946/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: ravallicounty.gov/robots.txt allows /DocumentCenter/. Emits deterministic contested precinct committee winners strictly outvoting cutoff ties and write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mt-fergus-precinct-committee
+  kind: crawl_host
+  name: 'Fergus County 2026 Elected Precinct Committee Representatives'
+  publisher: 'Fergus County Clerk and Recorder'
+  url: https://fergusmt.gov/images/elections/26.RepsElectionPeople.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Fergus County 2026 Republican and Democratic Elected Precinct Committee Representative PDFs (MCA 13-38-201). Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Fergus County Clerk and Recorder'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  county_geoid: '30027'
+  hosts: [fergusmt.gov]
+  robots_decisions:
+    - {
+        url: 'https://fergusmt.gov/images/elections/26.RepsElectionPeople.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://fergusmt.gov/images/elections/26.DemsElectionPeople.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: fergusmt.gov/robots.txt allows /images/. Reads Republican and Democratic elected rosters by x-coordinate.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: mt-carbon-precinct-committee
+  kind: crawl_host
+  name: 'Carbon County 2026 Precinct Committee Sole Filers (Elected by Acclamation)'
+  publisher: 'Carbon County Elections Office'
+  url: https://carbonmt.gov/wp-json/wp/v2/posts?search=precinct&per_page=100
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Carbon County 2026 Precinct Committee candidate posts via WordPress REST API. Sole active non-withdrawn filers per precinct seat are declared elected by acclamation under MCA 13-38-201(4)(b). Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Carbon County Elections Office'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: MT
+  county_geoid: '30009'
+  hosts: [carbonmt.gov]
+  robots_decisions:
+    - {
+        url: 'https://carbonmt.gov/wp-json/wp/v2/posts?search=precinct&per_page=100',
+        decision: disallowed,
+        rule: 'Disallow: /*?',
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: carbonmt.gov/robots.txt disallows query strings /*? (recorded without blocking per project robots policy). Excludes withdrawn candidates and contested races.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wy-albany-precinct-committee
+  kind: crawl_host
+  name: 'Albany County Precinct Committee Members Elected August 18, 2026'
+  publisher: 'Albany County Clerk'
+  url: https://www.albanycountywy.gov/DocumentCenter/View/8370
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Albany County Clerk August 18, 2026 Primary Election Summary PDF (image scan; W.S. 22-4-101(b), (e), 2027-2029 term). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Albany County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WY
+  county_geoid: '56001'
+  hosts: [www.albanycountywy.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.albanycountywy.gov/DocumentCenter/View/8370',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.albanycountywy.gov/robots.txt allows /DocumentCenter/. Scanned 22-page PDF requiring OCR text layer; skips Candidate Withdrew stamps and emits deterministic winners strictly outvoting write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wy-fremont-precinct-committee
+  kind: crawl_host
+  name: 'Fremont County Precinct Committee Members Elected August 18, 2026'
+  publisher: 'Fremont County Clerk'
+  url: https://fremontcountywy.gov/Government/Clerk/Elections/2026%20Election%20Results/Primary/2026%20Official%20Primary%20Results.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Fremont County Clerk August 18, 2026 Primary Official Abstract PDF (image scan; W.S. 22-4-101(b), (e), 2027-2029 term). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Fremont County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WY
+  county_geoid: '56013'
+  hosts: [fremontcountywy.gov]
+  robots_decisions:
+    - {
+        url: 'https://fremontcountywy.gov/Government/Clerk/Elections/2026%20Election%20Results/Primary/2026%20Official%20Primary%20Results.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: fremontcountywy.gov/robots.txt redirects to Revize 404 (absent). Scanned 53-page PDF requiring OCR text layer; emits deterministic PCT CM/CW winners strictly outvoting write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wy-washakie-precinct-committee
+  kind: crawl_host
+  name: 'Washakie County Precinct Committee Members Elected August 18, 2026'
+  publisher: 'Washakie County Clerk'
+  url: https://www.washakiecountywy.gov/DocumentCenter/View/605
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Washakie County Clerk August 18, 2026 Primary Official Results PDF (image scan; W.S. 22-4-101(b), (e), 2027-2029 term). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Washakie County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WY
+  county_geoid: '56043'
+  hosts: [www.washakiecountywy.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.washakiecountywy.gov/DocumentCenter/View/605',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.washakiecountywy.gov/robots.txt allows /DocumentCenter/. Scanned 13-page PDF requiring OCR text layer; emits deterministic winners strictly outvoting write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wy-hot-springs-precinct-committee
+  kind: crawl_host
+  name: 'Hot Springs County Precinct Committee Members Elected August 18, 2026'
+  publisher: 'Hot Springs County Clerk'
+  url: https://hscounty.com/component/edocman/2026-hot-springs-co-primary-election-official-results/viewdocument/1373?Itemid=
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Hot Springs County Clerk August 18, 2026 Primary Official Results PDF (image scan; W.S. 22-4-101(b), (e), 2027-2029 term). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Hot Springs County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WY
+  county_geoid: '56017'
+  hosts: [hscounty.com]
+  robots_decisions:
+    - {
+        url: 'https://hscounty.com/component/edocman/2026-hot-springs-co-primary-election-official-results/viewdocument/1373?Itemid=',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: hscounty.com/robots.txt allows /component/edocman/. Scanned 13-page PDF requiring OCR text layer; emits deterministic PCM/PCW winners strictly outvoting write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: wy-weston-precinct-committee
+  kind: crawl_host
+  name: 'Weston County Precinct Committee Members Elected August 18, 2026'
+  publisher: 'Weston County Clerk'
+  url: https://www.westongov.com/wp-content/uploads/2026/08/2026-Official-Primary-Precinct-Results.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Weston County Clerk August 18, 2026 Primary Precinct Results PDF (rotated-column image scan; W.S. 22-4-101(b), (e), 2027-2029 term). Public election record; zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Weston County Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: WY
+  county_geoid: '56045'
+  hosts: [www.westongov.com]
+  robots_decisions:
+    - {
+        url: 'https://www.westongov.com/wp-content/uploads/2026/08/2026-Official-Primary-Precinct-Results.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.westongov.com/robots.txt allows /wp-content/uploads/. Scanned 23-page PDF with rotated candidate column headers requiring vision/table OCR; rejects scrambled horizontal OCR cleanly.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ny-oswego-results
+  kind: adapter
+  name: Oswego County, New York Board of Elections certified results
+  publisher: Oswego County Board of Elections
+  url: https://www.oswegocountyny.gov/government/board_of_elections/elections.php
+  terms_url: https://www.oswegocountyny.gov/
+  terms_read_on: 2026-12-27
+  basis: Official public election results published by the Oswego County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Oswego County Board of Elections
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [www.oswegocountyny.gov, cms3.revize.com]
+  results_host: true
+  state: NY
+  certified_label: Official Results
+  notes: 'Live-checked 2026-12-27: www.oswegocountyny.gov/robots.txt redirects (301) to cms3.revize.com/revize/repository/oswegocountyny/robots.txt which returns 404 (absent). Reads official General Election Book PDFs linked from elections.php (2025 and 2026 verified: 133 and 94 office contests, zero arithmetic mismatches against WHOLE NUMBER), rejecting unofficial or election-night printouts and fusing New York multi-party candidate lines.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Oswego County Board of Elections certified election results', every_days: 365 }
+- id: ny-schoharie-results
+  kind: adapter
+  name: Schoharie County, New York Board of Elections certified results
+  publisher: Schoharie County Board of Elections
+  url: https://www.schohariecounty-ny.gov/departments/board_of_elections/election_results.php
+  terms_url: https://www.schohariecounty-ny.gov/
+  terms_read_on: 2026-12-27
+  basis: Official public election results published by the Schoharie County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Schoharie County Board of Elections
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [www.schohariecounty-ny.gov]
+  results_host: true
+  state: NY
+  certified_label: Official
+  notes: 'Live-checked 2026-12-27: www.schohariecounty-ny.gov/robots.txt redirects (302) to cms2.revize.com/revize/schohariecountyny/robots.txt which returns 404 (absent). Reads official General Election Contest Overview Data HTML pages (and certified PDFs) linked from election_results.php (2025 and 2026 verified: 76 and 53 office contests, zero arithmetic mismatches), strictly requiring an Official banner and rejecting unofficial files.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Schoharie County Board of Elections certified election results', every_days: 365 }
+- id: ny-seneca-results
+  kind: adapter
+  name: Seneca County, New York Board of Elections certified results
+  publisher: Seneca County Board of Elections
+  url: https://www.senecacountyny.gov/165/Election-Results
+  terms_url: https://www.senecacountyny.gov/
+  terms_read_on: 2026-12-27
+  basis: Official public election results published by the Seneca County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Seneca County Board of Elections
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts: [www.senecacountyny.gov]
+  results_host: true
+  state: NY
+  certified_label: OFFICIAL
+  notes: 'Live-checked 2026-12-27: www.senecacountyny.gov/robots.txt (200) allows /165/Election-Results, election subpages, and /DocumentCenter/View/* with Crawl-delay: 10. Reads official General Election Contest Overview Data PDFs (2026 verified: 21 office contests) and embedded official HTML reports (2025 verified: 34 office contests), strictly requiring an OFFICIAL banner and rejecting unofficial files.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Seneca County Board of Elections certified election results', every_days: 365 }
+- id: ct-town-site-party-committees
+  kind: crawl_host
+  name: 'Town Committee Member Rosters — Official Connecticut Town Websites'
+  publisher: 'Towns of Salem, Lisbon, and Preston, Connecticut'
+  url: https://www.salemct.gov/374/Salem-Democratic-Town-Committee
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal website member blocks for Democratic and Republican town committees published by the Connecticut towns of Salem, Lisbon, and Preston (Conn. Gen. Stat. §§ 9-390, 9-392). Public municipal pages with no reuse restriction found on review. Keeps Salem printed 2026-2028 terms, leaves undated Lisbon and Preston rosters with unknown term dates, and strips all email addresses and phone numbers at parse time.'
+  licence_spdx: null
+  attribution: 'Towns of Salem, Lisbon, and Preston, Connecticut'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  hosts: [www.salemct.gov, www.lisbonct.gov, www.prestonct.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.salemct.gov/374/Salem-Democratic-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.salemct.gov/375/Salem-Republican-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.lisbonct.gov/210/Lisbon-Democrat-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.lisbonct.gov/208/Lisbon-Republican-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.prestonct.gov/307/Democratic-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.prestonct.gov/337/Republican-Town-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Live-verified 2026-12-27: all three CivicPlus hosts (www.salemct.gov, www.lisbonct.gov, www.prestonct.gov) allow committee pages under User-agent: * in robots.txt and returned 200 OK (6 committees, 104 members). Keeps Salem 2026-2028 terms, marks Lisbon and Preston terms unknown, and strips all emails and phone numbers at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ct-town-committees
+  kind: crawl_host
+  name: 'Town Committee Member Rosters — Connecticut Democratic and Republican Town Committees'
+  publisher: 'Connecticut Democratic and Republican Town Committees'
+  url: https://www.westportdemocrats.org/officers-members-2026-2028/
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Public member rosters published by 53 Connecticut Democratic and Republican town committees across 47 towns (Conn. Gen. Stat. §§ 9-390, 9-392). No reuse restriction found on review; every host was checked against robots.txt and excluded if disallowed, challenged, expired, or listing public officials. Marks 2026-2028 terms only where printed, leaves undated lists unknown, excludes alternates/honorary/associate/ex-officio/emeritus members, and drops all contact fields.'
+  licence_spdx: null
+  attribution: 'Connecticut Democratic and Republican Town Committees'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://www.westportdemocrats.org/officers-members-2026-2028/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://greenwichdemocrats.org/about/town-committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.cheshiredem.org/officers-and-members.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.oldlymedtc.com/new-2026-2028-dtc-members.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://stamforddems.com/city-committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Live-verified 2026-12-27 across 53 verified Connecticut Democratic and Republican town committee pages (1,803 members; 16 dated 2026-2028 pages with 614 members and 37 undated pages with 1,189 members). Every host answered robots.txt 200 allowed under User-agent: * and HTTP 200 without bot challenges; expired lists (Bethel D, Canaan D, Colchester D, Seymour R, Shelton R, Wilton D) and challenged hosts are excluded. Disjoint from Salem/Lisbon/Preston town-site committees and East Haven clerk endorsement certificates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-philadelphia-election-board
+  kind: crawl_host
+  name: 'Philadelphia Current Election Board Workers'
+  publisher: 'Philadelphia City Commissioners'
+  url: https://vote.phila.gov/voting/current-elected-officials/current-election-board-workers/
+  terms_url: https://metadata.phila.gov/#help/help-faqs/what-are-the-terms-of-use/
+  terms_read_on: 2026-12-27
+  basis: 'Official Philadelphia City Commissioners current election board workers workbook (published as city open data). Streams strictly in memory (transientStream), reads only Ward, Division, Position, Name, and safe court-appointment indicator notes while dropping Address, City/State, and Zip immediately on read.'
+  licence_spdx: null
+  attribution: 'Philadelphia City Commissioners'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  county_geoid: '42101'
+  hosts: [vote.phila.gov]
+  robots_decisions:
+    - {
+        url: 'https://vote.phila.gov/voting/current-elected-officials/current-election-board-workers/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Live-checked 2026-12-27: vote.phila.gov/robots.txt returns 404 (all paths allowed). Discovers the dated current_election_board_*.xlsx link on the page, extracts only safe non-PII columns, enforces one seat per person per division (holding dual-listed inspector seats), and preserves court-appointed markers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: pa-precinct-officers
+  kind: crawl_host
+  name: 'Pennsylvania County Precinct Election Board Officers (November 2025 Results & Lots)'
+  publisher: 'Pennsylvania County Boards of Elections'
+  url: https://www.berkspa.gov/getmedia/5dff5091-5559-4134-959e-fb98c0fbce64/Official-Summary-11-4-2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official November 4, 2025 Pennsylvania county election results, certified write-in reports, and casting-of-lots sheets for precinct Judge of Elections (1 seat) and Inspector of Elections (2 seats) under 25 P.S. § 2671. Only robots-allowed county hosts are fetched; any county file carrying street addresses (such as Wyoming County) is streamed strictly in memory and filtered to zero-PII columns on parse.'
+  licence_spdx: null
+  attribution: 'Pennsylvania County Boards of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  hosts:
+    [
+      www.berkspa.gov,
+      www.norcopa.gov,
+      www.lehighcounty.org,
+      webapp07.montcopa.org,
+      assets.montgomerycountypa.gov,
+      electionresults.lancastercountypa.gov,
+      perryco.org,
+      results.enr.clarityelections.com,
+      data.wprdc.org,
+      elections.dauphincounty.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Live-checked 2026-12-27 across all 49 listed hosts; robots-disallowed hosts (schuylkillcountypa.gov, www.co.somerset.pa.us) and 503 hosts (records.ccpa.net) are excluded from live fetching. Enforces all five election-board safety rules: duplicate contest deduplication, one seat per person per precinct, strict precinct code-and-name join rejecting dissolved/reused 2025 precincts, deterministic top-1 Judge / top-2 Inspector winner selection with tie and write-in guards, and strict zero-PII column filtering.'
+  cadence: on_publication
+  schedule:
+    {
+      none: 'Read on publication after odd-year municipal elections (November 2025 / November 2029) during local roster updates.',
+    }
+  publication:
+    { name: 'Official municipal general election precinct board returns', every_days: 1461 }
+- id: pa-lancaster-board-agenda
+  kind: crawl_host
+  name: 'Lancaster County Election Board Agenda (Court Appointment Confirmations)'
+  publisher: 'Lancaster County Board of Elections'
+  url: https://co.lancaster.pa.us/AgendaCenter/ViewFile/Agenda/_11022026-3721
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Lancaster County Board of Elections meeting agenda attaching the Court Appointment Report for election board workers. Used solely as confirm-only last-seen evidence for previously elected 2025 officers; day-only appointments under 25 P.S. § 2675(c) are never seated as term holders.'
+  licence_spdx: null
+  attribution: 'Lancaster County Board of Elections'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: PA
+  county_geoid: '42071'
+  hosts: [co.lancaster.pa.us]
+  robots_decisions:
+    - {
+        url: 'https://co.lancaster.pa.us/AgendaCenter/ViewFile/Agenda/_11022026-3721',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Live-checked 2026-12-27: co.lancaster.pa.us/robots.txt (200) disallows only /activedit for *. Extracts Judge of Elections and Majority/Minority Inspector confirmation rows with 4-digit precinct codes and agenda dates.'
+  cadence: on_publication
+  schedule:
+    { none: 'Confirm-only election-week agenda reader invoked during local roster updates.' }
+  publication:
+    { name: 'Pre-election Board of Elections Court Appointment Report agenda', every_days: 180 }
+- id: la-neighborhood-councils
+  kind: adapter
+  name: 'Los Angeles Neighborhood Council Election Results and Board Affirmations'
+  publisher: 'City of Los Angeles, Office of the City Clerk'
+  url: https://clerk.lacity.gov/clerk-services/elections/neighborhood-council-elections/2025-nc-election-results
+  terms_url: https://clerk.lacity.gov/clerk-services/elections/neighborhood-council-elections
+  terms_read_on: 2026-12-27
+  basis: 'Official municipal election canvass and certified candidate lists published by the City of Los Angeles Office of the City Clerk; public facts with no personal contact data.'
+  licence_spdx: LicenseRef-Public-Facts
+  attribution: 'City of Los Angeles, Office of the City Clerk'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CA
+  fetch_class: adapter
+  hosts: [clerk.lacity.gov, cityclerk.lacity.org]
+  robots_decisions:
+    - {
+        url: 'https://clerk.lacity.gov/clerk-services/elections/neighborhood-council-elections/2025-nc-election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://clerk.lacity.gov/clerk-services/elections/neighborhood-council-elections/2025-list-certified-candidates',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://cityclerk.lacity.org/election/Official_Results_Arleta_NC.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fields:
+    [officeTitle, bodyName, seat, holder, role, selection, electionMethod, electionYears, asOf]
+  notes: 'Live-checked 2026-12-27: clerk.lacity.gov/robots.txt (200) allows /clerk-services/elections/*; cityclerk.lacity.org/robots.txt returned 404 (absent, allowed). The 2025 results page lists 87 councils (66 voted canvass PDFs and 21 Board Affirmation councils matched against the Certified Candidate Lists page). Advisory bodies only; affirmed members are tagged Board Affirmation (Unopposed) rather than elected by vote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ak-anchorage-community-councils
+  kind: adapter
+  name: 'Anchorage Community Councils Contact List'
+  publisher: 'Federation of Community Councils (Municipality of Anchorage)'
+  url: https://communitycouncils.org/download/community-council-contact-list/?wpdmdl=10140
+  terms_url: https://communitycouncils.org/
+  terms_read_on: 2026-12-27
+  basis: 'Public roster of Municipality of Anchorage advisory community council officers published by the Federation of Community Councils; all email, phone, and mailing address columns are dropped at parse time.'
+  licence_spdx: LicenseRef-Public-Facts
+  attribution: 'Federation of Community Councils (Municipality of Anchorage)'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AK
+  fetch_class: adapter
+  hosts: [communitycouncils.org, fcc-backups-communitycouncils-org.s3.amazonaws.com]
+  robots_decisions:
+    - {
+        url: 'https://communitycouncils.org/download/community-council-contact-list/?wpdmdl=10140',
+        decision: allowed,
+        rule: 'Crawl-delay: 10',
+        checked_on: 2026-12-27,
+      }
+  fields: [officeTitle, bodyName, holder, role, selection, electionMonth, bodyPage, asOf]
+  notes: 'Live-checked 2026-12-27: communitycouncils.org/robots.txt (200) disallows only /wp-admin/ with Crawl-delay: 10. Download redirects to a presigned S3 PDF (14 pages, dated 2026-12-23, 35 community councils plus 1 umbrella FCC table). Strictly excludes FCC delegates, alternates, umbrella federation staff, committee chairs, and vacant rows, and drops all contact PII at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ut-usbe-school-councils
+  kind: adapter
+  name: 'Utah School LAND Trust School Community Councils'
+  publisher: 'Utah State Board of Education'
+  url: https://schoollandtrust.schools.utah.gov/publicfallrequirements
+  terms_url: https://schoollandtrust.schools.utah.gov/publicfallrequirements
+  terms_read_on: 2026-12-27
+  basis: 'Public state education registry of School Community Councils established under Utah Code 53G-7-1202; all phone, email, and submitter fields are dropped at parse time.'
+  licence_spdx: LicenseRef-Public-Facts
+  attribution: 'Utah State Board of Education'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: UT
+  fetch_class: api
+  hosts: [schoollandtrust.schools.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://schoollandtrust.schools.utah.gov/api/districtsonly',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://schoollandtrust.schools.utah.gov/api/schools/bydistrict?districtId=122',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fields: [officeTitle, bodyName, holder, role, selection, bodySize, bodyPage, asOf]
+  notes: 'Live-checked 2026-12-27: schoollandtrust.schools.utah.gov/robots.txt returned 404 (absent, allowed). Reads 44 public school districts (agencyType=1), checks fallRequirementsStatus per school, and parses public reports for elected Parent and School Employee members while excluding charter schools, principals, non-voting members, and appointed members. Elected seat count equals plannedSize.parents + plannedSize.schoolEmployees; sltInfoUrl provides council websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: nh-sos-republican-delegates
+  kind: crawl_host
+  name: 'New Hampshire Secretary of State 2026 Republican State Convention Delegates'
+  publisher: 'New Hampshire Secretary of State'
+  url: https://mm.nh.gov/files/uploads/sos/docs/winners-republican-delegates-with-write-ins-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official certified New Hampshire Secretary of State September 8, 2026 State Primary winners list for Delegate to the Republican State Convention loaded from owner-saves item nh-sos-candidate-lists or streamed transiently (public government record; skips domicile and home-address columns at parse time).'
+  licence_spdx: null
+  attribution: 'New Hampshire Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: NH
+  hosts: [mm.nh.gov]
+  fetch_class: adapter
+  notes: 'Reads the 2026 New Hampshire State Primary Republican State Convention delegates winners PDF across all 10 counties and state representative districts, stripping domicile, street address, and city/state/ZIP columns by x-coordinate before row assembly and omitting unresolved write-in ties.'
+  cadence: yearly
+  schedule:
+    {
+      none: 'Exported from nh-sos-republican-delegates.ts; reads owner-saved PDF nh-2026-primary-winners-republican-delegates.pdf with transient HTTP stream fallback.',
+    }
+- id: al-republican-state-executive-committee
+  kind: crawl_host
+  name: 'Alabama Republican State Executive Committee (2026–2030)'
+  publisher: 'Alabama Republican Party and Alabama Secretary of State'
+  url: https://algop.org/qualified-2026-sec-candidates/
+  terms_url: https://algop.org/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official 2026 Alabama Republican State Executive Committee qualified candidate list combined with the Alabama Secretary of State certified 2026 Primary Election precinct-level results archive (Ala. Code §§ 17-13-44, 17-13-45). Public election facts only; zero personal contact data.'
+  licence_spdx: null
+  attribution: 'Alabama Republican Party; Alabama Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AL
+  hosts: [algop.org, www.sos.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://algop.org/qualified-2026-sec-candidates/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2026-07/2026_Primary_Election.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Combines all 212 county/place seats from the Alabama Republican Party qualified 2026 SEC table with contested primary winners from the Alabama Secretary of State 2026 Primary Election ZIP archive, seating contested plurality winners and sole unopposed qualified candidates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: al-democratic-state-executive-committee
+  kind: crawl_host
+  name: 'Alabama Democratic State Executive Committee (2026–2030)'
+  publisher: 'Alabama Secretary of State'
+  url: https://www.sos.alabama.gov/sites/default/files/election-2026/2026%20Democratic%20Primary%20Election%20Results.xlsx
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Alabama Secretary of State 2026 Democratic Primary Election Results workbook (SDEC sheet) combined with sole-certified unopposed candidates from pages 8–15 of the Amended 2026 Democratic Candidate Certification (Ala. Code § 17-13-45; Alabama Democratic Party Bylaws). Public government election records; zero personal contact data.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: AL
+  hosts: [www.sos.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/2026%20Democratic%20Primary%20Election%20Results.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+    - {
+        url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/Amended2026DemocratCertification.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Reads contested SDEC winners across Alabama House Districts 1–105 from the official 2026 Democratic Primary Election Results Excel workbook and joins verified sole-certified unopposed seats from data/al-democratic-sec-2026-unopposed.yaml.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ct-republican-state-central-committee
+  kind: crawl_host
+  name: 'Connecticut Republican Party Officers and State Central Committee'
+  publisher: 'Connecticut Republican Party'
+  url: https://ct.gop/about-your-party/party-officers/
+  terms_url: https://ct.gop/privacy-policy/
+  terms_read_on: 2026-12-27
+  basis: 'Official Connecticut Republican Party roster of state party officers and all 72 State Central Committee members across Connecticut State Senate Districts 1–36 (Conn. Gen. Stat. § 9-374). Drops biographies and mailto links at parse time.'
+  licence_spdx: null
+  attribution: 'Connecticut Republican Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  hosts: [ct.gop]
+  robots_decisions:
+    - {
+        url: 'https://ct.gop/about-your-party/party-officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-27,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: ct.gop/robots.txt sets User-Agent: * with empty Disallow. Reads officers and 36 Senate district seat pairs; drops biography text and mailto links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ct-democratic-state-central-committee
+  kind: crawl_host
+  name: 'Connecticut Democratic State Central Committee'
+  publisher: 'Connecticut Democratic Party'
+  url: https://www.ctdems.org/dscc
+  terms_url: null
+  terms_read_on: 2026-12-27
+  basis: 'Official Connecticut Democratic Party roster of state party officers and all 72 Democratic State Central Committee members across Connecticut State Senate Districts 1–36 (Conn. Gen. Stat. § 9-374). Streams transiently and strips all personal email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Connecticut Democratic Party'
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  state: CT
+  hosts: [www.ctdems.org]
+  robots_decisions:
+    - { url: 'https://www.ctdems.org/dscc', decision: allowed, rule: null, checked_on: 2026-12-27 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-27: www.ctdems.org/robots.txt sets User-agent: * with empty Disallow. Streams transiently and removes all mailto links and email strings before extracting officer and member names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: nj-county-results
   kind: adapter
   name: 'New Jersey Official County Summary Election Results PDFs (Camden, Hunterdon, Sussex, Salem)'

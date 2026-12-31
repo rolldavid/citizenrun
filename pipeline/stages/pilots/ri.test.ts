@@ -233,7 +233,7 @@ describe('Rhode Island merged template', () => {
   it('creates a committee seat per county and party with just that party’s primary', () => {
     const run = family('party');
     const title = 'Newport County Democratic Party Ward and Town Committee Member';
-    expect(run.expand.jurisdictions.filter((j) => j.kind === 'party')).toHaveLength(4);
+    expect(run.expand.jurisdictions.filter((j) => j.kind === 'party')).toHaveLength(6);
     expect(rows(run, NEWPORT_DEMOCRATS)).toEqual([
       [title, 'party-precinct-committee', 1, true, 'county_approx:party:RI:44005:democratic'],
     ]);

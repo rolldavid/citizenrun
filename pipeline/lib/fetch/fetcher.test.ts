@@ -3283,3 +3283,129 @@ describe('live fetch soft-block and magic-byte guard', () => {
     expect((await job2.fetcher.fetch({ url: wikidataUrl, class: 'api' })).kind).toBe('ok');
   });
 });
+
+describe('redirect hops check closed hosts at every step', () => {
+  it('refuses a redirect from an open county host onto a CI-blocked vendor host without contacting it', async () => {
+    const openHost = 'open-county.example.test';
+    const closedHost = 'closed-vendor.example.test';
+    const clock = new TestClock('2026-12-29T12:00:00.000Z');
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        [closedHost]: {
+          status: 'blocked_from_ci',
+          reason: 'first_request_403',
+          last_status: 403,
+          since: '2026-12-29T10:00:00.000Z',
+          last_checked_at: '2026-12-29T10:00:00.000Z',
+          consecutive_blocks: 1,
+        },
+      },
+      HostRegistrySchema,
+    );
+    const { fetcher, transport } = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock,
+      handler: site((url) => {
+        if (url.hostname === openHost) {
+          return {
+            status: 302,
+            headers: { location: `https://${closedHost}/files/summary.pdf` },
+          };
+        }
+        return ok('should never be reached');
+      }),
+    });
+
+    const res = await fetcher.fetch({
+      url: `https://${openHost}/elections/2026/summary.pdf`,
+      class: 'adapter',
+      state: 'WY',
+    });
+    expect(res).toEqual({ kind: 'disallowed', reason: 'blocked_host' });
+    expect(transport.pages(closedHost)).toHaveLength(0);
+    expect(transport.requests.filter((r) => new URL(r.url).hostname === closedHost)).toHaveLength(
+      0,
+    );
+  });
+
+  it('refuses a multi-hop redirect chain when a later hop lands on a forbidden or CI-blocked host', async () => {
+    const openHost = 'county-portal.example.test';
+    const hopHost = 'cdn-bridge.example.test';
+    const forbiddenHost = 'closed-archive.example.test';
+    const clock = new TestClock('2026-12-29T12:00:00.000Z');
+    const { fetcher, transport } = await makeFetcher({
+      isCi: true,
+      clock,
+      hostRules: {
+        forbiddenHosts: [forbiddenHost],
+        resultsHosts: [],
+        keyedApis: [],
+      },
+      handler: site((url) => {
+        if (url.hostname === openHost) {
+          return { status: 302, headers: { location: `https://${hopHost}/step2` } };
+        }
+        if (url.hostname === hopHost) {
+          return { status: 301, headers: { location: `https://${forbiddenHost}/file.pdf` } };
+        }
+        return ok('unreachable');
+      }),
+    });
+
+    await expect(
+      fetcher.fetch({
+        url: `https://${openHost}/step1`,
+        class: 'adapter',
+        state: 'WY',
+      }),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(
+      transport.requests.filter((r) => new URL(r.url).hostname === forbiddenHost),
+    ).toHaveLength(0);
+  });
+
+  it('stops a robots.txt redirect onto a CI-blocked host without contacting the blocked host', async () => {
+    const openHost = 'robots-redirect.example.test';
+    const closedHost = 'blocked-robots-target.example.test';
+    const clock = new TestClock('2026-12-29T12:00:00.000Z');
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        [closedHost]: {
+          status: 'blocked_from_ci',
+          reason: 'challenge',
+          last_status: 403,
+          since: '2026-12-29T11:00:00.000Z',
+          last_checked_at: '2026-12-29T11:00:00.000Z',
+          consecutive_blocks: 1,
+        },
+      },
+      HostRegistrySchema,
+    );
+    const { fetcher, transport } = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock,
+      handler: (_req, url) => {
+        if (url.hostname === openHost && url.pathname === '/robots.txt') {
+          return { status: 302, headers: { location: `https://${closedHost}/robots.txt` } };
+        }
+        return ok('page body');
+      },
+    });
+
+    const res = await fetcher.fetch({
+      url: `https://${openHost}/results.pdf`,
+      class: 'adapter',
+      state: 'WY',
+    });
+    expect(res.kind).toBe('ok');
+    expect(transport.requests.filter((r) => new URL(r.url).hostname === closedHost)).toHaveLength(
+      0,
+    );
+  });
+});

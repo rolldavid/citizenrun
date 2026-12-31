@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { finalizeDirectoryRead } from './batch23-shared.ts';
 import type { PdfItem } from './va.ts';
 import {
   OH_BATCH23_CONFIGS,
@@ -182,5 +183,41 @@ describe('Ohio batch 23 county all-offices directory adapters', () => {
         'Morgan Ellis, Jr.',
       ],
     ]);
+  });
+
+  it('emits Columbiana explicit Vacant lines as dated empty seats and parses comma-separated resigned replacements', () => {
+    const page1 = [
+      [item(27, 740, 'Columbiana County Elected Officials - Updated 8/25/2026')],
+      [item(239, 700, 'CITIES AND VILLAGES')],
+      [item(27, 685, 'Cedarbrook Village')],
+      [item(27, 670, 'Council')],
+      [item(36, 655, 'Alex Mercer, 123 Main St., Cedarbrook 44408'), item(528, 655, '12/31/2029')],
+      [
+        item(36, 640, 'Prior Member, (Resigned), Casey Bennett, (Appt.), 123 Main St.'),
+        item(528, 640, '12/31/2027'),
+      ],
+      [item(36, 625, 'Vacant'), item(528, 625, '12/31/2029')],
+      [item(36, 610, 'Vacant'), item(528, 610, '12/31/2029')],
+      [item(36, 595, 'Former Holder (Resigned) Vacant'), item(528, 595, '12/31/2027')],
+    ];
+    const url =
+      'https://columbiana.boe.ohio.gov/wp-content/uploads/2026/08/Columbiana-County-Elected-Officials-1.21.25-updated-for-2026-8.25.2026.pdf';
+    const parsed = parseColumbianaLines([page1], url, '2026-12-29');
+    expect(parsed.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    const finalized = finalizeDirectoryRead('oh-columbiana-officials', url, parsed, 1);
+    expect(finalized.kind).toBe('ok');
+    if (finalized.kind !== 'ok') return;
+
+    const filled = finalized.rows.filter((r) => r.holder !== null);
+    const vacant = finalized.rows.filter((r) => r.vacant === true);
+    expect(filled.map((r) => [r.holder?.full, r.selection, r.asOf])).toEqual([
+      ['Alex Mercer', 'elected', '2026-08-25'],
+      ['Casey Bennett', 'appointed', '2026-08-25'],
+    ]);
+    expect(vacant).toHaveLength(3);
+    expect(
+      vacant.every((r) => r.holder === null && r.vacant === true && r.asOf === '2026-08-25'),
+    ).toBe(true);
   });
 });

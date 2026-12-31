@@ -492,6 +492,7 @@ export function createRecordsCongressStage(
         now,
         working,
         partyCodes,
+        bioguideByIcpsr: legislators.bioguideByIcpsr,
       });
     }
 
@@ -595,6 +596,17 @@ export function createRecordsCongressStage(
       const summary = newestSummary(status);
       const summarySha =
         summary === null || opts.dryRun ? null : await storeText(ctx.bucket, summary);
+      const latestActionDesc =
+        status.latestAction === null ? null : cleanText(status.latestAction.text, TITLE_MAX);
+      const latestActionDate = status.latestAction?.date ?? null;
+      const committees = status.committees
+        .map((name) => cleanText(name, 200))
+        .filter((name): name is string => name !== null)
+        .slice(0, 50);
+      const laws = status.laws
+        .map((law) => cleanText(law, 100))
+        .filter((law): law is string => law !== null)
+        .slice(0, 20);
       measures.set(key, {
         source_key: key,
         scope: SCOPE,
@@ -611,6 +623,11 @@ export function createRecordsCongressStage(
           .slice(0, 300),
         summary_source: summarySha === null ? null : 'crs',
         summary_sha256: summarySha,
+        ...(latestActionDesc === null ? {} : { latest_action_description: latestActionDesc }),
+        ...(latestActionDate === null ? {} : { latest_action_date: latestActionDate }),
+        ...(status.introducedDate === null ? {} : { introduced_date: status.introducedDate }),
+        ...(committees.length === 0 ? {} : { committees }),
+        ...(laws.length === 0 ? {} : { laws }),
         checked_at: now,
       });
       counts.add('measures', body);
@@ -1026,6 +1043,7 @@ function buildVoteviewRollCalls(
     now: string;
     working: Map<string, Working>;
     partyCodes: Map<string, number | null>;
+    bioguideByIcpsr?: ReadonlyMap<number, string>;
   },
 ): void {
   const members = new Map<string, VoteviewMember>();
@@ -1053,14 +1071,15 @@ function buildVoteviewRollCalls(
     const votes = new Map<string, MemberVoteOption>();
     for (const vote of votesByRoll.get(`${rc.chamber}|${String(rc.rollnumber)}`) ?? []) {
       const member = members.get(`${vote.chamber}|${String(vote.icpsr)}`);
-      if (member === undefined || member.bioguideId === null) {
+      const bioguideId = member?.bioguideId ?? into.bioguideByIcpsr?.get(vote.icpsr) ?? null;
+      if (bioguideId === null) {
         into.counts.add('member_no_bioguide', body);
         continue;
       }
-      const person = `bioguide:${member.bioguideId}`;
+      const person = `bioguide:${bioguideId}`;
       if (votes.has(person)) continue;
       votes.set(person, vote.option);
-      into.partyCodes.set(person, member.partyCode);
+      if (member !== undefined) into.partyCodes.set(person, member.partyCode);
     }
     const tally = countOptions(votes);
     if (tally.yes !== rc.yea || tally.no !== rc.nay) {

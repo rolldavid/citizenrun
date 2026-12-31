@@ -61,6 +61,7 @@ government_types:
             source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
             quote: 'Veto ordinances, resolutions authorizing proceedings in eminent domain and resolutions adopting or amending the general plan.'
             citation: 'Revised Charter of Honolulu § 5-103(l)'
+            role: veto
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
@@ -71,6 +72,7 @@ government_types:
             source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
             quote: 'If any bill appropriating money is presented to the mayor, the mayor may veto any item or items or portion or portions thereof by striking out or reducing the same.'
             citation: 'Revised Charter of Honolulu § 3-203(2)'
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0006.htm

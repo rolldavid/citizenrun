@@ -51,6 +51,27 @@ import {
 } from './il-vacant-township-assessors.ts';
 import type { IllinoisVacantTownshipAssessorsFile } from './il-vacant-township-assessors.ts';
 import {
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanEntrySchema,
+  MunicipalPartisanFileSchema,
+  buildMunicipalPartisanIndex,
+} from './municipal-partisan.ts';
+import type { MunicipalPartisanEntry, MunicipalPartisanFile } from './municipal-partisan.ts';
+import {
+  MAX_SINGLE_LOAD_REMOVAL_SHARE,
+  checkPowerQuoteQuality,
+  checkStateRemovalShare,
+  isDefinitionOnlyQuote,
+  isExecutiveVetoOnlyQuote,
+  isWrongCityClassCitation,
+} from './power-quote-checks.ts';
+import type {
+  CheckedOfficePowers,
+  CheckedPowerEntry,
+  PowerQuoteIssue,
+  PowerQuoteIssueKind,
+} from './power-quote-checks.ts';
+import {
   loadFecMappingSource,
   loadMotionRules,
   loadRubricFiles,
@@ -1078,6 +1099,10 @@ export const UnitOverrideSchema = z
       row.add !== true ||
       (row.name !== undefined && row.fips_state !== undefined && row.tab !== undefined),
     'an added unit override requires name, fips_state and tab',
+  )
+  .refine(
+    (row) => !(row.add === true && row.tab === 'General Purpose' && row.unit_type === undefined),
+    'an added General Purpose unit override requires unit_type',
   )
   .refine(
     (row) =>
@@ -3059,6 +3084,10 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'nj_county_directory',
   'wy_budget_forms',
   'wy_county_directory',
+  'pa_county_directory',
+  'tx_county_tax_directory',
+  'county_town_pages',
+  'wi_green_directory_pdf',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 
@@ -3599,6 +3628,83 @@ export async function loadIowaAppointedTownships(
   return deepFreeze(file);
 }
 
+/** Loads `<dir>/municipal-partisan.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadMunicipalPartisan(
+  dir: string = dataDir(),
+): Promise<MunicipalPartisanFile | null> {
+  const path = join(dir, MUNICIPAL_PARTISAN_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, MunicipalPartisanFileSchema);
+  return deepFreeze(file);
+}
+
+export const NON_CENSUS_UNITS_FILE = 'non-census-units.yaml';
+
+export const NON_CENSUS_UNIT_KINDS = ['coop', 'special_district'] as const;
+export type NonCensusUnitKind = (typeof NON_CENSUS_UNIT_KINDS)[number];
+
+/**
+ * A source's own stable namespaced ID (for example `bia-tribe:252`, `ut-school:1234`,
+ * `coop-ein:123456789`). Never a bare body name, because names repeat across counties.
+ */
+export const NonCensusUnitKeySchema = z
+  .string()
+  .max(200)
+  .regex(
+    /^[a-z][a-z0-9-]{1,39}:[A-Za-z0-9._:-]+$/,
+    'must be a namespaced stable source ID (<prefix>:<id>) with no spaces',
+  );
+
+export const NonCensusUnitEntrySchema = z
+  .strictObject({
+    key: NonCensusUnitKeySchema,
+    name: text(200),
+    kind: z.enum(NON_CENSUS_UNIT_KINDS),
+    state: StateCodeSchema,
+    parent: SourceKeySchema,
+    source_url: SafeUrlSchema,
+    class: RefIdSchema.max(60).optional(),
+    verified_on: IsoDateSchema.optional(),
+    notes: text(1000).optional(),
+  })
+  .refine((row) => row.parent !== row.key, {
+    message: 'parent must differ from key',
+    path: ['parent'],
+  });
+export type NonCensusUnitEntry = z.infer<typeof NonCensusUnitEntrySchema>;
+
+export const NonCensusUnitsFileSchema = z
+  .array(NonCensusUnitEntrySchema)
+  .max(20_000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'key'],
+          message: 'duplicate non-census unit key',
+        });
+      }
+      seen.add(row.key);
+    });
+  });
+export type NonCensusUnitsFile = z.infer<typeof NonCensusUnitsFileSchema>;
+
+/** Loads `<dir>/non-census-units.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadNonCensusUnits(
+  dir: string = dataDir(),
+): Promise<readonly NonCensusUnitEntry[]> {
+  const path = join(dir, NON_CENSUS_UNITS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, NonCensusUnitsFileSchema);
+  return deepFreeze(rows);
+}
+
 /** Loads `<dir>/il-vacant-township-assessors.yaml`, or null when absent; throws DataFileError on invalid entries. */
 export async function loadIlVacantTownshipAssessors(
   dir: string = dataDir(),
@@ -3610,7 +3716,6 @@ export async function loadIlVacantTownshipAssessors(
   const file = await readYamlFile(path, IllinoisVacantTownshipAssessorsFileSchema);
   return deepFreeze(file);
 }
-
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3670,10 +3775,12 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
     iaAppointedTownships: loadIowaAppointedTownships,
+    municipalPartisan: loadMunicipalPartisan,
     ilVacantTownshipAssessors: loadIlVacantTownshipAssessors,
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,
+    nonCensusUnits: loadNonCensusUnits,
     partisanByLaw: loadPartisanByLaw,
     turnoverWindows: loadTurnoverWindows,
     specialDistrictLaws: loadSpecialDistrictLaws,
@@ -3706,6 +3813,10 @@ export {
   AddedUnitsFileSchema,
   COUNTY_COMBINED_OFFICES_FILE,
   CountyCombinedOfficeRowSchema,
+  MAX_SINGLE_LOAD_REMOVAL_SHARE,
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanEntrySchema,
+  MunicipalPartisanFileSchema,
   PARTISAN_BY_LAW_FILE,
   PartisanByLawFileSchema,
   TX_WATER_ALIAS_KINDS,
@@ -3713,7 +3824,13 @@ export {
   TxWaterDistrictAliasSchema,
   TxWaterDistrictAliasesFileSchema,
   buildCountyCombinedOfficeIndex,
+  buildMunicipalPartisanIndex,
   checkAddedUnitsAgainstTxAliases,
+  checkPowerQuoteQuality,
+  checkStateRemovalShare,
+  isDefinitionOnlyQuote,
+  isExecutiveVetoOnlyQuote,
+  isWrongCityClassCitation,
   loadAddedUnits,
   loadAddedUnitsSync,
   loadCountyCombinedOffices,
@@ -3729,10 +3846,16 @@ export type {
   AddedUnitState,
   AddedUnitStatusBasis,
   AddedUnitsFile,
+  CheckedOfficePowers,
+  CheckedPowerEntry,
   CountyCombinedOfficeFamily,
   CountyCombinedOfficeIndex,
   CountyCombinedOfficeRow,
+  MunicipalPartisanEntry,
+  MunicipalPartisanFile,
   PartisanByLawFile,
+  PowerQuoteIssue,
+  PowerQuoteIssueKind,
   TxWaterAliasKind,
   TxWaterDistrictAlias,
   TxWaterDistrictAliasesFile,

@@ -1,0 +1,10 @@
+2026 - Primary Election Precinct Summary
+Weston County
+August 18, 2026
+REP PCT COMMITTEEMAN REPUBLICAN 1-1
+VOTE FOR 2
+ALEX EXAMPLE 215 38.12%
+JORDAN SAMPLE 189 33.51%
+CASEY RUNNERUP 152 26.95%
+Write-In Totals 8 1.42%
+Contest Totals 564 100.00%

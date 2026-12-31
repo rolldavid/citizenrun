@@ -14,7 +14,13 @@ import {
   words,
   withoutContact,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, FetchFailure, HolderName } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryReadAudit,
+  DirectoryRow,
+  FetchFailure,
+  HolderName,
+} from './types.ts';
 import { pdfItems } from './va.ts';
 import type { PdfItem as VaPdfItem } from './va.ts';
 
@@ -64,6 +70,7 @@ export async function streamTransient(
   url: string,
   state: string,
   maxBytes: number = DEFAULT_MAX_BYTES,
+  options: { readonly anonymousSession?: true } = {},
 ): Promise<
   { readonly kind: 'ok'; readonly bytes: Buffer; readonly finalUrl: string } | FetchFailure
 > {
@@ -75,6 +82,7 @@ export async function streamTransient(
       class: 'adapter',
       transientStream: true,
       maxBytes,
+      ...(options.anonymousSession === true ? { anonymousSession: true as const } : {}),
     },
     async (body) => {
       for await (const part of body) {
@@ -382,12 +390,21 @@ export function finalizeDirectoryRead(
   rows: readonly DirectoryRow[],
   documents: number,
   unread: readonly string[] = [],
-  issues?: { readonly failed?: readonly string[]; readonly refused?: readonly string[] },
+  issues?: {
+    readonly failed?: readonly string[];
+    readonly refused?: readonly string[];
+    readonly audit?: DirectoryReadAudit;
+  },
 ): DirectoryRead {
   const seen = new Set<string>();
   const unique: DirectoryRow[] = [];
   for (const row of rows) {
     if (rowCarriesContact(row)) continue;
+    // Preserve every explicit unlabeled vacancy line (e.g. multiple Vacant council seats on one board).
+    if (row.vacant === true && row.holder === null && row.seat === null) {
+      unique.push(row);
+      continue;
+    }
     const key = [
       row.unit.state,
       row.unit.county ?? '',
@@ -396,6 +413,7 @@ export function finalizeDirectoryRead(
       (row.officeTitle ?? '').toLowerCase(),
       (row.seat ?? '').toLowerCase(),
       (row.holder?.full ?? '').toLowerCase(),
+      row.vacant === true ? 'vacant' : '',
     ].join('|');
     if (seen.has(key)) continue;
     seen.add(key);
@@ -412,5 +430,6 @@ export function finalizeDirectoryRead(
     refused: [...(issues?.refused ?? [])],
     failed: [...(issues?.failed ?? [])],
     unreadLines,
+    ...(issues?.audit !== undefined ? { audit: issues.audit } : {}),
   };
 }

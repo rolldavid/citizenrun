@@ -46,6 +46,22 @@ import {
   MT_CASCADE_CANCELLATIONS,
   readMtCascadeCancellations,
 } from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
+import {
+  MT_ASPEN_LIBRARY_BOARDS,
+  readMtAspenLibraryBoards,
+} from '../../../sources/state-local-rosters/mt-aspen-library-boards.ts';
+import {
+  MT_CARBON_PRECINCT_COMMITTEE,
+  MT_CASCADE_PRECINCT_COMMITTEE,
+  MT_FERGUS_PRECINCT_COMMITTEE,
+  MT_FLATHEAD_PRECINCT_COMMITTEE,
+  MT_RAVALLI_PRECINCT_COMMITTEE,
+  readMtCarbonPrecinctCommittee,
+  readMtCascadePrecinctCommittee,
+  readMtFergusPrecinctCommittee,
+  readMtFlatheadPrecinctCommittee,
+  readMtRavalliPrecinctCommittee,
+} from '../../../sources/state-local-rosters/mt-precinct-committee.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
@@ -58,9 +74,22 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_MISSOULA_SCHOOLS.key, (ctx) => readMtMissoulaSchools(ctx)],
   [MT_CARTER_SCHOOLS.key, (ctx) => readMtCarterSchools(ctx)],
   [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
+  [MT_ASPEN_LIBRARY_BOARDS.key, (ctx) => readMtAspenLibraryBoards(ctx)],
+  [MT_FLATHEAD_PRECINCT_COMMITTEE.key, (ctx) => readMtFlatheadPrecinctCommittee(ctx)],
+  [MT_CASCADE_PRECINCT_COMMITTEE.key, (ctx) => readMtCascadePrecinctCommittee(ctx)],
+  [MT_RAVALLI_PRECINCT_COMMITTEE.key, (ctx) => readMtRavalliPrecinctCommittee(ctx)],
+  [MT_FERGUS_PRECINCT_COMMITTEE.key, (ctx) => readMtFergusPrecinctCommittee(ctx)],
+  [MT_CARBON_PRECINCT_COMMITTEE.key, (ctx) => readMtCarbonPrecinctCommittee(ctx)],
   [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
   ...countyLocalDirectoryReaders('MT'),
   [MT_CASCADE_CANCELLATIONS.key, (ctx) => readMtCascadeCancellations(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [MT_SILVER_BOW_PRECINCT_COMMITTEE.key];
+export const GATED_READERS: readonly string[] = [
+  MT_SILVER_BOW_PRECINCT_COMMITTEE.key,
+  MT_FLATHEAD_PRECINCT_COMMITTEE.key,
+  MT_CASCADE_PRECINCT_COMMITTEE.key,
+  MT_RAVALLI_PRECINCT_COMMITTEE.key,
+  MT_FERGUS_PRECINCT_COMMITTEE.key,
+  MT_CARBON_PRECINCT_COMMITTEE.key,
+];

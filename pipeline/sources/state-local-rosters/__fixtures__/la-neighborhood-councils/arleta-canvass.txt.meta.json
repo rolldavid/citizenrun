@@ -1,0 +1,10 @@
+{
+  "url": "https://cityclerk.lacity.org/election/Official_Results_Arleta_NC.pdf",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "4b6061f70717c27b167e01ca8bc661f748cc376d4149afd712b6cbb2b2fd1efa",
+  "contentType": "text/plain",
+  "originalSha256": "b3cfb330b3006795424727adb37f6e400e1d3298b7f3884ed940871ea85a8171",
+  "transformations": [
+    "Extracted PDF text layer via extractPdfLines"
+  ]
+}

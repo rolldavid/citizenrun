@@ -744,8 +744,27 @@ function findUnit(
     }
     return first;
   }
-  // Several units share the name: the row's county tells them apart.
-  const fips = group.countyFips;
+  // Several units share the name: the row's county (or a county captured in brackets by the rule)
+  // tells them apart.
+  let fips = group.countyFips;
+  if (fips === null) {
+    const rawBracketCounty = collapse(match.groups?.['county'] ?? match.groups?.['county_sq']);
+    if (rawBracketCounty !== null) {
+      const countyFolded = foldUnitName(rawBracketCounty, ['county']);
+      if (countyFolded !== '') {
+        const countyMatches = units.filter(
+          (u) =>
+            u.active &&
+            u.kind === 'county' &&
+            u.countyGeoids.length === 1 &&
+            foldUnitName(u.name, ['county']) === countyFolded,
+        );
+        if (countyMatches.length === 1) {
+          fips = countyMatches[0]?.countyGeoids[0] ?? null;
+        }
+      }
+    }
+  }
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
   const [only] = inCounty;
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
@@ -1130,12 +1149,6 @@ export function parseInventoryKey(key: string): {
     : { state, unitKey, officeTypeId, label, role };
 }
 
-/**
- * Places one contest: tries rules of the state and source whose anchored pattern matches the office
- * text in file order. When a matching rule finds no unit of its kind (`unit_not_found`), later
- * matching rules for another unit kind are tried; ambiguity or an unreadable seat label stops
- * immediately.
- */
 /**
  * Places one contest: tries rules of the state and source whose anchored pattern matches the raw
  * office text in file order. When no rule places the raw title (or a matched title only fails on

@@ -79,6 +79,14 @@ import {
   readAzMohaveSchoolBoards,
 } from '../../../sources/state-local-rosters/az-mohave-school-boards.ts';
 import {
+  AZ_GILA_SCHOOL_BOARDS,
+  readAzGilaSchoolBoards,
+} from '../../../sources/state-local-rosters/az-gila-school-boards.ts';
+import {
+  AZ_GREENLEE_SCHOOL_BOARDS,
+  readAzGreenleeSchoolBoards,
+} from '../../../sources/state-local-rosters/az-greenlee-school-boards.ts';
+import {
   AZ_YUMA_SCHOOL_BOARDS,
   readAzYumaSchoolBoards,
 } from '../../../sources/state-local-rosters/az-yuma-school-boards.ts';
@@ -110,6 +118,8 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_SCHOOL_BOARDS.key, readAzMaricopaSchoolBoards],
   [AZ_MARICOPA_NEWLY_ELECTED_BOARDS.key, (ctx) => readAzMaricopaNewlyElectedBoards(ctx)],
   [AZ_MOHAVE_SCHOOL_BOARDS.key, (ctx) => readAzMohaveSchoolBoards(ctx)],
+  [AZ_GILA_SCHOOL_BOARDS.key, (ctx) => readAzGilaSchoolBoards(ctx)],
+  [AZ_GREENLEE_SCHOOL_BOARDS.key, (ctx) => readAzGreenleeSchoolBoards(ctx)],
   [AZ_LAPAZ_DISTRICT_BOARDS.key, (ctx) => readAzLapazDistrictBoards(ctx)],
   [AZ_UNOPPOSED_BOARDS.key, (ctx) => readAzUnopposedBoards(ctx)],
   [AZ_PRECINCT_OFFICERS.key, (ctx) => readAzPrecinctOfficers(ctx)],
