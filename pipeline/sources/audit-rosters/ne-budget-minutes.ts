@@ -28,6 +28,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  holderName,
   readFailure,
   rowCarriesContact,
   words,
@@ -126,6 +127,22 @@ export function activeNeBudgetYear(today: string): string {
   if (!Number.isInteger(year) || !Number.isInteger(month)) return '2026-2027';
   const startYear = month >= 9 ? year : year - 1;
   return `${String(startYear)}-${String(startYear + 1)}`;
+}
+
+/**
+ * Returns the descending sequence of Nebraska budget fiscal years starting at `budgetYear`
+ * (default 4 years: e.g. `2026-2027`, `2025-2026`, `2024-2025`, `2023-2024`) for multi-year fire
+ * board surname resolution and incomplete-board fallback.
+ */
+export function priorNeBudgetYears(budgetYear: string, depth = 4): readonly string[] {
+  const match = /^(\d{4})-(\d{4})$/u.exec(budgetYear.trim());
+  if (!match?.[1] || !match[2]) return [budgetYear];
+  const start = Number(match[1]);
+  const years: string[] = [];
+  for (let i = 0; i < Math.max(1, depth); i += 1) {
+    years.push(`${String(start - i)}-${String(start - i + 1)}`);
+  }
+  return years;
 }
 
 /** Builds the `application/x-www-form-urlencoded` POST body for `index.cgi` (`type=budget`). */
@@ -694,6 +711,388 @@ export type BrokenNeBudgetLink = {
   readonly resolvedCountyUrl: string | null;
 };
 
+export type NeFireBudgetYearPaper = {
+  readonly entry: NeBudgetIndexEntry;
+  readonly pages: readonly string[];
+};
+
+export type NeFireMultiYearResolution = {
+  readonly status: 'seated' | 'held_uncorroborated' | 'held_board_overflow' | 'no_minutes_found';
+  readonly rows: readonly DirectoryRow[];
+  readonly resolvedYear: string | null;
+  readonly minutesDate: string | null;
+  readonly resolvedFromPriorSurnames: readonly string[];
+  readonly corroboratedByTwoYears: readonly string[];
+  readonly corroboratedByVoteLines: readonly string[];
+  readonly heldUncorroborated: readonly string[];
+  readonly handwrittenPagesSent: number;
+  readonly replacementsApplied: readonly { readonly outgoing: string; readonly incoming: string }[];
+};
+
+const VOTE_LINE_RE =
+  /\b(?:nominated?|nominations?|votes?|voted|re-?elect(?:ed)?|elected|term|motion|moved\s+by|seconded\s+by|ayes?|yeas?|carried)\b/iu;
+
+const POST_ROLL_ELECTION_SIGNAL_RE = /\b(?:nominated?|votes?|re-?elect(?:ed)?|term)\b/iu;
+
+const POST_ROLL_ELECTED_PERSON_RE =
+  /\b(?:re-?elected|elected|nominated\s+and\s+elected)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z]\.?)?\s+[A-Z][A-Za-z.'-]+)\b/gu;
+
+const POST_ROLL_REPLACED_PERSON_RE =
+  /\b([A-Z][A-Za-z.'-]+(?:\s+[A-Z]\.?)?\s+[A-Z][A-Za-z.'-]+)\s+(?:was\s+)?(?:nominated\s+and\s+)?(?:elected|chosen|voted\s+in)\s+(?:to\s+(?:replace|succeed)|in\s+place\s+of|for\s+the\s+term\s+of)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Z]\.?)?\s+[A-Z][A-Za-z.'-]+)\b/gu;
+
+/**
+ * Checks whether the body of meeting minutes below the roll call mentions `member` in a vote,
+ * nomination, motion, re-election, or term line (providing same-document corroboration alongside
+ * the roll call so a single isolated OCR line is never seated alone).
+ */
+export function hasMinutesVoteLineAgreement(
+  pageText: string,
+  member: Pick<MinutesRollCallMember, 'holder'>,
+): boolean {
+  const last = member.holder.last?.toLowerCase() ?? '';
+  const first = member.holder.first?.toLowerCase() ?? '';
+  if (last === '' || first === '') return false;
+  const fullLower = member.holder.full.toLowerCase();
+
+  for (const rawLine of pageText.split(/\r?\n/u)) {
+    const line = words(rawLine);
+    if (line === '' || !VOTE_LINE_RE.test(line)) continue;
+    if (/^(?:present|absent|members?\s+present|roll\s+call)\s*:/iu.test(line)) continue;
+    const low = line.toLowerCase();
+    if (low.includes(fullLower)) return true;
+    const lastRe = new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\b`, 'iu');
+    if (lastRe.test(low)) return true;
+  }
+  return false;
+}
+
+/**
+ * Scans post-roll minutes text for annual fire-board election lines (`nominated`, `votes`,
+ * `re-elect`, `term`). When voters choose board members at the annual meeting below the roll,
+ * treats the roll as the old board and applies any explicit successor replacements.
+ */
+export function applyPostRollFireMeetingVote(
+  members: readonly MinutesRollCallMember[],
+  pageText: string,
+): {
+  readonly members: readonly MinutesRollCallMember[];
+  readonly replacements: readonly { readonly outgoing: string; readonly incoming: string }[];
+  readonly annualVoteDetected: boolean;
+} {
+  const base = applyAnnualMeetingElectionReplacements(members, pageText);
+  const current = [...base.members];
+  const replacements = [...base.replacements];
+  const annualVoteDetected = POST_ROLL_ELECTION_SIGNAL_RE.test(pageText);
+
+  POST_ROLL_REPLACED_PERSON_RE.lastIndex = 0;
+  let repMatch: RegExpExecArray | null;
+  while ((repMatch = POST_ROLL_REPLACED_PERSON_RE.exec(pageText)) !== null) {
+    const incomingRaw = words(repMatch[1] ?? '');
+    const outgoingRaw = words(repMatch[2] ?? '');
+    const incomingHolder = holderName(incomingRaw);
+    const outgoingHolder = holderName(outgoingRaw);
+    if (!incomingHolder?.first || !incomingHolder.last || !outgoingHolder?.last) continue;
+
+    const outIdx = current.findIndex(
+      (m) =>
+        m.holder.full.toLowerCase() === outgoingHolder.full.toLowerCase() ||
+        m.holder.last?.toLowerCase() === outgoingHolder.last?.toLowerCase(),
+    );
+    if (outIdx >= 0) {
+      const outgoing = current[outIdx];
+      if (!outgoing) continue;
+      if (!current.some((m) => m.holder.full.toLowerCase() === incomingHolder.full.toLowerCase())) {
+        current[outIdx] = {
+          holder: incomingHolder,
+          role: outgoing.role,
+          attendance: 'present',
+          quote: words(repMatch[0]),
+        };
+        replacements.push({ outgoing: outgoing.holder.full, incoming: incomingHolder.full });
+      }
+    }
+  }
+
+  // Also ensure any explicitly elected/re-elected person noted below the roll is preserved if the
+  // board has room (< 5 members).
+  POST_ROLL_ELECTED_PERSON_RE.lastIndex = 0;
+  let elecMatch: RegExpExecArray | null;
+  while ((elecMatch = POST_ROLL_ELECTED_PERSON_RE.exec(pageText)) !== null) {
+    const candRaw = words(elecMatch[1] ?? '');
+    const candHolder = holderName(candRaw);
+    if (!candHolder?.first || !candHolder.last) continue;
+    const already = current.some(
+      (m) =>
+        m.holder.first?.toLowerCase() === candHolder.first?.toLowerCase() &&
+        m.holder.last?.toLowerCase() === candHolder.last?.toLowerCase(),
+    );
+    if (!already && current.length < 5) {
+      current.push({
+        holder: candHolder,
+        role: null,
+        attendance: 'present',
+        quote: words(elecMatch[0]),
+      });
+    }
+  }
+
+  return { members: current, replacements, annualVoteDetected };
+}
+
+/**
+ * Joins multi-year Nebraska rural/suburban fire district budget papers (current year + prior year,
+ * with automatic fallback to 2024-25 and 2023-24 stopping at the first whole 5-member board):
+ * - Resolves surname-only tokens in the newer minutes using unique surnames from the prior year's
+ *   full names (refusing ambiguous duplicate surnames).
+ * - Sends ONLY pages where OCR finds no roll call to the optional `readHandwrittenPage` hook.
+ * - Accepts a name ONLY when two budget years agree OR roll call + in-minutes vote lines agree.
+ * - Applies post-roll annual-meeting election replacements (`nominated`, `votes`, `re-elect`, `term`).
+ * - Formats quotes with `"named in the minutes of <day>"`.
+ */
+export async function resolveFireBoardAcrossBudgetYears(
+  papersNewestFirst: readonly NeFireBudgetYearPaper[],
+  options: {
+    readonly today: string;
+    readonly readHandwrittenPage?: (
+      pageText: string,
+      entry: NeBudgetIndexEntry,
+    ) => Promise<string | null>;
+  },
+): Promise<NeFireMultiYearResolution> {
+  type YearRoll = {
+    readonly entry: NeBudgetIndexEntry;
+    readonly pageText: string;
+    readonly minutesDate: string | null;
+    readonly fullMembers: readonly MinutesRollCallMember[];
+    readonly surnameTokens: readonly string[];
+  };
+
+  const yearRolls: YearRoll[] = [];
+  let handwrittenPagesSent = 0;
+
+  for (const paper of papersNewestFirst) {
+    const candidatePages = paper.pages.filter((p) => MINUTES_PAGE_RE.test(p));
+    let bestRoll: ReturnType<typeof extractMinutesRollCall> | null = null;
+    let bestPageText = '';
+
+    for (const pageText of candidatePages) {
+      let roll = extractMinutesRollCall(pageText);
+      let effectivePage = pageText;
+      if (
+        roll.members.length === 0 &&
+        roll.surnameOnlyTokens.length === 0 &&
+        options.readHandwrittenPage !== undefined
+      ) {
+        handwrittenPagesSent += 1;
+        const transcribed = await options
+          .readHandwrittenPage(pageText, paper.entry)
+          .catch(() => null);
+        if (transcribed !== null && transcribed.trim() !== '') {
+          effectivePage = transcribed;
+          roll = extractMinutesRollCall(transcribed);
+        }
+      }
+      if (roll.isGeneralAttendanceList) continue;
+      const score = roll.members.length * 2 + roll.surnameOnlyTokens.length;
+      const bestScore =
+        bestRoll === null ? -1 : bestRoll.members.length * 2 + bestRoll.surnameOnlyTokens.length;
+      if (score > bestScore && score > 0) {
+        bestRoll = roll;
+        bestPageText = effectivePage;
+      }
+    }
+
+    if (bestRoll !== null) {
+      yearRolls.push({
+        entry: paper.entry,
+        pageText: bestPageText,
+        minutesDate: bestRoll.minutesDate,
+        fullMembers: bestRoll.members,
+        surnameTokens: bestRoll.surnameOnlyTokens,
+      });
+    }
+  }
+
+  if (yearRolls.length === 0) {
+    return {
+      status: 'no_minutes_found',
+      rows: [],
+      resolvedYear: null,
+      minutesDate: null,
+      resolvedFromPriorSurnames: [],
+      corroboratedByTwoYears: [],
+      corroboratedByVoteLines: [],
+      heldUncorroborated: [],
+      handwrittenPagesSent,
+      replacementsApplied: [],
+    };
+  }
+
+  // Build unique-surname lookup from prior years' full names so surname-only roll calls resolve cleanly.
+  const fullNameYearCounts = new Map<string, Set<string>>();
+  for (const yr of yearRolls) {
+    for (const m of yr.fullMembers) {
+      const key = `${(m.holder.first ?? '').toLowerCase()}|${(m.holder.last ?? '').toLowerCase()}`;
+      if (key === '|') continue;
+      const yrs = fullNameYearCounts.get(key) ?? new Set<string>();
+      yrs.add(yr.entry.budgetYear);
+      fullNameYearCounts.set(key, yrs);
+    }
+  }
+
+  let bestPartial: NeFireMultiYearResolution | null = null;
+
+  for (let idx = 0; idx < yearRolls.length; idx += 1) {
+    const target = yearRolls[idx];
+    if (!target) continue;
+
+    // Prior-year unique surname lookup (strictly older years than target, or next available year).
+    const surnamePool = new Map<string, MinutesRollCallMember[]>();
+    for (let j = idx + 1; j < yearRolls.length; j += 1) {
+      const older = yearRolls[j];
+      if (!older) continue;
+      for (const m of older.fullMembers) {
+        const last = m.holder.last?.toLowerCase();
+        if (!last) continue;
+        const list = surnamePool.get(last) ?? [];
+        if (!list.some((x) => x.holder.full.toLowerCase() === m.holder.full.toLowerCase())) {
+          list.push(m);
+        }
+        surnamePool.set(last, list);
+      }
+    }
+
+    const mergedMembers: MinutesRollCallMember[] = [...target.fullMembers];
+    const resolvedFromPriorSurnames: string[] = [];
+
+    for (const rawSurname of target.surnameTokens) {
+      const key = words(rawSurname).toLowerCase();
+      const matches = surnamePool.get(key);
+      // Accept surname resolution ONLY when the prior year uniquely maps that surname to 1 person.
+      if (matches !== undefined && matches.length === 1 && matches[0]) {
+        const resolved = matches[0];
+        if (
+          !mergedMembers.some(
+            (m) => m.holder.full.toLowerCase() === resolved.holder.full.toLowerCase(),
+          )
+        ) {
+          mergedMembers.push({
+            ...resolved,
+            quote: `${resolved.holder.full} (matched surname "${rawSurname}" to prior budget year)`,
+          });
+          resolvedFromPriorSurnames.push(resolved.holder.full);
+        }
+      }
+    }
+
+    const postVote = applyPostRollFireMeetingVote(mergedMembers, target.pageText);
+    if (postVote.members.length > 5) {
+      if (bestPartial === null) {
+        bestPartial = {
+          status: 'held_board_overflow',
+          rows: [],
+          resolvedYear: target.entry.budgetYear,
+          minutesDate: target.minutesDate,
+          resolvedFromPriorSurnames,
+          corroboratedByTwoYears: [],
+          corroboratedByVoteLines: [],
+          heldUncorroborated: [],
+          handwrittenPagesSent,
+          replacementsApplied: postVote.replacements,
+        };
+      }
+      continue;
+    }
+
+    // Corroboration check: accept ONLY when two years agree OR roll + vote lines agree.
+    const corroboratedByTwoYears: string[] = [];
+    const corroboratedByVoteLines: string[] = [];
+    const heldUncorroborated: string[] = [];
+    const acceptedMembers: MinutesRollCallMember[] = [];
+
+    for (const member of postVote.members) {
+      const personKey = `${(member.holder.first ?? '').toLowerCase()}|${(member.holder.last ?? '').toLowerCase()}`;
+      const yearsSeen = fullNameYearCounts.get(personKey)?.size ?? 0;
+      const wasResolvedFromPrior = resolvedFromPriorSurnames.includes(member.holder.full);
+      const twoYearsAgree = yearsSeen >= 2 || wasResolvedFromPrior;
+      const voteLinesAgree = hasMinutesVoteLineAgreement(target.pageText, member);
+
+      if (twoYearsAgree) {
+        corroboratedByTwoYears.push(member.holder.full);
+        acceptedMembers.push(member);
+      } else if (voteLinesAgree) {
+        corroboratedByVoteLines.push(member.holder.full);
+        acceptedMembers.push(member);
+      } else {
+        heldUncorroborated.push(member.holder.full);
+      }
+    }
+
+    const dayLabel = target.minutesDate ?? target.entry.budgetYear;
+    const rawRows: DirectoryRow[] = [];
+    for (const member of acceptedMembers) {
+      const row = directoryRow({
+        directory: NE_BUDGET_MINUTES_KEY,
+        unit: {
+          state: 'NE',
+          name: target.entry.entityName,
+          kind: 'special_district',
+          county: target.entry.county,
+        },
+        officeTitle: 'Director',
+        bodyName: 'Board of Directors',
+        holder: member.holder,
+        role: member.role,
+        selection: 'elected',
+        asOf: target.minutesDate,
+        readOn: options.today,
+        sourceUrl: target.entry.reportUrl,
+        quote: `named in the minutes of ${dayLabel}: ${member.quote}`,
+      });
+      if (!rowCarriesContact(row) && !containsAnyPii(row.quote)) {
+        rawRows.push(row);
+      }
+    }
+
+    const cleaned = cleanRows(rawRows);
+    const candidateResult: NeFireMultiYearResolution = {
+      status: cleaned.rows.length > 0 ? 'seated' : 'held_uncorroborated',
+      rows: cleaned.rows,
+      resolvedYear: target.entry.budgetYear,
+      minutesDate: target.minutesDate,
+      resolvedFromPriorSurnames,
+      corroboratedByTwoYears,
+      corroboratedByVoteLines,
+      heldUncorroborated,
+      handwrittenPagesSent,
+      replacementsApplied: postVote.replacements,
+    };
+
+    // Stop at the first year that yields a complete 5-member fire board!
+    if (cleaned.rows.length === 5) {
+      return candidateResult;
+    }
+    if (bestPartial === null || cleaned.rows.length > bestPartial.rows.length) {
+      bestPartial = candidateResult;
+    }
+  }
+
+  return (
+    bestPartial ?? {
+      status: 'no_minutes_found',
+      rows: [],
+      resolvedYear: null,
+      minutesDate: null,
+      resolvedFromPriorSurnames: [],
+      corroboratedByTwoYears: [],
+      corroboratedByVoteLines: [],
+      heldUncorroborated: [],
+      handwrittenPagesSent,
+      replacementsApplied: [],
+    }
+  );
+}
+
 export type ReadNeBudgetMinutesOptions = {
   readonly budgetYear?: string;
   readonly subtypes?: readonly NeBudgetSubtype[];
@@ -701,6 +1100,13 @@ export type ReadNeBudgetMinutesOptions = {
   readonly maxReports?: number;
   readonly wasOnNovemberBallot?: (entityName: string, memberFullName: string) => boolean;
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
+  /** Optional multi-year fallback depth (1-4 years) for Fire Districts; defaults to 4 when enabled. */
+  readonly multiYearFireFallback?: boolean;
+  /** Optional handwriting reader invoked ONLY on pages where OCR extracts no roll call. */
+  readonly readHandwrittenPage?: (
+    pageText: string,
+    entry: NeBudgetIndexEntry,
+  ) => Promise<string | null>;
   /** Optional output sink populated with dead PDF links (HTTP 200 HTML shells) and county fallbacks. */
   readonly onBrokenLink?: (broken: BrokenNeBudgetLink) => void;
 };
@@ -735,22 +1141,28 @@ export async function readNeBudgetMinutes(
     collectedEntries.push(...options.entries);
   } else {
     for (const subtype of subtypes) {
-      const idxRes = await streamTransientBytes(ctx, NE_AUDITOR_INDEX_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          Accept: 'text/html',
-        },
-        body: buildNeBudgetIndexBody({ year: budgetYear, subtype, csv: 0 }),
-        maxBytes: MAX_INDEX_BYTES,
-      });
-      if (idxRes.kind !== 'ok') {
-        if (idxRes.kind === 'refused') refused.push(idxRes.url);
-        else if (idxRes.kind === 'fetch_error') failed.push(idxRes.url);
-        continue;
+      const yearsToQuery =
+        options.multiYearFireFallback === true && subtype === NE_BUDGET_SUBTYPE_FIRE
+          ? priorNeBudgetYears(budgetYear, 4)
+          : [budgetYear];
+      for (const queryYear of yearsToQuery) {
+        const idxRes = await streamTransientBytes(ctx, NE_AUDITOR_INDEX_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            Accept: 'text/html',
+          },
+          body: buildNeBudgetIndexBody({ year: queryYear, subtype, csv: 0 }),
+          maxBytes: MAX_INDEX_BYTES,
+        });
+        if (idxRes.kind !== 'ok') {
+          if (idxRes.kind === 'refused') refused.push(idxRes.url);
+          else if (idxRes.kind === 'fetch_error') failed.push(idxRes.url);
+          continue;
+        }
+        const html = Buffer.from(idxRes.bytes).toString('utf8');
+        collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL));
       }
-      const html = Buffer.from(idxRes.bytes).toString('utf8');
-      collectedEntries.push(...parseNeBudgetIndexHtml(html, NE_AUDITOR_BASE_URL));
     }
 
     if (collectedEntries.length === 0) {
@@ -807,6 +1219,8 @@ export async function readNeBudgetMinutes(
     return alt?.reportUrl ?? null;
   };
 
+  const fireEntriesByDistrict = new Map<string, NeFireBudgetYearPaper[]>();
+
   for (const entry of targets) {
     if (!isAllowedNeUrl(entry.reportUrl)) {
       failed.push(entry.reportUrl);
@@ -848,6 +1262,18 @@ export async function readNeBudgetMinutes(
 
     documents += 1;
     const pages = await extractPages(pdfRes.bytes);
+
+    if (
+      options.multiYearFireFallback === true &&
+      classifyNeBudgetEntity(entry.subdivisionType, entry.entityName) === 'fire'
+    ) {
+      const dKey = `${(entry.county ?? '').toLowerCase()}|${normalizeEntityMatchKey(entry.entityName)}`;
+      const list = fireEntriesByDistrict.get(dKey) ?? [];
+      list.push({ entry: { ...entry, reportUrl: pdfUrl }, pages });
+      fireEntriesByDistrict.set(dKey, list);
+      continue;
+    }
+
     const extracted = extractNeBudgetBoardFromPages(pages, {
       entry: { ...entry, reportUrl: pdfUrl },
       today: ctx.today,
@@ -861,6 +1287,23 @@ export async function readNeBudgetMinutes(
       rows.push(...extracted.rows);
     } else if (extracted.status !== 'no_minutes_found') {
       unreadLines.push(`NE ${entry.entityName}: ${extracted.status}`);
+    }
+  }
+
+  for (const papers of fireEntriesByDistrict.values()) {
+    const ordered = [...papers].sort((a, b) =>
+      b.entry.budgetYear.localeCompare(a.entry.budgetYear),
+    );
+    const resolved = await resolveFireBoardAcrossBudgetYears(ordered, {
+      today: ctx.today,
+      ...(options.readHandwrittenPage !== undefined
+        ? { readHandwrittenPage: options.readHandwrittenPage }
+        : {}),
+    });
+    if (resolved.status === 'seated') {
+      rows.push(...resolved.rows);
+    } else if (resolved.status !== 'no_minutes_found') {
+      unreadLines.push(`NE ${ordered[0]?.entry.entityName ?? 'Fire District'}: ${resolved.status}`);
     }
   }
 

@@ -433,6 +433,7 @@ describe('OfficeScreenView', () => {
       ['officeNoElection', 'No date yet'],
       ['officeNoDateWindow', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
+      ['officePlaceholderDated', 'No filing steps yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
     ] as const satisfies readonly (readonly [keyof typeof fixtures, string])[];

@@ -7,7 +7,7 @@ import type { TabStorage } from '@citizenrun/messaging/protected/client';
 import { connect, openBy, startWorker } from '@citizenrun/messaging/protected/core';
 import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 
-import { privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
+import { openOrBeginAnew, privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
 import { runsInOf } from './runs-in';
 import type { PrivateCoreModule } from './types';
 
@@ -61,7 +61,10 @@ export const privateCore: PrivateCoreModule = {
       deviceClass: 'web',
       runsIn: runsInOf(navigator.userAgent, navigator.maxTouchPoints),
       openCore: openBy(() => connect(startWorker(PROTECTED_CORE_WORKER_URL))),
-      openStore: () => (session === null ? indexedDbStore(database(), name) : session.open()),
+      openStore: () =>
+        openOrBeginAnew(account, session !== null, () =>
+          session === null ? indexedDbStore(database(), name) : session.open(),
+        ),
       // All tabs share one store, and so one engine.
       locks: navigator.locks,
       openChannel: (channel) => new BroadcastChannel(channel),

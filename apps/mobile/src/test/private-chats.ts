@@ -24,8 +24,8 @@ const viewOf = (chat: PlainChat): ChatView => ({
       : { kind: 'group', chat: chat.chat },
 });
 /** How a line of that chat is named to the client. */
-export function standOf(chat: string, { order, ...line }: PlainLine): LineView['stands'] {
-  return { chat, order, place: line.type === 'text' ? line.place : null };
+export function standOf(chat: string, { order }: PlainLine): LineView['stands'] {
+  return { chat, order };
 }
 const lineOf = (chat: string, line: PlainLine): LineView => {
   const stands = standOf(chat, line);
@@ -155,10 +155,11 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       }),
     ),
     startFresh: vi.fn<OpenChats['chats']['startFresh']>(done),
+    beforeBlocked: vi.fn<OpenChats['chats']['beforeBlocked']>(() => Promise.resolve('asked')),
     setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(({ people }) => {
       blocked.clear();
       for (const person of people) blocked.add(person);
-      return done();
+      return Promise.resolve(true);
     }),
     heard: vi.fn<OpenChats['chats']['heard']>(done),
     heardRead: vi.fn<OpenChats['chats']['heardRead']>(done),
@@ -219,6 +220,7 @@ export function privateChat(
     name: null,
     last: null,
     unread: 0,
+    readPlace: 0,
     ...fields,
   };
 }

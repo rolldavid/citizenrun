@@ -2,6 +2,7 @@ export const office = {
   run: {
     unavailable: {
       placeholder: 'No filing details yet',
+      filingSteps: 'No filing steps yet',
       ended: 'Government ended',
       retired: 'No longer listed',
       noElection: 'No date yet',

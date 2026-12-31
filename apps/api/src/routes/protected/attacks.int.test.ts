@@ -44,6 +44,7 @@ const open = (enabled: boolean) =>
 beforeEach(async () => {
   await open(true);
   testApp = await createTestApp();
+  testApp.deps.clock.leaveOfDay(7 * 60_000); // many of the limits below are of a day
 });
 
 async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
@@ -946,8 +947,7 @@ describe('bytes that nobody can read', () => {
         .poll(async () => {
           const [row] = await tx.execute<{ n: number }>(
             sql`select count(*)::int as n from pg_locks where not granted
-                and database = (select oid from pg_database where datname = current_database())
-                or not granted and database is null`,
+                and pg_backend_pid() = any(pg_blocking_pids(pid))`,
             'objects',
           );
           return row?.n ?? 0;

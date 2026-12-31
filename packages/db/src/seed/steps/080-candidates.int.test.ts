@@ -414,11 +414,47 @@ describe('with a candidacy', () => {
     expect(await ownerEntryPeople()).toEqual([person?.id]);
   });
 
+  it(
+    'nobody in the sample is claimed: the candidate is invented',
+    { timeout: SEED_TIMEOUT_MS },
+    async () => {
+      await seed(BEFORE_080, NOW);
+      if (!(await anyCandidacy())) {
+        await insertFixtureCandidacy();
+      }
+      const everybody = sql`select to_jsonb(p)::text as person from people p order by p.id`;
+      const filed = sql`select to_jsonb(c)::text as candidacy from candidacies c order by c.id`;
+      const peopleBefore = (await rows<{ person: string }>(everybody)).map((row) => row.person);
+      const filedBefore = (await rows<{ candidacy: string }>(filed)).map((row) => row.candidacy);
+      await seed([step], NOW);
+      const peopleAfter = (await rows<{ person: string }>(everybody)).map((row) => row.person);
+      const filedAfter = (await rows<{ candidacy: string }>(filed)).map((row) => row.candidacy);
+      // Every row of the sample is as it was; the step adds one person and one filing.
+      const added = peopleAfter.filter((person) => !peopleBefore.includes(person));
+      expect(peopleAfter.filter((person) => peopleBefore.includes(person))).toEqual(peopleBefore);
+      expect(filedAfter.filter((each) => filedBefore.includes(each))).toEqual(filedBefore);
+      expect(filedAfter).toHaveLength(filedBefore.length + 1);
+      expect(added).toHaveLength(1);
+      const [claimed] = await claimedPeople();
+      expect(JSON.parse(added[0] ?? '{}')).toMatchObject({
+        id: claimed?.id,
+        name: 'Seed Candidate',
+        party: null,
+        photo_key: null,
+        roster_only: false,
+        retired_at: null,
+        origin: { created_by: 'filing' },
+      });
+      expect((await claimedCandidacy()).person_id).toBe(claimed?.id);
+    },
+  );
+
   it('the candidacy lies in Durham or Orange County', { timeout: SEED_TIMEOUT_MS }, async () => {
     await claimForm();
+    const claimed = await claimedCandidacy();
     const pick = (counties: SQL) =>
-      rows<{ id: string }>(
-        sql`select c.id::text as id
+      rows<{ election_id: string; filed_on: string | null }>(
+        sql`select c.election_id::text as election_id, c.filed_on::text as filed_on
             from candidacies c
             join elections e on e.id = c.election_id
             join offices o on o.id = e.office_id
@@ -426,6 +462,7 @@ describe('with a candidacy', () => {
             join districts cty on cty.level = 'county'
             join jurisdictions cj on cj.id = cty.jurisdiction_id
             where (${counties}) and st_covers(cty.geom, d.label_point)
+              and c.id <> ${claimed.id}::uuid
             order by c.filing_key
             limit 1`,
       );
@@ -438,7 +475,13 @@ describe('with a candidacy', () => {
     );
     const expected = nearby ?? fourCounties;
     expect(expected).toBeDefined();
-    expect((await claimedCandidacy()).id).toBe(expected?.id);
+    // The race of the first candidacy of the sample there, and the day of its filing.
+    expect(
+      await one(
+        sql`select election_id::text as election_id, filed_on::text as filed_on, status
+            from candidacies where id = ${claimed.id}::uuid`,
+      ),
+    ).toEqual({ ...expected, status: 'filed' });
   });
 
   it(
@@ -741,6 +784,33 @@ describe('with no candidacy', () => {
         step: '080-candidates',
         ownerInput: 'OI-local-fetches',
       });
+    },
+  );
+
+  it(
+    'once the sample loses its candidacies, the invented one goes too and its person is not shown',
+    { timeout: SEED_TIMEOUT_MS },
+    async () => {
+      await claimForm();
+      const [p] = await claimedPeople();
+      const pId = p?.id ?? '';
+      const own = await claimedCandidacy();
+      await getTestDb().execute(sql`delete from campaign_links where candidacy_id is not null`);
+      await getTestDb().execute(sql`delete from candidacies where id <> ${own.id}::uuid`);
+      const retired = () =>
+        one<{ retired: boolean }>(
+          sql`select retired_at is not null as retired from people where id = ${pId}::uuid`,
+        );
+      await seed([step], NO_CANDIDACY_NOW);
+      expect(await anyCandidacy()).toBe(false);
+      expect(await stepCounts()).toEqual({ claims: 0, offers: 5, notices: 1 });
+      expect(await retired()).toEqual({ retired: true });
+      // The sample gains a candidacy: the same person comes back with the claim.
+      await insertFixtureCandidacy();
+      await seed([step], new Date(NO_CANDIDACY_NOW.getTime() + HOUR_MS));
+      expect(await stepCounts()).toEqual({ claims: 1, offers: 5, notices: 4 });
+      expect((await claimedPeople()).map((row) => row.id)).toEqual([pId]);
+      expect(await retired()).toEqual({ retired: false });
     },
   );
 

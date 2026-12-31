@@ -84,7 +84,7 @@ test('a vote is shared as its link', async ({ browser }, testInfo) => {
       for (const row of [String(other), at]) {
         await page.getByTestId(votes.rowReceipt.id(row)).hover();
         const icon = page.getByTestId(votes.rowShare.id(row));
-        await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1');
+        await expect(page.getByTestId(votes.rowSharePlace.id(row))).toHaveCSS('opacity', '1');
         await icon.click();
         await expect(icon).toHaveAttribute('aria-busy', 'true');
       }

@@ -6,6 +6,7 @@ import {
   keptAccounts,
   KEYS_DATABASE,
   KEYS_TABLE,
+  openOrBeginAnew,
   privateStoreName,
   SESSION_STORE_NAME,
   tabKeyName,
@@ -128,6 +129,30 @@ it('does it again once every page has let go, for what one of them wrote on its 
   browser.kept.set(KEYS_DATABASE, { [KEYS_TABLE]: new Set([ACCOUNT]) });
   await granted[0]?.();
   expect(browser.kept).toEqual(new Map([[KEYS_DATABASE, { [KEYS_TABLE]: new Set() }]]));
+});
+
+it('begins anew where the chats are of a version nobody was given, and asks nothing', async () => {
+  const chats = { texts: new Set(['a']) };
+  const browser = browserWith({
+    [privateStoreName(ACCOUNT)]: chats,
+    [SESSION_STORE_NAME]: { texts: new Set(['c']) },
+    [KEYS_DATABASE]: { [KEYS_TABLE]: new Set([ACCOUNT, 'another']) },
+  });
+  install(browser);
+  const open = vi.fn(() =>
+    browser.kept.has(privateStoreName(ACCOUNT))
+      ? Promise.reject(Object.assign(new Error('fixture'), { code: 'too_old' }))
+      : Promise.resolve('a new store'),
+  );
+  await expect(openOrBeginAnew(ACCOUNT, false, open)).resolves.toBe('a new store');
+  expect([...browser.kept.keys()].sort()).toEqual([SESSION_STORE_NAME, KEYS_DATABASE].sort());
+  expect(browser.kept.get(KEYS_DATABASE)?.[KEYS_TABLE]).toEqual(new Set(['another']));
+  // Whatever else keeps a store closed takes nothing away.
+  browser.kept.set(privateStoreName(ACCOUNT), chats);
+  const failing = (): Promise<never> =>
+    Promise.reject(Object.assign(new Error('fixture'), { code: 'too_new' }));
+  await expect(openOrBeginAnew(ACCOUNT, true, failing)).rejects.toMatchObject({ code: 'too_new' });
+  expect(browser.kept.get(privateStoreName(ACCOUNT))).toBe(chats);
 });
 
 it('names whose chats are here, and nobody where the browser does not say', async () => {

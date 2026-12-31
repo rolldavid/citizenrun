@@ -9,7 +9,7 @@ import { scanFake } from '@/test/platform/scan';
 import { uploadFake } from '@/test/platform/upload';
 import { renderWithProviders, setViewport } from '@/test/render';
 
-import * as fixtures from '../view-models/sealed.fixtures';
+import * as fixtures from '../view-models/__fixtures__/sealed';
 
 import { AddSheet } from './add-sheet';
 import { ChatsCardRow } from './chats-card';

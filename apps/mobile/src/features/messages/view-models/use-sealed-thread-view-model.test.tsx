@@ -700,7 +700,7 @@ describe('a private chat on this device', () => {
       });
     }
     expect(open.chats.markRead.mock.calls).toEqual([
-      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 2, place: 2 } }],
+      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 2 } }],
     ]);
   });
 
@@ -742,7 +742,7 @@ describe('a private chat on this device', () => {
     expect(open.chats.markRead).toHaveBeenCalledTimes(2);
     expect(open.chats.markRead).toHaveBeenLastCalledWith({
       chat: { ...ON_SCREEN, chat: next },
-      upTo: { chat: next, order: 1, place: 1 },
+      upTo: { chat: next, order: 1 },
     });
   });
 
@@ -787,7 +787,7 @@ describe('a private chat on this device', () => {
     });
     expect(open.chats.markRead).toHaveBeenLastCalledWith({
       chat: { ...ON_SCREEN, chat: next },
-      upTo: { chat: next, order: 1, place: 1 },
+      upTo: { chat: next, order: 1 },
     });
   });
 
@@ -956,7 +956,7 @@ describe('a private chat on this device', () => {
     });
     // The device alone is told, and the app sends no word of its own beside it.
     expect(open.chats.markRead.mock.calls).toEqual([
-      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 1, place: 1 } }],
+      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 1 } }],
     ]);
     expect(stub.requests.slice(asked)).toEqual([]);
     expect(data().composer.linksAllowed).toBe(false);

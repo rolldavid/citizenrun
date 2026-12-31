@@ -12,7 +12,7 @@ import type {
   OwnDevice,
   OwnExport,
   SyncViewModel,
-} from './sealed.types';
+} from '../sealed.types';
 
 // Every state of private chats, with invented people, numbers and codes. `sealIn` and `sealOver` go
 // into the fixtures of the chats; the rest is the settings page's own.

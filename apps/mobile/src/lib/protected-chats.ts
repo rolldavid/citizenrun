@@ -1,9 +1,4 @@
-import type {
-  ChatView as ClientChat,
-  LineView as ClientLine,
-  ProtectedChats as Client,
-  ThreadView as ClientThread,
-} from '@citizenrun/messaging/protected/client';
+import type { ProtectedChats } from '@citizenrun/messaging/protected/client';
 import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
@@ -16,61 +11,22 @@ import { links } from '@/platform/links';
 // The private chats of this device, as the messaging package's client answers for them. Every page may
 // read here how they stand; the code that runs them loads with the pages of Chats, once they are open.
 
-export type { NumbersView, PersonView, ThisDevice } from '@citizenrun/messaging/protected/client';
+// Every call that a screen makes about a chat names it as it was drawn, with the person whose name stood
+// over it (`ChatView.onScreen`). Where the id leads to somebody else by then, the call does nothing and
+// fails with `wrong_person`.
+
+export type {
+  ChatOnScreen,
+  ChatView,
+  LineStand,
+  LineView,
+  NumbersView,
+  PersonView,
+  ProtectedChats,
+  ThisDevice,
+  ThreadView,
+} from '@citizenrun/messaging/protected/client';
 export type { DeviceState, ProtectedContent } from '@citizenrun/messaging/protected';
-
-/**
- * A chat as a screen drew it: its id, and the person whose name stands over it. Every call that a screen
- * makes about a chat names both. Where the id leads to somebody else by then, the call does nothing and
- * fails with `wrong_person`.
- */
-export type ChatOnScreen =
-  { kind: 'dm'; chat: string; person: string | null } | { kind: 'group'; chat: string };
-
-/** Where a line stands, for the client alone: a number from one answer says nothing in the next. */
-export type LineStand = {
-  readonly chat: string;
-  readonly order: number;
-  readonly place: number | null;
-};
-
-export type ChatView = Omit<ClientChat, 'otherReadPlace' | 'readPlace'> & {
-  onScreen: ChatOnScreen;
-};
-
-type OnScreen<Line> = Line extends { type: 'text' }
-  ? Line & {
-      stands: LineStand;
-      /** An own text the other person has read. */
-      isSeen: boolean;
-    }
-  : Line & { stands: LineStand };
-export type LineView = OnScreen<ClientLine>;
-
-export type ThreadView = Omit<ClientThread, 'chat' | 'lines'> & {
-  chat: ChatView;
-  lines: readonly LineView[];
-};
-
-type Asked<Call extends keyof Client> = Parameters<Client[Call]>[0];
-type ForAChat = 'thread' | 'chatWith' | 'send' | 'remove' | 'markRead' | 'deleteChat' | 'accept';
-
-/** What a screen asks of the private chats. */
-export type ProtectedChats = Omit<Client, 'list' | ForAChat> & {
-  list: (ask: null) => Promise<ChatView[]>;
-  thread: (ask: {
-    chat: ChatOnScreen;
-    before: LineStand | null;
-    limit: number;
-  }) => Promise<ThreadView | null>;
-  chatWith: (ask: Asked<'chatWith'>) => Promise<ChatOnScreen>;
-  send: (ask: Omit<Asked<'send'>, 'chat' | 'person'> & { chat: ChatOnScreen }) => Promise<null>;
-  remove: (ask: { chat: ChatOnScreen; message: string }) => Promise<null>;
-  /** Seen up to a line that was on the screen. */
-  markRead: (ask: { chat: ChatOnScreen; upTo: LineStand }) => Promise<null>;
-  deleteChat: (ask: { chat: ChatOnScreen }) => Promise<null>;
-  accept: (ask: { chat: ChatOnScreen }) => Promise<null>;
-};
 
 /** Whether a call did nothing because its chat is with somebody else than the screen says. */
 export function isSomebodyElse(error: unknown): boolean {

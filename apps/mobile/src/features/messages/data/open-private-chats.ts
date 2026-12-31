@@ -42,7 +42,6 @@ import type { Keep, PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
-import { forScreens } from './on-screen';
 import { readAtMost } from './read-at-most';
 
 // Runs the private chats of the person who is signed in: the engine of the messaging package, with the
@@ -261,6 +260,7 @@ function chatsElsewhere(
     accept: refuse,
     block: refuse,
     report: refuse,
+    beforeBlocked: refuse,
     setBlocked: refuse,
     numbers: refuse,
     match: refuse,
@@ -349,7 +349,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
       for (const listener of [...listeners]) listener();
     },
   });
-  const chats = forScreens(chatsThrough(pages));
+  const chats = chatsThrough(pages);
   const open: OpenChats = {
     chats,
     place: 'here',
@@ -371,11 +371,14 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     const device = await chats.device(null).catch(nothing);
     if (device !== null && device.state !== 'new') show();
   };
+  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
+  const readBlocked = async (): Promise<void> => {
+    const asked = await chats.beforeBlocked(null);
+    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
+  };
   const sync = (): void => {
     fetching(() => chats.sync(null)).catch(nothing);
-    blockedPeople(onlyHere)
-      .then((people) => chats.setBlocked({ people }))
-      .catch(nothing);
+    readBlocked().catch(nothing);
   };
   const stopFocus = focusManager.subscribe((isFocused) => {
     if (isFocused) sync();
