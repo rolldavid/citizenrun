@@ -85,6 +85,18 @@ export const MoFilingSaveEntrySchema = z
     filing_closes_tz: z.literal('America/Chicago'),
     filing_close_basis: z.enum(['statutory', 'charter']),
     printed_close_date: IsoDateSchema.nullable(),
+    /** Distinct local office hours on closing day when narrower than the statutory 17:00 cutoff (e.g. Phelps #1 09:00-15:00). */
+    local_hours_note: z.string().min(1).max(300).optional(),
+    /** Operational local closing time (HH:MM) when earlier than `filing_closes_time`; never overwrites statutory deadline. */
+    local_close_time: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/u)
+      .nullable()
+      .optional(),
+    /** Dates the filing office is closed during the filing window (e.g. 2026-12-31, 2027-01-01). */
+    holiday_closures: z.array(IsoDateSchema).max(20).optional(),
+    /** Conflicting or unverified conditions printed on the notice that must stay quarantined (e.g. stale eligibility year). */
+    quarantined_conditions: z.array(z.string().min(1).max(300)).max(10).optional(),
     cadence_tier: z.enum(['daily_live', 'charter_live', 'charter_clerk', 'post_close_batch']),
     online_list_available: z.boolean(),
     holds_home_addresses: z.boolean().optional(),
