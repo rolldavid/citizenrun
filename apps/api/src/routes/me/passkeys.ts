@@ -181,7 +181,7 @@ export const removeSignInMethodRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys', recentSignIn: '15m' },
+  meta: { auth: 'user', rateLimit: 'me.removeSignInMethod', recentSignIn: '15m' },
   errors: [
     'invalid_request',
     'unauthenticated',

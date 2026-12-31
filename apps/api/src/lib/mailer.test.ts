@@ -4,6 +4,7 @@ import { marker } from '@citizenrun/shared/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
 import {
+  RESEND_TIMEOUT_MS,
   CAPTURE_KEEP,
   createCaptureMailer,
   createMailer,
@@ -250,7 +251,7 @@ describe('the Resend mailer', () => {
       },
     });
     for (let index = 0; index < 11; index += 1) {
-      await gate.acquire();
+      await gate.acquire(RESEND_TIMEOUT_MS);
     }
     expect(slept.reduce((sum, ms) => sum + ms, 0)).toBe(1000);
     expect(slept.every((ms) => ms === 100)).toBe(true);
@@ -267,10 +268,52 @@ describe('the Resend mailer', () => {
         return Promise.resolve();
       },
     });
-    await gate.acquire();
+    await gate.acquire(RESEND_TIMEOUT_MS);
     clock += 1000;
-    await gate.acquire();
+    await gate.acquire(RESEND_TIMEOUT_MS);
     expect(slept).toEqual([]);
+  });
+
+  it('the gate refuses at once whoever would wait too long, who then takes no turn', async () => {
+    let clock = 0;
+    const gate = createRateGate(10, {
+      now: () => clock,
+      sleep: () => Promise.resolve(),
+    });
+    for (let index = 0; index < 5; index += 1) {
+      await gate.acquire(500);
+    }
+    for (let index = 0; index < 50; index += 1) {
+      await expect(gate.acquire(500)).rejects.toThrow('did not answer in time');
+    }
+    // Only the five hold a turn: a tenth of a second on there is one free again.
+    clock = 100;
+    await gate.acquire(500);
+    await expect(gate.acquire(500)).rejects.toThrow('did not answer in time');
+  });
+
+  it('answers a send whose turn is too far off at once, and says why without the message', async () => {
+    const stub = stubClient(() => Promise.resolve({ data: { id: 'fixture-id' }, error: null }));
+    const log = capture();
+    const gate = createRateGate(10, { now: () => 0, sleep: () => Promise.resolve() });
+    const mailer = createResendMailer({
+      apiKey: FIXTURE_KEY,
+      from: FIXTURE_FROM,
+      logger: log.logger,
+      client: stub.client,
+      gate,
+      timeoutMs: 200,
+    });
+    await mailer.sendEmail(message(1));
+    await mailer.sendEmail(message(2));
+    await expect(mailer.sendEmail(message(3))).rejects.toMatchObject({ code: 'unavailable' });
+    expect(stub.calls).toHaveLength(2);
+    expect(log.raw).toHaveLength(1);
+    expect(JSON.parse(log.raw[0] ?? '{}')).toMatchObject({
+      event: 'mailer.failed',
+      errorClass: 'ResendTimeoutError',
+      status: null,
+    });
   });
 
   it('every send waits for the gate', async () => {

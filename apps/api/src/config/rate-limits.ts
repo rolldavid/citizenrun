@@ -97,6 +97,11 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'passkey_prove', limit: 60, window: '1h', store: 'db' },
   ],
   'me.passkeys': [{ subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' }],
+  // An address that goes is sent an email: few a day are enough for one account.
+  'me.removeSignInMethod': [
+    { subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' },
+    { subject: 'user', action: 'me_remove_sign_in', limit: 10, window: '1d', store: 'db' },
+  ],
   'auth.appleCallback': [
     { subject: 'ip', action: 'apple_callback', limit: 30, window: '1h', store: 'db' },
   ], // E-AUTH-05

@@ -80,6 +80,10 @@ describe('rate-limit policies', () => {
       'me.passkeys': [
         { subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' },
       ],
+      'me.removeSignInMethod': [
+        { subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' },
+        { subject: 'user', action: 'me_remove_sign_in', limit: 10, window: '1d', store: 'db' },
+      ],
       'auth.appleCallback': [
         { subject: 'ip', action: 'apple_callback', limit: 30, window: '1h', store: 'db' },
       ],
