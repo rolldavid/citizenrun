@@ -104,6 +104,24 @@ function expectEnforced(response: Response, where: string): void {
   expect(policy, `${where}: frame-ancestors`).toContain("frame-ancestors 'none'");
   expect(policy, `${where}: base-uri`).toContain("base-uri 'none'");
   expect(headers['content-security-policy-report-only'], `${where}: report-only`).toBeUndefined();
+  const scripts = policy.split('; ').find((part) => part.startsWith('script-src ')) ?? '';
+  const others = scripts
+    .split(' ')
+    .slice(1)
+    .filter((source) => source !== "'self'" && !source.startsWith("'sha256-"));
+  expect(others, `${where}: scripts of others`).toEqual([]);
+}
+
+/** The addresses of the scripts a page asks for from anywhere but the site itself, as they come. */
+function foreignScripts(page: Page, baseURL: string | undefined): string[] {
+  const origin = new URL(baseURL ?? '/').origin;
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script' && new URL(request.url()).origin !== origin) {
+      foreign.push(request.url());
+    }
+  });
+  return foreign;
 }
 
 /** Loads a page, waits until it settles and checks its policy and its violations. */
@@ -217,7 +235,11 @@ test.describe('logged out', () => {
     await expectNoCspViolations(page, 'the unsubscribe answer');
   });
 
-  test('sign-in renders without provider scripts and raises no violation', async ({ page }) => {
+  test('sign-in renders without provider scripts and raises no violation', async ({
+    page,
+    baseURL,
+  }) => {
+    const foreign = foreignScripts(page, baseURL);
     await watchCsp(page);
     const response = answerOf(await page.goto('/sign-in'), '/sign-in');
     expectEnforced(response, '/sign-in');
@@ -231,6 +253,7 @@ test.describe('logged out', () => {
       expect(policy, host).not.toContain(host.split('/')[0]);
       await expect(page.locator(`script[src*="${host}"]`), host).toHaveCount(0);
     }
+    expect(foreign, 'scripts from another origin').toEqual([]);
     await expectNoCspViolations(page, '/sign-in');
   });
 
@@ -289,8 +312,12 @@ test.describe('signed in', () => {
     await expectNoCspViolations(page, 'the explore map');
   });
 
-  test('signed-in screens raise no violation', async ({ page }) => {
+  test('signed-in screens load no script of others and raise no violation', async ({
+    page,
+    baseURL,
+  }) => {
     test.setTimeout(CASE_TIMEOUT_MS);
+    const foreign = foreignScripts(page, baseURL);
     await watchCsp(page);
     const facts = readSeedFacts();
     const screens: PublicPage[] = [
@@ -300,6 +327,8 @@ test.describe('signed in', () => {
       { name: 'chats', path: '/chats', ready: messages.inbox },
       { name: 'activity', path: '/activity', ready: activity.screen },
       { name: 'settings', path: '/settings', ready: settings.rowProfile },
+      // Where a passkey is added, and touched before another goes.
+      { name: 'the ways in', path: '/settings/account', ready: settings.accountAddPasskey },
       { name: 'profile', path: '/profile', ready: profile.screen },
     ];
     for (const screen of screens) {
@@ -313,5 +342,6 @@ test.describe('signed in', () => {
     await page.keyboard.press('?');
     await expect(page.getByTestId(SELECTORS.shortcuts.dialog)).toBeVisible();
     await expectNoCspViolations(page, 'the shortcut list');
+    expect(foreign, 'scripts from another origin').toEqual([]);
   });
 });

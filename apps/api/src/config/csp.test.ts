@@ -319,6 +319,17 @@ describe('the enforced policy for a deployed configuration', () => {
     }
   });
 
+  it('runs no script and no frame of anybody else, neither Google nor Apple', () => {
+    const policy = fixturePolicy();
+    const [, ...sources] = (directive(policy, 'script-src') ?? '').split(' ');
+    expect(sources).toContain("'self'");
+    for (const source of sources) {
+      expect(source).toMatch(/^'(?:self|sha256-[\w+/]+=*)'$/);
+    }
+    expect(directive(policy, 'frame-src')).toBe("frame-src 'none'");
+    expect(policy).not.toMatch(/google|gstatic|apple/);
+  });
+
   it('http locally drops upgrade-insecure-requests', () => {
     const policy = fixturePolicy({ PUBLIC_URL: 'http://localhost:8080' });
     expect(directive(policy, 'upgrade-insecure-requests')).toBeUndefined();
