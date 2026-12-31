@@ -83,14 +83,10 @@ export function registerRoomRoutes(
     };
   const add = inLane('other');
 
-  // What every app asks that opens a room, and when it moves: these are answered together, in a lane of their own.
+  // What every open app asks when a room moves: these are answered together, in a lane of their own.
   registerRoute(router, listRoomChangesRoute, listRoomChangesHandler(deps), ctx);
   registerRoute(router, listRoomMessagesRoute, listRoomMessagesHandler(deps), ctx);
-  registerRoute(router, getRoomRoute, getRoomHandler(deps), ctx);
   registerRoute(router, readRoomRoute, readRoomHandler(deps), ctx);
-
-  // So are all who press Discuss of one record at the same moment.
-  registerRoute(router, joinDiscussionRoute, joinDiscussionHandler(deps), ctx);
 
   // Who writes has a lane that no reader can fill; a message stands in the line of its room only
   // while it is stored.
@@ -98,6 +94,9 @@ export function registerRoomRoutes(
   inLane('send')(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
 
   add(getDiscussionRoute, getDiscussionHandler(deps), byViewer);
+  // Who joins and who opens a room is answered together too, by their services.
+  registerRoute(router, joinDiscussionRoute, joinDiscussionHandler(deps), ctx);
+  registerRoute(router, getRoomRoute, getRoomHandler(deps), ctx);
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
   add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);
