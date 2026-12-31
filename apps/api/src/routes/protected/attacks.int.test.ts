@@ -846,10 +846,7 @@ describe('bytes that nobody can read', () => {
   it('come with so many requests of one person to be taken in again, and repeating one is free', async () => {
     const { ben, chat } = await chatting();
     await counted(inChatKey(ben, chat, 'rejoin'), REJOINS_PER_DAY - 1);
-    const ask = () =>
-      ben.post(`/chat-queues/${chat}/rejoin`, {
-        package: wire(fakePackage(ben.device, randomUUID())),
-      });
+    const ask = () => ben.post(`/chat-queues/${chat}/rejoin`, { package: ben.onePackage() });
     await ben.took(await ask());
     await ben.took(await ask());
     // Taken in, and lost once more.
